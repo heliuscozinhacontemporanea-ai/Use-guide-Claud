@@ -41,6 +41,11 @@ export interface GuidePort {
   ): Promise<void>;
   /** "A partir de" do cartão de vitrine (D37 item 10); `null` tira o resumo do anúncio. */
   setItemCardSummary(itemId: string, summary: ListingCardSummary | null): Promise<void>;
+  /** Foto de um destino trocada pelo admin (D37 item 16); `null` volta para a foto padrão. */
+  setDestinationPhoto(
+    slug: string,
+    photo: { imageUrl: string; updatedBy: string; updatedAt: string } | null
+  ): Promise<void>;
   deleteResourcesByOwner(ownerId: string): Promise<void>;
   getAllItems(): Promise<GuideItemRecord[]>;
   /** Estabelecimentos e itens de um dono (painel do parceiro, D27). */

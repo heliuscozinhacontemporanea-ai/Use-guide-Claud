@@ -14,6 +14,7 @@ function createGuidePortMock(): GuidePort {
     updateItemVerification: vi.fn(),
     updateReviewAggregate: vi.fn(),
     setItemCardSummary: vi.fn(),
+    setDestinationPhoto: vi.fn(),
     deleteResourcesByOwner: vi.fn(),
     getAllItems: vi.fn(),
     listItemsByOwner: vi.fn(),

@@ -56,6 +56,20 @@ export const adminPanelFr: AdminPanelTranslation = {
     pauseFailed: 'Impossible de modifier maintenant. Réessayez.',
     listingError: 'Impossible d’ouvrir l’annonce.',
   },
+  destinations: {
+    open: 'Destinations',
+    title: 'Destinations',
+    intro:
+      'Photo des cartes Destinations dans Explorer et de la page de chaque destination. Sans changement, la photo par défaut est utilisée, créditée dans À propos › Licences.',
+    defaultPhoto: 'Photo par défaut',
+    customPhoto: 'Photo changée par l’admin',
+    change: 'Changer la photo',
+    reset: 'Utiliser la photo par défaut',
+    saving: 'Enregistrement…',
+    saved: 'Photo de la destination enregistrée.',
+    resetDone: 'La destination a retrouvé la photo par défaut.',
+    failed: 'Impossible d’enregistrer la photo. Réessayez.',
+  },
   events: {
     new: 'Nouvel événement',
     loading: 'Chargement de l’agenda…',

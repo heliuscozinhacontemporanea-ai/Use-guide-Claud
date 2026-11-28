@@ -5,6 +5,8 @@ export { updateSubscriptionPlanUseCase } from './application/usecases/updateSubs
 export { AdminDispatcher } from './components/AdminDispatcher';
 export type { AdminPanelProps } from './components/AdminPanel';
 export { getAdminListingUseCase } from './application/usecases/getAdminListingUseCase';
+export { resetDestinationPhotoUseCase } from './application/usecases/resetDestinationPhotoUseCase';
+export { setDestinationPhotoUseCase } from './application/usecases/setDestinationPhotoUseCase';
 export type { AdminListingOwner, AdminListingView } from './types/adminListing';
 export { useAdminGuideCatalog } from './hooks/useAdminGuideCatalog';
 export { useAdminListingView } from './hooks/useAdminListingView';

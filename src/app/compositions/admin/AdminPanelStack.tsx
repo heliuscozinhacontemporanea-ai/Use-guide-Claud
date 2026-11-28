@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { usePageStack } from '../../../ui/hooks/pageStack';
 import { PushStack } from '../../../ui/layouts/stack/PushStack';
 import type { StackAction, StackEntry } from '../../../ui/layouts/stack/stackTypes';
+import { AdminDestinationsPage } from './AdminDestinationsPage';
 import { AdminEventPage, AdminEventSectionPage } from './AdminEventPages';
 import { useAdminEvent } from './adminEventStore';
 import { AdminListingEditorPage } from './AdminListingEditorPage';
@@ -58,6 +59,8 @@ function pageEntry(
         action: save(t(page.itemId ? 'adminPanel.tip.save' : 'adminPanel.tip.publish')),
         content: <AdminTipPage itemId={page.itemId} registerSave={registerSave} />,
       };
+    case 'destinations':
+      return { title: t('adminPanel.destinations.title'), content: <AdminDestinationsPage /> };
     case 'event':
       return {
         title: t(newEvent ? 'partnerCatalog.editor.titleNew' : 'partnerCatalog.editor.titleEdit'),

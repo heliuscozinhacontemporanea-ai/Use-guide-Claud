@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { MapPinned, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAdminGuideCatalog } from '../../../domain/admin';
@@ -91,6 +91,17 @@ export function AdminGuideTab() {
           {t('adminPanel.guide.newListing')}
         </button>
       </div>
+      <button
+        type="button"
+        onClick={() => adminPages.push({ view: 'destinations' })}
+        className={cn(
+          BUTTON_SECONDARY,
+          'w-full min-h-[52px] rounded-2xl inline-flex items-center justify-center gap-2'
+        )}
+      >
+        <MapPinned size={16} aria-hidden="true" />
+        {t('adminPanel.destinations.open')}
+      </button>
       <div
         role="group"
         aria-label={t('adminPanel.guide.filtersLabel')}

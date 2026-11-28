@@ -37,6 +37,7 @@ export {
 export { listPublicGuideItemsUseCase } from './usecases/listPublicGuideItemsUseCase';
 export { publishGuideItemUseCase } from './usecases/publishGuideItemUseCase';
 export { saveFeaturedListingsUseCase } from './usecases/saveFeaturedListingsUseCase';
+export { setDestinationPhotoUseCase } from './usecases/setDestinationPhotoUseCase';
 export { setItemCardSummaryUseCase } from './usecases/setItemCardSummaryUseCase';
 export { updateGuideItemUseCase } from './usecases/updateGuideItemUseCase';
 export { updateItemVerificationUseCase } from './usecases/updateItemVerificationUseCase';

@@ -116,6 +116,15 @@ export class FirestoreGuideAdapter implements GuidePort {
     await ref.update({ cardSummary: summary ? { ...summary } : FieldValue.delete() });
   }
 
+  async setDestinationPhoto(
+    slug: string,
+    photo: { imageUrl: string; updatedBy: string; updatedAt: string } | null
+  ): Promise<void> {
+    const ref = adminDb.collection('destinationPhotos').doc(slug);
+    if (photo) await ref.set(photo);
+    else await ref.delete();
+  }
+
   async deleteResourcesByOwner(ownerId: string): Promise<void> {
     const itemsSnapshot = await adminDb.collection('items').where('ownerId', '==', ownerId).get();
     if (itemsSnapshot.empty) {
