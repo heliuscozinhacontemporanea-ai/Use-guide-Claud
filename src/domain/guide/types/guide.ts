@@ -1,3 +1,5 @@
+import type { ListingCardSummary } from './cardSummary';
+
 export interface GuideItemOperationalInfo {
   /** Passeio, translado e aluguel (decisão D9). */
   itinerary?: string;
@@ -72,6 +74,8 @@ export interface GuideItem {
   location: string;
   rating?: number;
   reviewCount?: number;
+  /** "A partir de", duração e cancelamento do cartão de vitrine (D37 item 10). */
+  cardSummary?: ListingCardSummary;
   googleMapsType?: string;
   mapLink?: string;
   instagramLink?: string;

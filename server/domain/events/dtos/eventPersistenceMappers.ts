@@ -1,4 +1,5 @@
 import {
+  CARD_PRICE_UNITS,
   isValidCardSummary,
   type ListingCardSummary,
 } from '../../../shared/kernel/listingCardSummary';
@@ -49,8 +50,6 @@ function toIsoString(val: unknown, fallback: string): string {
   }
   return fallback;
 }
-
-const CARD_PRICE_UNITS = ['person', 'group', 'vehicle', 'hour', 'ticket'] as const;
 
 /** Lê o resumo do cartão gravado pelo servidor; formato estranho fica sem resumo. */
 function toCardSummary(raw: unknown): ListingCardSummary | undefined {

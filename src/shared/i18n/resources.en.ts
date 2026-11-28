@@ -117,7 +117,6 @@ export const en: TranslationResource = {
       title: 'Use Guide Verified',
       explanation: 'Owner verified by Use Guide · subscriber of the Use Guide Verified plan.',
     },
-    featured: 'Featured',
     locales: {
       ptBR: 'Português (Brasil)',
       en: 'English',
@@ -374,6 +373,8 @@ export const en: TranslationResource = {
   },
   favorites: {
     title: 'My favorites',
+    add: 'Save to favorites',
+    remove: 'Remove from favorites',
     emptyTitle: 'No saved favorites',
     emptyDescription:
       "You haven't saved anything yet. Explore the guide and tap the heart to keep what you like.",

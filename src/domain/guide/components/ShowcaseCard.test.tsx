@@ -1,0 +1,74 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '../../../shared/i18n';
+import type { GuideItem } from '../types/guide';
+import { ShowcaseCard } from './ShowcaseCard';
+
+const TOUR = {
+  id: 'lagoa',
+  name: 'Lagoa do Paraíso de buggy',
+  category: 'tour',
+  location: 'Jericoacoara',
+  description: '',
+  image: 'https://images.unsplash.com/a',
+  rating: 4.9,
+  reviewCount: 212,
+  cardSummary: {
+    fromPriceMinor: 18000,
+    priceUnit: 'person',
+    serviceFeeIncluded: false,
+    durationMinutes: 300,
+    freeCancellationHours: 48,
+  },
+} as GuideItem;
+
+describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+  });
+
+  it('mostra nota, tipo, duração, "a partir de" com a unidade e o cancelamento grátis', () => {
+    const onClick = vi.fn();
+    render(<ShowcaseCard item={TOUR} onClick={onClick} />);
+    const card = screen.getByRole('button', { name: /Lagoa do Paraíso/ });
+    expect(card.textContent).toContain('(212) · Passeio · 5 h');
+    expect(card.textContent).toMatch(/a partir de R\$\s180 por pessoa/);
+    expect(card.textContent).toContain('Cancelamento grátis até 48 h antes');
+    fireEvent.click(card);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('ingresso com taxa: o valor com a taxa e a linha "taxa de serviço inclusa"', () => {
+    render(
+      <ShowcaseCard
+        item={{
+          ...TOUR,
+          category: 'event',
+          rating: undefined,
+          reviewCount: undefined,
+          cardSummary: { fromPriceMinor: 4300, priceUnit: 'ticket', serviceFeeIncluded: true },
+        }}
+        onClick={vi.fn()}
+      />
+    );
+    const card = screen.getByRole('button', { name: /Lagoa/ });
+    expect(card.textContent).toMatch(/a partir de R\$\s43 · taxa de serviço inclusa/);
+    expect(card.textContent).toContain('Novo no Use Guide');
+  });
+
+  it('vaga paga: "Patrocinado" na foto abre a explicação, sem abrir o anúncio', () => {
+    const onClick = vi.fn();
+    const onSponsoredInfo = vi.fn();
+    render(
+      <ShowcaseCard item={TOUR} onClick={onClick} sponsored onSponsoredInfo={onSponsoredInfo} />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Patrocinado' }));
+    expect(onSponsoredInfo).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('sem resumo do servidor, o cartão fica sem preço', () => {
+    render(<ShowcaseCard item={{ ...TOUR, cardSummary: undefined }} onClick={vi.fn()} />);
+    expect(screen.getByRole('button').textContent).not.toContain('a partir de');
+  });
+});

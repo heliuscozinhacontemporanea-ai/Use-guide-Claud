@@ -1,5 +1,6 @@
-/** Unidade do "a partir de" no cartão de vitrine (D37 item 10). */
-export type CardPriceUnit = 'person' | 'group' | 'vehicle' | 'hour' | 'ticket';
+/** Unidade do "a partir de" no cartão de vitrine (D37 item 10); igual à do app (teste de paridade). */
+export const CARD_PRICE_UNITS = ['person', 'group', 'vehicle', 'hour', 'ticket'] as const;
+export type CardPriceUnit = (typeof CARD_PRICE_UNITS)[number];
 
 /**
  * Resumo do cartão de vitrine (D37 item 10, DESIGN.md §8), gravado pelo servidor no anúncio e no evento

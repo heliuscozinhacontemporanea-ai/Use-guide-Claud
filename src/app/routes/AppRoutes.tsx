@@ -5,6 +5,7 @@ import { ExploreView } from '../../domain/guide/components/ExploreView';
 import { GridView } from '../../domain/guide/components/GridView';
 import { TabListView } from '../../domain/guide/components/TabListView';
 import { tabOfRoute } from '../../shared/constants/navigation';
+import { renderCardFavorite } from '../compositions/CardFavorite';
 import { ACCOUNT_ACTION_PATH } from '../../shared/constants/accountActionPath';
 import { LOCALIZED_ROUTES, type RouteKey, SUPPORTED_LOCALES } from '../../shared/i18n';
 import { NotFoundView } from '../../ui/components/NotFoundView';
@@ -28,7 +29,11 @@ export function AppRoutes({ location, onSelectItem, onOpenSearch }: AppRoutesPro
     if (routeKey === 'explore') {
       return (
         <PageLayout>
-          <ExploreView onSelectItem={onSelectItem} onOpenSearch={onOpenSearch} />
+          <ExploreView
+            onSelectItem={onSelectItem}
+            onOpenSearch={onOpenSearch}
+            renderFavorite={renderCardFavorite}
+          />
         </PageLayout>
       );
     }
@@ -36,13 +41,18 @@ export function AppRoutes({ location, onSelectItem, onOpenSearch }: AppRoutesPro
     if (tab === 'experiences' || tab === 'services') {
       return (
         <PageLayout>
-          <TabListView tab={tab} routeKey={routeKey} onSelectItem={onSelectItem} />
+          <TabListView
+            tab={tab}
+            routeKey={routeKey}
+            onSelectItem={onSelectItem}
+            renderFavorite={renderCardFavorite}
+          />
         </PageLayout>
       );
     }
     return (
       <PageLayout>
-        <GridView category="tips" onSelectItem={onSelectItem} />
+        <GridView category="tips" onSelectItem={onSelectItem} renderFavorite={renderCardFavorite} />
       </PageLayout>
     );
   };

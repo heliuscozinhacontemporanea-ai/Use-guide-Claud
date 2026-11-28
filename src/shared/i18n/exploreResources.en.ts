@@ -1,6 +1,40 @@
 import type { ExploreTranslation } from './exploreResources';
 
 export const exploreEn: ExploreTranslation = {
+  sections: {
+    seeAll: 'See all',
+    events: 'Upcoming events',
+    tours: 'Tours',
+    restaurants: 'Where to eat',
+    stays: 'Where to stay',
+    attractions: 'Attractions',
+    transfers: 'Transfers',
+    rentals: 'Rentals',
+    tips: 'Tips',
+  },
+  card: {
+    sponsored: 'Sponsored',
+    sponsoredTitle: 'Sponsored listing',
+    sponsoredBody:
+      'This business paid for this spot through the Use Guide Verified plan. The order of the other results stays the same, and paying does not change ratings, reviews or prices.',
+    sponsoredOk: 'Got it',
+    newListing: 'New on Use Guide',
+    fromPrice: 'from <b>{{price}}</b>',
+    fromPricePerson: 'from <b>{{price}}</b> per person',
+    fromPriceGroup: 'from <b>{{price}}</b> per group',
+    fromPriceVehicle: 'from <b>{{price}}</b> per vehicle',
+    fromPriceHour: 'from <b>{{price}}</b> per hour',
+    feeIncluded: 'service fee included',
+    freeEntry: 'Free entry',
+    freeCancelHours: 'Free cancellation up to {{count}} h before',
+    freeCancelDays_one: 'Free cancellation up to {{count}} day before',
+    freeCancelDays_other: 'Free cancellation up to {{count}} days before',
+    hours: '{{count}} h',
+    hoursMinutes: '{{hours}} h {{minutes}} min',
+    minutes: '{{count}} min',
+    breakfast: 'Breakfast included',
+    openNow: 'Open now · closes at {{time}}',
+  },
   tabs: { empty: 'Nothing here yet. Check back soon, new listings come in all the time.' },
   search: {
     label: 'Search',

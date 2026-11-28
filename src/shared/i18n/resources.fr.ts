@@ -117,7 +117,6 @@ export const fr: TranslationResource = {
       title: 'Use Guide Vérifié',
       explanation: "Responsable vérifié par Use Guide · abonné à l'offre Use Guide Vérifié.",
     },
-    featured: 'À la une',
     locales: {
       ptBR: 'Português (Brasil)',
       en: 'English',
@@ -387,6 +386,8 @@ export const fr: TranslationResource = {
   },
   favorites: {
     title: 'Mes favoris',
+    add: 'Ajouter aux favoris',
+    remove: 'Retirer des favoris',
     emptyTitle: 'Aucun favori enregistré',
     emptyDescription:
       'Vous n’avez encore rien enregistré. Explorez le guide et touchez le cœur pour garder ce qui vous plaît.',

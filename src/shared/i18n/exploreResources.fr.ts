@@ -1,6 +1,40 @@
 import type { ExploreTranslation } from './exploreResources';
 
 export const exploreFr: ExploreTranslation = {
+  sections: {
+    seeAll: 'Tout voir',
+    events: 'Événements à venir',
+    tours: 'Excursions',
+    restaurants: 'Où manger',
+    stays: 'Où dormir',
+    attractions: 'Attractions',
+    transfers: 'Transferts',
+    rentals: 'Locations',
+    tips: 'Conseils',
+  },
+  card: {
+    sponsored: 'Sponsorisé',
+    sponsoredTitle: 'Annonce sponsorisée',
+    sponsoredBody:
+      'Cet établissement a payé cet emplacement avec le forfait Use Guide Vérifié. L’ordre des autres résultats ne change pas, et payer ne change ni la note, ni les avis, ni le prix.',
+    sponsoredOk: 'Compris',
+    newListing: 'Nouveau sur Use Guide',
+    fromPrice: 'à partir de <b>{{price}}</b>',
+    fromPricePerson: 'à partir de <b>{{price}}</b> par personne',
+    fromPriceGroup: 'à partir de <b>{{price}}</b> par groupe',
+    fromPriceVehicle: 'à partir de <b>{{price}}</b> par véhicule',
+    fromPriceHour: 'à partir de <b>{{price}}</b> par heure',
+    feeIncluded: 'frais de service inclus',
+    freeEntry: 'Entrée gratuite',
+    freeCancelHours: 'Annulation gratuite jusqu’à {{count}} h avant',
+    freeCancelDays_one: 'Annulation gratuite jusqu’à {{count}} jour avant',
+    freeCancelDays_other: 'Annulation gratuite jusqu’à {{count}} jours avant',
+    hours: '{{count}} h',
+    hoursMinutes: '{{hours}} h {{minutes}} min',
+    minutes: '{{count}} min',
+    breakfast: 'Petit-déjeuner inclus',
+    openNow: 'Ouvert · ferme à {{time}}',
+  },
   tabs: { empty: 'Rien pour l’instant. Revenez bientôt, de nouvelles annonces arrivent souvent.' },
   search: {
     label: 'Rechercher',

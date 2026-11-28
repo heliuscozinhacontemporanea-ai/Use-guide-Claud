@@ -133,7 +133,6 @@ export interface TranslationResource {
       explanation: string;
     };
     /** Vaga paga identificada como tal (D11, CDC art. 36). */
-    featured: string;
     locales: {
       ptBR: string;
       en: string;
@@ -322,6 +321,8 @@ export interface TranslationResource {
   };
   favorites: {
     title: string;
+    add: string;
+    remove: string;
     emptyTitle: string;
     emptyDescription: string;
     removeItem: string;
@@ -394,7 +395,6 @@ const ptBR: TranslationResource = {
       explanation:
         'Responsável verificado pelo Use Guide · assinante do plano Use Guide Verificado.',
     },
-    featured: 'Destaque',
     locales: {
       ptBR: 'Português (Brasil)',
       en: 'English',
@@ -659,6 +659,8 @@ const ptBR: TranslationResource = {
   },
   favorites: {
     title: 'Meus favoritos',
+    add: 'Salvar nos favoritos',
+    remove: 'Tirar dos favoritos',
     emptyTitle: 'Nenhum favorito salvo',
     emptyDescription:
       'Você ainda não favoritou nenhum item. Explore o guia e toque no coração para guardar o que gostou.',

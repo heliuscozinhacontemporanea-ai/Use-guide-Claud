@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { SearchPill } from '../../../ui/components/SearchPill';
@@ -10,10 +10,12 @@ import type { GuideItem } from '../types/guide';
 import { ExploreSection } from './explore/ExploreSection';
 import { EXPLORE_SECTIONS } from './explore/exploreSections';
 import { PullRefreshIndicator } from './explore/PullRefreshIndicator';
+import { SponsoredInfoSheet } from './SponsoredInfoSheet';
 
 interface ExploreViewProps {
   onSelectItem: (item: GuideItem) => void;
   onOpenSearch: () => void;
+  renderFavorite?: (item: GuideItem) => ReactNode;
 }
 
 const SEARCH_PHRASES = [
@@ -26,11 +28,12 @@ const SEARCH_PHRASES = [
   'rentals',
 ] as const;
 
-export function ExploreView({ onSelectItem, onOpenSearch }: ExploreViewProps) {
+export function ExploreView({ onSelectItem, onOpenSearch, renderFavorite }: ExploreViewProps) {
   const { t } = useTranslation();
   const { goTo } = useLocalizedRouting();
   const { items, events, featured, loading, error, retry } = useGuideCatalog();
   const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
+  const [sponsoredInfo, setSponsoredInfo] = useState(false);
 
   const sectionFor = useExploreSections({ items, events, featured });
   const sections = useMemo(
@@ -60,26 +63,26 @@ export function ExploreView({ onSelectItem, onOpenSearch }: ExploreViewProps) {
           <SearchPill label={t('explore.search.label')} phrases={phrases} onClick={onOpenSearch} />
         </div>
 
-        {sections.map(({ config, items: sectionItems, featuredIds }) => (
+        {sections.map(({ config, items: sectionItems, featuredIds }, index) => (
           <ExploreSection
             key={config.category}
-            title={config.title}
+            title={t(config.titleKey)}
             onSeeAll={() => goTo(config.route)}
             items={sectionItems}
             featuredIds={featuredIds}
-            variant={config.variant}
-            skeletonWrapClassName={config.skeletonWrapClassName}
-            skeletonClassName={config.skeletonClassName}
             loading={loading}
             error={error}
             onRetry={retry}
             onSelectItem={onSelectItem}
-            emptyMessage={config.emptyMessage}
+            onSponsoredInfo={() => setSponsoredInfo(true)}
+            renderFavorite={renderFavorite}
+            priority={index === 0}
           />
         ))}
 
         <LiveConditions />
       </div>
+      <SponsoredInfoSheet open={sponsoredInfo} onOpenChange={setSponsoredInfo} />
     </>
   );
 }

@@ -1,5 +1,6 @@
-import React from 'react';
 import { ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { TextButton } from '../../../ui/components/TextButton';
 
 interface SectionTitleProps {
   title: string;
@@ -7,19 +8,21 @@ interface SectionTitleProps {
   onSeeAll?: () => void;
 }
 
+/** Título de seção das vitrines (DESIGN.md P4, D37): `text-title` e "Ver todos" em texto. */
 export function SectionTitle({ title, subtitle, onSeeAll }: SectionTitleProps) {
+  const { t } = useTranslation();
   return (
-    <div className="px-10 mb-2 mt-4 flex items-end justify-between">
-      <div>
-        <h2 className="text-2xl font-display font-bold tracking-tight">{title}</h2>
-        {subtitle && <p className="text-xs text-white/50 font-medium">{subtitle}</p>}
+    <div className="px-4 min-h-11 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-title font-semibold text-ink truncate">{title}</h2>
+        {subtitle && <p className="text-meta text-ink-muted">{subtitle}</p>}
       </div>
-      <button
-        onClick={onSeeAll}
-        className="text-[10px] text-teal-400 font-black flex items-center gap-1 uppercase tracking-widest bg-teal-500/10 px-4 py-2 rounded-full border border-teal-500/20 active:scale-95 transition-transform"
-      >
-        Ver Tudo <ChevronRight size={12} strokeWidth={3} />
-      </button>
+      {onSeeAll && (
+        <TextButton tone="accent" onClick={onSeeAll} className="shrink-0 gap-0.5">
+          {t('explore.sections.seeAll')}
+          <ChevronRight size={16} aria-hidden="true" />
+        </TextButton>
+      )}
     </div>
   );
 }

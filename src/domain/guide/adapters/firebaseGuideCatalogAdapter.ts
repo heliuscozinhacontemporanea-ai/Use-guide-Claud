@@ -1,5 +1,6 @@
 import { subscribeToCollectionUseCase } from '../../database';
 import { GuideCatalogPort, GuideCatalogSnapshot } from '../ports/guideCatalogPort';
+import { parseCardSummary } from '../types/cardSummary';
 import type { FeaturedListings } from '../types/featuredListing';
 import type { GuideDeclinedLink, GuideItem } from '../types/guide';
 
@@ -20,6 +21,7 @@ export function mapGuideItem(record: Record<string, unknown>): GuideItem {
     location: typeof record.location === 'string' ? record.location : '',
     rating: typeof record.rating === 'number' ? record.rating : undefined,
     reviewCount: typeof record.reviewCount === 'number' ? record.reviewCount : undefined,
+    cardSummary: parseCardSummary(record.cardSummary),
     googleMapsType: typeof record.googleMapsType === 'string' ? record.googleMapsType : undefined,
     mapLink: typeof record.mapLink === 'string' ? record.mapLink : undefined,
     instagramLink: typeof record.instagramLink === 'string' ? record.instagramLink : undefined,
