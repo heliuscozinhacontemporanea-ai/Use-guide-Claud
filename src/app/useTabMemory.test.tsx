@@ -27,4 +27,15 @@ describe('useTabMemory (P23)', () => {
     rerender({ location: at('/admin', '') });
     expect(result.current('explore')).toEqual({ routeKey: 'guide', search: '' });
   });
+
+  it('a página do destino fica na Explorar, com o destino guardado (D37)', () => {
+    const { result } = renderHook(({ location }) => useTabMemory(location), {
+      initialProps: { location: at('/en/destinations/prea', '?item=x&type=item') },
+    });
+    expect(result.current('explore')).toEqual({
+      routeKey: 'explore',
+      search: '?item=x&type=item',
+      destinationSlug: 'prea',
+    });
+  });
 });

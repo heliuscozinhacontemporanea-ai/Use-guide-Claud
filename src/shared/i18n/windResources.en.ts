@@ -18,5 +18,11 @@ export const windEn: WindTranslation = {
     lightRain: 'Light rain',
     rain: 'Rain',
   },
+  now: {
+    title: 'Now in {{name}}',
+    live: 'live',
+    wind: '{{speed}} kn {{direction}}',
+    temperature: '{{value}} °C',
+  },
   map: { title: 'Wind map', error: "We couldn't update the wind on the map." },
 };

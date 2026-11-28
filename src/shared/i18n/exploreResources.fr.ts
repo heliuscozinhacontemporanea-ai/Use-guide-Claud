@@ -1,6 +1,72 @@
 import type { ExploreTranslation } from './exploreResources';
 
 export const exploreFr: ExploreTranslation = {
+  destinations: {
+    title: 'Destinations',
+    jericoacoara: {
+      tagline: 'Dunes, lagons et coucher de soleil',
+      description:
+        'Village de plage avec des dunes, des lagons d’eau douce et du vent presque toute l’année.',
+    },
+    prea: {
+      tagline: 'Capitale du kite',
+      description: 'Plage venteuse aux eaux peu profondes, lieu de rendez-vous des kitesurfeurs.',
+    },
+    barrinha: {
+      tagline: 'Rivière, mangrove et calme',
+      description:
+        'Village paisible où la rivière rejoint la mer, avec la mangrove et les bateaux de pêcheurs.',
+    },
+  },
+  destination: {
+    kicker: 'Destination · Ceará',
+    nowIn: 'En ce moment à {{name}}',
+    tripTitle: 'Votre voyage complet',
+    howToGetThere: 'Comment venir',
+    whereToStay: 'Où dormir',
+    whatToDo: 'Que faire',
+    whereToEat: 'Où manger',
+    transfers_zero: 'Aucun transfert',
+    transfers_one: '{{count}} transfert',
+    transfers_other: '{{count}} transferts',
+    stays_zero: 'Aucun hébergement',
+    stays_one: '{{count}} hébergement',
+    stays_other: '{{count}} hébergements',
+    experiences_zero: 'Aucune expérience',
+    experiences_one: '{{count}} expérience',
+    experiences_other: '{{count}} expériences',
+    restaurants_zero: 'Aucun restaurant',
+    restaurants_one: '{{count}} restaurant',
+    restaurants_other: '{{count}} restaurants',
+    experiencesIn: 'Expériences à {{name}}',
+    servicesIn: 'Services à {{name}}',
+    tipsIn: 'Conseils pour {{name}}',
+    notFound: 'Destination introuvable.',
+    notFoundHint: 'Elle a peut-être changé d’adresse. Voyez les destinations dans Explorer.',
+    back: 'Retour à Explorer',
+  },
+  context: {
+    all: 'Toutes les destinations',
+    choose: 'Choisir une destination',
+    options_zero: 'Aucune option',
+    options_one: '{{count}} option',
+    options_other: '{{count}} options',
+  },
+  trip: {
+    question: 'Quand venez-vous à {{name}} ?',
+    hint: 'Avec vos dates, nous montrons ce qui se passe pendant votre séjour et ce qu’il faut réserver avant.',
+    chooseDates: 'Choisir les dates',
+    alreadyHere: 'Je suis déjà à {{name}}',
+    justLooking: 'Je regarde seulement',
+    arrival: 'Arrivée',
+    departure: 'Départ',
+    saveDates: 'Enregistrer les dates',
+    datesChip: 'Votre voyage : {{range}}',
+    hereChip: 'Vous êtes à {{name}}',
+    change: 'Modifier',
+    deviceOnly: 'Reste uniquement sur cet appareil ; Use Guide ne le reçoit pas.',
+    invalidRange: 'Le départ doit être après l’arrivée.',
+  },
   sections: {
     seeAll: 'Tout voir',
     events: 'Événements à venir',

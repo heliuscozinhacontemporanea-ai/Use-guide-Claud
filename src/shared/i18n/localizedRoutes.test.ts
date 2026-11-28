@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SUPPORTED_LOCALES } from './locale';
 import {
+  destinationPath,
   LOCALIZED_ROUTES,
   localizedPath,
+  parseDestinationPath,
   parseLocalizedPath,
   ROUTE_KEYS,
   resolveLocaleFromPathname,
@@ -36,6 +38,20 @@ describe('localizedRoutes', () => {
     );
     expect(switchLocalePath('/en', '', 'pt-BR')).toBe('/');
     expect(switchLocalePath('/admin', '', 'en')).toBe('/en');
+  });
+
+  it('página do destino: base traduzida e slug do lugar (D37)', () => {
+    expect(destinationPath('barrinha-de-baixo', 'fr')).toBe('/fr/destinations/barrinha-de-baixo');
+    expect(parseDestinationPath('/destinos/jericoacoara/')).toEqual({
+      locale: 'pt-BR',
+      slug: 'jericoacoara',
+    });
+    expect(parseDestinationPath('/en/destinations/Prea')).toBeNull();
+    expect(parseDestinationPath('/destinos/a/b')).toBeNull();
+    expect(resolveLocaleFromPathname('/en/destinations/prea')).toBe('en');
+    expect(switchLocalePath('/destinos/prea', '?item=1', 'en')).toBe(
+      '/en/destinations/prea?item=1'
+    );
   });
 
   it('favoritos e reservas não são páginas: abrem no menu lateral', () => {

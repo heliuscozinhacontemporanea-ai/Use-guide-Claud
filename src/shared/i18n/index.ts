@@ -17,8 +17,11 @@ export {
 } from './initialLocale';
 export { onLocaleChoice, saveLocaleChoice, type LocaleChoiceSource } from './localeChoice';
 export {
+  DESTINATION_BASE_PATHS,
+  destinationPath,
   LOCALIZED_ROUTES,
   localizedPath,
+  parseDestinationPath,
   parseLocalizedPath,
   ROUTE_KEYS,
   resolveLocaleFromPathname,

@@ -26,3 +26,20 @@ describe('créditos das fontes do app', () => {
     }
   });
 });
+
+const destinationsDir = path.resolve(__dirname, '../../../assets/destinations');
+
+describe('créditos das fotos dos destinos (D37)', () => {
+  it('toda foto padrão de destino tem crédito com autor, link do Commons e licença CC', () => {
+    const photos = readdirSync(destinationsDir).filter((file) => file.endsWith('.webp'));
+    expect(photos.length).toBeGreaterThan(0);
+    for (const file of photos) {
+      const slug = file.replace(/^dest-/, '').replace(/\.webp$/, '');
+      const credit = CREDITS.find((entry) => slug.startsWith(entry.id.replace(/^photo-/, '')));
+      expect(credit, file).toBeDefined();
+      expect(credit?.url).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(credit?.license).toMatch(/^CC BY/);
+      expect(credit?.text).toContain('creativecommons.org/licenses/');
+    }
+  });
+});

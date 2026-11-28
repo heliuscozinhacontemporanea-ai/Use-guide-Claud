@@ -55,15 +55,44 @@ export function parseLocalizedPath(
   return null;
 }
 
+/**
+ * Página de um destino (D37): base traduzida e o slug do destino, que é nome de lugar e não se traduz
+ * (`/destinos/jericoacoara`, `/en/destinations/jericoacoara`).
+ */
+export const DESTINATION_BASE_PATHS: Record<Locale, string> = {
+  'pt-BR': '/destinos',
+  en: '/en/destinations',
+  fr: '/fr/destinations',
+};
+
+const DESTINATION_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function destinationPath(slug: string, locale: Locale): string {
+  return `${DESTINATION_BASE_PATHS[locale]}/${slug}`;
+}
+
+export function parseDestinationPath(pathname: string): { locale: Locale; slug: string } | null {
+  const normalized = normalizePathname(pathname);
+  for (const locale of SUPPORTED_LOCALES) {
+    const base = `${DESTINATION_BASE_PATHS[locale]}/`;
+    if (!normalized.startsWith(base)) continue;
+    const slug = normalized.slice(base.length);
+    return DESTINATION_SLUG.test(slug) && slug.length <= 60 ? { locale, slug } : null;
+  }
+  return null;
+}
+
 /** Mesma página em outro idioma, preservando a query (ex: `?item=&type=`). Fora do mapa, vai para a home. */
 export function switchLocalePath(pathname: string, search: string, target: Locale): string {
+  const destination = parseDestinationPath(pathname);
+  if (destination) return `${destinationPath(destination.slug, target)}${search}`;
   const parsed = parseLocalizedPath(pathname);
   const basePath = localizedPath(parsed?.routeKey ?? 'explore', target);
   return `${basePath}${search}`;
 }
 
 export function resolveLocaleFromPathname(pathname: string): Locale | null {
-  return parseLocalizedPath(pathname)?.locale ?? null;
+  return parseLocalizedPath(pathname)?.locale ?? parseDestinationPath(pathname)?.locale ?? null;
 }
 
 export { DEFAULT_LOCALE };

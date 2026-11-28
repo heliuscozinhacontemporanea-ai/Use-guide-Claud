@@ -70,9 +70,19 @@ export default defineConfig(() => {
           // Push (D25): trata `push` e o toque na notificação (public/push-sw.js).
           importScripts: ['/push-sw.js'],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+          // Fotos dos destinos (D37) só baixam quando aparecem; não entram na instalação do app.
+          globIgnores: ['**/dest-*.webp'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallbackDenylist: [/^\/__/, /^\/api/],
           runtimeCaching: [
+            {
+              urlPattern: /\/assets\/dest-[\w-]+\.webp$/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'destination-photos',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              },
+            },
             {
               urlPattern: /^https:\/\/unpkg\.com\/leaflet@.*/i,
               handler: 'CacheFirst',

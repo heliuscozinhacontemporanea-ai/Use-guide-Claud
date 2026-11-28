@@ -2,9 +2,7 @@ import { Handshake, Search, User as UserIcon } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { screenTitleKey } from '../../shared/constants/navigation';
 import { Z_INDEX } from '../../shared/constants/zIndex';
-import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import { cn } from '../../shared/utils/cn';
 import { FADE, SPRING } from '../motion/tokens';
 
@@ -14,7 +12,9 @@ interface HeaderProps {
   onMenuToggle: () => void;
   /** A página rolou: o topo vira barra fixa com vidro (§5.1). */
   isScrolled?: boolean;
-  /** O título grande saiu de vista: o nome da tela aparece no meio da barra (D37). */
+  /** Nome da tela, que aparece no meio da barra quando o título grande sai de vista (D37). */
+  title?: string | null;
+  /** O título grande saiu de vista. */
   showTitle?: boolean;
   onAdminOpen?: () => void;
   isAdmin?: boolean;
@@ -38,6 +38,7 @@ export function Header({
   isMenuOpen,
   onMenuToggle,
   isScrolled = false,
+  title = null,
   showTitle = false,
   onAdminOpen,
   isAdmin = false,
@@ -46,9 +47,7 @@ export function Header({
   notificationSlot,
 }: HeaderProps) {
   const { t } = useTranslation();
-  const { routeKey } = useLocalizedRouting();
   const reduceMotion = useReducedMotion();
-  const titleKey = screenTitleKey(routeKey);
   const showPanel = Boolean(account) && (isAdmin || isPartner);
 
   return (
@@ -96,16 +95,16 @@ export function Header({
           className="absolute inset-x-28 inset-y-0 flex items-center justify-center pointer-events-none"
         >
           <AnimatePresence>
-            {showTitle && titleKey && (
+            {showTitle && title && (
               <motion.span
-                key={titleKey}
+                key={title}
                 initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
                 transition={reduceMotion ? FADE : SPRING}
                 className="text-title font-semibold text-ink truncate"
               >
-                {t(titleKey)}
+                {title}
               </motion.span>
             )}
           </AnimatePresence>

@@ -318,6 +318,11 @@ export const en: TranslationResource = {
           'Everything you need to know: tourism fee, how to get there, best season, transfers and essential tips.',
       },
     },
+    destination: {
+      title: '{{name}}: things to do, where to stay and eat | Use Guide',
+      description:
+        'Tours, events, stays, restaurants, transfers and rentals in {{name}}, with verified reviews and booking in the app.',
+    },
     item: {
       title: '{{name}} | {{place}} Guide',
       description: 'Everything about {{name}} on Use Guide.',

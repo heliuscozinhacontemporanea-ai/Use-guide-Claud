@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { UserRole } from '../domain/auth';
-import { useGuideCatalog } from '../domain/guide';
+import { destinationBySlug, useGuideCatalog } from '../domain/guide';
 import { NotificationBell } from '../domain/notifications';
 import { useAccount, useAccountEntry } from '../domain/user';
 import { ACCOUNT_ACTION_PATH } from '../shared/constants/accountActionPath';
@@ -54,7 +54,7 @@ export function AppRouter() {
   const isAdmin = user?.role === UserRole.ADMIN;
 
   const location = useLocation();
-  const { routeKey } = useLocalizedRouting();
+  const { routeKey, destinationSlug } = useLocalizedRouting();
   const titleKey = screenTitleKey(routeKey);
   // Trocar de pílula dentro de Experiências ou Serviços não troca de página (só a lista muda).
   const tab = tabOfRoute(routeKey);
@@ -252,6 +252,7 @@ export function AppRouter() {
                 isMenuOpen={isMenuOpen}
                 onMenuToggle={() => (isMenuOpen ? closeMenu() : openMenu())}
                 isScrolled={isScrolled}
+                title={titleKey ? t(titleKey) : (destinationBySlug(destinationSlug)?.name ?? null)}
                 showTitle={isPastTitle}
                 onAdminOpen={handleAdminOpen}
                 isAdmin={isAdmin}

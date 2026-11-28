@@ -53,6 +53,27 @@ describe('SeoHtmlService.buildMetadata', () => {
     expect(meta.robots).toBeUndefined();
   });
 
+  it('página do destino: título, canonical por idioma e JSON-LD de destino (D37)', async () => {
+    const { service } = createService();
+    const metadata = await service.buildMetadata('/en/destinations/prea', {});
+    expect(metadata.title).toBe('Preá: things to do, where to stay and eat | Use Guide');
+    expect(metadata.canonicalUrl).toMatch(/\/en\/destinations\/prea$/);
+    expect(metadata.alternates?.map((alternate) => alternate.hreflang)).toEqual([
+      'pt-BR',
+      'en',
+      'fr',
+      'x-default',
+    ]);
+    expect(metadata.structuredData).toMatchObject({ '@type': 'TouristDestination', name: 'Preá' });
+    expect(metadata.robots).toBeUndefined();
+  });
+
+  it('destino fora da curadoria não é indexado', async () => {
+    const { service } = createService();
+    const metadata = await service.buildMetadata('/destinos/outro-lugar', {});
+    expect(metadata.robots).toBe('noindex, follow');
+  });
+
   it('marca rota desconhecida como noindex', async () => {
     const { service } = createService();
     const meta = await service.buildMetadata('/qualquer-coisa', {});

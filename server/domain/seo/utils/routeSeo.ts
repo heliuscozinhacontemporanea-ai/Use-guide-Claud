@@ -241,3 +241,22 @@ export const NON_LOCALIZED_ROUTE_SEO: Record<string, SeoMetadata> = {
     type: 'website',
   },
 };
+
+/** Página do destino (D37), com `{{name}}` no lugar do nome. Iguais a `seo.destination` do i18n. */
+export const DESTINATION_SEO_TEXTS: Record<Locale, RouteText> = {
+  'pt-BR': {
+    title: '{{name}}: o que fazer, onde ficar e onde comer | Use Guide',
+    description:
+      'Passeios, eventos, hospedagem, restaurantes, translados e aluguéis em {{name}}, com avaliações verificadas e reserva pelo app.',
+  },
+  en: {
+    title: '{{name}}: things to do, where to stay and eat | Use Guide',
+    description:
+      'Tours, events, stays, restaurants, transfers and rentals in {{name}}, with verified reviews and booking in the app.',
+  },
+  fr: {
+    title: '{{name}} : que faire, où dormir et où manger | Use Guide',
+    description:
+      'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
+  },
+};

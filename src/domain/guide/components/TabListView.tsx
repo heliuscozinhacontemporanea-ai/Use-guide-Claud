@@ -5,9 +5,13 @@ import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../../shared/i18n';
 import { FilterPills } from '../../../ui/components/FilterPills';
 import { Skeleton } from '../../../ui/components/Skeleton';
+import { destinationBySlug } from '../data/destinations';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
+import { useDestinationContextStore } from '../stores/destinationContextStore';
 import type { GuideItem } from '../types/guide';
+import { scopeToDestination } from '../utils/destinationListing';
 import { orderTabListing } from '../utils/tabListing';
+import { DestinationContextBar } from './destinations/DestinationContextBar';
 import { ShowcaseCard } from './ShowcaseCard';
 import { SponsoredInfoSheet } from './SponsoredInfoSheet';
 
@@ -26,16 +30,24 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
   const { t } = useTranslation();
   const { goTo } = useLocalizedRouting();
   const { items, events, featured, loading } = useGuideCatalog();
+  const destination = destinationBySlug(useDestinationContextStore((state) => state.slug));
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
   const filters = TAB_FILTERS[tab];
 
   const { items: list, featuredIds } = useMemo(
-    () => orderTabListing(routeKey, items, events, featured),
-    [routeKey, items, events, featured]
+    () =>
+      orderTabListing(
+        routeKey,
+        scopeToDestination(items, destination),
+        scopeToDestination(events, destination),
+        featured
+      ),
+    [routeKey, items, events, featured, destination]
   );
 
   return (
     <div className="pb-32 relative z-10 space-y-3">
+      <DestinationContextBar count={list.length} />
       <FilterPills
         label={t(`navigation.${tab}`)}
         value={routeKey}

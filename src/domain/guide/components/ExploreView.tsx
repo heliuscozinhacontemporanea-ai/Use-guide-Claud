@@ -1,12 +1,13 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { SearchPill } from '../../../ui/components/SearchPill';
-import { LiveConditions } from '../../climawind/components/LiveConditions';
 import { useExploreSections } from '../hooks/useExploreSections';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
 import type { GuideItem } from '../types/guide';
+import { DestinationsRail } from './destinations/DestinationsRail';
 import { ExploreSection } from './explore/ExploreSection';
 import { EXPLORE_SECTIONS } from './explore/exploreSections';
 import { PullRefreshIndicator } from './explore/PullRefreshIndicator';
@@ -16,6 +17,8 @@ interface ExploreViewProps {
   onSelectItem: (item: GuideItem) => void;
   onOpenSearch: () => void;
   renderFavorite?: (item: GuideItem) => ReactNode;
+  /** Condições do vento, do domínio climawind, montadas em src/app. */
+  conditions?: ReactNode;
 }
 
 const SEARCH_PHRASES = [
@@ -28,10 +31,16 @@ const SEARCH_PHRASES = [
   'rentals',
 ] as const;
 
-export function ExploreView({ onSelectItem, onOpenSearch, renderFavorite }: ExploreViewProps) {
+export function ExploreView({
+  onSelectItem,
+  onOpenSearch,
+  renderFavorite,
+  conditions,
+}: ExploreViewProps) {
   const { t } = useTranslation();
-  const { goTo } = useLocalizedRouting();
-  const { items, events, featured, loading, error, retry } = useGuideCatalog();
+  const { goTo, destinationPathFor } = useLocalizedRouting();
+  const navigate = useNavigate();
+  const { items, events, featured, destinationPhotos, loading, error, retry } = useGuideCatalog();
   const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
 
@@ -63,6 +72,11 @@ export function ExploreView({ onSelectItem, onOpenSearch, renderFavorite }: Expl
           <SearchPill label={t('explore.search.label')} phrases={phrases} onClick={onOpenSearch} />
         </div>
 
+        <DestinationsRail
+          photos={destinationPhotos}
+          onOpen={(slug) => navigate(destinationPathFor(slug))}
+        />
+
         {sections.map(({ config, items: sectionItems, featuredIds }, index) => (
           <ExploreSection
             key={config.category}
@@ -80,7 +94,7 @@ export function ExploreView({ onSelectItem, onOpenSearch, renderFavorite }: Expl
           />
         ))}
 
-        <LiveConditions />
+        {conditions}
       </div>
       <SponsoredInfoSheet open={sponsoredInfo} onOpenChange={setSponsoredInfo} />
     </>

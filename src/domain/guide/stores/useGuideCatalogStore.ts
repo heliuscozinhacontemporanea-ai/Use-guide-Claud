@@ -7,6 +7,7 @@ interface GuideCatalogState {
   items: GuideItem[];
   events: GuideItem[];
   featured: FeaturedListings;
+  destinationPhotos: Record<string, string>;
   loading: boolean;
   error: string | null;
   subscriberCount: number;
@@ -19,6 +20,7 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
   items: [],
   events: [],
   featured: {},
+  destinationPhotos: {},
   loading: true,
   error: null,
   subscriberCount: 0,
@@ -32,11 +34,12 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
 
     if (current.subscriberCount === 0) {
       const unsubscribe = subscribeGuideCatalog(
-        ({ items, events, featured }) => {
+        ({ items, events, featured, destinationPhotos }) => {
           set({
             items,
             events,
             featured,
+            destinationPhotos,
             loading: false,
             error: null,
           });
@@ -88,6 +91,7 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
       items: [],
       events: [],
       featured: {},
+      destinationPhotos: {},
       loading: true,
       error: null,
       catalogUnsubscribe: null,
@@ -95,11 +99,12 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
 
     if (current.subscriberCount > 0) {
       const unsubscribe = subscribeGuideCatalog(
-        ({ items, events, featured }) => {
+        ({ items, events, featured, destinationPhotos }) => {
           set({
             items,
             events,
             featured,
+            destinationPhotos,
             loading: false,
             error: null,
           });

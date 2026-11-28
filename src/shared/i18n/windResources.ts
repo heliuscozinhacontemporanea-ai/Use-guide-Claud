@@ -11,6 +11,7 @@ export interface WindTranslation {
   };
   unit: { knots: string };
   conditions: { clear: string; partlyCloudy: string; fog: string; lightRain: string; rain: string };
+  now: { title: string; live: string; wind: string; temperature: string };
   map: { title: string; error: string };
 }
 
@@ -31,6 +32,12 @@ export const windPtBR: WindTranslation = {
     fog: 'Nevoeiro',
     lightRain: 'Chuva fraca',
     rain: 'Chuva',
+  },
+  now: {
+    title: 'Agora em {{name}}',
+    live: 'ao vivo',
+    wind: '{{speed}} nós {{direction}}',
+    temperature: '{{value}} °C',
   },
   map: { title: 'Mapa do vento', error: 'Não foi possível atualizar o vento no mapa.' },
 };

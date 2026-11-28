@@ -279,6 +279,8 @@ export interface TranslationResource {
       guide: { title: string; description: string };
     };
     /** Anúncio aberto (`?item=`): título e descrição da página. */
+    /** Página do destino (D37); `{{name}}` é o nome do lugar. */
+    destination: { title: string; description: string };
     item: { title: string; description: string };
     admin: { title: string; description: string };
     partners: { title: string; description: string };
@@ -600,6 +602,11 @@ const ptBR: TranslationResource = {
         description:
           'Tudo o que você precisa saber: taxa de turismo, como chegar, melhor época, traslados e dicas essenciais.',
       },
+    },
+    destination: {
+      title: '{{name}}: o que fazer, onde ficar e onde comer | Use Guide',
+      description:
+        'Passeios, eventos, hospedagem, restaurantes, translados e aluguéis em {{name}}, com avaliações verificadas e reserva pelo app.',
     },
     item: {
       title: '{{name}} | Guia {{place}}',

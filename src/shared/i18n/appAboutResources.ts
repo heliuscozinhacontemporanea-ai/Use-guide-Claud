@@ -12,6 +12,9 @@ export interface AppAboutTranslation {
   hamsterWork: string;
   interFontWork: string;
   outfitFontWork: string;
+  photoJericoacoaraWork: string;
+  photoPreaWork: string;
+  photoBarrinhaWork: string;
   creditBy: string;
   libraries: string;
   project: string;
@@ -34,6 +37,9 @@ export const appAboutPtBR: AppAboutTranslation = {
   hamsterWork: 'Animação do hamster na página não encontrada',
   interFontWork: 'Fonte Inter (textos do app)',
   outfitFontWork: 'Fonte Outfit (títulos)',
+  photoJericoacoaraWork: 'Foto de Jericoacoara (Pedra Furada), no cartão do destino',
+  photoPreaWork: 'Foto da Praia do Preá, no cartão do destino',
+  photoBarrinhaWork: 'Foto da Praia da Barrinha, no cartão do destino',
   creditBy: 'por {{author}} · {{source}}',
   libraries: 'Bibliotecas de código aberto',
   project: 'Página do projeto',

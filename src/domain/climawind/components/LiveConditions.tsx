@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigation, ChevronRight, ArrowUpRight, Map as MapIcon } from 'lucide-react';
 import { GlassCard } from '../../../ui/components/GlassCard';
 import { cn } from '../../../shared/utils/cn';
 import { ConditionsDetailModal } from './ConditionsDetailModal';
 import { WindMapModal } from './WindMapModal';
 import { useClimaWind } from '../hooks/useClimaWind';
+import { REGIONAL_LOCATION } from '../utils/regionalLocation';
 import { getWindColor, getWindBg } from '../../../shared/lib/weatherUtils';
-
-const REGIONAL_LOCATION = { id: 'regional', name: 'Previsões de Ventos', lat: -2.805, lon: -40.44 };
 
 export function LiveConditions() {
   const { data, loading } = useClimaWind(REGIONAL_LOCATION.lat, REGIONAL_LOCATION.lon);
@@ -168,7 +167,7 @@ export function LiveConditions() {
           <div ref={scrollRef} className="bg-black/20 p-4 pb-6 overflow-x-auto no-scrollbar">
             <div className="flex gap-2 isolate">
               {data.hourlyWind.map((h, i) => {
-                const now = new Date().getTime();
+                const now = Date.now();
                 const isCurrent =
                   h.timestamp >= now - 1000 * 60 * 30 && h.timestamp <= now + 1000 * 60 * 30;
 

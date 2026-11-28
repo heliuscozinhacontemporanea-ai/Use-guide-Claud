@@ -118,6 +118,26 @@ export function toFeaturedListings(
   return featured;
 }
 
+// Um documento por destino com curadoria (3 hoje); o limite só protege a escuta (AGENTS.md §6.4).
+const DESTINATION_PHOTOS_LIMIT = 20;
+
+/** `destinationPhotos/{slug}`: só fotos do Storage do app (https), nunca outro endereço. */
+export function toDestinationPhotos(
+  records: Array<{ id?: string; imageUrl?: unknown }>
+): Record<string, string> {
+  const photos: Record<string, string> = {};
+  for (const record of records) {
+    if (
+      typeof record.id === 'string' &&
+      typeof record.imageUrl === 'string' &&
+      record.imageUrl.startsWith('https://')
+    ) {
+      photos[record.id] = record.imageUrl;
+    }
+  }
+  return photos;
+}
+
 export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
   subscribe(
     onUpdate: (snapshot: GuideCatalogSnapshot) => void,
@@ -126,6 +146,7 @@ export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
     let items: GuideItem[] = [];
     let events: GuideItem[] = [];
     let featured: FeaturedListings = {};
+    let destinationPhotos: Record<string, string> = {};
 
     // Só avisa quando itens e eventos já chegaram uma vez: com a lista de eventos ainda vazia, um
     // link direto para um evento seria dado como "não encontrado" e perderia o endereço.
@@ -137,6 +158,7 @@ export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
         items,
         events,
         featured,
+        destinationPhotos,
       });
     };
 
@@ -204,10 +226,31 @@ export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
       FEATURED_LISTS_LIMIT
     );
 
+    // Foto trocada pelo admin é complemento: se a leitura falhar, ficam as fotos padrão.
+    const unsubscribeDestinationPhotos = subscribeToCollectionUseCase<{
+      id?: string;
+      imageUrl?: unknown;
+    }>(
+      'destinationPhotos',
+      (records) => {
+        destinationPhotos = toDestinationPhotos(records);
+        emit();
+      },
+      (error) => {
+        console.error('[FirebaseGuideCatalogAdapter.destinationPhotos]', error);
+        destinationPhotos = {};
+        emit();
+      },
+      undefined,
+      undefined,
+      DESTINATION_PHOTOS_LIMIT
+    );
+
     return () => {
       unsubscribeItems();
       unsubscribeEvents();
       unsubscribeFeatured();
+      unsubscribeDestinationPhotos();
     };
   }
 }

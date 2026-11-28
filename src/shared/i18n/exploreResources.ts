@@ -1,5 +1,69 @@
 // Explorar v3 (D37): vitrine, abas Experiências e Serviços, destinos e cartão de vitrine.
 export interface ExploreTranslation {
+  destinations: {
+    title: string;
+    jericoacoara: {
+      tagline: string;
+      description: string;
+    };
+    prea: {
+      tagline: string;
+      description: string;
+    };
+    barrinha: {
+      tagline: string;
+      description: string;
+    };
+  };
+  destination: {
+    kicker: string;
+    nowIn: string;
+    tripTitle: string;
+    howToGetThere: string;
+    whereToStay: string;
+    whatToDo: string;
+    whereToEat: string;
+    transfers_zero: string;
+    transfers_one: string;
+    transfers_other: string;
+    stays_zero: string;
+    stays_one: string;
+    stays_other: string;
+    experiences_zero: string;
+    experiences_one: string;
+    experiences_other: string;
+    restaurants_zero: string;
+    restaurants_one: string;
+    restaurants_other: string;
+    experiencesIn: string;
+    servicesIn: string;
+    tipsIn: string;
+    notFound: string;
+    notFoundHint: string;
+    back: string;
+  };
+  context: {
+    all: string;
+    choose: string;
+    options_zero: string;
+    options_one: string;
+    options_other: string;
+  };
+  trip: {
+    question: string;
+    hint: string;
+    chooseDates: string;
+    alreadyHere: string;
+    justLooking: string;
+    arrival: string;
+    departure: string;
+    saveDates: string;
+    datesChip: string;
+    hereChip: string;
+    change: string;
+    deviceOnly: string;
+    invalidRange: string;
+  };
   tabs: { empty: string };
   sections: {
     seeAll: string;
@@ -47,6 +111,71 @@ export interface ExploreTranslation {
 }
 
 export const explorePtBR: ExploreTranslation = {
+  destinations: {
+    title: 'Destinos',
+    jericoacoara: {
+      tagline: 'Dunas, lagoas e pôr do sol',
+      description: 'Vila de praia com dunas, lagoas de água doce e vento quase o ano todo.',
+    },
+    prea: {
+      tagline: 'Capital do kite',
+      description: 'Praia de vento forte e mar raso, ponto de encontro de quem pratica kitesurf.',
+    },
+    barrinha: {
+      tagline: 'Rio, mangue e sossego',
+      description:
+        'Vilarejo tranquilo onde o rio encontra o mar, com mangue e barcos de pescadores.',
+    },
+  },
+  destination: {
+    kicker: 'Destino · Ceará',
+    nowIn: 'Agora em {{name}}',
+    tripTitle: 'Sua viagem completa',
+    howToGetThere: 'Como chegar',
+    whereToStay: 'Onde ficar',
+    whatToDo: 'O que fazer',
+    whereToEat: 'Onde comer',
+    transfers_zero: 'Nenhum translado',
+    transfers_one: '{{count}} translado',
+    transfers_other: '{{count}} translados',
+    stays_zero: 'Nenhuma hospedagem',
+    stays_one: '{{count}} hospedagem',
+    stays_other: '{{count}} hospedagens',
+    experiences_zero: 'Nenhuma experiência',
+    experiences_one: '{{count}} experiência',
+    experiences_other: '{{count}} experiências',
+    restaurants_zero: 'Nenhum restaurante',
+    restaurants_one: '{{count}} restaurante',
+    restaurants_other: '{{count}} restaurantes',
+    experiencesIn: 'Experiências em {{name}}',
+    servicesIn: 'Serviços em {{name}}',
+    tipsIn: 'Dicas para {{name}}',
+    notFound: 'Destino não encontrado.',
+    notFoundHint: 'Ele pode ter mudado de endereço. Veja os destinos na Explorar.',
+    back: 'Voltar para Explorar',
+  },
+  context: {
+    all: 'Todos os destinos',
+    choose: 'Escolher destino',
+    options_zero: 'Nenhuma opção',
+    options_one: '{{count}} opção',
+    options_other: '{{count}} opções',
+  },
+  trip: {
+    question: 'Quando você vem a {{name}}?',
+    hint: 'Com as datas, mostramos o que acontece nos seus dias e o que reservar antes.',
+    chooseDates: 'Escolher datas',
+    alreadyHere: 'Já estou em {{name}}',
+    justLooking: 'Só estou olhando',
+    arrival: 'Chegada',
+    departure: 'Saída',
+    saveDates: 'Salvar datas',
+    datesChip: 'Sua viagem: {{range}}',
+    hereChip: 'Você está em {{name}}',
+    change: 'Alterar',
+    deviceOnly: 'Fica só neste aparelho; o Use Guide não recebe.',
+    invalidRange: 'A saída precisa ser depois da chegada.',
+  },
   sections: {
     seeAll: 'Ver todos',
     events: 'Próximos eventos',

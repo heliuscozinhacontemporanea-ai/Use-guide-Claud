@@ -326,6 +326,11 @@ export const fr: TranslationResource = {
           "Tout ce qu'il faut savoir : taxe touristique, comment venir, meilleure saison, transferts et conseils essentiels.",
       },
     },
+    destination: {
+      title: '{{name}} : que faire, où dormir et où manger | Use Guide',
+      description:
+        'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
+    },
     item: {
       title: '{{name}} | Guide {{place}}',
       description: 'Toutes les informations sur {{name}} sur Use Guide.',
