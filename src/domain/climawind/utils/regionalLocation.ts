@@ -4,4 +4,6 @@ export const REGIONAL_LOCATION = {
   name: 'Previsões de Ventos',
   lat: -2.805,
   lon: -40.44,
+  /** Fuso dos três destinos (Ceará): horário do pôr do sol no "Agora em". */
+  timeZone: 'America/Fortaleza',
 };

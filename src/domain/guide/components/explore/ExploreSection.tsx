@@ -8,6 +8,7 @@ import { ShowcaseCard } from '../ShowcaseCard';
 interface ExploreSectionProps {
   title: string;
   onSeeAll: () => void;
+  seeAllGender?: 'female';
   items: GuideItem[];
   featuredIds: ReadonlySet<string>;
   loading: boolean;
@@ -24,6 +25,7 @@ interface ExploreSectionProps {
 export function ExploreSection({
   title,
   onSeeAll,
+  seeAllGender,
   items,
   featuredIds,
   loading,
@@ -38,7 +40,7 @@ export function ExploreSection({
   if (!loading && !error && items.length === 0) return null;
   return (
     <section className="space-y-2">
-      <SectionTitle title={title} onSeeAll={onSeeAll} />
+      <SectionTitle title={title} onSeeAll={onSeeAll} seeAllGender={seeAllGender} />
       <div className="px-4 flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory scroll-px-4">
         {error ? (
           <ErrorState message={error} onRetry={onRetry} />

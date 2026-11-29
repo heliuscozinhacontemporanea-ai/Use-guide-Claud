@@ -103,7 +103,7 @@ function DestinationRoute({ onSelectItem }: { onSelectItem: (item: GuideItem) =>
       slug={slug}
       onSelectItem={onSelectItem}
       renderFavorite={renderCardFavorite}
-      renderNow={(placeName) => <NowConditionsCard placeName={placeName} />}
+      renderNow={(place) => <NowConditionsCard placeName={place.name} placeKey={place.key} />}
     />
   );
 }

@@ -82,6 +82,7 @@ export function ExploreView({
             key={config.category}
             title={t(config.titleKey)}
             onSeeAll={() => goTo(config.route)}
+            seeAllGender={config.seeAllGender}
             items={sectionItems}
             featuredIds={featuredIds}
             loading={loading}

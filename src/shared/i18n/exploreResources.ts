@@ -17,7 +17,6 @@ export interface ExploreTranslation {
   };
   destination: {
     kicker: string;
-    nowIn: string;
     tripTitle: string;
     howToGetThere: string;
     whereToStay: string;
@@ -35,9 +34,16 @@ export interface ExploreTranslation {
     restaurants_zero: string;
     restaurants_one: string;
     restaurants_other: string;
+    /** Preposição por destino (context do i18next): "no Preá", "na Barrinha de Baixo". */
     experiencesIn: string;
+    experiencesIn_prea: string;
+    experiencesIn_barrinha: string;
     servicesIn: string;
+    servicesIn_prea: string;
+    servicesIn_barrinha: string;
     tipsIn: string;
+    tipsIn_prea: string;
+    tipsIn_barrinha: string;
     notFound: string;
     notFoundHint: string;
     back: string;
@@ -51,15 +57,21 @@ export interface ExploreTranslation {
   };
   trip: {
     question: string;
+    question_prea: string;
+    question_barrinha: string;
     hint: string;
     chooseDates: string;
     alreadyHere: string;
+    alreadyHere_prea: string;
+    alreadyHere_barrinha: string;
     justLooking: string;
     arrival: string;
     departure: string;
     saveDates: string;
     datesChip: string;
     hereChip: string;
+    hereChip_prea: string;
+    hereChip_barrinha: string;
     change: string;
     deviceOnly: string;
     invalidRange: string;
@@ -67,6 +79,8 @@ export interface ExploreTranslation {
   tabs: { empty: string };
   sections: {
     seeAll: string;
+    /** "Ver todas" quando a seção é de palavra feminina (experiências, atrações, dicas). */
+    seeAll_female: string;
     events: string;
     tours: string;
     restaurants: string;
@@ -129,7 +143,6 @@ export const explorePtBR: ExploreTranslation = {
   },
   destination: {
     kicker: 'Destino · Ceará',
-    nowIn: 'Agora em {{name}}',
     tripTitle: 'Sua viagem completa',
     howToGetThere: 'Como chegar',
     whereToStay: 'Onde ficar',
@@ -148,8 +161,14 @@ export const explorePtBR: ExploreTranslation = {
     restaurants_one: '{{count}} restaurante',
     restaurants_other: '{{count}} restaurantes',
     experiencesIn: 'Experiências em {{name}}',
+    experiencesIn_prea: 'Experiências no {{name}}',
+    experiencesIn_barrinha: 'Experiências na {{name}}',
     servicesIn: 'Serviços em {{name}}',
+    servicesIn_prea: 'Serviços no {{name}}',
+    servicesIn_barrinha: 'Serviços na {{name}}',
     tipsIn: 'Dicas para {{name}}',
+    tipsIn_prea: 'Dicas para o {{name}}',
+    tipsIn_barrinha: 'Dicas para a {{name}}',
     notFound: 'Destino não encontrado.',
     notFoundHint: 'Ele pode ter mudado de endereço. Veja os destinos na Explorar.',
     back: 'Voltar para Explorar',
@@ -163,21 +182,28 @@ export const explorePtBR: ExploreTranslation = {
   },
   trip: {
     question: 'Quando você vem a {{name}}?',
+    question_prea: 'Quando você vem ao {{name}}?',
+    question_barrinha: 'Quando você vem à {{name}}?',
     hint: 'Com as datas, mostramos o que acontece nos seus dias e o que reservar antes.',
     chooseDates: 'Escolher datas',
     alreadyHere: 'Já estou em {{name}}',
+    alreadyHere_prea: 'Já estou no {{name}}',
+    alreadyHere_barrinha: 'Já estou na {{name}}',
     justLooking: 'Só estou olhando',
     arrival: 'Chegada',
     departure: 'Saída',
     saveDates: 'Salvar datas',
     datesChip: 'Sua viagem: {{range}}',
     hereChip: 'Você está em {{name}}',
+    hereChip_prea: 'Você está no {{name}}',
+    hereChip_barrinha: 'Você está na {{name}}',
     change: 'Alterar',
     deviceOnly: 'Fica só neste aparelho; o Use Guide não recebe.',
     invalidRange: 'A saída precisa ser depois da chegada.',
   },
   sections: {
     seeAll: 'Ver todos',
+    seeAll_female: 'Ver todas',
     events: 'Próximos eventos',
     tours: 'Passeios',
     restaurants: 'Onde comer',

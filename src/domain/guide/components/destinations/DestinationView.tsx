@@ -11,6 +11,7 @@ import { useDestinationContextStore } from '../../stores/destinationContextStore
 import { useTripAnswerStore } from '../../stores/tripAnswerStore';
 import type { GuideItem } from '../../types/guide';
 import { destinationCounts, scopeToDestination } from '../../utils/destinationListing';
+import { orderWithFeatured } from '../../utils/featuredOrdering';
 import { orderTabListing } from '../../utils/tabListing';
 import { formatTripRange } from '../../utils/tripDates';
 import { ExploreSection } from '../explore/ExploreSection';
@@ -20,18 +21,20 @@ import { destinationPhoto } from './destinationPhoto';
 import { TripQuestionSheet } from './TripQuestionSheet';
 
 const RAIL_SIZE = 10;
+const NO_PAID_SLOTS: ReadonlySet<string> = new Set();
 
 interface DestinationViewProps {
   slug: string;
   onSelectItem: (item: GuideItem) => void;
   renderFavorite?: (item: GuideItem) => ReactNode;
-  /** "Agora em {destino}", do domínio de vento, montado em src/app. */
-  renderNow?: (placeName: string) => ReactNode;
+  /** "Agora em {destino}" do clima; `key` escolhe a preposição ("no Preá"). */
+  renderNow?: (place: { name: string; key: string }) => ReactNode;
 }
 
 /**
- * Página do destino (D37 item 6, prancha d12-b): foto, "Agora em", "Sua viagem completa" e as
- * experiências e os serviços do lugar. Na primeira visita, a pergunta "Quando você vem?" sobe por cima.
+ * Página do destino (D37 itens 6 e 7, prancha d12-b): foto, "Agora em", "Sua viagem completa", as
+ * experiências, os serviços e as dicas do lugar. Na primeira visita, a pergunta "Quando você vem?"
+ * sobe por cima.
  */
 export function DestinationView({
   slug,
@@ -66,6 +69,11 @@ export function DestinationView({
       counts: destinationCounts(items, events, destination),
       experiences: rail('experiences'),
       services: rail('services'),
+      // Dicas não são vendidas: sem vaga paga, só a ordem por nota.
+      tips: orderWithFeatured(scopedItems.filter((item) => item.category === 'tips')).items.slice(
+        0,
+        RAIL_SIZE
+      ),
     };
   }, [destination, items, events, featured]);
 
@@ -118,7 +126,10 @@ export function DestinationView({
                 ? t('explore.trip.datesChip', {
                     range: formatTripRange(tripAnswer.from, tripAnswer.to, i18n.language),
                   })
-                : t('explore.trip.hereChip', { name: destination.name })}
+                : t('explore.trip.hereChip', {
+                    name: destination.name,
+                    context: destination.textKey,
+                  })}
             </span>
             <TextButton tone="accent" onClick={() => setAskTrip(true)}>
               {t('explore.trip.change')}
@@ -127,7 +138,7 @@ export function DestinationView({
         )}
       </div>
 
-      {renderNow?.(destination.name)}
+      {renderNow?.({ name: destination.name, key: destination.textKey })}
 
       <section className="space-y-2">
         <SectionTitle title={t('explore.destination.tripTitle')} />
@@ -157,8 +168,12 @@ export function DestinationView({
       </section>
 
       <ExploreSection
-        title={t('explore.destination.experiencesIn', { name: destination.name })}
+        title={t('explore.destination.experiencesIn', {
+          name: destination.name,
+          context: destination.textKey,
+        })}
         onSeeAll={() => openTab('experiences')}
+        seeAllGender="female"
         items={lists.experiences.items}
         featuredIds={lists.experiences.featuredIds}
         loading={loading}
@@ -169,10 +184,29 @@ export function DestinationView({
         renderFavorite={renderFavorite}
       />
       <ExploreSection
-        title={t('explore.destination.servicesIn', { name: destination.name })}
+        title={t('explore.destination.servicesIn', {
+          name: destination.name,
+          context: destination.textKey,
+        })}
         onSeeAll={() => openTab('services')}
         items={lists.services.items}
         featuredIds={lists.services.featuredIds}
+        loading={loading}
+        error={error}
+        onRetry={retry}
+        onSelectItem={onSelectItem}
+        onSponsoredInfo={() => setSponsoredInfo(true)}
+        renderFavorite={renderFavorite}
+      />
+      <ExploreSection
+        title={t('explore.destination.tipsIn', {
+          name: destination.name,
+          context: destination.textKey,
+        })}
+        onSeeAll={() => goTo('guide')}
+        seeAllGender="female"
+        items={lists.tips}
+        featuredIds={NO_PAID_SLOTS}
         loading={loading}
         error={error}
         onRetry={retry}
@@ -191,6 +225,7 @@ export function DestinationView({
           }
         }}
         placeName={destination.name}
+        placeKey={destination.textKey}
         current={tripAnswer}
         onAnswer={(answer) => answerTrip(destination.slug, answer)}
       />

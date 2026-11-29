@@ -20,9 +20,12 @@ export const windFr: WindTranslation = {
   },
   now: {
     title: 'En ce moment à {{name}}',
+    title_prea: 'En ce moment à {{name}}',
+    title_barrinha: 'En ce moment à {{name}}',
     live: 'en direct',
     wind: '{{speed}} nœuds {{direction}}',
     temperature: '{{value}} °C',
+    sunset: 'Coucher du soleil',
   },
   map: { title: 'Carte du vent', error: 'Impossible de mettre à jour le vent sur la carte.' },
 };

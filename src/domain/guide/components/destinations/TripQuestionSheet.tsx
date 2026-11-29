@@ -15,12 +15,15 @@ export function TripQuestionSheet({
   open,
   onOpenChange,
   placeName,
+  placeKey,
   current,
   onAnswer,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   placeName: string;
+  /** Escolhe a preposição do lugar ("ao Preá", "à Barrinha"). */
+  placeKey: string;
   current: TripAnswer | undefined;
   onAnswer: (answer: TripAnswer) => void;
 }) {
@@ -50,7 +53,7 @@ export function TripQuestionSheet({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('explore.trip.question', { name: placeName })}
+      title={t('explore.trip.question', { name: placeName, context: placeKey })}
       description={t('explore.trip.hint')}
     >
       {pickingDates ? (
@@ -115,7 +118,7 @@ export function TripQuestionSheet({
             className={`${BUTTON_SECONDARY} w-full min-h-[52px] inline-flex items-center justify-center gap-2`}
           >
             <MapPin size={18} aria-hidden="true" />
-            {t('explore.trip.alreadyHere', { name: placeName })}
+            {t('explore.trip.alreadyHere', { name: placeName, context: placeKey })}
           </button>
           <TextButton
             tone="ink"
