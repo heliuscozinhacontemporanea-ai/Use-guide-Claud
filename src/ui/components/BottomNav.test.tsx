@@ -40,6 +40,31 @@ describe('BottomNav (D37, P23)', () => {
     expect(experiences.getAttribute('href')).toBe('/experiencias');
   });
 
+  it('a lista dos destinos acende a Explorar, e a Explorar volta para ela (D37)', () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/en/destinations']}>
+        <BottomNav />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('link', { name: i18n.t('navigation.explore') })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    unmount();
+    render(
+      <MemoryRouter initialEntries={['/passeios']}>
+        <BottomNav
+          rememberedPlace={(tab) =>
+            tab === 'explore' ? { routeKey: 'explore', search: '', destinationsIndex: true } : null
+          }
+        />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('link', { name: i18n.t('navigation.explore') }).getAttribute('href')
+    ).toBe('/destinos');
+  });
+
   it('tocar na aba ativa chama onReselect em vez de navegar', () => {
     const onReselect = vi.fn();
     render(

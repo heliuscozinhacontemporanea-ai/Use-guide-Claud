@@ -1,7 +1,8 @@
 import { DEFAULT_LOCALE, type Locale } from '../../../shared/kernel/locale';
-import { destinationBySlug } from '../../../shared/kernel/destinations';
+import { DESTINATIONS, destinationBySlug } from '../../../shared/kernel/destinations';
 import {
   parseDestinationPath,
+  parseDestinationsIndexPath,
   parseLocalizedPath,
   type RouteKey,
 } from '../../../shared/kernel/localizedRoutes';
@@ -14,13 +15,16 @@ import {
   absoluteUrl,
   buildAlternates,
   buildDestinationAlternates,
+  buildDestinationsIndexAlternates,
   destinationUrl,
+  destinationsIndexUrl,
   itemSearch,
 } from '../utils/localizedUrls';
 import {
   CATEGORY_ROUTE_KEY,
   DEFAULT_SEO_IMAGE,
   DESTINATION_SEO_TEXTS,
+  DESTINATIONS_INDEX_SEO_TEXTS,
   NON_LOCALIZED_ROUTE_SEO,
   ROUTE_SEO_TEXTS,
 } from '../utils/routeSeo';
@@ -103,6 +107,30 @@ function destinationMetadata(slug: string, locale: Locale): SeoMetadata {
   };
 }
 
+/** Lista dos destinos (D37): indexável, com a lista dos lugares em JSON-LD. */
+function destinationsIndexMetadata(locale: Locale): SeoMetadata {
+  const url = destinationsIndexUrl(locale);
+  return {
+    ...DESTINATIONS_INDEX_SEO_TEXTS[locale],
+    type: 'website',
+    locale,
+    canonicalUrl: url,
+    alternates: buildDestinationsIndexAlternates(),
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      url,
+      inLanguage: locale,
+      itemListElement: DESTINATIONS.map((destination, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: destinationUrl(destination.slug, locale),
+        name: destination.name,
+      })),
+    },
+  };
+}
+
 export class SeoHtmlService {
   constructor(
     private readonly content: SeoContentPort,
@@ -122,6 +150,8 @@ export class SeoHtmlService {
     const normalizedPath = normalizePath(path);
     const destination = parseDestinationPath(normalizedPath);
     if (destination) return destinationMetadata(destination.slug, destination.locale);
+    const destinationsIndex = parseDestinationsIndexPath(normalizedPath);
+    if (destinationsIndex) return destinationsIndexMetadata(destinationsIndex);
     const parsed = parseLocalizedPath(normalizedPath);
     if (!parsed) {
       return (

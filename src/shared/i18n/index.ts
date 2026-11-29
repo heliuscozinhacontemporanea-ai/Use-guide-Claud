@@ -22,6 +22,7 @@ export {
   LOCALIZED_ROUTES,
   localizedPath,
   parseDestinationPath,
+  parseDestinationsIndexPath,
   parseLocalizedPath,
   ROUTE_KEYS,
   resolveLocaleFromPathname,

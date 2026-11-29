@@ -38,7 +38,7 @@ export function ExploreView({
   conditions,
 }: ExploreViewProps) {
   const { t } = useTranslation();
-  const { goTo, destinationPathFor } = useLocalizedRouting();
+  const { goTo, destinationPathFor, destinationsIndexPath } = useLocalizedRouting();
   const navigate = useNavigate();
   const { items, events, featured, destinationPhotos, loading, error, retry } = useGuideCatalog();
   const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
@@ -75,6 +75,7 @@ export function ExploreView({
         <DestinationsRail
           photos={destinationPhotos}
           onOpen={(slug) => navigate(destinationPathFor(slug))}
+          onSeeAll={() => navigate(destinationsIndexPath)}
         />
 
         {sections.map(({ config, items: sectionItems, featuredIds }, index) => (

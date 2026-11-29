@@ -82,8 +82,15 @@ export function parseDestinationPath(pathname: string): { locale: Locale; slug: 
   return null;
 }
 
+/** Lista dos destinos (D37): o próprio endereço-base, sem slug. Devolve o idioma da URL. */
+export function parseDestinationsIndexPath(pathname: string): Locale | null {
+  const normalized = normalizePathname(pathname);
+  return SUPPORTED_LOCALES.find((locale) => DESTINATION_BASE_PATHS[locale] === normalized) ?? null;
+}
+
 /** Mesma página em outro idioma, preservando a query (ex: `?item=&type=`). Fora do mapa, vai para a home. */
 export function switchLocalePath(pathname: string, search: string, target: Locale): string {
+  if (parseDestinationsIndexPath(pathname)) return `${DESTINATION_BASE_PATHS[target]}${search}`;
   const destination = parseDestinationPath(pathname);
   if (destination) return `${destinationPath(destination.slug, target)}${search}`;
   const parsed = parseLocalizedPath(pathname);
@@ -92,7 +99,11 @@ export function switchLocalePath(pathname: string, search: string, target: Local
 }
 
 export function resolveLocaleFromPathname(pathname: string): Locale | null {
-  return parseLocalizedPath(pathname)?.locale ?? parseDestinationPath(pathname)?.locale ?? null;
+  return (
+    parseLocalizedPath(pathname)?.locale ??
+    parseDestinationPath(pathname)?.locale ??
+    parseDestinationsIndexPath(pathname)
+  );
 }
 
 export { DEFAULT_LOCALE };

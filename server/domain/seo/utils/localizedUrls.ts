@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
 import {
+  DESTINATION_BASE_PATHS,
   destinationPath,
   localizedPath,
   type RouteKey,
@@ -38,5 +39,20 @@ export function buildDestinationAlternates(slug: string): SeoAlternate[] {
       href: destinationUrl(slug, locale),
     })),
     { hreflang: 'x-default' as const, href: destinationUrl(slug, DEFAULT_LOCALE) },
+  ];
+}
+
+/** URL absoluta da lista dos destinos (D37). */
+export function destinationsIndexUrl(locale: Locale): string {
+  return `${SITE_URL}${DESTINATION_BASE_PATHS[locale]}`;
+}
+
+export function buildDestinationsIndexAlternates(): SeoAlternate[] {
+  return [
+    ...SUPPORTED_LOCALES.map((locale) => ({
+      hreflang: locale,
+      href: destinationsIndexUrl(locale),
+    })),
+    { hreflang: 'x-default' as const, href: destinationsIndexUrl(DEFAULT_LOCALE) },
   ];
 }

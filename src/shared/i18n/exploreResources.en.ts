@@ -3,6 +3,7 @@ import type { ExploreTranslation } from './exploreResources';
 export const exploreEn: ExploreTranslation = {
   destinations: {
     title: 'Destinations',
+    indexHint: 'Choose a destination to see things to do, where to stay and where to eat.',
     jericoacoara: {
       tagline: 'Dunes, lagoons and sunsets',
       description: 'Beach village with dunes, freshwater lagoons and wind almost all year round.',

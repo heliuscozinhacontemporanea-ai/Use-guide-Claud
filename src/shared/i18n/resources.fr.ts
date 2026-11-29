@@ -332,6 +332,11 @@ export const fr: TranslationResource = {
       description:
         'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
     },
+    destinations: {
+      title: 'Destinations : Jericoacoara et ses environs | Use Guide',
+      description:
+        'Choisissez une destination et découvrez ses excursions, événements, hébergements, restaurants, transferts et locations, avec des avis vérifiés et la réservation dans l’app.',
+    },
     item: {
       title: '{{name}} | Guide {{place}}',
       description: 'Toutes les informations sur {{name}} sur Use Guide.',

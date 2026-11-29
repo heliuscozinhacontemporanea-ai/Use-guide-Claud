@@ -8,6 +8,8 @@ import {
   buildAlternates,
   buildDestinationAlternates,
   destinationUrl,
+  destinationsIndexUrl,
+  buildDestinationsIndexAlternates,
   itemSearch,
 } from '../utils/localizedUrls';
 import { CATEGORY_ROUTE_KEY } from '../utils/routeSeo';
@@ -54,6 +56,7 @@ export class SitemapService {
     const entries = await this.content.listIndexableEntries();
     const urls = [
       ...ROUTE_KEYS.flatMap((routeKey) => renderPageUrls(routeKey, '')),
+      ...renderUrls(destinationsIndexUrl, buildDestinationsIndexAlternates()),
       ...DESTINATIONS.flatMap(({ slug }) =>
         renderUrls((locale) => destinationUrl(slug, locale), buildDestinationAlternates(slug))
       ),

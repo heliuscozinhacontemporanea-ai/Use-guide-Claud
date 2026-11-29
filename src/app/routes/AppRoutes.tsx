@@ -2,6 +2,7 @@ import { type ReactNode, Suspense } from 'react';
 import { Route, Routes, type Location, useParams } from 'react-router-dom';
 import { NowConditionsCard } from '../../domain/climawind';
 import { DESTINATIONS, type GuideItem } from '../../domain/guide';
+import { DestinationsIndexView } from '../../domain/guide/components/destinations/DestinationsIndexView';
 import { DestinationView } from '../../domain/guide/components/destinations/DestinationView';
 import { ExploreView } from '../../domain/guide/components/ExploreView';
 import { GridView } from '../../domain/guide/components/GridView';
@@ -84,6 +85,17 @@ export function AppRoutes({ location, onSelectItem, onOpenSearch }: AppRoutesPro
           />
         ))
       )}
+      {SUPPORTED_LOCALES.map((locale) => (
+        <Route
+          key={`destinations-${locale}`}
+          path={DESTINATION_BASE_PATHS[locale]}
+          element={
+            <PageLayout>
+              <DestinationsIndexView />
+            </PageLayout>
+          }
+        />
+      ))}
       {SUPPORTED_LOCALES.map((locale) => (
         <Route
           key={`destination-${locale}`}

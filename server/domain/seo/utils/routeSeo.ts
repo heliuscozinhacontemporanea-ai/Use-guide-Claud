@@ -260,3 +260,22 @@ export const DESTINATION_SEO_TEXTS: Record<Locale, RouteText> = {
       'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
   },
 };
+
+/** Lista dos destinos (D37); igual a `seo.destinations` do i18n (teste de paridade). */
+export const DESTINATIONS_INDEX_SEO_TEXTS: Record<Locale, RouteText> = {
+  'pt-BR': {
+    title: 'Destinos: Jericoacoara e região | Use Guide',
+    description:
+      'Escolha o destino e veja passeios, eventos, hospedagem, restaurantes, translados e aluguéis do lugar, com avaliações verificadas e reserva pelo app.',
+  },
+  en: {
+    title: 'Destinations: Jericoacoara and nearby | Use Guide',
+    description:
+      'Choose a destination and see its tours, events, stays, restaurants, transfers and rentals, with verified reviews and booking in the app.',
+  },
+  fr: {
+    title: 'Destinations : Jericoacoara et ses environs | Use Guide',
+    description:
+      'Choisissez une destination et découvrez ses excursions, événements, hébergements, restaurants, transferts et locations, avec des avis vérifiés et la réservation dans l’app.',
+  },
+};

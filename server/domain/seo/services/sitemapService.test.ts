@@ -39,7 +39,8 @@ describe('SitemapService', () => {
     );
     expect(xml).not.toContain('favoris');
     // 11 rotas indexáveis (com as abas Experiências e Serviços) + 3 destinos (D37) + 1 evento, em 3 idiomas.
-    expect(xml.match(/<url>/g)).toHaveLength(45);
+    // +3: a lista dos destinos nos 3 idiomas (D37).
+    expect(xml.match(/<url>/g)).toHaveLength(48);
     expect(xml).toContain('/fr/destinations/barrinha-de-baixo');
   });
 });

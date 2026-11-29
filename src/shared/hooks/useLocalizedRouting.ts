@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { type NavigateOptions, useLocation, useNavigate } from 'react-router-dom';
 import {
   DEFAULT_LOCALE,
+  DESTINATION_BASE_PATHS,
   destinationPath,
   type Locale,
   localizedPath,
   normalizeLocale,
   parseDestinationPath,
+  parseDestinationsIndexPath,
   parseLocalizedPath,
   resolveLocaleFromPathname,
   type RouteKey,
@@ -22,9 +24,11 @@ export function useLocalizedRouting() {
   const navigate = useNavigate();
   const parsed = parseLocalizedPath(location.pathname);
   const destination = parseDestinationPath(location.pathname);
+  const destinationsIndex = parseDestinationsIndexPath(location.pathname);
   const locale: Locale =
     parsed?.locale ??
     destination?.locale ??
+    destinationsIndex ??
     normalizeLocale(i18n.resolvedLanguage ?? i18n.language) ??
     DEFAULT_LOCALE;
 
@@ -38,25 +42,29 @@ export function useLocalizedRouting() {
 
   /** Página de um destino (D37), no idioma ativo. */
   const destinationPathFor = useCallback((slug: string) => destinationPath(slug, locale), [locale]);
+  /** Lista dos destinos ("Ver todos" da Explorar, D37). */
+  const destinationsIndexPath = DESTINATION_BASE_PATHS[locale];
 
   /** Troca escolhida pela pessoa: grava a escolha e leva para a mesma página no novo idioma. */
   const switchLocale = useCallback(
     (target: Locale) => {
       saveLocaleChoice(target);
-      if (parsed || destination) {
+      if (parsed || destination || destinationsIndex) {
         navigate(switchLocalePath(location.pathname, location.search, target));
       }
       void i18n.changeLanguage(target);
     },
-    [parsed, destination, navigate, location.pathname, location.search, i18n]
+    [parsed, destination, destinationsIndex, navigate, location.pathname, location.search, i18n]
   );
 
   return {
     locale,
     routeKey: parsed?.routeKey ?? null,
     destinationSlug: destination?.slug ?? null,
+    isDestinationsIndex: destinationsIndex !== null,
     pathFor,
     destinationPathFor,
+    destinationsIndexPath,
     goTo,
     switchLocale,
   };

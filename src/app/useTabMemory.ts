@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Location } from 'react-router-dom';
 import { type NavTab, tabOfRoute } from '../shared/constants/navigation';
-import { parseDestinationPath, parseLocalizedPath, type RouteKey } from '../shared/i18n';
+import {
+  parseDestinationPath,
+  parseDestinationsIndexPath,
+  parseLocalizedPath,
+  type RouteKey,
+} from '../shared/i18n';
 
 /** Parâmetros que formam "a página aberta" numa aba (o anúncio ou o evento em tela cheia). */
 const PAGE_PARAMS = ['item', 'type'] as const;
@@ -11,6 +16,8 @@ export interface TabPlace {
   search: string;
   /** Página de um destino, que fica na aba Explorar (D37). */
   destinationSlug?: string;
+  /** Lista dos destinos, também na aba Explorar (D37). */
+  destinationsIndex?: boolean;
 }
 
 /**
@@ -23,9 +30,10 @@ export function useTabMemory(location: Location) {
 
   useEffect(() => {
     const destination = parseDestinationPath(location.pathname);
+    const destinationsIndex = parseDestinationsIndexPath(location.pathname) !== null;
     const parsed = parseLocalizedPath(location.pathname);
-    const tab = destination ? 'explore' : tabOfRoute(parsed?.routeKey ?? null);
-    if (!tab || (!parsed && !destination)) return;
+    const tab = destination || destinationsIndex ? 'explore' : tabOfRoute(parsed?.routeKey ?? null);
+    if (!tab || (!parsed && !destination && !destinationsIndex)) return;
     const params = new URLSearchParams(location.search);
     const kept = new URLSearchParams();
     for (const key of PAGE_PARAMS) {
@@ -37,6 +45,7 @@ export function useTabMemory(location: Location) {
       routeKey: parsed?.routeKey ?? 'explore',
       search: search ? `?${search}` : '',
       ...(destination ? { destinationSlug: destination.slug } : {}),
+      ...(destinationsIndex ? { destinationsIndex: true } : {}),
     };
   }, [location.pathname, location.search]);
 

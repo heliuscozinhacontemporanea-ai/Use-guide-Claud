@@ -2,6 +2,8 @@
 export interface ExploreTranslation {
   destinations: {
     title: string;
+    /** Abertura da lista "Ver todos" (D37). */
+    indexHint: string;
     jericoacoara: {
       tagline: string;
       description: string;
@@ -127,6 +129,7 @@ export interface ExploreTranslation {
 export const explorePtBR: ExploreTranslation = {
   destinations: {
     title: 'Destinos',
+    indexHint: 'Escolha um destino para ver o que fazer, onde ficar e onde comer.',
     jericoacoara: {
       tagline: 'Dunas, lagoas e pôr do sol',
       description: 'Vila de praia com dunas, lagoas de água doce e vento quase o ano todo.',

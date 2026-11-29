@@ -68,6 +68,32 @@ describe('SeoHtmlService.buildMetadata', () => {
     expect(metadata.robots).toBeUndefined();
   });
 
+  it('lista dos destinos: indexável, canonical por idioma e ItemList com os destinos (D37)', async () => {
+    const { service } = createService();
+    const metadata = await service.buildMetadata('/fr/destinations', {});
+    expect(metadata.title).toBe('Destinations : Jericoacoara et ses environs | Use Guide');
+    expect(metadata.canonicalUrl).toBe('https://useguide.com.br/fr/destinations');
+    expect(metadata.alternates?.map((alternate) => alternate.href)).toEqual([
+      'https://useguide.com.br/destinos',
+      'https://useguide.com.br/en/destinations',
+      'https://useguide.com.br/fr/destinations',
+      'https://useguide.com.br/destinos',
+    ]);
+    expect(metadata.structuredData).toMatchObject({
+      '@type': 'ItemList',
+      itemListElement: [
+        {
+          position: 1,
+          name: 'Jericoacoara',
+          url: 'https://useguide.com.br/fr/destinations/jericoacoara',
+        },
+        { position: 2, name: 'Preá' },
+        { position: 3, name: 'Barrinha de Baixo' },
+      ],
+    });
+    expect(metadata.robots).toBeUndefined();
+  });
+
   it('destino fora da curadoria não é indexado', async () => {
     const { service } = createService();
     const metadata = await service.buildMetadata('/destinos/outro-lugar', {});

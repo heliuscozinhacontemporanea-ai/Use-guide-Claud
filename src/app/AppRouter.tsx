@@ -54,8 +54,9 @@ export function AppRouter() {
   const isAdmin = user?.role === UserRole.ADMIN;
 
   const location = useLocation();
-  const { routeKey, destinationSlug } = useLocalizedRouting();
-  const titleKey = screenTitleKey(routeKey);
+  const { routeKey, destinationSlug, isDestinationsIndex } = useLocalizedRouting();
+  // A lista dos destinos é da aba Explorar e tem título próprio, como a página de dicas.
+  const titleKey = isDestinationsIndex ? 'explore.destinations.title' : screenTitleKey(routeKey);
   // Trocar de pílula dentro de Experiências ou Serviços não troca de página (só a lista muda).
   const tab = tabOfRoute(routeKey);
   const pageKey = tab === 'experiences' || tab === 'services' ? tab : location.pathname;

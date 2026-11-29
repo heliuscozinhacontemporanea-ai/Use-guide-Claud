@@ -8,19 +8,29 @@ import { cn } from '../../shared/utils/cn';
 
 interface BottomNavProps {
   /** Onde a aba estava (pílula e anúncio abertos), para voltar a esse lugar ao trocar de aba (P23). */
-  rememberedPlace?: (
-    tab: NavTab
-  ) => { routeKey: RouteKey; search: string; destinationSlug?: string } | null;
+  rememberedPlace?: (tab: NavTab) => {
+    routeKey: RouteKey;
+    search: string;
+    destinationSlug?: string;
+    destinationsIndex?: boolean;
+  } | null;
   /** Tocou na aba que já está ativa: leva ao topo e, se houver página aberta, volta à raiz (P23). */
   onReselect?: () => void;
 }
 
 /** Barra inferior da D37: três abas fixas; cada categoria acende a aba a que pertence. */
 export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
-  const { routeKey, destinationSlug, pathFor, destinationPathFor } = useLocalizedRouting();
+  const {
+    routeKey,
+    destinationSlug,
+    isDestinationsIndex,
+    pathFor,
+    destinationPathFor,
+    destinationsIndexPath,
+  } = useLocalizedRouting();
   const { t } = useTranslation();
   // A página do destino abre pela Explorar (D37 item 6).
-  const activeTab = destinationSlug ? 'explore' : tabOfRoute(routeKey);
+  const activeTab = destinationSlug || isDestinationsIndex ? 'explore' : tabOfRoute(routeKey);
 
   return (
     <nav
@@ -36,7 +46,7 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
           const active = activeTab === item.tab;
           const place = active ? null : rememberedPlace?.(item.tab);
           const to = place
-            ? `${place.destinationSlug ? destinationPathFor(place.destinationSlug) : pathFor(place.routeKey)}${place.search}`
+            ? `${place.destinationSlug ? destinationPathFor(place.destinationSlug) : place.destinationsIndex ? destinationsIndexPath : pathFor(place.routeKey)}${place.search}`
             : pathFor(item.routeKey);
           return (
             <Link
