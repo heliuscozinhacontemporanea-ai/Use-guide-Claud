@@ -35,7 +35,8 @@ export const listingPlanFr: ListingPlanTranslation = {
     title: "L'offre comprend",
     seal: "Badge « Use Guide Vérifié » sur l'établissement et sur ses événements",
     metrics: 'Statistiques de vues et de clics',
-    featured: 'Rotation quotidienne dans les places « À la une » en haut de la liste',
+    featured:
+      'Places « Sponsorisé » dans les listes, tirées au sort à chaque visite parmi les abonnés',
     reviews: 'Les avis et les réponses restent disponibles, avec ou sans offre',
   },
   verificationRequired:

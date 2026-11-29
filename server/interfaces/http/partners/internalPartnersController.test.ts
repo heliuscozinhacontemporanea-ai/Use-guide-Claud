@@ -35,15 +35,12 @@ describe('InternalPartnersController.checkExpiringPlans', () => {
     };
   });
 
-  it('retorna 200 com os selos vencidos, os avisos e o rodízio do destaque', async () => {
+  it('retorna 200 com os selos vencidos, os avisos e a lista do destaque', async () => {
     mocks.runListingPlanMaintenanceApplicationUseCase.mockResolvedValue({
       expired: 1,
       notified: 3,
     });
-    mocks.refreshFeaturedListingsApplicationUseCase.mockResolvedValue({
-      day: '2026-10-22',
-      featured: 9,
-    });
+    mocks.refreshFeaturedListingsApplicationUseCase.mockResolvedValue({ eligible: 9 });
 
     await InternalPartnersController.checkExpiringPlans(req as Request, res as Response);
 
@@ -51,7 +48,7 @@ describe('InternalPartnersController.checkExpiringPlans', () => {
     expect(jsonMock).toHaveBeenCalledWith({
       expired: 1,
       notified: 3,
-      featured: { day: '2026-10-22', featured: 9 },
+      featured: { eligible: 9 },
     });
     expect(
       mocks.refreshFeaturedListingsApplicationUseCase.mock.invocationCallOrder[0] ?? -1

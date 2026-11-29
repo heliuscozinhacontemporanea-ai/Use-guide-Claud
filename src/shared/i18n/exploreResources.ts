@@ -83,6 +83,8 @@ export interface ExploreTranslation {
     seeAll: string;
     /** "Ver todas" quando a seção é de palavra feminina (experiências, atrações, dicas). */
     seeAll_female: string;
+    /** Carrossel misto da Explorar: os mais bem avaliados e as vagas pagas (D37). */
+    highlights: string;
     events: string;
     tours: string;
     restaurants: string;
@@ -207,6 +209,7 @@ export const explorePtBR: ExploreTranslation = {
   sections: {
     seeAll: 'Ver todos',
     seeAll_female: 'Ver todas',
+    highlights: 'Em destaque',
     events: 'Próximos eventos',
     tours: 'Passeios',
     restaurants: 'Onde comer',

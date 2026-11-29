@@ -5,8 +5,11 @@ import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { SearchPill } from '../../../ui/components/SearchPill';
 import { useExploreSections } from '../hooks/useExploreSections';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
+import { useVisitSeed } from '../hooks/useVisitSeed';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
 import type { GuideItem } from '../types/guide';
+import { orderHighlights } from '../utils/highlights';
+import { listSeed, seededRandom } from '../utils/visitRandom';
 import { DestinationsRail } from './destinations/DestinationsRail';
 import { ExploreSection } from './explore/ExploreSection';
 import { EXPLORE_SECTIONS } from './explore/exploreSections';
@@ -44,7 +47,12 @@ export function ExploreView({
   const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
 
-  const sectionFor = useExploreSections({ items, events, featured });
+  const visitSeed = useVisitSeed();
+  const highlights = useMemo(
+    () => orderHighlights(items, events, featured, seededRandom(listSeed(visitSeed, 'highlights'))),
+    [items, events, featured, visitSeed]
+  );
+  const sectionFor = useExploreSections({ items, events });
   const sections = useMemo(
     () => EXPLORE_SECTIONS.map((config) => ({ config, ...sectionFor(config.category) })),
     [sectionFor]
@@ -78,7 +86,20 @@ export function ExploreView({
           onSeeAll={() => navigate(destinationsIndexPath)}
         />
 
-        {sections.map(({ config, items: sectionItems, featuredIds }, index) => (
+        <ExploreSection
+          title={t('explore.sections.highlights')}
+          items={highlights.items}
+          featuredIds={highlights.featuredIds}
+          loading={loading}
+          error={error}
+          onRetry={retry}
+          onSelectItem={onSelectItem}
+          onSponsoredInfo={() => setSponsoredInfo(true)}
+          renderFavorite={renderFavorite}
+          priority
+        />
+
+        {sections.map(({ config, items: sectionItems, featuredIds }) => (
           <ExploreSection
             key={config.category}
             title={t(config.titleKey)}
@@ -92,7 +113,6 @@ export function ExploreView({
             onSelectItem={onSelectItem}
             onSponsoredInfo={() => setSponsoredInfo(true)}
             renderFavorite={renderFavorite}
-            priority={index === 0}
           />
         ))}
 

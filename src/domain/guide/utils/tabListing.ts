@@ -1,8 +1,7 @@
 import type { RouteKey } from '../../../shared/i18n';
-import type { FeaturedListings } from '../types/featuredListing';
-import { featuredListKeyOf } from '../types/featuredListing';
+import { type FeaturedListings, featuredPoolOf } from '../types/featuredListing';
 import type { GuideItem } from '../types/guide';
-import { type OrderedListing, orderWithFeatured } from './featuredOrdering';
+import { byOrganicRank, type OrderedListing, placePaidSlots } from './featuredOrdering';
 
 type ListingCategory = GuideItem['category'];
 
@@ -19,49 +18,45 @@ export const ROUTE_CATEGORIES: Partial<Record<RouteKey, readonly ListingCategory
   rentals: ['rental'],
 };
 
-/** Lista de uma categoria (D11): vagas pagas do dia no topo; eventos por data, o resto por nota. */
-function orderCategory(
+/** Ordem normal de uma categoria: eventos pela data do catálogo; o resto por nota e avaliações. */
+function organicCategory(
   category: ListingCategory,
-  items: GuideItem[],
-  events: GuideItem[],
-  featured: FeaturedListings,
-  withFeatured: boolean
-): OrderedListing {
-  const raw = category === 'event' ? events : items.filter((item) => item.category === category);
-  const listKey = featuredListKeyOf(category);
-  return orderWithFeatured(
-    raw,
-    withFeatured && listKey ? (featured[listKey] ?? []) : [],
-    category === 'event' ? () => 0 : undefined
-  );
+  items: readonly GuideItem[],
+  events: readonly GuideItem[]
+): GuideItem[] {
+  if (category === 'event') return [...events];
+  return items.filter((item) => item.category === category).sort(byOrganicRank);
 }
 
-/**
- * Ordem da página: uma categoria segue a D11. Várias categorias juntas ("Todas", "Todos") alternam as
- * categorias, cada uma na sua ordem normal, sem vagas pagas no topo até a decisão das vagas do plano
- * nessas telas (D37 item 16).
- */
-export function orderTabListing(
-  routeKey: RouteKey,
-  items: GuideItem[],
-  events: GuideItem[],
-  featured: FeaturedListings
-): OrderedListing {
-  const categories = ROUTE_CATEGORIES[routeKey] ?? [];
-  const [only] = categories;
-  if (only && categories.length === 1) {
-    return orderCategory(only, items, events, featured, true);
-  }
-  const lists = categories.map((category) =>
-    orderCategory(category, items, events, featured, false)
-  );
+/** Várias categorias juntas ("Todas", "Todos"): uma de cada, cada uma na sua ordem normal. */
+function interleave(lists: readonly GuideItem[][]): GuideItem[] {
   const merged: GuideItem[] = [];
-  const longest = Math.max(0, ...lists.map((list) => list.items.length));
+  const longest = Math.max(0, ...lists.map((list) => list.length));
   for (let index = 0; index < longest; index += 1) {
     for (const list of lists) {
-      const item = list.items[index];
+      const item = list[index];
       if (item) merged.push(item);
     }
   }
-  return { items: merged, featuredIds: new Set() };
+  return merged;
+}
+
+/**
+ * Ordem da página de uma aba ou categoria (D11 e D37): a ordem normal e, por cima, as vagas pagas
+ * sorteadas na visita entre os assinantes das categorias da página (1º, 7º e 13º cartão).
+ */
+export function orderTabListing(
+  routeKey: RouteKey,
+  items: readonly GuideItem[],
+  events: readonly GuideItem[],
+  featured: FeaturedListings,
+  random: () => number
+): OrderedListing {
+  const categories = ROUTE_CATEGORIES[routeKey] ?? [];
+  const organic = interleave(
+    categories.map((category) => organicCategory(category, items, events))
+  );
+  const pool = new Set(featuredPoolOf(featured, categories));
+  const candidates = organic.filter((item) => pool.has(item.id));
+  return placePaidSlots(organic, candidates, featured.slots, random);
 }

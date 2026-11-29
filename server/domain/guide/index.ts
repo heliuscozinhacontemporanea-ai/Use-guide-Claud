@@ -42,7 +42,6 @@ export { setItemCardSummaryUseCase } from './usecases/setItemCardSummaryUseCase'
 export { updateGuideItemUseCase } from './usecases/updateGuideItemUseCase';
 export { updateItemVerificationUseCase } from './usecases/updateItemVerificationUseCase';
 export { updateReviewAggregateUseCase } from './usecases/updateReviewAggregateUseCase';
-export { featuredRotationDay, pickFeaturedListingIds } from './utils/featuredRotation';
 export {
   type ListingField,
   type ListingStep,

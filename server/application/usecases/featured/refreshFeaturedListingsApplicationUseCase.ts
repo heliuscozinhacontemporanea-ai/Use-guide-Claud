@@ -3,9 +3,7 @@ import {
   FEATURED_LISTS,
   type FeaturedList,
   type FeaturedListingsProjection,
-  featuredRotationDay,
   listPublicGuideItemsUseCase,
-  pickFeaturedListingIds,
   saveFeaturedListingsUseCase,
 } from '../../../domain/guide';
 import { listActivePlanItemIdsUseCase } from '../../../domain/partners';
@@ -14,38 +12,40 @@ import { resolveFeaturedSlotsPerList } from '../../../shared/kernel/featuredSlot
 const ACTIVE_PLANS_LIMIT = 2000;
 
 /**
- * Rodízio diário do "Destaque" (D11): em cada lista, sorteia com semente fixa do dia as vagas
- * entre os estabelecimentos com plano em vigor; o evento concorre pelo plano do estabelecimento.
+ * Assinantes do destaque (D11, atualizada em 2026-11-29): em cada lista, todos os estabelecimentos
+ * com plano em vigor. O app sorteia as vagas a cada visita, entre eles, com a mesma chance para todos;
+ * o evento concorre pelo plano do estabelecimento.
  */
 export async function refreshFeaturedListingsApplicationUseCase(
   now: Date = new Date()
-): Promise<{ day: string; featured: number }> {
+): Promise<{ eligible: number }> {
   const slots = resolveFeaturedSlotsPerList();
-  const day = featuredRotationDay(now);
   const withPlan = new Set(await listActivePlanItemIdsUseCase(ACTIVE_PLANS_LIMIT));
 
-  const candidates = new Map<FeaturedList, string[]>(FEATURED_LISTS.map((list) => [list, []]));
+  const candidates = new Map<FeaturedList, Set<string>>(
+    FEATURED_LISTS.map((list) => [list, new Set<string>()])
+  );
   for (const item of await listPublicGuideItemsUseCase()) {
     const list = candidates.get(item.category as FeaturedList);
-    if (list && withPlan.has(item.id)) list.push(item.id);
+    if (list && withPlan.has(item.id)) list.add(item.id);
   }
-  const events = candidates.get('events') ?? [];
+  const events = candidates.get('events');
   for (const event of await listPublicEventListingsUseCase()) {
     if (event.isActive && event.establishmentId && withPlan.has(event.establishmentId)) {
-      events.push(event.id);
+      events?.add(event.id);
     }
   }
 
   const updatedAt = now.toISOString();
   const projections: FeaturedListingsProjection[] = FEATURED_LISTS.map((list) => ({
     list,
-    listingIds: pickFeaturedListingIds(candidates.get(list) ?? [], `${day}:${list}`, slots),
-    day,
+    // Ordem fixa: o documento só muda quando muda quem tem plano.
+    listingIds: [...(candidates.get(list) ?? [])].sort(),
+    slots,
     updatedAt,
   }));
   await saveFeaturedListingsUseCase(projections);
   return {
-    day,
-    featured: projections.reduce((total, projection) => total + projection.listingIds.length, 0),
+    eligible: projections.reduce((total, projection) => total + projection.listingIds.length, 0),
   };
 }

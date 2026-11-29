@@ -82,6 +82,7 @@ export const exploreFr: ExploreTranslation = {
   sections: {
     seeAll: 'Tout voir',
     seeAll_female: 'Tout voir',
+    highlights: 'À la une',
     events: 'Événements à venir',
     tours: 'Excursions',
     restaurants: 'Où manger',

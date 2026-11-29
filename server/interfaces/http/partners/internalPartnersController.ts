@@ -3,7 +3,7 @@ import { refreshFeaturedListingsApplicationUseCase } from '../../../application/
 import { runListingPlanMaintenanceApplicationUseCase } from '../../../application/usecases/listingPlans/runListingPlanMaintenanceApplicationUseCase';
 
 // Chamado pelo job diário checkExpiringPlans; a chave já foi conferida por verifyInternalJobKey.
-// O rodízio do destaque roda depois da manutenção para já não contar os planos que venceram.
+// A lista do destaque é refeita depois da manutenção para já não contar os planos que venceram.
 export class InternalPartnersController {
   static async checkExpiringPlans(_req: Request, res: Response): Promise<Response> {
     try {

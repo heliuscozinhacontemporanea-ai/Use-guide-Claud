@@ -21,7 +21,7 @@ vi.mock('../../hooks/useGuideCatalog', () => ({
       item('Melhor hora do kite', 'tips', 'Praia do Preá'),
     ],
     events: [],
-    featured: {},
+    featured: { pools: {}, slots: 0 },
     destinationPhotos: {},
     loading: false,
     error: null,

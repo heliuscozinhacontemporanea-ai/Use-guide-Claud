@@ -2,9 +2,11 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '../../../ui/components/Skeleton';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
-import { featuredListKeyOf } from '../types/featuredListing';
+import { useVisitSeed } from '../hooks/useVisitSeed';
+import { featuredPoolOf } from '../types/featuredListing';
 import type { GuideItem } from '../types/guide';
-import { orderWithFeatured } from '../utils/featuredOrdering';
+import { byOrganicRank, placePaidSlots } from '../utils/featuredOrdering';
+import { listSeed, seededRandom } from '../utils/visitRandom';
 import { ShowcaseCard } from './ShowcaseCard';
 import { SponsoredInfoSheet } from './SponsoredInfoSheet';
 
@@ -19,20 +21,22 @@ export function GridView({ category, onSelectItem, renderFavorite }: GridViewPro
   const { t } = useTranslation();
   const { events: dbEvents, items: dbItems, featured, loading } = useGuideCatalog();
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
+  const visitSeed = useVisitSeed();
 
   const { items, featuredIds } = useMemo(() => {
-    const rawItems =
+    // Eventos seguem a ordem de data do catálogo; as outras listas, nota e avaliações (D11).
+    const organic =
       category === 'event'
         ? dbEvents
-        : dbItems.filter((item: GuideItem) => item.category === category);
-    const listKey = featuredListKeyOf(category);
-    // Eventos seguem a ordem de data do catálogo; as outras listas, nota e avaliações (D11).
-    return orderWithFeatured(
-      rawItems,
-      listKey ? featured[listKey] : [],
-      category === 'event' ? () => 0 : undefined
+        : dbItems.filter((item: GuideItem) => item.category === category).sort(byOrganicRank);
+    const pool = new Set(featuredPoolOf(featured, [category]));
+    return placePaidSlots(
+      organic,
+      organic.filter((item) => pool.has(item.id)),
+      featured.slots,
+      seededRandom(listSeed(visitSeed, category))
     );
-  }, [category, dbEvents, dbItems, featured]);
+  }, [category, dbEvents, dbItems, featured, visitSeed]);
 
   return (
     <div className="px-4 pb-32 relative z-10">

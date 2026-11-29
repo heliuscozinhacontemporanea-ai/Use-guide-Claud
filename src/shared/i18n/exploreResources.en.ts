@@ -80,6 +80,7 @@ export const exploreEn: ExploreTranslation = {
   sections: {
     seeAll: 'See all',
     seeAll_female: 'See all',
+    highlights: 'Highlights',
     events: 'Upcoming events',
     tours: 'Tours',
     restaurants: 'Where to eat',

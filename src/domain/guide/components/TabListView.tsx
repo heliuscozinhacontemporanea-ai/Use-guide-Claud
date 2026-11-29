@@ -7,10 +7,12 @@ import { FilterPills } from '../../../ui/components/FilterPills';
 import { Skeleton } from '../../../ui/components/Skeleton';
 import { destinationBySlug } from '../data/destinations';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
+import { useVisitSeed } from '../hooks/useVisitSeed';
 import { useDestinationContextStore } from '../stores/destinationContextStore';
 import type { GuideItem } from '../types/guide';
 import { scopeToDestination } from '../utils/destinationListing';
 import { orderTabListing } from '../utils/tabListing';
+import { listSeed, seededRandom } from '../utils/visitRandom';
 import { DestinationContextBar } from './destinations/DestinationContextBar';
 import { ShowcaseCard } from './ShowcaseCard';
 import { SponsoredInfoSheet } from './SponsoredInfoSheet';
@@ -33,6 +35,7 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
   const destination = destinationBySlug(useDestinationContextStore((state) => state.slug));
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
   const filters = TAB_FILTERS[tab];
+  const visitSeed = useVisitSeed();
 
   const { items: list, featuredIds } = useMemo(
     () =>
@@ -40,9 +43,10 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
         routeKey,
         scopeToDestination(items, destination),
         scopeToDestination(events, destination),
-        featured
+        featured,
+        seededRandom(listSeed(visitSeed, routeKey))
       ),
-    [routeKey, items, events, featured, destination]
+    [routeKey, items, events, featured, destination, visitSeed]
   );
 
   return (

@@ -2,7 +2,7 @@ const DEFAULT_FEATURED_SLOTS = 3;
 const MAX_FEATURED_SLOTS = 12;
 
 /**
- * Vagas de "Destaque" por lista (D11), lidas de `FEATURED_SLOTS_PER_LIST`. Sem valor vale 3;
+ * Vagas pagas "Patrocinado" por tela de lista (D11), lidas de `FEATURED_SLOTS_PER_LIST`. Sem valor vale 3;
  * valor inválido falha na chamada (§2.2.4) em vez de publicar um número de vagas não configurado.
  */
 export function resolveFeaturedSlotsPerList(...args: [raw?: string | undefined]): number {

@@ -1,7 +1,7 @@
 import { subscribeToCollectionUseCase } from '../../database';
 import { GuideCatalogPort, GuideCatalogSnapshot } from '../ports/guideCatalogPort';
 import { parseCardSummary } from '../types/cardSummary';
-import type { FeaturedListings } from '../types/featuredListing';
+import { type FeaturedListings, NO_FEATURED } from '../types/featuredListing';
 import type { GuideDeclinedLink, GuideItem } from '../types/guide';
 
 export function mapGuideItem(record: Record<string, unknown>): GuideItem {
@@ -105,17 +105,31 @@ export function isActiveEvent(event: GuideItem): boolean {
 // Uma projeção por lista (7 hoje); o limite só protege a escuta (AGENTS.md §6.4).
 const FEATURED_LISTS_LIMIT = 20;
 
+// Teto igual ao do servidor (FEATURED_SLOTS_PER_LIST): valor fora disso é ignorado.
+const MAX_SLOTS = 12;
+
+/** `featuredListings/{lista}`: todos os assinantes de cada lista e as vagas por tela (D11). */
 export function toFeaturedListings(
-  records: Array<{ list?: string; listingIds?: unknown }>
+  records: Array<{ list?: string; listingIds?: unknown; slots?: unknown }>
 ): FeaturedListings {
-  const featured: FeaturedListings = {};
+  const pools: FeaturedListings['pools'] = {};
+  let slots = 0;
   for (const record of records) {
     if (typeof record.list !== 'string' || !Array.isArray(record.listingIds)) continue;
-    featured[record.list as keyof FeaturedListings] = record.listingIds.filter(
+    pools[record.list as keyof FeaturedListings['pools']] = record.listingIds.filter(
       (id): id is string => typeof id === 'string'
     );
+    const recordSlots = record.slots;
+    if (
+      typeof recordSlots === 'number' &&
+      Number.isInteger(recordSlots) &&
+      recordSlots >= 0 &&
+      recordSlots <= MAX_SLOTS
+    ) {
+      slots = recordSlots;
+    }
   }
-  return featured;
+  return { pools, slots };
 }
 
 // Um documento por destino com curadoria (3 hoje); o limite só protege a escuta (AGENTS.md §6.4).
@@ -145,7 +159,7 @@ export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
   ): () => void {
     let items: GuideItem[] = [];
     let events: GuideItem[] = [];
-    let featured: FeaturedListings = {};
+    let featured: FeaturedListings = NO_FEATURED;
     let destinationPhotos: Record<string, string> = {};
 
     // Só avisa quando itens e eventos já chegaram uma vez: com a lista de eventos ainda vazia, um
@@ -210,6 +224,7 @@ export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
     const unsubscribeFeatured = subscribeToCollectionUseCase<{
       list?: string;
       listingIds?: unknown;
+      slots?: unknown;
     }>(
       'featuredListings',
       (records) => {
@@ -218,7 +233,7 @@ export class FirebaseGuideCatalogAdapter implements GuideCatalogPort {
       },
       (error) => {
         console.error('[FirebaseGuideCatalogAdapter.featured]', error);
-        featured = {};
+        featured = NO_FEATURED;
         emit();
       },
       undefined,

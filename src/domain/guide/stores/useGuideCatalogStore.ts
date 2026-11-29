@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { subscribeGuideCatalog } from '../factory';
-import type { FeaturedListings } from '../types/featuredListing';
+import { type FeaturedListings, NO_FEATURED } from '../types/featuredListing';
 import { GuideItem } from '../types/guide';
 
 interface GuideCatalogState {
@@ -19,7 +19,7 @@ interface GuideCatalogState {
 export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
   items: [],
   events: [],
-  featured: {},
+  featured: NO_FEATURED,
   destinationPhotos: {},
   loading: true,
   error: null,
@@ -90,7 +90,7 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
     set({
       items: [],
       events: [],
-      featured: {},
+      featured: NO_FEATURED,
       destinationPhotos: {},
       loading: true,
       error: null,

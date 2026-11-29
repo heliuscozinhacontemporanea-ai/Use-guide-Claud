@@ -7,13 +7,15 @@ import { MessagePage } from '../../../../ui/components/MessagePage';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { destinationBySlug } from '../../data/destinations';
 import { useGuideCatalog } from '../../hooks/useGuideCatalog';
+import { useVisitSeed } from '../../hooks/useVisitSeed';
 import { useDestinationContextStore } from '../../stores/destinationContextStore';
 import { useTripAnswerStore } from '../../stores/tripAnswerStore';
 import type { GuideItem } from '../../types/guide';
 import { destinationCounts, scopeToDestination } from '../../utils/destinationListing';
-import { orderWithFeatured } from '../../utils/featuredOrdering';
+import { byOrganicRank } from '../../utils/featuredOrdering';
 import { orderTabListing } from '../../utils/tabListing';
 import { formatTripRange } from '../../utils/tripDates';
+import { listSeed, seededRandom } from '../../utils/visitRandom';
 import { ExploreSection } from '../explore/ExploreSection';
 import { SectionTitle } from '../SectionTitle';
 import { SponsoredInfoSheet } from '../SponsoredInfoSheet';
@@ -51,6 +53,7 @@ export function DestinationView({
   const answerTrip = useTripAnswerStore((state) => state.answer);
   const [askTrip, setAskTrip] = useState(false);
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
+  const visitSeed = useVisitSeed();
 
   // Só pergunta uma vez por destino; depois, a resposta fica no chip "Alterar".
   useEffect(() => {
@@ -62,7 +65,13 @@ export function DestinationView({
     const scopedItems = scopeToDestination(items, destination);
     const scopedEvents = scopeToDestination(events, destination);
     const rail = (routeKey: RouteKey) => {
-      const ordered = orderTabListing(routeKey, scopedItems, scopedEvents, featured);
+      const ordered = orderTabListing(
+        routeKey,
+        scopedItems,
+        scopedEvents,
+        featured,
+        seededRandom(listSeed(visitSeed, routeKey))
+      );
       return { ...ordered, items: ordered.items.slice(0, RAIL_SIZE) };
     };
     return {
@@ -70,12 +79,12 @@ export function DestinationView({
       experiences: rail('experiences'),
       services: rail('services'),
       // Dicas não são vendidas: sem vaga paga, só a ordem por nota.
-      tips: orderWithFeatured(scopedItems.filter((item) => item.category === 'tips')).items.slice(
-        0,
-        RAIL_SIZE
-      ),
+      tips: scopedItems
+        .filter((item) => item.category === 'tips')
+        .sort(byOrganicRank)
+        .slice(0, RAIL_SIZE),
     };
-  }, [destination, items, events, featured]);
+  }, [destination, items, events, featured, visitSeed]);
 
   if (!destination || !lists) {
     return (

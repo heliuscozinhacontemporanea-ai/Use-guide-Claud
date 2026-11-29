@@ -7,7 +7,8 @@ import { ShowcaseCard } from '../ShowcaseCard';
 
 interface ExploreSectionProps {
   title: string;
-  onSeeAll: () => void;
+  /** Sem "Ver todos" quando a seção não tem página própria ("Em destaque"). */
+  onSeeAll?: () => void;
   seeAllGender?: 'female';
   items: GuideItem[];
   featuredIds: ReadonlySet<string>;
