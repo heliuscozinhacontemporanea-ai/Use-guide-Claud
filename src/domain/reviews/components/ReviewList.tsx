@@ -23,7 +23,7 @@ export function ReviewList({
   const { t } = useTranslation();
   if (loading) return <ListLoading label={t('reviewsUi.title')} />;
   if (reviews.length === 0) {
-    return <p className="py-6 text-center text-[14px] text-ink/60">{t('reviewsUi.empty')}</p>;
+    return <p className="py-6 text-center text-body text-ink-muted">{t('reviewsUi.empty')}</p>;
   }
   return (
     <div className="space-y-3">
@@ -31,6 +31,7 @@ export function ReviewList({
         <ReviewCard
           key={review.id}
           userName={review.userName}
+          userPhoto={review.userPhoto}
           rating={review.rating}
           comment={review.comment}
           partnerResponse={review.partnerResponse}
