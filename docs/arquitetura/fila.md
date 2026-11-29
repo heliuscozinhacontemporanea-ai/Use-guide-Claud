@@ -8,15 +8,6 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 
 | # | Item | Situação | Decisão |
 |---|---|---|---|
-| v3-A | **Explorar v3 · fase A**:
-- vitrine padrão e cartão de vitrine com preço (taxa inclusa no ingresso);
-- topo principal e busca em pílula;
-- Destinos com curadoria e página do destino com "Sua viagem completa";
-- barra Explorar · Experiências · Serviços;
-- Destinos com fotos do Commons (crédito na tela Créditos) e troca da foto pelo admin; "Quando você vem a {destino}?" guardado só no aparelho (D37 item 16);
-- Perfil reorganizado;
-- "Patrocinado" nas vagas da D11;
-- textos nos 3 idiomas, tokens e estados. | Aprovada em 2026-11-28 (decisões 1 a 6). **Pronta em 2026-11-29, no PR para a `main` aguardando "aprovado, pode publicar"**, com a conferência (D37 item 19), o avatar em quadrado arredondado (item 18) e as vagas pagas sorteadas a cada visita (item 20). Conteúdo para o responsável revisar: os textos dos 3 destinos e a foto "Praia da Barrinha" (confirmar que é a Barrinha de Baixo) | D37 |
 | v3-A2 | **Mapa, logo depois da fase A:** aba "Por perto" (4ª da barra) e "Leve-me até lá" no anúncio, com o pino marcado pelo parceiro | Pranchas prontas (`decisao-7a-por-perto.jpg`, `decisao-7b-leve-me.jpg`); **decisão 7 em aberto** (fornecedor, localização no anúncio, privacidade, mapa do vento B82) | D37 itens 15 e 16 |
 | 5b | **Tradução automática** do conteúdo cadastrado (D5): domínio `translation` com Google Cloud Translation, só no backend, `LocalizedText` com `source` e traduções, aviso "Traduzido automaticamente pelo Google · Ver original" | Pendente (responsável, 2026-11-17); serviço pago: proposta antes do código (AGENTS.md §15) | D5, AGENTS.md §12.6 |
 | 7 | **D34 · F5**: evento herda contato e local do estabelecimento (D5) | | D34 |
@@ -24,6 +15,8 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 8b | **Item 3 da D33**: busca (SearchOverlay) como folha em altura cheia, com os tokens (resolve o B60) | Adiado pelo responsável em 2026-11-16 (pular e começar a F2) | D33 |
 | 9 | Resto do **item 5 da D33**: link de cortesia e durações e curvas soltas nos componentes menores (DESIGN.md P10) | | D33 |
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
+
+Publicada em 2026-11-29 (PR #36): a **Explorar v3 · fase A** (D37): barra Explorar · Experiências · Serviços, topo e busca em pílula, cartão de vitrine com preço, Destinos (carrossel, lista e página do destino), vagas pagas sorteadas a cada visita (D11 atualizada), Perfil reorganizado, avatar em quadrado arredondado e "Agora em Jericoacoara" no fim da Explorar. Correção no PR #37, aguardando "aprovado, pode publicar": a lista e as páginas de destino respondiam 404 em produção (o HTML saía certo). Conteúdo para o responsável revisar: os textos dos 3 destinos e a foto "Praia da Barrinha" (confirmar que é a Barrinha de Baixo). Depois do deploy: as vagas pagas aparecem quando o job diário rodar, e os anúncios já publicados mostram o preço no cartão depois de a oferta ser salva de novo.
 
 Publicados em 2026-11-24 (PR #34): o **B2** (controllers que orquestram domínios em `server/interfaces/http`, com o B1), o **B81** (pedidos do evento sem dados do comprador para o parceiro), o **B80** (404 da API) e o fechamento do **B21**.
 
