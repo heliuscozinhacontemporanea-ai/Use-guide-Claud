@@ -13,8 +13,6 @@ import insightsRouter from './server/domain/insights/routes/insightsRoutes';
 import mediaRouter from './server/domain/media/routes/mediaRoutes';
 import notificationRouter from './server/domain/notifications/routes/notificationRoutes';
 import partnerRouter from './server/domain/partners/routes/partnerRoutes';
-import { PaymentController } from './server/interfaces/http/payment/paymentController';
-import paymentRouter from './server/interfaces/http/payment/paymentRoutes';
 import {
   adminReviewReportRouter,
   reviewReportRouter,
@@ -29,6 +27,10 @@ import { verifyAppCheck } from './server/infrastructure/auth/appCheckMiddleware'
 import { verifyInternalJobKey } from './server/infrastructure/auth/internalJobAuth';
 import { isDirectCloudRunHost } from './server/infrastructure/config/canonicalHost';
 import { resolveTrustProxyHops } from './server/infrastructure/config/trustProxy';
+import {
+  DEVELOPMENT_HELMET_OPTIONS,
+  PRODUCTION_HELMET_OPTIONS,
+} from './server/infrastructure/http/securityHeaders';
 import {
   installStructuredConsole,
   logContextFromTraceHeader,
@@ -45,25 +47,29 @@ import {
   partnerOffersRouter,
 } from './server/interfaces/http/bookings/bookingsRoutes';
 import { InternalBookingsController } from './server/interfaces/http/bookings/internalBookingsController';
+import clientErrorRouter from './server/interfaces/http/clientErrors/clientErrorRoutes';
 import { courtesyRouter } from './server/interfaces/http/courtesies/courtesyRoutes';
+import { gateStaffRouter } from './server/interfaces/http/gateStaff/gateStaffRoutes';
 import listingStatsRouter from './server/interfaces/http/insights/listingStatsRoutes';
-import partnerClosureRouter from './server/interfaces/http/partners/partnerClosureRoutes';
-import partnerRegistrationRouter from './server/interfaces/http/partners/partnerRegistrationRoutes';
-import partnerContentRouter from './server/interfaces/http/partnerContent/partnerContentRoutes';
+import listingClaimRouter from './server/interfaces/http/listingClaims/listingClaimRoutes';
 import listingPlanRouter from './server/interfaces/http/listingPlans/listingPlanRoutes';
 import listingVerificationRouter from './server/interfaces/http/listingVerifications/listingVerificationRoutes';
-import listingClaimRouter from './server/interfaces/http/listingClaims/listingClaimRoutes';
+import { apiNotFound } from './server/interfaces/http/middlewares/apiNotFound';
 import { adminMessageRouter } from './server/interfaces/http/notifications/adminMessageRoutes';
 import { InternalNotificationsController } from './server/interfaces/http/notifications/internalNotificationsController';
 import { InternalTermsController } from './server/interfaces/http/notifications/internalTermsController';
+import partnerContentRouter from './server/interfaces/http/partnerContent/partnerContentRoutes';
 import partnerHomeRouter from './server/interfaces/http/partnerHome/partnerHomeRoutes';
 import { InternalPartnersController } from './server/interfaces/http/partners/internalPartnersController';
+import partnerClosureRouter from './server/interfaces/http/partners/partnerClosureRoutes';
+import partnerRegistrationRouter from './server/interfaces/http/partners/partnerRegistrationRoutes';
+import { PaymentController } from './server/interfaces/http/payment/paymentController';
+import paymentRouter from './server/interfaces/http/payment/paymentRoutes';
 import paymentAccountRouter, {
   adminAccountDebtRouter,
 } from './server/interfaces/http/paymentAccounts/paymentAccountRoutes';
 import { InternalPayoutsController } from './server/interfaces/http/payouts/internalPayoutsController';
 import promoCodesRouter from './server/interfaces/http/promoCodes/promoCodesRoutes';
-import { gateStaffRouter } from './server/interfaces/http/gateStaff/gateStaffRoutes';
 import { promoterLinkRouter } from './server/interfaces/http/promoters/promoterLinkRoute';
 import { promoterRouter } from './server/interfaces/http/promoters/promoterRoutes';
 import {
@@ -71,11 +77,9 @@ import {
   saleClaimRouter,
 } from './server/interfaces/http/saleClaims/saleClaimRoutes';
 import { InternalTicketingController } from './server/interfaces/http/ticketing/internalTicketingController';
-import { ticketTransferRouter } from './server/interfaces/http/ticketTransfers/ticketTransferRoutes';
-import clientErrorRouter from './server/interfaces/http/clientErrors/clientErrorRoutes';
-import { apiNotFound } from './server/interfaces/http/middlewares/apiNotFound';
-import accountDeletionRouter from './server/interfaces/http/users/accountDeletionRoutes';
 import ticketOrderPaymentRouter from './server/interfaces/http/ticketing/ticketOrderPaymentRoutes';
+import { ticketTransferRouter } from './server/interfaces/http/ticketTransfers/ticketTransferRoutes';
+import accountDeletionRouter from './server/interfaces/http/users/accountDeletionRoutes';
 import { usernameClaimRouter } from './server/interfaces/http/users/usernameClaimRoutes';
 
 async function startServer() {
@@ -98,81 +102,7 @@ async function startServer() {
     );
   });
   const isProduction = process.env.NODE_ENV === 'production';
-  if (isProduction) {
-    app.use(
-      helmet({
-        contentSecurityPolicy: {
-          directives: {
-            defaultSrc: ["'self'"],
-            scriptSrc: [
-              "'self'",
-              "'unsafe-inline'",
-              // Leitor de QR da portaria (zxing-wasm, D20): compila o .wasm servido do próprio domínio.
-              "'wasm-unsafe-eval'",
-              'https://apis.google.com',
-              'https://*.firebaseapp.com',
-              'https://js.stripe.com',
-              'https://connect-js.stripe.com',
-              'https://www.google.com',
-              'https://www.gstatic.com',
-              'https://www.recaptcha.net',
-              // Google Analytics 4 (index.html).
-              'https://www.googletagmanager.com',
-            ],
-            styleSrc: ["'self'", "'unsafe-inline'"],
-            fontSrc: ["'self'", 'data:'],
-            imgSrc: [
-              "'self'",
-              'data:',
-              'blob:',
-              'https:',
-              'https://*.googleusercontent.com',
-              'https://firebasestorage.googleapis.com',
-              'https://*.stripe.com',
-            ],
-            connectSrc: [
-              "'self'",
-              'https://*.googleapis.com',
-              'https://*.firebaseio.com',
-              'https://identitytoolkit.googleapis.com',
-              'https://securetoken.googleapis.com',
-              'https://api.stripe.com',
-              'https://connect-js.stripe.com',
-              'https://*.stripe.com',
-              'https://api.open-meteo.com',
-              // App Check (reCAPTCHA Enterprise): o script do reCAPTCHA chama estes caminhos.
-              'https://www.google.com/recaptcha/',
-              'https://www.gstatic.com/recaptcha/',
-              'https://www.recaptcha.net/recaptcha/',
-              // Google Analytics 4: envio das visitas.
-              'https://www.googletagmanager.com',
-              'https://*.google-analytics.com',
-              'https://*.analytics.google.com',
-              'wss:',
-            ],
-            frameSrc: [
-              "'self'",
-              'https://*.firebaseapp.com',
-              'https://*.google.com',
-              'https://js.stripe.com',
-              'https://hooks.stripe.com',
-              'https://connect-js.stripe.com',
-              'https://*.stripe.com',
-            ],
-            objectSrc: ["'none'"],
-          },
-        },
-        crossOriginEmbedderPolicy: false,
-      })
-    );
-  } else {
-    app.use(
-      helmet({
-        contentSecurityPolicy: false,
-        crossOriginEmbedderPolicy: false,
-      })
-    );
-  }
+  app.use(helmet(isProduction ? PRODUCTION_HELMET_OPTIONS : DEVELOPMENT_HELMET_OPTIONS));
   app.use(compression());
 
   // 1. Stripe Webhook com raw body ANTES do express.json() e fora do App Check
