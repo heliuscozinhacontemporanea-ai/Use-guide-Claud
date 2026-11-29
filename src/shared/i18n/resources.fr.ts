@@ -134,6 +134,7 @@ export const fr: TranslationResource = {
     closeMenu: 'Fermer le menu',
     profileTitle: 'Profil',
     changeProfilePhoto: 'Changer la photo de profil',
+    uploadingPhoto: 'Envoi de la photo…',
     userFallback: 'Utilisateur',
     signInOrRegister: 'Se connecter ou s’inscrire',
     partnerInvite:

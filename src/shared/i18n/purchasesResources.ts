@@ -1,6 +1,7 @@
-/** Textos de Configurações › Compras: o histórico de tudo que a pessoa comprou. pt-BR é a fonte. */
+/** Textos de Perfil › Compras e pagamentos: o histórico de tudo que a pessoa comprou. pt-BR é a fonte. */
 export interface PurchasesTranslation {
-  settingsItem: string;
+  /** Linha da lista do Perfil (D37). */
+  menuItem: string;
   title: string;
   tabsLabel: string;
   tabs: { done: string; pending: string; pendingCount: string; canceled: string };
@@ -59,7 +60,7 @@ export interface PurchasesTranslation {
 }
 
 export const purchasesPtBR: PurchasesTranslation = {
-  settingsItem: 'Compras',
+  menuItem: 'Compras e pagamentos',
   title: 'Compras',
   tabsLabel: 'Compras',
   tabs: {

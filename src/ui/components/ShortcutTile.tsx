@@ -3,35 +3,32 @@ import type { ReactNode } from 'react';
 interface ShortcutTileProps {
   icon: ReactNode;
   label: string;
-  /** Número em destaque; `null` enquanto carrega. */
-  value: string | null;
-  hint: string;
+  /** Linha com o número ("2 próximas", "1 hoje"); `null` enquanto carrega. */
+  summary: ReactNode | null;
   onClick: () => void;
 }
 
 /** Atalho em cartão com um número (D19): Ingressos, Reservas, Favoritos, Avaliações. */
-export function ShortcutTile({ icon, label, value, hint, onClick }: ShortcutTileProps) {
+export function ShortcutTile({ icon, label, summary, onClick }: ShortcutTileProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="press p-4 min-h-[116px] rounded-[20px] bg-surface border border-line text-left flex flex-col gap-3 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+      className="press p-4 min-h-[116px] rounded-card bg-surface border border-line text-left flex flex-col gap-3 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
     >
-      <span className="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+      <span className="w-10 h-10 rounded-control bg-accent-soft text-accent flex items-center justify-center">
         {icon}
       </span>
-      <span>
-        <span className="block text-[15px] font-semibold text-ink">{label}</span>
-        <span className="block text-[13px] text-ink/70">
-          {value === null ? (
+      <span className="min-w-0">
+        <span className="block text-body font-semibold text-ink break-words">{label}</span>
+        <span className="block text-meta text-ink-muted">
+          {summary === null ? (
             <span
-              className="inline-block w-10 h-3 rounded bg-ink/10 align-middle"
+              className="inline-block w-10 h-3 rounded-full bg-ink/10 align-middle"
               aria-hidden="true"
             />
           ) : (
-            <>
-              <span className="font-semibold text-ink">{value}</span> {hint}
-            </>
+            summary
           )}
         </span>
       </span>

@@ -134,6 +134,7 @@ export const en: TranslationResource = {
     closeMenu: 'Close menu',
     profileTitle: 'Profile',
     changeProfilePhoto: 'Change profile photo',
+    uploadingPhoto: 'Uploading the photo…',
     userFallback: 'User',
     signInOrRegister: 'Sign in or sign up',
     partnerInvite: 'Have a business? <invite>Create your account to list it</invite>',

@@ -1,4 +1,4 @@
-import { Handshake, Megaphone, ScanLine, User } from 'lucide-react';
+import { Handshake, Megaphone, ScanLine, ShoppingBag, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDate } from '../../../shared/utils/businessDateTime';
@@ -12,6 +12,8 @@ import { SignInPanel } from './menu/SignInPanel';
 interface MainMenuViewProps {
   user: UserSession | null;
   userData: { firstName: string; lastName: string };
+  /** @ da conta (D21), ao lado do nome no topo do Perfil (D37); `null` enquanto não escolheu. */
+  username: string | null;
   /** Data de criação da conta (ISO), para "No Use Guide desde…". */
   memberSince: string | null;
   isAdmin: boolean;
@@ -19,6 +21,8 @@ interface MainMenuViewProps {
   isUploading: boolean;
   photoURL: string | null;
   onAccountOpen: () => void;
+  /** Compras e pagamentos, na lista do Perfil (D37). */
+  onPurchasesOpen: () => void;
   onPartnersOpen: () => void;
   /** Sem conta: o convite cria a conta e depois abre o Seja parceiro (D35, item 9). */
   onPartnerInvite: () => void;
@@ -42,12 +46,14 @@ interface MainMenuViewProps {
 export function MainMenuView({
   user,
   userData,
+  username,
   memberSince,
   isAdmin,
   isPartner,
   isUploading,
   photoURL,
   onAccountOpen,
+  onPurchasesOpen,
   onPartnersOpen,
   onPartnerInvite,
   onOpenTerms,
@@ -66,26 +72,29 @@ export function MainMenuView({
     <>
       {user ? (
         <div className="space-y-5">
-          <div className="flex flex-col items-center text-center">
+          <div className="flex items-center gap-4">
             <ProfileAvatar
               photoURL={photoURL}
               initials={getUserInitials(user.displayName || fullName, user.email)}
               isUploading={isUploading}
               onPhotoClick={onPhotoClick}
             />
-            <h2 className="mt-3 text-heading font-display font-bold text-ink break-words">
-              {name}
-            </h2>
-            {memberSince && (
-              <p className="text-meta text-ink-muted">
-                {t('profile.memberSince', {
-                  date: formatBusinessDate(memberSince, i18n.language, {
-                    month: 'long',
-                    year: 'numeric',
-                  }),
-                })}
-              </p>
-            )}
+            <div className="flex-1 min-w-0">
+              <h2 className="text-heading font-display font-bold tracking-tight text-ink break-words">
+                {name}
+              </h2>
+              {username && <p className="text-meta text-ink-muted break-all">@{username}</p>}
+              {memberSince && (
+                <p className="text-caption text-ink-muted">
+                  {t('profile.memberSince', {
+                    date: formatBusinessDate(memberSince, i18n.language, {
+                      month: 'short',
+                      year: 'numeric',
+                    }),
+                  })}
+                </p>
+              )}
+            </div>
           </div>
           {highlights}
           {/* Quem ainda não é parceiro vê o convite abaixo dos atalhos (D35, item 9). */}
@@ -106,6 +115,7 @@ export function MainMenuView({
           )}
           <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
             <MenuRow icon={User} label={t('profile.account')} onClick={onAccountOpen} />
+            <MenuRow icon={ShoppingBag} label={t('purchases.menuItem')} onClick={onPurchasesOpen} />
             {onPromotionsOpen && (
               <MenuRow
                 icon={Megaphone}

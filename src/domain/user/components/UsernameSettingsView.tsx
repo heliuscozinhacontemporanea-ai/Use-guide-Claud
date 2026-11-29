@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { TextButton } from '../../../ui/components/TextButton';
+import { useAccount } from '../context/AccountContext';
 import { useUsername } from '../hooks/useUsername';
 import { UsernameForm } from './UsernameForm';
 
@@ -7,6 +8,7 @@ import { UsernameForm } from './UsernameForm';
 export function UsernameSettingsView() {
   const { t } = useTranslation();
   const username = useUsername();
+  const { refreshProfile } = useAccount();
 
   return (
     <div className="flex flex-col">
@@ -20,7 +22,8 @@ export function UsernameSettingsView() {
           </TextButton>
         </div>
       ) : (
-        <UsernameForm username={username} />
+        // O topo do Perfil lê o @ da conta (D37): sem recarregar, mostraria o antigo.
+        <UsernameForm username={username} onSaved={() => void refreshProfile()} />
       )}
     </div>
   );

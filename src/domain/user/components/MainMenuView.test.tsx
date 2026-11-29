@@ -22,6 +22,7 @@ function renderMenu(overrides: Partial<Parameters<typeof MainMenuView>[0]> = {})
   const props = {
     user: USER,
     userData: { firstName: 'Ana', lastName: 'Souza' },
+    username: 'ana.souza' as string | null,
     memberSince: '2026-03-10T12:00:00.000Z',
     isAdmin: false,
     isPartner: false,
@@ -29,6 +30,7 @@ function renderMenu(overrides: Partial<Parameters<typeof MainMenuView>[0]> = {})
     photoURL: null,
     onClose: vi.fn(),
     onAccountOpen: vi.fn(),
+    onPurchasesOpen: vi.fn(),
     onPartnersOpen: vi.fn(),
     onPartnerInvite: vi.fn(),
     onOpenTerms: vi.fn(),
@@ -47,10 +49,11 @@ describe('menu lateral como perfil (D19)', () => {
     await i18n.changeLanguage('pt-BR');
   });
 
-  it('com login: nome, desde quando, destaques, Minha conta, Seja parceiro e Sair; sem Suporte nem Sobre', () => {
+  it('com login: nome, @, desde quando, destaques, Minha conta, Seja parceiro e Sair; sem Suporte nem Sobre', () => {
     const props = renderMenu();
     expect(screen.getByRole('heading', { name: 'Ana Souza' })).toBeTruthy();
-    expect(screen.getByText('No Use Guide desde março de 2026')).toBeTruthy();
+    expect(screen.getByText('@ana.souza')).toBeTruthy();
+    expect(screen.getByText('No Use Guide desde mar. de 2026')).toBeTruthy();
     expect(screen.getByText('destaques')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Minha conta' }));
     expect(props.onAccountOpen).toHaveBeenCalled();
@@ -59,6 +62,24 @@ describe('menu lateral como perfil (D19)', () => {
     expect(props.onLogout).toHaveBeenCalled();
     expect(screen.queryByText(/Suporte/)).toBeNull();
     expect(screen.queryByText(/Sobre o app/)).toBeNull();
+  });
+
+  it('Compras e pagamentos fica na lista do Perfil, logo depois de Minha conta (D37)', () => {
+    const props = renderMenu();
+    const account = screen.getByRole('button', { name: 'Minha conta' });
+    const purchases = screen.getByRole('button', { name: 'Compras e pagamentos' });
+    expect(
+      account.compareDocumentPosition(purchases) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    fireEvent.click(purchases);
+    expect(props.onPurchasesOpen).toHaveBeenCalled();
+  });
+
+  it('sem @ escolhido, o topo mostra só o nome; a foto troca ao toque', () => {
+    const props = renderMenu({ username: null });
+    expect(screen.queryByText(/^@/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar foto de perfil' }));
+    expect(props.onPhotoClick).toHaveBeenCalled();
   });
 
   it('parceiro vê Meu painel no lugar de Seja parceiro', () => {

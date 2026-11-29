@@ -151,6 +151,7 @@ export interface TranslationResource {
     /** Título da primeira tela da folha do perfil (D33). */
     profileTitle: string;
     changeProfilePhoto: string;
+    uploadingPhoto: string;
     userFallback: string;
     signInOrRegister: string;
     partnerInvite: string;
@@ -414,6 +415,7 @@ const ptBR: TranslationResource = {
     closeMenu: 'Fechar menu',
     profileTitle: 'Perfil',
     changeProfilePhoto: 'Alterar foto de perfil',
+    uploadingPhoto: 'Enviando a foto…',
     userFallback: 'Usuário',
     signInOrRegister: 'Entrar ou cadastrar',
     partnerInvite: 'Tem um negócio? <invite>Crie sua conta para anunciar</invite>',
