@@ -695,6 +695,11 @@ Pedida pelo responsável a partir da avaliação de manutenção (padrão ouro),
 3. **Limites:** o mesmo erro vai uma vez por página, até 10 por página; a rota `POST /api/client-errors` aceita 30 por IP a cada 10 minutos (armazenamento compartilhado), exige App Check como toda rota `/api` e recusa campo extra.
 4. **No Error Reporting:** serviço `use-guide-web`, separado do servidor (`use-guide`), com a revisão do Cloud Run como versão. O aviso por e-mail é o mesmo canal "Use Guide - alertas" (passo manual do Error Reporting, em `propostas/publicacao-alertas-backup.md`), já ligado: o responsável confirmou em 2026-11-25 que os avisos chegam por e-mail. A configuração vale para o projeto inteiro, então cobre também o `use-guide-web`.
 5. **Limites conhecidos:** a pilha sai do código minificado (agrupa bem, mas sem nomes de função legíveis); navegador sem token do App Check não envia.
+6. **Stripe.js (2026-11-29):** a partir do aviso "Failed to load Stripe.js" (iPhone, página `/`), o responsável aprovou:
+    - o Stripe.js passa a ser baixado só quando a etapa de pagamento abre (pacote `pure`), e não ao abrir um anúncio ou pré-carregar o painel do parceiro; o Connect do painel segue a mesma regra;
+    - se não carregar, a tela mostra o aviso com "Tentar de novo" (prancha `propostas/explorar-v3-unificada/decisoes-fase-a/d21-pagamento-nao-carregou.jpg`);
+    - a falha vai ao Error Reporting só quando acontece na etapa de pagamento (`STRIPE_JS_LOAD_FAILED`), por ser o caso de um comprador travado.
+    - No mesmo dia, a home `/` estática do Hosting passou a mandar os mesmos cabeçalhos de segurança do servidor (`firebase.json`, aprovado), com HSTS de 2 anos (§7.9) e `Cross-Origin-Opener-Policy: same-origin-allow-popups` por causa do login do Google em janela. PR #38.
 
 ## D37 — Explorar v3: navegação, topo e destinos (fase A, decisões 1 e 2) (2026-11-28)
 
