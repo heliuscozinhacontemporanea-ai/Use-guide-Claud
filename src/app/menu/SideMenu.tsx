@@ -28,12 +28,10 @@ import {
   LanguageSettingsView,
   MENU_SCREENS,
   MyBookingsView,
-  MyGatesView,
   MyPromotionsView,
   MyReviewsComposition,
   NotificationSettingsView,
   SettingsView,
-  SlotCheckInSheet,
   SupportView,
   UserTicketsHistoryView,
   UsernameSettingsView,
@@ -41,7 +39,15 @@ import {
 import { prefetchWhenIdle } from '../lazy/prefetchWhenIdle';
 import { ProfileHighlightsComposition } from '../compositions/ProfileHighlightsComposition';
 import { signOut } from '../signOut';
-import { type MenuView, menuPath, parentMenuView, visibleMenuView } from './menuViews';
+import { MenuGatesScreen } from './MenuGatesScreen';
+import {
+  FULL_HEIGHT_MENU_VIEWS,
+  MENU_TITLE_KEYS,
+  type MenuView,
+  menuPath,
+  parentMenuView,
+  visibleMenuView,
+} from './menuViews';
 import { useSideMenu } from './useSideMenu';
 
 interface SideMenuProps {
@@ -51,48 +57,10 @@ interface SideMenuProps {
   onAdminOpen: () => void;
 }
 
-/** Telas que ocupam a altura toda do menu e rolam por dentro. */
-const FULL_HEIGHT_VIEWS: readonly MenuView[] = [
-  'settings',
-  'username',
-  'language',
-  'appearance',
-  'support',
-  'about',
-  'terms',
-  'partner-terms',
-  'licenses',
-  'notifications',
-];
-
-/** Título de cada tela na barra fixa da folha do perfil (D33). */
-const TITLE_KEYS: Record<MenuView, string> = {
-  main: 'menu.profileTitle',
-  account: 'profile.account',
-  password: 'account.password.title',
-  tickets: 'ticketWallet.title',
-  bookings: 'bookings.buyer.myBookingsTitle',
-  favorites: 'favorites.title',
-  reviews: 'myReviews.title',
-  settings: 'settings.title',
-  purchases: 'purchases.title',
-  username: 'username.title',
-  language: 'settings.language',
-  appearance: 'settings.appearance',
-  support: 'help.title',
-  about: 'appAbout.title',
-  terms: 'appAbout.terms',
-  'partner-terms': 'legal.partner.title',
-  licenses: 'appAbout.licensesTitle',
-  notifications: 'notify.settingsTitle',
-  promotions: 'promoters.user.title',
-  gate: 'gateStaff.mine.title',
-};
-
 /** Compõe as telas de vários domínios (perfil, ingressos, reservas, compras, favoritos, avaliações, conteúdo) no menu. */
 export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideMenuProps) {
   const { t } = useTranslation();
-  const { user } = useAccount();
+  const { user, profile } = useAccount();
   // A linha Divulgação só aparece para quem divulga ou tem convite (D27).
   const promotions = useMyPromotions(Boolean(user && !user.isAnonymous));
   const hasPromotions = promotions.data.length > 0;
@@ -219,7 +187,6 @@ export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideM
             onOpenAppearance={() => showView('appearance')}
             onOpenSupport={() => showView('support')}
             onOpenAbout={() => showView('about')}
-            onOpenPurchases={user ? () => showView('purchases') : undefined}
             onOpenUsername={user ? () => showView('username') : undefined}
             onOpenNotifications={user ? () => showView('notifications') : undefined}
           />
@@ -271,30 +238,7 @@ export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideM
       case 'promotions':
         return <MyPromotionsView />;
       case 'gate':
-        return (
-          <MyGatesView
-            renderPlaceGate={({ offerId, slotId, startsAt, timeZone, onClose }) => (
-              // Espera própria: a folha baixada sob demanda não troca a lista da Portaria pelo carregando.
-              <Suspense fallback={null}>
-                <SlotCheckInSheet
-                  offerId={offerId}
-                  kind="private_entry"
-                  slot={{
-                    id: slotId,
-                    startsAt,
-                    endsAt: null,
-                    capacityTotal: 0,
-                    capacityReserved: 0,
-                    capacitySold: 0,
-                    status: 'open',
-                  }}
-                  timeZone={timeZone}
-                  onClose={onClose}
-                />
-              </Suspense>
-            )}
-          />
-        );
+        return <MenuGatesScreen />;
       case 'tickets':
         return <UserTicketsHistoryView />;
       case 'bookings':
@@ -333,12 +277,14 @@ export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideM
             <MainMenuView
               user={menuUser}
               userData={userData}
+              username={profile?.username ?? null}
               memberSince={memberSince}
               isAdmin={isAdmin}
               isPartner={isPartner}
               isUploading={isUploading}
               photoURL={photoURL}
               onAccountOpen={() => showView('account')}
+              onPurchasesOpen={() => showView('purchases')}
               onPartnersOpen={onPartnersOpen}
               onPartnerInvite={onPartnerInvite}
               onOpenTerms={() => showView('terms')}
@@ -372,7 +318,7 @@ export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideM
 
   const entries: StackEntry[] = menuPath(view).map((v) => ({
     key: v,
-    title: t(TITLE_KEYS[v]),
+    title: t(MENU_TITLE_KEYS[v]),
     navBar: true,
     action:
       v === 'main'
@@ -380,7 +326,10 @@ export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideM
         : undefined,
     render: () => (
       <div
-        className={cn('w-full', FULL_HEIGHT_VIEWS.includes(v) && 'flex-1 flex flex-col *:flex-1')}
+        className={cn(
+          'w-full',
+          FULL_HEIGHT_MENU_VIEWS.includes(v) && 'flex-1 flex flex-col *:flex-1'
+        )}
       >
         <Suspense fallback={<ScreenFallback />}>{renderViewFor(v)}</Suspense>
       </div>

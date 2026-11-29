@@ -49,6 +49,7 @@ import { usernameEn } from './usernameResources.en';
 import { claimEn } from './claimResources.en';
 import { verificationEn } from './verificationResources.en';
 import { windEn } from './windResources.en';
+import { exploreEn } from './exploreResources.en';
 
 export const en: TranslationResource = {
   bookings: bookingsEn,
@@ -90,6 +91,7 @@ export const en: TranslationResource = {
   listingDetail: listingDetailEn,
   auth: authEn,
   wind: windEn,
+  explore: exploreEn,
   reviewsUi: reviewsUiEn,
   partnerSignup: partnerSignupEn,
   partnerAgora: partnerAgoraEn,
@@ -115,7 +117,6 @@ export const en: TranslationResource = {
       title: 'Use Guide Verified',
       explanation: 'Owner verified by Use Guide · subscriber of the Use Guide Verified plan.',
     },
-    featured: 'Featured',
     locales: {
       ptBR: 'Português (Brasil)',
       en: 'English',
@@ -125,27 +126,15 @@ export const en: TranslationResource = {
   header: {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
-    profileAlt: 'Profile',
     openSearch: 'Open search',
-    managementPanel: 'Management Panel',
-    myPanel: 'My Panel',
     openManagementPanel: 'Open management panel',
     openMyPanel: 'Open my panel',
-    pageTitles: {
-      events: 'Events & Experiences',
-      tours: 'Adventure & Tours',
-      transfers: 'Transfers',
-      rentals: 'Rentals',
-      accommodations: 'Best Accommodations',
-      restaurants: 'Local Flavors',
-      attractions: 'Attractions',
-      practicalGuide: 'Practical Guide',
-    },
   },
   menu: {
     closeMenu: 'Close menu',
     profileTitle: 'Profile',
     changeProfilePhoto: 'Change profile photo',
+    uploadingPhoto: 'Uploading the photo…',
     userFallback: 'User',
     signInOrRegister: 'Sign in or sign up',
     partnerInvite: 'Have a business? <invite>Create your account to list it</invite>',
@@ -162,12 +151,17 @@ export const en: TranslationResource = {
     },
   },
   navigation: {
+    label: 'Main navigation',
     explore: 'Explore',
+    experiences: 'Experiences',
+    services: 'Services',
+    allExperiences: 'All',
+    allServices: 'All',
     events: 'Events',
     tours: 'Tours',
     transfers: 'Transfers',
     rentals: 'Rentals',
-    accommodations: 'Accommodations',
+    accommodations: 'Stays',
     restaurants: 'Restaurants',
     attractions: 'Attractions',
     tips: 'Tips',
@@ -275,6 +269,16 @@ export const en: TranslationResource = {
         description:
           'Discover the best experiences, inns, restaurants, tours and real-time wind conditions in Jericoacoara, Preá and Barrinha.',
       },
+      experiences: {
+        title: 'Experiences in Jericoacoara, Preá & Barrinha | Use Guide',
+        description:
+          'Tours, events and attractions in Jericoacoara, Preá and Barrinha, with prices, verified reviews and booking in the app.',
+      },
+      services: {
+        title: 'Services in Jericoacoara, Preá & Barrinha | Use Guide',
+        description:
+          'Stays, restaurants, transfers and rentals in Jericoacoara, Preá and Barrinha, with verified reviews.',
+      },
       events: {
         title: 'Events & Experiences | Use Guide',
         description:
@@ -314,6 +318,16 @@ export const en: TranslationResource = {
         description:
           'Everything you need to know: tourism fee, how to get there, best season, transfers and essential tips.',
       },
+    },
+    destination: {
+      title: '{{name}}: things to do, where to stay and eat | Use Guide',
+      description:
+        'Tours, events, stays, restaurants, transfers and rentals in {{name}}, with verified reviews and booking in the app.',
+    },
+    destinations: {
+      title: 'Destinations: Jericoacoara and nearby | Use Guide',
+      description:
+        'Choose a destination and see its tours, events, stays, restaurants, transfers and rentals, with verified reviews and booking in the app.',
     },
     item: {
       title: '{{name}} | {{place}} Guide',
@@ -370,6 +384,8 @@ export const en: TranslationResource = {
   },
   favorites: {
     title: 'My favorites',
+    add: 'Save to favorites',
+    remove: 'Remove from favorites',
     emptyTitle: 'No saved favorites',
     emptyDescription:
       "You haven't saved anything yet. Explore the guide and tap the heart to keep what you like.",

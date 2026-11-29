@@ -11,6 +11,17 @@ export interface WindTranslation {
   };
   unit: { knots: string };
   conditions: { clear: string; partlyCloudy: string; fog: string; lightRain: string; rain: string };
+  now: {
+    title: string;
+    /** Preposição por destino (context do i18next): "Agora no Preá", "Agora na Barrinha". */
+    title_prea: string;
+    title_barrinha: string;
+    live: string;
+    wind: string;
+    temperature: string;
+    /** Rótulo para leitor de tela antes do horário (o ícone fica escondido). */
+    sunset: string;
+  };
   map: { title: string; error: string };
 }
 
@@ -31,6 +42,15 @@ export const windPtBR: WindTranslation = {
     fog: 'Nevoeiro',
     lightRain: 'Chuva fraca',
     rain: 'Chuva',
+  },
+  now: {
+    title: 'Agora em {{name}}',
+    title_prea: 'Agora no {{name}}',
+    title_barrinha: 'Agora na {{name}}',
+    live: 'ao vivo',
+    wind: '{{speed}} nós {{direction}}',
+    temperature: '{{value}} °C',
+    sunset: 'Pôr do sol',
   },
   map: { title: 'Mapa do vento', error: 'Não foi possível atualizar o vento no mapa.' },
 };

@@ -35,6 +35,7 @@ import {
   runWithLogContext,
 } from './server/infrastructure/logging/structuredLog';
 import { adminAuditTrail } from './server/interfaces/http/admin/adminAuditTrail';
+import adminDestinationRouter from './server/interfaces/http/admin/adminDestinationRoutes';
 import adminListingRouter from './server/interfaces/http/admin/adminListingRoutes';
 import adminReportsRouter from './server/interfaces/http/admin/adminReportsRoutes';
 import billingRouter from './server/interfaces/http/billing/billingRoutes';
@@ -301,6 +302,7 @@ async function startServer() {
   app.use('/api/partners', partnerContentRouter);
   app.use('/api/partners', partnerRouter);
   app.use('/api/events', publicEventsRouter);
+  app.use('/api/admin/destinations', adminDestinationRouter);
   app.use('/api/admin/listings', adminListingRouter);
   app.use('/api/admin/events', adminTicketingEventsRouter);
   app.use('/api/ticketing', ticketOrderPaymentRouter);

@@ -50,6 +50,20 @@ export const adminPanelEn: AdminPanelTranslation = {
     pauseFailed: 'Could not change it now. Try again.',
     listingError: 'Could not open the listing.',
   },
+  destinations: {
+    open: 'Destinations',
+    title: 'Destinations',
+    intro:
+      'Photo used on the Destinations cards in Explore and on each destination page. Without a change, the default photo is used, credited in About › Licenses.',
+    defaultPhoto: 'Default photo',
+    customPhoto: 'Photo changed by admin',
+    change: 'Change photo',
+    reset: 'Use the default photo',
+    saving: 'Saving…',
+    saved: 'Destination photo saved.',
+    resetDone: 'The destination is back to the default photo.',
+    failed: 'Could not save the photo. Try again.',
+  },
   events: {
     new: 'New event',
     loading: 'Loading the agenda…',

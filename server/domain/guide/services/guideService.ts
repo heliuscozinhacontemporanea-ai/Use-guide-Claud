@@ -1,3 +1,9 @@
+import { destinationBySlug } from '../../../shared/kernel/destinations';
+import { isAppStorageUrl } from '../utils/appStorageUrl';
+import {
+  isValidCardSummary,
+  type ListingCardSummary,
+} from '../../../shared/kernel/listingCardSummary';
 import { AuthenticatedUserContext } from '../../../shared/kernel/authenticatedUserContext';
 import { findContactsInText } from '../../../shared/kernel/contactInText';
 import { type BrState, timeZoneForBrazilianCity } from '../../../shared/kernel/timeZones';
@@ -307,6 +313,37 @@ export class GuideService {
   ): Promise<void> {
     ensureValidId(resourceId);
     await this.guidePort.updateReviewAggregate(resourceType, resourceId, rating, reviewCount);
+  }
+
+  async setItemCardSummary(itemId: string, summary: ListingCardSummary | null): Promise<void> {
+    ensureValidId(itemId);
+    if (summary && !isValidCardSummary(summary)) {
+      throw new GuideDomainError('VALIDATION_ERROR', 'Resumo do cartão inválido.');
+    }
+    await this.guidePort.setItemCardSummary(itemId, summary);
+  }
+
+  /**
+   * Troca a foto de um destino com curadoria (D37 item 16). Só aceita foto enviada pelo app
+   * (Storage do Firebase); `null` volta para a foto padrão.
+   */
+  async setDestinationPhoto(
+    slug: string,
+    imageUrl: string | null,
+    actorUid: string
+  ): Promise<void> {
+    if (!destinationBySlug(slug)) {
+      throw new GuideDomainError('NOT_FOUND', 'Destino não encontrado.');
+    }
+    if (imageUrl !== null && !isAppStorageUrl(imageUrl)) {
+      throw new GuideDomainError('VALIDATION_ERROR', 'Envie a foto pelo app.');
+    }
+    await this.guidePort.setDestinationPhoto(
+      slug,
+      imageUrl === null
+        ? null
+        : { imageUrl, updatedBy: actorUid, updatedAt: new Date().toISOString() }
+    );
   }
 
   async deleteResourcesByOwner(ownerId: string): Promise<void> {

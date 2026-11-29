@@ -47,6 +47,40 @@ export const ROUTE_SEO_TEXTS: Record<RouteKey, Record<Locale, RouteText>> = {
         'Découvrez les meilleures expériences, pousadas, restaurants, excursions et le vent en temps réel à Jericoacoara, Preá et Barrinha.',
     },
   },
+  experiences: {
+    'pt-BR': {
+      title: 'Experiências em Jericoacoara, Preá e Barrinha | Use Guide',
+      description:
+        'Passeios, eventos e atrações em Jericoacoara, Preá e Barrinha, com preços, avaliações verificadas e reserva pelo app.',
+    },
+    en: {
+      title: 'Experiences in Jericoacoara, Preá & Barrinha | Use Guide',
+      description:
+        'Tours, events and attractions in Jericoacoara, Preá and Barrinha, with prices, verified reviews and booking in the app.',
+    },
+    fr: {
+      title: 'Expériences à Jericoacoara, Preá et Barrinha | Use Guide',
+      description:
+        'Excursions, événements et attractions à Jericoacoara, Preá et Barrinha, avec les prix, des avis vérifiés et la réservation dans l’app.',
+    },
+  },
+  services: {
+    'pt-BR': {
+      title: 'Serviços em Jericoacoara, Preá e Barrinha | Use Guide',
+      description:
+        'Hospedagem, restaurantes, translados e aluguéis em Jericoacoara, Preá e Barrinha, com avaliações verificadas.',
+    },
+    en: {
+      title: 'Services in Jericoacoara, Preá & Barrinha | Use Guide',
+      description:
+        'Stays, restaurants, transfers and rentals in Jericoacoara, Preá and Barrinha, with verified reviews.',
+    },
+    fr: {
+      title: 'Services à Jericoacoara, Preá et Barrinha | Use Guide',
+      description:
+        'Hébergements, restaurants, transferts et locations à Jericoacoara, Preá et Barrinha, avec des avis vérifiés.',
+    },
+  },
   events: {
     'pt-BR': {
       title: 'Eventos & Experiências | Use Guide',
@@ -205,5 +239,43 @@ export const NON_LOCALIZED_ROUTE_SEO: Record<string, SeoMetadata> = {
     description: 'Resultado do pagamento no Use Guide.',
     robots: 'noindex, nofollow',
     type: 'website',
+  },
+};
+
+/** Página do destino (D37), com `{{name}}` no lugar do nome. Iguais a `seo.destination` do i18n. */
+export const DESTINATION_SEO_TEXTS: Record<Locale, RouteText> = {
+  'pt-BR': {
+    title: '{{name}}: o que fazer, onde ficar e onde comer | Use Guide',
+    description:
+      'Passeios, eventos, hospedagem, restaurantes, translados e aluguéis em {{name}}, com avaliações verificadas e reserva pelo app.',
+  },
+  en: {
+    title: '{{name}}: things to do, where to stay and eat | Use Guide',
+    description:
+      'Tours, events, stays, restaurants, transfers and rentals in {{name}}, with verified reviews and booking in the app.',
+  },
+  fr: {
+    title: '{{name}} : que faire, où dormir et où manger | Use Guide',
+    description:
+      'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
+  },
+};
+
+/** Lista dos destinos (D37); igual a `seo.destinations` do i18n (teste de paridade). */
+export const DESTINATIONS_INDEX_SEO_TEXTS: Record<Locale, RouteText> = {
+  'pt-BR': {
+    title: 'Destinos: Jericoacoara e região | Use Guide',
+    description:
+      'Escolha o destino e veja passeios, eventos, hospedagem, restaurantes, translados e aluguéis do lugar, com avaliações verificadas e reserva pelo app.',
+  },
+  en: {
+    title: 'Destinations: Jericoacoara and nearby | Use Guide',
+    description:
+      'Choose a destination and see its tours, events, stays, restaurants, transfers and rentals, with verified reviews and booking in the app.',
+  },
+  fr: {
+    title: 'Destinations : Jericoacoara et ses environs | Use Guide',
+    description:
+      'Choisissez une destination et découvrez ses excursions, événements, hébergements, restaurants, transferts et locations, avec des avis vérifiés et la réservation dans l’app.',
   },
 };

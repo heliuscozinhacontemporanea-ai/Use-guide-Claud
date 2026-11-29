@@ -71,6 +71,19 @@ export interface AdminPanelTranslation {
   tabs: Tabs;
   guide: Guide;
   tip: Tip;
+  destinations: {
+    open: string;
+    title: string;
+    intro: string;
+    defaultPhoto: string;
+    customPhoto: string;
+    change: string;
+    reset: string;
+    saving: string;
+    saved: string;
+    resetDone: string;
+    failed: string;
+  };
   events: {
     new: string;
     loading: string;
@@ -131,6 +144,20 @@ export const adminPanelPtBR: AdminPanelTranslation = {
     resumed: 'Anúncio de volta ao guia.',
     pauseFailed: 'Não foi possível mudar agora. Tente de novo.',
     listingError: 'Não foi possível abrir o anúncio.',
+  },
+  destinations: {
+    open: 'Destinos',
+    title: 'Destinos',
+    intro:
+      'Foto dos cartões de Destinos na Explorar e da página de cada destino. Sem troca, vale a foto padrão, com crédito em Sobre › Licenças.',
+    defaultPhoto: 'Foto padrão',
+    customPhoto: 'Foto trocada pelo admin',
+    change: 'Trocar foto',
+    reset: 'Usar a foto padrão',
+    saving: 'Salvando…',
+    saved: 'Foto do destino salva.',
+    resetDone: 'O destino voltou para a foto padrão.',
+    failed: 'Não foi possível salvar a foto. Tente de novo.',
   },
   events: {
     new: 'Novo evento',

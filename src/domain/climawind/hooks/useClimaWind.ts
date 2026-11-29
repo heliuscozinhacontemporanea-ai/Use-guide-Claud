@@ -1,14 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ClimaWindData } from '../types/climaWind';
 import { climaWindAdapter } from '../factory';
-
-// Coordenadas centrais padrão de Jericoacoara para previsão regionalizada
-const JERI_LAT = -2.805;
-const JERI_LON = -40.44;
+import { REGIONAL_LOCATION } from '../utils/regionalLocation';
 
 export function useClimaWind(
-  lat: number = JERI_LAT,
-  lon: number = JERI_LON,
+  lat: number = REGIONAL_LOCATION.lat,
+  lon: number = REGIONAL_LOCATION.lon,
   pollingIntervalMs: number = 1000 * 60 * 30
 ) {
   const [data, setData] = useState<ClimaWindData | null>(null);
@@ -27,11 +24,10 @@ export function useClimaWind(
           console.warn(`Consulta falhou. Retentando em 2 segundos... (${retries} restantes)`);
           setTimeout(() => loadClimaWind(retries - 1), 2000);
         } else {
-          const errMsg =
-            err instanceof Error ? err.message : 'Erro ao recuperar dados meteorológicos.';
-          setError(errMsg);
+          // Código estável: a tela não mostra mensagem do servidor (AGENTS.md §10.2).
+          setError('WEATHER_UNAVAILABLE');
           setLoading(false);
-          console.error('Falha crítica ao obter condições de vento e maré:', err);
+          console.error('[useClimaWind] condições de vento indisponíveis:', err);
         }
       }
     },

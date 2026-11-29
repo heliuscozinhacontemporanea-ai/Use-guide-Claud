@@ -1,7 +1,7 @@
 import type { PurchasesTranslation } from './purchasesResources';
 
 export const purchasesFr: PurchasesTranslation = {
-  settingsItem: 'Achats',
+  menuItem: 'Achats et paiements',
   title: 'Achats',
   tabsLabel: 'Achats',
   tabs: {

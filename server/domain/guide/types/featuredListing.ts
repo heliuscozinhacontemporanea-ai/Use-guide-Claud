@@ -11,11 +11,14 @@ export const FEATURED_LISTS = [
 
 export type FeaturedList = (typeof FEATURED_LISTS)[number];
 
-/** Projeção pública `featuredListings/{list}`, igual para todos os visitantes no dia. */
+/**
+ * Projeção pública `featuredListings/{list}` (D11, atualizada em 2026-11-29): todos os anúncios com
+ * plano em vigor da lista; o app sorteia as vagas a cada visita.
+ */
 export interface FeaturedListingsProjection {
   list: FeaturedList;
   listingIds: string[];
-  /** Dia do rodízio no fuso do negócio (YYYY-MM-DD). */
-  day: string;
+  /** Vagas pagas por tela (1º, 7º, 13º cartão…), de `FEATURED_SLOTS_PER_LIST`. */
+  slots: number;
   updatedAt: string;
 }

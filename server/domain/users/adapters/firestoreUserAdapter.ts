@@ -33,6 +33,12 @@ export class FirestoreUserAdapter implements UserPort {
   async updateUserProfile(uid: string, data: UserProfileUpdate): Promise<UserProfileDto> {
     const userRef = adminDb.collection('users').doc(uid);
     const displayName = `${data.firstName || ''} ${data.lastName || ''}`.trim() || null;
+    const now = new Date().toISOString();
+    // O app grava o perfil logo depois do cadastro; a primeira gravação marca a data da conta, que o
+    // Perfil mostra em "No Use Guide desde" (D37). O documento pode já existir por outra escrita
+    // parcial (idioma, foto), por isso o teste é pelo campo e não pela existência.
+    const current = await userRef.get();
+    const hasCreatedAt = typeof current.data()?.createdAt === 'string';
 
     const updatePayload = {
       firstName: data.firstName,
@@ -40,7 +46,8 @@ export class FirestoreUserAdapter implements UserPort {
       displayName,
       phone: data.phone,
       ...(data.useTerms ? { useTerms: data.useTerms } : {}),
-      updatedAt: new Date().toISOString(),
+      ...(hasCreatedAt ? {} : { createdAt: now }),
+      updatedAt: now,
     };
 
     await userRef.set(updatePayload, { merge: true });

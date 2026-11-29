@@ -1,14 +1,30 @@
 import { DEFAULT_LOCALE, type Locale } from '../../../shared/kernel/locale';
-import { parseLocalizedPath, type RouteKey } from '../../../shared/kernel/localizedRoutes';
+import { DESTINATIONS, destinationBySlug } from '../../../shared/kernel/destinations';
+import {
+  parseDestinationPath,
+  parseDestinationsIndexPath,
+  parseLocalizedPath,
+  type RouteKey,
+} from '../../../shared/kernel/localizedRoutes';
 import type { HtmlTemplatePort } from '../ports/htmlTemplatePort';
 import type { SeoContentPort } from '../ports/seoContentPort';
 import type { SeoMetadata } from '../types/seoTypes';
 import { truncateDescription } from '../utils/htmlEscape';
 import { injectSeo } from '../utils/injectSeo';
-import { absoluteUrl, buildAlternates, itemSearch } from '../utils/localizedUrls';
+import {
+  absoluteUrl,
+  buildAlternates,
+  buildDestinationAlternates,
+  buildDestinationsIndexAlternates,
+  destinationUrl,
+  destinationsIndexUrl,
+  itemSearch,
+} from '../utils/localizedUrls';
 import {
   CATEGORY_ROUTE_KEY,
   DEFAULT_SEO_IMAGE,
+  DESTINATION_SEO_TEXTS,
+  DESTINATIONS_INDEX_SEO_TEXTS,
   NON_LOCALIZED_ROUTE_SEO,
   ROUTE_SEO_TEXTS,
 } from '../utils/routeSeo';
@@ -65,6 +81,56 @@ function routeMetadata(routeKey: RouteKey, locale: Locale): SeoMetadata {
   };
 }
 
+/** Página do destino (D37); slug fora da curadoria não é indexado. */
+function destinationMetadata(slug: string, locale: Locale): SeoMetadata {
+  const destination = destinationBySlug(slug);
+  if (!destination) {
+    return { ...ROUTE_SEO_TEXTS.explore[locale], robots: NOINDEX, locale };
+  }
+  const texts = DESTINATION_SEO_TEXTS[locale];
+  const url = destinationUrl(slug, locale);
+  return {
+    title: texts.title.replace('{{name}}', destination.name),
+    description: texts.description.replace('{{name}}', destination.name),
+    type: 'website',
+    locale,
+    canonicalUrl: url,
+    alternates: buildDestinationAlternates(slug),
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'TouristDestination',
+      name: destination.name,
+      url,
+      inLanguage: locale,
+      containedInPlace: { '@type': 'State', name: 'Ceará' },
+    },
+  };
+}
+
+/** Lista dos destinos (D37): indexável, com a lista dos lugares em JSON-LD. */
+function destinationsIndexMetadata(locale: Locale): SeoMetadata {
+  const url = destinationsIndexUrl(locale);
+  return {
+    ...DESTINATIONS_INDEX_SEO_TEXTS[locale],
+    type: 'website',
+    locale,
+    canonicalUrl: url,
+    alternates: buildDestinationsIndexAlternates(),
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      url,
+      inLanguage: locale,
+      itemListElement: DESTINATIONS.map((destination, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: destinationUrl(destination.slug, locale),
+        name: destination.name,
+      })),
+    },
+  };
+}
+
 export class SeoHtmlService {
   constructor(
     private readonly content: SeoContentPort,
@@ -82,6 +148,10 @@ export class SeoHtmlService {
 
   async buildMetadata(path: string, query: SeoQuery): Promise<SeoMetadata> {
     const normalizedPath = normalizePath(path);
+    const destination = parseDestinationPath(normalizedPath);
+    if (destination) return destinationMetadata(destination.slug, destination.locale);
+    const destinationsIndex = parseDestinationsIndexPath(normalizedPath);
+    if (destinationsIndex) return destinationsIndexMetadata(destinationsIndex);
     const parsed = parseLocalizedPath(normalizedPath);
     if (!parsed) {
       return (

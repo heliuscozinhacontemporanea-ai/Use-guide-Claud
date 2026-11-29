@@ -6,15 +6,25 @@ export interface ProfileTranslation {
   nextTickets_other: string;
   nextParticipants_one: string;
   nextParticipants_other: string;
+  /** Selo do "Próximo" quando é no mesmo dia, na hora do lugar (D37). */
+  today: string;
   tiles: { tickets: string; bookings: string; favorites: string; reviews: string };
-  ticketsHint_one: string;
-  ticketsHint_other: string;
-  bookingsHint_one: string;
-  bookingsHint_other: string;
-  favoritesHint_one: string;
-  favoritesHint_other: string;
-  reviewsHint_one: string;
-  reviewsHint_other: string;
+  /** Linha de cada atalho; `<b>` destaca o número. */
+  summary: {
+    tickets_one: string;
+    tickets_other: string;
+    bookings_one: string;
+    bookings_other: string;
+    favorites_one: string;
+    favorites_other: string;
+    reviews_one: string;
+    reviews_other: string;
+    /** Mais avaliações do que a primeira página: "20+ feitas". */
+    reviewsMore: string;
+    /** Ingressos ou reservas no dia (D37): "1 hoje" e "1 hoje · mais 2". */
+    today: string;
+    todayAndLater: string;
+  };
   account: string;
   partnerProgram: string;
   partnerCard: { title: string; text: string };
@@ -55,6 +65,7 @@ export interface MyReviewsTranslation {
 export const profilePtBR: ProfileTranslation = {
   memberSince: 'No Use Guide desde {{date}}',
   next: 'Próximo',
+  today: 'Hoje',
   nextTickets_one: '{{count}} ingresso',
   nextTickets_other: '{{count}} ingressos',
   nextParticipants_one: '{{count}} participante',
@@ -65,14 +76,19 @@ export const profilePtBR: ProfileTranslation = {
     favorites: 'Favoritos',
     reviews: 'Avaliações',
   },
-  ticketsHint_one: 'próximo',
-  ticketsHint_other: 'próximos',
-  bookingsHint_one: 'próxima',
-  bookingsHint_other: 'próximas',
-  favoritesHint_one: 'salvo',
-  favoritesHint_other: 'salvos',
-  reviewsHint_one: 'feita',
-  reviewsHint_other: 'feitas',
+  summary: {
+    tickets_one: '<b>{{count}}</b> próximo',
+    tickets_other: '<b>{{count}}</b> próximos',
+    bookings_one: '<b>{{count}}</b> próxima',
+    bookings_other: '<b>{{count}}</b> próximas',
+    favorites_one: '<b>{{count}}</b> salvo',
+    favorites_other: '<b>{{count}}</b> salvos',
+    reviews_one: '<b>{{count}}</b> feita',
+    reviews_other: '<b>{{count}}</b> feitas',
+    reviewsMore: '<b>{{value}}+</b> feitas',
+    today: '<b>{{today}}</b> hoje',
+    todayAndLater: '<b>{{today}}</b> hoje · mais {{later}}',
+  },
   account: 'Minha conta',
   partnerProgram: 'Seja parceiro',
   partnerCard: { title: 'Tem um negócio?', text: 'Anuncie no Use Guide' },

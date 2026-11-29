@@ -37,10 +37,11 @@ export {
 export { listPublicGuideItemsUseCase } from './usecases/listPublicGuideItemsUseCase';
 export { publishGuideItemUseCase } from './usecases/publishGuideItemUseCase';
 export { saveFeaturedListingsUseCase } from './usecases/saveFeaturedListingsUseCase';
+export { setDestinationPhotoUseCase } from './usecases/setDestinationPhotoUseCase';
+export { setItemCardSummaryUseCase } from './usecases/setItemCardSummaryUseCase';
 export { updateGuideItemUseCase } from './usecases/updateGuideItemUseCase';
 export { updateItemVerificationUseCase } from './usecases/updateItemVerificationUseCase';
 export { updateReviewAggregateUseCase } from './usecases/updateReviewAggregateUseCase';
-export { featuredRotationDay, pickFeaturedListingIds } from './utils/featuredRotation';
 export {
   type ListingField,
   type ListingStep,

@@ -112,7 +112,7 @@ export const listingPlanPtBR: ListingPlanTranslation = {
     title: 'O plano inclui',
     seal: 'Selo "Use Guide Verificado" no estabelecimento e nos eventos dele',
     metrics: 'Métricas de visualizações e cliques',
-    featured: 'Rodízio diário nas vagas "Destaque" do topo da lista',
+    featured: 'Vagas "Patrocinado" nas listas, sorteadas a cada visita entre os assinantes',
     reviews: 'Avaliações e respostas continuam liberadas, com ou sem plano',
   },
   verificationRequired:

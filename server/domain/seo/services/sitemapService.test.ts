@@ -38,7 +38,9 @@ describe('SitemapService', () => {
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://useguide.com.br/" />'
     );
     expect(xml).not.toContain('favoris');
-    // 9 rotas indexáveis + 1 evento, cada um em 3 idiomas.
-    expect(xml.match(/<url>/g)).toHaveLength(30);
+    // 11 rotas indexáveis (com as abas Experiências e Serviços) + 3 destinos (D37) + 1 evento, em 3 idiomas.
+    // +3: a lista dos destinos nos 3 idiomas (D37).
+    expect(xml.match(/<url>/g)).toHaveLength(48);
+    expect(xml).toContain('/fr/destinations/barrinha-de-baixo');
   });
 });

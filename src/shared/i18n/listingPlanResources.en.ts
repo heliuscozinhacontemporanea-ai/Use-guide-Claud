@@ -34,7 +34,7 @@ export const listingPlanEn: ListingPlanTranslation = {
     title: 'The plan includes',
     seal: '"Use Guide Verified" badge on the business and on its events',
     metrics: 'View and click metrics',
-    featured: 'Daily rotation in the "Featured" spots at the top of the list',
+    featured: '"Sponsored" spots in the lists, drawn on every visit among subscribers',
     reviews: 'Reviews and replies stay available, with or without a plan',
   },
   verificationRequired:

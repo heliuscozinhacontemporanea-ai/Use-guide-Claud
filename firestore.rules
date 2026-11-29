@@ -234,6 +234,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    // Foto de cada destino trocada pelo admin (D37 item 16): leitura pública, gravada só pela API do admin.
+    match /destinationPhotos/{slug} {
+      allow read: if true;
+      allow write: if false;
+    }
     // Métricas lidas só pela API (dono do item ou admin); as guardas de deduplicação nunca saem do backend.
     match /interactionStats/{statId} {
       allow read, write: if false;

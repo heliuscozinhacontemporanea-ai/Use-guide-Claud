@@ -62,6 +62,7 @@ import { type UsernameTranslation, usernamePtBR } from './usernameResources';
 import { type ClaimTranslation, claimPtBR } from './claimResources';
 import { type VerificationTranslation, verificationPtBR } from './verificationResources';
 import { type WindTranslation, windPtBR } from './windResources';
+import { type ExploreTranslation, explorePtBR } from './exploreResources';
 
 export interface TranslationResource {
   bookings: BookingsTranslation;
@@ -103,6 +104,7 @@ export interface TranslationResource {
   listingDetail: ListingDetailTranslation;
   auth: AuthTranslation;
   wind: WindTranslation;
+  explore: ExploreTranslation;
   reviewsUi: ReviewsUiTranslation;
   partnerSignup: PartnerSignupTranslation;
   partnerAgora: PartnerAgoraTranslation;
@@ -131,7 +133,6 @@ export interface TranslationResource {
       explanation: string;
     };
     /** Vaga paga identificada como tal (D11, CDC art. 36). */
-    featured: string;
     locales: {
       ptBR: string;
       en: string;
@@ -141,28 +142,16 @@ export interface TranslationResource {
   header: {
     openMenu: string;
     closeMenu: string;
-    profileAlt: string;
     openSearch: string;
-    managementPanel: string;
-    myPanel: string;
     openManagementPanel: string;
     openMyPanel: string;
-    pageTitles: {
-      events: string;
-      tours: string;
-      transfers: string;
-      rentals: string;
-      accommodations: string;
-      restaurants: string;
-      attractions: string;
-      practicalGuide: string;
-    };
   };
   menu: {
     closeMenu: string;
     /** Título da primeira tela da folha do perfil (D33). */
     profileTitle: string;
     changeProfilePhoto: string;
+    uploadingPhoto: string;
     userFallback: string;
     signInOrRegister: string;
     partnerInvite: string;
@@ -174,7 +163,12 @@ export interface TranslationResource {
     authErrors: { popupBlocked: string; unauthorizedDomain: string; generic: string };
   };
   navigation: {
+    label: string;
     explore: string;
+    experiences: string;
+    services: string;
+    allExperiences: string;
+    allServices: string;
     events: string;
     tours: string;
     transfers: string;
@@ -274,6 +268,8 @@ export interface TranslationResource {
   seo: {
     routes: {
       explore: { title: string; description: string };
+      experiences: { title: string; description: string };
+      services: { title: string; description: string };
       events: { title: string; description: string };
       tours: { title: string; description: string };
       transfers: { title: string; description: string };
@@ -284,6 +280,10 @@ export interface TranslationResource {
       guide: { title: string; description: string };
     };
     /** Anúncio aberto (`?item=`): título e descrição da página. */
+    /** Página do destino (D37); `{{name}}` é o nome do lugar. */
+    destination: { title: string; description: string };
+    /** Lista dos destinos (D37). */
+    destinations: { title: string; description: string };
     item: { title: string; description: string };
     admin: { title: string; description: string };
     partners: { title: string; description: string };
@@ -326,6 +326,8 @@ export interface TranslationResource {
   };
   favorites: {
     title: string;
+    add: string;
+    remove: string;
     emptyTitle: string;
     emptyDescription: string;
     removeItem: string;
@@ -371,6 +373,7 @@ const ptBR: TranslationResource = {
   listingDetail: listingDetailPtBR,
   auth: authPtBR,
   wind: windPtBR,
+  explore: explorePtBR,
   reviewsUi: reviewsUiPtBR,
   partnerSignup: partnerSignupPtBR,
   partnerAgora: partnerAgoraPtBR,
@@ -397,7 +400,6 @@ const ptBR: TranslationResource = {
       explanation:
         'Responsável verificado pelo Use Guide · assinante do plano Use Guide Verificado.',
     },
-    featured: 'Destaque',
     locales: {
       ptBR: 'Português (Brasil)',
       en: 'English',
@@ -407,27 +409,15 @@ const ptBR: TranslationResource = {
   header: {
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
-    profileAlt: 'Perfil',
     openSearch: 'Abrir busca',
-    managementPanel: 'Painel de Gestão',
-    myPanel: 'Meu Painel',
     openManagementPanel: 'Abrir painel de gestão',
     openMyPanel: 'Abrir meu painel',
-    pageTitles: {
-      events: 'Eventos & Experiências',
-      tours: 'Aventura & Passeios',
-      transfers: 'Translados',
-      rentals: 'Aluguéis',
-      accommodations: 'Melhores Hospedagens',
-      restaurants: 'Sabores Locais',
-      attractions: 'Atrações',
-      practicalGuide: 'Guia Prático',
-    },
   },
   menu: {
     closeMenu: 'Fechar menu',
     profileTitle: 'Perfil',
     changeProfilePhoto: 'Alterar foto de perfil',
+    uploadingPhoto: 'Enviando a foto…',
     userFallback: 'Usuário',
     signInOrRegister: 'Entrar ou cadastrar',
     partnerInvite: 'Tem um negócio? <invite>Crie sua conta para anunciar</invite>',
@@ -444,12 +434,17 @@ const ptBR: TranslationResource = {
     },
   },
   navigation: {
+    label: 'Navegação principal',
     explore: 'Explorar',
+    experiences: 'Experiências',
+    services: 'Serviços',
+    allExperiences: 'Todas',
+    allServices: 'Todos',
     events: 'Eventos',
     tours: 'Passeios',
     transfers: 'Translados',
     rentals: 'Aluguéis',
-    accommodations: 'Hospedagens',
+    accommodations: 'Hospedagem',
     restaurants: 'Restaurantes',
     attractions: 'Atrações',
     tips: 'Dicas',
@@ -561,6 +556,16 @@ const ptBR: TranslationResource = {
         description:
           'Descubra as melhores experiências, pousadas, restaurantes, passeios e condições de vento em tempo real em Jericoacoara, Preá e Barrinha.',
       },
+      experiences: {
+        title: 'Experiências em Jericoacoara, Preá e Barrinha | Use Guide',
+        description:
+          'Passeios, eventos e atrações em Jericoacoara, Preá e Barrinha, com preços, avaliações verificadas e reserva pelo app.',
+      },
+      services: {
+        title: 'Serviços em Jericoacoara, Preá e Barrinha | Use Guide',
+        description:
+          'Hospedagem, restaurantes, translados e aluguéis em Jericoacoara, Preá e Barrinha, com avaliações verificadas.',
+      },
       events: {
         title: 'Eventos & Experiências | Use Guide',
         description:
@@ -601,6 +606,16 @@ const ptBR: TranslationResource = {
         description:
           'Tudo o que você precisa saber: taxa de turismo, como chegar, melhor época, traslados e dicas essenciais.',
       },
+    },
+    destination: {
+      title: '{{name}}: o que fazer, onde ficar e onde comer | Use Guide',
+      description:
+        'Passeios, eventos, hospedagem, restaurantes, translados e aluguéis em {{name}}, com avaliações verificadas e reserva pelo app.',
+    },
+    destinations: {
+      title: 'Destinos: Jericoacoara e região | Use Guide',
+      description:
+        'Escolha o destino e veja passeios, eventos, hospedagem, restaurantes, translados e aluguéis do lugar, com avaliações verificadas e reserva pelo app.',
     },
     item: {
       title: '{{name}} | Guia {{place}}',
@@ -660,6 +675,8 @@ const ptBR: TranslationResource = {
   },
   favorites: {
     title: 'Meus favoritos',
+    add: 'Salvar nos favoritos',
+    remove: 'Tirar dos favoritos',
     emptyTitle: 'Nenhum favorito salvo',
     emptyDescription:
       'Você ainda não favoritou nenhum item. Explore o guia e toque no coração para guardar o que gostou.',

@@ -135,6 +135,40 @@ describe('FirestoreUserAdapter', () => {
     });
   });
 
+  describe('updateUserProfile — data da conta (D37)', () => {
+    it('a primeira gravação do perfil marca createdAt', async () => {
+      mockDocSet.mockResolvedValue(undefined);
+      mockDocGet.mockResolvedValue({ exists: false, data: () => undefined });
+
+      await adapter.updateUserProfile('uid-123', {
+        firstName: 'Ana',
+        lastName: 'Souza',
+        phone: '',
+      });
+
+      const payload = mockDocSet.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(typeof payload.createdAt).toBe('string');
+      expect(payload.createdAt).toBe(payload.updatedAt);
+    });
+
+    it('as gravações seguintes não mudam a data da conta', async () => {
+      mockDocSet.mockResolvedValue(undefined);
+      mockDocGet.mockResolvedValue({
+        exists: true,
+        data: () => ({ firstName: 'Ana', createdAt: '2026-03-10T12:00:00.000Z' }),
+      });
+
+      await adapter.updateUserProfile('uid-123', {
+        firstName: 'Ana',
+        lastName: 'Souza',
+        phone: '',
+      });
+
+      const payload = mockDocSet.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(payload).not.toHaveProperty('createdAt');
+    });
+  });
+
   describe('deleteUserAccount — Idempotência e Limpeza', () => {
     it('deve excluir avatar, publicProfiles, users e chamar deleteUser no Auth', async () => {
       mockFileDelete.mockResolvedValueOnce(undefined);

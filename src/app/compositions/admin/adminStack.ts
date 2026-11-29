@@ -8,6 +8,7 @@ export type AdminPage =
   | { view: 'listing-block'; itemId: string; block: EditorBlock; title: string }
   | { view: 'listing-publish'; itemId: string }
   | { view: 'tip'; itemId?: string }
+  | { view: 'destinations' }
   | { view: 'event' }
   | { view: 'event-section'; section: EventEditorSection; title: string };
 

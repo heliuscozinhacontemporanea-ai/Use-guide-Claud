@@ -1,12 +1,12 @@
-import { ChevronRight, Compass, Heart, MapPin, Star, Ticket } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Compass, Heart, Star, Ticket } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useMyBookings } from '../../domain/bookings';
 import { useFavorites } from '../../domain/favorites';
 import { useMyReviews } from '../../domain/reviews';
 import { useUserTicketsAndOrders } from '../../domain/ticketing';
-import { formatBusinessDate } from '../../shared/utils/businessDateTime';
-import { placeTimeSuffix } from '../../shared/utils/placeTime';
 import { ShortcutTile } from '../../ui/components/ShortcutTile';
+import { isTodayAtPlace, splitToday } from './profileHighlights';
+import { type NextUp, ProfileNextUpCard } from './ProfileNextUpCard';
 
 interface ProfileHighlightsProps {
   onOpenTickets: () => void;
@@ -15,14 +15,34 @@ interface ProfileHighlightsProps {
   onOpenReviews: () => void;
 }
 
-interface NextUp {
-  kind: 'ticket' | 'booking';
-  title: string;
-  startsAt: string;
-  place: string | null;
-  timeZone?: string;
-  city?: string;
-  count: number;
+const NUMBER = <b className="font-semibold text-ink tabular-nums" />;
+const TODAY_NUMBER = <b className="font-semibold tabular-nums" />;
+
+type NextUpDate = Pick<NextUp, 'startsAt' | 'timeZone'>;
+
+/** "1 hoje" e "1 hoje · mais 2" em verde; sem nada no dia, "2 próximas" (D37). */
+function UpcomingSummary({
+  entries,
+  pluralKey,
+  now,
+}: {
+  entries: readonly NextUpDate[];
+  pluralKey: 'profile.summary.tickets' | 'profile.summary.bookings';
+  now: Date;
+}) {
+  const { today, later } = splitToday(entries, now);
+  if (today === 0) {
+    return <Trans i18nKey={pluralKey} count={later} components={{ b: NUMBER }} />;
+  }
+  return (
+    <span className="text-accent">
+      <Trans
+        i18nKey={later ? 'profile.summary.todayAndLater' : 'profile.summary.today'}
+        values={{ today, later }}
+        components={{ b: TODAY_NUMBER }}
+      />
+    </span>
+  );
 }
 
 /**
@@ -35,44 +55,40 @@ export function ProfileHighlightsComposition({
   onOpenFavorites,
   onOpenReviews,
 }: ProfileHighlightsProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const wallet = useUserTicketsAndOrders(true);
   const bookings = useMyBookings();
   const { favorites, loading: favoritesLoading } = useFavorites();
   const reviews = useMyReviews();
-  const now = Date.now();
+  const now = new Date();
 
-  const upcomingTickets = wallet.tickets.filter(
-    (ticket) =>
-      ticket.status === 'issued' &&
-      ticket.eventSnapshot &&
-      new Date(ticket.eventSnapshot.startsAt).getTime() > now
-  );
-  const upcomingBookings = bookings.data.filter(
-    (booking) => booking.status === 'confirmed' && new Date(booking.offer.startsAt).getTime() > now
-  );
-
-  const candidates: NextUp[] = [];
+  const ticketEntries: NextUp[] = [];
   const byOrder = new Map<string, NextUp>();
-  for (const ticket of upcomingTickets) {
+  for (const ticket of wallet.tickets) {
     const event = ticket.eventSnapshot;
-    if (!event) continue;
+    if (ticket.status !== 'issued' || !event) continue;
+    if (new Date(event.startsAt).getTime() <= now.getTime()) continue;
+    const entry: NextUp = {
+      kind: 'ticket',
+      title: event.title,
+      startsAt: event.startsAt,
+      place: event.locationName ?? null,
+      timeZone: event.timeZone,
+      city: event.city,
+      count: 1,
+    };
+    ticketEntries.push(entry);
+    // O "Próximo" é por pedido: dois ingressos do mesmo pedido viram "2 ingressos".
     const current = byOrder.get(ticket.orderId);
     if (current) current.count += 1;
-    else
-      byOrder.set(ticket.orderId, {
-        kind: 'ticket',
-        title: event.title,
-        startsAt: event.startsAt,
-        place: event.locationName ?? null,
-        timeZone: event.timeZone,
-        city: event.city,
-        count: 1,
-      });
+    else byOrder.set(ticket.orderId, { ...entry });
   }
-  candidates.push(...byOrder.values());
-  for (const booking of upcomingBookings) {
-    candidates.push({
+  const bookingEntries: NextUp[] = bookings.data
+    .filter(
+      (booking) =>
+        booking.status === 'confirmed' && new Date(booking.offer.startsAt).getTime() > now.getTime()
+    )
+    .map((booking) => ({
       kind: 'booking',
       title: booking.offer.title,
       startsAt: booking.offer.startsAt,
@@ -80,94 +96,85 @@ export function ProfileHighlightsComposition({
       timeZone: booking.offer.timeZone ?? undefined,
       city: booking.offer.city ?? undefined,
       count: booking.participantsCount,
-    });
-  }
-  const next = candidates.sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+    }));
+  const next = [...byOrder.values(), ...bookingEntries].sort((a, b) =>
+    a.startsAt.localeCompare(b.startsAt)
+  )[0];
 
-  const count = (loading: boolean, value: number, more = false) =>
-    loading ? null : `${value}${more ? '+' : ''}`;
+  const ticketsLoading = wallet.loading && wallet.tickets.length === 0;
+  const bookingsLoading = bookings.loading && bookings.data.length === 0;
+  const reviewsLoading = reviews.loading && reviews.data.length === 0;
 
   return (
     <div className="space-y-4">
       {next && (
-        <section>
-          <h3 className="text-[13px] font-semibold text-ink/70 px-1 mb-2">{t('profile.next')}</h3>
-          <button
-            type="button"
-            onClick={next.kind === 'ticket' ? onOpenTickets : onOpenBookings}
-            className="press w-full p-4 rounded-[20px] bg-surface border border-line flex gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
-          >
-            <span className="w-12 h-12 shrink-0 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
-              {next.kind === 'ticket' ? (
-                <Ticket size={22} aria-hidden="true" />
-              ) : (
-                <Compass size={22} aria-hidden="true" />
-              )}
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[15px] font-semibold text-ink break-words">
-                {next.title}
-              </span>
-              <span className="block text-sm text-ink/70">
-                {formatBusinessDate(
-                  next.startsAt,
-                  i18n.language,
-                  {
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  },
-                  next.timeZone
-                )}
-                {placeTimeSuffix(t, next, next.startsAt)} ·{' '}
-                {t(next.kind === 'ticket' ? 'profile.nextTickets' : 'profile.nextParticipants', {
-                  count: next.count,
-                })}
-              </span>
-              {next.place && (
-                <span className="mt-1 flex items-center gap-1.5 text-[13px] text-ink/70 min-w-0">
-                  <MapPin size={14} className="shrink-0" aria-hidden="true" />
-                  <span className="truncate">{next.place}</span>
-                </span>
-              )}
-            </span>
-            <ChevronRight size={18} className="text-ink/40 mt-1 shrink-0" aria-hidden="true" />
-          </button>
-        </section>
+        <ProfileNextUpCard
+          next={next}
+          isToday={isTodayAtPlace(next, now)}
+          onOpen={next.kind === 'ticket' ? onOpenTickets : onOpenBookings}
+        />
       )}
       <div className="grid grid-cols-2 gap-3">
         <ShortcutTile
           icon={<Ticket size={18} aria-hidden="true" />}
           label={t('profile.tiles.tickets')}
-          value={count(wallet.loading && wallet.tickets.length === 0, upcomingTickets.length)}
-          hint={t('profile.ticketsHint', { count: upcomingTickets.length })}
+          summary={
+            ticketsLoading ? null : (
+              <UpcomingSummary
+                entries={ticketEntries}
+                pluralKey="profile.summary.tickets"
+                now={now}
+              />
+            )
+          }
           onClick={onOpenTickets}
         />
         <ShortcutTile
           icon={<Compass size={18} aria-hidden="true" />}
           label={t('profile.tiles.bookings')}
-          value={count(bookings.loading && bookings.data.length === 0, upcomingBookings.length)}
-          hint={t('profile.bookingsHint', { count: upcomingBookings.length })}
+          summary={
+            bookingsLoading ? null : (
+              <UpcomingSummary
+                entries={bookingEntries}
+                pluralKey="profile.summary.bookings"
+                now={now}
+              />
+            )
+          }
           onClick={onOpenBookings}
         />
         <ShortcutTile
           icon={<Heart size={18} aria-hidden="true" />}
           label={t('profile.tiles.favorites')}
-          value={count(favoritesLoading && favorites.length === 0, favorites.length)}
-          hint={t('profile.favoritesHint', { count: favorites.length })}
+          summary={
+            favoritesLoading && favorites.length === 0 ? null : (
+              <Trans
+                i18nKey="profile.summary.favorites"
+                count={favorites.length}
+                components={{ b: NUMBER }}
+              />
+            )
+          }
           onClick={onOpenFavorites}
         />
         <ShortcutTile
           icon={<Star size={18} aria-hidden="true" />}
           label={t('profile.tiles.reviews')}
-          value={count(
-            reviews.loading && reviews.data.length === 0,
-            reviews.data.length,
-            reviews.hasMore
-          )}
-          hint={t('profile.reviewsHint', { count: reviews.data.length })}
+          summary={
+            reviewsLoading ? null : reviews.hasMore ? (
+              <Trans
+                i18nKey="profile.summary.reviewsMore"
+                values={{ value: reviews.data.length }}
+                components={{ b: NUMBER }}
+              />
+            ) : (
+              <Trans
+                i18nKey="profile.summary.reviews"
+                count={reviews.data.length}
+                components={{ b: NUMBER }}
+              />
+            )
+          }
           onClick={onOpenReviews}
         />
       </div>

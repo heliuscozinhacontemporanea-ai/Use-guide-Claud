@@ -496,6 +496,22 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    it('destinos (D37): destinationPhotos tem leitura pública e escrita negada até para admin', async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await setDoc(doc(context.firestore(), 'destinationPhotos/prea'), {
+          imageUrl: 'https://firebasestorage.googleapis.com/v0/b/x/o/p.webp',
+        });
+      });
+      const anonDb = testEnv.unauthenticatedContext().firestore();
+      await assertSucceeds(getDoc(doc(anonDb, 'destinationPhotos/prea')));
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const userDb = testEnv.authenticatedContext('user-1').firestore();
+      for (const db of [adminDb, userDb]) {
+        await assertFails(setDoc(doc(db, 'destinationPhotos/prea'), { imageUrl: 'https://x.y/z' }));
+        await assertFails(deleteDoc(doc(db, 'destinationPhotos/prea')));
+      }
+    });
+
     it('client → interactionStats e interactionGuards write negado', async () => {
       const db = testEnv.authenticatedContext('user-1').firestore();
       const statPath = 'interactionStats/items_item-1_2026-10-19';

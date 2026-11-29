@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { subscribeGuideCatalog } from '../factory';
-import type { FeaturedListings } from '../types/featuredListing';
+import { type FeaturedListings, NO_FEATURED } from '../types/featuredListing';
 import { GuideItem } from '../types/guide';
 
 interface GuideCatalogState {
   items: GuideItem[];
   events: GuideItem[];
   featured: FeaturedListings;
+  destinationPhotos: Record<string, string>;
   loading: boolean;
   error: string | null;
   subscriberCount: number;
@@ -18,7 +19,8 @@ interface GuideCatalogState {
 export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
   items: [],
   events: [],
-  featured: {},
+  featured: NO_FEATURED,
+  destinationPhotos: {},
   loading: true,
   error: null,
   subscriberCount: 0,
@@ -32,11 +34,12 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
 
     if (current.subscriberCount === 0) {
       const unsubscribe = subscribeGuideCatalog(
-        ({ items, events, featured }) => {
+        ({ items, events, featured, destinationPhotos }) => {
           set({
             items,
             events,
             featured,
+            destinationPhotos,
             loading: false,
             error: null,
           });
@@ -87,7 +90,8 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
     set({
       items: [],
       events: [],
-      featured: {},
+      featured: NO_FEATURED,
+      destinationPhotos: {},
       loading: true,
       error: null,
       catalogUnsubscribe: null,
@@ -95,11 +99,12 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
 
     if (current.subscriberCount > 0) {
       const unsubscribe = subscribeGuideCatalog(
-        ({ items, events, featured }) => {
+        ({ items, events, featured, destinationPhotos }) => {
           set({
             items,
             events,
             featured,
+            destinationPhotos,
             loading: false,
             error: null,
           });

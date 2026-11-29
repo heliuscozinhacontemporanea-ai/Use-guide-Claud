@@ -37,7 +37,7 @@ const PARENT_VIEW: Record<Exclude<MenuView, 'main'>, MenuView> = {
   favorites: 'main',
   reviews: 'main',
   settings: 'main',
-  purchases: 'settings',
+  purchases: 'main',
   username: 'settings',
   language: 'settings',
   appearance: 'settings',
@@ -98,3 +98,41 @@ export function menuPath(view: MenuView): MenuView[] {
   }
   return path;
 }
+
+/** Telas que ocupam a altura toda do menu e rolam por dentro. */
+export const FULL_HEIGHT_MENU_VIEWS: readonly MenuView[] = [
+  'settings',
+  'username',
+  'language',
+  'appearance',
+  'support',
+  'about',
+  'terms',
+  'partner-terms',
+  'licenses',
+  'notifications',
+];
+
+/** Título de cada tela na barra fixa da folha do perfil (D33). */
+export const MENU_TITLE_KEYS: Record<MenuView, string> = {
+  main: 'menu.profileTitle',
+  account: 'profile.account',
+  password: 'account.password.title',
+  tickets: 'ticketWallet.title',
+  bookings: 'bookings.buyer.myBookingsTitle',
+  favorites: 'favorites.title',
+  reviews: 'myReviews.title',
+  settings: 'settings.title',
+  purchases: 'purchases.title',
+  username: 'username.title',
+  language: 'settings.language',
+  appearance: 'settings.appearance',
+  support: 'help.title',
+  about: 'appAbout.title',
+  terms: 'appAbout.terms',
+  'partner-terms': 'legal.partner.title',
+  licenses: 'appAbout.licensesTitle',
+  notifications: 'notify.settingsTitle',
+  promotions: 'promoters.user.title',
+  gate: 'gateStaff.mine.title',
+};

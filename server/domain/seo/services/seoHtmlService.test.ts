@@ -53,6 +53,53 @@ describe('SeoHtmlService.buildMetadata', () => {
     expect(meta.robots).toBeUndefined();
   });
 
+  it('página do destino: título, canonical por idioma e JSON-LD de destino (D37)', async () => {
+    const { service } = createService();
+    const metadata = await service.buildMetadata('/en/destinations/prea', {});
+    expect(metadata.title).toBe('Preá: things to do, where to stay and eat | Use Guide');
+    expect(metadata.canonicalUrl).toMatch(/\/en\/destinations\/prea$/);
+    expect(metadata.alternates?.map((alternate) => alternate.hreflang)).toEqual([
+      'pt-BR',
+      'en',
+      'fr',
+      'x-default',
+    ]);
+    expect(metadata.structuredData).toMatchObject({ '@type': 'TouristDestination', name: 'Preá' });
+    expect(metadata.robots).toBeUndefined();
+  });
+
+  it('lista dos destinos: indexável, canonical por idioma e ItemList com os destinos (D37)', async () => {
+    const { service } = createService();
+    const metadata = await service.buildMetadata('/fr/destinations', {});
+    expect(metadata.title).toBe('Destinations : Jericoacoara et ses environs | Use Guide');
+    expect(metadata.canonicalUrl).toBe('https://useguide.com.br/fr/destinations');
+    expect(metadata.alternates?.map((alternate) => alternate.href)).toEqual([
+      'https://useguide.com.br/destinos',
+      'https://useguide.com.br/en/destinations',
+      'https://useguide.com.br/fr/destinations',
+      'https://useguide.com.br/destinos',
+    ]);
+    expect(metadata.structuredData).toMatchObject({
+      '@type': 'ItemList',
+      itemListElement: [
+        {
+          position: 1,
+          name: 'Jericoacoara',
+          url: 'https://useguide.com.br/fr/destinations/jericoacoara',
+        },
+        { position: 2, name: 'Preá' },
+        { position: 3, name: 'Barrinha de Baixo' },
+      ],
+    });
+    expect(metadata.robots).toBeUndefined();
+  });
+
+  it('destino fora da curadoria não é indexado', async () => {
+    const { service } = createService();
+    const metadata = await service.buildMetadata('/destinos/outro-lugar', {});
+    expect(metadata.robots).toBe('noindex, follow');
+  });
+
   it('marca rota desconhecida como noindex', async () => {
     const { service } = createService();
     const meta = await service.buildMetadata('/qualquer-coisa', {});

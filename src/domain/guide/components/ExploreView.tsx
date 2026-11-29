@@ -1,42 +1,63 @@
-import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
-import { LiveConditions } from '../../climawind/components/LiveConditions';
-import { FilterBar } from '../../search';
+import { SearchPill } from '../../../ui/components/SearchPill';
 import { useExploreSections } from '../hooks/useExploreSections';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
+import { useVisitSeed } from '../hooks/useVisitSeed';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
 import type { GuideItem } from '../types/guide';
+import { orderHighlights } from '../utils/highlights';
+import { listSeed, seededRandom } from '../utils/visitRandom';
+import { DestinationsRail } from './destinations/DestinationsRail';
 import { ExploreSection } from './explore/ExploreSection';
 import { EXPLORE_SECTIONS } from './explore/exploreSections';
 import { PullRefreshIndicator } from './explore/PullRefreshIndicator';
+import { SponsoredInfoSheet } from './SponsoredInfoSheet';
 
 interface ExploreViewProps {
   onSelectItem: (item: GuideItem) => void;
-  onStickyChange?: (isSticky: boolean) => void;
+  onOpenSearch: () => void;
+  renderFavorite?: (item: GuideItem) => ReactNode;
+  /** Condições do vento, do domínio climawind, montadas em src/app. */
+  conditions?: ReactNode;
 }
 
-export function ExploreView({ onSelectItem, onStickyChange }: ExploreViewProps) {
-  const { goTo } = useLocalizedRouting();
-  const { items, events, featured, loading, error, retry } = useGuideCatalog();
+const SEARCH_PHRASES = [
+  'destination',
+  'tours',
+  'events',
+  'stays',
+  'restaurants',
+  'transfers',
+  'rentals',
+] as const;
+
+export function ExploreView({
+  onSelectItem,
+  onOpenSearch,
+  renderFavorite,
+  conditions,
+}: ExploreViewProps) {
+  const { t } = useTranslation();
+  const { goTo, destinationPathFor, destinationsIndexPath } = useLocalizedRouting();
+  const navigate = useNavigate();
+  const { items, events, featured, destinationPhotos, loading, error, retry } = useGuideCatalog();
   const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
+  const [sponsoredInfo, setSponsoredInfo] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [appliedRegions, setAppliedRegions] = useState<string[]>([]);
-  const [appliedCategories, setAppliedCategories] = useState<string[]>([]);
-
-  const sectionFor = useExploreSections({
-    items,
-    events,
-    featured,
-    searchQuery,
-    appliedRegions,
-    appliedCategories,
-  });
+  const visitSeed = useVisitSeed();
+  const highlights = useMemo(
+    () => orderHighlights(items, events, featured, seededRandom(listSeed(visitSeed, 'highlights'))),
+    [items, events, featured, visitSeed]
+  );
+  const sectionFor = useExploreSections({ items, events });
   const sections = useMemo(
     () => EXPLORE_SECTIONS.map((config) => ({ config, ...sectionFor(config.category) })),
     [sectionFor]
   );
+  const phrases = useMemo(() => SEARCH_PHRASES.map((key) => t(`explore.search.${key}`)), [t]);
 
   const transformStyle =
     pullDistance > 0
@@ -45,10 +66,6 @@ export function ExploreView({ onSelectItem, onStickyChange }: ExploreViewProps) 
           transition: isPulling ? 'none' : 'transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)',
         }
       : undefined;
-
-  const hasActiveFiltersOrSearch =
-    searchQuery.trim().length > 0 || appliedRegions.length > 0 || appliedCategories.length > 0;
-  const hasAnyResults = sections.some((section) => section.items.length > 0);
 
   return (
     <>
@@ -59,60 +76,49 @@ export function ExploreView({ onSelectItem, onStickyChange }: ExploreViewProps) 
       />
 
       <div className="space-y-4 pb-32 relative z-10" style={transformStyle}>
-        <div className="px-10 mb-1 mt-0">
-          <h2 className="text-2xl font-display font-bold tracking-tight text-white">Explorar</h2>
+        <div className="px-4">
+          <SearchPill label={t('explore.search.label')} phrases={phrases} onClick={onOpenSearch} />
         </div>
 
-        <FilterBar
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-          appliedRegions={appliedRegions}
-          onAppliedRegionsChange={setAppliedRegions}
-          appliedCategories={appliedCategories}
-          onAppliedCategoriesChange={setAppliedCategories}
-          placeholder="Buscar eventos, pousadas, restaurantes..."
-          onStickyChange={onStickyChange}
+        <DestinationsRail
+          photos={destinationPhotos}
+          onOpen={(slug) => navigate(destinationPathFor(slug))}
+          onSeeAll={() => navigate(destinationsIndexPath)}
         />
 
-        {sections.map(({ config, items: sectionItems, featuredIds }) =>
-          (appliedCategories.length === 0 || appliedCategories.includes(config.category)) &&
-          (!hasActiveFiltersOrSearch || sectionItems.length > 0) ? (
-            <ExploreSection
-              key={config.category}
-              title={config.title}
-              onSeeAll={() => goTo(config.route)}
-              items={sectionItems}
-              featuredIds={featuredIds}
-              variant={config.variant}
-              skeletonWrapClassName={config.skeletonWrapClassName}
-              skeletonClassName={config.skeletonClassName}
-              loading={loading}
-              error={error}
-              onRetry={retry}
-              onSelectItem={onSelectItem}
-              emptyMessage={config.emptyMessage}
-            />
-          ) : null
-        )}
+        <ExploreSection
+          title={t('explore.sections.highlights')}
+          items={highlights.items}
+          featuredIds={highlights.featuredIds}
+          loading={loading}
+          error={error}
+          onRetry={retry}
+          onSelectItem={onSelectItem}
+          onSponsoredInfo={() => setSponsoredInfo(true)}
+          renderFavorite={renderFavorite}
+          priority
+        />
 
-        {hasActiveFiltersOrSearch && !hasAnyResults && !loading && !error && (
-          <div className="mx-10 py-12 px-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl flex flex-col items-center justify-center text-center shadow-lg animate-fade-in">
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
-              <Search size={20} className="text-white/50" />
-            </div>
-            <h3 className="text-base font-display font-bold text-white/90">
-              Nenhum resultado encontrado
-            </h3>
-            <p className="text-xs text-white/45 mt-2 max-w-xs leading-relaxed">
-              {searchQuery.trim()
-                ? `Não encontramos itens correspondentes a "${searchQuery}" com os filtros aplicados.`
-                : 'Não encontramos itens correspondentes aos filtros selecionados neste momento.'}
-            </p>
-          </div>
-        )}
+        {sections.map(({ config, items: sectionItems, featuredIds }) => (
+          <ExploreSection
+            key={config.category}
+            title={t(config.titleKey)}
+            onSeeAll={() => goTo(config.route)}
+            seeAllGender={config.seeAllGender}
+            items={sectionItems}
+            featuredIds={featuredIds}
+            loading={loading}
+            error={error}
+            onRetry={retry}
+            onSelectItem={onSelectItem}
+            onSponsoredInfo={() => setSponsoredInfo(true)}
+            renderFavorite={renderFavorite}
+          />
+        ))}
 
-        <LiveConditions />
+        {conditions}
       </div>
+      <SponsoredInfoSheet open={sponsoredInfo} onOpenChange={setSponsoredInfo} />
     </>
   );
 }

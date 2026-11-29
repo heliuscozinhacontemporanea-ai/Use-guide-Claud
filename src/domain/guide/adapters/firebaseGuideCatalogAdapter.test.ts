@@ -170,15 +170,20 @@ describe('FirebaseGuideCatalogAdapter realtime', () => {
   });
 });
 
-describe('toFeaturedListings (D11)', () => {
-  it('monta as vagas por lista e ignora registro malformado', () => {
+describe('toFeaturedListings (D11, sorteio a cada visita)', () => {
+  it('monta os assinantes por lista e as vagas por tela; ignora registro malformado', () => {
     expect(
       toFeaturedListings([
-        { list: 'hotel', listingIds: ['h1', 'h2', 3] },
-        { list: 'events', listingIds: ['e1'] },
+        { list: 'hotel', listingIds: ['h1', 'h2', 3], slots: 3 },
+        { list: 'events', listingIds: ['e1'], slots: 3 },
         { listingIds: ['x'] },
         { list: 'tour', listingIds: 'nao-e-lista' },
       ])
-    ).toEqual({ hotel: ['h1', 'h2'], events: ['e1'] });
+    ).toEqual({ pools: { hotel: ['h1', 'h2'], events: ['e1'] }, slots: 3 });
+  });
+
+  it('número de vagas fora de 0 a 12 é ignorado; sem documento, nenhuma vaga', () => {
+    expect(toFeaturedListings([{ list: 'hotel', listingIds: ['h1'], slots: 99 }]).slots).toBe(0);
+    expect(toFeaturedListings([])).toEqual({ pools: {}, slots: 0 });
   });
 });

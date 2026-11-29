@@ -1,68 +1,69 @@
+import type { ReactNode } from 'react';
 import { ErrorState } from '../../../../ui/components/ErrorState';
 import { Skeleton } from '../../../../ui/components/Skeleton';
 import type { GuideItem } from '../../types/guide';
 import { SectionTitle } from '../SectionTitle';
-import { StandardCard } from '../StandardCard';
-
-export type ExploreCardVariant = 'square' | 'portrait' | 'landscape' | 'banner';
+import { ShowcaseCard } from '../ShowcaseCard';
 
 interface ExploreSectionProps {
   title: string;
-  onSeeAll: () => void;
+  /** Sem "Ver todos" quando a seção não tem página própria ("Em destaque"). */
+  onSeeAll?: () => void;
+  seeAllGender?: 'female';
   items: GuideItem[];
   featuredIds: ReadonlySet<string>;
-  variant: ExploreCardVariant;
-  skeletonWrapClassName: string;
-  skeletonClassName: string;
   loading: boolean;
   error: string | null;
   onRetry: () => void;
   onSelectItem: (item: GuideItem) => void;
-  emptyMessage?: string;
+  onSponsoredInfo: () => void;
+  renderFavorite?: (item: GuideItem) => ReactNode;
+  /** A primeira seção da tela traz a foto da primeira dobra (P7). */
+  priority?: boolean;
 }
 
-/** Carrossel de uma categoria na home; as vagas "Destaque" vêm primeiro (D11). */
+/** Carrossel de uma categoria na Explorar: cartões de vitrine e vagas pagas espaçadas (D11, §8). */
 export function ExploreSection({
   title,
   onSeeAll,
+  seeAllGender,
   items,
   featuredIds,
-  variant,
-  skeletonWrapClassName,
-  skeletonClassName,
   loading,
   error,
   onRetry,
   onSelectItem,
-  emptyMessage,
+  onSponsoredInfo,
+  renderFavorite,
+  priority = false,
 }: ExploreSectionProps) {
+  // Seção sem nada não aparece; só o carregamento e o erro ocupam lugar.
+  if (!loading && !error && items.length === 0) return null;
   return (
-    <>
-      <SectionTitle title={title} onSeeAll={onSeeAll} />
-      <div className="px-10 flex gap-4 overflow-x-auto no-scrollbar pb-4 snap-x snap-mandatory">
+    <section className="space-y-2">
+      <SectionTitle title={title} onSeeAll={onSeeAll} seeAllGender={seeAllGender} />
+      <div className="px-4 flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory scroll-px-4">
         {error ? (
           <ErrorState message={error} onRetry={onRetry} />
         ) : loading ? (
-          [1, 2, 3].map((i) => (
-            <div key={i} className={skeletonWrapClassName}>
-              <Skeleton className={skeletonClassName} />
-            </div>
+          [1, 2].map((i) => (
+            <Skeleton key={i} className="w-[280px] shrink-0 aspect-[16/14] rounded-card" />
           ))
         ) : (
-          items.map((item) => (
-            <StandardCard
+          items.map((item, index) => (
+            <ShowcaseCard
               key={item.id}
               item={item}
-              variant={variant}
+              className="w-[280px] shrink-0 snap-start"
+              priority={priority && index === 0}
               onClick={() => onSelectItem(item)}
-              featured={featuredIds.has(item.id)}
+              sponsored={featuredIds.has(item.id)}
+              onSponsoredInfo={onSponsoredInfo}
+              favorite={renderFavorite?.(item)}
             />
           ))
         )}
-        {emptyMessage && !loading && !error && items.length === 0 && (
-          <div className="flex-1 text-center py-12 text-white/50 font-medium">{emptyMessage}</div>
-        )}
       </div>
-    </>
+    </section>
   );
 }

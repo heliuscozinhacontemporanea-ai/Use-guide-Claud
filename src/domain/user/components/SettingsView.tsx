@@ -8,7 +8,6 @@ import {
   type LucideIcon,
   Monitor,
   Moon,
-  ShoppingBag,
   Sun,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +19,6 @@ interface SettingsViewProps {
   onOpenAppearance: () => void;
   onOpenSupport: () => void;
   onOpenAbout: () => void;
-  /** Só com login: o histórico de compras é da conta. */
-  onOpenPurchases?: () => void;
   /** Só com login: o @ que outras pessoas usam para transferir ingressos (D21). */
   onOpenUsername?: () => void;
   /** Só com login: avisos da conta e do parceiro (D25). */
@@ -64,7 +61,6 @@ export function SettingsView({
   onOpenAppearance,
   onOpenSupport,
   onOpenAbout,
-  onOpenPurchases,
   onOpenUsername,
   onOpenNotifications,
 }: SettingsViewProps) {
@@ -79,13 +75,6 @@ export function SettingsView({
       <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
         {onOpenUsername && (
           <SettingsRow icon={AtSign} label={t('username.title')} onClick={onOpenUsername} />
-        )}
-        {onOpenPurchases && (
-          <SettingsRow
-            icon={ShoppingBag}
-            label={t('purchases.settingsItem')}
-            onClick={onOpenPurchases}
-          />
         )}
         {onOpenNotifications && (
           <SettingsRow

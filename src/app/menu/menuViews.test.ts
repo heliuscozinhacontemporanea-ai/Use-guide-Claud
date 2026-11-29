@@ -25,7 +25,6 @@ describe('sub-telas do menu', () => {
   it('voltar leva à tela-mãe: idioma e aparência voltam para configurações, senha para a conta', () => {
     expect(parentMenuView('language')).toBe('settings');
     expect(parentMenuView('appearance')).toBe('settings');
-    expect(parentMenuView('purchases')).toBe('settings');
     expect(parentMenuView('support')).toBe('settings');
     expect(parentMenuView('about')).toBe('settings');
     expect(parentMenuView('terms')).toBe('about');
@@ -36,6 +35,8 @@ describe('sub-telas do menu', () => {
     expect(parentMenuView('password')).toBe('account');
     expect(parentMenuView('favorites')).toBe('main');
     expect(parentMenuView('bookings')).toBe('main');
+    // Compras e pagamentos fica na lista do Perfil (D37).
+    expect(parentMenuView('purchases')).toBe('main');
     expect(parentMenuView('main')).toBe('main');
   });
 

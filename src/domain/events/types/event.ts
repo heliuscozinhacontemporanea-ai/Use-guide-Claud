@@ -71,7 +71,6 @@ export interface EventListing {
   ratingSummary?: EventRatingSummary;
   pricingMode?: 'free' | 'paid';
   entryType?: 'pago' | 'gratuito';
-  startingPriceMinor?: number;
   date?: string;
   endDate?: string;
   createdAt: string;

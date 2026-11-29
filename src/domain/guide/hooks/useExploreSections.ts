@@ -1,47 +1,29 @@
 import { useMemo } from 'react';
-import { filterItemsList } from '../../search';
-import { featuredListKeyOf, type FeaturedListings } from '../types/featuredListing';
 import type { GuideItem } from '../types/guide';
-import { type OrderedListing, orderWithFeatured } from '../utils/featuredOrdering';
+import { byOrganicRank, type OrderedListing } from '../utils/featuredOrdering';
 
 const SECTION_SIZE = 10;
+const NO_PAID: ReadonlySet<string> = new Set();
 
 interface ExploreSectionsInput {
   items: GuideItem[];
   events: GuideItem[];
-  featured: FeaturedListings;
-  searchQuery: string;
-  appliedRegions: string[];
-  appliedCategories: string[];
 }
 
-/** Itens de cada carrossel da home: filtro, vagas "Destaque" no topo e no máximo 10 (D11). */
-export function useExploreSections({
-  items,
-  events,
-  featured,
-  searchQuery,
-  appliedRegions,
-  appliedCategories,
-}: ExploreSectionsInput) {
+/**
+ * Itens de cada carrossel de categoria da Explorar, no máximo 10. Sem vaga paga (aprovado em
+ * 2026-11-29): na Explorar, a vaga paga fica só no "Em destaque"; nas páginas e abas, continua.
+ */
+export function useExploreSections({ items, events }: ExploreSectionsInput) {
   return useMemo(() => {
     const sectionFor = (category: GuideItem['category']): OrderedListing => {
-      if (appliedCategories.length > 0 && !appliedCategories.includes(category)) {
-        return { items: [], featuredIds: new Set() };
-      }
-      const source = category === 'event' ? events : items;
-      const filtered = filterItemsList(source, searchQuery, appliedRegions).filter(
-        (item) => item.category === category
-      );
-      const listKey = featuredListKeyOf(category);
       // Eventos seguem a ordem de data do catálogo; as outras listas, nota e avaliações.
-      const ordered = orderWithFeatured(
-        filtered,
-        listKey ? featured[listKey] : [],
-        category === 'event' ? () => 0 : undefined
-      );
-      return { ...ordered, items: ordered.items.slice(0, SECTION_SIZE) };
+      const ordered =
+        category === 'event'
+          ? events
+          : items.filter((item) => item.category === category).sort(byOrganicRank);
+      return { items: ordered.slice(0, SECTION_SIZE), featuredIds: NO_PAID };
     };
     return sectionFor;
-  }, [items, events, featured, searchQuery, appliedRegions, appliedCategories]);
+  }, [items, events]);
 }
