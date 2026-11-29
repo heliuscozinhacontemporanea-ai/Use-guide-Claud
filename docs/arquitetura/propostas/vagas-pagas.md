@@ -2,7 +2,7 @@
 
 **Pergunta do responsável:** com o rodízio diário da D11, se muitos estabelecimentos de um lugar tiverem o plano, só 3 aparecem no topo por dia. Como as plataformas fazem, tanto no destaque de plano quanto nos patrocinados pagos?
 
-**Estado:** em aberto. A fase A da Explorar v3 segue com a regra atual da D11 até a decisão.
+**Estado:** decidido em 2026-11-29 (D37 item 20): sorteio a cada visita entre todos os assinantes, "Em destaque" misto e vagas nas abas "Todas" e "Todos". A direção do patrocinado pago (seção 2.2) vale para a proposta da fase F.
 
 ---
 

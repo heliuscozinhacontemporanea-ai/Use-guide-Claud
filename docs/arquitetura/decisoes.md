@@ -144,7 +144,7 @@ Detalha o item "Selo e plano por estabelecimento" da D9. Modelo de referência: 
 * **Admin:** concede ou retira o selo por estabelecimento, com as regras da D8.
 * **Expiração:** job diário desliga o selo vencido em itens e eventos; os cards públicos também conferem `verifiedUntil`. A folga de 2 dias da renovação no cartão continua.
 * **Benefícios:** avaliações e respostas **sempre liberadas**, com ou sem plano. As métricas (insights) de um estabelecimento exigem o plano daquele estabelecimento, conferido no backend.
-* **Destaque nas listas (opção C):** **3 vagas** "Destaque" no topo de cada lista (valor de configuração), em rodízio diário entre os estabelecimentos com plano ativo; o resto da lista em ordem orgânica (nota, avaliações), com assinantes e não assinantes juntos. A vaga paga é sempre identificada como "Destaque" (CDC art. 36). **Atualizado pela D37 (2026-11-28): o rótulo passa a ser "Patrocinado".**
+* **Destaque nas listas (opção C):** **3 vagas** "Destaque" no topo de cada lista (valor de configuração), em rodízio diário entre os estabelecimentos com plano ativo; o resto da lista em ordem orgânica (nota, avaliações), com assinantes e não assinantes juntos. A vaga paga é sempre identificada como "Destaque" (CDC art. 36). **Atualizado pela D37 (2026-11-28): o rótulo passa a ser "Patrocinado".** **Atualizado pela D37 item 20 (2026-11-29): sai o rodízio diário. As vagas são sorteadas a cada visita entre todos os assinantes da lista, espaçadas no 1º, 7º e 13º cartão (DESIGN.md §8).**
 * **Detalhes de implementação (2026-10-21, aprovados):**
   * **Divisão:** 18.3a (plano por estabelecimento, selo, trial, selo do admin, job diário) → 18.3b (cobrança no Stripe por estabelecimento) → 18.3c (métricas exigindo o plano e destaque) → 18.3.1 (telas).
   * **Lista do destaque = categoria** (hospedagens, restaurantes, passeios, atrações, translados, aluguéis e eventos), cada uma com 3 vagas.
@@ -771,3 +771,11 @@ Proposta: `propostas/explorar-v3-unificada.md` (junta a v1 `explorar-vitrine.md`
     - **Fim da Explorar:** o painel antigo de vento sai; no lugar entra o "Agora em Jericoacoara", nos 3 idiomas, sem a maré estimada pelo relógio (aprovado; resolve quase todo o B62).
     - **"Ver todos" dos Destinos** (prancha d12-a): abre a lista dos destinos no endereço-base (`/destinos`, `/en/destinations`, `/fr/destinations`), da aba Explorar, indexável e no sitemap (aprovado).
     - **Continuam pendentes:** "Em destaque" e vagas pagas nas telas que juntam categorias (item 16, `propostas/vagas-pagas.md`) e o mapa (decisão 7).
+20. **Vagas pagas nas telas que juntam categorias** (2026-11-29, decisões 1 e 2 de `propostas/vagas-pagas.md`, prancha `propostas/explorar-v3-unificada/decisoes-fase-a/d20-vagas-pagas.jpg`). Substitui o último item do 16.
+    - **Sorteio a cada visita** entre todos os assinantes da lista, no lugar do rodízio diário da D11. Todos têm a mesma chance; o sorteio fica fixo enquanto a tela está aberta e muda na próxima visita. Com destino escolhido, só entram os assinantes daquele destino.
+    - **Posições:** 1º, 7º e 13º cartão (no máximo 1 a cada 6, nunca duas seguidas); um estabelecimento ocupa no máximo uma vaga por tela, e o evento conta pelo estabelecimento dono.
+    - **Abas "Todas" e "Todos" e página do destino:** sorteio entre os assinantes de todas as categorias da aba; o resto alterna as categorias pela nota.
+    - **"Em destaque" da Explorar, misto:** os mais bem avaliados de todas as categorias, com vaga paga só no 1º e no 7º cartão. Os carrosséis de categoria da Explorar ficam sem vaga paga; a vaga continua nas páginas de categoria e nas abas.
+    - **Servidor:** o job diário grava todos os assinantes elegíveis de cada lista e o número de vagas por tela (`FEATURED_SLOTS_PER_LIST`, padrão 3).
+    - **Plano:** o benefício passa a dizer "Vagas \"Patrocinado\" nas listas, sorteadas a cada visita entre os assinantes".
+    - **Fica para depois:** mostrar ao parceiro quantas vezes apareceu numa vaga (transparência) e, na fase F, o patrocinado pago dividindo as mesmas posições (seção 2.2 da proposta).
