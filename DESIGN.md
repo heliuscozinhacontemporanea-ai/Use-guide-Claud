@@ -150,10 +150,12 @@ Cada uma tem texto (`text-x`), fundo suave (`bg-x-soft`) e borda (`border-x-line
 
 | Token | Valor | Uso |
 |---|---|---|
-| `rounded-control` | 12 px (`xl`) | botão, campo, item de menu |
-| `rounded-card` | 20 px | cartão, foto do cartão |
+| `rounded-control` | 12 px (`xl`) | botão, campo, item de menu, avatar de até 48 px |
+| `rounded-card` | 20 px | cartão, foto do cartão, avatar de 56 px ou mais |
 | `rounded-sheet` | 24 px (`3xl`) | folha e diálogo |
-| `rounded-full` | pílula | abas, etiqueta, avatar, interruptor, campo de busca principal |
+| `rounded-full` | pílula | abas, etiqueta, interruptor, campo de busca principal |
+
+Avatar (de pessoa ou de estabelecimento) é quadrado arredondado, nunca círculo. Com aro, a foto por dentro usa `rounded-control`.
 
 Saem `rounded-[2rem]`, `rounded-[2.5rem]`, `rounded-[3rem]` e os tokens `--radius-arredondados*`.
 

@@ -49,7 +49,7 @@ export function PendingReviewCard({ review, onReplied }: PendingReviewCardProps)
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className="w-8 h-8 shrink-0 rounded-full bg-warn-soft flex items-center justify-center text-warn text-xs font-bold"
+            className="w-8 h-8 shrink-0 rounded-control bg-warn-soft flex items-center justify-center text-warn text-xs font-bold"
             aria-hidden="true"
           >
             {review.userName?.charAt(0).toUpperCase()}

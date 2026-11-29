@@ -10,8 +10,9 @@ interface ProfileAvatarProps {
 }
 
 /**
- * Foto do topo do Perfil (D37): 64 px ao lado do nome. A câmera fica sempre à vista porque no
- * celular não há "passar o mouse" para descobrir que a foto troca ao toque.
+ * Foto do topo do Perfil (D37): 64 px ao lado do nome, em quadrado arredondado (DESIGN.md P5). A
+ * câmera fica sempre à vista porque no celular não há "passar o mouse" para descobrir que a foto
+ * troca ao toque.
  */
 export function ProfileAvatar({
   photoURL,
@@ -26,9 +27,9 @@ export function ProfileAvatar({
       onClick={onPhotoClick}
       disabled={isUploading}
       aria-label={t('menu.changeProfilePhoto')}
-      className="press relative w-16 h-16 shrink-0 rounded-full p-1 border-2 border-accent-line focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+      className="press relative w-16 h-16 shrink-0 rounded-card p-1 border-2 border-accent-line focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
     >
-      <span className="w-full h-full flex items-center justify-center rounded-full overflow-hidden bg-accent-soft text-accent">
+      <span className="w-full h-full flex items-center justify-center rounded-control overflow-hidden bg-accent-soft text-accent">
         {photoURL ? (
           <img src={photoURL} alt="" className="w-full h-full object-cover" />
         ) : initials ? (
@@ -43,7 +44,7 @@ export function ProfileAvatar({
         <span
           role="status"
           aria-label={t('menu.uploadingPhoto')}
-          className="absolute inset-1 rounded-full flex items-center justify-center gap-1 bg-scrim"
+          className="absolute inset-1 rounded-control flex items-center justify-center gap-1 bg-scrim"
         >
           {[0, 1, 2].map((i) => (
             <motion.span

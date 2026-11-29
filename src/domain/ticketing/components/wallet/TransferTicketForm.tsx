@@ -92,9 +92,11 @@ export function TransferTicketForm({
   if (sender) {
     const senderLabel = sender.username ? `@${sender.username}` : (sender.displayName ?? '');
     return (
-      <section className="p-4 rounded-[20px] bg-surface border border-accent-line space-y-4">
-        <h4 className="text-sm font-semibold text-ink">{t('username.transfer.returnTitle')}</h4>
-        <p className="text-[13px] text-ink/70">
+      <section className="p-4 rounded-card bg-surface border border-accent-line space-y-4">
+        <h4 className="text-control font-semibold text-ink">
+          {t('username.transfer.returnTitle')}
+        </h4>
+        <p className="text-meta text-ink-muted">
           {t('username.transfer.returnHint', { name: senderLabel })}
         </p>
         {error && (
@@ -120,10 +122,10 @@ export function TransferTicketForm({
   }
 
   return (
-    <section className="p-4 rounded-[20px] bg-surface border border-accent-line space-y-4">
-      <h4 className="text-sm font-semibold text-ink">
+    <section className="p-4 rounded-card bg-surface border border-accent-line space-y-4">
+      <h4 className="text-control font-semibold text-ink">
         {t('username.transfer.title')}
-        <span className="text-ink/70">
+        <span className="text-ink-muted">
           {' '}
           · {ticket.eventSnapshot?.title ?? ticket.id.slice(0, 8)}
         </span>
@@ -131,34 +133,32 @@ export function TransferTicketForm({
 
       {recipient ? (
         <div className="space-y-3">
-          <p className="text-[13px] font-semibold text-ink/80">
-            {t('username.transfer.confirmTitle')}
-          </p>
-          <div className="flex items-center gap-3 p-3 rounded-2xl bg-ink/[0.04]">
+          <p className="text-meta font-semibold text-ink">{t('username.transfer.confirmTitle')}</p>
+          <div className="flex items-center gap-3 p-3 rounded-control bg-ink/[0.04]">
             {recipient.photoURL ? (
               <img
                 src={recipient.photoURL}
                 alt=""
                 width={48}
                 height={48}
-                className="w-12 h-12 rounded-full object-cover"
+                className="w-12 h-12 rounded-control object-cover"
               />
             ) : (
               <span
-                className="w-12 h-12 rounded-full bg-accent-soft text-accent flex items-center justify-center text-lg font-bold"
+                className="w-12 h-12 rounded-control bg-accent-soft text-accent flex items-center justify-center text-title font-bold"
                 aria-hidden="true"
               >
                 {(recipient.displayName ?? recipient.username).charAt(0).toUpperCase()}
               </span>
             )}
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-ink truncate">
+              <p className="text-body font-semibold text-ink truncate">
                 {recipient.displayName ?? recipient.username}
               </p>
-              <p className="text-[13px] text-ink/70 truncate">@{recipient.username}</p>
+              <p className="text-meta text-ink-muted truncate">@{recipient.username}</p>
             </div>
           </div>
-          <p className="text-[13px] text-ink/70">{t('username.transfer.hint')}</p>
+          <p className="text-meta text-ink-muted">{t('username.transfer.hint')}</p>
           {error && (
             <p role="alert">
               <StatusText tone="danger">{error}</StatusText>
@@ -190,11 +190,11 @@ export function TransferTicketForm({
             void search();
           }}
         >
-          <label htmlFor={inputId} className="block text-[13px] font-semibold text-ink/80">
+          <label htmlFor={inputId} className="block text-meta font-semibold text-ink">
             {t('username.transfer.label')}
           </label>
-          <div className="flex items-center min-h-11 rounded-xl bg-surface border border-line focus-within:ring-2 focus-within:ring-teal-400/50">
-            <span className="pl-3 text-sm text-ink/70" aria-hidden="true">
+          <div className="flex items-center min-h-11 rounded-control bg-surface border border-line focus-within:ring-2 focus-within:ring-teal-400/50">
+            <span className="pl-3 text-control text-ink-muted" aria-hidden="true">
               @
             </span>
             <input
@@ -205,7 +205,7 @@ export function TransferTicketForm({
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="flex-1 min-w-0 min-h-11 px-1 bg-transparent text-sm text-ink focus:outline-none"
+              className="flex-1 min-w-0 min-h-11 px-1 bg-transparent text-control text-ink focus:outline-none"
             />
           </div>
           {error && (

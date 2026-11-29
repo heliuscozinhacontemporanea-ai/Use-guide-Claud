@@ -72,7 +72,7 @@ export function Header({
             className={ICON_BUTTON}
           >
             {account?.photoURL ? (
-              <img src={account.photoURL} alt="" className="w-7 h-7 rounded-full object-cover" />
+              <img src={account.photoURL} alt="" className="w-7 h-7 rounded-control object-cover" />
             ) : (
               <UserIcon size={24} aria-hidden="true" />
             )}

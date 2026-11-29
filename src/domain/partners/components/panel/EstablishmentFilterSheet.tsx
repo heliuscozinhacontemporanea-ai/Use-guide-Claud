@@ -54,7 +54,7 @@ export function EstablishmentFilterSheet({
       description={t('partnerPanel.filter.description')}
     >
       <div className="space-y-4">
-        <ul className="rounded-2xl bg-sheet-card border border-sheet-card-line divide-y divide-line overflow-hidden">
+        <ul className="rounded-card bg-sheet-card border border-sheet-card-line divide-y divide-line overflow-hidden">
           <li>
             <button
               type="button"
@@ -62,7 +62,7 @@ export function EstablishmentFilterSheet({
               onClick={() => choose(null)}
               className={row}
             >
-              <span className="flex-1 text-[15px] font-semibold text-ink">
+              <span className="flex-1 text-body font-semibold text-ink">
                 {t('partnerPanel.filter.all')}
               </span>
               <Radio on={value === null} />
@@ -80,15 +80,15 @@ export function EstablishmentFilterSheet({
                 >
                   <span
                     aria-hidden="true"
-                    className="w-11 h-11 shrink-0 rounded-full bg-ink/[0.08] flex items-center justify-center text-[15px] font-bold text-ink"
+                    className="w-11 h-11 shrink-0 rounded-control bg-ink/[0.08] flex items-center justify-center text-body font-bold text-ink"
                   >
                     {item.name.trim().charAt(0).toUpperCase()}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[15px] font-semibold text-ink truncate">
+                    <span className="block text-body font-semibold text-ink truncate">
                       {item.name}
                     </span>
-                    <span className="block text-[13px] text-ink/70 truncate">
+                    <span className="block text-meta text-ink-muted truncate">
                       {[
                         t(`partnerPanel.category.${item.category}`, { defaultValue: '' }),
                         locationName(item.location),
@@ -98,7 +98,7 @@ export function EstablishmentFilterSheet({
                     </span>
                   </span>
                   {pending > 0 && (
-                    <span className="min-w-6 h-6 px-2 rounded-full bg-danger text-[#0d0e10] text-[12px] font-bold flex items-center justify-center">
+                    <span className="min-w-6 h-6 px-2 rounded-full bg-danger text-[#0d0e10] text-caption font-bold flex items-center justify-center">
                       <span aria-hidden="true">{pending}</span>
                       <span className="sr-only">
                         {t('partnerPanel.filter.pending', { count: pending })}

@@ -96,8 +96,8 @@ export function UsernamePicker({
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
-      <div className="flex items-center gap-3 min-h-12 px-4 rounded-2xl border border-line focus-within:ring-2 focus-within:ring-teal-400/50">
-        <Search size={20} className="shrink-0 text-ink/60" aria-hidden="true" />
+      <div className="flex items-center gap-3 min-h-12 px-4 rounded-control border border-line focus-within:ring-2 focus-within:ring-teal-400/50">
+        <Search size={20} className="shrink-0 text-ink-muted" aria-hidden="true" />
         <input
           id={inputId}
           value={value}
@@ -106,12 +106,12 @@ export function UsernamePicker({
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          className="flex-1 min-w-0 bg-transparent text-[17px] text-ink placeholder:text-ink/50 outline-none"
+          className="flex-1 min-w-0 bg-transparent text-title font-normal text-ink placeholder:text-ink-subtle outline-none"
         />
       </div>
-      {searching && <p className="text-[13px] text-ink/70">{t('courtesy.sheet.searching')}</p>}
+      {searching && <p className="text-meta text-ink-muted">{t('courtesy.sheet.searching')}</p>}
       {!searching && PREFIX.test(username) && results.length === 0 && !failed && (
-        <p className="text-[13px] text-ink/70">{notFound}</p>
+        <p className="text-meta text-ink-muted">{notFound}</p>
       )}
       {results.length > 0 && (
         <ul aria-label={resultsLabel} className="space-y-2">
@@ -124,7 +124,7 @@ export function UsernamePicker({
                   aria-pressed={selected}
                   onClick={() => onSelect(profile)}
                   className={cn(
-                    'press w-full flex items-center gap-3 p-4 rounded-2xl border text-left focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                    'press w-full flex items-center gap-3 p-4 rounded-card border text-left focus-visible:ring-2 focus-visible:ring-teal-400/50',
                     selected
                       ? 'bg-sheet-card border-accent-line'
                       : 'bg-sheet-card border-sheet-card-line'
@@ -137,22 +137,22 @@ export function UsernamePicker({
                       width={44}
                       height={44}
                       loading="lazy"
-                      className="w-11 h-11 shrink-0 rounded-full object-cover"
+                      className="w-11 h-11 shrink-0 rounded-control object-cover"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="w-11 h-11 shrink-0 rounded-full bg-ink/[0.08] text-ink text-[15px] font-bold flex items-center justify-center"
+                      className="w-11 h-11 shrink-0 rounded-control bg-ink/[0.08] text-ink text-body font-bold flex items-center justify-center"
                     >
                       {initialsOf(profile)}
                     </span>
                   )}
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[17px] font-semibold text-ink truncate">
+                    <span className="block text-title font-semibold text-ink truncate">
                       {profile.username}
                     </span>
                     {profile.displayName && (
-                      <span className="block text-[15px] text-ink/70 truncate">
+                      <span className="block text-body text-ink-muted truncate">
                         {profile.displayName}
                       </span>
                     )}
