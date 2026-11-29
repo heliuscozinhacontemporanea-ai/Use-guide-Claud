@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense } from 'react';
 import { Route, Routes, type Location, useParams } from 'react-router-dom';
-import { LiveConditions, NowConditionsCard } from '../../domain/climawind';
-import type { GuideItem } from '../../domain/guide';
+import { NowConditionsCard } from '../../domain/climawind';
+import { DESTINATIONS, type GuideItem } from '../../domain/guide';
 import { DestinationView } from '../../domain/guide/components/destinations/DestinationView';
 import { ExploreView } from '../../domain/guide/components/ExploreView';
 import { GridView } from '../../domain/guide/components/GridView';
@@ -30,6 +30,9 @@ interface AppRoutesProps {
   onOpenSearch: () => void;
 }
 
+/** "Agora em" da Explorar: Jericoacoara, o primeiro destino da curadoria e o ponto da previsão regional. */
+const REGIONAL_PLACE = DESTINATIONS[0] ?? { name: 'Jericoacoara', textKey: 'jericoacoara' };
+
 /** Uma <Route> por chave e idioma, geradas do mapa único de URLs (decisão D6). */
 export function AppRoutes({ location, onSelectItem, onOpenSearch }: AppRoutesProps) {
   const renderRoute = (routeKey: RouteKey): ReactNode => {
@@ -40,7 +43,12 @@ export function AppRoutes({ location, onSelectItem, onOpenSearch }: AppRoutesPro
             onSelectItem={onSelectItem}
             onOpenSearch={onOpenSearch}
             renderFavorite={renderCardFavorite}
-            conditions={<LiveConditions />}
+            conditions={
+              <NowConditionsCard
+                placeName={REGIONAL_PLACE.name}
+                placeKey={REGIONAL_PLACE.textKey}
+              />
+            }
           />
         </PageLayout>
       );
