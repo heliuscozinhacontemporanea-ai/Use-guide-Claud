@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { Suspense, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -7,14 +7,12 @@ import { destinationBySlug, useGuideCatalog } from '../domain/guide';
 import { NotificationBell } from '../domain/notifications';
 import { useAccount, useAccountEntry } from '../domain/user';
 import { ACCOUNT_ACTION_PATH } from '../shared/constants/accountActionPath';
-import { screenTitleKey, tabOfRoute } from '../shared/constants/navigation';
+import { isPageInsideTab, pageTitleKey, tabOfRoute } from '../shared/constants/navigation';
 import { useLocalizedRouting, useSyncLocaleWithUrl } from '../shared/hooks/useLocalizedRouting';
 import { useScrollLock } from '../shared/hooks/useScrollLock';
 import { useUI, useUIStore } from '../shared/stores/useUIStore';
-import { cn } from '../shared/utils/cn';
 import { BottomNav } from '../ui/components/BottomNav';
 import { Header } from '../ui/layouts/Header';
-import { ScreenTitle } from '../ui/layouts/ScreenTitle';
 import { ScreenFallback } from '../ui/lazy/DelayedFallback';
 import { BackdropCard } from './BackdropCard';
 import { useClaimListing } from './claim/useClaimListing';
@@ -36,8 +34,12 @@ import { useOpenedOnce } from './lazy/useOpenedOnce';
 import { SideMenu } from './menu/SideMenu';
 import { useSideMenu } from './menu/useSideMenu';
 import { usePartnerInvite } from './partnerJoin/usePartnerInvite';
-import { AppRoutes } from './routes/AppRoutes';
 import { useClaimStore } from './stores/claimStore';
+import { RoutedPage } from './tabPage/RoutedPage';
+import { TabPageUnderlay } from './tabPage/TabPageUnderlay';
+import { useReselectTab } from './tabPage/useReselectTab';
+import { useSwipeBack } from './tabPage/useSwipeBack';
+import { useTabPageBack } from './tabPage/useTabPageBack';
 import { useNotificationNavigation } from './useNotificationNavigation';
 import { useOpenListing } from './useOpenListing';
 import { useRouteSEO } from './useRouteSEO';
@@ -54,9 +56,9 @@ export function AppRouter() {
   const isAdmin = user?.role === UserRole.ADMIN;
 
   const location = useLocation();
-  const { routeKey, destinationSlug, isDestinationsIndex } = useLocalizedRouting();
-  // A lista dos destinos é da aba Explorar e tem título próprio, como a página de dicas.
-  const titleKey = isDestinationsIndex ? 'explore.destinations.title' : screenTitleKey(routeKey);
+  const { routeKey, destinationSlug, isDestinationsIndex, pathFor } = useLocalizedRouting();
+  const titleKey = pageTitleKey({ routeKey, isDestinationsIndex });
+  const pageInTab = isPageInsideTab({ routeKey, destinationSlug, isDestinationsIndex });
   // Trocar de pílula dentro de Experiências ou Serviços não troca de página (só a lista muda).
   const tab = tabOfRoute(routeKey);
   const pageKey = tab === 'experiences' || tab === 'services' ? tab : location.pathname;
@@ -207,25 +209,18 @@ export function AppRouter() {
   useScrollLock(!!selectedItem);
   useScrollLock(isLoginModalOpen && !isMenuOpen);
 
-  const { scrollContainerRef, isScrolled, isPastTitle } = useScrollContainer(location.pathname);
+  const { scrollContainerRef, isScrolled, isPastTitle, savedScrollTop } = useScrollContainer(
+    location.pathname
+  );
+  const tabPageBack = useTabPageBack(pathFor('explore'));
+  // Voltar arrastando da esquerda para a direita (P18), só com a página livre de folhas por cima.
+  const swipe = useSwipeBack({
+    scrollerRef: scrollContainerRef,
+    enabled: pageInTab && !selectedItem && !isSearchOpen && !isMenuOpen && !isLoginModalOpen,
+    onLeave: tabPageBack.goBack,
+  });
   const rememberedPlace = useTabMemory(location);
-  const reduceMotion = useReducedMotion();
-  // Tocar na aba ativa (P23): com anúncio aberto, volta à raiz da aba; senão, sobe ao topo.
-  const reselectTab = () => {
-    if (searchParams.has('item')) {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          next.delete('item');
-          next.delete('type');
-          return next;
-        },
-        { replace: false }
-      );
-      return;
-    }
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-  };
+  const reselectTab = useReselectTab(scrollContainerRef);
   const isAccountActionPage = location.pathname === ACCOUNT_ACTION_PATH;
   const isAdminOpen = searchParams.get('admin') === '1';
   const isHideGlobalUI =
@@ -245,6 +240,14 @@ export function AppRouter() {
     <div className="relative h-dvh bg-black text-ink selection:bg-teal-500/30">
       <BackdropCard>
         {/* O fundo vira cartão atrás de qualquer folha pelo `BackdropCard` (D33). */}
+        {swipe.phase !== 'idle' && (
+          <TabPageUnderlay
+            pathname={tabPageBack.target.pathname}
+            search={tabPageBack.target.search}
+            scrollTop={savedScrollTop(tabPageBack.target.pathname)}
+            offset={swipe.offset}
+          />
+        )}
         <div ref={scrollContainerRef} className="relative h-full overflow-y-auto no-scrollbar">
           {!isHideGlobalUI && (
             <div inert={behindListing || undefined} className="contents">
@@ -252,9 +255,11 @@ export function AppRouter() {
                 onSearchClick={() => setIsSearchOpen(true)}
                 isMenuOpen={isMenuOpen}
                 onMenuToggle={() => (isMenuOpen ? closeMenu() : openMenu())}
-                isScrolled={isScrolled}
+                // Durante o arraste de voltar, as duas telas passam por baixo do topo: fica o vidro.
+                isScrolled={isScrolled || swipe.phase !== 'idle'}
                 title={titleKey ? t(titleKey) : (destinationBySlug(destinationSlug)?.name ?? null)}
                 showTitle={isPastTitle}
+                onBack={pageInTab ? swipe.back : undefined}
                 onAdminOpen={handleAdminOpen}
                 isAdmin={isAdmin}
                 isPartner={isPartner}
@@ -289,23 +294,16 @@ export function AppRouter() {
               <PartnerPortalComposition />
             </Suspense>
           ) : (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={pageKey}
-                inert={behindListing || undefined}
-                className={cn(
-                  'min-h-full max-w-2xl mx-auto w-full',
-                  isAccountActionPage ? 'pt-0' : 'pt-[calc(env(safe-area-inset-top)+4rem)]'
-                )}
-              >
-                {titleKey && <ScreenTitle>{t(titleKey)}</ScreenTitle>}
-                <AppRoutes
-                  location={location}
-                  onSelectItem={setSelectedItem}
-                  onOpenSearch={() => setIsSearchOpen(true)}
-                />
-              </motion.div>
-            </AnimatePresence>
+            <RoutedPage
+              location={location}
+              pageKey={pageKey}
+              titleKey={titleKey}
+              bare={isAccountActionPage}
+              inert={behindListing}
+              swipe={swipe}
+              onSelectItem={setSelectedItem}
+              onOpenSearch={() => setIsSearchOpen(true)}
+            />
           )}
 
           {!isHideGlobalUI && (

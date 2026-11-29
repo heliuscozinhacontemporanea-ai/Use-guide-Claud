@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Z_INDEX } from '../../shared/constants/zIndex';
 import { cn } from '../../shared/utils/cn';
+import { BackButton } from '../components/BackButton';
 import { FADE, SPRING } from '../motion/tokens';
 
 interface HeaderProps {
@@ -23,6 +24,8 @@ interface HeaderProps {
   account?: { photoURL: string | null; displayName: string | null; email: string | null } | null;
   /** Sininho de notificações, montado em src/app (o design system não conhece domínios). */
   notificationSlot?: ReactNode;
+  /** Página aberta dentro da aba (P18, opção A do d22): só o `<` à esquerda, no lugar do Perfil e do painel. */
+  onBack?: () => void;
 }
 
 const ICON_BUTTON =
@@ -45,6 +48,7 @@ export function Header({
   isPartner = false,
   account = null,
   notificationSlot,
+  onBack,
 }: HeaderProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
@@ -64,28 +68,38 @@ export function Header({
       />
       <div className="relative h-16 flex items-center justify-between">
         <div className="flex items-center">
-          <button
-            type="button"
-            onClick={onMenuToggle}
-            aria-label={isMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
-            aria-expanded={isMenuOpen}
-            className={ICON_BUTTON}
-          >
-            {account?.photoURL ? (
-              <img src={account.photoURL} alt="" className="w-7 h-7 rounded-control object-cover" />
-            ) : (
-              <UserIcon size={24} aria-hidden="true" />
-            )}
-          </button>
-          {showPanel && (
-            <button
-              type="button"
-              onClick={onAdminOpen}
-              aria-label={isAdmin ? t('header.openManagementPanel') : t('header.openMyPanel')}
-              className={ICON_BUTTON}
-            >
-              <Handshake size={24} aria-hidden="true" />
-            </button>
+          {onBack ? (
+            <BackButton label={t('header.back')} onClick={onBack} />
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onMenuToggle}
+                aria-label={isMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
+                aria-expanded={isMenuOpen}
+                className={ICON_BUTTON}
+              >
+                {account?.photoURL ? (
+                  <img
+                    src={account.photoURL}
+                    alt=""
+                    className="w-7 h-7 rounded-control object-cover"
+                  />
+                ) : (
+                  <UserIcon size={24} aria-hidden="true" />
+                )}
+              </button>
+              {showPanel && (
+                <button
+                  type="button"
+                  onClick={onAdminOpen}
+                  aria-label={isAdmin ? t('header.openManagementPanel') : t('header.openMyPanel')}
+                  className={ICON_BUTTON}
+                >
+                  <Handshake size={24} aria-hidden="true" />
+                </button>
+              )}
+            </>
           )}
         </div>
 

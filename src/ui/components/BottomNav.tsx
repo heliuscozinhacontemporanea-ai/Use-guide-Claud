@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { NAVIGATION, type NavTab, tabOfRoute } from '../../shared/constants/navigation';
+import {
+  isPageInsideTab,
+  NAVIGATION,
+  type NavTab,
+  tabOfRoute,
+} from '../../shared/constants/navigation';
 import { Z_INDEX } from '../../shared/constants/zIndex';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../shared/i18n';
@@ -31,11 +36,11 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
   const { t } = useTranslation();
   // A página do destino abre pela Explorar (D37 item 6).
   const activeTab = destinationSlug || isDestinationsIndex ? 'explore' : tabOfRoute(routeKey);
-  // Dicas, lista de destinos e página do destino são páginas abertas dentro da Explorar; nas outras
-  // abas as pílulas só filtram a mesma página.
-  const pageOpenInTab =
-    activeTab === 'explore' &&
-    (Boolean(destinationSlug) || isDestinationsIndex || routeKey !== 'explore');
+  const pageOpenInTab = isPageInsideTab({
+    routeKey,
+    destinationSlug: destinationSlug ?? null,
+    isDestinationsIndex,
+  });
 
   return (
     <nav

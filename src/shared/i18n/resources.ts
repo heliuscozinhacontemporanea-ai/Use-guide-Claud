@@ -145,6 +145,7 @@ export interface TranslationResource {
     openSearch: string;
     openManagementPanel: string;
     openMyPanel: string;
+    back: string;
   };
   menu: {
     closeMenu: string;
@@ -417,6 +418,7 @@ const ptBR: TranslationResource = {
     openSearch: 'Abrir busca',
     openManagementPanel: 'Abrir painel de gestão',
     openMyPanel: 'Abrir meu painel',
+    back: 'Voltar',
   },
   menu: {
     closeMenu: 'Fechar menu',

@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef } from 'react';
-import { DRAG_SLOP_PX } from '../../motion/tokens';
+import { DRAG_SLOP_PX, FLICK_MAX_PAUSE_MS } from '../../motion/tokens';
 
 export interface StackGestureHandlers {
   /** Arrastar na vertical: a folha segue o dedo (dy > 0 para baixo). */
@@ -117,7 +117,7 @@ export function useStackGestures(
       return track.axis === 'sheet' || track.axis === 'page';
     };
 
-    const end = () => {
+    const end = (time: number) => {
       if (!track) return;
       const { handlers: h } = latest.current;
       const first = track.samples[0] ?? [0, track.x0, track.y0];
@@ -125,8 +125,10 @@ export function useStackGestures(
       const [t0, x0, y0] = first;
       const [t1, x1, y1] = last;
       const dt = Math.max(1, t1 - t0) / 1000;
-      const vx = (x1 - x0) / dt;
-      const vy = (y1 - y0) / dt;
+      // Arrastou, parou e soltou: o movimento já tinha acabado, não é arraste rápido.
+      const paused = time - t1 > FLICK_MAX_PAUSE_MS;
+      const vx = paused ? 0 : (x1 - x0) / dt;
+      const vy = paused ? 0 : (y1 - y0) / dt;
       const dx = x1 - track.x0;
       const dy = y1 - track.y0;
       if (track.axis === 'sheet') h.onSheetRelease(dy, vy);
@@ -152,8 +154,9 @@ export function useStackGestures(
       if (move(e.clientX, e.clientY, e.timeStamp)) e.preventDefault();
     };
     const onPointerUp = (e: PointerEvent) => {
-      if (e.pointerType !== 'touch') end();
+      if (e.pointerType !== 'touch') end(e.timeStamp);
     };
+    const onTouchEnd = (e: TouchEvent) => end(e.timeStamp);
     const onClick = (e: MouseEvent) => {
       if (!swallowClick) return;
       swallowClick = false;
@@ -163,8 +166,8 @@ export function useStackGestures(
 
     root.addEventListener('touchstart', onTouchStart, { passive: true });
     root.addEventListener('touchmove', onTouchMove, { passive: false });
-    root.addEventListener('touchend', end);
-    root.addEventListener('touchcancel', end);
+    root.addEventListener('touchend', onTouchEnd);
+    root.addEventListener('touchcancel', onTouchEnd);
     root.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -172,8 +175,8 @@ export function useStackGestures(
     return () => {
       root.removeEventListener('touchstart', onTouchStart);
       root.removeEventListener('touchmove', onTouchMove);
-      root.removeEventListener('touchend', end);
-      root.removeEventListener('touchcancel', end);
+      root.removeEventListener('touchend', onTouchEnd);
+      root.removeEventListener('touchcancel', onTouchEnd);
       root.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);

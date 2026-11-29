@@ -1,0 +1,50 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '../../shared/i18n';
+import { Header } from './Header';
+
+const base = { onSearchClick: vi.fn(), isMenuOpen: false, onMenuToggle: vi.fn() };
+
+describe('Header: página aberta dentro da aba (P18, opção A do d22)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+  });
+
+  it('na raiz da aba mostra o Perfil e o atalho do painel', () => {
+    render(
+      <Header
+        {...base}
+        isPartner
+        account={{ photoURL: null, displayName: 'Ana', email: null }}
+        onAdminOpen={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Abrir menu' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Abrir meu painel' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
+  });
+
+  it('com página aberta, só o "<" fica à esquerda; a busca continua', () => {
+    const onBack = vi.fn();
+    render(
+      <Header
+        {...base}
+        isPartner
+        account={{ photoURL: null, displayName: 'Ana', email: null }}
+        onAdminOpen={vi.fn()}
+        onBack={onBack}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'Abrir menu' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Abrir meu painel' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Abrir busca' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('o "<" fala o idioma ativo', async () => {
+    await i18n.changeLanguage('fr');
+    render(<Header {...base} onBack={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Retour' })).toBeTruthy();
+  });
+});

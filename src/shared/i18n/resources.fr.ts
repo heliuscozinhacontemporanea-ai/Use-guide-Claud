@@ -129,6 +129,7 @@ export const fr: TranslationResource = {
     openSearch: 'Ouvrir la recherche',
     openManagementPanel: 'Ouvrir le panneau de gestion',
     openMyPanel: 'Ouvrir mon espace',
+    back: 'Retour',
   },
   menu: {
     closeMenu: 'Fermer le menu',

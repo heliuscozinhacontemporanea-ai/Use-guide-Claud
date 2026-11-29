@@ -25,6 +25,8 @@ export const SHEET_CLOSE_FRACTION = 1 / 3;
 export const SHEET_CLOSE_VELOCITY = 900;
 export const PAGE_BACK_FRACTION = 0.5;
 export const PAGE_BACK_VELOCITY = 500;
+/** O dedo parou mais que isso antes de soltar: não conta como arraste rápido (velocidade zero). */
+export const FLICK_MAX_PAUSE_MS = 80;
 /** Puxar a folha para cima estica com resistência. */
 export const OVERDRAG_RESISTANCE = 0.15;
 
