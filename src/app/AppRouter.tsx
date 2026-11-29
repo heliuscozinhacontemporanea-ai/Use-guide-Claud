@@ -7,42 +7,42 @@ import { destinationBySlug, useGuideCatalog } from '../domain/guide';
 import { NotificationBell } from '../domain/notifications';
 import { useAccount, useAccountEntry } from '../domain/user';
 import { ACCOUNT_ACTION_PATH } from '../shared/constants/accountActionPath';
+import { screenTitleKey, tabOfRoute } from '../shared/constants/navigation';
 import { useLocalizedRouting, useSyncLocaleWithUrl } from '../shared/hooks/useLocalizedRouting';
 import { useScrollLock } from '../shared/hooks/useScrollLock';
 import { useUI, useUIStore } from '../shared/stores/useUIStore';
 import { cn } from '../shared/utils/cn';
 import { BottomNav } from '../ui/components/BottomNav';
-import { ScreenFallback } from '../ui/lazy/DelayedFallback';
 import { Header } from '../ui/layouts/Header';
 import { ScreenTitle } from '../ui/layouts/ScreenTitle';
-import { screenTitleKey, tabOfRoute } from '../shared/constants/navigation';
+import { ScreenFallback } from '../ui/lazy/DelayedFallback';
+import { BackdropCard } from './BackdropCard';
+import { useClaimListing } from './claim/useClaimListing';
+import { ListingDetailComposition } from './compositions/ListingDetailComposition';
+import { AboutTermsView } from './lazy/menuScreens';
 import { prefetchWhenIdle } from './lazy/prefetchWhenIdle';
 import {
   AdminPanelComposition,
+  ClaimListingSheet,
   COMMON_SCREENS,
   LoginModal,
   loadAdminPanel,
   loadPartnerPortal,
-  PartnerPortalComposition,
   PartnerJoinSheet,
-  ClaimListingSheet,
+  PartnerPortalComposition,
   SearchOverlay,
 } from './lazy/screens';
 import { useOpenedOnce } from './lazy/useOpenedOnce';
-import { usePartnerInvite } from './partnerJoin/usePartnerInvite';
-import { useClaimStore } from './stores/claimStore';
-import { useClaimListing } from './claim/useClaimListing';
-import { AboutTermsView } from './lazy/menuScreens';
 import { SideMenu } from './menu/SideMenu';
 import { useSideMenu } from './menu/useSideMenu';
+import { usePartnerInvite } from './partnerJoin/usePartnerInvite';
 import { AppRoutes } from './routes/AppRoutes';
+import { useClaimStore } from './stores/claimStore';
 import { useNotificationNavigation } from './useNotificationNavigation';
 import { useOpenListing } from './useOpenListing';
 import { useRouteSEO } from './useRouteSEO';
 import { useScrollContainer } from './useScrollContainer';
 import { useTabMemory } from './useTabMemory';
-import { BackdropCard } from './BackdropCard';
-import { ListingDetailComposition } from './compositions/ListingDetailComposition';
 
 // Tempo para a folha do menu terminar de descer antes de outra subir.
 const SHEET_SWAP_MS = 450;
@@ -242,7 +242,7 @@ export function AppRouter() {
   const openClaim = useClaimStore((state) => state.open);
 
   return (
-    <div className="relative h-screen bg-black text-ink selection:bg-teal-500/30">
+    <div className="relative h-dvh bg-black text-ink selection:bg-teal-500/30">
       <BackdropCard>
         {/* O fundo vira cartão atrás de qualquer folha pelo `BackdropCard` (D33). */}
         <div ref={scrollContainerRef} className="relative h-full overflow-y-auto no-scrollbar">

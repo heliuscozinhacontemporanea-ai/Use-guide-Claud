@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BOTTOM_NAV_CLEARANCE } from '../../../shared/constants/bottomNav';
 import { Skeleton } from '../../../ui/components/Skeleton';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
 import { useVisitSeed } from '../hooks/useVisitSeed';
@@ -39,7 +40,7 @@ export function GridView({ category, onSelectItem, renderFavorite }: GridViewPro
   }, [category, dbEvents, dbItems, featured, visitSeed]);
 
   return (
-    <div className="px-4 pb-32 relative z-10">
+    <div className="px-4 relative z-10" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {loading
           ? [1, 2, 3].map((i) => (

@@ -1,8 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../shared/i18n';
 import { BottomNav } from './BottomNav';
+
+function Where() {
+  const { pathname, search } = useLocation();
+  return <span data-testid="where">{`${pathname}${search}`}</span>;
+}
 
 describe('BottomNav (D37, P23)', () => {
   it('mostra as três abas com nome, e a categoria acende a aba dela', () => {
@@ -65,15 +70,48 @@ describe('BottomNav (D37, P23)', () => {
     ).toBe('/destinos');
   });
 
-  it('tocar na aba ativa chama onReselect em vez de navegar', () => {
+  it('tocar na aba ativa na raiz chama onReselect em vez de navegar', () => {
     const onReselect = vi.fn();
     render(
-      <MemoryRouter initialEntries={['/info']}>
+      <MemoryRouter initialEntries={['/?item=x1&type=item']}>
         <BottomNav onReselect={onReselect} />
+        <Where />
       </MemoryRouter>
     );
     fireEvent.click(screen.getByRole('link', { name: i18n.t('navigation.explore') }));
     expect(onReselect).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('where').textContent).toBe('/?item=x1&type=item');
+  });
+
+  it('com página aberta na Explorar, tocar na aba volta à raiz (P23)', () => {
+    for (const start of ['/destinos/prea', '/destinos', '/info', '/en/destinations/prea']) {
+      const onReselect = vi.fn();
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[start]}>
+          <BottomNav onReselect={onReselect} />
+          <Where />
+        </MemoryRouter>
+      );
+      fireEvent.click(screen.getByRole('link', { name: i18n.t('navigation.explore') }));
+      expect(onReselect).not.toHaveBeenCalled();
+      expect(screen.getByTestId('where').textContent).toBe(
+        start.startsWith('/en') ? '/en' : '/'
+      );
+      unmount();
+    }
+  });
+
+  it('nas outras abas a pílula é filtro: tocar na aba ativa não troca de página', () => {
+    const onReselect = vi.fn();
+    render(
+      <MemoryRouter initialEntries={['/passeios']}>
+        <BottomNav onReselect={onReselect} />
+        <Where />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('link', { name: i18n.t('navigation.experiences') }));
+    expect(onReselect).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('where').textContent).toBe('/passeios');
   });
 
   it('segue o idioma da URL', () => {

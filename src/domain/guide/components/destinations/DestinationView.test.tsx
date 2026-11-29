@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BOTTOM_NAV_CLEARANCE } from '../../../../shared/constants/bottomNav';
 import { i18n } from '../../../../shared/i18n';
 import { useDestinationContextStore } from '../../stores/destinationContextStore';
 import { useTripAnswerStore } from '../../stores/tripAnswerStore';
@@ -76,6 +77,13 @@ describe('DestinationView (D37 item 6)', () => {
     fireEvent.click(stay);
     expect(useDestinationContextStore.getState().slug).toBe('jericoacoara');
     expect(screen.getByTestId('where').textContent).toBe('/pousadas');
+  });
+
+  it('o fim da página fica acima da barra de abas, contando a área segura do iPhone', () => {
+    useTripAnswerStore.setState({ answers: { jericoacoara: { kind: 'looking' } } });
+    renderPage('jericoacoara');
+    const page = screen.getByRole('heading', { level: 1, name: 'Jericoacoara' }).closest('[style]');
+    expect((page as HTMLElement | null)?.style.paddingBottom).toBe(BOTTOM_NAV_CLEARANCE);
   });
 
   it('destino fora da curadoria mostra a página de não encontrado', () => {

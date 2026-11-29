@@ -31,6 +31,11 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
   const { t } = useTranslation();
   // A página do destino abre pela Explorar (D37 item 6).
   const activeTab = destinationSlug || isDestinationsIndex ? 'explore' : tabOfRoute(routeKey);
+  // Dicas, lista de destinos e página do destino são páginas abertas dentro da Explorar; nas outras
+  // abas as pílulas só filtram a mesma página.
+  const pageOpenInTab =
+    activeTab === 'explore' &&
+    (Boolean(destinationSlug) || isDestinationsIndex || routeKey !== 'explore');
 
   return (
     <nav
@@ -54,7 +59,8 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
               to={to}
               aria-current={active ? 'page' : undefined}
               onClick={(event) => {
-                if (!active || !onReselect) return;
+                // Com página aberta, o próprio link leva à raiz da aba (P23).
+                if (!active || !onReselect || pageOpenInTab) return;
                 event.preventDefault();
                 onReselect();
               }}
