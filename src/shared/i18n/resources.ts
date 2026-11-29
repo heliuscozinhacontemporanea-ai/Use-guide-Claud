@@ -238,6 +238,11 @@ export interface TranslationResource {
       saveCard: string;
       paymentFailed: string;
       confirmFailed: string;
+      loading: string;
+      loadFailedTitle: string;
+      loadFailedBody: string;
+      retry: string;
+      holdKept: string;
     };
     subscription: {
       title: string;
@@ -520,6 +525,11 @@ const ptBR: TranslationResource = {
       saveCard: 'Salvar cartão',
       paymentFailed: 'Não foi possível processar o pagamento.',
       confirmFailed: 'Não foi possível confirmar o pagamento.',
+      loading: 'Carregando o pagamento…',
+      loadFailedTitle: 'Não foi possível carregar o pagamento',
+      loadFailedBody: 'Confira a sua conexão com a internet e tente de novo. Nada foi cobrado.',
+      retry: 'Tentar de novo',
+      holdKept: 'A sua vaga continua guardada até o tempo acabar.',
     },
     subscription: {
       title: 'Assinatura do plano',

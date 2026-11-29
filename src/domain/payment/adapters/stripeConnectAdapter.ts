@@ -1,4 +1,5 @@
-import { loadConnectAndInitialize } from '@stripe/connect-js';
+// `pure`: o script do Connect só baixa quando o painel abre o componente, não ao importar o módulo.
+import { loadConnectAndInitialize } from '@stripe/connect-js/pure';
 
 export type ConnectTheme = 'light' | 'dark';
 

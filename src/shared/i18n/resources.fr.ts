@@ -239,6 +239,11 @@ export const fr: TranslationResource = {
       saveCard: 'Enregistrer la carte',
       paymentFailed: 'Le paiement n’a pas pu être traité.',
       confirmFailed: 'Le paiement n’a pas pu être confirmé.',
+      loading: 'Chargement du paiement…',
+      loadFailedTitle: 'Le paiement n’a pas pu être chargé',
+      loadFailedBody: 'Vérifiez votre connexion Internet et réessayez. Aucun montant n’a été débité.',
+      retry: 'Réessayer',
+      holdKept: 'Votre place reste réservée jusqu’à la fin du délai.',
     },
     subscription: {
       title: 'Abonnement au forfait',

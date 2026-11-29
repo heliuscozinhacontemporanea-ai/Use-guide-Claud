@@ -1,0 +1,23 @@
+import type { Stripe } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
+
+const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+
+/** Sem a chave publicável a tela avisa que o pagamento online está indisponível. */
+export const isStripeConfigured = Boolean(publishableKey);
+
+let pending: Promise<Stripe | null> | null = null;
+
+/**
+ * Baixa o Stripe.js só quando a etapa de pagamento abre (decisão de 2026-11-29): o pacote `pure` não
+ * injeta o script ao ser importado. O `loadStripe` já tenta duas vezes; se ainda assim falhar, a
+ * próxima chamada (botão "Tentar de novo") começa do zero.
+ */
+export function getStripe(): Promise<Stripe | null> {
+  if (!publishableKey) return Promise.resolve(null);
+  pending ??= loadStripe(publishableKey).catch((error: unknown) => {
+    pending = null;
+    throw error;
+  });
+  return pending;
+}

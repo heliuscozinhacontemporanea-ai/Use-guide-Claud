@@ -234,6 +234,11 @@ export const en: TranslationResource = {
       saveCard: 'Save card',
       paymentFailed: 'The payment could not be processed.',
       confirmFailed: 'The payment could not be confirmed.',
+      loading: 'Loading payment…',
+      loadFailedTitle: 'The payment could not be loaded',
+      loadFailedBody: 'Check your internet connection and try again. You have not been charged.',
+      retry: 'Try again',
+      holdKept: 'Your spot stays on hold until the time runs out.',
     },
     subscription: {
       title: 'Plan subscription',

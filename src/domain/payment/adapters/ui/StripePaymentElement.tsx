@@ -5,7 +5,11 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResolvedTheme } from '../../../../shared/context/ThemeContext';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n';
-import { stripePromise } from '../stripePromise';
+import { cn } from '../../../../shared/utils/cn';
+import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { isStripeConfigured } from '../stripeLoader';
+import { PaymentLoadFailed } from './PaymentLoadFailed';
+import { useStripeLoad } from './useStripeLoad';
 
 interface StripePaymentElementProps {
   clientSecret: string;
@@ -16,6 +20,8 @@ interface StripePaymentElementProps {
   returnKind?: 'ticket_order' | 'plan' | 'booking' | 'debt';
   submitLabel?: string;
   disabled?: boolean;
+  /** Reserva ou ingresso com vaga guardada enquanto o tempo corre: o aviso de falha lembra disso. */
+  holdKept?: boolean;
   onPending?: () => void;
   onSuccess?: (intentId?: string) => void;
   onError?: (message: string) => void;
@@ -91,13 +97,13 @@ function PaymentForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="p-4 rounded-2xl bg-surface border border-line">
+      <div className="p-4 rounded-card bg-surface border border-line">
         <PaymentElement />
       </div>
       <button
         type="submit"
         disabled={!stripe || !elements || disabled || submitting}
-        className="w-full min-h-12 px-4 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-black tracking-wider text-sm flex justify-center items-center gap-2 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50 shadow-[0_10px_25px_-5px_rgba(45,212,191,0.25)]"
+        className={cn(BUTTON_PRIMARY, 'w-full min-h-12 flex justify-center items-center gap-2')}
       >
         {submitting ? (
           <>
@@ -115,14 +121,24 @@ function PaymentForm({
   );
 }
 
-export function StripePaymentElement({ clientSecret, ...formProps }: StripePaymentElementProps) {
+function LoadedPaymentElement({
+  clientSecret,
+  holdKept,
+  ...formProps
+}: Omit<StripePaymentElementProps, 'holdKept'> & { holdKept: boolean }) {
   const { t, i18n } = useTranslation();
   const theme = useResolvedTheme();
+  const { load, retry } = useStripeLoad();
 
-  if (!stripePromise) {
+  if (load.status === 'failed') return <PaymentLoadFailed holdKept={holdKept} onRetry={retry} />;
+  if (load.status === 'loading') {
     return (
-      <div className="p-4 rounded-2xl bg-warn-soft border border-warn-line text-xs text-warn">
-        {t('payment.element.unavailable')}
+      <div
+        role="status"
+        className="min-h-40 rounded-card bg-surface border border-line flex items-center justify-center text-ink-muted"
+      >
+        <Loader2 size={20} aria-hidden="true" className="animate-spin" />
+        <span className="sr-only">{t('payment.element.loading')}</span>
       </div>
     );
   }
@@ -156,8 +172,20 @@ export function StripePaymentElement({ clientSecret, ...formProps }: StripePayme
   };
 
   return (
-    <Elements key={clientSecret} stripe={stripePromise} options={options}>
+    <Elements key={clientSecret} stripe={load.stripe} options={options}>
       <PaymentForm {...formProps} />
     </Elements>
   );
+}
+
+export function StripePaymentElement({ holdKept = false, ...props }: StripePaymentElementProps) {
+  const { t } = useTranslation();
+  if (!isStripeConfigured) {
+    return (
+      <div className="p-4 rounded-card bg-warn-soft border border-warn-line text-meta text-warn">
+        {t('payment.element.unavailable')}
+      </div>
+    );
+  }
+  return <LoadedPaymentElement holdKept={holdKept} {...props} />;
 }
