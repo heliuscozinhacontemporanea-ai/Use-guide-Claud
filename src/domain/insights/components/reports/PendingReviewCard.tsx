@@ -68,9 +68,7 @@ export function PendingReviewCard({ review, onReplied }: PendingReviewCardProps)
                   key={star}
                   size={8}
                   aria-hidden="true"
-                  className={cn(
-                    star < review.rating ? 'text-warn fill-amber-400' : 'text-white/20'
-                  )}
+                  className={cn(star < review.rating ? 'text-star fill-current' : 'text-white/20')}
                 />
               ))}
             </div>

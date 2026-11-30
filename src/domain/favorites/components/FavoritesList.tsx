@@ -107,12 +107,8 @@ export function FavoritesList({ onSelectItem }: FavoritesListProps) {
                     )}
                     {rating ? (
                       <span className="flex items-center gap-1 ml-auto font-semibold text-ink tabular-nums">
-                        {/* Estrela amarela: exceção aprovada (DESIGN.md §2.2, D19). */}
-                        <Star
-                          size={16}
-                          className="fill-amber-400 text-amber-400"
-                          aria-hidden="true"
-                        />
+                        {/* Estrela amarela pelo token `star` (DESIGN.md §2.2, D19). */}
+                        <Star size={16} className="fill-star text-star" aria-hidden="true" />
                         {rating.toFixed(1)}
                       </span>
                     ) : null}

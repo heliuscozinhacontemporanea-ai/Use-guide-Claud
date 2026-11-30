@@ -129,7 +129,7 @@ export function SearchPanel({
                           size={13}
                           fill="currentColor"
                           aria-hidden="true"
-                          className="shrink-0 text-amber-400"
+                          className="shrink-0 text-star"
                         />
                         <span className="tabular-nums">
                           {ratingFormat.format(item.rating ?? 0)} ({item.reviewCount})

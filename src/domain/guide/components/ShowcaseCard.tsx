@@ -113,7 +113,7 @@ export function ShowcaseCard({
                 <Star
                   size={13}
                   fill="currentColor"
-                  className="inline text-amber-400 align-[-0.1em]"
+                  className="inline text-star align-[-0.1em]"
                   aria-hidden="true"
                 />{' '}
                 <span className="font-semibold text-ink">

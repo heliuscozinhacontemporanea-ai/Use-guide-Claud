@@ -189,6 +189,7 @@
   --color-danger-line: var(--ug-danger-line);
   --color-seal: var(--ug-seal);
   --color-seal-soft: var(--ug-seal-soft);
+  --color-star: var(--ug-star);
   --color-partner: var(--ug-partner);
   --color-partner-soft: var(--ug-partner-soft);
   --color-partner-line: var(--ug-partner-line);
@@ -306,6 +307,8 @@
   --ug-danger-line: rgba(244, 63, 94, 0.25);
   --ug-seal: #93c5fd;
   --ug-seal-soft: rgba(59, 130, 246, 0.12);
+  /* Estrelas de avaliação (D19, DESIGN.md §2.2): 9,8:1 sobre a superfície. */
+  --ug-star: #fbbf24;
   /* Roxo da área de parceiro (DESIGN.md §2.2): texto 5,5:1 sobre a superfície; fundo do botão com
      texto claro 6:1. */
   --ug-partner: #818cf8;
@@ -335,6 +338,7 @@
   --ug-warn-soft: rgba(245, 158, 11, 0.1);
   --ug-success: #6ee7b7;
   --ug-danger: #fda4af;
+  --ug-star: #fbbf24;
   color-scheme: dark;
 }
 
@@ -373,6 +377,8 @@
   --ug-danger-line: rgba(225, 29, 72, 0.3);
   --ug-seal: #1d4ed8;
   --ug-seal-soft: rgba(37, 99, 235, 0.12);
+  /* Âmbar escuro: 4,7:1 sobre a superfície (o amarelo do escuro ficava em 1,6:1). */
+  --ug-star: #b45309;
   --ug-partner: #4338ca;
   --ug-partner-soft: rgba(79, 70, 229, 0.1);
   --ug-partner-line: rgba(79, 70, 229, 0.3);

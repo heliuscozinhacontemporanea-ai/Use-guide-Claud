@@ -40,7 +40,7 @@ export function StarRating({
               <Star
                 size={size}
                 fill={isSelected ? 'currentColor' : 'none'}
-                className={cn('transition-colors', isSelected ? 'text-warn' : inactiveColorClass)}
+                className={cn('transition-colors', isSelected ? 'text-star' : inactiveColorClass)}
               />
             </button>
           );
@@ -59,7 +59,7 @@ export function StarRating({
         const fillPercent = Math.max(0, Math.min(100, (rating - (s - 1)) * 100));
 
         if (fillPercent >= 100) {
-          return <Star key={s} size={size} fill="currentColor" className="text-warn shrink-0" />;
+          return <Star key={s} size={size} fill="currentColor" className="text-star shrink-0" />;
         }
 
         if (fillPercent <= 0) {
@@ -79,7 +79,7 @@ export function StarRating({
               className="absolute top-0 left-0 overflow-hidden"
               style={{ width: `${fillPercent}%`, height: size }}
             >
-              <Star size={size} fill="currentColor" className="text-warn" />
+              <Star size={size} fill="currentColor" className="text-star" />
             </div>
           </div>
         );
