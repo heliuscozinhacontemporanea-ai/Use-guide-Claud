@@ -1,7 +1,9 @@
 import { Search } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { readSafeAreaTop } from '../motion/safeAreaTop';
 import { FADE } from '../motion/tokens';
+import { MAIN_HEADER_HEIGHT_PX, SearchPillVisibilityContext } from './searchPillVisibility';
 
 const PHRASE_INTERVAL_MS = 4000;
 
@@ -20,6 +22,24 @@ export function SearchPill({
 }) {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const button = useRef<HTMLButtonElement>(null);
+  const reportVisible = useContext(SearchPillVisibilityContext);
+
+  // À vista abaixo do topo: o topo esconde a lupa. Passou por baixo dele (ou saiu da tela): a lupa volta.
+  useEffect(() => {
+    const element = button.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const top = readSafeAreaTop() + MAIN_HEADER_HEIGHT_PX;
+    const observer = new IntersectionObserver(
+      ([entry]) => reportVisible(Boolean(entry?.isIntersecting)),
+      { rootMargin: `-${top}px 0px 0px 0px` }
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      reportVisible(false);
+    };
+  }, [reportVisible]);
 
   useEffect(() => {
     if (reduceMotion || phrases.length < 2) return;
@@ -34,6 +54,7 @@ export function SearchPill({
 
   return (
     <button
+      ref={button}
       type="button"
       onClick={onClick}
       aria-label={label}

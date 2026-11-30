@@ -1,6 +1,7 @@
 import { BedDouble, FerrisWheel, MapPinOff, PlaneLanding, Utensils } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BOTTOM_NAV_CLEARANCE } from '../../../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../../../shared/i18n';
 import { MessagePage } from '../../../../ui/components/MessagePage';
@@ -110,7 +111,7 @@ export function DestinationView({
   ] as const;
 
   return (
-    <div className="pb-32 space-y-6">
+    <div className="space-y-6" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
       <header className="px-4 -mt-1">
         <p className="text-caption text-ink-muted">{t('explore.destination.kicker')}</p>
         <h1 className="text-display font-display font-bold tracking-tight text-ink">

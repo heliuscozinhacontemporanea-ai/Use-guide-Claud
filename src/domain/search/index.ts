@@ -1,12 +1,8 @@
 // Contratos e tipos públicos do domínio de Busca
-export type { SearchOverlayProps } from './types/search';
+
+// Componentes públicos do domínio de Busca (montados em src/app)
+export { SearchSheet } from './components/SearchSheet';
 
 // Constantes públicas do domínio de Busca
 export { REGIONS } from './constants/filterOptions';
-
-// Hooks públicos do domínio de Busca
-export { useSearch, filterItemsList } from './hooks/useSearch';
-export { useDynamicSuggestions } from './hooks/useDynamicSuggestions';
-
-// Componentes públicos do domínio de Busca
-export { SearchOverlay } from './components/SearchOverlay';
+export type { SearchSheetProps } from './types/search';

@@ -116,11 +116,14 @@ function SheetBody({
     return () => window.removeEventListener('keydown', onKey);
   }, [entries.length, onBack, onClose]);
 
-  // Foco vai para a folha ao abrir e volta para quem a abriu ao fechar (DESIGN.md §11).
+  // Foco vai para a folha ao abrir e volta para quem a abriu ao fechar (DESIGN.md §11). Uma tela feita
+  // para digitar (a busca) marca o campo com `data-autofocus`, e o foco vai direto para ele.
   useEffect(() => {
     if (!isOpen) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    sheetRef.current?.focus({ preventScroll: true });
+    const target =
+      sheetRef.current?.querySelector<HTMLElement>('[data-autofocus]') ?? sheetRef.current;
+    target?.focus({ preventScroll: true });
     return () => opener?.focus({ preventScroll: true });
   }, [isOpen]);
 

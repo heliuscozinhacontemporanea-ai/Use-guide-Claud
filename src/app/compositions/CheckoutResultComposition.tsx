@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { BookingResultView } from '../../domain/bookings';
 import { CheckoutResultView } from '../../domain/ticketing';
+import { BOTTOM_NAV_CLEARANCE } from '../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import { MessagePage } from '../../ui/components/MessagePage';
 import { menuParamFor } from '../menu/menuViews';
@@ -65,7 +66,7 @@ export function CheckoutResultComposition() {
   }
 
   return (
-    <div className="px-4 pb-32">
+    <div className="px-4" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
       <CheckoutResultView
         orderId={orderId}
         paymentIntentId={paymentIntentId}

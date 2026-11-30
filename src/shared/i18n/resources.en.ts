@@ -29,6 +29,7 @@ import { partnersEn } from './partnersResources.en';
 import { partnerTourEn } from './partnerTourResources.en';
 import { paymentAccountsEn } from './paymentAccountsResources.en';
 import { placeTimeEn } from './placeTimeResources.en';
+import { searchEn } from './searchResources.en';
 import { myReviewsEn, profileEn } from './profileResources.en';
 import { promoCodeEn } from './promoCodeResources.en';
 import { promoterEn } from './promoterResources.en';
@@ -81,6 +82,7 @@ export const en: TranslationResource = {
   gateStaff: gateStaffEn,
   ticketLots: ticketLotsEn,
   placeTime: placeTimeEn,
+  search: searchEn,
   gateMode: gateModeEn,
   partnerPanel: partnerPanelEn,
   partnerCatalog: partnerCatalogEn,
@@ -129,6 +131,7 @@ export const en: TranslationResource = {
     openSearch: 'Open search',
     openManagementPanel: 'Open management panel',
     openMyPanel: 'Open my panel',
+    back: 'Back',
   },
   menu: {
     closeMenu: 'Close menu',
@@ -234,6 +237,11 @@ export const en: TranslationResource = {
       saveCard: 'Save card',
       paymentFailed: 'The payment could not be processed.',
       confirmFailed: 'The payment could not be confirmed.',
+      loading: 'Loading payment…',
+      loadFailedTitle: 'The payment could not be loaded',
+      loadFailedBody: 'Check your internet connection and try again. You have not been charged.',
+      retry: 'Try again',
+      holdKept: 'Your spot stays on hold until the time runs out.',
     },
     subscription: {
       title: 'Plan subscription',

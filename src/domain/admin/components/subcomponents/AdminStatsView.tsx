@@ -1,6 +1,5 @@
-import React from 'react';
+import { Calendar, Database, Layers, MapPin, RefreshCw, Star } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Database, Layers, Calendar, Star, MapPin, RefreshCw } from 'lucide-react';
 import { cn } from '../../../../shared/utils/cn';
 import { REGIONS } from '../../../search';
 import { AdminStats } from '../../types/admin';
@@ -36,7 +35,7 @@ export function AdminStatsView({ stats, isLoading, categories }: AdminStatsViewP
           { label: 'Usuários', value: stats.totalUsers, icon: Database, color: 'text-blue-400' },
           { label: 'Itens Guia', value: stats.totalItems, icon: Layers, color: 'text-teal-400' },
           { label: 'Eventos', value: stats.totalEvents, icon: Calendar, color: 'text-[#00D4FF]' },
-          { label: 'Avaliações', value: stats.totalReviews, icon: Star, color: 'text-amber-400' },
+          { label: 'Avaliações', value: stats.totalReviews, icon: Star, color: 'text-star' },
         ].map((s, idx) => (
           <div
             key={idx}

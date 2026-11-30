@@ -38,6 +38,7 @@ import { type PartnersTranslation, partnersPtBR } from './partnersResources';
 import { type PartnerTourTranslation, partnerTourPtBR } from './partnerTourResources';
 import { type PaymentAccountsTranslation, paymentAccountsPtBR } from './paymentAccountsResources';
 import { type PlaceTimeTranslation, placeTimePtBR } from './placeTimeResources';
+import { type SearchTranslation, searchPtBR } from './searchResources';
 import {
   type MyReviewsTranslation,
   myReviewsPtBR,
@@ -94,6 +95,7 @@ export interface TranslationResource {
   gateStaff: GateStaffTranslation;
   ticketLots: TicketLotsTranslation;
   placeTime: PlaceTimeTranslation;
+  search: SearchTranslation;
   gateMode: GateModeTranslation;
   partnerPanel: PartnerPanelTranslation;
   partnerCatalog: PartnerCatalogTranslation;
@@ -145,6 +147,7 @@ export interface TranslationResource {
     openSearch: string;
     openManagementPanel: string;
     openMyPanel: string;
+    back: string;
   };
   menu: {
     closeMenu: string;
@@ -238,6 +241,11 @@ export interface TranslationResource {
       saveCard: string;
       paymentFailed: string;
       confirmFailed: string;
+      loading: string;
+      loadFailedTitle: string;
+      loadFailedBody: string;
+      retry: string;
+      holdKept: string;
     };
     subscription: {
       title: string;
@@ -363,6 +371,7 @@ const ptBR: TranslationResource = {
   gateStaff: gateStaffPtBR,
   ticketLots: ticketLotsPtBR,
   placeTime: placeTimePtBR,
+  search: searchPtBR,
   gateMode: gateModePtBR,
   partnerPanel: partnerPanelPtBR,
   partnerCatalog: partnerCatalogPtBR,
@@ -412,6 +421,7 @@ const ptBR: TranslationResource = {
     openSearch: 'Abrir busca',
     openManagementPanel: 'Abrir painel de gestão',
     openMyPanel: 'Abrir meu painel',
+    back: 'Voltar',
   },
   menu: {
     closeMenu: 'Fechar menu',
@@ -520,6 +530,11 @@ const ptBR: TranslationResource = {
       saveCard: 'Salvar cartão',
       paymentFailed: 'Não foi possível processar o pagamento.',
       confirmFailed: 'Não foi possível confirmar o pagamento.',
+      loading: 'Carregando o pagamento…',
+      loadFailedTitle: 'Não foi possível carregar o pagamento',
+      loadFailedBody: 'Confira a sua conexão com a internet e tente de novo. Nada foi cobrado.',
+      retry: 'Tentar de novo',
+      holdKept: 'A sua vaga continua guardada até o tempo acabar.',
     },
     subscription: {
       title: 'Assinatura do plano',

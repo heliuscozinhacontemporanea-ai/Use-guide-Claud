@@ -91,6 +91,7 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
         <StripePaymentElement
           clientSecret={clientSecret}
           orderId={order.id}
+          holdKept
           disabled={countdown.isExpired || paymentProcessing}
           submitLabel={t('ticketCheckout.payment.pay', { amount: money(order.totalMinor) })}
           onError={(message) => checkout.setError(message)}

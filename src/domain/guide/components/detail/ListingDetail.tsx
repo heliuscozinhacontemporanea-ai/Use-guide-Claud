@@ -112,7 +112,7 @@ export function ListingDetail({
   const included =
     includes.length > 0 ? (
       <section className={`${CARD} p-4 space-y-1.5`}>
-        <h2 className="text-title text-ink">{t('listingDetail.included')}</h2>
+        <h2 className="text-title font-semibold text-ink">{t('listingDetail.included')}</h2>
         <p className="text-body text-ink-muted">{includes.join(' · ')}</p>
       </section>
     ) : null;

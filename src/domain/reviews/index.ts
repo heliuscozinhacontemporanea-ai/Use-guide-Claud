@@ -14,7 +14,6 @@ export { ReviewForm } from './components/ReviewForm';
 export { ReviewList } from './components/ReviewList';
 export { ReviewSection } from './components/ReviewSection';
 export { ReviewSort } from './components/ReviewSort';
-export { ReviewSummary } from './components/ReviewSummary';
 export { StarRating } from './components/StarRating';
 export { useMyReviews } from './hooks/useMyReviews';
 export { useReviews } from './hooks/useReviews';

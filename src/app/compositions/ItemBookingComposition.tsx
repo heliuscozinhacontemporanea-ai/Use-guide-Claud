@@ -30,6 +30,7 @@ export function ItemBookingComposition({
           clientSecret={clientSecret}
           orderId={bookingId}
           returnKind="booking"
+          holdKept
           submitLabel={submitLabel}
           onSuccess={onSucceeded}
           onError={onFailed}

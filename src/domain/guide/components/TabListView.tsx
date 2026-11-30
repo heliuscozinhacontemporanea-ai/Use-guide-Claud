@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BOTTOM_NAV_CLEARANCE } from '../../../shared/constants/bottomNav';
 import { TAB_FILTERS } from '../../../shared/constants/navigation';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../../shared/i18n';
@@ -50,7 +51,7 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
   );
 
   return (
-    <div className="pb-32 relative z-10 space-y-3">
+    <div className="relative z-10 space-y-3" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
       <DestinationContextBar count={list.length} />
       <FilterPills
         label={t(`navigation.${tab}`)}

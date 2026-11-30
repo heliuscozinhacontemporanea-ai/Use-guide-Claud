@@ -88,9 +88,20 @@ function sendToServer(report: ClientErrorReport): Promise<Response> {
   );
 }
 
+let installed: ReportClientError | null = null;
+
+/**
+ * Falha que a tela já tratou, mas que precisa chegar ao Error Reporting (ex: o Stripe.js que não
+ * carregou na etapa de pagamento). Antes de a coleta ser ligada, não faz nada.
+ */
+export function reportHandledError(error: unknown): void {
+  installed?.('error', error);
+}
+
 /** Liga a coleta na janela; o `ReportClientError` devolvido serve também para o React. */
 export function installClientErrorReporting(): ReportClientError {
   const report = createClientErrorReporter(sendToServer, () => window.location.pathname);
+  installed = report;
   window.addEventListener('error', (event) => {
     // Script de outra origem (extensão, anúncio) chega sem detalhe e não é do app.
     if (event.filename && !event.filename.startsWith(window.location.origin)) return;

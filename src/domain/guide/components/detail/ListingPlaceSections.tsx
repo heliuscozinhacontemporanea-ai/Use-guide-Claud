@@ -172,7 +172,7 @@ export function EventReviewsCard({ item }: { item: GuideItem }) {
         </h2>
         {rated && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[14px] text-ink/70">
-            <Star size={14} fill="currentColor" className="text-amber-400" aria-hidden="true" />
+            <Star size={14} fill="currentColor" className="text-star" aria-hidden="true" />
             <span className="font-bold text-ink">
               {new Intl.NumberFormat(i18n.language, {
                 minimumFractionDigits: 1,

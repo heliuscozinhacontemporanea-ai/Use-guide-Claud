@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { NAVIGATION, type NavTab, tabOfRoute } from '../../shared/constants/navigation';
+import {
+  isPageInsideTab,
+  NAVIGATION,
+  type NavTab,
+  tabOfRoute,
+} from '../../shared/constants/navigation';
 import { Z_INDEX } from '../../shared/constants/zIndex';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../shared/i18n';
@@ -31,6 +36,11 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
   const { t } = useTranslation();
   // A página do destino abre pela Explorar (D37 item 6).
   const activeTab = destinationSlug || isDestinationsIndex ? 'explore' : tabOfRoute(routeKey);
+  const pageOpenInTab = isPageInsideTab({
+    routeKey,
+    destinationSlug: destinationSlug ?? null,
+    isDestinationsIndex,
+  });
 
   return (
     <nav
@@ -54,7 +64,8 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
               to={to}
               aria-current={active ? 'page' : undefined}
               onClick={(event) => {
-                if (!active || !onReselect) return;
+                // Com página aberta, o próprio link leva à raiz da aba (P23).
+                if (!active || !onReselect || pageOpenInTab) return;
                 event.preventDefault();
                 onReselect();
               }}

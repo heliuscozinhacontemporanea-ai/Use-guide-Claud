@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { BOTTOM_NAV_CLEARANCE } from '../../../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../../../shared/hooks/useLocalizedRouting';
 import { DESTINATIONS } from '../../data/destinations';
 import { useGuideCatalog } from '../../hooks/useGuideCatalog';
@@ -16,7 +17,7 @@ export function DestinationsIndexView() {
   const { destinationPathFor } = useLocalizedRouting();
   const { destinationPhotos } = useGuideCatalog();
   return (
-    <div className="px-4 pb-32 space-y-4">
+    <div className="px-4 space-y-4" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
       <p className="text-body text-ink-muted">{t('explore.destinations.indexHint')}</p>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {DESTINATIONS.map((destination, index) => (

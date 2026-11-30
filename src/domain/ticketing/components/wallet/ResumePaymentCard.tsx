@@ -35,6 +35,7 @@ export function ResumePaymentCard({ resuming, onClose, onError, onPaid }: Resume
       <StripePaymentElement
         clientSecret={resuming.clientSecret}
         orderId={resuming.order.id}
+        holdKept
         submitLabel={t('ticketCheckout.payment.pay', { amount })}
         onError={onError}
         onSuccess={async (paymentIntentId) => {

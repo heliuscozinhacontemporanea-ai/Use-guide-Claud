@@ -7,13 +7,10 @@ import { useReviews } from '../hooks/useReviews';
 import { ReviewForm } from './ReviewForm';
 import { ReviewList } from './ReviewList';
 import { ReviewSort } from './ReviewSort';
-import { ReviewSummary } from './ReviewSummary';
 
 interface ReviewSectionProps {
   itemId: string;
   itemCollection?: 'items' | 'events';
-  itemRating?: number;
-  itemReviewCount?: number;
   partnerId?: string;
   ownerId?: string;
   occurrenceId?: string;
@@ -25,8 +22,6 @@ interface ReviewSectionProps {
 export function ReviewSection({
   itemId,
   itemCollection = 'items',
-  itemRating,
-  itemReviewCount,
   partnerId,
   ownerId,
   occurrenceId,
@@ -83,20 +78,21 @@ export function ReviewSection({
   };
 
   const promptKey = prompt ?? 'default';
-  const card = 'rounded-[20px] bg-surface border border-line p-4';
+  const card = 'rounded-card bg-surface border border-line p-4';
 
   return (
     <div className="space-y-3">
-      <ReviewSummary rating={itemRating ?? 0} reviewCount={itemReviewCount ?? 0} />
+      {/* A nota e o total ficam no topo do anúncio, abaixo da foto (2026-11-30). */}
+      <h2 className="text-title font-semibold text-ink">{t('reviewsUi.title')}</h2>
 
       {submitSuccess && (
-        <p role="status" className="flex items-center gap-2 px-1 text-[14px] text-success">
+        <p role="status" className="flex items-center gap-2 px-1 text-control text-success">
           <CheckCircle2 size={16} aria-hidden="true" />
           {t('reviewsUi.saved')}
         </p>
       )}
       {error && (
-        <p role="alert" className="flex items-center gap-2 px-1 text-[14px] text-danger">
+        <p role="alert" className="flex items-center gap-2 px-1 text-control text-danger">
           <AlertCircle size={16} aria-hidden="true" />
           {error}
         </p>
@@ -104,11 +100,11 @@ export function ReviewSection({
 
       {isOwner ? (
         <div className={`${card} space-y-1`}>
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+          <p className="flex items-center gap-2 text-body font-semibold text-ink">
             <ShieldAlert size={16} className="text-accent" aria-hidden="true" />
             {t('reviewsUi.ownerTitle')}
           </p>
-          <p className="text-[14px] text-ink/75">{t('reviewsUi.ownerText')}</p>
+          <p className="text-control text-ink-muted">{t('reviewsUi.ownerText')}</p>
         </div>
       ) : user && (writing || userReview) ? (
         <ReviewForm
@@ -118,11 +114,11 @@ export function ReviewSection({
         />
       ) : (
         <div className={`${card} space-y-3 text-center`}>
-          <p className="text-[14px] text-ink/75">{t(`reviewsUi.prompt.${promptKey}`)}</p>
+          <p className="text-control text-ink-muted">{t(`reviewsUi.prompt.${promptKey}`)}</p>
           <button
             type="button"
             onClick={() => (user ? setWriting(true) : openLoginModal())}
-            className="press w-full min-h-[52px] rounded-2xl bg-accent-soft text-accent text-[16px] font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+            className="press w-full min-h-12 rounded-control bg-accent-soft text-accent text-body font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
           >
             {t('reviewsUi.rate')}
           </button>

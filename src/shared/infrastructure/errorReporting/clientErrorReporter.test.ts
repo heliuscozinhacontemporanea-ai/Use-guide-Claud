@@ -62,3 +62,31 @@ describe('createClientErrorReporter (erros do navegador)', () => {
     await Promise.resolve();
   });
 });
+
+describe('reportHandledError (falha que a tela já tratou)', () => {
+  it('antes de ligar a coleta não faz nada; depois, envia como erro da tela atual', async () => {
+    vi.resetModules();
+    const fetchMock = vi.fn(
+      async (_path: string, _init?: RequestInit) => new Response(null, { status: 204 })
+    );
+    vi.doMock('../firebase/firebaseApiFetch', () => ({ firebaseApiFetch: fetchMock }));
+    const reporter = await import('./clientErrorReporter');
+
+    reporter.reportHandledError(new Error('antes'));
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    reporter.installClientErrorReporting();
+    const failure = new Error('STRIPE_JS_LOAD_FAILED');
+    failure.name = 'StripeLoadError';
+    reporter.reportHandledError(failure);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+    const body = JSON.parse(String(init?.body));
+    expect(body).toMatchObject({
+      kind: 'error',
+      name: 'StripeLoadError',
+      message: 'STRIPE_JS_LOAD_FAILED',
+    });
+    vi.doUnmock('../firebase/firebaseApiFetch');
+  });
+});

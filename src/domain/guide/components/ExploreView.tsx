@@ -1,12 +1,13 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { BOTTOM_NAV_CLEARANCE } from '../../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { SearchPill } from '../../../ui/components/SearchPill';
 import { useExploreSections } from '../hooks/useExploreSections';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
-import { useVisitSeed } from '../hooks/useVisitSeed';
 import { usePullToRefresh } from '../hooks/usePullToRefresh';
+import { useVisitSeed } from '../hooks/useVisitSeed';
 import type { GuideItem } from '../types/guide';
 import { orderHighlights } from '../utils/highlights';
 import { listSeed, seededRandom } from '../utils/visitRandom';
@@ -75,7 +76,10 @@ export function ExploreView({
         isRefreshing={isRefreshing}
       />
 
-      <div className="space-y-4 pb-32 relative z-10" style={transformStyle}>
+      <div
+        className="space-y-4 relative z-10"
+        style={{ ...transformStyle, paddingBottom: BOTTOM_NAV_CLEARANCE }}
+      >
         <div className="px-4">
           <SearchPill label={t('explore.search.label')} phrases={phrases} onClick={onOpenSearch} />
         </div>

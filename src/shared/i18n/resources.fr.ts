@@ -29,6 +29,7 @@ import { partnersFr } from './partnersResources.fr';
 import { partnerTourFr } from './partnerTourResources.fr';
 import { paymentAccountsFr } from './paymentAccountsResources.fr';
 import { placeTimeFr } from './placeTimeResources.fr';
+import { searchFr } from './searchResources.fr';
 import { myReviewsFr, profileFr } from './profileResources.fr';
 import { promoCodeFr } from './promoCodeResources.fr';
 import { promoterFr } from './promoterResources.fr';
@@ -81,6 +82,7 @@ export const fr: TranslationResource = {
   gateStaff: gateStaffFr,
   ticketLots: ticketLotsFr,
   placeTime: placeTimeFr,
+  search: searchFr,
   gateMode: gateModeFr,
   partnerPanel: partnerPanelFr,
   partnerCatalog: partnerCatalogFr,
@@ -129,6 +131,7 @@ export const fr: TranslationResource = {
     openSearch: 'Ouvrir la recherche',
     openManagementPanel: 'Ouvrir le panneau de gestion',
     openMyPanel: 'Ouvrir mon espace',
+    back: 'Retour',
   },
   menu: {
     closeMenu: 'Fermer le menu',
@@ -239,6 +242,11 @@ export const fr: TranslationResource = {
       saveCard: 'Enregistrer la carte',
       paymentFailed: 'Le paiement n’a pas pu être traité.',
       confirmFailed: 'Le paiement n’a pas pu être confirmé.',
+      loading: 'Chargement du paiement…',
+      loadFailedTitle: 'Le paiement n’a pas pu être chargé',
+      loadFailedBody: 'Vérifiez votre connexion Internet et réessayez. Aucun montant n’a été débité.',
+      retry: 'Réessayer',
+      holdKept: 'Votre place reste réservée jusqu’à la fin du délai.',
     },
     subscription: {
       title: 'Abonnement au forfait',

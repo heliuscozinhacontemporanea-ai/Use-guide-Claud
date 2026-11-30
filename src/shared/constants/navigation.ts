@@ -79,3 +79,25 @@ export function screenTitleKey(routeKey: RouteKey | null): string | null {
   const tab = tabOfRoute(routeKey);
   return tab ? SCREEN_TITLE_KEY[tab] : null;
 }
+
+/**
+ * Página aberta dentro da Explorar (dicas, lista de destinos e página do destino): tem `<` no topo,
+ * volta arrastando da esquerda para a direita (P18) e a aba ativa volta à raiz (P23). Nas outras abas
+ * as pílulas só filtram a mesma página.
+ */
+export function isPageInsideTab(place: {
+  routeKey: RouteKey | null;
+  destinationSlug: string | null;
+  isDestinationsIndex: boolean;
+}): boolean {
+  if (place.destinationSlug || place.isDestinationsIndex) return true;
+  return place.routeKey === 'guide';
+}
+
+/** Título grande da página: a lista dos destinos é da Explorar e tem título próprio, como a de dicas. */
+export function pageTitleKey(place: {
+  routeKey: RouteKey | null;
+  isDestinationsIndex: boolean;
+}): string | null {
+  return place.isDestinationsIndex ? 'explore.destinations.title' : screenTitleKey(place.routeKey);
+}
