@@ -55,7 +55,9 @@ export function ListingVerificationDialog({
       }}
       title={t('verification.dialog.title')}
       description={listing.name}
-      className="max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar"
+      // Altura e rolagem da folha padrão (92dvh): com 90vh, no Safari do iPhone a folha passava da
+      // área visível, porque o vh conta a tela sem as barras do navegador (2026-11-30).
+      className="max-w-lg no-scrollbar"
     >
       <div className="space-y-5 pt-2">
         <p className="text-xs text-white/70 leading-relaxed">{t('verification.dialog.intro')}</p>

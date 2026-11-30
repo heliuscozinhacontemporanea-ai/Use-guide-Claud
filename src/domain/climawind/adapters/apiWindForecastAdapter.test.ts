@@ -43,6 +43,17 @@ describe('ApiWindForecastAdapter', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it('a previsão e o vento atual vão com App Check, que o servidor exige em toda a /api', async () => {
+    m.fetch.mockResolvedValue(ok({ daily: { time: [] }, current: {} }));
+    const adapter = new ApiWindForecastAdapter();
+    await adapter.fetchForecast(-2.8, -40.4);
+    await adapter.fetchCurrentWind([{ id: 'prea', name: 'Preá', lat: -2.8, lng: -40.4 }]);
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    for (const call of m.fetch.mock.calls) {
+      expect(call[2]).toEqual(expect.objectContaining({ requireAppCheck: true }));
+    }
+  });
+
   it('aceita o dia com hora em UTC (MET Norway) e descarta o que não é data', async () => {
     m.fetch.mockResolvedValue(
       ok({

@@ -1,5 +1,6 @@
+import { Compass, Luggage, Tickets } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { isPageInsideTab, pageTitleKey } from './navigation';
+import { isPageInsideTab, NAVIGATION, pageTitleKey } from './navigation';
 
 const place = (routeKey: Parameters<typeof isPageInsideTab>[0]['routeKey'], extra = {}) => ({
   routeKey,
@@ -32,5 +33,15 @@ describe('pageTitleKey', () => {
       'explore.destinations.title'
     );
     expect(pageTitleKey({ routeKey: null, isDestinationsIndex: false })).toBeNull();
+  });
+});
+
+describe('NAVIGATION', () => {
+  it('ícones da barra: bússola, ingressos e mala (2026-11-30)', () => {
+    expect(NAVIGATION.map(({ tab, icon }) => [tab, icon])).toEqual([
+      ['explore', Compass],
+      ['experiences', Tickets],
+      ['services', Luggage],
+    ]);
   });
 });

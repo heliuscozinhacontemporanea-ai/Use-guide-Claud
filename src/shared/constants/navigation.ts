@@ -1,9 +1,9 @@
-import { Compass, ConciergeBell, FerrisWheel } from 'lucide-react';
+import { Compass, Luggage, Tickets } from 'lucide-react';
 import type { RouteKey } from '../i18n';
 
 export type NavTab = 'explore' | 'experiences' | 'services';
 
-/** Barra inferior da D37: Explorar · Experiências · Serviços. */
+/** Barra inferior da D37: Explorar · Experiências · Serviços (ícones trocados em 2026-11-30). */
 export const NAVIGATION: ReadonlyArray<{
   tab: NavTab;
   routeKey: RouteKey;
@@ -15,13 +15,13 @@ export const NAVIGATION: ReadonlyArray<{
     tab: 'experiences',
     routeKey: 'experiences',
     translationKey: 'navigation.experiences',
-    icon: FerrisWheel,
+    icon: Tickets,
   },
   {
     tab: 'services',
     routeKey: 'services',
     translationKey: 'navigation.services',
-    icon: ConciergeBell,
+    icon: Luggage,
   },
 ];
 

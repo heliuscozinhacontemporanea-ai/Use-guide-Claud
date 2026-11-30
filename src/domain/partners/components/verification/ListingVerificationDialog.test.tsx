@@ -36,6 +36,21 @@ describe('ListingVerificationDialog', () => {
     expect(await screen.findByLabelText('Número do documento')).toBeInTheDocument();
   });
 
+  it('usa a altura da folha padrão (dvh), sem o vh que passava da tela no Safari do iPhone', async () => {
+    mocks.get.mockResolvedValue({
+      ...base,
+      itemId: 'item-1',
+      mode: 'document',
+      status: 'not_submitted',
+    });
+    render(
+      <ListingVerificationDialog listing={pousada} accountListings={[pousada]} onClose={vi.fn()} />
+    );
+    const sheet = await screen.findByRole('dialog');
+    expect(sheet.className).toContain('max-h-[92dvh]');
+    expect(sheet.className).not.toMatch(/\d+vh\]/);
+  });
+
   it('perfil de produtor escolhe um estabelecimento da conta, nunca outro perfil', async () => {
     mocks.get.mockResolvedValue({
       ...base,
