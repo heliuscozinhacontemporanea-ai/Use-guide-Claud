@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../shared/i18n';
+import { stackSheetProgress } from '../../motion/stackSheetProgress';
 import { StackSheet } from '../../layouts/stack/StackSheet';
 import { Dialog } from '../Dialog';
 
@@ -139,5 +140,17 @@ describe('uma folha por vez (DESIGN.md §8, D38)', () => {
 
     render(<LoginOverSheet sheet={false} />);
     expect(await screen.findByRole('dialog', { name: 'Entrar' })).toBeInTheDocument();
+  });
+
+  it('folha com páginas tirada da tela de uma vez (ex.: fechada arrastando no painel) devolve o fundo do app', async () => {
+    const { rerender } = render(
+      <Dialog size="full" pages open onOpenChange={vi.fn()} title="Horário">
+        <p>reservas</p>
+      </Dialog>
+    );
+    // Aberta, a folha leva o app atrás a virar cartão.
+    await waitFor(() => expect(stackSheetProgress.get()).toBeGreaterThan(0.5), { timeout: 3000 });
+    rerender(<p>painel</p>);
+    await waitFor(() => expect(stackSheetProgress.get()).toBeLessThan(0.01), { timeout: 3000 });
   });
 });

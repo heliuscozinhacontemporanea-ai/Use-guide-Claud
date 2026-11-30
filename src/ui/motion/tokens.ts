@@ -9,6 +9,11 @@ export const SPRING = { type: 'spring', stiffness: 340, damping: 37, mass: 1 } a
 /** "Reduzir movimento": o que é automático troca com esmaecido curto. */
 export const FADE = { duration: 0.15, ease: 'easeOut' } as const;
 
+/** Diálogo do `sm:` em diante: escala de 0,96 e fade, 200 ms entrando e 150 saindo (DESIGN.md §9.1). */
+const DIALOG_EASE = [0.2, 0.8, 0.2, 1] as const;
+export const DIALOG_IN = { duration: 0.2, ease: DIALOG_EASE } as const;
+export const DIALOG_OUT = { duration: 0.15, ease: DIALOG_EASE } as const;
+
 /** Quanto a página de trás recua para a esquerda quando outra entra por cima. */
 export const RECEDE_SHIFT = 0.26;
 

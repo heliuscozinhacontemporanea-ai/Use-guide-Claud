@@ -56,6 +56,20 @@ export function StackSheet(props: StackSheetProps) {
     return () => run.stop();
   }, [isOpen, mounted, reduced]);
 
+  // Folha tirada da tela de uma vez (o pai deixou de mostrá-la, como o horário do painel ao fechar
+  // arrastando): sem isto, o app atrás ficava preso como cartão, encolhido e com o véu.
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
+  useEffect(
+    () => () => {
+      if (stackSheetProgress.get() <= 0) return;
+      // O motion para a animação de um valor sem ninguém ouvindo; a folha que saiu deixou de ouvir.
+      const keep = stackSheetProgress.on('change', () => undefined);
+      void animate(stackSheetProgress, 0, reducedRef.current ? FADE : SPRING).then(keep, keep);
+    },
+    []
+  );
+
   // Um `Dialog` aberto de dentro da folha entra como página dela (DESIGN.md §8, uma folha por vez).
   const pages = useSheetPages(isOpen);
 
@@ -153,7 +167,7 @@ function SheetBody({
       animate={{ scale: receded ? 0.92 : 1 }}
       transition={reduced ? FADE : SPRING}
       className={cn(
-        'fixed inset-x-0 bottom-0 mx-auto w-full max-w-[480px] flex flex-col overflow-hidden rounded-t-3xl outline-none origin-top',
+        'fixed inset-x-0 bottom-0 mx-auto w-full max-w-[480px] flex flex-col overflow-hidden rounded-t-sheet outline-none origin-top',
         takeover ? 'bg-black' : 'bg-app text-ink'
       )}
     >

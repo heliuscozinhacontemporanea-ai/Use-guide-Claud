@@ -89,6 +89,19 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
     expect(card).not.toHaveClass('block');
   });
 
+  it('a foto não é item direto da coluna do cartão (no Safari ela ficava com altura zero, só o texto)', () => {
+    const { container } = render(<ShowcaseCard item={TOUR} onClick={vi.fn()} />);
+    const photo = container.querySelector('[data-listing-photo]');
+    expect(photo).toHaveClass('aspect-[16/10]');
+    // A proporção é calculada num bloco comum; o item da coluna é o bloco de fora, que não encolhe.
+    const columnItem = photo?.parentElement;
+    expect(columnItem?.parentElement).toBe(
+      screen.getByRole('button', { name: /Lagoa do Paraíso/ })
+    );
+    expect(columnItem).toHaveClass('block', 'shrink-0');
+    expect(columnItem).not.toHaveClass('aspect-[16/10]');
+  });
+
   it('sem resumo do servidor, o cartão fica sem preço', () => {
     render(<ShowcaseCard item={{ ...TOUR, cardSummary: undefined }} onClick={vi.fn()} />);
     expect(screen.getByRole('button').textContent).not.toContain('a partir de');
