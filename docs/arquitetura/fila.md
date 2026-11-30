@@ -16,6 +16,8 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 9 | Resto do **item 5 da D33**: link de cortesia e durações e curvas soltas nos componentes menores (DESIGN.md P10) | | D33 |
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
 
+Publicados em 2026-11-30 (PR #38): Stripe.js só na etapa de pagamento, com "Tentar de novo" (d21); cabeçalhos de segurança na home; `<` e arraste para voltar nas páginas da Explorar (d22, opção A); fim da rolagem sem o último cartão coberto; busca em folha de altura cheia (d23); token `star`; lupa da Explorar só na barra de vidro (opção B); nota com o total abaixo da foto do anúncio, sem o cartão de resumo.
+
 Publicada em 2026-11-29 (PR #36): a **Explorar v3 · fase A** (D37): barra Explorar · Experiências · Serviços, topo e busca em pílula, cartão de vitrine com preço, Destinos (carrossel, lista e página do destino), vagas pagas sorteadas a cada visita (D11 atualizada), Perfil reorganizado, avatar em quadrado arredondado e "Agora em Jericoacoara" no fim da Explorar. Correção publicada no mesmo dia (PR #37): a lista e as páginas de destino respondiam 404 em produção (o HTML saía certo); um teste agora exige que toda URL do sitemap seja página conhecida. Conteúdo para o responsável revisar: os textos dos 3 destinos e a foto "Praia da Barrinha" (confirmar que é a Barrinha de Baixo). Depois do deploy: as vagas pagas aparecem quando o job diário rodar, e os anúncios já publicados mostram o preço no cartão depois de a oferta ser salva de novo.
 
 Publicados em 2026-11-24 (PR #34): o **B2** (controllers que orquestram domínios em `server/interfaces/http`, com o B1), o **B81** (pedidos do evento sem dados do comprador para o parceiro), o **B80** (404 da API) e o fechamento do **B21**.
@@ -45,7 +47,12 @@ Cada proposta é apresentada antes de qualquer código; a implementação só co
 | 5 | **Caução do aluguel** por pré-autorização de cartão no dia da retirada (D3): cartão salvo no Stripe, só cartão, cobrança por dano e contestação | Fora desta fase (resposta 2, 2026-11-17); proposta própria |
 | 6 | **Explorar e categorias como vitrine que vende**, com espaços de publicidade paga pelos parceiros (`propostas/explorar-vitrine.md`, prints em `propostas/explorar-vitrine/`) | Apresentada em 2026-11-25; aguardando as 8 decisões da seção 9 da proposta |
 | 7 | **v2: Use Guide na hora certa, a viagem inteira** (conceito próprio, Explorar por momento da viagem, Minha viagem, depois da viagem), com pesquisa acadêmica (`propostas/explorar-v2-hora-certa.md`, prints em `propostas/explorar-v2-hora-certa/`); parte da v1, que continua como está | Apresentada em 2026-11-25; aguardando as 9 decisões da seção 11 |
-| 8 | **v3 unificada**: vitrine padrão (v1) + personalização opcional (v2) + Perfil como casa de tudo + atalhos do agora na Explorar (`propostas/explorar-v3-unificada.md`, prints em `propostas/explorar-v3-unificada/`); junta os itens 6 e 7, que não mudam | Apresentada em 2026-11-25; **fase A aprovada em 2026-11-28 (D37)**; fases B a F seguem em aberto |
+| 8 | **v3 unificada**: vitrine padrão (v1) + personalização opcional (v2) + Perfil como casa de tudo + atalhos do agora na Explorar (`propostas/explorar-v3-unificada.md`, prints em `propostas/explorar-v3-unificada/`); junta os itens 6 e 7, que não mudam | Apresentada em 2026-11-25; **fase A aprovada em 2026-11-28 (D37)**; fases B a F em aberto, uma por linha abaixo |
+| 8B | **v3 · fase B · Personalização:** portas de entrada, passos 1 e 2, "Para você" com o porquê e a vitrine personalizada pela viagem marcada (usa a resposta "Quando você vem a {destino}?", que desde a fase A fica só no aparelho) | Em aberto: pranchas e decisões antes do código |
+| 8C | **v3 · fase C · Atalhos do agora:** reserva de hoje com o QR, vento, maré e pôr do sol, "Bom para agora" e coleções | Em aberto; a maré precisa de uma fonte de dados real (a fictícia saiu na fase A), que é fornecedor novo (AGENTS.md §15) |
+| 8D | **v3 · fase D · Minha viagem:** roteiro por dia, sugestões e convite | Em aberto |
+| 8E | **v3 · fase E · Depois da viagem:** avaliação no fim do serviço e resumo da viagem | Em aberto |
+| 8F | **v3 · fase F · Publicidade** (fases 2 e 3 da v1): campanhas pagas e o patrocinado pago dividindo as posições das vagas | Em aberto; mexe com dinheiro (AGENTS.md §15) |
 
 ### Proposta 2 · Termos no cadastro comum e "Sou o dono"
 
