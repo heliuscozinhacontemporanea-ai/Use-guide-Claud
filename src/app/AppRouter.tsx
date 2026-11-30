@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react';
-import { Suspense, useCallback, useEffect } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { UserRole } from '../domain/auth';
@@ -12,6 +12,7 @@ import { useLocalizedRouting, useSyncLocaleWithUrl } from '../shared/hooks/useLo
 import { useScrollLock } from '../shared/hooks/useScrollLock';
 import { useUI, useUIStore } from '../shared/stores/useUIStore';
 import { BottomNav } from '../ui/components/BottomNav';
+import { SearchPillVisibilityContext } from '../ui/components/searchPillVisibility';
 import { Header } from '../ui/layouts/Header';
 import { ScreenFallback } from '../ui/lazy/DelayedFallback';
 import { BackdropCard } from './BackdropCard';
@@ -140,6 +141,8 @@ export function AppRouter() {
   const { items, events, loading: catalogLoading, error: catalogError } = useGuideCatalog();
 
   const search = useSearchSheet();
+  // Lupa do topo escondida enquanto a busca em pílula da página está à vista (DESIGN.md §8).
+  const [searchPillVisible, setSearchPillVisible] = useState(false);
   const isSearchOpen = search.isOpen;
   const { isOpen: isMenuOpen, openMenu, closeMenu } = useSideMenu();
   const openNotificationLink = useNotificationNavigation(openMenu);
@@ -251,6 +254,7 @@ export function AppRouter() {
                 title={titleKey ? t(titleKey) : (destinationBySlug(destinationSlug)?.name ?? null)}
                 showTitle={isPastTitle}
                 onBack={pageInTab ? swipe.back : undefined}
+                hideSearch={searchPillVisible}
                 onAdminOpen={handleAdminOpen}
                 isAdmin={isAdmin}
                 isPartner={isPartner}
@@ -285,16 +289,18 @@ export function AppRouter() {
               <PartnerPortalComposition />
             </Suspense>
           ) : (
-            <RoutedPage
-              location={location}
-              pageKey={pageKey}
-              titleKey={titleKey}
-              bare={isAccountActionPage}
-              inert={behindListing}
-              swipe={swipe}
-              onSelectItem={setSelectedItem}
-              onOpenSearch={search.open}
-            />
+            <SearchPillVisibilityContext.Provider value={setSearchPillVisible}>
+              <RoutedPage
+                location={location}
+                pageKey={pageKey}
+                titleKey={titleKey}
+                bare={isAccountActionPage}
+                inert={behindListing}
+                swipe={swipe}
+                onSelectItem={setSelectedItem}
+                onOpenSearch={search.open}
+              />
+            </SearchPillVisibilityContext.Provider>
           )}
 
           {!isHideGlobalUI && (

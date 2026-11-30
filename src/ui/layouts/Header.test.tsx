@@ -47,4 +47,11 @@ describe('Header: página aberta dentro da aba (P18, opção A do d22)', () => {
     render(<Header {...base} onBack={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Retour' })).toBeTruthy();
   });
+
+  it('com a busca em pílula à vista (Explorar), a lupa sai do topo', () => {
+    const { rerender } = render(<Header {...base} hideSearch />);
+    expect(screen.queryByRole('button', { name: 'Abrir busca' })).toBeNull();
+    rerender(<Header {...base} hideSearch={false} />);
+    expect(screen.getByRole('button', { name: 'Abrir busca' })).toBeTruthy();
+  });
 });

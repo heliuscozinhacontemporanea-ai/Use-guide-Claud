@@ -26,6 +26,8 @@ interface HeaderProps {
   notificationSlot?: ReactNode;
   /** Página aberta dentro da aba (P18, opção A do d22): só o `<` à esquerda, no lugar do Perfil e do painel. */
   onBack?: () => void;
+  /** A busca em pílula está à vista logo abaixo (Explorar): a lupa só volta quando ela passa por baixo. */
+  hideSearch?: boolean;
 }
 
 const ICON_BUTTON =
@@ -49,6 +51,7 @@ export function Header({
   account = null,
   notificationSlot,
   onBack,
+  hideSearch = false,
 }: HeaderProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
@@ -125,14 +128,23 @@ export function Header({
         </div>
 
         <div className="flex items-center">
-          <button
-            type="button"
-            onClick={onSearchClick}
-            aria-label={t('header.openSearch')}
-            className={ICON_BUTTON}
-          >
-            <Search size={24} aria-hidden="true" />
-          </button>
+          <AnimatePresence initial={false}>
+            {!hideSearch && (
+              <motion.button
+                key="search"
+                type="button"
+                onClick={onSearchClick}
+                aria-label={t('header.openSearch')}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={FADE}
+                className={ICON_BUTTON}
+              >
+                <Search size={24} aria-hidden="true" />
+              </motion.button>
+            )}
+          </AnimatePresence>
           {notificationSlot}
         </div>
       </div>
