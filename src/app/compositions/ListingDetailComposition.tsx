@@ -4,9 +4,9 @@ import { UserRole, useAuthContext } from '../../domain/auth';
 import type { GuideItem } from '../../domain/guide';
 import { ListingClaimRow } from '../../domain/partners';
 import { useUI } from '../../shared/stores/useUIStore';
+import { DelayedFallback } from '../../ui/lazy/DelayedFallback';
 import { claimTargetOf } from '../claim/claimTarget';
 import { useClaimListing } from '../claim/useClaimListing';
-import { DelayedFallback } from '../../ui/lazy/DelayedFallback';
 import {
   EventTicketingPurchasePanel,
   FavoriteButton,
@@ -91,8 +91,6 @@ export function ListingDetailComposition({
             <Suspense fallback={<BlockFallback />}>
               <ReviewSection
                 itemId={item.id}
-                itemRating={item.rating}
-                itemReviewCount={item.reviewCount}
                 partnerId={item.partnerId}
                 ownerId={item.ownerId}
                 prompt={REVIEW_PROMPT[item.category] ?? 'default'}

@@ -204,12 +204,23 @@ export function ListingDetailPage({
                 </span>
               )}
               {typeof item.rating === 'number' && item.rating > 0 && (
+                // Nota, estrela e total (2026-11-30): é o único resumo das avaliações no anúncio.
                 <span className="inline-flex items-center gap-1 text-meta font-semibold text-ink tabular-nums">
-                  <Star size={16} fill="currentColor" aria-hidden="true" className="text-star" />
                   {new Intl.NumberFormat(i18n.language, {
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
                   }).format(item.rating)}
+                  <Star size={16} fill="currentColor" aria-hidden="true" className="text-star" />
+                  {(item.reviewCount ?? 0) > 0 && (
+                    <>
+                      <span aria-hidden="true" className="font-normal text-ink-muted">
+                        ({item.reviewCount})
+                      </span>
+                      <span className="sr-only">
+                        {t('listingDetail.reviewsCount', { count: item.reviewCount ?? 0 })}
+                      </span>
+                    </>
+                  )}
                 </span>
               )}
             </div>

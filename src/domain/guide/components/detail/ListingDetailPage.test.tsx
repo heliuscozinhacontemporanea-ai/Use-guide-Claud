@@ -96,6 +96,27 @@ describe('ListingDetailPage', () => {
     expect(screen.getByAltText('Buggy do Preá, photo 2 sur 2')).toBeInTheDocument();
   });
 
+  it('abaixo da foto, a nota com a estrela e o total; o leitor de tela ouve o total por extenso', async () => {
+    const rated = (extra: Partial<GuideItem>) => (
+      <ListingDetailPage item={{ ...ITEM, ...extra }} onClose={vi.fn()} locationLabel="Preá">
+        <p>conteúdo</p>
+      </ListingDetailPage>
+    );
+    const { rerender } = render(rated({ rating: 4.5, reviewCount: 23 }));
+    const total = await screen.findByText('(23)');
+    expect(total).toHaveAttribute('aria-hidden', 'true');
+    expect(total.parentElement?.textContent).toMatch(/^4,5\(23\)/);
+    expect(screen.getByText('23 avaliações')).toHaveClass('sr-only');
+
+    await i18n.changeLanguage('en');
+    rerender(rated({ rating: 4.5, reviewCount: 1 }));
+    expect(screen.getByText('(1)').parentElement?.textContent).toMatch(/^4\.5\(1\)/);
+
+    // Nota sem total gravado: só a nota e a estrela, sem "(0)".
+    rerender(rated({ rating: 4.5 }));
+    expect(screen.queryByText(/^\(\d+\)$/)).toBeNull();
+  });
+
   describe('a foto sai do cartão e volta para ele', () => {
     // Lados do recorte `inset(...)`, como o CSS abrevia (1 a 4 valores, antes do `round`).
     const insets = (clip = '') => {
