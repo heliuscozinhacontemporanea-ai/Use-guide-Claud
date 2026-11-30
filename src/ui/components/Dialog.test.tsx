@@ -95,4 +95,19 @@ describe('Dialog (D33)', () => {
     expect(full.style.top).toMatch(/^\d+px$/);
     expect(full.style.height).toBe('');
   });
+
+  it('o app atrás vira cartão só com o véu `recede`, sem o `scrim` por cima; sobre a portaria, o `scrim` fica', () => {
+    const { rerender } = render(
+      <Dialog size="full" open onOpenChange={() => undefined} title="Também trabalha com…?">
+        <p>segmentos</p>
+      </Dialog>
+    );
+    expect(document.querySelector('.bg-scrim')).toBeNull();
+    rerender(
+      <Dialog size="full" nested open onOpenChange={() => undefined} title="Também trabalha com…?">
+        <p>segmentos</p>
+      </Dialog>
+    );
+    expect(document.querySelector('.bg-scrim')).not.toBeNull();
+  });
 });

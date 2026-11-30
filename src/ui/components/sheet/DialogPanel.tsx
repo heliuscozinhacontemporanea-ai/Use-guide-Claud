@@ -24,16 +24,14 @@ import { readSafeAreaTop } from '../../motion/safeAreaTop';
 import { stackSheetProgress } from '../../motion/stackSheetProgress';
 import {
   CARD_PEEK_PX,
+  DIALOG_IN,
+  DIALOG_OUT,
   FADE,
   OVERDRAG_RESISTANCE,
   SHEET_CLOSE_FRACTION,
   SHEET_CLOSE_VELOCITY,
   SPRING,
 } from '../../motion/tokens';
-
-/** Diálogo do `sm:` em diante (DESIGN.md §9.1): escala de 0,96 e fade, 200 ms entrando e 150 saindo. */
-const CARD_IN = { duration: 0.2, ease: [0.2, 0.8, 0.2, 1] } as const;
-const CARD_OUT = { duration: 0.15, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 /** Os dois tamanhos da folha (DESIGN.md §8, D38). */
 export type SheetSize = 'half' | 'full';
@@ -59,12 +57,21 @@ export function DialogPanel(props: DialogPanelProps) {
   return isPhone ? <PhoneSheet {...props} /> : <CenteredCard {...props} />;
 }
 
-function Overlay({ nested, opacity }: { nested: boolean; opacity: MotionValue<number> }) {
+function Overlay({
+  nested,
+  opacity,
+  tinted = true,
+}: {
+  nested: boolean;
+  opacity: MotionValue<number>;
+  /** Sem cor quando o app atrás já virou cartão: o véu dele é o `recede` (DESIGN.md §9.1). */
+  tinted?: boolean;
+}) {
   return (
     <RadixDialog.Overlay forceMount asChild>
       <motion.div
         // Sem desfoque atrás das folhas (D33): o véu basta e pesa menos no celular.
-        className="fixed inset-0 bg-scrim"
+        className={cn('fixed inset-0', tinted && 'bg-scrim')}
         style={{ opacity, zIndex: nested ? Z_INDEX.modalNested : Z_INDEX.modal }}
       />
     </RadixDialog.Overlay>
@@ -112,7 +119,7 @@ function Content({
 
 // Altura fixa: os filhos não encolhem (o puxador sumia) e o que passa da altura rola dentro.
 const SHEET_BASE =
-  'fixed inset-x-0 bottom-0 mx-auto w-full max-w-md flex flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] rounded-t-3xl bg-sheet border border-line shadow-2xl text-ink outline-none origin-top';
+  'fixed inset-x-0 bottom-0 mx-auto w-full max-w-md flex flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] rounded-t-sheet bg-sheet border border-line shadow-2xl text-ink outline-none origin-top';
 
 function PhoneSheet({
   nested,
@@ -200,7 +207,10 @@ function PhoneSheet({
 
   return (
     <>
-      <Overlay nested={nested} opacity={shown} />
+      {/* O app atrás vira cartão com o véu `recede`, que no tema escuro clareia; o `scrim` por cima o
+          escurecia de novo. Por cima do modo portaria (`nested`) o que fica atrás é a portaria, e ela
+          continua com o `scrim`. */}
+      <Overlay nested={nested} opacity={shown} tinted={nested || !drivesBackdrop} />
       <Content
         nested={nested}
         dismissible={dismissible}
@@ -234,12 +244,12 @@ function CenteredCard({
 
   useEffect(() => {
     if (isPresent) {
-      void animate(opacity, 1, CARD_IN);
-      void animate(scale, receded ? 0.96 : 1, CARD_IN);
+      void animate(opacity, 1, DIALOG_IN);
+      void animate(scale, receded ? 0.96 : 1, DIALOG_IN);
       return;
     }
-    void animate(scale, 0.96, CARD_OUT);
-    void animate(opacity, 0, CARD_OUT).then(() => safeToRemove?.());
+    void animate(scale, 0.96, DIALOG_OUT);
+    void animate(opacity, 0, DIALOG_OUT).then(() => safeToRemove?.());
   }, [isPresent, receded, opacity, scale, safeToRemove]);
 
   return (
@@ -249,7 +259,7 @@ function CenteredCard({
         nested={nested}
         dismissible={dismissible}
         className={cn(
-          'fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-md max-h-[92dvh] flex flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain p-6 rounded-3xl bg-sheet border border-line shadow-2xl text-ink outline-none',
+          'fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-md max-h-[92dvh] flex flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain p-6 rounded-sheet bg-sheet border border-line shadow-2xl text-ink outline-none',
           // Cheia com altura fixa também no cartão: o conteúdo que carrega não faz o cartão crescer.
           size === 'full' && 'h-[min(92dvh,44rem)]',
           className

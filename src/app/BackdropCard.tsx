@@ -26,7 +26,9 @@ export function BackdropCard({ children }: { children: ReactNode }) {
   return (
     <motion.div
       style={{ scale, y, borderRadius, transformOrigin: 'top center' }}
-      className="relative h-full overflow-hidden bg-app"
+      // `isolate`: o véu fica sempre dentro do cartão. Com "reduzir movimento" não há transformação, e o
+      // véu (z-index de popover) passava por cima da folha, escurecendo ou clareando a folha inteira.
+      className="relative isolate h-full overflow-hidden bg-app"
     >
       {children}
       <motion.div
