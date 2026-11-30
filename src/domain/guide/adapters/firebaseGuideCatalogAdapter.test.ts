@@ -187,3 +187,13 @@ describe('toFeaturedListings (D11, sorteio a cada visita)', () => {
     expect(toFeaturedListings([])).toEqual({ pools: {}, slots: 0 });
   });
 });
+
+describe('mapGuideItem · data da primeira publicação', () => {
+  it('lê o texto ISO e ignora o que não é texto (ex.: Timestamp antigo)', () => {
+    const base = { id: 'a', name: 'Passeio', category: 'tour' };
+    expect(mapGuideItem({ ...base, publishedAt: '2026-11-25T15:00:00.000Z' }).publishedAt).toBe(
+      '2026-11-25T15:00:00.000Z'
+    );
+    expect(mapGuideItem({ ...base, publishedAt: { seconds: 1 } }).publishedAt).toBeUndefined();
+  });
+});

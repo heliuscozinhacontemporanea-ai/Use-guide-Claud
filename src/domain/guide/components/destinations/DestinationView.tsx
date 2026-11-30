@@ -1,4 +1,4 @@
-import { BedDouble, FerrisWheel, MapPinOff, PlaneLanding, Utensils } from 'lucide-react';
+import { BedDouble, MapPinOff, PlaneLanding, Tickets, Utensils } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BOTTOM_NAV_CLEARANCE } from '../../../../shared/constants/bottomNav';
@@ -106,7 +106,7 @@ export function DestinationView({
   const tiles = [
     { icon: PlaneLanding, title: 'howToGetThere', count: 'transfers', route: 'transfers' },
     { icon: BedDouble, title: 'whereToStay', count: 'stays', route: 'stays' },
-    { icon: FerrisWheel, title: 'whatToDo', count: 'experiences', route: 'experiences' },
+    { icon: Tickets, title: 'whatToDo', count: 'experiences', route: 'experiences' },
     { icon: Utensils, title: 'whereToEat', count: 'restaurants', route: 'restaurants' },
   ] as const;
 

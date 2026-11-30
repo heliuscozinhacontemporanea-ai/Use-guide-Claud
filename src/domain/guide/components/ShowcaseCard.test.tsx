@@ -31,7 +31,7 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
     const onClick = vi.fn();
     render(<ShowcaseCard item={TOUR} onClick={onClick} />);
     const card = screen.getByRole('button', { name: /Lagoa do Paraíso/ });
-    expect(card.textContent).toContain('(212) · Passeio · 5 h');
+    expect(card.textContent).toContain('(212) · Passeio · Jericoacoara · 5 h');
     expect(card.textContent).toMatch(/a partir de R\$\s180 por pessoa/);
     expect(card.textContent).toContain('Cancelamento grátis até 48 h antes');
     fireEvent.click(card);
@@ -53,7 +53,20 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
     );
     const card = screen.getByRole('button', { name: /Lagoa/ });
     expect(card.textContent).toMatch(/a partir de R\$\s43 · taxa de serviço inclusa/);
-    expect(card.textContent).toContain('Novo no Use Guide');
+    expect(card.textContent).not.toContain('Novo no Use Guide');
+  });
+
+  it('sem avaliações: "Novo no Use Guide" só nos 60 dias depois da publicação (2026-11-30)', () => {
+    const unrated = { ...TOUR, rating: undefined, reviewCount: undefined };
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    const { rerender } = render(
+      <ShowcaseCard item={{ ...unrated, publishedAt: daysAgo(10) }} onClick={vi.fn()} />
+    );
+    const card = () => screen.getByRole('button', { name: /Lagoa/ });
+    expect(card().textContent).toContain('Novo no Use Guide · Passeio · Jericoacoara');
+    rerender(<ShowcaseCard item={{ ...unrated, publishedAt: daysAgo(61) }} onClick={vi.fn()} />);
+    expect(card().textContent).not.toContain('Novo no Use Guide');
+    expect(card().textContent).toContain('Passeio · Jericoacoara');
   });
 
   it('vaga paga: "Patrocinado" na foto abre a explicação, sem abrir o anúncio', () => {

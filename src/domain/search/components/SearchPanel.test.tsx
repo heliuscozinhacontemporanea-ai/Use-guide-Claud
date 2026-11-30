@@ -20,7 +20,11 @@ vi.mock('../../guide', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../guide')>()),
   useGuideCatalog: () => ({
     items: [
-      listing('buggy', 'Buggy do Preá', { tags: ['Buggy', 'Dunas'] }),
+      listing('buggy', 'Buggy do Preá', {
+        tags: ['Buggy', 'Dunas'],
+        // Publicado há 5 dias, sem avaliações: "Novo no Use Guide" (60 dias, 2026-11-30).
+        publishedAt: new Date(Date.now() - 5 * 86_400_000).toISOString(),
+      }),
       listing('kite', 'Escola de Kite', {
         rating: 4.9,
         reviewCount: 38,
@@ -103,6 +107,14 @@ describe('SearchPanel (print d23)', () => {
     expect(rows[0]?.textContent).toContain('Novo no Use Guide');
     fireEvent.click(rows[0] as HTMLElement);
     expect(onSelectItem).toHaveBeenCalledWith(expect.objectContaining({ id: 'buggy' }));
+
+    // Sem data de publicação (ou há mais de 60 dias): tipo e região, sem o "Novo".
+    type('buggy em jeri');
+    const jeri = within(
+      screen.getByRole('region', { name: 'Experiências e serviços' })
+    ).getAllByRole('button')[0];
+    expect(jeri?.textContent).toContain('Passeio · Jericoacoara');
+    expect(jeri?.textContent).not.toContain('Novo no Use Guide');
   });
 
   it('o destino filtra os anúncios; sem nada no destino, oferece buscar em todos', () => {

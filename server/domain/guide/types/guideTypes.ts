@@ -118,6 +118,8 @@ export interface GuideItemRecord
   ownerId: string;
   partnerId?: string;
   publication: GuidePublication;
+  /** Primeira publicação, ISO 8601 em UTC: decide o "Novo no Use Guide" (60 dias). Não muda depois. */
+  publishedAt?: string;
 }
 
 export interface GuideCreateItemInput {

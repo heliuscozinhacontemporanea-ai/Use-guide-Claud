@@ -193,6 +193,7 @@ export class EventListingPersistenceMapper {
       cardSummary: toCardSummary(raw.cardSummary),
       date: typeof raw.date === 'string' ? raw.date : undefined,
       endDate: typeof raw.endDate === 'string' ? raw.endDate : undefined,
+      publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : undefined,
       createdAt: toIsoString(raw.createdAt, nowIso),
       updatedAt: toIsoString(raw.updatedAt, nowIso),
     };
@@ -264,6 +265,7 @@ export class EventListingPersistenceMapper {
         : {}),
       ...(input.date ? { date: input.date } : {}),
       ...(input.endDate ? { endDate: input.endDate } : {}),
+      ...(status === 'published' ? { publishedAt: nowIso } : {}),
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -280,6 +282,7 @@ export class EventListingPersistenceMapper {
       patch.name = title;
     }
     if (input.timeZone !== undefined) patch.timeZone = input.timeZone;
+    if (input.publishedAt !== undefined) patch.publishedAt = input.publishedAt;
     if (input.city !== undefined) patch.city = input.city;
     if (input.summary !== undefined) patch.summary = input.summary;
     if (input.description !== undefined) patch.description = input.description;

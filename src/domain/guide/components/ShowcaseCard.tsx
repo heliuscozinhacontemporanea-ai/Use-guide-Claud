@@ -13,7 +13,9 @@ import {
   rememberTappedCard,
 } from '../hooks/listingHeroOrigin';
 import type { GuideItem } from '../types/guide';
+import { listingPlaceName } from '../utils/listingPlace';
 import { isListingSealVisible } from '../utils/listingSeal';
+import { isNewListing } from '../utils/newListing';
 import { cardBenefit, durationLabel, freeCancellationLabel } from '../utils/showcaseCardLines';
 
 interface ShowcaseCardProps {
@@ -58,9 +60,14 @@ export function ShowcaseCard({
   const typeLabel = capitalizeFirst(t(`listingDetail.typeLabel.${item.category}`), i18n.language);
   const summary = item.cardSummary;
   const rated = typeof item.rating === 'number' && item.rating > 0 && (item.reviewCount ?? 0) > 0;
-  const benefit = cardBenefit(item, new Date());
+  const now = new Date();
+  const benefit = cardBenefit(item, now);
+  const isNew = !rated && isNewListing(item, now);
 
+  // Tipo e região sempre; nota ou "Novo" antes (2026-11-30).
   const meta = [
+    typeLabel,
+    listingPlaceName(item),
     item.category === 'event' && item.date
       ? formatBusinessDateTime(item.date, i18n.language, item.timeZone)
       : null,
@@ -108,7 +115,7 @@ export function ShowcaseCard({
             )}
           </span>
           <span className="text-meta text-ink-muted tabular-nums">
-            {rated ? (
+            {rated && (
               <>
                 <Star
                   size={13}
@@ -122,13 +129,11 @@ export function ShowcaseCard({
                     maximumFractionDigits: 1,
                   }).format(item.rating ?? 0)}
                 </span>{' '}
-                ({item.reviewCount})
+                ({item.reviewCount}){' · '}
               </>
-            ) : (
-              t('explore.card.newListing')
             )}
-            {' · '}
-            {[typeLabel, ...meta].join(' · ')}
+            {isNew && `${t('explore.card.newListing')} · `}
+            {meta.join(' · ')}
           </span>
           {summary && <PriceLine summary={summary} />}
           {benefit && (
