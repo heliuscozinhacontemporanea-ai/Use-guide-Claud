@@ -89,17 +89,15 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
     expect(card).not.toHaveClass('block');
   });
 
-  it('a foto não é item direto da coluna do cartão (no Safari ela ficava com altura zero, só o texto)', () => {
+  it('a coluna estica a foto na largura do cartão também no Safari (o <button> vem com flex-start)', () => {
     const { container } = render(<ShowcaseCard item={TOUR} onClick={vi.fn()} />);
+    const card = screen.getByRole('button', { name: /Lagoa do Paraíso/ });
+    // O Safari dá `align-items: flex-start` ao <button>; sem o `items-stretch`, a foto ficava com
+    // largura e altura zero (prints do iPhone, 2026-11-30).
+    expect(card).toHaveClass('flex-col', 'items-stretch');
     const photo = container.querySelector('[data-listing-photo]');
-    expect(photo).toHaveClass('aspect-[16/10]');
-    // A proporção é calculada num bloco comum; o item da coluna é o bloco de fora, que não encolhe.
-    const columnItem = photo?.parentElement;
-    expect(columnItem?.parentElement).toBe(
-      screen.getByRole('button', { name: /Lagoa do Paraíso/ })
-    );
-    expect(columnItem).toHaveClass('block', 'shrink-0');
-    expect(columnItem).not.toHaveClass('aspect-[16/10]');
+    expect(photo?.parentElement).toBe(card);
+    expect(photo).toHaveClass('shrink-0', 'aspect-[16/10]');
   });
 
   it('sem resumo do servidor, o cartão fica sem preço', () => {
