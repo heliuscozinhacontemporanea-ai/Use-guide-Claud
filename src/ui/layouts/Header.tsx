@@ -33,6 +33,11 @@ interface HeaderProps {
 const ICON_BUTTON =
   'press relative w-11 h-11 rounded-control flex items-center justify-center text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none';
 
+// A visibilidade troca no fim do esmaecido ao sumir e no começo ao aparecer.
+const SEARCH_FADE = {
+  transition: `opacity ${FADE.duration}s ease-out, visibility ${FADE.duration}s`,
+} as const;
+
 /**
  * Topo principal (DESIGN.md §8, D37): Perfil e atalho do painel à esquerda, busca e avisos à direita,
  * todos ícones de 24 px sem fundo. O título grande fica na página; ao rolar, o topo vira barra com
@@ -128,23 +133,23 @@ export function Header({
         </div>
 
         <div className="flex items-center">
-          <AnimatePresence initial={false}>
-            {!hideSearch && (
-              <motion.button
-                key="search"
-                type="button"
-                onClick={onSearchClick}
-                aria-label={t('header.openSearch')}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={FADE}
-                className={ICON_BUTTON}
-              >
-                <Search size={24} aria-hidden="true" />
-              </motion.button>
-            )}
-          </AnimatePresence>
+          {/* Esmaece em CSS, junto com o vidro, só com a página rolada; no topo, troca na hora. No Safari
+              do iPhone, o fim do esmaecido do motion apagava a lupa por um quadro (2026-11-30). */}
+          <span
+            aria-hidden={hideSearch || undefined}
+            style={isScrolled ? SEARCH_FADE : undefined}
+            className={cn('flex', hideSearch && 'opacity-0 invisible')}
+          >
+            <button
+              type="button"
+              onClick={onSearchClick}
+              aria-label={t('header.openSearch')}
+              tabIndex={hideSearch ? -1 : undefined}
+              className={ICON_BUTTON}
+            >
+              <Search size={24} aria-hidden="true" />
+            </button>
+          </span>
           {notificationSlot}
         </div>
       </div>

@@ -53,4 +53,36 @@ describe('SearchPill (D37 item 4)', () => {
     expect(report).toHaveBeenLastCalledWith(false);
     vi.unstubAllGlobals();
   });
+
+  it('ao abrir a tela, avisa antes da primeira pintura, sem esperar o observador', () => {
+    class SilentObserver {
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', SilentObserver);
+    // Pílula logo abaixo do topo de 64 px; depois, já passada por baixo dele. Só o botão: a medida da
+    // área segura do topo continua a do jsdom (zero).
+    let pill = { top: 80, bottom: 128 };
+    const measure = HTMLElement.prototype.getBoundingClientRect;
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return this instanceof HTMLButtonElement ? (pill as DOMRect) : measure.call(this);
+      });
+    const report = vi.fn();
+    const view = (
+      <SearchPillVisibilityContext.Provider value={report}>
+        <SearchPill label="Abrir busca" phrases={['a']} onClick={vi.fn()} />
+      </SearchPillVisibilityContext.Provider>
+    );
+    const first = render(view);
+    expect(report).toHaveBeenLastCalledWith(true);
+    first.unmount();
+
+    pill = { top: 10, bottom: 58 };
+    render(view);
+    expect(report).toHaveBeenLastCalledWith(false);
+    rect.mockRestore();
+    vi.unstubAllGlobals();
+  });
 });

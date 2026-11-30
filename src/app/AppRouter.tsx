@@ -44,7 +44,7 @@ import { useTabPageBack } from './tabPage/useTabPageBack';
 import { useNotificationNavigation } from './useNotificationNavigation';
 import { useOpenListing } from './useOpenListing';
 import { useRouteSEO } from './useRouteSEO';
-import { useScrollContainer } from './useScrollContainer';
+import { SCROLLED_PX, useScrollContainer } from './useScrollContainer';
 import { useSearchSheet } from './useSearchSheet';
 import { useTabMemory } from './useTabMemory';
 
@@ -249,8 +249,12 @@ export function AppRouter() {
                 onSearchClick={search.open}
                 isMenuOpen={isMenuOpen}
                 onMenuToggle={() => (isMenuOpen ? closeMenu() : openMenu())}
-                // Durante o arraste de voltar, as duas telas passam por baixo do topo: fica o vidro.
-                isScrolled={isScrolled || swipe.phase !== 'idle'}
+                // No arraste de voltar, o vidro só entra se uma das duas telas estiver rolada.
+                isScrolled={
+                  isScrolled ||
+                  (swipe.phase !== 'idle' &&
+                    savedScrollTop(tabPageBack.target.pathname) > SCROLLED_PX)
+                }
                 title={titleKey ? t(titleKey) : (destinationBySlug(destinationSlug)?.name ?? null)}
                 showTitle={isPastTitle}
                 onBack={pageInTab ? swipe.back : undefined}

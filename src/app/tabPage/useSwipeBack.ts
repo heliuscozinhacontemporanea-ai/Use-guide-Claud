@@ -6,6 +6,34 @@ import { FADE, PAGE_BACK_FRACTION, PAGE_BACK_VELOCITY, SPRING } from '../../ui/m
 
 export type SwipeBackPhase = 'idle' | 'dragging' | 'leaving';
 
+// Menos de 1 px da página à vista (ou fora do lugar) numa tela de celular.
+const EDGE = 0.002;
+
+/**
+ * Anima até `to` e termina no quadro em que chega lá. Num arraste rápido, a mola passa do ponto e volta
+ * devagar com a página já fora da tela; esperar ela parar segurava o topo quase 1 s no estado da página
+ * que saiu (vídeo de 2026-11-30).
+ */
+function springTo(value: MotionValue<number>, to: 0 | 1, velocity: number): Promise<void> {
+  return new Promise((resolve) => {
+    const reached = (current: number) => (to === 1 ? current >= 1 - EDGE : current <= EDGE);
+    const controls = animate(value, to, { ...SPRING, velocity });
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      unsubscribe();
+      controls.stop();
+      value.set(to);
+      resolve();
+    };
+    const unsubscribe = value.on('change', (current) => {
+      if (reached(current)) finish();
+    });
+    void controls.then(finish);
+  });
+}
+
 export interface SwipeBack {
   /** 0: a página no lugar; 1: fora da tela, à direita. */
   offset: MotionValue<number>;
@@ -50,7 +78,7 @@ export function useSwipeBack({
         latest.current.onLeave();
       };
       if (reduced) void animate(fade, 0, FADE).then(done);
-      else void animate(offset, 1, { ...SPRING, velocity }).then(done);
+      else void springTo(offset, 1, velocity).then(done);
     },
     [reduced, fade, offset]
   );
@@ -88,8 +116,8 @@ export function useSwipeBack({
           leave(vx / width());
           return;
         }
-        const settle = reduced ? FADE : { ...SPRING, velocity: -vx / width() };
-        void animate(offset, 0, settle).then(() => setPhase('idle'));
+        const settled = reduced ? animate(offset, 0, FADE) : springTo(offset, 0, -vx / width());
+        void settled.then(() => setPhase('idle'));
       },
     }
   );
