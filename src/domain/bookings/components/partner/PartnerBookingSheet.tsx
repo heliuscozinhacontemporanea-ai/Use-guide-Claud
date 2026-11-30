@@ -45,16 +45,17 @@ export function PartnerBookingSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={`${name} · ${units}`}
       description={`${offerTitle} · ${when}`}
     >
       <div className="space-y-3">
-        <dl className="rounded-2xl bg-sheet-card border border-sheet-card-line px-4 divide-y divide-line">
+        <dl className="rounded-card bg-sheet-card border border-sheet-card-line px-4 divide-y divide-line">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-3 py-3 text-[15px]">
-              <dt className="text-ink/70">{label}</dt>
+            <div key={label} className="flex justify-between gap-3 py-3 text-body">
+              <dt className="text-ink-muted">{label}</dt>
               <dd className="text-ink font-medium text-right">{value}</dd>
             </div>
           ))}
@@ -76,7 +77,7 @@ export function PartnerBookingSheet({
               }
               onError={setContactError}
             />
-            <p className="px-1 text-[13px] text-ink/70">{t('bookings.contact.buyerHint')}</p>
+            <p className="px-1 text-meta text-ink-muted">{t('bookings.contact.buyerHint')}</p>
           </>
         )}
         {contactError && <StatusText tone="warn">{contactError}</StatusText>}

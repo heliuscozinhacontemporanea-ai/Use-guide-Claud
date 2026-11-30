@@ -77,7 +77,10 @@ export function TransferLinkReceiverDialog({
     : (preview?.from.displayName ?? '');
 
   return (
+    // Entrar e confirmar o e-mail, pedidos daqui, entram como páginas desta folha (D38).
     <Dialog
+      size="full"
+      pages
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('username.transfer.link.receiveTitle')}
@@ -85,7 +88,7 @@ export function TransferLinkReceiverDialog({
       <div className="space-y-4">
         {!loggedIn ? (
           <>
-            <p className="text-[13px] text-ink/70">{t('username.transfer.link.loginHint')}</p>
+            <p className="text-meta text-ink-muted">{t('username.transfer.link.loginHint')}</p>
             <button type="button" onClick={onLogin} className={`${BUTTON_PRIMARY} w-full`}>
               {t('username.transfer.link.login')}
             </button>
@@ -99,15 +102,13 @@ export function TransferLinkReceiverDialog({
           </>
         ) : preview ? (
           <>
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-sheet-card border border-sheet-card-line">
+            <div className="flex items-start gap-3 p-3 rounded-card bg-sheet-card border border-sheet-card-line">
               <span className="w-11 h-11 shrink-0 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
                 <TicketIcon size={20} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[15px] font-semibold text-ink break-words">
-                  {preview.eventTitle}
-                </p>
-                <p className="text-[13px] text-ink/70">
+                <p className="text-body font-semibold text-ink break-words">{preview.eventTitle}</p>
+                <p className="text-meta text-ink-muted">
                   {[
                     preview.ticketType,
                     preview.startsAt &&
@@ -119,7 +120,7 @@ export function TransferLinkReceiverDialog({
                 </p>
               </div>
             </div>
-            <p className="text-[13px] text-ink/70">
+            <p className="text-meta text-ink-muted">
               {t('username.transfer.link.from', {
                 name: fromLabel,
                 time: formatBusinessDateTime(preview.expiresAt, i18n.language),
@@ -149,7 +150,7 @@ export function TransferLinkReceiverDialog({
             <StatusText tone="danger">{error}</StatusText>
           </p>
         ) : (
-          <div className="h-24 rounded-2xl bg-ink/[0.04] animate-pulse motion-reduce:animate-none" />
+          <div className="h-24 rounded-card bg-ink/[0.04] animate-pulse motion-reduce:animate-none" />
         )}
       </div>
     </Dialog>

@@ -1,0 +1,143 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '../../../shared/i18n';
+import { StackSheet } from '../../layouts/stack/StackSheet';
+import { Dialog } from '../Dialog';
+
+const LABELS = { back: 'Voltar', close: 'Fechar', dialog: 'Perfil' };
+
+/** Tela do Perfil com um botão que abre um `Dialog` (como "Editar avaliação"). */
+function ProfileWithEdit({ nested = false }: { nested?: boolean }) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <StackSheet
+      isOpen
+      onClose={vi.fn()}
+      onBack={vi.fn()}
+      labels={LABELS}
+      entries={[
+        {
+          key: 'reviews',
+          title: 'Minhas avaliações',
+          navBar: true,
+          render: () => (
+            <>
+              <button type="button" onClick={() => setEditing(true)}>
+                editar
+              </button>
+              <Dialog
+                size="full"
+                nested={nested}
+                open={editing}
+                onOpenChange={setEditing}
+                title="Editar avaliação"
+                description="Buggy do Preá"
+              >
+                <p>formulário</p>
+              </Dialog>
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+/** Folha do horário com o cancelar dentro (folha com páginas). */
+function SlotSheet() {
+  const [canceling, setCanceling] = useState(false);
+  return (
+    <Dialog size="full" pages open onOpenChange={vi.fn()} title="Horário">
+      <button type="button" onClick={() => setCanceling(true)}>
+        cancelar horário
+      </button>
+      <Dialog size="full" open={canceling} onOpenChange={setCanceling} title="Cancelar?">
+        <p>multa de 20%</p>
+      </Dialog>
+    </Dialog>
+  );
+}
+
+/** Folha aberta e o login montado fora dela (na raiz do app). */
+function LoginOverSheet({ sheet }: { sheet: boolean }) {
+  return (
+    <>
+      <Dialog size="full" pages open={sheet} onOpenChange={vi.fn()} title="Receber ingresso">
+        <p>ingresso</p>
+      </Dialog>
+      <Dialog size="full" joinOpenSheet open onOpenChange={vi.fn()} title="Entrar">
+        <p>e-mail e senha</p>
+      </Dialog>
+    </>
+  );
+}
+
+const openSheets = () =>
+  ((window.history.state as { ugSheets?: string[] } | null)?.ugSheets ?? []).length;
+
+describe('uma folha por vez (DESIGN.md §8, D38)', () => {
+  afterEach(() => window.history.replaceState(null, ''));
+
+  it('Dialog aberto de dentro de uma folha em pilha entra como página dela, não como outra folha', async () => {
+    render(<ProfileWithEdit />);
+    fireEvent.click(screen.getByRole('button', { name: 'editar' }));
+    expect(await screen.findByText('formulário')).toBeInTheDocument();
+    expect(screen.getByText('Buggy do Preá')).toBeInTheDocument();
+    // Uma folha só: o Perfil. O título da página vai para a barra da folha.
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getAllByText('Editar avaliação').length).toBeGreaterThan(0);
+    expect(openSheets()).toBe(1);
+  });
+
+  it('o < da barra fecha a página e volta à tela de baixo', async () => {
+    render(<ProfileWithEdit />);
+    fireEvent.click(screen.getByRole('button', { name: 'editar' }));
+    await screen.findByText('formulário');
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(screen.queryByText('formulário')).toBeNull(), { timeout: 3000 });
+    expect(screen.getByRole('button', { name: 'editar' })).toBeInTheDocument();
+  });
+
+  it('Esc e o voltar do sistema fecham só a página', async () => {
+    render(<ProfileWithEdit />);
+    fireEvent.click(screen.getByRole('button', { name: 'editar' }));
+    await screen.findByText('formulário');
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByText('formulário')).toBeNull(), { timeout: 3000 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'editar' }));
+    await screen.findByText('formulário');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByText('formulário')).toBeNull(), { timeout: 3000 });
+    expect(screen.getByRole('dialog', { name: 'Perfil' })).toBeInTheDocument();
+  });
+
+  it('com `nested` (por cima do modo portaria) continua folha', async () => {
+    render(<ProfileWithEdit nested />);
+    fireEvent.click(screen.getByRole('button', { name: 'editar' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Editar avaliação' });
+    expect(within(sheet).getByText('formulário')).toBeInTheDocument();
+  });
+
+  it('folha com `pages` usa a barra da D33 e abre o Dialog de dentro como página', async () => {
+    render(<SlotSheet />);
+    expect(screen.getByRole('dialog', { name: 'Horário' })).toBeInTheDocument();
+    // Na primeira tela o < fecha a folha (D33).
+    expect(screen.getByRole('button', { name: i18n.t('common.close') })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'cancelar horário' }));
+    expect(await screen.findByText('multa de 20%')).toBeInTheDocument();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: i18n.t('settings.back') })).toBeInTheDocument();
+  });
+
+  it('login (`joinOpenSheet`) entra como página da folha aberta e, sem folha, é folha', async () => {
+    const { unmount } = render(<LoginOverSheet sheet />);
+    expect(await screen.findByText('e-mail e senha')).toBeInTheDocument();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    unmount();
+
+    render(<LoginOverSheet sheet={false} />);
+    expect(await screen.findByRole('dialog', { name: 'Entrar' })).toBeInTheDocument();
+  });
+});

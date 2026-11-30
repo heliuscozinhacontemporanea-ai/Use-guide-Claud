@@ -51,6 +51,7 @@ export function TripQuestionSheet({
 
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={onOpenChange}
       title={t('explore.trip.question', { name: placeName, context: placeKey })}

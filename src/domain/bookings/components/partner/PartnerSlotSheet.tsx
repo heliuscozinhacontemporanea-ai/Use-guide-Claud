@@ -16,8 +16,9 @@ import { PartnerBookingSheet } from './PartnerBookingSheet';
 import { SlotCancelDialog } from './SlotCancelDialog';
 import { SlotCheckInSheet } from './SlotCheckInSheet';
 import { SlotRescheduleDialog } from './SlotRescheduleDialog';
+import { TextButton } from '../../../../ui/components/TextButton';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
 /**
  * Folha do horário de reserva no painel (p06): números, reservas com o nome público do cliente e
@@ -85,115 +86,126 @@ export function PartnerSlotSheet({
   const units = detail?.bookings.reduce((sum, booking) => sum + booking.units, 0) ?? 0;
   const arrived = detail?.bookings.reduce((sum, booking) => sum + booking.checkedInUnits, 0) ?? 0;
 
+  const checkIn = checkingIn && detail && slot && (
+    <SlotCheckInSheet
+      offerId={offerId}
+      kind={detail.offer.kind}
+      slot={slot}
+      onClose={() => {
+        if (startAtCheckIn) return onClose();
+        setCheckingIn(false);
+        void load();
+      }}
+      onCheckedIn={() => onChanged()}
+    />
+  );
+  // Aberta pela portaria de "Agora": só a portaria, que fecha tudo ao sair.
+  if (startAtCheckIn && checkingIn) return checkIn || null;
+
+  // Reserva, portaria, remarcar e cancelar entram como páginas desta folha (D38).
   return (
-    <>
-      <Dialog
-        open={!checkingIn && !rescheduling && !canceling && !openedBooking}
-        onOpenChange={(open) => !open && onClose()}
-        title={detail?.offer.title ?? t('bookings.slots.title')}
-        description={description}
-      >
-        {error ? (
-          <ListError message={t('bookings.slotSheet.error')} onRetry={() => void load()} />
-        ) : !detail || !slot ? (
-          <ListLoading label={t('bookings.slotSheet.bookings')} />
-        ) : (
-          <div className="space-y-4">
-            <dl className={`${BLOCK} p-4 space-y-2`}>
-              {[
-                [t('bookings.slotSheet.bookings'), String(detail.bookings.length)],
-                [
-                  t('bookings.slotSheet.people'),
-                  t('bookings.slotSheet.peopleOf', { sold: units, capacity: slot.capacityTotal }),
-                ],
-                [t('bookings.slotSheet.arrived'), String(arrived)],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-3 text-[14px]">
-                  <dt className="text-ink/70">{label}</dt>
-                  <dd className="text-ink font-semibold text-right">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {slot.startedAt && (
-              <div className={`${BLOCK} px-4 py-3 flex items-center gap-3`}>
-                <span className="shrink-0 size-11 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
-                  <Play size={20} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-ink">
-                    {t('bookings.slotSheet.startedAt', { time: timeOf(slot.startedAt) })}
-                  </p>
-                  <p className="text-[13px] text-ink/70">
-                    {t('bookings.slotSheet.withCode', {
-                      done: withCode,
-                      total: detail.bookings.length,
-                    })}
-                  </p>
-                </div>
+    <Dialog
+      size="full"
+      pages
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={detail?.offer.title ?? t('bookings.slots.title')}
+      description={description}
+    >
+      {error ? (
+        <ListError message={t('bookings.slotSheet.error')} onRetry={() => void load()} />
+      ) : !detail || !slot ? (
+        <ListLoading label={t('bookings.slotSheet.bookings')} />
+      ) : (
+        <div className="space-y-4">
+          <dl className={`${BLOCK} p-4 space-y-2`}>
+            {[
+              [t('bookings.slotSheet.bookings'), String(detail.bookings.length)],
+              [
+                t('bookings.slotSheet.people'),
+                t('bookings.slotSheet.peopleOf', { sold: units, capacity: slot.capacityTotal }),
+              ],
+              [t('bookings.slotSheet.arrived'), String(arrived)],
+            ].map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3 text-body">
+                <dt className="text-ink-muted">{label}</dt>
+                <dd className="text-ink font-semibold text-right">{value}</dd>
               </div>
-            )}
-            {detail.bookings.length > 0 && (
-              <ul className={`${BLOCK} divide-y divide-line overflow-hidden`}>
-                {detail.bookings.map((booking) => (
-                  <li key={booking.id}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenedBooking(booking.id)}
-                      className="press w-full px-4 py-3 min-h-14 flex items-center justify-between gap-3 text-left text-[14px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50 focus-visible:outline-none"
-                    >
-                      <span className="flex-1 min-w-0 text-ink font-semibold truncate">
-                        {booking.buyerName ?? t('bookings.slotSheet.noName')} ·{' '}
-                        {t('bookings.slotSheet.units', { count: booking.units })}
-                      </span>
-                      {booking.checkedInUnits > 0 ? (
-                        <StatusText tone="success">
-                          {booking.checkedInAt
-                            ? t('bookings.slotSheet.checkedInAt', {
-                                time: timeOf(booking.checkedInAt),
-                              })
-                            : t('bookings.slotSheet.statusArrived')}
-                        </StatusText>
-                      ) : (
-                        <StatusText tone="muted">
-                          {t('bookings.slotSheet.statusWaiting')}
-                        </StatusText>
-                      )}
-                      <ChevronRight size={18} className="shrink-0 text-ink/50" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {slot.status === 'open' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setCheckingIn(true)}
-                  className={`${BUTTON_PRIMARY} w-full`}
-                >
-                  {t('bookings.slotSheet.confirmCode')}
-                </button>
-                <div className="flex justify-center gap-6">
+            ))}
+          </dl>
+          {slot.startedAt && (
+            <div className={`${BLOCK} px-4 py-3 flex items-center gap-3`}>
+              <span className="shrink-0 size-11 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
+                <Play size={20} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-body font-semibold text-ink">
+                  {t('bookings.slotSheet.startedAt', { time: timeOf(slot.startedAt) })}
+                </p>
+                <p className="text-meta text-ink-muted">
+                  {t('bookings.slotSheet.withCode', {
+                    done: withCode,
+                    total: detail.bookings.length,
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
+          {detail.bookings.length > 0 && (
+            <ul className={`${BLOCK} divide-y divide-line overflow-hidden`}>
+              {detail.bookings.map((booking) => (
+                <li key={booking.id}>
                   <button
                     type="button"
-                    onClick={() => setRescheduling(slot)}
-                    className="press min-h-11 px-2 rounded-xl text-[14px] font-semibold text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                    onClick={() => setOpenedBooking(booking.id)}
+                    className="press w-full px-4 py-3 min-h-14 flex items-center justify-between gap-3 text-left text-control focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50 focus-visible:outline-none"
                   >
-                    {t('bookings.slotSheet.reschedule')}
+                    <span className="flex-1 min-w-0 text-ink font-semibold truncate">
+                      {booking.buyerName ?? t('bookings.slotSheet.noName')} ·{' '}
+                      {t('bookings.slotSheet.units', { count: booking.units })}
+                    </span>
+                    {booking.checkedInUnits > 0 ? (
+                      <StatusText tone="success">
+                        {booking.checkedInAt
+                          ? t('bookings.slotSheet.checkedInAt', {
+                              time: timeOf(booking.checkedInAt),
+                            })
+                          : t('bookings.slotSheet.statusArrived')}
+                      </StatusText>
+                    ) : (
+                      <StatusText tone="muted">{t('bookings.slotSheet.statusWaiting')}</StatusText>
+                    )}
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-ink-subtle"
+                      aria-hidden="true"
+                    />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setCanceling(slot)}
-                    className="press min-h-11 px-2 rounded-xl text-[14px] font-semibold text-danger focus-visible:ring-2 focus-visible:ring-teal-400/50"
-                  >
-                    {t('bookings.slotSheet.cancel')}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-      </Dialog>
+                </li>
+              ))}
+            </ul>
+          )}
+          {slot.status === 'open' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setCheckingIn(true)}
+                className={`${BUTTON_PRIMARY} w-full`}
+              >
+                {t('bookings.slotSheet.confirmCode')}
+              </button>
+              <div className="flex justify-center gap-6">
+                <TextButton tone="ink" onClick={() => setRescheduling(slot)}>
+                  {t('bookings.slotSheet.reschedule')}
+                </TextButton>
+                <TextButton tone="danger" onClick={() => setCanceling(slot)}>
+                  {t('bookings.slotSheet.cancel')}
+                </TextButton>
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {detail && slot && (
         <PartnerBookingSheet
           booking={detail.bookings.find((booking) => booking.id === openedBooking) ?? null}
@@ -203,19 +215,7 @@ export function PartnerSlotSheet({
           onClose={() => setOpenedBooking(null)}
         />
       )}
-      {checkingIn && detail && slot && (
-        <SlotCheckInSheet
-          offerId={offerId}
-          kind={detail.offer.kind}
-          slot={slot}
-          onClose={() => {
-            if (startAtCheckIn) return onClose();
-            setCheckingIn(false);
-            void load();
-          }}
-          onCheckedIn={() => onChanged()}
-        />
-      )}
+      {checkIn}
       <SlotRescheduleDialog
         slot={rescheduling}
         onClose={() => setRescheduling(null)}
@@ -229,10 +229,8 @@ export function PartnerSlotSheet({
       <SlotCancelDialog
         slot={canceling}
         onClose={() => setCanceling(null)}
-        onReschedule={(target) => {
-          setCanceling(null);
-          setRescheduling(target);
-        }}
+        // Remarcar entra por cima do cancelar: o voltar devolve à pergunta.
+        onReschedule={(target) => setRescheduling(target)}
         onConfirm={async (target) => {
           setCanceling(null);
           try {
@@ -244,6 +242,6 @@ export function PartnerSlotSheet({
           onClose();
         }}
       />
-    </>
+    </Dialog>
   );
 }

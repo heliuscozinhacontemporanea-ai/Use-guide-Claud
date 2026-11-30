@@ -67,6 +67,7 @@ export function OccurrencePostponeDialog({
 
   return (
     <Dialog
+      size="full"
       open={occurrence !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('ticketSessions.postponeDialog.title')}
@@ -74,7 +75,7 @@ export function OccurrencePostponeDialog({
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
-          <label htmlFor={`${id}-when`} className="text-xs font-bold text-ink">
+          <label htmlFor={`${id}-when`} className="text-caption font-bold text-ink">
             {t('ticketSessions.postponeDialog.newStart')}
           </label>
           <input
@@ -85,13 +86,13 @@ export function OccurrencePostponeDialog({
             aria-describedby={`${id}-duration`}
             className={INPUT}
           />
-          <p id={`${id}-duration`} className="text-[11px] text-ink/70">
+          <p id={`${id}-duration`} className="text-caption text-ink-muted">
             {t('ticketSessions.postponeDialog.durationKept')}
             {zoneNote && ` ${zoneNote}`}
           </p>
         </div>
         <div className="space-y-1.5">
-          <label htmlFor={`${id}-reason`} className="text-xs font-bold text-ink">
+          <label htmlFor={`${id}-reason`} className="text-caption font-bold text-ink">
             {t('ticketSessions.postponeDialog.reason')}
           </label>
           <textarea
@@ -103,14 +104,14 @@ export function OccurrencePostponeDialog({
             aria-describedby={`${id}-reason-hint`}
             className={`${INPUT} py-2`}
           />
-          <p id={`${id}-reason-hint`} className="text-[11px] text-ink/70">
+          <p id={`${id}-reason-hint`} className="text-caption text-ink-muted">
             {t('ticketSessions.postponeDialog.reasonHint')}
           </p>
         </div>
         {error && (
           <p
             role="alert"
-            className="p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger"
+            className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
           >
             {error}
           </p>

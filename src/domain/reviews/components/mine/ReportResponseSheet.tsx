@@ -44,6 +44,7 @@ export function ReportResponseSheet({ place, onClose, onSubmit }: ReportResponse
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => {
         if (!open) onClose();
@@ -70,11 +71,11 @@ export function ReportResponseSheet({ place, onClose, onSubmit }: ReportResponse
             maxLength={500}
             rows={3}
             placeholder={t('reviewReports.sheet.detailsLabel')}
-            className={`${INPUT} min-h-20 py-2.5 placeholder:text-ink/50`}
+            className={`${INPUT} min-h-20 py-2.5 placeholder:text-ink-subtle`}
           />
         </label>
         {error && (
-          <p role="alert" className="text-xs text-danger">
+          <p role="alert" className="text-caption text-danger">
             {error}
           </p>
         )}

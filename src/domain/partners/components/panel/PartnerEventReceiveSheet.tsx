@@ -4,12 +4,12 @@ import { Dialog } from '../../../../ui/components/Dialog';
 import { TextButton } from '../../../../ui/components/TextButton';
 import type { PartnerEventSales } from '../../types/partnerHome';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-3 ${strong ? 'text-[16px]' : ''}`}>
-      <dt className={strong ? 'font-bold text-ink' : 'text-ink/70'}>{label}</dt>
+    <div className={`flex justify-between gap-3 ${strong ? 'text-title' : ''}`}>
+      <dt className={strong ? 'font-bold text-ink' : 'text-ink-muted'}>{label}</dt>
       <dd className={`text-right ${strong ? 'font-bold' : 'font-semibold'} text-ink`}>{value}</dd>
     </div>
   );
@@ -43,13 +43,14 @@ export function PartnerEventReceiveSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('partnerCatalog.receive.title')}
       description={`${sales.event.title} · ${t('partnerCatalog.event.sessions', { count: sales.event.sessions })}`}
     >
       <div className="space-y-3">
-        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-[15px]`}>
+        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-body`}>
           <Row label={t('partnerCatalog.receive.tickets')} value={money(breakdown.ticketsMinor)} />
           {breakdown.discountMinor > 0 && (
             <Row
@@ -92,7 +93,7 @@ export function PartnerEventReceiveSheet({
             />
           </div>
         </dl>
-        <ul className={`${BLOCK} px-4 py-3 space-y-2 text-[14px] text-ink/70`}>
+        <ul className={`${BLOCK} px-4 py-3 space-y-2 text-body text-ink-muted`}>
           {breakdown.buyerServiceFeeMinor > 0 && (
             <li>
               {t('partnerCatalog.receive.noteServiceFee', {

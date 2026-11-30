@@ -178,6 +178,8 @@ describe('Área Cupons (B1)', () => {
     let sheet = await screen.findByRole('dialog');
     fireEvent.click(within(sheet).getByRole('button', { name: 'Reativar' }));
     await waitFor(() => expect(m.limits).toHaveBeenCalledWith('pc2', { isActive: true }));
+    // A folha fecha depois de reativar; reabre quando ela já saiu (e o voltar do histórico chegou).
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
 
     fireEvent.click(await screen.findByRole('button', { name: /FORRO20/ }));
     sheet = await screen.findByRole('dialog');

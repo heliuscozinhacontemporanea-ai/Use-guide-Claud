@@ -56,7 +56,9 @@ function Bar({
     >
       <button
         type="button"
-        onClick={onBack}
+        // Sem repassar o evento: o voltar do painel recebe "quantas páginas" e, com o clique no lugar
+        // do número, fechava todas e caía no Início (2026-11-30).
+        onClick={() => onBack()}
         aria-label={backLabel}
         className="press absolute left-[8px] top-[6px] z-10 w-[44px] h-[44px] rounded-full flex items-center justify-center text-ink hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
@@ -144,7 +146,7 @@ function NavAction({
         type="button"
         onClick={action.onClick}
         style={{ x, opacity }}
-        className="press absolute right-[8px] top-[6px] min-w-[44px] h-[44px] px-2 rounded-full flex items-center justify-center text-[16px] font-semibold text-accent hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        className="press absolute right-[8px] top-[6px] min-w-[44px] h-[44px] px-2 rounded-full flex items-center justify-center text-title font-semibold text-accent hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         {action.label}
       </motion.button>

@@ -16,10 +16,9 @@ import { getBookingErrorMessage } from '../../utils/bookingErrorMessage';
 import { CHECK_IN_ALPHABET, checkInPrefix, codeLengthFor } from '../../utils/checkInPrefix';
 import { formatSlotTime } from '../../utils/dates';
 import { NoCodeCheckInDialog } from './NoCodeCheckInDialog';
+import { TextButton } from '../../../../ui/components/TextButton';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
-const LINK =
-  'press min-h-11 px-2 rounded-xl text-[14px] font-semibold text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
 type Mode = 'code' | 'noCode' | 'noShow';
 type Booking = PartnerSlotDetail['bookings'][number];
@@ -155,10 +154,13 @@ export function EstablishmentCodeSheet({
     }
   };
 
+  // "Sem código" entra como página desta folha (D38).
   return (
     <>
       <Dialog
-        open={!noCodeFor}
+        size="full"
+        pages
+        open
         onOpenChange={(open) => !open && onClose()}
         title={
           mode === 'code'
@@ -185,7 +187,7 @@ export function EstablishmentCodeSheet({
                     onClick={() =>
                       mode === 'noCode' ? setNoCodeFor(booking) : setNoShowFor(booking)
                     }
-                    className="press w-full min-h-14 px-4 py-3 flex items-center justify-between gap-3 text-left text-[15px] font-semibold text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50"
+                    className="press w-full min-h-14 px-4 py-3 flex items-center justify-between gap-3 text-left text-body font-semibold text-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50"
                   >
                     <span className="min-w-0 break-words">
                       {nameOf(booking.buyerName)} ·{' '}
@@ -196,9 +198,9 @@ export function EstablishmentCodeSheet({
               ))}
             </ul>
             <div className="flex justify-center">
-              <button type="button" onClick={() => setMode('code')} className={LINK}>
+              <TextButton tone="ink" onClick={() => setMode('code')}>
                 {t('partnerAgora.sheet.back')}
-              </button>
+              </TextButton>
             </div>
           </div>
         ) : (
@@ -218,14 +220,14 @@ export function EstablishmentCodeSheet({
             {feedback && (
               <div role="status" className={`${BLOCK} px-4 py-3 space-y-1`}>
                 {feedback.tone === 'success' ? (
-                  <p className="flex items-center gap-2 text-[15px] text-ink">
+                  <p className="flex items-center gap-2 text-body text-ink">
                     <Check size={18} className="text-success shrink-0" aria-hidden="true" />
                     <span className="min-w-0 break-words">{feedback.text}</span>
                   </p>
                 ) : (
                   <StatusText tone={feedback.tone}>{feedback.text}</StatusText>
                 )}
-                {feedback.extra && <p className="text-[13px] text-ink/70">{feedback.extra}</p>}
+                {feedback.extra && <p className="text-meta text-ink-muted">{feedback.extra}</p>}
               </div>
             )}
             {bookings.length > 0 && (
@@ -233,7 +235,7 @@ export function EstablishmentCodeSheet({
                 {bookings.map((booking) => (
                   <li
                     key={booking.id}
-                    className="px-4 py-3 min-h-12 flex items-center justify-between gap-3 text-[15px]"
+                    className="px-4 py-3 min-h-12 flex items-center justify-between gap-3 text-body"
                   >
                     <span className="min-w-0 text-ink font-semibold break-words">
                       {nameOf(booking.buyerName)}
@@ -250,7 +252,7 @@ export function EstablishmentCodeSheet({
               </ul>
             )}
             {pending > 0 && (
-              <p className="text-[13px] text-warn">
+              <p className="text-meta text-warn">
                 {t('partnerAgora.sheet.pending', { count: pending })}
               </p>
             )}
@@ -264,22 +266,22 @@ export function EstablishmentCodeSheet({
             </button>
             {waiting.length > 0 && (
               <div className="flex flex-wrap justify-center gap-x-6">
-                <button type="button" onClick={() => setMode('noCode')} className={LINK}>
+                <TextButton tone="ink" onClick={() => setMode('noCode')}>
                   {t('partnerAgora.sheet.noCode')}
-                </button>
+                </TextButton>
                 {noShowAllowed && (
-                  <button type="button" onClick={() => setMode('noShow')} className={LINK}>
+                  <TextButton tone="ink" onClick={() => setMode('noShow')}>
                     {t('partnerAgora.sheet.noShow')}
-                  </button>
+                  </TextButton>
                 )}
               </div>
             )}
           </div>
         )}
+        {noCodeFor && (
+          <NoCodeCheckInDialog onClose={() => setNoCodeFor(null)} onConfirm={confirmNoCode} />
+        )}
       </Dialog>
-      {noCodeFor && (
-        <NoCodeCheckInDialog onClose={() => setNoCodeFor(null)} onConfirm={confirmNoCode} />
-      )}
       <ConfirmDialog
         data={
           noShowFor

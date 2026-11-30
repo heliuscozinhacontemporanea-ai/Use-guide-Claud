@@ -33,7 +33,7 @@ export function DestinationContextBar({ count }: { count: number }) {
       <span className="text-meta text-ink-muted tabular-nums">
         {t('explore.context.options', { count })}
       </span>
-      <Dialog open={open} onOpenChange={setOpen} title={t('explore.context.choose')}>
+      <Dialog size="full" open={open} onOpenChange={setOpen} title={t('explore.context.choose')}>
         <ul className="space-y-2">
           {options.map((option) => {
             const selected = option.slug === (current?.slug ?? null);

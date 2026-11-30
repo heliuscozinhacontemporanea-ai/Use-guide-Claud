@@ -7,43 +7,29 @@ import { PanelTimeZoneProvider } from '../hooks/panelTimeZone';
 import { usePanelEventEditor } from '../hooks/usePanelEventEditor';
 import { type PanelPage, usePanelNavigation } from '../hooks/usePanelNavigation';
 import { usePanelOfferPages } from '../hooks/usePanelOfferPages';
+import { usePanelPlanSheets } from '../hooks/usePanelPlanSheets';
 import { usePanelTour } from '../hooks/usePanelTour';
 import { usePartnerPanelActions } from '../hooks/usePartnerPanelActions';
 import { usePartnerPanelHome } from '../hooks/usePartnerPanelHome';
 import { usePartnerSegments } from '../hooks/usePartnerSegments';
-import { usePlanCheckout } from '../hooks/usePlanCheckout';
 import type { PartnerTodayItem } from '../types/partnerHome';
-import { openGuideStep } from '../utils/openGuideStep';
 import { startingHomeCards } from '../utils/partnerSegments';
 import { PartnerEventEditor } from './PartnerEventEditor';
-import { ListingPlanFlow } from './panel/ListingPlanFlow';
 import type { PartnerPanelProps } from './partnerPanelProps';
 
 export type { AgendaSheetProps, PartnerPanelProps } from './partnerPanelProps';
 
-import { belongs } from '../utils/partnerHomeFilter';
-import { AddSegmentSheet } from './panel/AddSegmentSheet';
-import { EstablishmentFilterSheet } from './panel/EstablishmentFilterSheet';
-import { PanelTourChooser } from './panel/PanelTourChooser';
-import { PartnerAgendaTab } from './panel/PartnerAgendaTab';
-import { PartnerAgoraSection } from './panel/PartnerAgoraSection';
-import { ATTENTION_TAB } from './panel/PartnerAttentionList';
-import { PartnerCatalogSection } from './panel/PartnerCatalogSection';
 import type { CatalogSegment } from './panel/PartnerCatalogTab';
-import { PartnerEarningsTab } from './panel/PartnerEarningsTab';
-import { PartnerHomeTab } from './panel/PartnerHomeTab';
-import { PartnerMoreSection } from './panel/PartnerMoreSection';
 import {
   PartnerPanelPageContent,
   type PartnerPanelPageContext,
   partnerPanelPageAction,
   partnerPanelPageTitle,
 } from './panel/PartnerPanelPageContent';
+import { PartnerPanelRoot } from './panel/PartnerPanelRoot';
+import { PartnerPanelSheets } from './panel/PartnerPanelSheets';
 import { PartnerPanelStack } from './panel/PartnerPanelStack';
-import { PartnerPanelTop } from './panel/PartnerPanelTop';
-import { PartnerPanelTour } from './panel/PartnerPanelTour';
 import type { PartnerPanelTab } from './panel/partnerPanelTabs';
-import type { VerificationListingOption } from './verification/verificationListingOption';
 
 export function PartnerPanel({
   profile,
@@ -83,6 +69,8 @@ export function PartnerPanel({
     editing: home.cards.editing,
     onTabChange: nav.openTab,
   });
+  const planSheets = usePanelPlanSheets(onPlanPurchased);
+  const { verificationVersion, planVersion, setPlanListing } = planSheets;
   const agendaChanged = () => {
     setAgendaVersion((version) => version + 1);
     void home.reload();
@@ -162,16 +150,6 @@ export function PartnerPanel({
   });
   const { eventsVersion } = eventEditor;
 
-  const [verifyingListing, setVerifyingListing] = React.useState<VerificationListingOption | null>(
-    null
-  );
-  // Troca a chave dos selos de verificação para relerem o status depois de um envio.
-  const [verificationVersion, setVerificationVersion] = React.useState(0);
-
-  const [planListing, setPlanListing] = React.useState<{ id: string; name: string } | null>(null);
-  const checkout = usePlanCheckout(onPlanPurchased);
-  const planVersion = checkout.planVersion;
-
   if (userLoading || profileStatus === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-app">
@@ -225,7 +203,7 @@ export function PartnerPanel({
       ),
     onOpenPlan: (listing) => setPlanListing({ id: listing.id, name: listing.name }),
     onVerify: (item) =>
-      setVerifyingListing({ id: item.id, name: item.name, category: item.category }),
+      planSheets.setVerifying({ id: item.id, name: item.name, category: item.category }),
     onToggleActive: handleToggleActive,
     onOpenReportsProfile: nav.openReportsProfile,
     onOpenAccount: nav.openAccount,
@@ -283,135 +261,49 @@ export function PartnerPanel({
       <PartnerPanelStack
         stack={nav.pages}
         root={
-          <div className="min-h-full pt-12 pb-40 px-4 bg-app font-sans selection:bg-teal-500/30 relative overflow-x-hidden">
-            <div className="max-w-4xl mx-auto space-y-8 relative z-10">
-              <PartnerPanelTop
-                home={home}
-                tab={panelTab}
-                onTabChange={nav.openTab}
-                onBack={() => goTo('explore')}
-                tabs={segments.tabs}
-                catalogLabel={segments.catalogLabel}
-              />
-
-              {panelTab === 'home' ? (
-                <PartnerHomeTab
-                  loading={home.loading}
-                  error={home.error}
-                  onRetry={() => void home.reload()}
-                  view={home.data}
-                  attention={home.attention}
-                  cards={homeCards}
-                  leadingCard={visitsCard}
-                  labelFor={home.labelFor}
-                  onOpenAttention={(item) => setPanelTab(ATTENTION_TAB[item.kind])}
-                  onOpenListingStep={nav.openListingStep}
-                  onOpenStep={(step) =>
-                    openGuideStep(step, {
-                      items: itemsList,
-                      verify: setVerifyingListing,
-                      openAccounts: nav.openAccounts,
-                      openPlace: nav.openPlace,
-                      openNewOffer: offerPages.openNew,
-                      openSlots: offerPages.openSlots,
-                      newEvent,
-                    })
-                  }
-                  onOpenTab={setPanelTab}
-                  onOpenCoupons={renderCoupons ? () => nav.openCoupons('home') : undefined}
-                  top={renderHomeTop?.()}
-                  agora={
-                    renderAgora && (
-                      <PartnerAgoraSection
-                        items={home.agora}
-                        nameOf={home.placeName}
-                        renders={renderAgora}
-                        version={agendaVersion}
-                        onOpenGate={(item) => {
-                          setAgendaGate(true);
-                          setAgendaItem(item);
-                        }}
-                        onChanged={agendaChanged}
-                      />
-                    )
-                  }
-                />
-              ) : panelTab === 'agenda' ? (
-                <PartnerAgendaTab
-                  visible={(item) => belongs(item.establishmentIds, home.filter)}
-                  labelFor={home.labelFor}
-                  onOpenItem={setAgendaItem}
-                  reloadKey={agendaVersion}
-                  timeZone={home.timeZone}
-                />
-              ) : panelTab === 'catalog' ? (
-                <PartnerCatalogSection
-                  segment={catalogPart}
-                  parts={segments.catalogParts}
-                  offersLabel={segments.offersLabel}
-                  title={
-                    segments.catalogLabel === 'catalog'
-                      ? undefined
-                      : t(`partnerPanel.catalogTab.${segments.catalogLabel}`)
-                  }
-                  onSegmentChange={(segment) => {
-                    setCatalogSegment(segment);
-                    setActiveTab(segment === 'events' ? 'events' : 'items');
-                  }}
-                  onOpenPlace={nav.openPlace}
-                  onOpenEvent={nav.openEvent}
-                  items={itemsList}
-                  loading={dataLoading}
-                  filter={home.filter}
-                  establishments={home.establishments}
-                  eventsVersion={eventsVersion}
-                  onCreateItem={() => openNewListing()}
-                  onCreateEvent={newEvent}
-                  renders={offerPages.catalogRenders}
-                  onOpenCoupons={renderCoupons ? nav.openCoupons : undefined}
-                />
-              ) : panelTab === 'earnings' ? (
-                <PartnerEarningsTab
-                  renders={renderEarnings ?? {}}
-                  onOpenReports={nav.openReports}
-                  onOpenAccounts={nav.openAccounts}
-                />
-              ) : (
-                <PartnerMoreSection
-                  showProducer={
-                    segments.segments.length === 0 || segments.segments.includes('events')
-                  }
-                  showGateStaff={
-                    segments.segments.length === 0 ||
-                    segments.segments.includes('events') ||
-                    segments.segments.includes('attraction')
-                  }
-                  sells={segments.tabs.includes('earnings')}
-                  onAddSegment={() => setAddSegmentOpen(true)}
-                  couponsSegment={segments.couponsLabel}
-                  onOpenPage={nav.openMorePage}
-                  summary={home.data?.summary ?? null}
-                  withoutPlan={home.data?.plans.filter((plan) => !plan.until).length ?? 0}
-                  onOpenProducer={() => {
-                    const producer = itemsList.find((item) => item.category === 'producer');
-                    if (producer) nav.openListingEditor(producer);
-                    else openNewListing(['producer']);
-                  }}
-                  onOpenEstablishments={() => {
-                    setCatalogSegment('places');
-                    setActiveTab('items');
-                    setPanelTab('catalog');
-                  }}
-                  onOpenEarnings={() => setPanelTab('earnings')}
-                  hasAccountViews={Boolean(renderAccountView)}
-                  hasCoupons={Boolean(renderCoupons)}
-                  hasGateStaff={Boolean(renderGateStaff)}
-                  onReplayTour={() => tour.setChooserOpen(true)}
-                  notificationsHint={renderNotificationsHint?.()}
-                />
-              )}
-            </div>
-          </div>
+          <PartnerPanelRoot
+            home={home}
+            homeCards={homeCards}
+            nav={nav}
+            segments={segments}
+            offerPages={offerPages}
+            items={itemsList}
+            itemsLoading={dataLoading}
+            catalogPart={catalogPart}
+            eventsVersion={eventsVersion}
+            agendaVersion={agendaVersion}
+            visitsCard={visitsCard}
+            renders={{
+              renderCoupons,
+              renderHomeTop,
+              renderAgora,
+              renderEarnings,
+              renderAccountView,
+              renderGateStaff,
+              renderNotificationsHint,
+            }}
+            onBack={() => goTo('explore')}
+            onVerify={planSheets.setVerifying}
+            onNewEvent={newEvent}
+            onNewListing={openNewListing}
+            onCatalogSegmentChange={(segment) => {
+              setCatalogSegment(segment);
+              setActiveTab(segment === 'events' ? 'events' : 'items');
+            }}
+            onOpenEstablishments={() => {
+              setCatalogSegment('places');
+              setActiveTab('items');
+              setPanelTab('catalog');
+            }}
+            onOpenAgendaItem={setAgendaItem}
+            onOpenGate={(item) => {
+              setAgendaGate(true);
+              setAgendaItem(item);
+            }}
+            onAgendaChanged={agendaChanged}
+            onAddSegment={() => setAddSegmentOpen(true)}
+            onReplayTour={() => tour.setChooserOpen(true)}
+          />
         }
         // Páginas por cima do painel (D33): barra fixa, mola e voltar arrastando.
         renderPage={(page) => ({
@@ -426,30 +318,20 @@ export function PartnerPanel({
         })}
       />
 
-      <AddSegmentSheet
-        open={addSegmentOpen}
-        onOpenChange={setAddSegmentOpen}
-        segments={segments.segments}
-        onChoose={openNewListing}
-      />
-
-      <ListingPlanFlow
+      <PartnerPanelSheets
+        home={home}
         items={itemsList}
         plans={subscriptionPlans ?? []}
-        verifying={verifyingListing}
-        onVerifyingChange={setVerifyingListing}
-        planListing={planListing}
-        onPlanListingChange={setPlanListing}
-        onClosedVerification={() => setVerificationVersion((version) => version + 1)}
-        onClosedPlan={checkout.bumpPlanVersion}
-        onSelectPaidPlan={(selection) => {
-          checkout.start(selection);
-        }}
-        renderSubscription={renderPlanSubscription}
-      />
-
-      {agendaItem &&
-        (agendaItem.kind === 'slot' ? renderSlotSheet : renderSessionSheet)?.({
+        planSheets={planSheets}
+        segments={segments.segments}
+        tabs={segments.tabs}
+        chapterLabel={chapterLabel}
+        tour={tour}
+        addSegmentOpen={addSegmentOpen}
+        onAddSegmentOpenChange={setAddSegmentOpen}
+        onNewListing={openNewListing}
+        onTabChange={nav.openTab}
+        agenda={{
           item: agendaItem,
           gate: agendaGate,
           onClose: () => {
@@ -457,41 +339,14 @@ export function PartnerPanel({
             setAgendaGate(false);
           },
           onChanged: agendaChanged,
-        })}
-
-      <EstablishmentFilterSheet
-        open={home.sheetOpen}
-        onOpenChange={home.setSheetOpen}
-        establishments={home.establishments}
-        pendingById={home.pendingById}
-        value={home.filter}
-        onChange={home.setFilter}
-        onCreate={() => openNewListing()}
+        }}
+        renders={{
+          renderPlanSubscription,
+          renderCheckoutModal,
+          renderSlotSheet,
+          renderSessionSheet,
+        }}
       />
-
-      {tour.open && (
-        <PartnerPanelTour
-          tabs={segments.tabs}
-          chapterLabel={chapterLabel}
-          startChapter={tour.startChapter}
-          onTabChange={nav.openTab}
-          onClose={tour.close}
-        />
-      )}
-      <PanelTourChooser
-        open={tour.chooserOpen}
-        onOpenChange={tour.setChooserOpen}
-        onStart={tour.replay}
-        tabs={segments.tabs}
-        chapterLabel={chapterLabel}
-      />
-
-      {renderCheckoutModal?.({
-        isOpen: checkout.open,
-        onClose: checkout.onClose,
-        ...checkout.selection,
-        onPaymentSuccess: checkout.onSuccess,
-      })}
     </PanelTimeZoneProvider>
   );
 }

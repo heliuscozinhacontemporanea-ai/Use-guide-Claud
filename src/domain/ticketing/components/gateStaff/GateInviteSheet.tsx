@@ -41,6 +41,7 @@ export function GateInviteSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('gateStaff.mine.inviteTitle')}
@@ -51,7 +52,7 @@ export function GateInviteSheet({
       }
     >
       <div className="space-y-4">
-        <ul className="rounded-2xl bg-sheet-card border border-sheet-card-line px-4 py-3 space-y-1.5 text-[14px] text-ink/80">
+        <ul className="rounded-card bg-sheet-card border border-sheet-card-line px-4 py-3 space-y-1.5 text-body text-ink">
           <li className="font-semibold text-ink first-letter:uppercase">{when}</li>
           <li>{t('gateStaff.mine.inviteScan')}</li>
           <li>{t('gateStaff.mine.inviteWhen')}</li>

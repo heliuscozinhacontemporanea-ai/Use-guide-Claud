@@ -12,7 +12,13 @@ function Sheet({ dismissible = true }: { dismissible?: boolean }) {
       <button type="button" onClick={() => setOpen(true)}>
         abrir
       </button>
-      <Dialog open={open} onOpenChange={setOpen} title="Detalhe" dismissible={dismissible}>
+      <Dialog
+        size="full"
+        open={open}
+        onOpenChange={setOpen}
+        title="Detalhe"
+        dismissible={dismissible}
+      >
         <p>conteúdo</p>
       </Dialog>
     </>
@@ -22,7 +28,7 @@ function Sheet({ dismissible = true }: { dismissible?: boolean }) {
 /** Folha mostrada só enquanto `show`: some de uma vez, sem a animação de saída. */
 function UnmountedSheet({ show }: { show: boolean }) {
   return show ? (
-    <Dialog open onOpenChange={() => undefined} title="Oferta">
+    <Dialog size="full" open onOpenChange={() => undefined} title="Oferta">
       <p>ações</p>
     </Dialog>
   ) : null;
@@ -71,5 +77,22 @@ describe('Dialog (D33)', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(openSheets()).toBe(0);
     expect(screen.queryByRole('button', { name: i18n.t('common.close') })).toBeNull();
+  });
+
+  it('dois tamanhos fixos (D38): meia com metade da tela, cheia presa logo abaixo da área segura', () => {
+    const { rerender } = render(
+      <Dialog size="half" open onOpenChange={() => undefined} title="Patrocinado">
+        <p>aviso</p>
+      </Dialog>
+    );
+    expect(screen.getByRole('dialog', { name: 'Patrocinado' }).style.height).toBe('50dvh');
+    rerender(
+      <Dialog size="full" open onOpenChange={() => undefined} title="Patrocinado">
+        <p>aviso</p>
+      </Dialog>
+    );
+    const full = screen.getByRole('dialog', { name: 'Patrocinado' });
+    expect(full.style.top).toMatch(/^\d+px$/);
+    expect(full.style.height).toBe('');
   });
 });

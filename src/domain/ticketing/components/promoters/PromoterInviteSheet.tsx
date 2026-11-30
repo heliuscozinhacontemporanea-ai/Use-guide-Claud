@@ -8,6 +8,7 @@ import { respondPromoterInviteUseCase } from '../../application/usecases/respond
 import type { MyPromotion } from '../../types/promoter';
 import { promoterEarningText } from '../../utils/promoterEarningText';
 import { promoterErrorKey } from '../../utils/promoterErrorKey';
+import { TextButton } from '../../../../ui/components/TextButton';
 
 /** Convite para divulgar (p27): o que ganha, quem paga e as regras, antes de aceitar (D27). */
 export function PromoterInviteSheet({
@@ -51,6 +52,7 @@ export function PromoterInviteSheet({
 
   return (
     <Dialog
+      size="full"
       open={promotion !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('promoters.invite.title')}
@@ -61,15 +63,15 @@ export function PromoterInviteSheet({
       }
     >
       <div className="space-y-4">
-        <dl className="p-4 rounded-2xl bg-sheet-card border border-sheet-card-line space-y-2">
+        <dl className="p-4 rounded-card bg-sheet-card border border-sheet-card-line space-y-2">
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-3">
-              <dt className="text-[15px] text-ink/70">{label}</dt>
-              <dd className="text-[15px] font-semibold text-ink text-right">{value}</dd>
+              <dt className="text-body text-ink-muted">{label}</dt>
+              <dd className="text-body font-semibold text-ink text-right">{value}</dd>
             </div>
           ))}
         </dl>
-        <p className="px-1 text-[15px] text-ink/70">{t('promoters.invite.rule')}</p>
+        <p className="px-1 text-body text-ink-muted">{t('promoters.invite.rule')}</p>
         {error && (
           <p role="alert">
             <StatusText tone="danger">{error}</StatusText>
@@ -84,14 +86,9 @@ export function PromoterInviteSheet({
           {t('promoters.invite.accept')}
         </button>
         <div className="flex justify-center">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void answer(false)}
-            className="press min-h-11 px-3 rounded-xl text-[15px] font-semibold text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50"
-          >
+          <TextButton tone="ink" disabled={busy} onClick={() => void answer(false)}>
             {t('promoters.invite.decline')}
-          </button>
+          </TextButton>
         </div>
       </div>
     </Dialog>

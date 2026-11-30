@@ -5,12 +5,12 @@ import { Dialog } from '../../../../ui/components/Dialog';
 import type { PartnerPayoutGroup } from '../../types/partnerHome';
 import { payoutTotals } from '../../utils/payoutFormat';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex justify-between gap-3">
-      <dt className="text-ink/70">{label}</dt>
+      <dt className="text-ink-muted">{label}</dt>
       <dd className={`text-right ${strong ? 'font-bold' : 'font-semibold'} text-ink`}>{value}</dd>
     </div>
   );
@@ -42,6 +42,7 @@ export function PartnerPayoutSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={
@@ -57,7 +58,7 @@ export function PartnerPayoutSheet({
       )}
     >
       <div className="space-y-4">
-        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-[15px]`}>
+        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-body`}>
           <Row label={t('partnerEarnings.sheet.sold')} value={money(totals.soldMinor)} />
           <Row
             label={t('partnerEarnings.sheet.fee', { percent })}
@@ -75,7 +76,7 @@ export function PartnerPayoutSheet({
             strong
           />
         </dl>
-        <ul className={`${BLOCK} divide-y divide-line overflow-hidden text-[15px]`}>
+        <ul className={`${BLOCK} divide-y divide-line overflow-hidden text-body`}>
           {group.lines.map((line) => (
             <li key={line.id} className="px-4 py-3 flex justify-between gap-3">
               <span className="text-ink min-w-0 break-words">
@@ -88,7 +89,7 @@ export function PartnerPayoutSheet({
           ))}
         </ul>
         {group.status !== 'paid' && (
-          <p className="px-1 text-[14px] text-ink/70">
+          <p className="px-1 text-body text-ink-muted">
             {t(
               group.status === 'held'
                 ? 'partnerEarnings.sheet.noteHeld'

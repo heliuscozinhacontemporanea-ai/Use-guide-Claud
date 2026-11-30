@@ -15,17 +15,16 @@ import { OccurrencePostponeDialog } from './manager/OccurrencePostponeDialog';
 import { OfflineSessionCard } from './manager/OfflineSessionCard';
 import { SessionEntriesSheet } from './manager/SessionEntriesSheet';
 import { SessionGateScreen, useSessionGate } from './manager/SessionGate';
+import { TextButton } from '../../../ui/components/TextButton';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
-const LINK =
-  'press min-h-11 px-2 rounded-xl text-[14px] font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
 function Lines({ rows }: { rows: Array<[string, string]> }) {
   return (
     <dl className={`${BLOCK} p-4 space-y-2`}>
       {rows.map(([label, value]) => (
-        <div key={label} className="flex justify-between gap-3 text-[14px]">
-          <dt className="text-ink/70">{label}</dt>
+        <div key={label} className="flex justify-between gap-3 text-body">
+          <dt className="text-ink-muted">{label}</dt>
           <dd className="text-ink font-semibold text-right">{value}</dd>
         </div>
       ))}
@@ -58,6 +57,7 @@ function GateSheet({
   return (
     <>
       <Dialog
+        size="full"
         open={!gateMode}
         onOpenChange={(open) => !open && onClose()}
         title={t('ticketSessions.sheet.gateTitle')}
@@ -78,7 +78,7 @@ function GateSheet({
             ]}
           />
           <OfflineSessionCard session={session} />
-          <p className="px-1 text-[13px] text-ink/70">{t('ticketSessions.sheet.offlineHint')}</p>
+          <p className="px-1 text-meta text-ink-muted">{t('ticketSessions.sheet.offlineHint')}</p>
           <button
             type="button"
             onClick={() => setGateMode(true)}
@@ -131,9 +131,11 @@ export function PartnerSessionSheet({
   const occurrences = useEventOccurrences(eventListingId);
   const sales = usePartnerEventSales(eventListingId, occurrenceId);
   const place = useEventPlace(eventListingId);
-  const [view, setView] = useState<'session' | 'gate' | 'postpone' | 'cancel' | 'entries'>(
-    startAtGate ? 'gate' : 'session'
-  );
+  // Páginas abertas por cima da sessão (D38); o adiar pode entrar por cima do cancelar.
+  const [gate, setGate] = useState(startAtGate);
+  const [entries, setEntries] = useState(false);
+  const [postponing, setPostponing] = useState(false);
+  const [canceling, setCanceling] = useState(false);
   const occurrence: EventOccurrence | undefined = occurrences.occurrences.find(
     (item) => item.id === occurrenceId
   );
@@ -164,112 +166,105 @@ export function PartnerSessionSheet({
     onClose();
   };
 
-  if (view === 'gate') {
-    return (
-      <GateSheet
-        occurrenceId={occurrenceId}
-        title={title}
-        description={description}
-        sold={sold}
-        courtesies={courtesies}
-        sales={sales}
-        onClose={() => (startAtGate ? onClose() : setView('session'))}
-      />
-    );
-  }
+  const gateSheet = gate && (
+    <GateSheet
+      occurrenceId={occurrenceId}
+      title={title}
+      description={description}
+      sold={sold}
+      courtesies={courtesies}
+      sales={sales}
+      onClose={() => (startAtGate ? onClose() : setGate(false))}
+    />
+  );
+  // Aberta pela portaria de "Agora": só a portaria, que fecha tudo ao sair.
+  if (startAtGate) return gateSheet || null;
   return (
-    <>
-      <Dialog
-        open={view === 'session'}
-        onOpenChange={(open) => !open && onClose()}
-        title={title}
-        description={description}
-      >
-        {occurrences.error ? (
-          <ListError message={t('ticketSessions.sheet.error')} onRetry={occurrences.reload} />
-        ) : !occurrence ? (
-          <ListLoading label={title} />
-        ) : (
-          <div className="space-y-4">
-            <Lines
-              rows={[
-                [
-                  t('ticketSessions.sheet.sold'),
-                  t('ticketSessions.sheet.enteredOf', {
-                    entered: sold,
-                    total: occurrence.capacity,
-                  }),
-                ],
-                ...(courtesies > 0
-                  ? [[t('courtesy.tabs.guests'), String(courtesies)] as [string, string]]
-                  : []),
-              ]}
+    <Dialog
+      size="full"
+      pages
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={title}
+      description={description}
+    >
+      {occurrences.error ? (
+        <ListError message={t('ticketSessions.sheet.error')} onRetry={occurrences.reload} />
+      ) : !occurrence ? (
+        <ListLoading label={title} />
+      ) : (
+        <div className="space-y-4">
+          <Lines
+            rows={[
+              [
+                t('ticketSessions.sheet.sold'),
+                t('ticketSessions.sheet.enteredOf', {
+                  entered: sold,
+                  total: occurrence.capacity,
+                }),
+              ],
+              ...(courtesies > 0
+                ? [[t('courtesy.tabs.guests'), String(courtesies)] as [string, string]]
+                : []),
+            ]}
+          />
+          <ListCard>
+            <ListRowButton
+              title={t('ticketSessions.entries.title')}
+              sub={t('ticketSessions.entries.open')}
+              aside={
+                <span className="shrink-0 text-body font-semibold text-ink tabular-nums">
+                  {sales.checkIns.length}
+                </span>
+              }
+              onClick={() => setEntries(true)}
             />
-            <ListCard>
-              <ListRowButton
-                title={t('ticketSessions.entries.title')}
-                sub={t('ticketSessions.entries.open')}
-                aside={
-                  <span className="shrink-0 text-[15px] font-semibold text-ink tabular-nums">
-                    {sales.checkIns.length}
-                  </span>
-                }
-                onClick={() => setView('entries')}
-              />
-            </ListCard>
-            {occurrence.status === 'scheduled' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setView('gate')}
-                  className={`${BUTTON_PRIMARY} w-full`}
-                >
-                  {t('ticketSessions.sheet.openGate')}
-                </button>
-                <div className="flex justify-center gap-6">
-                  <button
-                    type="button"
-                    onClick={() => setView('postpone')}
-                    className={`${LINK} text-ink/80`}
-                  >
-                    {t('ticketSessions.sheet.postpone')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setView('cancel')}
-                    className={`${LINK} text-danger`}
-                  >
-                    {t('ticketSessions.sheet.cancel')}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-      </Dialog>
+          </ListCard>
+          {occurrence.status === 'scheduled' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setGate(true)}
+                className={`${BUTTON_PRIMARY} w-full`}
+              >
+                {t('ticketSessions.sheet.openGate')}
+              </button>
+              <div className="flex justify-center gap-6">
+                <TextButton tone="ink" onClick={() => setPostponing(true)}>
+                  {t('ticketSessions.sheet.postpone')}
+                </TextButton>
+                <TextButton tone="danger" onClick={() => setCanceling(true)}>
+                  {t('ticketSessions.sheet.cancel')}
+                </TextButton>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {gateSheet}
       <SessionEntriesSheet
-        open={view === 'entries'}
+        open={entries}
         eventListingId={eventListingId}
         occurrenceId={occurrenceId}
         description={`${title} · ${description}`}
-        onClose={() => setView('session')}
+        onClose={() => setEntries(false)}
       />
       <OccurrencePostponeDialog
         eventListingId={eventListingId}
-        occurrence={view === 'postpone' ? (occurrence ?? null) : null}
+        occurrence={postponing ? (occurrence ?? null) : null}
         paidOrders={paidOrders}
         place={place}
-        onClose={() => setView('session')}
+        onClose={() => setPostponing(false)}
         onDone={done}
       />
       <OccurrenceCancelDialog
         eventListingId={eventListingId}
-        occurrence={view === 'cancel' ? (occurrence ?? null) : null}
+        occurrence={canceling ? (occurrence ?? null) : null}
         paidOrders={paidOrders}
-        onClose={() => setView('session')}
+        onClose={() => setCanceling(false)}
         onDone={done}
-        onPostponeInstead={() => setView('postpone')}
+        onPostponeInstead={() => setPostponing(true)}
       />
-    </>
+    </Dialog>
   );
 }

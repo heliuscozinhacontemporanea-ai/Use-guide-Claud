@@ -19,6 +19,7 @@ export function PartnerCardGallery({
   const { t } = useTranslation();
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={onOpenChange}
       title={t('partnerPanel.cards.addTitle')}
@@ -36,22 +37,22 @@ export function PartnerCardGallery({
                   onAdd(id);
                   onOpenChange(false);
                 }}
-                className="press w-full px-4 py-3 min-h-16 rounded-2xl bg-sheet-card border border-sheet-card-line flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                className="press w-full px-4 py-3 min-h-16 rounded-card bg-sheet-card border border-sheet-card-line flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50"
               >
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[15px] font-semibold text-ink">
+                  <span className="block text-body font-semibold text-ink">
                     {t(`partnerPanel.cards.${id}.title`)}
                   </span>
-                  <span className="block text-[13px] text-ink/70">
+                  <span className="block text-meta text-ink-muted">
                     {t(`partnerPanel.cards.${id}.description`)}
                   </span>
                 </span>
-                <span className="text-[12px] text-ink/70 shrink-0">
+                <span className="text-caption text-ink-muted shrink-0">
                   {t(`partnerPanel.cards.size.${PARTNER_HOME_CARD_SIZE[id]}`)}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="w-9 h-9 shrink-0 rounded-full bg-teal-400 text-slate-950 flex items-center justify-center"
+                  className="w-9 h-9 shrink-0 rounded-full bg-accent-soft text-accent flex items-center justify-center"
                 >
                   <Plus size={18} />
                 </span>

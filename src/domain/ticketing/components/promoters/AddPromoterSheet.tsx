@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { Dialog } from '../../../../ui/components/Dialog';
 import { StatusText } from '../../../../ui/components/StatusText';
-import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { BUTTON_PRIMARY, INPUT } from '../../../../ui/styles/controls';
 import type { UsernameProfile } from '../../../user';
 import { invitePromoterUseCase } from '../../application/usecases/invitePromoterUseCase';
 import type { PromoterEarning } from '../../types/promoter';
@@ -11,9 +11,6 @@ import { promoterErrorKey } from '../../utils/promoterErrorKey';
 import { UsernamePicker } from '../shared/UsernamePicker';
 
 type EarningType = PromoterEarning['type'];
-
-const INPUT =
-  'w-full min-h-12 px-4 rounded-2xl bg-transparent border border-line text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50';
 
 /** Porcentagem digitada ("10" ou "7,5") em pontos-base; null quando não vale. */
 function percentToBasisPoints(raw: string): number | null {
@@ -90,7 +87,7 @@ export function AddPromoterSheet({
     return (
       <div
         key={value}
-        className="p-4 rounded-2xl border space-y-3 bg-sheet-card border-sheet-card-line"
+        className="p-4 rounded-card border space-y-3 bg-sheet-card border-sheet-card-line"
       >
         <label className="flex items-start gap-3 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-400/50 rounded-xl">
           <input
@@ -102,8 +99,8 @@ export function AddPromoterSheet({
             className="mt-1 w-5 h-5 shrink-0 accent-teal-400"
           />
           <span className="min-w-0">
-            <span className="block text-[17px] font-semibold text-ink">{title}</span>
-            <span className="block text-[15px] text-ink/70">{hint}</span>
+            <span className="block text-title font-semibold text-ink">{title}</span>
+            <span className="block text-body text-ink-muted">{hint}</span>
           </span>
         </label>
         {checked && (
@@ -126,7 +123,7 @@ export function AddPromoterSheet({
                   }
                   className={INPUT}
                 />
-                <span className="text-[17px] text-ink" aria-hidden="true">
+                <span className="text-title text-ink" aria-hidden="true">
                   %
                 </span>
               </>
@@ -151,6 +148,7 @@ export function AddPromoterSheet({
 
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('promoters.sheet.title')}
@@ -168,7 +166,7 @@ export function AddPromoterSheet({
           onError={searchFailed}
         />
         <fieldset className="space-y-3">
-          <legend className="px-1 mb-2 text-[15px] font-semibold text-ink">
+          <legend className="px-1 mb-2 text-body font-semibold text-ink">
             {t('promoters.sheet.earningLegend')}
           </legend>
           {option(
@@ -179,7 +177,7 @@ export function AddPromoterSheet({
           {option('per_ticket', t('promoters.sheet.perTicket'), t('promoters.sheet.perTicketHint'))}
           {option('flat_fee', t('promoters.sheet.flatFee'), t('promoters.sheet.flatFeeHint'))}
         </fieldset>
-        <p className="px-1 text-[15px] text-ink/70">{t('promoters.sheet.rule')}</p>
+        <p className="px-1 text-body text-ink-muted">{t('promoters.sheet.rule')}</p>
         {error && (
           <p role="alert">
             <StatusText tone="danger">{error}</StatusText>

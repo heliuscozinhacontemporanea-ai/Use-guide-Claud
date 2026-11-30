@@ -1,12 +1,9 @@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../../ui/components/Dialog';
-import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
+import { BUTTON_DANGER, BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import type { PartnerSlot } from '../../types/bookings';
 import { formatSlotDateTime } from '../../utils/dates';
-
-const BUTTON_DANGER =
-  'press min-h-11 px-4 rounded-xl bg-danger-soft border border-danger-line text-danger text-xs font-bold cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50';
 
 /**
  * Cancelar com vagas vendidas gera multa de 20% para o CNPJ (D14); a tela mostra a multa e oferece
@@ -30,6 +27,7 @@ export function SlotCancelDialog({
 
   return (
     <Dialog
+      size="full"
       open={slot !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('bookings.slots.cancelTitle')}
@@ -39,17 +37,19 @@ export function SlotCancelDialog({
         <div className="space-y-4">
           {sold > 0 ? (
             <>
-              <p className="text-sm text-ink">
+              <p className="text-body text-ink">
                 {t('bookings.slots.cancelWithSales', { count: sold })}
               </p>
-              <p className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger">
+              <p className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger">
                 <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
                 {t('bookings.slots.cancelPenalty')}
               </p>
-              <p className="text-xs text-ink/70">{t('bookings.slots.cancelForceMajeure')}</p>
+              <p className="text-caption text-ink-muted">
+                {t('bookings.slots.cancelForceMajeure')}
+              </p>
             </>
           ) : (
-            <p className="text-sm text-ink">{t('bookings.slots.cancelNoSales')}</p>
+            <p className="text-body text-ink">{t('bookings.slots.cancelNoSales')}</p>
           )}
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <button type="button" onClick={onClose} className={BUTTON_SECONDARY}>

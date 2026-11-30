@@ -51,6 +51,7 @@ export function StaffGateSheet({
   return (
     <>
       <Dialog
+        size="full"
         open={!gateMode}
         onOpenChange={(open) => !open && onClose()}
         title={t('gateStaff.mine.gateTitle')}
@@ -58,12 +59,12 @@ export function StaffGateSheet({
       >
         <div className="space-y-4">
           {counts && (
-            <p className="rounded-2xl bg-sheet-card border border-sheet-card-line px-4 py-3 text-[15px] font-semibold text-ink">
+            <p className="rounded-card bg-sheet-card border border-sheet-card-line px-4 py-3 text-body font-semibold text-ink">
               {t('gateStaff.mine.entered', { entered: counts.entered, total: counts.total })}
             </p>
           )}
           <OfflineSessionCard session={session} />
-          <p className="px-1 text-[13px] text-ink/70">{t('ticketSessions.sheet.offlineHint')}</p>
+          <p className="px-1 text-meta text-ink-muted">{t('ticketSessions.sheet.offlineHint')}</p>
           <button
             type="button"
             onClick={() => setGateMode(true)}

@@ -7,7 +7,7 @@ import { StatusText } from '../../../../ui/components/StatusText';
 import type { PartnerEventOrder } from '../../types/partnerHome';
 import { ORDER_TONE, sessionLabel } from '../../utils/eventSalesFormat';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
 /** Folha do pedido (p12): o que foi comprado e a situação do reembolso. */
 export function PartnerOrderSheet({
@@ -47,6 +47,7 @@ export function PartnerOrderSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={`${order.buyerName ?? t('partnerCatalog.event.buyer')} · ${t('partnerCatalog.event.tickets', { count: order.tickets })}`}
@@ -56,10 +57,10 @@ export function PartnerOrderSheet({
       })}
     >
       <div className="space-y-4">
-        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-[15px]`}>
+        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-body`}>
           {order.lines.map((line) => (
             <div key={`${line.name}-${line.unitPriceMinor}`} className="flex justify-between gap-3">
-              <dt className="text-ink/70">{t('partnerCatalog.order.ticket')}</dt>
+              <dt className="text-ink-muted">{t('partnerCatalog.order.ticket')}</dt>
               <dd className="font-semibold text-ink text-right">
                 {line.quantity > 1 ? `${line.quantity} × ` : ''}
                 {line.name} · {money(line.unitPriceMinor)}
@@ -68,13 +69,13 @@ export function PartnerOrderSheet({
           ))}
           {order.serviceFeeMinor > 0 && (
             <div className="flex justify-between gap-3">
-              <dt className="text-ink/70">{t('partnerCatalog.order.serviceFee')}</dt>
+              <dt className="text-ink-muted">{t('partnerCatalog.order.serviceFee')}</dt>
               <dd className="font-semibold text-ink">{money(order.serviceFeeMinor)}</dd>
             </div>
           )}
           {order.paymentMethod && (
             <div className="flex justify-between gap-3">
-              <dt className="text-ink/70">{t('partnerCatalog.order.paidWith')}</dt>
+              <dt className="text-ink-muted">{t('partnerCatalog.order.paidWith')}</dt>
               <dd className="font-semibold text-ink">
                 {t(`partnerCatalog.order.method.${order.paymentMethod}`)}
               </dd>
@@ -82,7 +83,7 @@ export function PartnerOrderSheet({
           )}
           {session && (
             <div className="flex justify-between gap-3">
-              <dt className="text-ink/70">{t('partnerCatalog.order.session')}</dt>
+              <dt className="text-ink-muted">{t('partnerCatalog.order.session')}</dt>
               <dd className="font-semibold text-ink text-right">
                 {sessionLabel(session.startsAt, locale)}
               </dd>
@@ -93,7 +94,7 @@ export function PartnerOrderSheet({
           <StatusText tone={ORDER_TONE[order.status]}>
             {t(`partnerCatalog.event.status.${order.status}`)}
           </StatusText>
-          {refundText && <p className="text-[15px] text-ink/80">{refundText}</p>}
+          {refundText && <p className="text-body text-ink">{refundText}</p>}
         </section>
       </div>
     </Dialog>

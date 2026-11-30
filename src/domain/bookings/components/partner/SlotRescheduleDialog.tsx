@@ -54,6 +54,7 @@ export function SlotRescheduleDialog({
 
   return (
     <Dialog
+      size="full"
       open={slot !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('bookings.slots.rescheduleTitle')}
@@ -61,11 +62,11 @@ export function SlotRescheduleDialog({
     >
       {slot && (
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <p className="text-xs font-bold text-ink/80">
+          <p className="text-caption font-bold text-ink">
             {formatSlotDateTime(slot.startsAt, i18n.language, place?.timeZone)}
           </p>
           <div className="space-y-1.5">
-            <label htmlFor={`${id}-when`} className="text-xs font-bold text-ink">
+            <label htmlFor={`${id}-when`} className="text-caption font-bold text-ink">
               {t('bookings.slots.newDateTime')}
             </label>
             <input
@@ -77,13 +78,13 @@ export function SlotRescheduleDialog({
               className={INPUT}
             />
             {zoneNote && (
-              <p id={`${id}-tz`} className="text-[11px] text-ink/70">
+              <p id={`${id}-tz`} className="text-caption text-ink-muted">
                 {zoneNote}
               </p>
             )}
           </div>
           <div className="space-y-1.5">
-            <label htmlFor={`${id}-reason`} className="text-xs font-bold text-ink">
+            <label htmlFor={`${id}-reason`} className="text-caption font-bold text-ink">
               {t('bookings.slots.rescheduleReason')}
             </label>
             <textarea
@@ -95,14 +96,14 @@ export function SlotRescheduleDialog({
               aria-describedby={`${id}-reason-hint`}
               className={`${INPUT} py-2`}
             />
-            <p id={`${id}-reason-hint`} className="text-[11px] text-ink/70">
+            <p id={`${id}-reason-hint`} className="text-caption text-ink-muted">
               {t('bookings.slots.rescheduleReasonHint')}
             </p>
           </div>
           {error && (
             <p
               role="alert"
-              className="p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger"
+              className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
             >
               {error}
             </p>

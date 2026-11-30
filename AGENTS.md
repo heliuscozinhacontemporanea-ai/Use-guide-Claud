@@ -844,7 +844,8 @@ Ao tocar qualquer arquivo do escopo (§0.2), o agente DEVE passar por **todas** 
 1. Para cada arquivo tocado, cada determinação recebe um de três resultados: **ok** (verificado, com a prova; o que estava errado foi corrigido), **não se aplica** (com o motivo em poucas palavras) ou **débito** (com o número em `docs/arquitetura/debitos.md` e qual das exceções do item 3 o justifica). Pular sem registrar é proibido.
 2. A entrega (§16.3, item 6) traz a tabela por arquivo. Determinações "não se aplica" iguais em vários arquivos PODEM ser agrupadas numa linha.
 3. O que estava errado no arquivo antes de tocá-lo também conta e DEVE ser corrigido na mesma tarefa. Débito só é permitido quando a correção (a) precisa de autorização pelo §15 e ela foi negada ou ainda não veio, (b) depende de algo que ainda não existe e cuja criação também cai no §15, ou (c) exige mudar arquivos fora da tarefa; nesse caso, corrige-se a parte do arquivo tocado e registra-se o restante.
-4. Determinação que dispara o §15 (dinheiro, dados, segurança, dependência, comportamento visível, ação irreversível) para o trabalho até a resposta do responsável.
+4. Antes de mexer no arquivo, o agente DEVE procurar em `docs/arquitetura/debitos.md` e no `DESIGN.md` §15 todo débito que cite o arquivo (pelo caminho ou pelo nome do componente) e resolvê-lo na mesma tarefa, com as mesmas exceções do item 3. O débito resolvido é marcado como resolvido, com a data, e aparece na entrega (§16.3, item 5).
+5. Determinação que dispara o §15 (dinheiro, dados, segurança, dependência, comportamento visível, ação irreversível) para o trabalho até a resposta do responsável.
 
 ### A1 · Ambientes e configuração (§2)
 

@@ -30,6 +30,7 @@ export function NoCodeCheckInDialog({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('serviceProof.partner.noCode')}

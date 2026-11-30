@@ -36,6 +36,7 @@ export function DebtPaymentDialog({
 
   return (
     <Dialog
+      size="full"
       open={debt !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('receivables.payDialog.title')}
@@ -44,7 +45,7 @@ export function DebtPaymentDialog({
       {error ? (
         <p
           role="alert"
-          className="p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger"
+          className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
         >
           {error}
         </p>

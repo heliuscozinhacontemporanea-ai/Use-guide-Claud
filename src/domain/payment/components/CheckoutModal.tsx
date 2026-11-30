@@ -42,9 +42,9 @@ export function CheckoutModal({
 
   return (
     <Dialog
+      size="full"
       open={isOpen}
       onOpenChange={(open) => !open && handleClose()}
-      nested
       title={t('payment.checkout.title')}
       description={itemName}
     >

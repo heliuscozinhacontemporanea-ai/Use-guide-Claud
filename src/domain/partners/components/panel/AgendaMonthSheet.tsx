@@ -15,7 +15,7 @@ import {
 } from '../../utils/agendaCalendar';
 
 const ARROW =
-  'press w-11 h-11 rounded-xl flex items-center justify-center text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50';
+  'press w-11 h-11 rounded-xl flex items-center justify-center text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50';
 
 /** Calendário do mês (aberto pelo nome do mês na Agenda): o dia escolhido abre a semana dele. */
 export function AgendaMonthSheet({
@@ -52,6 +52,7 @@ export function AgendaMonthSheet({
     );
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={onOpenChange}
       title={capitalizeFirst(
@@ -88,7 +89,7 @@ export function AgendaMonthSheet({
         </div>
         <div className="grid grid-cols-7 gap-1 text-center" aria-hidden="true">
           {weekdays.map((label, index) => (
-            <span key={`${label}-${index}`} className="text-[11px] text-ink/60">
+            <span key={`${label}-${index}`} className="text-caption text-ink-muted">
               {label}
             </span>
           ))}
@@ -119,17 +120,17 @@ export function AgendaMonthSheet({
                   onOpenChange(false);
                 }}
                 className={cn(
-                  'press min-h-11 rounded-2xl flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50',
-                  isSelected ? 'bg-ink text-app' : outside ? 'text-ink/40' : 'text-ink'
+                  'press min-h-11 rounded-card flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                  isSelected ? 'bg-ink text-app' : outside ? 'text-ink-subtle' : 'text-ink'
                 )}
               >
-                <span className="text-[15px] font-semibold">
+                <span className="text-body font-semibold">
                   {formatBusinessDate(iso, i18n.language, { day: 'numeric' }, timeZone)}
                 </span>
                 <span
                   className={cn(
                     'w-1.5 h-1.5 rounded-full',
-                    hasItems ? 'bg-teal-400' : 'bg-transparent'
+                    hasItems ? 'bg-accent' : 'bg-transparent'
                   )}
                 />
               </button>

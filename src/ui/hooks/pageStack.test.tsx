@@ -1,6 +1,7 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createPageStack, usePageStack } from './pageStack';
+import { PushStack } from '../layouts/stack/PushStack';
+import { createPageStack, type PageStack, usePageStack } from './pageStack';
 
 describe('createPageStack', () => {
   afterEach(() => window.history.replaceState(null, ''));
@@ -81,5 +82,38 @@ describe('createPageStack · replace', () => {
     const { result } = renderHook(() => usePageStack(stack));
     act(() => stack.replace('horários'));
     expect(result.current).toEqual([]);
+  });
+});
+
+/** Painel com as páginas por cima, como o do parceiro. */
+function Panel({ stack }: { stack: PageStack<string> }) {
+  const pages = usePageStack(stack);
+  return (
+    <PushStack
+      backLabel="Voltar"
+      onBack={stack.back}
+      entries={[
+        { key: 'raiz', navBar: false, bare: true, render: () => <p>início</p> },
+        ...pages.map((page, index) => ({
+          key: `${page}-${index}`,
+          title: page,
+          navBar: true,
+          render: () => <p>{page}</p>,
+        })),
+      ]}
+    />
+  );
+}
+
+describe('createPageStack · < da barra (bug de 2026-11-30)', () => {
+  afterEach(() => window.history.replaceState(null, ''));
+
+  it('tocar no < da página volta só uma página, não ao início do painel', async () => {
+    const stack = createPageStack<string>('painel');
+    render(<Panel stack={stack} />);
+    act(() => stack.push('Passeios'));
+    act(() => stack.push('Oferta'));
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(stack.getPages()).toEqual(['Passeios']));
   });
 });

@@ -70,6 +70,7 @@ export function GateStaffMemberSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={member.displayName ?? t('gateStaff.owner.noName')}
@@ -78,15 +79,15 @@ export function GateStaffMemberSheet({
         .join(' · ')}
     >
       <div className="space-y-3">
-        <dl className="rounded-2xl bg-sheet-card border border-sheet-card-line px-4 py-3 space-y-2 text-[15px]">
+        <dl className="rounded-card bg-sheet-card border border-sheet-card-line px-4 py-3 space-y-2 text-body">
           {rows.map(([label, value, tone]) => (
             <div key={label} className="flex justify-between gap-3">
-              <dt className="text-ink/70">{label}</dt>
+              <dt className="text-ink-muted">{label}</dt>
               <dd className={`text-right font-semibold ${tone ?? 'text-ink'}`}>{value}</dd>
             </div>
           ))}
         </dl>
-        <p className="px-1 text-[13px] text-ink/70">
+        <p className="px-1 text-meta text-ink-muted">
           {t(active ? 'gateStaff.member.removeHint' : 'gateStaff.member.cancelHint')}
         </p>
         {error && (
