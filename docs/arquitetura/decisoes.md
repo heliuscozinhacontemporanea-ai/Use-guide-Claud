@@ -794,3 +794,17 @@ Proposta: `propostas/explorar-v3-unificada.md` (junta a v1 `explorar-vitrine.md`
     - **Nota no anúncio (2026-11-30, pedido do responsável):** sai o cartão de resumo "Avaliações ★ 4,5 (2)" do fim do anúncio; o único resumo é a linha abaixo da foto, com a nota, a estrela e o total entre parênteses ("4,5 ★ (23)", separador decimal do idioma ativo). O leitor de tela ouve o total por extenso ("23 avaliações"). A seção de avaliações começa só com o título.
     - **Ícones da barra (2026-11-30, pedido do responsável):** Experiências com `Tickets` e Serviços com `Luggage` (Lucide); Explorar continua com a bússola.
     - **Região e "Novo no Use Guide" no cartão (2026-11-30, recomendação e texto do DESIGN.md §8 autorizados):** o cartão de vitrine e a busca mostram a nota (se houver), o tipo, a região (destino do Use Guide ou, fora deles, a cidade) e a duração ou data do evento; o "Novo no Use Guide" só aparece sem avaliações e nos primeiros 60 dias depois da publicação. O servidor grava `publishedAt` (ISO em UTC, campo público) na primeira publicação do anúncio e do evento; pausar, despublicar e publicar de novo mantêm a data (pergunta do responsável). Sem migração antes da liberação: o que já está publicado fica sem a data até ser publicado de novo. Atalho "O que fazer" da página do destino com o ícone `Tickets`. Prancha `propostas/explorar-v3-unificada/decisoes-fase-a/d25-regiao-novo.jpg`.
+
+## D38 — Folhas em dois tamanhos e uma folha por vez (2026-11-30)
+
+Pedido do responsável (vídeo da folha "Verificação do estabelecimento", que subia até o "Carregando", parava e pulava para o alto quando os dados chegavam). A causa: a altura de cada folha era a do conteúdo, e o conteúdo crescia depois de aberta. **Regras aprovadas em 2026-11-30:**
+
+1. **Dois tamanhos**, escolhidos para cada folha e fixos do começo ao fim: **meia** (50% da altura da tela) e **cheia** (até logo abaixo da área segura, a mesma altura da folha do Perfil).
+2. **Meia** só para conteúdo curto que não muda (aviso, confirmação com escolha, compartilhar), com a ação principal no pé. Precisa caber sem rolar em francês numa tela de 320 × 568.
+3. **Cheia** para formulário (o teclado do iPhone ocupa metade da tela), lista, conteúdo que vem do servidor e folha com páginas.
+4. O carregando aparece **dentro** da folha (skeleton com a forma do conteúdo); a folha não cresce, não encolhe e não pula. A meia folha não estica arrastando.
+5. **Uma folha por vez:** uma ação dentro de uma folha abre página dentro dela (entra da direita, com o `<` voltando), como no Perfil. Folha que pode abrir páginas é cheia. Exceções: confirmação do que não se desfaz (`ConfirmDialog`, no centro); câmera e modo portaria (tela cheia); login vira página só quando é pedido de dentro de uma folha.
+
+Pranchas em `propostas/folhas/`: `d26-folhas.jpg` (prints de hoje e do protótipo), `d26-tabela.jpg` (as 63 folhas classificadas: 2 meias, 41 cheias, 18 páginas, 1 alerta, 1 sem uso; 23 passam a abrir como página em pelo menos um caminho) e `d26-texto-design.jpg` (texto proposto para o DESIGN.md §7, §8, §9.1, §14.1 e §16 V6).
+
+**Em aberto:** aprovação da classificação da tabela e autorização do texto do DESIGN.md. Implementação em duas fases, depois disso: fase 1, o `Dialog` exige o tamanho e mostra o carregando dentro (tira o tranco em todo o app); fase 2, as folhas abertas de dentro de outra folha viram páginas.
