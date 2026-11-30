@@ -83,7 +83,9 @@ export function ShowcaseCard({
           rememberTappedCard(event.currentTarget);
           onClick();
         }}
-        className="press block w-full h-full text-left overflow-hidden rounded-card bg-surface border border-line select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        // Coluna a partir do topo: no carrossel o cartão estica até o mais alto, e o botão centralizava o
+        // conteúdo na vertical, descendo a foto ~11 px nos mais baixos (print de 2026-11-30).
+        className="press flex flex-col w-full h-full text-left overflow-hidden rounded-card bg-surface border border-line select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         <span
           {...{ [LISTING_PHOTO_ATTR]: '' }}

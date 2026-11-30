@@ -80,6 +80,15 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('no carrossel o cartão estica: o conteúdo começa no topo, sem a foto descer', () => {
+    render(<ShowcaseCard item={TOUR} onClick={vi.fn()} />);
+    // Botão em bloco centraliza o conteúdo na vertical quando fica mais alto que ele (print de
+    // 2026-11-30: foto 11 px abaixo da borda nos cartões mais baixos do carrossel).
+    const card = screen.getByRole('button', { name: /Lagoa do Paraíso/ });
+    expect(card).toHaveClass('flex', 'flex-col', 'h-full');
+    expect(card).not.toHaveClass('block');
+  });
+
   it('sem resumo do servidor, o cartão fica sem preço', () => {
     render(<ShowcaseCard item={{ ...TOUR, cardSummary: undefined }} onClick={vi.fn()} />);
     expect(screen.getByRole('button').textContent).not.toContain('a partir de');
