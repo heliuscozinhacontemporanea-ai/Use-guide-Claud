@@ -62,8 +62,9 @@ Cada uma tem texto (`text-x`), fundo suave (`bg-x-soft`) e borda (`border-x-line
 | Perigo | `danger` | `#fda4af` | `#9f1239` | erro, cancelar, excluir, recusado |
 | Selo verificado | `seal` | `#93c5fd` | `#1d4ed8` | estabelecimento verificado |
 | Área do parceiro | `partner` (+ `soft`, `line`, `fill`) | `#818cf8` | `#4338ca` | convite "Seja parceiro", apresentação, cadastro, título e ícone do topo do painel; as ações do painel continuam verdes |
+| Avaliação | `star` | `#fbbf24` | `#b45309` | estrelas de avaliação (só o ícone; o número da nota fica em `ink`) |
 
-**Exceções aprovadas ✅:** estrelas de avaliação amarelas (D19); Stripe usa o verde de ação como `colorPrimary` (D26); modo portaria sempre escuro (`.ug-force-dark`, D21).
+**Exceções aprovadas ✅:** estrelas de avaliação amarelas, pelo token `star` (D19; no claro, âmbar escuro para passar 3:1, 2026-11-30); Stripe usa o verde de ação como `colorPrimary` (D26); modo portaria sempre escuro (`.ug-force-dark`, D21).
 
 **Proibido ✅:** gradiente, padrão ou linha decorativa no fundo; cor só para enfeitar; status como caixa com borda (status é texto com ponto, `StatusText`).
 
@@ -77,6 +78,7 @@ Cada uma tem texto (`text-x`), fundo suave (`bg-x-soft`) e borda (`border-x-line
 | `ink` 50% | 5,4 / 5,1 | **3,1 / 3,2 (reprova)** |
 | `ink` 40% | 3,8 / 3,8 (só texto grande) | **2,4 (reprova)** |
 | cores de significado | 5,5 a 15,5 | 4,7 a 7,4 |
+| `star` (ícone, mínimo 3:1) | 11,6 / 9,8 | 4,3 / 4,7 |
 
 ⚠️ A mesma classe (`text-ink/50`, `text-white/50`) passa no escuro e **reprova no claro**. A regra antiga (AGENTS.md §11.2) só media o escuro.
 
@@ -225,7 +227,7 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 ## 8. Padrões de tela ✅
 
 * **Topo (páginas internas):** `BackButton` (chevron) à esquerda, título da tela, no máximo uma ação em ícone à direita. Barra fixa com vidro só quando o conteúdo rola por baixo.
-* **Topo principal** (Explorar, Experiências, Serviços e suas categorias): Perfil e atalho do painel à esquerda, busca e avisos à direita, todos como ícones sem fundo de 24 px (toque de 44 px). O título grande da tela fica abaixo dos ícones; ao rolar, o topo vira barra fixa com vidro e o nome da tela aparece no meio dela. Com "reduzir movimento", o nome só esmaece (D37).
+* **Topo principal** (Explorar, Experiências, Serviços e suas categorias): Perfil e atalho do painel à esquerda, busca e avisos à direita, todos como ícones sem fundo de 24 px (toque de 44 px). O título grande da tela fica abaixo dos ícones; ao rolar, o topo vira barra fixa com vidro e o nome da tela aparece no meio dela. Com "reduzir movimento", o nome só esmaece (D37). Na tela com a busca em pílula (Explorar), a lupa não se repete: some enquanto a pílula está à vista e aparece na barra de vidro quando ela passa por baixo do topo (2026-11-30).
 * **Topo de uma folha com várias telas (D33):** barra fixa da folha, fora das páginas: `<` à esquerda em **todas** as telas, na mesma altura (na primeira, fecha a folha), título centralizado em `text-title` (cortado com reticências entre o `<` e a ação da direita) e no máximo uma ação em ícone à direita.
 * **Perfil (D33):** o menu do perfil abre como folha de baixo, com o fundo virando cartão (substitui o menu lateral da D19; o conteúdo continua o mesmo). A primeira tela da folha tem o título "Perfil".
 * **Cartão:** foto ou ícone, o que é (título), quando (linha `meta`), identificador discreto logo abaixo do nome (ex.: código do pedido), e no máximo uma linha separada por divisória com o que fazer agora.
