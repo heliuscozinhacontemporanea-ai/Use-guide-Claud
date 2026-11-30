@@ -59,6 +59,7 @@ export function PromoterRowSheet({
   return (
     <>
       <Dialog
+        size="full"
         open={row !== null && !asking}
         onOpenChange={(open) => !open && onClose()}
         title={row?.promoter.username ? `@${row.promoter.username}` : t('promoters.tab')}
@@ -71,11 +72,11 @@ export function PromoterRowSheet({
                 {t(`promoters.status.${row.status === 'invited' ? 'invited' : 'ended'}`)}
               </StatusText>
             )}
-            <dl className="rounded-2xl bg-sheet-card border border-sheet-card-line divide-y divide-line">
+            <dl className="rounded-card bg-sheet-card border border-sheet-card-line divide-y divide-line">
               {lines.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-3 px-4 py-3">
-                  <dt className="text-[15px] text-ink/70">{label}</dt>
-                  <dd className="text-[15px] text-ink text-right">{value}</dd>
+                  <dt className="text-body text-ink-muted">{label}</dt>
+                  <dd className="text-body text-ink text-right">{value}</dd>
                 </div>
               ))}
             </dl>

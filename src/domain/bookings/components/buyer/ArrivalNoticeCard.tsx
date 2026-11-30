@@ -1,9 +1,10 @@
 import { Ticket } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ConfirmDialog } from '../../../../ui/components/ConfirmDialog';
 import { Dialog } from '../../../../ui/components/Dialog';
 import { StatusText } from '../../../../ui/components/StatusText';
-import { BUTTON_DANGER, BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
+import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { respondToArrivalUseCase } from '../../application/usecases/respondToArrivalUseCase';
 import type { ArrivalResponse, BookingSummary } from '../../types/bookings';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
@@ -12,7 +13,7 @@ import { BookingCheckInPass } from './BookingCheckInPass';
 
 /**
  * Aviso "chegou" no topo de Minhas reservas (p45, D27): "Seu código" abre o código e as respostas
- * aparecem no cartão do parceiro. "Não vou mais" confirma numa folha que diz que é ausência (p46).
+ * aparecem no cartão do parceiro. "Não vou mais" confirma num alerta que diz que é ausência (p46, D38).
  */
 export function ArrivalNoticeCard({
   booking,
@@ -47,18 +48,18 @@ export function ArrivalNoticeCard({
   return (
     <section
       aria-labelledby={`arrival-${booking.id}`}
-      className="p-4 rounded-[20px] bg-surface border border-line space-y-4"
+      className="p-4 rounded-card bg-surface border border-line space-y-4"
     >
       <div className="space-y-2">
-        <h3 id={`arrival-${booking.id}`} className="text-[17px] font-semibold text-ink">
+        <h3 id={`arrival-${booking.id}`} className="text-title font-semibold text-ink">
           {business ? t('arrivalNotice.title', { business }) : t('arrivalNotice.titleFallback')}
         </h3>
-        <p className="text-[15px] text-ink/70">{t('arrivalNotice.message')}</p>
+        <p className="text-body text-ink-muted">{t('arrivalNotice.message')}</p>
       </div>
       <button
         type="button"
         onClick={() => setShowCode(true)}
-        className="press min-h-11 px-4 rounded-2xl bg-accent-soft text-accent text-[15px] font-semibold inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+        className="press min-h-11 px-4 rounded-card bg-accent-soft text-accent text-body font-semibold inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-teal-400/50"
       >
         <Ticket size={18} aria-hidden="true" />
         {t('arrivalNotice.yourCode')}
@@ -84,9 +85,10 @@ export function ArrivalNoticeCard({
           {t('arrivalNotice.notGoing')}
         </button>
       </div>
-      {error && !asking && <StatusText tone="danger">{t('arrivalNotice.error')}</StatusText>}
+      {error && <StatusText tone="danger">{t('arrivalNotice.error')}</StatusText>}
 
       <Dialog
+        size="full"
         open={showCode}
         onOpenChange={setShowCode}
         title={t('arrivalNotice.yourCode')}
@@ -94,44 +96,34 @@ export function ArrivalNoticeCard({
       >
         <BookingCheckInPass booking={booking} />
       </Dialog>
-      <Dialog
-        open={asking}
-        onOpenChange={(open) => !open && setAsking(false)}
-        title={t('arrivalNotice.sheetTitle')}
-        description={t('arrivalNotice.sheetDescription', {
-          title: booking.offer.title,
-          when: `${formatSlotDateTime(booking.offer.startsAt, i18n.language, booking.offer.timeZone ?? undefined)}${placeTimeSuffix(t, { timeZone: booking.offer.timeZone ?? undefined, city: booking.offer.city ?? undefined }, booking.offer.startsAt)}`,
-        })}
-      >
-        <div className="space-y-4">
-          <p className="text-[15px] text-ink/80">
-            {t(
-              started ? 'arrivalNotice.sheetMessageStarted' : 'arrivalNotice.sheetMessageArrived',
-              {
-                business: business ?? t('serviceProof.buyer.businessFallback'),
+      {/* Avisar que não vai não se desfaz: alerta no centro, não folha (D38). */}
+      <ConfirmDialog
+        data={
+          asking
+            ? {
+                tone: 'danger',
+                title: t('arrivalNotice.sheetTitle'),
+                message: t(
+                  started
+                    ? 'arrivalNotice.sheetMessageStarted'
+                    : 'arrivalNotice.sheetMessageArrived',
+                  { business: business ?? t('serviceProof.buyer.businessFallback') }
+                ),
+                note: t('arrivalNotice.sheetDescription', {
+                  title: booking.offer.title,
+                  when: `${formatSlotDateTime(booking.offer.startsAt, i18n.language, booking.offer.timeZone ?? undefined)}${placeTimeSuffix(t, { timeZone: booking.offer.timeZone ?? undefined, city: booking.offer.city ?? undefined }, booking.offer.startsAt)}`,
+                }),
+                confirmLabel: t('arrivalNotice.sheetConfirm'),
+                cancelLabel: t('arrivalNotice.back'),
+                onCancel: () => setAsking(false),
+                onConfirm: () => {
+                  setAsking(false);
+                  void respond('not_going');
+                },
               }
-            )}
-          </p>
-          {error && <StatusText tone="danger">{t('arrivalNotice.error')}</StatusText>}
-          <button
-            type="button"
-            disabled={sending}
-            onClick={() => void respond('not_going')}
-            className={`${BUTTON_DANGER} w-full`}
-          >
-            {t('arrivalNotice.sheetConfirm')}
-          </button>
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={() => setAsking(false)}
-              className="press min-h-11 px-3 rounded-xl text-[15px] font-semibold text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50"
-            >
-              {t('arrivalNotice.back')}
-            </button>
-          </div>
-        </div>
-      </Dialog>
+            : null
+        }
+      />
     </section>
   );
 }

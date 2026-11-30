@@ -56,6 +56,7 @@ export function OccurrenceCancelDialog({
 
   return (
     <Dialog
+      size="full"
       open={occurrence !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('ticketSessions.cancelDialog.title')}
@@ -64,20 +65,22 @@ export function OccurrenceCancelDialog({
         <div className="space-y-4">
           {paidOrders > 0 ? (
             <>
-              <p className="text-sm text-ink">
+              <p className="text-body text-ink">
                 {t('ticketSessions.cancelDialog.withSales', { count: paidOrders })}
               </p>
-              <p className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger">
+              <p className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger">
                 <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
                 {t('ticketSessions.cancelDialog.penalty')}
               </p>
-              <p className="text-xs text-ink/70">{t('ticketSessions.cancelDialog.forceMajeure')}</p>
+              <p className="text-caption text-ink-muted">
+                {t('ticketSessions.cancelDialog.forceMajeure')}
+              </p>
             </>
           ) : (
-            <p className="text-sm text-ink">{t('ticketSessions.cancelDialog.noSales')}</p>
+            <p className="text-body text-ink">{t('ticketSessions.cancelDialog.noSales')}</p>
           )}
           <div className="space-y-1.5">
-            <label htmlFor={`${id}-reason`} className="text-xs font-bold text-ink">
+            <label htmlFor={`${id}-reason`} className="text-caption font-bold text-ink">
               {t('ticketSessions.cancelDialog.reason')}
             </label>
             <textarea
@@ -89,14 +92,14 @@ export function OccurrenceCancelDialog({
               aria-describedby={`${id}-reason-hint`}
               className={`${INPUT} py-2`}
             />
-            <p id={`${id}-reason-hint`} className="text-[11px] text-ink/70">
+            <p id={`${id}-reason-hint`} className="text-caption text-ink-muted">
               {t('ticketSessions.cancelDialog.reasonHint')}
             </p>
           </div>
           {error && (
             <p
               role="alert"
-              className="p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger"
+              className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
             >
               {error}
             </p>

@@ -10,6 +10,7 @@ import {
   type SaleClaimReason,
 } from '../../types/saleClaims';
 import { saleClaimErrorKey } from '../../utils/saleClaimErrors';
+import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 
 const MAX_DETAILS = 500;
 
@@ -53,6 +54,7 @@ export function SaleClaimDialog({
 
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('saleClaims.dialog.title')}
@@ -60,13 +62,13 @@ export function SaleClaimDialog({
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
         <fieldset className="space-y-2">
-          <legend className="text-xs font-bold text-ink mb-1.5">
+          <legend className="text-caption font-bold text-ink mb-1.5">
             {t('saleClaims.dialog.reasonLabel')}
           </legend>
           {SALE_CLAIM_REASONS.map((value) => (
             <label
               key={value}
-              className="press min-h-11 px-3 py-2.5 rounded-xl border border-line bg-surface flex items-center gap-3 text-sm text-ink cursor-pointer has-[:checked]:border-accent-line has-[:checked]:bg-accent-soft focus-within:ring-2 focus-within:ring-teal-400/50"
+              className="press min-h-11 px-3 py-2.5 rounded-xl border border-line bg-surface flex items-center gap-3 text-body text-ink cursor-pointer has-[:checked]:border-accent-line has-[:checked]:bg-accent-soft focus-within:ring-2 focus-within:ring-teal-400/50"
             >
               <input
                 type="radio"
@@ -84,7 +86,7 @@ export function SaleClaimDialog({
           ))}
         </fieldset>
         <div className="space-y-1.5">
-          <label htmlFor={`${id}-details`} className="text-xs font-bold text-ink">
+          <label htmlFor={`${id}-details`} className="text-caption font-bold text-ink">
             {t('saleClaims.dialog.detailsLabel')}
           </label>
           <textarea
@@ -94,16 +96,16 @@ export function SaleClaimDialog({
             rows={4}
             onChange={(event) => setDetails(event.target.value)}
             aria-describedby={`${id}-details-hint`}
-            className="w-full p-3 rounded-xl bg-surface border border-line text-sm text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className="w-full p-3 rounded-xl bg-surface border border-line text-control text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
           />
-          <p id={`${id}-details-hint`} className="text-[11px] text-ink/70">
+          <p id={`${id}-details-hint`} className="text-caption text-ink-muted">
             {t('saleClaims.dialog.detailsHint', { max: MAX_DETAILS })}
           </p>
         </div>
         {error && (
           <p
             role="alert"
-            className="p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger"
+            className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
           >
             {error}
           </p>
@@ -111,7 +113,7 @@ export function SaleClaimDialog({
         <button
           type="submit"
           disabled={sending}
-          className="press w-full min-h-12 rounded-xl bg-teal-400 hover:bg-teal-300 disabled:opacity-50 text-slate-950 text-sm font-bold flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className={`${BUTTON_PRIMARY} w-full min-h-12 flex items-center justify-center gap-2`}
         >
           {sending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           {t(sending ? 'saleClaims.dialog.sending' : 'saleClaims.dialog.submit')}

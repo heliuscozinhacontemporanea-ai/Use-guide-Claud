@@ -64,7 +64,7 @@ export function NotificationCenterSheet({
   const hasUnread = items.some((item) => !item.read);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={t('notify.center.title')}>
+    <Dialog size="full" open={open} onOpenChange={onOpenChange} title={t('notify.center.title')}>
       <div className="relative flex items-center justify-center -mt-1 mb-4 min-h-11">
         <div className="flex gap-2">
           {(['unread', 'all'] as const).map((key) => (
@@ -74,8 +74,8 @@ export function NotificationCenterSheet({
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
               className={cn(
-                'press min-h-11 w-28 px-3 rounded-full text-[14px] font-semibold border focus-visible:ring-2 focus-visible:ring-teal-400/50',
-                filter === key ? 'bg-ink text-app border-ink' : 'text-ink/80 border-line'
+                'press min-h-11 w-28 px-3 rounded-full text-control font-semibold border focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                filter === key ? 'bg-ink text-app border-ink' : 'text-ink border-line'
               )}
             >
               {t(key === 'unread' ? 'notify.center.filterUnread' : 'notify.center.filterAll')}
@@ -88,7 +88,7 @@ export function NotificationCenterSheet({
               <button
                 type="button"
                 aria-label={t('notify.center.more')}
-                className="press w-11 h-11 rounded-full flex items-center justify-center text-ink/80 hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                className="press w-11 h-11 rounded-full flex items-center justify-center text-ink hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50"
               >
                 <Ellipsis size={20} aria-hidden="true" />
               </button>
@@ -115,12 +115,12 @@ export function NotificationCenterSheet({
           {[0, 1, 2].map((row) => (
             <div
               key={row}
-              className="h-[72px] rounded-2xl bg-ink/[0.04] animate-pulse motion-reduce:animate-none"
+              className="h-[72px] rounded-card bg-ink/[0.04] animate-pulse motion-reduce:animate-none"
             />
           ))}
         </div>
       ) : error ? (
-        <div className="flex items-center justify-between gap-2 py-6 text-[13px] text-ink/70">
+        <div className="flex items-center justify-between gap-2 py-6 text-meta text-ink-muted">
           <span role="alert">{t('notify.center.loadError')}</span>
           <TextButton tone="accent" onClick={onRetry}>
             {t('notify.retry')}
@@ -128,11 +128,11 @@ export function NotificationCenterSheet({
         </div>
       ) : groups.length === 0 ? (
         <div className="py-12 flex flex-col items-center text-center gap-1">
-          <BellCheck size={28} className="mb-2 text-ink/70" aria-hidden="true" />
-          <p className="text-[16px] font-semibold text-ink">
+          <BellCheck size={28} className="mb-2 text-ink-muted" aria-hidden="true" />
+          <p className="text-title font-semibold text-ink">
             {t(filter === 'unread' ? 'notify.center.upToDate' : 'notify.center.empty')}
           </p>
-          <p className="text-[14px] text-ink/70">
+          <p className="text-body text-ink-muted">
             {t(filter === 'unread' ? 'notify.center.upToDateHint' : 'notify.center.emptyHint')}
           </p>
         </div>
@@ -140,30 +140,32 @@ export function NotificationCenterSheet({
         <div className="space-y-4">
           {groups.map((group) => (
             <section key={group.key}>
-              <h3 className="mb-2 text-xs font-bold text-ink">{t(`notify.center.${group.key}`)}</h3>
+              <h3 className="mb-2 text-caption font-bold text-ink">
+                {t(`notify.center.${group.key}`)}
+              </h3>
               <ul className="space-y-2">
                 {group.items.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
                       onClick={() => onOpenItem(item)}
-                      className="press w-full p-4 rounded-2xl bg-sheet-card border border-sheet-card-line flex items-start gap-3 text-left hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+                      className="press w-full p-4 rounded-card bg-sheet-card border border-sheet-card-line flex items-start gap-3 text-left hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
                     >
                       <span className="flex-1 min-w-0 space-y-0.5">
                         <span
                           className={cn(
-                            'block text-[15px] text-ink break-words',
+                            'block text-body text-ink break-words',
                             item.read ? 'font-medium' : 'font-semibold'
                           )}
                         >
                           {item.title}
                         </span>
-                        <span className="block text-[13px] text-ink/70 break-words">
+                        <span className="block text-meta text-ink-muted break-words">
                           {item.body}
                         </span>
                       </span>
                       <span className="shrink-0 flex items-center gap-2 pt-0.5">
-                        <span className="text-[12px] text-ink/70 tabular-nums">
+                        <span className="text-caption text-ink-muted tabular-nums">
                           {relativeTime(item.createdAt, i18n.language, now)}
                         </span>
                         {!item.read && (

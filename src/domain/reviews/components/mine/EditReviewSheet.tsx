@@ -29,6 +29,7 @@ export function EditReviewSheet({ review, title, onClose, onSave }: EditReviewSh
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => {
         if (!open) onClose();
@@ -41,7 +42,7 @@ export function EditReviewSheet({ review, title, onClose, onSave }: EditReviewSh
         onSubmit={handleSubmit((data) => onSave(data.rating, data.comment))}
       >
         <fieldset>
-          <legend className="text-[13px] font-semibold text-ink/70 mb-1">
+          <legend className="text-meta font-semibold text-ink-muted mb-1">
             {t('myReviews.ratingLabel')}
           </legend>
           <Controller
@@ -57,13 +58,13 @@ export function EditReviewSheet({ review, title, onClose, onSave }: EditReviewSh
             )}
           />
           {errors.rating?.message && (
-            <p role="alert" className="mt-1 text-xs text-danger">
+            <p role="alert" className="mt-1 text-caption text-danger">
               {t(errors.rating.message)}
             </p>
           )}
         </fieldset>
         <label className="block">
-          <span className="block text-[13px] font-semibold text-ink/70 mb-1">
+          <span className="block text-meta font-semibold text-ink-muted mb-1">
             {t('myReviews.commentLabel')}
           </span>
           <textarea
@@ -73,7 +74,7 @@ export function EditReviewSheet({ review, title, onClose, onSave }: EditReviewSh
             className={`${INPUT} min-h-28 py-2.5`}
           />
           {errors.comment?.message && (
-            <span role="alert" className="mt-1 block text-xs text-danger">
+            <span role="alert" className="mt-1 block text-caption text-danger">
               {t(errors.comment.message)}
             </span>
           )}

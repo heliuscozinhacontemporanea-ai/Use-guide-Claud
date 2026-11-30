@@ -1,8 +1,9 @@
 import { RefreshCw, ShieldCheck } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUI } from '../../../../shared/stores/useUIStore';
 import { Dialog } from '../../../../ui/components/Dialog';
+import { Skeleton } from '../../../../ui/components/Skeleton';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { useListingPlan } from '../../hooks/useListingPlan';
 import { useListingVerification } from '../../hooks/useListingVerification';
@@ -31,6 +32,10 @@ interface ListingPlanDialogProps {
    * assinatura viva, a troca de período fica nela (D13) e o diálogo esconde a compra nova.
    */
   renderSubscription?: (itemId: string, onLiveChange: (live: boolean) => void) => ReactNode;
+  /** Muda depois de uma verificação enviada ou de uma compra: o plano e o selo são relidos. */
+  reloadKey?: string;
+  /** Verificação e pagamento abertos a partir do plano: entram como páginas desta folha (D38). */
+  children?: ReactNode;
 }
 
 const WIDE = 'w-full min-h-12 inline-flex items-center justify-center gap-2';
@@ -42,6 +47,8 @@ export function ListingPlanDialog({
   onVerify,
   onSelectPaidPlan,
   renderSubscription,
+  reloadKey,
+  children,
 }: ListingPlanDialogProps) {
   const { t, i18n } = useTranslation();
   const { showToast } = useUI();
@@ -52,6 +59,14 @@ export function ListingPlanDialog({
   const loading = plan.loading || verification.loading;
   const error = plan.error ?? verification.error;
   const verified = verification.data?.status === 'approved';
+  const firstKey = useRef(reloadKey);
+  const { reload: reloadPlan } = plan;
+  const { reload: reloadVerification } = verification;
+  useEffect(() => {
+    if (reloadKey === firstKey.current) return;
+    void reloadPlan();
+    void reloadVerification();
+  }, [reloadKey, reloadPlan, reloadVerification]);
 
   const proceed = async () => {
     if (choice === 'trial') {
@@ -83,21 +98,18 @@ export function ListingPlanDialog({
 
   return (
     <Dialog
+      size="full"
+      pages
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
       title={t('listingPlan.dialog.title')}
       description={listing.name}
-      // Altura e rolagem da folha padrão (92dvh): com 90vh, no Safari do iPhone a folha passava da
-      // área visível, porque o vh conta a tela sem as barras do navegador (2026-11-30).
-      className="max-w-lg no-scrollbar"
     >
       <div className="space-y-5 pt-2">
         {loading ? (
-          <p role="status" className="text-body text-ink-muted">
-            {t('listingPlan.dialog.loading')}
-          </p>
+          <PlanSkeleton label={t('listingPlan.dialog.loading')} />
         ) : error || !plan.data ? (
           <div className="space-y-3">
             <p className="text-body text-danger">{error}</p>
@@ -151,6 +163,21 @@ export function ListingPlanDialog({
           </>
         )}
       </div>
+      {children}
     </Dialog>
+  );
+}
+
+/** Carregando dentro da folha (D38), na forma do plano: situação, benefícios e opções. */
+function PlanSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="space-y-4">
+      <Skeleton className="h-20 rounded-card" />
+      <Skeleton className="h-4 w-1/2" />
+      <Skeleton className="h-28 rounded-card" />
+      <Skeleton className="h-16 rounded-card" />
+      <Skeleton className="h-16 rounded-card" />
+      <Skeleton className="h-12 rounded-xl" />
+    </div>
   );
 }

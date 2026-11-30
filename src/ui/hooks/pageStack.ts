@@ -63,7 +63,9 @@ export function createPageStack<T>(scope: string): PageStack<T> {
       emit();
     },
     back(count = 1) {
-      const steps = Math.max(1, Math.min(count, pages.length));
+      // Chamado direto de um `onClick`, `count` chega como o evento do clique.
+      const asked = typeof count === 'number' ? count : 1;
+      const steps = Math.max(1, Math.min(asked, pages.length));
       if (markers().at(-1)?.startsWith(`${scope}#`)) {
         window.history.go(-Math.min(steps, depth()));
         return;

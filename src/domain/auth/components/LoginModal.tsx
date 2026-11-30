@@ -45,9 +45,11 @@ export function LoginModal({
 
   return (
     <Dialog
+      size="full"
       open={isOpen}
       onOpenChange={(open) => !open && onClose()}
-      nested
+      // Pedido de dentro de uma folha, entra como página dela (D38).
+      joinOpenSheet
       title={
         showTerms
           ? t('appAbout.terms')

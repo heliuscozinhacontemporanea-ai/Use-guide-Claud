@@ -8,13 +8,22 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react';
-import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Z_INDEX } from '../../../shared/constants/zIndex';
 import { cn } from '../../../shared/utils/cn';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useStackGestures } from '../../layouts/stack/useStackGestures';
+import { readSafeAreaTop } from '../../motion/safeAreaTop';
 import { stackSheetProgress } from '../../motion/stackSheetProgress';
 import {
+  CARD_PEEK_PX,
   FADE,
   OVERDRAG_RESISTANCE,
   SHEET_CLOSE_FRACTION,
@@ -26,8 +35,12 @@ import {
 const CARD_IN = { duration: 0.2, ease: [0.2, 0.8, 0.2, 1] } as const;
 const CARD_OUT = { duration: 0.15, ease: [0.2, 0.8, 0.2, 1] } as const;
 
+/** Os dois tamanhos da folha (DESIGN.md §8, D38). */
+export type SheetSize = 'half' | 'full';
+
 interface DialogPanelProps {
   nested: boolean;
+  size: SheetSize;
   dismissible: boolean;
   /** É a primeira folha aberta: o app atrás vira cartão junto com ela. */
   drivesBackdrop: boolean;
@@ -97,11 +110,13 @@ function Content({
   );
 }
 
+// Altura fixa: os filhos não encolhem (o puxador sumia) e o que passa da altura rola dentro.
 const SHEET_BASE =
-  'fixed inset-x-0 bottom-0 mx-auto w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] rounded-t-3xl bg-sheet border border-line shadow-2xl text-ink outline-none origin-top';
+  'fixed inset-x-0 bottom-0 mx-auto w-full max-w-md flex flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] rounded-t-3xl bg-sheet border border-line shadow-2xl text-ink outline-none origin-top';
 
 function PhoneSheet({
   nested,
+  size,
   dismissible,
   drivesBackdrop,
   receded,
@@ -114,6 +129,8 @@ function PhoneSheet({
   const [isPresent, safeToRemove] = usePresence();
   const sheetRef = useRef<HTMLDivElement>(null);
   const height = useRef(window.innerHeight);
+  // Cheia: para logo abaixo da área segura, na mesma altura da folha do Perfil (`StackSheet`).
+  const [fullTop] = useState(() => Math.max(readSafeAreaTop(), 16) + CARD_PEEK_PX);
   // Deslocamento para baixo (px); `fade` só é usado com "reduzir movimento".
   const y = useMotionValue(window.innerHeight);
   const fade = useMotionValue(reduced ? 0 : 1);
@@ -189,7 +206,12 @@ function PhoneSheet({
         dismissible={dismissible}
         sheetRef={sheetRef}
         className={cn(SHEET_BASE, className)}
-        style={{ y, scale, opacity: reduced ? fade : 1 }}
+        style={{
+          y,
+          scale,
+          opacity: reduced ? fade : 1,
+          ...(size === 'full' ? { top: fullTop } : { height: '50dvh' }),
+        }}
       >
         {children}
         <RecedeVeil receded={receded} />
@@ -198,7 +220,14 @@ function PhoneSheet({
   );
 }
 
-function CenteredCard({ nested, dismissible, receded, className, children }: DialogPanelProps) {
+function CenteredCard({
+  nested,
+  size,
+  dismissible,
+  receded,
+  className,
+  children,
+}: DialogPanelProps) {
   const [isPresent, safeToRemove] = usePresence();
   const opacity = useMotionValue(0);
   const scale = useMotionValue(0.96);
@@ -220,7 +249,9 @@ function CenteredCard({ nested, dismissible, receded, className, children }: Dia
         nested={nested}
         dismissible={dismissible}
         className={cn(
-          'fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain p-6 rounded-3xl bg-sheet border border-line shadow-2xl text-ink outline-none',
+          'fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-md max-h-[92dvh] flex flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain p-6 rounded-3xl bg-sheet border border-line shadow-2xl text-ink outline-none',
+          // Cheia com altura fixa também no cartão: o conteúdo que carrega não faz o cartão crescer.
+          size === 'full' && 'h-[min(92dvh,44rem)]',
           className
         )}
         style={{ x: '-50%', y: '-50%', opacity, scale }}

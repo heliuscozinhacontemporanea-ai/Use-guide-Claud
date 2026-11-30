@@ -172,7 +172,7 @@ export function PartnerOffersManager({
     <div className="space-y-4">
       {accountNotice}
       {actionError && (
-        <p role="alert" className="px-1 text-[13px] text-danger">
+        <p role="alert" className="px-1 text-meta text-danger">
           {actionError}
         </p>
       )}
@@ -193,7 +193,7 @@ export function PartnerOffersManager({
           return (
             <div key={item.id} className="space-y-2">
               {grouped && (
-                <h3 className="px-1 text-[13px] font-semibold text-ink/70">{item.name}</h3>
+                <h3 className="px-1 text-meta font-semibold text-ink-muted">{item.name}</h3>
               )}
               <ListCard>
                 {rows.map((offer) => (
@@ -264,6 +264,7 @@ export function PartnerOffersManager({
       />
 
       <Dialog
+        size="full"
         open={creating && eligible.length > 1}
         onOpenChange={(next) => !next && onCreatingChange?.(false)}
         title={t('bookings.partner.newOffer')}

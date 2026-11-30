@@ -12,15 +12,23 @@ export function SponsoredInfoSheet({
 }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={t('explore.card.sponsoredTitle')}>
+    <Dialog
+      size="half"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('explore.card.sponsoredTitle')}
+    >
       <p className="text-body text-ink-muted">{t('explore.card.sponsoredBody')}</p>
-      <button
-        type="button"
-        className={`${BUTTON_PRIMARY} mt-5 w-full`}
-        onClick={() => onOpenChange(false)}
-      >
-        {t('explore.card.sponsoredOk')}
-      </button>
+      {/* Meia folha (D38): a ação fica no pé. */}
+      <div className="mt-auto pt-5">
+        <button
+          type="button"
+          className={`${BUTTON_PRIMARY} w-full`}
+          onClick={() => onOpenChange(false)}
+        >
+          {t('explore.card.sponsoredOk')}
+        </button>
+      </div>
     </Dialog>
   );
 }

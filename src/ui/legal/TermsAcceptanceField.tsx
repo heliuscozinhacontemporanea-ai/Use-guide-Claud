@@ -36,7 +36,7 @@ export function TermsAcceptanceField({
   const config = SECTIONS[audience];
   return (
     <>
-      <label className="flex items-start gap-3 min-h-11 text-xs text-ink/80 cursor-pointer">
+      <label className="flex items-start gap-3 min-h-11 text-caption text-ink cursor-pointer">
         <input
           type="checkbox"
           checked={checked}
@@ -64,10 +64,10 @@ export function TermsAcceptanceField({
         </span>
       </label>
       <Dialog
+        size="full"
         open={open}
         onOpenChange={setOpen}
         title={t('legal.title')}
-        nested
         className="sm:max-w-lg"
       >
         <LegalTermsDocument
@@ -79,7 +79,7 @@ export function TermsAcceptanceField({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="press mt-6 w-full min-h-11 rounded-xl bg-surface border border-line text-sm font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className="press mt-6 w-full min-h-11 rounded-xl bg-surface border border-line text-control font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
         >
           {t('legal.accept.close')}
         </button>

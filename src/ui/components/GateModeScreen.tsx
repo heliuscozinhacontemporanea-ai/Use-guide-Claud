@@ -1,11 +1,13 @@
 import { BatteryLow, Check, Flashlight, Keyboard, Wifi, WifiOff, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Z_INDEX } from '../../shared/constants/zIndex';
 import { cn } from '../../shared/utils/cn';
 import { useLowBattery } from '../hooks/useLowBattery';
 import { useQrScanner } from '../hooks/useQrScanner';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
+import { useSheetPageHost } from '../layouts/stack/sheetPageHost';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../styles/controls';
 import { CodeBoxesInput } from './CodeBoxesInput';
 import { Dialog } from './Dialog';
@@ -63,6 +65,7 @@ export function GateModeScreen({
   onClose,
 }: GateModeScreenProps) {
   const { t } = useTranslation();
+  const pageHost = useSheetPageHost();
   const [outcome, setOutcome] = useState<GateOutcome | null>(null);
   const [busy, setBusy] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
@@ -123,7 +126,7 @@ export function GateModeScreen({
     }
   };
 
-  return (
+  const screen = (
     <div
       role="dialog"
       aria-modal="true"
@@ -133,8 +136,8 @@ export function GateModeScreen({
     >
       <header className="flex items-center gap-3 px-4 py-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[15px] font-semibold truncate">{title}</p>
-          <p className="text-[13px] text-ink/70 flex items-center gap-1.5">
+          <p className="text-body font-semibold truncate">{title}</p>
+          <p className="text-meta text-ink-muted flex items-center gap-1.5">
             {online ? (
               <Wifi size={14} aria-hidden="true" />
             ) : (
@@ -155,7 +158,7 @@ export function GateModeScreen({
       </header>
 
       {lowBattery && (
-        <p className="mx-4 mb-2 px-3 py-2 rounded-xl bg-warn-soft text-warn text-[13px] flex items-center gap-2">
+        <p className="mx-4 mb-2 px-3 py-2 rounded-xl bg-warn-soft text-warn text-meta flex items-center gap-2">
           <BatteryLow size={16} aria-hidden="true" />
           {t('gateMode.lowBattery')}
         </p>
@@ -191,19 +194,19 @@ export function GateModeScreen({
                 style={{ gridRow: Math.floor(cell / 3) + 1, gridColumn: (cell % 3) + 1 }}
               />
             ))}
-            <div className="relative row-start-2 col-start-2 rounded-2xl border-2 border-accent overflow-hidden">
+            <div className="relative row-start-2 col-start-2 rounded-card border-2 border-accent overflow-hidden">
               <span className="absolute inset-x-3 h-0.5 rounded-full bg-accent shadow-[0_0_12px_2px] shadow-accent/70 animate-scan-line motion-reduce:animate-none motion-reduce:top-1/2" />
             </div>
           </div>
         )}
         {scanner.state === 'scanning' && (
-          <p className="absolute bottom-3 inset-x-3 text-center text-[13px] text-ink">
+          <p className="absolute bottom-3 inset-x-3 text-center text-meta text-ink">
             {t('gateMode.aim')}
           </p>
         )}
         {scanner.state !== 'scanning' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-            <p className="text-[15px] text-ink/80">
+            <p className="text-body text-ink">
               {t(
                 scanner.state === 'standby'
                   ? 'gateMode.standby'
@@ -268,15 +271,15 @@ export function GateModeScreen({
                 <X size={56} strokeWidth={3} aria-hidden="true" />
               )}
             </span>
-            <p className="text-[28px] font-display font-bold leading-tight">{outcome.headline}</p>
-            {outcome.detail && <p className="text-[17px] leading-snug">{outcome.detail}</p>}
+            <p className="text-display font-display font-bold leading-tight">{outcome.headline}</p>
+            {outcome.detail && <p className="text-title leading-snug">{outcome.detail}</p>}
           </div>
           <div className="space-y-3">
             <button
               ref={nextRef}
               type="button"
               onClick={() => setOutcome(null)}
-              className="press w-full min-h-14 rounded-2xl bg-[#ffffff] text-[#0d0e10] text-[17px] font-bold focus-visible:ring-4 focus-visible:ring-[#ffffff]/50"
+              className="press w-full min-h-14 rounded-card bg-[#ffffff] text-[#0d0e10] text-title font-bold focus-visible:ring-4 focus-visible:ring-[#ffffff]/50"
             >
               {t('gateMode.next')}
             </button>
@@ -287,7 +290,7 @@ export function GateModeScreen({
                   setOutcome(null);
                   setCodeOpen(true);
                 }}
-                className="press w-full min-h-12 rounded-2xl border-2 border-current text-[15px] font-semibold"
+                className="press w-full min-h-12 rounded-card border-2 border-current text-body font-semibold"
               >
                 {t('gateMode.enterCode')}
               </button>
@@ -298,6 +301,7 @@ export function GateModeScreen({
 
       {codeOpen && (
         <Dialog
+          size="full"
           open
           nested
           onOpenChange={(open) => !open && setCodeOpen(false)}
@@ -334,4 +338,7 @@ export function GateModeScreen({
       )}
     </div>
   );
+  // Aberta de uma página de folha (D38), a tela cheia ficaria presa dentro dela, sob a barra do topo.
+  // Numa folha comum fica dentro dela, onde o foco e o toque continuam liberados.
+  return pageHost ? createPortal(screen, document.body) : screen;
 }

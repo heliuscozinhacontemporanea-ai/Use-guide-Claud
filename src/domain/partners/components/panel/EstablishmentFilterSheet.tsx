@@ -13,10 +13,10 @@ function Radio({ on }: { on: boolean }) {
       aria-hidden="true"
       className={cn(
         'w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center',
-        on ? 'border-teal-400 bg-teal-400' : 'border-line'
+        on ? 'border-accent bg-accent' : 'border-line'
       )}
     >
-      {on && <span className="w-2.5 h-2.5 rounded-full bg-slate-950" />}
+      {on && <span className="w-2.5 h-2.5 rounded-full bg-app" />}
     </span>
   );
 }
@@ -48,6 +48,7 @@ export function EstablishmentFilterSheet({
     'press w-full px-4 py-3 min-h-16 flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50';
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={onOpenChange}
       title={t('partnerPanel.filter.title')}
@@ -98,7 +99,7 @@ export function EstablishmentFilterSheet({
                     </span>
                   </span>
                   {pending > 0 && (
-                    <span className="min-w-6 h-6 px-2 rounded-full bg-danger text-[#0d0e10] text-caption font-bold flex items-center justify-center">
+                    <span className="min-w-6 h-6 px-2 rounded-full bg-danger text-app text-caption font-bold flex items-center justify-center">
                       <span aria-hidden="true">{pending}</span>
                       <span className="sr-only">
                         {t('partnerPanel.filter.pending', { count: pending })}

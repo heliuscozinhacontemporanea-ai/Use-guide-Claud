@@ -67,6 +67,7 @@ export function SlotCheckInSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={`${t(entry ? 'serviceProof.partner.entrySheetTitle' : 'serviceProof.partner.sheetTitle')} · ${formatSlotTime(slot.startsAt, i18n.language, timeZone)}`}
@@ -105,13 +106,13 @@ export function SlotCheckInSheet({
               muted
               playsInline
               className={cn(
-                'w-full aspect-square rounded-2xl bg-ink/10 object-cover',
+                'w-full aspect-square rounded-card bg-ink/10 object-cover',
                 scanner.state !== 'scanning' && 'hidden'
               )}
             />
             {scanner.state === 'scanning' ? (
               <>
-                <p className="text-[13px] text-ink/70 text-center">
+                <p className="text-meta text-ink-muted text-center">
                   {t('serviceProof.partner.scanning')}
                 </p>
                 <button
@@ -138,7 +139,7 @@ export function SlotCheckInSheet({
               </button>
             )}
             {(scanner.state === 'unsupported' || scanner.state === 'denied') && (
-              <p className="text-[13px] text-warn">
+              <p className="text-meta text-warn">
                 {t(
                   scanner.state === 'denied'
                     ? 'serviceProof.partner.cameraDenied'
@@ -168,7 +169,7 @@ export function SlotCheckInSheet({
           </p>
         )}
         {pending > 0 && (
-          <p className="text-[13px] text-warn">
+          <p className="text-meta text-warn">
             {t('serviceProof.partner.pending', { count: pending })}
           </p>
         )}

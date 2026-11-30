@@ -49,6 +49,7 @@ export function CourtesyLinkSheet({
 
   return (
     <Dialog
+      size="full"
       open={link !== null}
       onOpenChange={(open) => !open && onClose()}
       title={t('courtesy.linkSheet.title')}
@@ -67,13 +68,13 @@ export function CourtesyLinkSheet({
       }
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-2 min-h-12 pl-4 pr-1 rounded-2xl bg-sheet-card border border-sheet-card-line">
-          <p className="flex-1 min-w-0 text-[15px] text-ink truncate select-all">{shown}</p>
+        <div className="flex items-center gap-2 min-h-12 pl-4 pr-1 rounded-card bg-sheet-card border border-sheet-card-line">
+          <p className="flex-1 min-w-0 text-body text-ink truncate select-all">{shown}</p>
           <button
             type="button"
             onClick={() => void copy()}
             aria-label={t('courtesy.linkSheet.copy')}
-            className="press w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className="press w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
           >
             <Copy size={20} aria-hidden="true" />
           </button>
@@ -83,7 +84,7 @@ export function CourtesyLinkSheet({
             <StatusText tone="success">{t('courtesy.linkSheet.copied')}</StatusText>
           </p>
         )}
-        <p className="text-[15px] text-ink/70">{t('courtesy.linkSheet.hint')}</p>
+        <p className="text-body text-ink-muted">{t('courtesy.linkSheet.hint')}</p>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
           target="_blank"
@@ -97,7 +98,7 @@ export function CourtesyLinkSheet({
           <button
             type="button"
             onClick={() => void share()}
-            className="press min-h-11 px-3 rounded-xl inline-flex items-center gap-2 text-[15px] font-semibold text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className="press min-h-11 px-3 rounded-xl inline-flex items-center gap-2 text-body font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
           >
             <Share2 size={18} aria-hidden="true" />
             {t('courtesy.linkSheet.share')}

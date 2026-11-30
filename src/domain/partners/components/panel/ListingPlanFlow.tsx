@@ -5,7 +5,7 @@ import { ListingPlanDialog, type PaidPlanSelection } from '../plan/ListingPlanDi
 import { ListingVerificationDialog } from '../verification/ListingVerificationDialog';
 import type { VerificationListingOption } from '../verification/verificationListingOption';
 
-/** Folhas de verificação e de plano de um estabelecimento; o plano pode levar à verificação. */
+/** Folhas de verificação e de plano de um estabelecimento; o plano abre a verificação e o pagamento como páginas. */
 export function ListingPlanFlow({
   items,
   plans,
@@ -17,6 +17,8 @@ export function ListingPlanFlow({
   onClosedPlan,
   onSelectPaidPlan,
   renderSubscription,
+  reloadKey,
+  checkout,
 }: {
   items: PartnerContentRecord[];
   plans: SubscriptionPlan[];
@@ -29,44 +31,47 @@ export function ListingPlanFlow({
   onClosedPlan: () => void;
   onSelectPaidPlan: (selection: PaidPlanSelection) => void;
   renderSubscription?: (itemId: string, onLiveChange: (live: boolean) => void) => React.ReactNode;
+  reloadKey?: string;
+  /** Pagamento do plano (domínio payment, pela composição): página da folha do plano. */
+  checkout?: React.ReactNode;
 }) {
   const summary = (item: PartnerContentRecord) => ({
     id: item.id,
     name: item.name,
     category: item.category,
   });
+  const closeVerification = () => {
+    onVerifyingChange(null);
+    onClosedVerification();
+  };
+  const verification = verifying && (
+    <ListingVerificationDialog
+      listing={verifying}
+      accountListings={items.map(summary)}
+      onClose={closeVerification}
+    />
+  );
+  // Aberta a partir do plano, a verificação (e o pagamento) entra como página da folha do plano (D38).
+  if (!planListing) return verification || null;
   return (
-    <>
-      {verifying && (
-        <ListingVerificationDialog
-          listing={verifying}
-          accountListings={items.map(summary)}
-          onClose={() => {
-            onVerifyingChange(null);
-            onClosedVerification();
-          }}
-        />
-      )}
-      {planListing && (
-        <ListingPlanDialog
-          listing={planListing}
-          plans={plans}
-          onClose={() => {
-            onPlanListingChange(null);
-            onClosedPlan();
-          }}
-          onVerify={() => {
-            const listing = items.find((item) => item.id === planListing.id);
-            onPlanListingChange(null);
-            if (listing) onVerifyingChange(summary(listing));
-          }}
-          onSelectPaidPlan={(selection) => {
-            onPlanListingChange(null);
-            onSelectPaidPlan(selection);
-          }}
-          renderSubscription={renderSubscription}
-        />
-      )}
-    </>
+    <ListingPlanDialog
+      listing={planListing}
+      plans={plans}
+      reloadKey={reloadKey}
+      onClose={() => {
+        if (verifying) closeVerification();
+        onPlanListingChange(null);
+        onClosedPlan();
+      }}
+      onVerify={() => {
+        const listing = items.find((item) => item.id === planListing.id);
+        if (listing) onVerifyingChange(summary(listing));
+      }}
+      onSelectPaidPlan={onSelectPaidPlan}
+      renderSubscription={renderSubscription}
+    >
+      {verification}
+      {checkout}
+    </ListingPlanDialog>
   );
 }

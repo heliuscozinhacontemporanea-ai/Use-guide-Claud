@@ -63,6 +63,7 @@ export function InviteGateStaffSheet({
 
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('gateStaff.sheet.title')}
@@ -93,7 +94,7 @@ export function InviteGateStaffSheet({
           onSelect={select}
           onError={searchFailed}
         />
-        <ul className="rounded-2xl bg-sheet-card border border-sheet-card-line px-4 py-3 space-y-1.5 text-[14px]">
+        <ul className="rounded-card bg-sheet-card border border-sheet-card-line px-4 py-3 space-y-1.5 text-body">
           {CAN.map((key) => (
             <li key={key} className="flex items-start gap-2 text-ink">
               <Check size={16} className="shrink-0 mt-0.5 text-success" aria-hidden="true" />
@@ -101,7 +102,7 @@ export function InviteGateStaffSheet({
             </li>
           ))}
           {CANNOT.map((key) => (
-            <li key={key} className="flex items-start gap-2 text-ink/70">
+            <li key={key} className="flex items-start gap-2 text-ink-muted">
               <X size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
               {t(`gateStaff.sheet.${key}`)}
             </li>

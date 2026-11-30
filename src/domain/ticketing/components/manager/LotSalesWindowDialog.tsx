@@ -70,6 +70,7 @@ export function LotSalesWindowDialog({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('eventSessions.lotDates.title', { name: lot.name })}
@@ -79,7 +80,7 @@ export function LotSalesWindowDialog({
         {fields.map(([id, label, value, set]) => (
           <div key={id} className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor={id} className="text-[14px] font-semibold text-ink">
+              <label htmlFor={id} className="text-body font-semibold text-ink">
                 {label}
               </label>
               {value && (

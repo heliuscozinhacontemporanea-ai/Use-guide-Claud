@@ -45,6 +45,7 @@ export function PartnerOfferSheet({
 
   return (
     <Dialog
+      size="full"
       open={Boolean(offer)}
       onOpenChange={(open) => !open && onClose()}
       title={shown.title['pt-BR']}
@@ -55,23 +56,23 @@ export function PartnerOfferSheet({
           <ListCard label={t('bookings.partner.sheetActions')}>
             <ListRowButton
               title={t('bookings.partner.edit')}
-              aside={<Pencil size={16} className="text-ink/60" aria-hidden="true" />}
+              aside={<Pencil size={16} className="text-ink-muted" aria-hidden="true" />}
               onClick={onEdit}
             />
             <ListRowButton
               title={t(isFleetOffer(shown) ? 'fleet.days.title' : 'bookings.partner.manageSlots')}
-              aside={<CalendarClock size={16} className="text-ink/60" aria-hidden="true" />}
+              aside={<CalendarClock size={16} className="text-ink-muted" aria-hidden="true" />}
               onClick={onSlots}
             />
             <ListRowButton
               title={t('bookings.partner.viewBookings')}
-              aside={<Users size={16} className="text-ink/60" aria-hidden="true" />}
+              aside={<Users size={16} className="text-ink-muted" aria-hidden="true" />}
               onClick={onBookings}
             />
             {onCoupons && (
               <ListRowButton
                 title={t('bookings.partner.coupons')}
-                aside={<TicketPercent size={16} className="text-ink/60" aria-hidden="true" />}
+                aside={<TicketPercent size={16} className="text-ink-muted" aria-hidden="true" />}
                 onClick={onCoupons}
               />
             )}
@@ -107,7 +108,7 @@ export function PartnerOfferSheet({
             </button>
           </div>
           {!canPublish && shown.status !== 'published' && (
-            <p id={hintId} className="px-1 text-[13px] text-warn">
+            <p id={hintId} className="px-1 text-meta text-warn">
               {t('bookings.partner.publishNeedsStripe')}
             </p>
           )}

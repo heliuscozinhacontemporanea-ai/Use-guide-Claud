@@ -7,7 +7,7 @@ import { Dialog } from '../../../ui/components/Dialog';
 import { SegmentedControl } from '../../../ui/components/SegmentedControl';
 import { StatusText } from '../../../ui/components/StatusText';
 import { Switch } from '../../../ui/components/Switch';
-import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
+import { BUTTON_PRIMARY, INPUT } from '../../../ui/styles/controls';
 import { savePromoCodeUseCase } from '../application/usecases/savePromoCodeUseCase';
 import { updatePromoCodeLimitsUseCase } from '../application/usecases/updatePromoCodeLimitsUseCase';
 import {
@@ -18,9 +18,6 @@ import {
 import { promoCodeErrorKey } from '../utils/promoCodeErrorKey';
 import { draftFromPromo, inputFromDraft, type PromoFormDraft } from '../utils/promoForm';
 import { PromoTargetsField } from './PromoTargetsField';
-
-const INPUT =
-  'w-full min-h-12 px-4 rounded-2xl bg-transparent border border-line text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50 disabled:opacity-60';
 
 /** Linha com interruptor e, ligada, o campo do número. */
 function Toggle({
@@ -40,13 +37,13 @@ function Toggle({
 }) {
   const id = useId();
   return (
-    <div className="px-4 py-3 rounded-2xl border bg-sheet-card border-sheet-card-line space-y-2">
+    <div className="px-4 py-3 rounded-card border bg-sheet-card border-sheet-card-line space-y-2">
       <div className="flex items-center gap-3">
         <span className="flex-1 min-w-0">
-          <span id={`${id}-t`} className="block text-[16px] font-semibold text-ink">
+          <span id={`${id}-t`} className="block text-title font-semibold text-ink">
             {title}
           </span>
-          <span id={`${id}-h`} className="block text-[14px] text-ink/70">
+          <span id={`${id}-h`} className="block text-body text-ink-muted">
             {hint}
           </span>
         </span>
@@ -124,9 +121,10 @@ export function PromoCodeFormSheet({
     }
   };
 
-  const label = 'block px-1 mb-2 text-[15px] font-semibold text-ink';
+  const label = 'block px-1 mb-2 text-body font-semibold text-ink';
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t(promo ? 'promoCodes.form.editTitle' : 'promoCodes.form.createTitle')}
@@ -187,7 +185,7 @@ export function PromoCodeFormSheet({
                   }
                   className={INPUT}
                 />
-                <span className="text-[17px] text-ink" aria-hidden="true">
+                <span className="text-title text-ink" aria-hidden="true">
                   %
                 </span>
               </>
@@ -207,7 +205,7 @@ export function PromoCodeFormSheet({
               />
             )}
           </div>
-          <p className="px-1 text-[14px] text-ink/70">
+          <p className="px-1 text-body text-ink-muted">
             {t(
               draft.type === 'percentage'
                 ? 'promoCodes.form.percentHint'
@@ -299,9 +297,9 @@ export function PromoCodeFormSheet({
             />
           </div>
         </div>
-        <p className="px-1 text-[14px] text-ink/70">{t('promoCodes.form.periodHint')}</p>
+        <p className="px-1 text-body text-ink-muted">{t('promoCodes.form.periodHint')}</p>
         {/* O cupom vale para anúncios de vários lugares: o período é no fuso da plataforma (D28). */}
-        {periodNote && <p className="px-1 text-[14px] text-ink/70">{periodNote}</p>}
+        {periodNote && <p className="px-1 text-body text-ink-muted">{periodNote}</p>}
 
         {error && (
           <p role="alert">

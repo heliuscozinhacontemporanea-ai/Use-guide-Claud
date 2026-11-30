@@ -66,8 +66,10 @@ export function EmailVerificationPrompt() {
 
   return (
     <Dialog
+      size="full"
       open
-      nested={reason === 'required'}
+      // Pedida no meio de uma compra em folha, entra como página dela (D38).
+      joinOpenSheet
       onOpenChange={(open) => !open && dismiss()}
       title={t('emailVerification.title')}
     >
@@ -76,7 +78,7 @@ export function EmailVerificationPrompt() {
           <span className="w-11 h-11 shrink-0 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
             <MailCheck size={20} aria-hidden="true" />
           </span>
-          <p className="text-[15px] text-ink/80 leading-snug break-words">
+          <p className="text-body text-ink leading-snug break-words">
             {t(
               reason === 'signup'
                 ? 'emailVerification.sentAfterSignup'
@@ -95,7 +97,7 @@ export function EmailVerificationPrompt() {
           </>
         ) : (
           <>
-            <p className="text-[13px] text-ink/70">{t('emailVerification.spamHint')}</p>
+            <p className="text-meta text-ink-muted">{t('emailVerification.spamHint')}</p>
             {feedback && (
               <p role={feedback.tone === 'danger' ? 'alert' : 'status'}>
                 <StatusText tone={feedback.tone}>{t(feedback.key, { email })}</StatusText>

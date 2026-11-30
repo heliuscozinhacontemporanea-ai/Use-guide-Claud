@@ -7,6 +7,7 @@ import { readSafeAreaTop } from '../../motion/safeAreaTop';
 import { useSheetLayer } from '../../motion/sheetLayers';
 import { stackSheetProgress } from '../../motion/stackSheetProgress';
 import { CARD_PEEK_PX, FADE, SPRING } from '../../motion/tokens';
+import { SheetPageHostProvider, useSheetPages } from './sheetPageHost';
 import { StackPages } from './StackPages';
 import type { StackEntry } from './stackTypes';
 
@@ -55,16 +56,27 @@ export function StackSheet(props: StackSheetProps) {
     return () => run.stop();
   }, [isOpen, mounted, reduced]);
 
+  // Um `Dialog` aberto de dentro da folha entra como página dela (DESIGN.md §8, uma folha por vez).
+  const pages = useSheetPages(isOpen);
+
   if (!mounted) return null;
   return createPortal(
-    <SheetBody
-      {...props}
-      receded={Boolean(props.receded) || layer.hasAbove}
-      onDismissDrag={(velocity) => {
-        releaseVelocity.current = velocity;
-        props.onClose();
-      }}
-    />,
+    <SheetPageHostProvider value={pages.host}>
+      <SheetBody
+        {...props}
+        entries={pages.entries.length ? [...props.entries, ...pages.entries] : props.entries}
+        onBack={pages.back ?? props.onBack}
+        onPopped={() => {
+          pages.prune();
+          props.onPopped?.();
+        }}
+        receded={Boolean(props.receded) || layer.hasAbove}
+        onDismissDrag={(velocity) => {
+          releaseVelocity.current = velocity;
+          props.onClose();
+        }}
+      />
+    </SheetPageHostProvider>,
     document.body
   );
 }
@@ -104,6 +116,9 @@ function SheetBody({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Tecla numa tela cheia aberta por cima (modo portaria): é dela, não da folha.
+      const target = e.target instanceof Element ? e.target.closest('[aria-modal="true"]') : null;
+      if (target && target !== sheetRef.current) return;
       if (e.key === 'Tab') {
         keepFocusInside(sheetRef.current, e);
         return;

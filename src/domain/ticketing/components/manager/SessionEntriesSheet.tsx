@@ -34,6 +34,7 @@ export function SessionEntriesSheet({
 
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('ticketSessions.entries.title')}
@@ -47,7 +48,7 @@ export function SessionEntriesSheet({
         <ListEmpty message={t('ticketSessions.entries.empty')} />
       ) : (
         <div className="space-y-3">
-          <p className="px-1 text-[14px] text-ink/70">
+          <p className="px-1 text-body text-ink-muted">
             {t('ticketSessions.entries.count', { count: data.length })}
           </p>
           <ListCard>
@@ -79,7 +80,7 @@ export function SessionEntriesSheet({
                   .join(' · ')}
                 aside={
                   entry.method && (
-                    <span className="shrink-0 text-[14px] font-semibold text-ink/70">
+                    <span className="shrink-0 text-body font-semibold text-ink-muted">
                       {t(`ticketSessions.entries.method.${entry.method}`)}
                     </span>
                   )

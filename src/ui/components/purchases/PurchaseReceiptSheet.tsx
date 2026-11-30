@@ -46,6 +46,7 @@ export function PurchaseReceiptSheet({
   const { t, i18n } = useTranslation();
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();
@@ -54,25 +55,25 @@ export function PurchaseReceiptSheet({
     >
       <div className="space-y-4">
         <div className="-mt-1">
-          <p className="text-[13px] text-ink/50 [:root.light_&]:text-ink/65">
+          <p className="text-meta text-ink-subtle [:root.light_&]:text-ink-muted">
             {t('purchases.receipt.boughtAt', {
               code,
               date: formatBusinessDateTime(purchasedAt, i18n.language),
             })}
           </p>
-          <p className="text-sm text-ink/70 mt-1">{serviceLine}</p>
+          <p className="text-body text-ink-muted mt-1">{serviceLine}</p>
         </div>
         {lines.length > 0 && (
-          <dl className="p-4 rounded-2xl bg-sheet-card border border-sheet-card-line space-y-2">
+          <dl className="p-4 rounded-card bg-sheet-card border border-sheet-card-line space-y-2">
             {lines.map((line, index) => (
               <div
                 key={`${line.label}-${index}`}
                 className={cn(
-                  'flex justify-between gap-3 text-sm',
+                  'flex justify-between gap-3 text-body',
                   line.emphasis === 'total' && 'border-t border-line pt-2'
                 )}
               >
-                <dt className="text-ink/70">{line.label}</dt>
+                <dt className="text-ink-muted">{line.label}</dt>
                 <dd
                   className={cn(
                     'tabular-nums',
@@ -88,7 +89,7 @@ export function PurchaseReceiptSheet({
             ))}
           </dl>
         )}
-        {policy && <p className="text-[12px] text-ink/70">{policy}</p>}
+        {policy && <p className="text-caption text-ink-muted">{policy}</p>}
         {primaryAction && (
           <button
             type="button"

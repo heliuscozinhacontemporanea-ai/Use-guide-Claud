@@ -196,7 +196,7 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 | `TextButton` | ações secundárias (tons `ink`, `accent`, `warn`, `danger`) |
 | `INPUT` (`controls.ts`), `E164PhoneField`, `PhoneInputField`, `CodeBoxesInput` | campos; telefone em E.164; código de caixas |
 | `Switch`, `RadioCardGroup`, `SegmentedControl` | liga/desliga; escolha entre cartões; abas em pílula com a ativa invertida |
-| `Dialog` | toda folha ou diálogo: folha de baixo no celular, cartão central do `sm:` em diante |
+| `Dialog` | toda folha ou diálogo: folha de baixo no celular, em um dos dois tamanhos (`size`: `half` ou `full`, obrigatório; §8), cartão central do `sm:` em diante. Nunca abre por cima de outra folha (§8) |
 | `ConfirmDialog` | confirmação; no lugar de `confirm()` |
 | `Toast` (`sonner`) | retorno curto; no lugar de `alert()` |
 | `DropdownMenu`, `Popover` | menu "…" e conteúdo flutuante |
@@ -215,7 +215,6 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 
 ⚠️ **Divergências encontradas:**
 
-* `Skeleton` usa `bg-white/5 border-white/5` em vez de tokens.
 * Os controles de zoom do mapa usam `bg-white/5 text-white`.
 * `.glassmorphism-vibrant` (vidro com brilho) está em 11 arquivos, em lugares que não são barra fixa nem folha.
 * `--liquid-gradient`, `--glass-bg` e `--glass-border` sobram no CSS.
@@ -229,6 +228,8 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 * **Topo (páginas internas):** `BackButton` (chevron) à esquerda, título da tela, no máximo uma ação em ícone à direita. Barra fixa com vidro só quando o conteúdo rola por baixo.
 * **Topo principal** (Explorar, Experiências, Serviços e suas categorias): Perfil e atalho do painel à esquerda, busca e avisos à direita, todos como ícones sem fundo de 24 px (toque de 44 px). O título grande da tela fica abaixo dos ícones; ao rolar, o topo vira barra fixa com vidro e o nome da tela aparece no meio dela. Com "reduzir movimento", o nome só esmaece (D37). Na tela com a busca em pílula (Explorar), a lupa não se repete: some enquanto a pílula está à vista e aparece na barra de vidro quando ela passa por baixo do topo (2026-11-30).
 * **Topo de uma folha com várias telas (D33):** barra fixa da folha, fora das páginas: `<` à esquerda em **todas** as telas, na mesma altura (na primeira, fecha a folha), título centralizado em `text-title` (cortado com reticências entre o `<` e a ação da direita) e no máximo uma ação em ícone à direita.
+* **Tamanho da folha (d26, 2026-11-30):** dois tamanhos, escolhidos para cada folha e fixos do começo ao fim. **Meia** (50% da altura da tela) só para conteúdo curto que não muda: aviso, confirmação com escolha, compartilhar. A ação principal fica no pé da folha, e o conteúdo precisa caber sem rolar em francês numa tela de 320 × 568. **Cheia** (até logo abaixo da área segura, a mesma altura da folha do Perfil) para formulário (o teclado ocupa metade da tela), lista, conteúdo que vem do servidor e folha com páginas. A folha sobe direto até o tamanho dela e o carregando (skeleton com a forma do conteúdo) aparece dentro: ela nunca cresce, encolhe ou pula depois de aberta. A meia folha não estica arrastando.
+* **Uma folha por vez (d26):** uma ação dentro de uma folha não abre outra folha por cima. A tela nova entra da direita dentro da mesma folha, com a barra da D33 (o `<` volta para a anterior). Folha que pode abrir páginas é cheia. Exceções: confirmação do que não se desfaz (`ConfirmDialog`, no centro); câmera e modo portaria (tela cheia); o login vira página quando é pedido de dentro de uma folha e continua folha quando vem de uma tela.
 * **Perfil (D33):** o menu do perfil abre como folha de baixo, com o fundo virando cartão (substitui o menu lateral da D19; o conteúdo continua o mesmo). A primeira tela da folha tem o título "Perfil".
 * **Cartão:** foto ou ícone, o que é (título), quando (linha `meta`), identificador discreto logo abaixo do nome (ex.: código do pedido), e no máximo uma linha separada por divisória com o que fazer agora.
 * **Cartão de vitrine** (Explorar, página do destino, Experiências e Serviços): foto 16:10 com ♡; título em até 2 linhas; nota com número de avaliações (se houver), tipo, região (o destino do Use Guide ou, fora deles, a cidade) e duração ou data do evento; "a partir de R$ X" com a unidade, vindo do servidor (no ingresso, com a taxa de serviço inclusa e a linha "taxa de serviço inclusa"); no máximo uma linha de benefício com ✓. Sem avaliações e publicado há menos de 60 dias, "Novo no Use Guide" (D37, 2026-11-30).
@@ -253,7 +254,7 @@ Medida quadro a quadro no vídeo de referência do responsável do produto (`doc
 |---|---|---|
 | Abrir página (push) | a nova entra da direita (100% → 0); a anterior recua 26% para a esquerda e recebe o véu `recede` | mola padrão |
 | Voltar | o inverso | mola padrão |
-| Folha (abrir) | sobe da borda inferior até logo abaixo da área segura; o fundo vira **cartão**: escala 0,9, desce até a área segura, cantos de 12 px (`rounded-control`) e véu `recede`, com preto atrás | mola padrão |
+| Folha (abrir) | sobe da borda inferior até o tamanho dela (§8): a cheia para logo abaixo da área segura e a meia na metade da tela; o fundo vira **cartão**: escala 0,9, desce até a área segura, cantos de 12 px (`rounded-control`) e véu `recede`, com preto atrás | mola padrão |
 | Folha (fechar) | desce; o fundo volta ao tamanho e perde o véu | mola padrão (pelo arraste, com a velocidade do dedo) |
 | Anúncio (abrir e fechar) | a foto do cartão tocado cresce até virar a capa, e o conteúdo desce preso ao pé dela; o fundo do anúncio esmaece por cima da lista. Fechar faz o inverso e a foto pousa no mesmo cartão. Sem cartão na tela, só esmaece | molas `HERO_OPEN` (~230 ms) e `HERO_CLOSE` (~200 ms); fundo em 150 ms ao abrir e 170 ms ao fechar |
 | Barra do topo da folha | o `<` fica parado, na mesma altura em todas as telas; o título, centralizado (`text-title`), entra e sai junto com a página, no mesmo movimento | o da página |
@@ -286,13 +287,12 @@ Regras ✅:
 * No Safari aberto no navegador (fora do app instalado), o arrasto que começa bem na borda é do próprio navegador e vira "voltar" pelo histórico (P19), com o mesmo resultado.
 * Com "reduzir movimento" (D33), o gesto continua seguindo o dedo (é a própria pessoa que move); ao soltar, termina com o esmaecido de 150 ms.
 * Todo gesto tem alternativa em botão: o `<` em todas as telas volta uma tela e, na primeira, fecha a folha.
-* ⚠️ Hoje só a folha do perfil (`StackSheet`) tem os gestos; as outras folhas (`Dialog`) e as páginas não.
 
 **P20 — Mola no que o dedo conduz.** Movimento comandado pelo dedo (arrastar folha, voltar pela borda, puxar para atualizar) termina com mola e herda a velocidade do dedo; pode ser interrompido no meio (tocar de novo segura a página onde está). O que abre por toque segue a tabela 9.1, com a mesma mola padrão.
 
 ### 9.3. Navegação e voltar
 
-**P19 — Toda camada no histórico.** Cada página, folha ou diálogo aberto cria uma entrada no histórico do navegador. O botão voltar do Android, o gesto de voltar do iPhone e o voltar do navegador fecham sempre a camada de cima (folha → página → tela anterior), nunca saem do app de uma vez. Fechar pelo `X`, pelo arraste ou pelo `BackButton` também tira a entrada do histórico, para o voltar seguinte não reabrir a camada. Telas que podem ser compartilhadas (anúncio, evento) têm a URL própria; folhas de ação (confirmar, filtros) entram no histórico sem mudar a URL visível. ⚠️ Hoje só o menu lateral e o anúncio estão no histórico; as folhas e as páginas internas do painel abrem só por estado e precisam ser conferidas no teste.
+**P19 — Toda camada no histórico.** Cada página, folha ou diálogo aberto cria uma entrada no histórico do navegador. O botão voltar do Android, o gesto de voltar do iPhone e o voltar do navegador fecham sempre a camada de cima (folha → página → tela anterior), nunca saem do app de uma vez. Fechar pelo `X`, pelo arraste ou pelo `BackButton` também tira a entrada do histórico, para o voltar seguinte não reabrir a camada. Telas que podem ser compartilhadas (anúncio, evento) têm a URL própria; folhas de ação (confirmar, filtros) entram no histórico sem mudar a URL visível.
 
 **P23 — Cada aba guarda o seu lugar.** Trocar de aba na barra inferior e voltar mantém a rolagem e a página que estava aberta naquela aba. Tocar na aba já ativa leva ao topo dela e, se houver página aberta, volta à raiz da aba (como no iPhone). Voltar de uma página devolve a rolagem exata de onde a pessoa saiu.
 
@@ -412,6 +412,7 @@ Resumo para o PR. A verificação completa, arquivo por arquivo, é a do §16.
 - [ ] Toque ≥ 44 px, foco visível, `aria-label`
 - [ ] Movimento da tabela 9.1, um efeito por propriedade, "reduzir movimento"
 - [ ] Folha fecha arrastando; página volta pela borda; camada nova entra no histórico e o voltar fecha só ela
+- [ ] Folha com o tamanho declarado (meia ou cheia), carregando dentro dela e nenhuma folha por cima de outra
 - [ ] Aba mantém rolagem e página; voltar devolve a rolagem
 - [ ] Teclado não cobre a ação principal; toque longo sem menu do sistema em botões e cartões
 - [ ] Tela pesada carregada sob demanda; imagem com dimensão
@@ -430,10 +431,10 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 | B46 — arquivo inicial de 531 KB comprimidos (parcial); faltam `zod`, P7 e P13 | P7, P11, P12, P13, P15 |
 | B47 — texto secundário reprova AA no tema claro | P1 |
 | B48 — fontes, tamanhos de texto, raios e ícones fora da escala | P2, P3, P5, P6 |
-| B49 — `Skeleton`, controles do mapa, `glassmorphism-vibrant` e variáveis que sobram | P8 |
+| B49 — controles do mapa, `glassmorphism-vibrant` e variáveis que sobram (o `Skeleton` foi resolvido em 2026-11-30) | P8 |
 | B50 — entrada de página copiada em 3 arquivos; leitor da portaria anima `top` | P9, P10 |
 | B51 — manifesto do app instalado com `#000000` | P16 |
-| B52 — folhas e páginas sem gesto, fora do histórico; aba não guarda rolagem e página | P18, P19, P20, P23 |
+| B52 — aba guardar rolagem e página, a conferir (gestos e histórico de folhas e páginas resolvidos em 2026-11-30) | P23 |
 | B53 — teclado sem tratamento; menu do sistema no toque longo | P21, P24 |
 | B54 — sem convite de instalação (no iPhone o push não chega sem instalar) | P22 |
 
@@ -448,6 +449,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
 1. Para cada arquivo tocado, cada determinação recebe um de três resultados: **ok** (verificado, com a prova; o que estava errado foi corrigido), **não se aplica** (com o motivo em poucas palavras) ou **débito** (com o número em `docs/arquitetura/debitos.md` e qual das exceções do item 3 o justifica). Pular sem registrar é proibido.
 2. A entrega (AGENTS.md §16.3) traz a tabela por arquivo. Determinações "não se aplica" iguais em vários arquivos PODEM ser agrupadas numa linha.
 3. O que estava errado no arquivo antes de tocá-lo também conta e DEVE ser corrigido na mesma tarefa (§14 item 3). Débito só é permitido quando a correção (a) precisa de autorização pelo AGENTS.md §15 e ela foi negada ou ainda não veio, (b) depende de algo que ainda não existe e cuja criação também cai no §15, ou (c) exige mudar arquivos fora da tarefa; nesse caso, corrige-se a parte do arquivo tocado e registra-se o restante.
+4. Débito registrado que cite o arquivo (no §15 ou em `docs/arquitetura/debitos.md`) também é resolvido na mesma tarefa, como manda o AGENTS.md §18 item 4.
 
 ### V1 · Cores e tema (§2, P1)
 
@@ -507,6 +509,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
 * **Verificar:**
   * Uma ação principal só (botão cheio); o resto em texto?
   * Topo segue o padrão (`<` à esquerda, título, no máximo uma ação)? Em folha com várias telas, a barra fixa da D33?
+  * A folha tem o tamanho certo pelo §8? Uma ação dentro dela abre outra folha por cima, em vez de uma página?
   * Cartão segue a ordem: foto ou ícone, o que é, quando, identificador, uma linha do que fazer?
   * Lista longa virou abas ou lista compacta com detalhe na folha?
   * Formulário com rótulo acima, erro abaixo em `text-danger` traduzido e ação principal visível?

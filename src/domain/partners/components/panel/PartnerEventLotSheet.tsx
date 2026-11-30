@@ -9,9 +9,9 @@ import { TextButton } from '../../../../ui/components/TextButton';
 import type { PartnerEventLot } from '../../types/partnerHome';
 import { dayToDate, lotPeriod, lotWindow } from '../../utils/eventLots';
 
-const BLOCK = 'rounded-2xl bg-sheet-card border border-sheet-card-line';
+const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 const ARROW =
-  'press size-11 rounded-xl flex items-center justify-center text-ink disabled:text-ink/25 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none';
+  'press size-11 rounded-xl flex items-center justify-center text-ink disabled:text-ink-subtle focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none';
 
 /** Folha do lote (A5): situação, preço, vendidos e os ingressos por dia em janelas de 14 dias. */
 export function PartnerEventLotSheet({
@@ -76,16 +76,17 @@ export function PartnerEventLotSheet({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={lot.name}
       description={subtitle}
     >
       <div className="space-y-3">
-        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-[15px]`}>
+        <dl className={`${BLOCK} px-4 py-3 space-y-2 text-body`}>
           {rows.map(([label, value, tone]) => (
             <div key={label} className="flex justify-between gap-3">
-              <dt className="text-ink/70">{label}</dt>
+              <dt className="text-ink-muted">{label}</dt>
               <dd className={`text-right font-semibold ${tone ?? 'text-ink'}`}>{value}</dd>
             </div>
           ))}
@@ -96,7 +97,7 @@ export function PartnerEventLotSheet({
         </dl>
 
         {notStarted ? (
-          <p className={`${BLOCK} px-4 py-3 text-[14px] text-ink/70`}>
+          <p className={`${BLOCK} px-4 py-3 text-body text-ink-muted`}>
             {lot.salesStartsAt
               ? t('partnerCatalog.lots.opensNotice', {
                   date: formatBusinessDate(
@@ -111,10 +112,10 @@ export function PartnerEventLotSheet({
         ) : (
           <section className={`${BLOCK} px-4 py-3`} aria-label={t('partnerCatalog.lots.perDay')}>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-ink">
+              <h3 className="text-body font-semibold text-ink">
                 {t('partnerCatalog.lots.perDay')}
               </h3>
-              <span className="text-[13px] text-ink/70">
+              <span className="text-meta text-ink-muted">
                 {t('partnerCatalog.lots.windowTotal', { count: window.total })}
               </span>
             </div>
@@ -142,7 +143,7 @@ export function PartnerEventLotSheet({
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
-              <span className="text-[13px] font-semibold text-ink" aria-live="polite">
+              <span className="text-meta font-semibold text-ink" aria-live="polite">
                 {range}
               </span>
               <button
@@ -155,7 +156,7 @@ export function PartnerEventLotSheet({
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
             </div>
-            <p className="text-[13px] text-ink/70">
+            <p className="text-meta text-ink-muted">
               {window.best
                 ? t('partnerCatalog.lots.bestDay', {
                     date: dayLabel(window.best.day),

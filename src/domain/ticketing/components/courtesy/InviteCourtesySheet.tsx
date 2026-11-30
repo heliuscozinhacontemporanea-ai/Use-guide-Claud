@@ -79,6 +79,7 @@ export function InviteCourtesySheet({
 
   return (
     <Dialog
+      size="full"
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('courtesy.sheet.title')}
@@ -87,7 +88,7 @@ export function InviteCourtesySheet({
       <div className="space-y-4">
         {sessions.length > 1 && (
           <fieldset className="space-y-2">
-            <legend className="text-[13px] font-semibold text-ink/70">
+            <legend className="text-meta font-semibold text-ink-muted">
               {t('courtesy.sheet.session')}
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -98,10 +99,10 @@ export function InviteCourtesySheet({
                   aria-pressed={sessionId === session.id}
                   onClick={() => setSessionId(session.id)}
                   className={cn(
-                    'press min-h-11 px-3 rounded-xl border text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                    'press min-h-11 px-3 rounded-xl border text-meta font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50',
                     sessionId === session.id
                       ? 'bg-accent-soft border-accent-line text-accent'
-                      : 'bg-sheet-card border-sheet-card-line text-ink/80'
+                      : 'bg-sheet-card border-sheet-card-line text-ink'
                   )}
                 >
                   {formatSessionLabel(session.startsAt, i18n.language)}
@@ -120,7 +121,7 @@ export function InviteCourtesySheet({
           onSelect={selectGuest}
           onError={searchFailed}
         />
-        <p className="text-[15px] text-ink/70">{t('courtesy.sheet.rule')}</p>
+        <p className="text-body text-ink-muted">{t('courtesy.sheet.rule')}</p>
         {error && (
           <p role="alert">
             <StatusText tone="danger">{error}</StatusText>
@@ -134,7 +135,7 @@ export function InviteCourtesySheet({
         >
           {t('courtesy.sheet.send')}
         </button>
-        <p className="text-center text-[15px] font-semibold">
+        <p className="text-center text-body font-semibold">
           <span className="text-accent">{t('courtesy.sheet.noAccount')} </span>
           <button
             type="button"

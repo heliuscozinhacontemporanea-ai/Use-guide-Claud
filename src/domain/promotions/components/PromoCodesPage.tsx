@@ -34,6 +34,21 @@ export function PromoCodesPage({
       (promo) => !scope || promo.targets.some((target) => promoTargetKey(target) === scope)
     ) ?? [];
 
+  const form = data && (
+    <PromoCodeFormSheet
+      open={editing !== null}
+      promo={editing === 'new' ? null : editing}
+      targets={data.targets}
+      defaultTargetKey={scope}
+      onClose={() => setEditing(null)}
+      onSaved={() => {
+        setEditing(null);
+        setOpen(null);
+        void reload();
+      }}
+    />
+  );
+
   return (
     <section aria-label={t('promoCodes.title')} className="space-y-5">
       <div className="flex items-start justify-between gap-3">
@@ -80,29 +95,20 @@ export function PromoCodesPage({
 
       <PromoCodeSheet
         promo={open}
-        onClose={() => setOpen(null)}
-        onEdit={(promo) => {
+        onClose={() => {
           setOpen(null);
-          setEditing(promo);
+          setEditing(null);
         }}
+        onEdit={setEditing}
         onChanged={() => {
           setOpen(null);
           void reload();
         }}
-      />
-      {data && (
-        <PromoCodeFormSheet
-          open={editing !== null}
-          promo={editing === 'new' ? null : editing}
-          targets={data.targets}
-          defaultTargetKey={scope}
-          onClose={() => setEditing(null)}
-          onSaved={() => {
-            setEditing(null);
-            void reload();
-          }}
-        />
-      )}
+      >
+        {/* Editar a partir do cupom: página da folha do cupom (D38). */}
+        {open && form}
+      </PromoCodeSheet>
+      {!open && form}
     </section>
   );
 }

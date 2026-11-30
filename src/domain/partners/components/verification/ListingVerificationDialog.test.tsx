@@ -36,7 +36,7 @@ describe('ListingVerificationDialog', () => {
     expect(await screen.findByLabelText('Número do documento')).toBeInTheDocument();
   });
 
-  it('usa a altura da folha padrão (dvh), sem o vh que passava da tela no Safari do iPhone', async () => {
+  it('abre como folha cheia (D38): presa logo abaixo da área segura, sem o vh que passava da tela no Safari', async () => {
     mocks.get.mockResolvedValue({
       ...base,
       itemId: 'item-1',
@@ -47,7 +47,7 @@ describe('ListingVerificationDialog', () => {
       <ListingVerificationDialog listing={pousada} accountListings={[pousada]} onClose={vi.fn()} />
     );
     const sheet = await screen.findByRole('dialog');
-    expect(sheet.className).toContain('max-h-[92dvh]');
+    expect(sheet.style.top).toMatch(/^\d+px$/);
     expect(sheet.className).not.toMatch(/\d+vh\]/);
   });
 

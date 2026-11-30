@@ -69,6 +69,7 @@ export function ConditionsDetailModal({ isOpen, onClose, location }: ConditionsD
 
   return (
     <Dialog
+      size="full"
       open={isOpen}
       onOpenChange={(open) => !open && onClose()}
       title={location.name}

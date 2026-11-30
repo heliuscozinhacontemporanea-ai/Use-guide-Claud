@@ -16,6 +16,7 @@ export function UsernameOnboardingDialog({
   const { t } = useTranslation();
   return (
     <Dialog
+      size="full"
       open
       dismissible={false}
       onOpenChange={() => undefined}

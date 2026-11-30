@@ -36,6 +36,7 @@ export function ParticipantNameDialog({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('serviceProof.pass.nameTitle')}
@@ -50,7 +51,7 @@ export function ParticipantNameDialog({
         }}
       >
         <div className="space-y-1.5">
-          <label htmlFor={id} className="text-[13px] font-semibold text-ink/80">
+          <label htmlFor={id} className="text-meta font-semibold text-ink">
             {t('serviceProof.pass.nameLabel')}
           </label>
           <input
@@ -63,7 +64,7 @@ export function ParticipantNameDialog({
           />
         </div>
         {error && (
-          <p role="alert" className="text-[13px] text-danger">
+          <p role="alert" className="text-meta text-danger">
             {error}
           </p>
         )}

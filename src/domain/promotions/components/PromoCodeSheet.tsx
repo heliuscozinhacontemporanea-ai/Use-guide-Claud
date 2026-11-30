@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../../../ui/components/ConfirmDialog';
 import { Dialog } from '../../../ui/components/Dialog';
@@ -13,8 +13,8 @@ import { PROMO_TONE, promoDiscountText, promoPeriodText, promoUsesText } from '.
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-4 py-3 space-y-0.5">
-      <dt className="text-[13px] text-ink/70">{label}</dt>
-      <dd className="text-[15px] text-ink break-words whitespace-pre-line">{value}</dd>
+      <dt className="text-meta text-ink-muted">{label}</dt>
+      <dd className="text-body text-ink break-words whitespace-pre-line">{value}</dd>
     </div>
   );
 }
@@ -25,11 +25,14 @@ export function PromoCodeSheet({
   onClose,
   onEdit,
   onChanged,
+  children,
 }: {
   promo: PartnerPromoCode | null;
   onClose: () => void;
   onEdit: (promo: PartnerPromoCode) => void;
   onChanged: () => void;
+  /** "Editar cupom", que entra como página desta folha (D38). */
+  children?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -62,6 +65,8 @@ export function PromoCodeSheet({
 
   return (
     <Dialog
+      size="full"
+      pages
       open={promo !== null}
       onOpenChange={(next) => {
         if (!next) {
@@ -79,7 +84,7 @@ export function PromoCodeSheet({
               {t(`promoCodes.status.${promo.status}`)}
             </StatusText>
           </p>
-          <dl className="rounded-2xl bg-sheet-card border border-sheet-card-line divide-y divide-line">
+          <dl className="rounded-card bg-sheet-card border border-sheet-card-line divide-y divide-line">
             <Row
               label={t('promoCodes.sheet.appliesTo')}
               value={promo.targets
@@ -104,7 +109,7 @@ export function PromoCodeSheet({
             {period && <Row label={t('promoCodes.sheet.period')} value={period} />}
           </dl>
           {promo.locked && (
-            <p className="px-1 text-[14px] text-ink/70">{t('promoCodes.sheet.lockedHint')}</p>
+            <p className="px-1 text-body text-ink-muted">{t('promoCodes.sheet.lockedHint')}</p>
           )}
           {error && (
             <p role="alert">
@@ -137,7 +142,7 @@ export function PromoCodeSheet({
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmDelete(true)}
-                className="press w-full min-h-11 rounded-xl text-[15px] font-semibold text-danger focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                className="press w-full min-h-11 rounded-xl text-body font-semibold text-danger focus-visible:ring-2 focus-visible:ring-teal-400/50"
               >
                 {t('promoCodes.sheet.delete')}
               </button>
@@ -162,6 +167,7 @@ export function PromoCodeSheet({
             : null
         }
       />
+      {children}
     </Dialog>
   );
 }

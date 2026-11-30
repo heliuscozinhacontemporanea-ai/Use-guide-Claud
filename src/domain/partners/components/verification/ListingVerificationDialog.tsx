@@ -2,6 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useUI } from '../../../../shared/stores/useUIStore';
 import { Dialog } from '../../../../ui/components/Dialog';
+import { Skeleton } from '../../../../ui/components/Skeleton';
 import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { useListingVerification } from '../../hooks/useListingVerification';
 import type { DocumentVerificationFormValues } from '../../schemas/listingVerificationFormSchema';
@@ -50,14 +51,13 @@ export function ListingVerificationDialog({
 
   return (
     <Dialog
+      size="full"
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
       title={t(isProducer ? 'verification.dialog.titleProducer' : 'verification.dialog.title')}
       description={listing.name}
-      // Altura e rolagem da folha padrão (92dvh): com 90vh, no Safari do iPhone a folha passava da
-      // área visível, porque o vh conta a tela sem as barras do navegador (2026-11-30).
       className="max-w-lg no-scrollbar"
     >
       <div className="space-y-5 pt-2">
@@ -66,9 +66,7 @@ export function ListingVerificationDialog({
         </p>
 
         {loading ? (
-          <p role="status" className="text-body text-ink-muted">
-            {t('verification.dialog.loading')}
-          </p>
+          <VerificationSkeleton label={t('verification.dialog.loading')} />
         ) : error ? (
           <div className="space-y-3">
             <p className="text-body text-danger">{error}</p>
@@ -109,5 +107,20 @@ export function ListingVerificationDialog({
         )}
       </div>
     </Dialog>
+  );
+}
+
+/** Carregando dentro da folha cheia (D38), na forma do formulário: escolhas, campo, arquivos e botão. */
+function VerificationSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="space-y-4">
+      <Skeleton className="h-4 w-1/2" />
+      <Skeleton className="h-14 rounded-card" />
+      <Skeleton className="h-14 rounded-card" />
+      <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="h-12 rounded-xl" />
+      <Skeleton className="h-24 rounded-card" />
+      <Skeleton className="h-12 rounded-xl" />
+    </div>
   );
 }

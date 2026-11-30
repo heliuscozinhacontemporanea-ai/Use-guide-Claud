@@ -24,6 +24,7 @@ export function ForceMajeureSheet({
   const { t, i18n } = useTranslation();
   return (
     <Dialog
+      size="full"
       open={review !== null}
       onOpenChange={(open) => !open && onClose()}
       title={review ? t(`adminFinance.debts.reason.${review.reason}`) : ''}
@@ -37,11 +38,11 @@ export function ForceMajeureSheet({
     >
       {review && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-sheet-card border border-sheet-card-line space-y-2">
-            <p className="text-sm text-ink/80 whitespace-pre-line break-words">
+          <div className="p-4 rounded-card bg-sheet-card border border-sheet-card-line space-y-2">
+            <p className="text-body text-ink whitespace-pre-line break-words">
               “{review.forceMajeureReason}”
             </p>
-            <p className="text-[12px] text-ink/60">
+            <p className="text-caption text-ink-muted">
               {t('adminFinance.forceMajeure.meta', {
                 date: formatBusinessDay(review.declaredAt, i18n.language),
                 amount: formatMoneyMinor(review.remainingMinor, i18n.language),
@@ -56,7 +57,7 @@ export function ForceMajeureSheet({
             type="button"
             disabled={busy}
             onClick={() => onDecide(review, true)}
-            className={`${BUTTON_PRIMARY} w-full min-h-12 text-[15px]`}
+            className={`${BUTTON_PRIMARY} w-full min-h-12 text-body`}
           >
             {t('adminFinance.forceMajeure.approve')}
           </button>
