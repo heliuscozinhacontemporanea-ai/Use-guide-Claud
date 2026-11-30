@@ -41,8 +41,9 @@ export function DestinationCard({
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
       />
-      {/* Fundo próprio sob o texto: legível em qualquer foto (≥ 4,5:1), sem escurecer a foto toda. */}
-      <span className="absolute inset-x-0 bottom-0 px-3 py-2.5 bg-black/55">
+      {/* Degradê sob o texto (2026-11-30): escuro embaixo e sumindo para cima, sem a faixa reta que
+          aparecia nas fotos claras. Do nome para baixo fica em 65% ou mais, ≥ 4,5:1 em qualquer foto. */}
+      <span className="absolute inset-x-0 bottom-0 px-3 pt-12 pb-2.5 bg-gradient-to-t from-black/80 via-black/65 via-60% to-transparent">
         <span className={cn('block font-semibold text-on-fill', style.name)}>
           {destination.name}
         </span>

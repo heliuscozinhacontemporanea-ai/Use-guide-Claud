@@ -54,4 +54,15 @@ describe('Header: página aberta dentro da aba (P18, opção A do d22)', () => {
     rerender(<Header {...base} hideSearch={false} />);
     expect(screen.getByRole('button', { name: 'Abrir busca' })).toBeTruthy();
   });
+
+  it('a lupa escondida não recebe Tab; esmaece só com a página rolada, no topo troca na hora', () => {
+    const { rerender } = render(<Header {...base} hideSearch />);
+    const lupa = screen.getByRole('button', { name: 'Abrir busca', hidden: true });
+    expect(lupa).toHaveAttribute('tabindex', '-1');
+    expect(lupa.parentElement?.style.transition).toBe('');
+
+    rerender(<Header {...base} hideSearch={false} isScrolled />);
+    expect(lupa).not.toHaveAttribute('tabindex');
+    expect(lupa.parentElement?.style.transition).toContain('opacity 0.15s');
+  });
 });

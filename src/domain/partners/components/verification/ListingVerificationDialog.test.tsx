@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 
@@ -36,7 +36,42 @@ describe('ListingVerificationDialog', () => {
     expect(await screen.findByLabelText('Número do documento')).toBeInTheDocument();
   });
 
-  it('perfil de produtor escolhe um estabelecimento da conta, nunca outro perfil', async () => {
+  it('usa a altura da folha padrão (dvh), sem o vh que passava da tela no Safari do iPhone', async () => {
+    mocks.get.mockResolvedValue({
+      ...base,
+      itemId: 'item-1',
+      mode: 'document',
+      status: 'not_submitted',
+    });
+    render(
+      <ListingVerificationDialog listing={pousada} accountListings={[pousada]} onClose={vi.fn()} />
+    );
+    const sheet = await screen.findByRole('dialog');
+    expect(sheet.className).toContain('max-h-[92dvh]');
+    expect(sheet.className).not.toMatch(/\d+vh\]/);
+  });
+
+  it('perfil de produtor sem estabelecimento manda o próprio CNPJ, sem opção de CPF (opção A)', async () => {
+    mocks.get.mockResolvedValue({
+      ...base,
+      itemId: 'item-3',
+      mode: 'linked',
+      status: 'not_submitted',
+    });
+    render(
+      <ListingVerificationDialog
+        listing={produtor}
+        accountListings={[produtor]}
+        onClose={vi.fn()}
+      />
+    );
+    expect(await screen.findByText('Verificação do perfil de produtor')).toBeInTheDocument();
+    expect(screen.getByLabelText('CNPJ')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'CPF' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cadastre um estabelecimento/)).not.toBeInTheDocument();
+  });
+
+  it('perfil de produtor com estabelecimento escolhe: CNPJ próprio ou o documento dele', async () => {
     mocks.get.mockResolvedValue({
       ...base,
       itemId: 'item-3',
@@ -50,9 +85,14 @@ describe('ListingVerificationDialog', () => {
         onClose={vi.fn()}
       />
     );
-    const select = await screen.findByLabelText('Estabelecimento de origem');
+    expect(await screen.findByLabelText('CNPJ')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('radio', { name: 'Usar o documento de um estabelecimento meu' })
+    );
+    const select = screen.getByLabelText('Estabelecimento de origem');
     const options = Array.from((select as HTMLSelectElement).options).map((option) => option.text);
     expect(options).toEqual(['Selecione', 'Pousada Sol']);
+    expect(screen.queryByLabelText('CNPJ')).not.toBeInTheDocument();
   });
 
   it('em análise mostra só o status, com o documento mascarado', async () => {

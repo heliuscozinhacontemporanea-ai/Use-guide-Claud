@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { readSafeAreaTop } from '../motion/safeAreaTop';
 import { FADE } from '../motion/tokens';
 import { MAIN_HEADER_HEIGHT_PX, SearchPillVisibilityContext } from './searchPillVisibility';
@@ -26,10 +26,15 @@ export function SearchPill({
   const reportVisible = useContext(SearchPillVisibilityContext);
 
   // À vista abaixo do topo: o topo esconde a lupa. Passou por baixo dele (ou saiu da tela): a lupa volta.
-  useEffect(() => {
+  // A primeira medida é antes da pintura: o observador só responde depois dela, e o topo mostrava a
+  // lupa por um quadro ao abrir a tela (2026-11-30).
+  useLayoutEffect(() => {
     const element = button.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return;
+    if (!element) return;
     const top = readSafeAreaTop() + MAIN_HEADER_HEIGHT_PX;
+    const rect = element.getBoundingClientRect();
+    reportVisible(rect.bottom > top && rect.top < window.innerHeight);
+    if (typeof IntersectionObserver === 'undefined') return () => reportVisible(false);
     const observer = new IntersectionObserver(
       ([entry]) => reportVisible(Boolean(entry?.isIntersecting)),
       { rootMargin: `-${top}px 0px 0px 0px` }

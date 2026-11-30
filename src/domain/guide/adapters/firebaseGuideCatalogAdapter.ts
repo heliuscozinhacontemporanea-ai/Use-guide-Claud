@@ -50,6 +50,7 @@ export function mapGuideItem(record: Record<string, unknown>): GuideItem {
       record.publication === 'draft' || record.publication === 'published'
         ? record.publication
         : undefined,
+    publishedAt: typeof record.publishedAt === 'string' ? record.publishedAt : undefined,
     isVerified: typeof record.isVerified === 'boolean' ? record.isVerified : undefined,
     verifiedUntil:
       typeof record.verifiedUntil === 'string'

@@ -2,10 +2,11 @@ import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useUI } from '../../../../shared/stores/useUIStore';
 import { Dialog } from '../../../../ui/components/Dialog';
+import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { useListingVerification } from '../../hooks/useListingVerification';
 import type { DocumentVerificationFormValues } from '../../schemas/listingVerificationFormSchema';
 import { DocumentVerificationForm } from './DocumentVerificationForm';
-import { LinkedVerificationForm } from './LinkedVerificationForm';
+import { ProducerVerificationForm } from './ProducerVerificationForm';
 import { VerificationStatusPanel } from './VerificationStatusPanel';
 import type { VerificationListingOption } from './verificationListingOption';
 
@@ -13,7 +14,7 @@ const PRODUCER_CATEGORY = 'producer';
 
 interface ListingVerificationDialogProps {
   listing: VerificationListingOption;
-  /** Outros cadastros da conta: o perfil de produtor escolhe um deles como origem do documento. */
+  /** Cadastros da conta: o perfil de produtor pode usar o documento de um estabelecimento. */
   accountListings: VerificationListingOption[];
   onClose: () => void;
 }
@@ -53,26 +54,30 @@ export function ListingVerificationDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title={t('verification.dialog.title')}
+      title={t(isProducer ? 'verification.dialog.titleProducer' : 'verification.dialog.title')}
       description={listing.name}
-      className="max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar"
+      // Altura e rolagem da folha padrão (92dvh): com 90vh, no Safari do iPhone a folha passava da
+      // área visível, porque o vh conta a tela sem as barras do navegador (2026-11-30).
+      className="max-w-lg no-scrollbar"
     >
       <div className="space-y-5 pt-2">
-        <p className="text-xs text-white/70 leading-relaxed">{t('verification.dialog.intro')}</p>
+        <p className="text-meta text-ink-muted">
+          {t(isProducer ? 'verification.dialog.introProducer' : 'verification.dialog.intro')}
+        </p>
 
         {loading ? (
-          <p role="status" className="text-sm text-white/60">
+          <p role="status" className="text-body text-ink-muted">
             {t('verification.dialog.loading')}
           </p>
         ) : error ? (
           <div className="space-y-3">
-            <p className="text-sm text-danger">{error}</p>
+            <p className="text-body text-danger">{error}</p>
             <button
               type="button"
               onClick={() => void reload()}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-2xl border border-white/10 text-xs text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+              className={`${BUTTON_SECONDARY} inline-flex items-center gap-2`}
             >
-              <RefreshCw size={14} aria-hidden="true" />
+              <RefreshCw size={16} aria-hidden="true" />
               {t('verification.dialog.retry')}
             </button>
           </div>
@@ -82,13 +87,14 @@ export function ListingVerificationDialog({
               <VerificationStatusPanel view={data} />
               {canSubmit &&
                 (isProducer ? (
-                  <LinkedVerificationForm
+                  <ProducerVerificationForm
                     sources={accountListings.filter(
                       (option) => option.id !== listing.id && option.category !== PRODUCER_CATEGORY
                     )}
-                    initialSourceId={data.sourceItemId}
+                    linkedSourceId={data.sourceItemId}
                     submitting={submitting}
-                    onSubmit={(sourceItemId) => send(() => submitLinked(sourceItemId))}
+                    onSubmitDocument={(values) => send(() => submitDocument(values))}
+                    onSubmitLinked={(sourceItemId) => send(() => submitLinked(sourceItemId))}
                   />
                 ) : (
                   <DocumentVerificationForm

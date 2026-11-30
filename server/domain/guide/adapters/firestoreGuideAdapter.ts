@@ -74,11 +74,19 @@ export class FirestoreGuideAdapter implements GuidePort {
     });
   }
 
-  async setPublication(id: string, publication: GuidePublication): Promise<void> {
+  async setPublication(
+    id: string,
+    publication: GuidePublication,
+    publishedAt?: string
+  ): Promise<void> {
     await adminDb
       .collection('items')
       .doc(id)
-      .update({ publication, updatedAt: FieldValue.serverTimestamp() });
+      .update({
+        publication,
+        ...(publishedAt ? { publishedAt } : {}),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
   }
 
   async deleteItem(id: string): Promise<void> {

@@ -76,6 +76,8 @@ export interface EventListing {
   cardSummary?: ListingCardSummary;
   date?: string;
   endDate?: string;
+  /** Primeira publicação, ISO 8601 em UTC: decide o "Novo no Use Guide" (60 dias). Não muda depois. */
+  publishedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -159,6 +161,8 @@ export interface CreateEventListingInput {
 export interface UpdateEventListingInput {
   /** Fuso do estabelecimento (D28), posto pelo servidor. */
   timeZone?: string;
+  /** Primeira publicação, posta pelo servidor; nunca vem do cliente. */
+  publishedAt?: string;
   city?: string;
   title?: string;
   name?: string;

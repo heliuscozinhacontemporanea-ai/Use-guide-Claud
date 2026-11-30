@@ -6,10 +6,10 @@ import type {
 } from '../ports/listingVerificationRepositoryPort';
 import type {
   ListingDocumentType,
+  ListingSalesAccount,
   ListingVerificationFiles,
   ListingVerificationRecord,
   ListingVerificationStatus,
-  ListingSalesAccount,
   ListingVerificationView,
   OwnerSalesDocument,
   SubmitListingVerificationInput,
@@ -55,9 +55,11 @@ export class ListingVerificationService {
       );
     }
     const record =
-      listing.category === PRODUCER_CATEGORY
-        ? this.linkedRecord(listing, input, source)
-        : await this.documentRecord(listing, input);
+      listing.category !== PRODUCER_CATEGORY
+        ? await this.documentRecord(listing, input)
+        : input.mode === 'document'
+          ? await this.producerDocumentRecord(listing, input)
+          : this.linkedRecord(listing, input, source);
     await this.repository.saveSubmission(record);
     return toListingVerificationView(await this.resolve(record));
   }
@@ -238,7 +240,7 @@ export class ListingVerificationService {
     if (input.mode !== 'linked' || !input.sourceItemId) {
       throw new ListingVerificationError(
         'VALIDATION_ERROR',
-        'O perfil de produtor usa o documento de um estabelecimento da conta.'
+        'Escolha um estabelecimento da conta ou envie o CNPJ do perfil.'
       );
     }
     if (!source || source.id !== input.sourceItemId || source.ownerId !== listing.ownerId) {
@@ -268,6 +270,24 @@ export class ListingVerificationService {
       reviewedAt: null,
       reviewedBy: null,
     };
+  }
+
+  /**
+   * Perfil de produtor com documento próprio (opção A de 2026-11-30): só CNPJ, porque CPF não vende
+   * (D12, P3) e o perfil não aparece no guia. O resto é igual ao estabelecimento, inclusive 1 CNPJ por
+   * cadastro; quem já tem o CNPJ num estabelecimento da conta usa o documento dele.
+   */
+  private producerDocumentRecord(
+    listing: VerificationListing,
+    input: SubmitListingVerificationInput
+  ): Promise<ListingVerificationRecord> {
+    if (input.documentType !== 'cnpj') {
+      throw new ListingVerificationError(
+        'VALIDATION_ERROR',
+        'O perfil de produtor é verificado pelo CNPJ (MEI serve).'
+      );
+    }
+    return this.documentRecord(listing, input);
   }
 
   private async documentRecord(

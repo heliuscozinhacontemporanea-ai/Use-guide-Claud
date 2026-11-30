@@ -12,6 +12,9 @@ interface ScrollContainerState {
 // Altura do título grande (`ScreenTitle`): passou dela, o nome aparece no meio da barra.
 const TITLE_SCROLL_PX = 40;
 
+/** Rolou mais que isso: o conteúdo passa por baixo do topo, que vira barra com vidro. */
+export const SCROLLED_PX = 10;
+
 /**
  * Guarda e restaura a altura da rolagem por rota e avisa o cabeçalho quando a página rolou.
  * Espera os itens assíncronos montarem antes de aplicar a posição salva, conferindo a cada quadro.
@@ -57,7 +60,7 @@ export function useScrollContainer(pathname: string): ScrollContainerState {
     if (!container) return;
 
     const handleScroll = () => {
-      setIsScrolled(container.scrollTop > 10);
+      setIsScrolled(container.scrollTop > SCROLLED_PX);
       setIsPastTitle(container.scrollTop > TITLE_SCROLL_PX);
     };
 

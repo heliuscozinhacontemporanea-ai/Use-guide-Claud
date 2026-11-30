@@ -24,11 +24,12 @@ interface CurrentResponse {
   current?: { wind_speed_10m?: number; wind_direction_10m?: number };
 }
 
-async function getWeather<T>(params: URLSearchParams, appCheck: boolean): Promise<T> {
+// Com App Check, como toda a /api: em produção o servidor recusa o pedido sem ele (2026-11-30).
+async function getWeather<T>(params: URLSearchParams): Promise<T> {
   const res = await firebaseApiFetch(
     `/api/weather?${params.toString()}`,
     { signal: AbortSignal.timeout(TIMEOUT_MS) },
-    { requireAuth: false, requireAppCheck: appCheck }
+    { requireAuth: false, requireAppCheck: true }
   );
   if (!res.ok) throw new Error(WEATHER_UNAVAILABLE);
   return (await res.json()) as T;
@@ -46,7 +47,7 @@ export class ApiWindForecastAdapter implements WindForecastPort {
       timezone: 'auto',
       forecast_days: '10',
     });
-    const { daily } = await getWeather<DailyResponse>(params, false);
+    const { daily } = await getWeather<DailyResponse>(params);
     if (!daily?.time) throw new Error(WEATHER_UNAVAILABLE);
     // Open-Meteo manda o dia ("2026-11-15"); o MET Norway, data e hora em UTC do dia agrupado.
     return daily.time
@@ -69,7 +70,7 @@ export class ApiWindForecastAdapter implements WindForecastPort {
       current: 'wind_speed_10m,wind_direction_10m',
       wind_speed_unit: 'kn',
     });
-    const data = await getWeather<CurrentResponse | CurrentResponse[]>(params, true);
+    const data = await getWeather<CurrentResponse | CurrentResponse[]>(params);
     // Um ponto só vem como objeto; vários, como lista na mesma ordem.
     const list = Array.isArray(data) ? data : [data];
     return points.map((point, i) => ({

@@ -3,9 +3,9 @@ import { Loader2 } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { maskCpfCnpj } from '../../../../shared/utils/documentValidator';
 import { cn } from '../../../../shared/utils/cn';
-import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { maskCpfCnpj } from '../../../../shared/utils/documentValidator';
+import { BUTTON_PRIMARY, INPUT } from '../../../../ui/styles/controls';
 import {
   type DocumentVerificationFormValues,
   documentVerificationFormSchema,
@@ -20,16 +20,20 @@ interface DocumentVerificationFormProps {
   /** Antes do botão: aceite dos Termos e aviso do "Assumir anúncio" (D35). */
   extra?: ReactNode;
   submitLabel?: string;
+  /** Perfil de produtor (opção A de 2026-11-30): só CNPJ, sem a escolha de CPF. */
+  cnpjOnly?: boolean;
 }
 
-const INPUT =
-  'w-full min-h-[44px] bg-surface border rounded-2xl px-4 text-sm text-ink placeholder:text-ink/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50';
+const LABEL = 'block text-meta font-semibold text-ink';
+const HINT = 'text-meta text-ink-muted';
+const ERROR = 'text-meta text-danger';
 
 export function DocumentVerificationForm({
   submitting,
   onSubmit,
   extra,
   submitLabel,
+  cnpjOnly = false,
 }: DocumentVerificationFormProps) {
   const { t } = useTranslation();
   const documentId = useId();
@@ -46,44 +50,46 @@ export function DocumentVerificationForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-      <Controller
-        control={control}
-        name="documentType"
-        render={({ field }) => (
-          <VerificationRadioGroup
-            legend={t('verification.form.documentType')}
-            name={field.name}
-            value={field.value}
-            options={[
-              { value: 'cnpj', label: t('verification.form.cnpj') },
-              { value: 'cpf', label: t('verification.form.cpf') },
-            ]}
-            onChange={(value) => {
-              field.onChange(value);
-              setValue('document', '');
-            }}
-          />
-        )}
-      />
-      <p className="text-xs text-ink-muted">{t('verification.form.cnpjHint')}</p>
+      {!cnpjOnly && (
+        <Controller
+          control={control}
+          name="documentType"
+          render={({ field }) => (
+            <VerificationRadioGroup
+              legend={t('verification.form.documentType')}
+              name={field.name}
+              value={field.value}
+              options={[
+                { value: 'cnpj', label: t('verification.form.cnpj') },
+                { value: 'cpf', label: t('verification.form.cpf') },
+              ]}
+              onChange={(value) => {
+                field.onChange(value);
+                setValue('document', '');
+              }}
+            />
+          )}
+        />
+      )}
+      <p className={HINT}>
+        {t(cnpjOnly ? 'verification.form.producerCnpjHint' : 'verification.form.cnpjHint')}
+      </p>
 
       <div className="space-y-1.5">
-        <label htmlFor={documentId} className="block text-xs font-semibold text-ink/80">
-          {t('verification.form.document')}
+        <label htmlFor={documentId} className={LABEL}>
+          {cnpjOnly ? t('verification.form.cnpj') : t('verification.form.document')}
         </label>
         <input
           id={documentId}
           inputMode="numeric"
           autoComplete="off"
           maxLength={documentType === 'cnpj' ? 18 : 14}
-          className={cn(INPUT, errors.document ? 'border-danger-line' : 'border-line')}
+          className={cn(INPUT, errors.document && 'border-danger-line')}
           {...register('document', {
             onChange: (event) => setValue('document', maskCpfCnpj(event.target.value)),
           })}
         />
-        {errors.document && (
-          <p className="text-xs text-danger">{errorText(errors.document.message)}</p>
-        )}
+        {errors.document && <p className={ERROR}>{errorText(errors.document.message)}</p>}
       </div>
 
       <Controller
@@ -105,8 +111,8 @@ export function DocumentVerificationForm({
       />
 
       <div className="space-y-3">
-        <h4 className="text-xs font-semibold text-ink/80">{t('verification.form.filesTitle')}</h4>
-        <p className="text-xs text-ink-muted">{t('verification.form.fileHint')}</p>
+        <h4 className="text-meta font-semibold text-ink">{t('verification.form.filesTitle')}</h4>
+        <p className={HINT}>{t('verification.form.fileHint')}</p>
         {documentType === 'cnpj' && (
           <Controller
             control={control}
@@ -133,9 +139,7 @@ export function DocumentVerificationForm({
             />
           )}
         />
-        {documentType === 'cpf' && (
-          <p className="text-xs text-ink-muted">{t('verification.form.cpfReuseHint')}</p>
-        )}
+        {documentType === 'cpf' && <p className={HINT}>{t('verification.form.cpfReuseHint')}</p>}
         {holderRole === 'representative' && (
           <Controller
             control={control}
@@ -153,17 +157,17 @@ export function DocumentVerificationForm({
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor={cadasturId} className="block text-xs font-semibold text-ink/80">
+        <label htmlFor={cadasturId} className={LABEL}>
           {t('verification.form.cadastur')}
         </label>
         <input
           id={cadasturId}
           maxLength={30}
           autoComplete="off"
-          className={cn(INPUT, 'border-line')}
+          className={INPUT}
           {...register('cadastur')}
         />
-        <p className="text-xs text-ink-muted">{t('verification.form.cadasturHint')}</p>
+        <p className={HINT}>{t('verification.form.cadasturHint')}</p>
       </div>
 
       {extra}
@@ -172,7 +176,7 @@ export function DocumentVerificationForm({
         disabled={submitting}
         className={`${BUTTON_PRIMARY} press w-full min-h-12 inline-flex items-center justify-center gap-2`}
       >
-        {submitting && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+        {submitting && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
         {submitting
           ? t('verification.form.submitting')
           : (submitLabel ?? t('verification.form.submit'))}

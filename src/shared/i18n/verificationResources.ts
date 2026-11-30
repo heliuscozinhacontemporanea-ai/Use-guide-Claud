@@ -9,6 +9,8 @@ export interface VerificationTranslation {
   dialog: {
     title: string;
     intro: string;
+    titleProducer: string;
+    introProducer: string;
     close: string;
     loading: string;
     retry: string;
@@ -44,7 +46,10 @@ export interface VerificationTranslation {
     linkedText: string;
     source: string;
     sourcePlaceholder: string;
-    noSource: string;
+    producerMode: string;
+    producerModeDocument: string;
+    producerModeLinked: string;
+    producerCnpjHint: string;
   };
   files: {
     cnpjCard: string;
@@ -119,6 +124,9 @@ export const verificationPtBR: VerificationTranslation = {
     title: 'Verificação do estabelecimento',
     intro:
       'O Use Guide confere cada estabelecimento antes de liberar o selo e as vendas. O número do documento fica cifrado e só aparece mascarado.',
+    titleProducer: 'Verificação do perfil de produtor',
+    introProducer:
+      'O Use Guide confere o perfil de produtor antes de liberar o selo e a venda de ingressos. O número do documento fica cifrado e só aparece mascarado.',
     close: 'Fechar',
     loading: 'Carregando a verificação...',
     retry: 'Tentar novamente',
@@ -157,7 +165,10 @@ export const verificationPtBR: VerificationTranslation = {
       'O perfil de produtor usa o documento de um dos seus estabelecimentos e segue a verificação dele.',
     source: 'Estabelecimento de origem',
     sourcePlaceholder: 'Selecione',
-    noSource: 'Cadastre um estabelecimento antes de verificar o perfil de produtor.',
+    producerMode: 'Como verificar o perfil',
+    producerModeDocument: 'Enviar o CNPJ do perfil',
+    producerModeLinked: 'Usar o documento de um estabelecimento meu',
+    producerCnpjHint: 'O perfil de produtor é verificado pelo CNPJ (MEI serve).',
   },
   files: {
     cnpjCard: 'Cartão CNPJ emitido pela Receita Federal',

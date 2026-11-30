@@ -150,6 +150,11 @@ export class EventsService {
     const safeInput: UpdateEventListingInput = { ...input };
     delete (safeInput as Record<string, unknown>).ownerId;
     delete (safeInput as Record<string, unknown>).ratingSummary;
+    delete safeInput.publishedAt;
+    // Só a primeira publicação grava a data: pausar e publicar de novo não torna o evento "Novo".
+    const publishing =
+      input.status === 'published' || (input.status === undefined && input.isActive === true);
+    if (publishing && !existing.publishedAt) safeInput.publishedAt = new Date().toISOString();
     if (options?.hasCommercialHistory) {
       delete (safeInput as Record<string, unknown>).establishmentId;
     }

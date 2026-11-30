@@ -9,8 +9,9 @@ import {
   destinationBySlug,
   destinationPhoto,
   type GuideItem,
-  isInDestination,
   isListingSealVisible,
+  isNewListing,
+  listingPlaceName,
   useGuideCatalog,
 } from '../../guide';
 import { matchDestinations, searchListings, suggestionTerms } from '../utils/searchCatalog';
@@ -64,8 +65,6 @@ export function SearchPanel({
     [i18n.language]
   );
 
-  const placeOf = (item: GuideItem) =>
-    DESTINATIONS.find((candidate) => isInDestination(item, candidate))?.name ?? item.location;
   const tagline = (place: Destination) => t(`explore.destinations.${place.textKey}.tagline`);
   const rated = (item: GuideItem) =>
     typeof item.rating === 'number' && item.rating > 0 && (item.reviewCount ?? 0) > 0;
@@ -121,7 +120,7 @@ export function SearchPanel({
                   <>
                     {capitalizeFirst(t(`listingDetail.typeLabel.${item.category}`), i18n.language)}
                     {' · '}
-                    {placeOf(item)}
+                    {listingPlaceName(item)}
                     {rated(item) && (
                       <>
                         {' · '}
@@ -138,7 +137,7 @@ export function SearchPanel({
                     )}
                   </>
                 }
-                note={rated(item) ? undefined : t('explore.card.newListing')}
+                note={isNewListing(item, new Date()) ? t('explore.card.newListing') : undefined}
                 onSelect={() => onSelectItem(item)}
               />
             ))}

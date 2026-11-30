@@ -141,7 +141,11 @@ describe('GuideService · rascunho e publicação (D34)', () => {
     });
     vi.mocked(port.getItemById).mockResolvedValue(minimal);
     await service.publishItem(admin, 'item-1');
-    expect(port.setPublication).toHaveBeenCalledWith('item-1', 'published');
+    expect(port.setPublication).toHaveBeenCalledWith(
+      'item-1',
+      'published',
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/)
+    );
   });
 
   it('sem foto ou sem região, o anúncio do Use Guide não é publicado', async () => {
@@ -195,10 +199,38 @@ describe('GuideService · rascunho e publicação (D34)', () => {
   it('publica o rascunho completo; publicar de novo não faz nada', async () => {
     vi.mocked(port.getItemById).mockResolvedValue(completeRestaurant());
     await service.publishItem(partner, 'item-1');
-    expect(port.setPublication).toHaveBeenCalledWith('item-1', 'published');
+    expect(port.setPublication).toHaveBeenCalledWith(
+      'item-1',
+      'published',
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/)
+    );
     vi.mocked(port.getItemById).mockResolvedValue(completeRestaurant({ publication: 'published' }));
     await service.publishItem(partner, 'item-1');
     expect(port.setPublication).toHaveBeenCalledTimes(1);
+  });
+
+  it('a data da primeira publicação fica: publicar de novo não torna o anúncio "Novo" outra vez', async () => {
+    vi.mocked(port.getItemById).mockResolvedValue(
+      completeRestaurant({ publishedAt: '2026-09-01T12:00:00.000Z' })
+    );
+    await service.publishItem(partner, 'item-1');
+    expect(port.setPublication).toHaveBeenCalledWith(
+      'item-1',
+      'published',
+      '2026-09-01T12:00:00.000Z'
+    );
+  });
+
+  it('perfil de produtor e dica nascem publicados, já com a data da publicação', async () => {
+    await service.createItem(partner, { ...draftInput, category: 'producer' });
+    expect(port.createItem).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        publication: 'published',
+        publishedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),
+      })
+    );
+    await service.createItem(partner, { ...draftInput, category: 'hotel' });
+    expect(vi.mocked(port.createItem).mock.lastCall?.[0]).not.toHaveProperty('publishedAt');
   });
 
   it('IDOR: outro parceiro não publica o rascunho de alguém', async () => {

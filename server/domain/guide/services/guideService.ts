@@ -174,6 +174,7 @@ export class GuideService {
     ensureCreateItemCategory(user, data.category);
     ensureNameNotReserved(user, data.name);
     const publication = initialPublication(data.category);
+    const publishedAt = publication === 'published' ? new Date().toISOString() : undefined;
     const ownerId = ownerOf(user);
     if (!sellsThroughApp(data.category, data.operationalInfo?.access)) {
       return this.guidePort.createItem({
@@ -182,6 +183,7 @@ export class GuideService {
         ownerId,
         isActive: data.isActive ?? true,
         publication,
+        ...(publishedAt ? { publishedAt } : {}),
       });
     }
     ensureNoContactInText(data);
@@ -192,6 +194,7 @@ export class GuideService {
       ownerId,
       isActive: data.isActive ?? true,
       publication,
+      ...(publishedAt ? { publishedAt } : {}),
     });
     if (contact.phone) await this.guidePort.setItemContact(id, contact);
     return id;
@@ -254,7 +257,12 @@ export class GuideService {
     if (open.length > 0) {
       throw incomplete('Complete os passos do guia antes de publicar.', open);
     }
-    await this.guidePort.setPublication(id, 'published');
+    // A data da primeira publicação fica: publicar de novo não torna o anúncio "Novo" outra vez.
+    await this.guidePort.setPublication(
+      id,
+      'published',
+      existing.publishedAt ?? new Date().toISOString()
+    );
   }
 
   /**

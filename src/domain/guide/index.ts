@@ -18,4 +18,6 @@ export type {
   GuideItemOperationalInfo,
   GuideUpdateItemInput,
 } from './types/guide';
+export { listingPlaceName } from './utils/listingPlace';
 export { isListingSealVisible } from './utils/listingSeal';
+export { isNewListing } from './utils/newListing';

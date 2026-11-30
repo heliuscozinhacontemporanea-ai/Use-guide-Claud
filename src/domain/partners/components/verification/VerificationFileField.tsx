@@ -22,7 +22,7 @@ export function VerificationFileField({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="block text-xs font-semibold text-ink/80">
+      <label htmlFor={inputId} className="block text-meta font-semibold text-ink">
         {label}
       </label>
       <input
@@ -37,11 +37,11 @@ export function VerificationFileField({
         type="button"
         onClick={() => inputRef.current?.click()}
         className={cn(
-          'press w-full min-h-[44px] flex items-center gap-2 px-4 rounded-2xl border bg-surface text-xs text-ink/80 hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-teal-400/50',
+          'press w-full min-h-11 flex items-center gap-2 px-4 rounded-control border bg-surface text-control text-ink hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
           error ? 'border-danger-line' : 'border-line'
         )}
       >
-        <FileUp size={14} aria-hidden="true" />
+        <FileUp size={16} aria-hidden="true" />
         <span className="truncate">
           {file
             ? t('verification.form.fileSelected', { name: file.name })
@@ -51,7 +51,7 @@ export function VerificationFileField({
           <span className="ml-auto text-accent shrink-0">{t('verification.form.replaceFile')}</span>
         )}
       </button>
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p className="text-meta text-danger">{error}</p>}
     </div>
   );
 }

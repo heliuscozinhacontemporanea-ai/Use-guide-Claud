@@ -25,11 +25,13 @@ export interface GuidePort {
       ownerId: string;
       id?: string;
       publication: GuidePublication;
+      publishedAt?: string;
     }
   ): Promise<string>;
   getItemById(id: string): Promise<GuideItemRecord | null>;
   updateItem(id: string, data: GuideUpdateItemInput): Promise<void>;
-  setPublication(id: string, publication: GuidePublication): Promise<void>;
+  /** `publishedAt` só vai na primeira publicação; pausar e reativar não mexem nele. */
+  setPublication(id: string, publication: GuidePublication, publishedAt?: string): Promise<void>;
   deleteItem(id: string): Promise<void>;
   /** Cópia pública do selo do estabelecimento (D11); o plano fica em `listingPlans`. */
   updateItemVerification(itemId: string, verification: GuideVerificationUpdate): Promise<void>;

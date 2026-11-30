@@ -271,6 +271,35 @@ describe('EventsService', () => {
     expect(updated.ownerId).toBe('partner-1');
   });
 
+  it('publicar grava a data só na primeira vez; o cliente não escolhe a data', async () => {
+    const owner = { uid: 'partner-1', admin: false };
+    vi.mocked(port.updateListing).mockResolvedValue(sampleListing);
+    vi.mocked(port.getListingById).mockResolvedValue({ ...sampleListing, status: 'draft' });
+    await service.publishListing(owner, 'ev-1');
+    expect(port.updateListing).toHaveBeenLastCalledWith(
+      'ev-1',
+      expect.objectContaining({
+        status: 'published',
+        publishedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),
+      })
+    );
+
+    // Pausado e publicado de novo: continua com a data da primeira publicação.
+    vi.mocked(port.getListingById).mockResolvedValue({
+      ...sampleListing,
+      status: 'paused',
+      publishedAt: '2026-09-01T12:00:00.000Z',
+    });
+    await service.publishListing(owner, 'ev-1');
+    expect(vi.mocked(port.updateListing).mock.lastCall?.[1]).not.toHaveProperty('publishedAt');
+
+    await service.updateListing(owner, 'ev-1', {
+      title: 'Show',
+      publishedAt: '2020-01-01T00:00:00.000Z',
+    });
+    expect(vi.mocked(port.updateListing).mock.lastCall?.[1]).not.toHaveProperty('publishedAt');
+  });
+
   it('prevents changing establishmentId when event has commercial history', async () => {
     vi.mocked(port.getListingById).mockResolvedValue({
       ...sampleListing,

@@ -102,6 +102,8 @@ export interface GuideItem {
   declinedLinks?: GuideDeclinedLink[];
   /** Rascunho ou no guia (D34); só o dono e o admin leem o rascunho. */
   publication?: 'draft' | 'published';
+  /** Primeira publicação, ISO 8601 em UTC (gravada pelo servidor): decide o "Novo no Use Guide". */
+  publishedAt?: string;
   isActive?: boolean;
   date?: string;
   endDate?: string;
