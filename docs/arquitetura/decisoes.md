@@ -784,3 +784,6 @@ Proposta: `propostas/explorar-v3-unificada.md` (junta a v1 `explorar-vitrine.md`
     - **Servidor:** o job diário grava todos os assinantes elegíveis de cada lista e o número de vagas por tela (`FEATURED_SLOTS_PER_LIST`, padrão 3).
     - **Plano:** o benefício passa a dizer "Vagas \"Patrocinado\" nas listas, sorteadas a cada visita entre os assinantes".
     - **Fica para depois:** mostrar ao parceiro quantas vezes apareceu numa vaga (transparência) e, na fase F, o patrocinado pago dividindo as mesmas posições (seção 2.2 da proposta).
+    - **Voltar e busca (2026-11-30, prints d22 e d23 aprovados):**
+        - páginas abertas dentro da Explorar (dicas, lista de destinos, página do destino) têm só o `<` à esquerda do topo (opção A do d22) e voltam arrastando da esquerda para a direita, com a tela anterior por baixo (DESIGN.md P18); tocar na aba ativa volta à raiz (P23);
+        - a busca vira folha de altura cheia (D33 item 3): vazia mostra os destinos e as etiquetas mais usadas do catálogo; digitando, destinos que combinam e depois experiências e serviços com tipo, destino e nota; filtro pelos destinos, com "Buscar em todos os destinos" quando não há nada no escolhido; busca em tudo, sem limitar à aba aberta. Anúncio aberto pela busca: a folha desce e volta igual quando ele fecha. Prancha `propostas/explorar-v3-unificada/decisoes-fase-a/d23-busca.jpg`.

@@ -12,7 +12,6 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 5b | **Tradução automática** do conteúdo cadastrado (D5): domínio `translation` com Google Cloud Translation, só no backend, `LocalizedText` com `source` e traduções, aviso "Traduzido automaticamente pelo Google · Ver original" | Pendente (responsável, 2026-11-17); serviço pago: proposta antes do código (AGENTS.md §15) | D5, AGENTS.md §12.6 |
 | 7 | **D34 · F5**: evento herda contato e local do estabelecimento (D5) | | D34 |
 | 8 | **D34 · F6**: o tour sai e entram as dicas de primeira visita (Agenda e Ganhos) | | D34 |
-| 8b | **Item 3 da D33**: busca (SearchOverlay) como folha em altura cheia, com os tokens (resolve o B60) | Adiado pelo responsável em 2026-11-16 (pular e começar a F2) | D33 |
 | 9 | Resto do **item 5 da D33**: link de cortesia e durações e curvas soltas nos componentes menores (DESIGN.md P10) | | D33 |
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
 
@@ -58,4 +57,4 @@ Origem: comparação com Airbnb, Booking, Sympla, GetYourGuide, Eventbrite e Tri
 ## 3 · A avaliar (sem decisão)
 
 * Abrir o cadastro do Stripe já preenchido com o CNPJ e o nome verificados (D7 da proposta da D34): mexe com dinheiro, precisa de proposta própria.
-* Débitos de `debitos.md`: corrigidos quando o arquivo for tocado (AGENTS.md §18) ou em tarefa própria. Os que já têm momento marcado: B60 (item 3 desta fila) e B66 (junto com a F1).
+* Débitos de `debitos.md`: corrigidos quando o arquivo for tocado (AGENTS.md §18) ou em tarefa própria. Os que já têm momento marcado: B66 (junto com a F1).
