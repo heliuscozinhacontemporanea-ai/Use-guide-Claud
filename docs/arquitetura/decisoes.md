@@ -164,7 +164,7 @@ Referências: Receita Federal (IN RFB nº 2.119/2022: cada estabelecimento tem C
 * **Documento:** no cadastro de cada estabelecimento, o parceiro escolhe CPF ou CNPJ.
   * **CNPJ:** 1 estabelecimento por CNPJ (filial usa o CNPJ da filial).
   * **CPF** (P4, opção B): pode ter vários estabelecimentos; o admin confere o CPF uma vez, e os outros estabelecimentos com o mesmo CPF já nascem conferidos.
-  * **Perfil de produtor** (P6, opção A): usa o documento de um estabelecimento da mesma conta, fora da regra 1:1.
+  * **Perfil de produtor** (P6, opção A): usa o documento de um estabelecimento da mesma conta, fora da regra 1:1. **Atualizado em 2026-11-30 (opção A escolhida pelo responsável):** o perfil de produtor também pode mandar o próprio CNPJ, com as mesmas exigências do estabelecimento (Cartão CNPJ, vínculo, identidade) e a regra de 1 CNPJ por cadastro; CPF não é aceito para o produtor (CPF não vende). Sem estabelecimento na conta, a folha vai direto ao CNPJ; com estabelecimento, o produtor escolhe entre o CNPJ próprio e o documento dele. O passo do guia passa a ser "Verificar perfil".
 * **Venda** (P1, opção A): exige estabelecimento verificado pelo admin **e** conta Stripe pronta.
 * **CPF não vende** (P3, opção A): vender exige CNPJ (MEI serve). Estabelecimento com CPF aparece no guia, pode ter plano e selo, mas não vende.
 * **Prova do CNPJ** (P2, opção A): o parceiro envia o PDF do Cartão CNPJ (Comprovante de Inscrição e de Situação Cadastral), e o admin confere na Receita antes de aprovar: situação "ATIVA" e nome compatível com o estabelecimento.
