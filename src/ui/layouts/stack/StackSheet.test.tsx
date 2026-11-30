@@ -60,4 +60,34 @@ describe('StackSheet', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('tela feita para digitar marca o campo com data-autofocus: o foco vai para ele e volta a quem abriu', () => {
+    const entries: StackEntry[] = [
+      {
+        key: 'search',
+        title: 'Buscar',
+        navBar: true,
+        render: () => <input aria-label="campo" data-autofocus="" />,
+      },
+    ];
+    const sheet = (open: boolean) => (
+      <>
+        <button type="button">lupa</button>
+        <StackSheet
+          isOpen={open}
+          onClose={vi.fn()}
+          onBack={vi.fn()}
+          entries={entries}
+          labels={{ back: 'Voltar', close: 'Fechar', dialog: 'Buscar' }}
+        />
+      </>
+    );
+    const { rerender } = render(sheet(false));
+    const opener = screen.getByRole('button', { name: 'lupa' });
+    opener.focus();
+    rerender(sheet(true));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'campo' }));
+    rerender(sheet(false));
+    expect(document.activeElement).toBe(opener);
+  });
 });

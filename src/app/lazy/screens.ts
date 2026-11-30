@@ -1,7 +1,7 @@
 import { lazyNamed } from '../../ui/lazy/lazyNamed';
 
 /** Telas e folhas baixadas sob demanda (DESIGN.md P11). Os `load*` também servem para pré-carregar. */
-export const loadSearchOverlay = () => import('./entries/searchOverlay');
+export const loadSearchSheet = () => import('./entries/searchSheet');
 export const loadListingDetail = () => import('./entries/listingDetail');
 export const loadLoginModal = () => import('./entries/loginModal');
 export const loadPartnerJoin = () => import('./entries/partnerJoin');
@@ -14,7 +14,7 @@ const loadItemBooking = () => import('../compositions/ItemBookingComposition');
 const loadCheckoutResult = () => import('../compositions/CheckoutResultComposition');
 const loadAccountActionPage = () => import('./entries/accountActionPage');
 
-export const SearchOverlay = lazyNamed(loadSearchOverlay, 'SearchOverlay');
+export const SearchSheet = lazyNamed(loadSearchSheet, 'SearchSheet');
 export const ListingDetail = lazyNamed(loadListingDetail, 'ListingDetail');
 export const FavoriteButton = lazyNamed(loadListingActions, 'FavoriteButton');
 export const ReviewSection = lazyNamed(loadListingActions, 'ReviewSection');
@@ -35,6 +35,6 @@ export const AccountActionPage = lazyNamed(loadAccountActionPage, 'AccountAction
 export const COMMON_SCREENS = [
   loadListingDetail,
   loadListingActions,
-  loadSearchOverlay,
+  loadSearchSheet,
   loadLoginModal,
 ] as const;

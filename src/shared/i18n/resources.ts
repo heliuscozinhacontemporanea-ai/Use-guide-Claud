@@ -38,6 +38,7 @@ import { type PartnersTranslation, partnersPtBR } from './partnersResources';
 import { type PartnerTourTranslation, partnerTourPtBR } from './partnerTourResources';
 import { type PaymentAccountsTranslation, paymentAccountsPtBR } from './paymentAccountsResources';
 import { type PlaceTimeTranslation, placeTimePtBR } from './placeTimeResources';
+import { type SearchTranslation, searchPtBR } from './searchResources';
 import {
   type MyReviewsTranslation,
   myReviewsPtBR,
@@ -94,6 +95,7 @@ export interface TranslationResource {
   gateStaff: GateStaffTranslation;
   ticketLots: TicketLotsTranslation;
   placeTime: PlaceTimeTranslation;
+  search: SearchTranslation;
   gateMode: GateModeTranslation;
   partnerPanel: PartnerPanelTranslation;
   partnerCatalog: PartnerCatalogTranslation;
@@ -369,6 +371,7 @@ const ptBR: TranslationResource = {
   gateStaff: gateStaffPtBR,
   ticketLots: ticketLotsPtBR,
   placeTime: placeTimePtBR,
+  search: searchPtBR,
   gateMode: gateModePtBR,
   partnerPanel: partnerPanelPtBR,
   partnerCatalog: partnerCatalogPtBR,

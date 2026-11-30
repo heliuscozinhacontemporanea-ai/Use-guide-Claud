@@ -29,6 +29,7 @@ import { partnersEn } from './partnersResources.en';
 import { partnerTourEn } from './partnerTourResources.en';
 import { paymentAccountsEn } from './paymentAccountsResources.en';
 import { placeTimeEn } from './placeTimeResources.en';
+import { searchEn } from './searchResources.en';
 import { myReviewsEn, profileEn } from './profileResources.en';
 import { promoCodeEn } from './promoCodeResources.en';
 import { promoterEn } from './promoterResources.en';
@@ -81,6 +82,7 @@ export const en: TranslationResource = {
   gateStaff: gateStaffEn,
   ticketLots: ticketLotsEn,
   placeTime: placeTimeEn,
+  search: searchEn,
   gateMode: gateModeEn,
   partnerPanel: partnerPanelEn,
   partnerCatalog: partnerCatalogEn,

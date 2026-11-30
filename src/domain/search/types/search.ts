@@ -1,6 +1,6 @@
-import { GuideItem } from '../../guide';
+import type { GuideItem } from '../../guide';
 
-export interface SearchOverlayProps {
+export interface SearchSheetProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectItem: (item: GuideItem) => void;

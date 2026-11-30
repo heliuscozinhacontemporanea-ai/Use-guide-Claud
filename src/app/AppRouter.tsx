@@ -28,7 +28,7 @@ import {
   loadPartnerPortal,
   PartnerJoinSheet,
   PartnerPortalComposition,
-  SearchOverlay,
+  SearchSheet,
 } from './lazy/screens';
 import { useOpenedOnce } from './lazy/useOpenedOnce';
 import { SideMenu } from './menu/SideMenu';
@@ -44,6 +44,7 @@ import { useNotificationNavigation } from './useNotificationNavigation';
 import { useOpenListing } from './useOpenListing';
 import { useRouteSEO } from './useRouteSEO';
 import { useScrollContainer } from './useScrollContainer';
+import { useSearchSheet } from './useSearchSheet';
 import { useTabMemory } from './useTabMemory';
 
 // Tempo para a folha do menu terminar de descer antes de outra subir.
@@ -138,7 +139,8 @@ export function AppRouter() {
 
   const { items, events, loading: catalogLoading, error: catalogError } = useGuideCatalog();
 
-  const isSearchOpen = searchParams.get('search') === '1';
+  const search = useSearchSheet();
+  const isSearchOpen = search.isOpen;
   const { isOpen: isMenuOpen, openMenu, closeMenu } = useSideMenu();
   const openNotificationLink = useNotificationNavigation(openMenu);
   const isPartnersOpen = searchParams.get('partners') === '1';
@@ -191,18 +193,6 @@ export function AppRouter() {
   // Volta para "Assumir anúncio" depois do login, mesmo com o anúncio já fechado (D35, 4a).
   useClaimListing();
 
-  const setIsSearchOpen = (open: boolean) => {
-    setSearchParams((prev) => {
-      const nextParams = new URLSearchParams(prev);
-      if (open) {
-        nextParams.set('search', '1');
-      } else {
-        nextParams.delete('search');
-      }
-      return nextParams;
-    });
-  };
-
   useScrollLock(isMenuOpen);
   useScrollLock(isSearchOpen);
   useScrollLock(isPartnersOpen);
@@ -234,6 +224,7 @@ export function AppRouter() {
   const partnersMounted = useOpenedOnce(isPartnersOpen);
   const claimOpen = useClaimStore((state) => state.target !== null);
   const claimMounted = useOpenedOnce(claimOpen);
+  const searchMounted = useOpenedOnce(isSearchOpen);
   const openClaim = useClaimStore((state) => state.open);
 
   return (
@@ -252,7 +243,7 @@ export function AppRouter() {
           {!isHideGlobalUI && (
             <div inert={behindListing || undefined} className="contents">
               <Header
-                onSearchClick={() => setIsSearchOpen(true)}
+                onSearchClick={search.open}
                 isMenuOpen={isMenuOpen}
                 onMenuToggle={() => (isMenuOpen ? closeMenu() : openMenu())}
                 // Durante o arraste de voltar, as duas telas passam por baixo do topo: fica o vidro.
@@ -302,7 +293,7 @@ export function AppRouter() {
               inert={behindListing}
               swipe={swipe}
               onSelectItem={setSelectedItem}
-              onOpenSearch={() => setIsSearchOpen(true)}
+              onOpenSearch={search.open}
             />
           )}
 
@@ -349,17 +340,16 @@ export function AppRouter() {
             </Suspense>
           )}
 
-          <AnimatePresence>
-            {isSearchOpen && (
-              <Suspense key="search" fallback={null}>
-                <SearchOverlay
-                  isOpen={isSearchOpen}
-                  onClose={() => setIsSearchOpen(false)}
-                  onSelectItem={setSelectedItem}
-                />
-              </Suspense>
-            )}
-          </AnimatePresence>
+          {searchMounted && (
+            <Suspense fallback={null}>
+              {/* Com um anúncio aberto pela busca, a folha desce e volta quando ele fecha (d23). */}
+              <SearchSheet
+                isOpen={isSearchOpen && !selectedItem}
+                onClose={search.close}
+                onSelectItem={setSelectedItem}
+              />
+            </Suspense>
+          )}
 
           {/* Anúncio em tela cheia (2026-11-10): a foto cresce do cartão e volta ao fechar. */}
           <AnimatePresence>
