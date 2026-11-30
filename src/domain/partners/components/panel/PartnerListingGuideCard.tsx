@@ -106,7 +106,11 @@ export function PartnerListingGuideCard({
         : t(`partnerFirstSteps.${step.id}.hint`);
     return {
       key: step.id,
-      title: t(`partnerFirstSteps.${step.id}.${step.done ? 'done' : 'title'}`),
+      // Perfil de produtor: "Verificar perfil", não "estabelecimento" (opção A de 2026-11-30).
+      title:
+        step.id === 'verify' && producer
+          ? t(`partnerFirstSteps.verify.${step.done ? 'doneProducer' : 'titleProducer'}`)
+          : t(`partnerFirstSteps.${step.id}.${step.done ? 'done' : 'title'}`),
       hint,
       done: step.done,
       lockedHint:
@@ -178,26 +182,26 @@ export function PartnerListingGuideCard({
               <span className="flex-1 min-w-0">
                 <span
                   className={cn(
-                    'block text-[15px]',
-                    row.done ? 'text-ink/70' : 'font-semibold text-ink'
+                    'block text-body',
+                    row.done ? 'text-ink-muted' : 'font-semibold text-ink'
                   )}
                 >
                   {row.title}
                 </span>
                 {!row.done && row.hint ? (
-                  <span className="block text-[13px] text-ink/70">{row.hint}</span>
+                  <span className="block text-meta text-ink-muted">{row.hint}</span>
                 ) : null}
               </span>
               {isNext ? (
-                <span className="shrink-0 text-[13px] font-semibold text-partner">
+                <span className="shrink-0 text-meta font-semibold text-partner">
                   {t('partnerGuide.card.continue')}
                 </span>
               ) : row.lockedHint ? (
-                <span className="shrink-0 max-w-[45%] text-right text-[12px] text-ink/60">
+                <span className="shrink-0 max-w-[45%] text-right text-caption text-ink-muted">
                   {row.lockedHint}
                 </span>
               ) : !blocked ? (
-                <ChevronRight size={18} className="shrink-0 text-ink/60" aria-hidden="true" />
+                <ChevronRight size={18} className="shrink-0 text-ink-muted" aria-hidden="true" />
               ) : null}
             </button>
           </li>
@@ -207,29 +211,29 @@ export function PartnerListingGuideCard({
   );
 
   const groupLabel = (text: string) => (
-    <p className="px-4 pt-3 pb-1.5 border-t border-line text-[12px] font-medium uppercase tracking-[0.07em] text-ink/60">
+    <p className="px-4 pt-3 pb-1.5 border-t border-line text-caption font-medium uppercase tracking-[0.07em] text-ink-muted">
       {text}
     </p>
   );
 
   return (
-    <div className="rounded-[20px] bg-surface border border-line overflow-hidden">
+    <div className="rounded-card bg-surface border border-line overflow-hidden">
       <div className="px-4 pt-3.5 pb-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="min-w-0 text-[15px] font-semibold text-ink">
+          <h3 className="min-w-0 text-body font-semibold text-ink">
             {title}
             {draft && !producer ? (
-              <span className="ml-2 align-middle inline-block px-2 py-0.5 rounded-full bg-warn-soft text-warn text-[11.5px] font-semibold">
+              <span className="ml-2 align-middle inline-block px-2 py-0.5 rounded-full bg-warn-soft text-warn text-caption font-semibold">
                 {t('partnerGuide.draft')}
               </span>
             ) : null}
           </h3>
-          <span className="text-[14px] text-ink/70 tabular-nums">
+          <span className="text-control text-ink-muted tabular-nums">
             {t('partnerFirstSteps.progress', { done, total })}
           </span>
         </div>
         {producer ? null : (
-          <p className="mt-0.5 text-[13px] text-ink/70 truncate">{listing.name}</p>
+          <p className="mt-0.5 text-meta text-ink-muted truncate">{listing.name}</p>
         )}
         <div
           role="progressbar"
@@ -240,7 +244,7 @@ export function PartnerListingGuideCard({
           className="mt-2.5 h-1.5 rounded-full bg-ink/10 overflow-hidden"
         >
           <span
-            className="block h-full rounded-full bg-teal-400 transition-[width] duration-300 motion-reduce:transition-none"
+            className="block h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
             style={{ width: `${Math.max(4, (done / Math.max(1, total)) * 100)}%` }}
           />
         </div>

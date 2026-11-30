@@ -11,6 +11,9 @@ export const verificationFr: VerificationTranslation = {
     title: 'Vérification de l’établissement',
     intro:
       'Use Guide contrôle chaque établissement avant d’accorder le badge et d’ouvrir les ventes. Le numéro du document est chiffré et n’apparaît que masqué.',
+    titleProducer: 'Vérification du profil de producteur',
+    introProducer:
+      'Use Guide contrôle le profil de producteur avant d’accorder le badge et d’ouvrir la vente de billets. Le numéro du document est chiffré et n’apparaît que masqué.',
     close: 'Fermer',
     loading: 'Chargement de la vérification...',
     retry: 'Réessayer',
@@ -50,7 +53,10 @@ export const verificationFr: VerificationTranslation = {
       'Le profil de producteur utilise le document de l’un de vos établissements et suit sa vérification.',
     source: 'Établissement d’origine',
     sourcePlaceholder: 'Sélectionner',
-    noSource: 'Ajoutez un établissement avant de vérifier le profil de producteur.',
+    producerMode: 'Comment vérifier le profil',
+    producerModeDocument: 'Envoyer le CNPJ du profil',
+    producerModeLinked: 'Utiliser le document d’un de mes établissements',
+    producerCnpjHint: 'Le profil de producteur est vérifié par son CNPJ (le MEI compte).',
   },
   files: {
     cnpjCard: 'Carte CNPJ délivrée par la Receita Federal',

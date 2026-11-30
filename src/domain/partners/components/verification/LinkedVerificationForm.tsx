@@ -1,15 +1,18 @@
 import { Loader2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BUTTON_PRIMARY, INPUT } from '../../../../ui/styles/controls';
 import type { VerificationListingOption } from './verificationListingOption';
 
 interface LinkedVerificationFormProps {
+  /** Estabelecimentos da conta; o diálogo só mostra este formulário quando há algum. */
   sources: VerificationListingOption[];
   initialSourceId: string | null;
   submitting: boolean;
   onSubmit: (sourceItemId: string) => Promise<void>;
 }
 
+/** Perfil de produtor que usa o documento de um estabelecimento da conta (P6). */
 export function LinkedVerificationForm({
   sources,
   initialSourceId,
@@ -20,10 +23,6 @@ export function LinkedVerificationForm({
   const selectId = useId();
   const [sourceId, setSourceId] = useState(initialSourceId ?? '');
   const [error, setError] = useState<string | null>(null);
-
-  if (sources.length === 0) {
-    return <p className="text-sm text-white/70">{t('verification.form.noSource')}</p>;
-  }
 
   return (
     <form
@@ -39,16 +38,16 @@ export function LinkedVerificationForm({
         await onSubmit(sourceId);
       }}
     >
-      <p className="text-sm text-white/70">{t('verification.form.linkedText')}</p>
+      <p className="text-body text-ink-muted">{t('verification.form.linkedText')}</p>
       <div className="space-y-1.5">
-        <label htmlFor={selectId} className="block text-xs font-semibold text-white/80">
+        <label htmlFor={selectId} className="block text-meta font-semibold text-ink">
           {t('verification.form.source')}
         </label>
         <select
           id={selectId}
           value={sourceId}
           onChange={(event) => setSourceId(event.target.value)}
-          className="w-full min-h-[44px] bg-white/5 border border-white/10 rounded-2xl px-4 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className={INPUT}
         >
           <option value="">{t('verification.form.sourcePlaceholder')}</option>
           {sources.map((source) => (
@@ -57,14 +56,14 @@ export function LinkedVerificationForm({
             </option>
           ))}
         </select>
-        {error && <p className="text-xs text-danger">{error}</p>}
+        {error && <p className="text-meta text-danger">{error}</p>}
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="press w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-teal-500 text-black text-xs font-bold hover:bg-teal-400 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+        className={`${BUTTON_PRIMARY} w-full min-h-12 inline-flex items-center justify-center gap-2`}
       >
-        {submitting && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+        {submitting && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
         {submitting ? t('verification.form.submitting') : t('verification.form.submit')}
       </button>
     </form>

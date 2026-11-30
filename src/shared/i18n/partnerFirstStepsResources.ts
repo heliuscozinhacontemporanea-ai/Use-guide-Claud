@@ -11,7 +11,15 @@ export interface PartnerFirstStepsTranslation {
     complete_lodging: string;
     complete_restaurant: string;
   };
-  verify: { title: string; done: string; hint: string; hintShowcase: string; pending: string };
+  verify: {
+    title: string;
+    done: string;
+    titleProducer: string;
+    doneProducer: string;
+    hint: string;
+    hintShowcase: string;
+    pending: string;
+  };
   account: { title: string; done: string; hint: string; locked: string };
   offer: {
     title_tours: string;
@@ -42,6 +50,8 @@ export const partnerFirstStepsPtBR: PartnerFirstStepsTranslation = {
   verify: {
     title: 'Verificar estabelecimento',
     done: 'Estabelecimento verificado',
+    titleProducer: 'Verificar perfil',
+    doneProducer: 'Perfil verificado',
     hint: 'Envie o CNPJ para liberar as vendas.',
     hintShowcase: 'Ganha o selo de verificado no guia.',
     pending: 'Em análise. Avisamos quando terminar.',

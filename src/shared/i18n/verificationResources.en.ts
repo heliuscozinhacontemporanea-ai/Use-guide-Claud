@@ -11,6 +11,9 @@ export const verificationEn: VerificationTranslation = {
     title: 'Business verification',
     intro:
       'Use Guide checks each business before granting the badge and enabling sales. The document number is encrypted and only shown masked.',
+    titleProducer: 'Producer profile verification',
+    introProducer:
+      'Use Guide checks the producer profile before granting the badge and enabling ticket sales. The document number is encrypted and only shown masked.',
     close: 'Close',
     loading: 'Loading the verification...',
     retry: 'Try again',
@@ -49,7 +52,10 @@ export const verificationEn: VerificationTranslation = {
       "The producer profile uses the document of one of your businesses and follows that business's verification.",
     source: 'Source business',
     sourcePlaceholder: 'Select',
-    noSource: 'Add a business before verifying the producer profile.',
+    producerMode: 'How to verify the profile',
+    producerModeDocument: "Send the profile's CNPJ",
+    producerModeLinked: 'Use the document of one of my businesses',
+    producerCnpjHint: 'The producer profile is verified by its CNPJ (MEI counts).',
   },
   files: {
     cnpjCard: 'CNPJ card issued by the Federal Revenue',

@@ -37,18 +37,18 @@ export function VerificationStatusPanel({ view }: VerificationStatusPanelProps) 
     <div
       role="status"
       className={cn(
-        'rounded-2xl border p-4 space-y-1 text-sm',
+        'rounded-control border p-4 space-y-1 text-body',
         VERIFICATION_STATUS_STYLE[view.status]
       )}
     >
       <p className="font-semibold">{t(`verification.status.${view.status}`)}</p>
       {messages.map((message) => (
-        <p key={message} className="text-white/80">
+        <p key={message} className="text-ink">
           {message}
         </p>
       ))}
       {view.maskedDocument && (
-        <p className="text-white/70 text-xs">
+        <p className="text-meta text-ink-muted">
           {t('verification.panel.document', { document: view.maskedDocument })}
         </p>
       )}

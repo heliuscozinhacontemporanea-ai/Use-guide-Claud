@@ -238,6 +238,37 @@ describe('ListingVerificationService (D12)', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
+  it('perfil de produtor sem estabelecimento envia o próprio CNPJ e vende quando aprovado (opção A)', async () => {
+    const view = await submitCnpj(produtor);
+    expect(view.status).toBe('pending');
+    await service.review(admin, 'item-3', 'approve', null);
+    await expect(service.assertCanSell('item-3')).resolves.toMatchObject({
+      accountKey: expect.any(String),
+    });
+  });
+
+  it('perfil de produtor não se verifica por CPF: CPF não vende (D12, P3)', async () => {
+    await expect(
+      service.submit(
+        owner,
+        produtor,
+        {
+          mode: 'document',
+          documentType: 'cpf',
+          document: CPF,
+          holderRole: 'owner',
+          files: { identity: cnpjFiles.identity },
+        },
+        null
+      )
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('CNPJ já usado num estabelecimento da conta: o produtor usa o documento dele', async () => {
+    await submitCnpj(pousada);
+    await expect(submitCnpj(produtor)).rejects.toMatchObject({ code: 'CNPJ_ALREADY_USED' });
+  });
+
   it('só admin revisa; recusa exige motivo; não revisa duas vezes', async () => {
     await submitCnpj();
     await expect(service.review(owner, 'item-1', 'approve', null)).rejects.toMatchObject({

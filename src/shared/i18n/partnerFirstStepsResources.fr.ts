@@ -15,6 +15,8 @@ export const partnerFirstStepsFr: PartnerFirstStepsTranslation = {
   verify: {
     title: 'Vérifier l’établissement',
     done: 'Établissement vérifié',
+    titleProducer: 'Vérifier le profil',
+    doneProducer: 'Profil vérifié',
     hint: 'Envoyez le CNPJ pour débloquer les ventes.',
     hintShowcase: 'Obtient le badge vérifié dans le guide.',
     pending: 'En cours d’analyse. Nous vous préviendrons.',
