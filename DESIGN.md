@@ -196,7 +196,7 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 | `TextButton` | ações secundárias (tons `ink`, `accent`, `warn`, `danger`) |
 | `INPUT` (`controls.ts`), `E164PhoneField`, `PhoneInputField`, `CodeBoxesInput` | campos; telefone em E.164; código de caixas |
 | `Switch`, `RadioCardGroup`, `SegmentedControl` | liga/desliga; escolha entre cartões; abas em pílula com a ativa invertida |
-| `Dialog` | toda folha ou diálogo: folha de baixo no celular, cartão central do `sm:` em diante |
+| `Dialog` | toda folha ou diálogo: folha de baixo no celular, em um dos dois tamanhos (`size`: `half` ou `full`, obrigatório; §8), cartão central do `sm:` em diante. Nunca abre por cima de outra folha (§8) |
 | `ConfirmDialog` | confirmação; no lugar de `confirm()` |
 | `Toast` (`sonner`) | retorno curto; no lugar de `alert()` |
 | `DropdownMenu`, `Popover` | menu "…" e conteúdo flutuante |
@@ -229,6 +229,8 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 * **Topo (páginas internas):** `BackButton` (chevron) à esquerda, título da tela, no máximo uma ação em ícone à direita. Barra fixa com vidro só quando o conteúdo rola por baixo.
 * **Topo principal** (Explorar, Experiências, Serviços e suas categorias): Perfil e atalho do painel à esquerda, busca e avisos à direita, todos como ícones sem fundo de 24 px (toque de 44 px). O título grande da tela fica abaixo dos ícones; ao rolar, o topo vira barra fixa com vidro e o nome da tela aparece no meio dela. Com "reduzir movimento", o nome só esmaece (D37). Na tela com a busca em pílula (Explorar), a lupa não se repete: some enquanto a pílula está à vista e aparece na barra de vidro quando ela passa por baixo do topo (2026-11-30).
 * **Topo de uma folha com várias telas (D33):** barra fixa da folha, fora das páginas: `<` à esquerda em **todas** as telas, na mesma altura (na primeira, fecha a folha), título centralizado em `text-title` (cortado com reticências entre o `<` e a ação da direita) e no máximo uma ação em ícone à direita.
+* **Tamanho da folha (d26, 2026-11-30):** dois tamanhos, escolhidos para cada folha e fixos do começo ao fim. **Meia** (50% da altura da tela) só para conteúdo curto que não muda: aviso, confirmação com escolha, compartilhar. A ação principal fica no pé da folha, e o conteúdo precisa caber sem rolar em francês numa tela de 320 × 568. **Cheia** (até logo abaixo da área segura, a mesma altura da folha do Perfil) para formulário (o teclado ocupa metade da tela), lista, conteúdo que vem do servidor e folha com páginas. A folha sobe direto até o tamanho dela e o carregando (skeleton com a forma do conteúdo) aparece dentro: ela nunca cresce, encolhe ou pula depois de aberta. A meia folha não estica arrastando.
+* **Uma folha por vez (d26):** uma ação dentro de uma folha não abre outra folha por cima. A tela nova entra da direita dentro da mesma folha, com a barra da D33 (o `<` volta para a anterior). Folha que pode abrir páginas é cheia. Exceções: confirmação do que não se desfaz (`ConfirmDialog`, no centro); câmera e modo portaria (tela cheia); o login vira página quando é pedido de dentro de uma folha e continua folha quando vem de uma tela.
 * **Perfil (D33):** o menu do perfil abre como folha de baixo, com o fundo virando cartão (substitui o menu lateral da D19; o conteúdo continua o mesmo). A primeira tela da folha tem o título "Perfil".
 * **Cartão:** foto ou ícone, o que é (título), quando (linha `meta`), identificador discreto logo abaixo do nome (ex.: código do pedido), e no máximo uma linha separada por divisória com o que fazer agora.
 * **Cartão de vitrine** (Explorar, página do destino, Experiências e Serviços): foto 16:10 com ♡; título em até 2 linhas; nota com número de avaliações (se houver), tipo, região (o destino do Use Guide ou, fora deles, a cidade) e duração ou data do evento; "a partir de R$ X" com a unidade, vindo do servidor (no ingresso, com a taxa de serviço inclusa e a linha "taxa de serviço inclusa"); no máximo uma linha de benefício com ✓. Sem avaliações e publicado há menos de 60 dias, "Novo no Use Guide" (D37, 2026-11-30).
@@ -253,7 +255,7 @@ Medida quadro a quadro no vídeo de referência do responsável do produto (`doc
 |---|---|---|
 | Abrir página (push) | a nova entra da direita (100% → 0); a anterior recua 26% para a esquerda e recebe o véu `recede` | mola padrão |
 | Voltar | o inverso | mola padrão |
-| Folha (abrir) | sobe da borda inferior até logo abaixo da área segura; o fundo vira **cartão**: escala 0,9, desce até a área segura, cantos de 12 px (`rounded-control`) e véu `recede`, com preto atrás | mola padrão |
+| Folha (abrir) | sobe da borda inferior até o tamanho dela (§8): a cheia para logo abaixo da área segura e a meia na metade da tela; o fundo vira **cartão**: escala 0,9, desce até a área segura, cantos de 12 px (`rounded-control`) e véu `recede`, com preto atrás | mola padrão |
 | Folha (fechar) | desce; o fundo volta ao tamanho e perde o véu | mola padrão (pelo arraste, com a velocidade do dedo) |
 | Anúncio (abrir e fechar) | a foto do cartão tocado cresce até virar a capa, e o conteúdo desce preso ao pé dela; o fundo do anúncio esmaece por cima da lista. Fechar faz o inverso e a foto pousa no mesmo cartão. Sem cartão na tela, só esmaece | molas `HERO_OPEN` (~230 ms) e `HERO_CLOSE` (~200 ms); fundo em 150 ms ao abrir e 170 ms ao fechar |
 | Barra do topo da folha | o `<` fica parado, na mesma altura em todas as telas; o título, centralizado (`text-title`), entra e sai junto com a página, no mesmo movimento | o da página |
@@ -412,6 +414,7 @@ Resumo para o PR. A verificação completa, arquivo por arquivo, é a do §16.
 - [ ] Toque ≥ 44 px, foco visível, `aria-label`
 - [ ] Movimento da tabela 9.1, um efeito por propriedade, "reduzir movimento"
 - [ ] Folha fecha arrastando; página volta pela borda; camada nova entra no histórico e o voltar fecha só ela
+- [ ] Folha com o tamanho declarado (meia ou cheia), carregando dentro dela e nenhuma folha por cima de outra
 - [ ] Aba mantém rolagem e página; voltar devolve a rolagem
 - [ ] Teclado não cobre a ação principal; toque longo sem menu do sistema em botões e cartões
 - [ ] Tela pesada carregada sob demanda; imagem com dimensão
@@ -507,6 +510,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
 * **Verificar:**
   * Uma ação principal só (botão cheio); o resto em texto?
   * Topo segue o padrão (`<` à esquerda, título, no máximo uma ação)? Em folha com várias telas, a barra fixa da D33?
+  * A folha tem o tamanho certo pelo §8? Uma ação dentro dela abre outra folha por cima, em vez de uma página?
   * Cartão segue a ordem: foto ou ícone, o que é, quando, identificador, uma linha do que fazer?
   * Lista longa virou abas ou lista compacta com detalhe na folha?
   * Formulário com rótulo acima, erro abaixo em `text-danger` traduzido e ação principal visível?
