@@ -215,7 +215,6 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 
 ⚠️ **Divergências encontradas:**
 
-* `Skeleton` usa `bg-white/5 border-white/5` em vez de tokens.
 * Os controles de zoom do mapa usam `bg-white/5 text-white`.
 * `.glassmorphism-vibrant` (vidro com brilho) está em 11 arquivos, em lugares que não são barra fixa nem folha.
 * `--liquid-gradient`, `--glass-bg` e `--glass-border` sobram no CSS.
@@ -288,13 +287,12 @@ Regras ✅:
 * No Safari aberto no navegador (fora do app instalado), o arrasto que começa bem na borda é do próprio navegador e vira "voltar" pelo histórico (P19), com o mesmo resultado.
 * Com "reduzir movimento" (D33), o gesto continua seguindo o dedo (é a própria pessoa que move); ao soltar, termina com o esmaecido de 150 ms.
 * Todo gesto tem alternativa em botão: o `<` em todas as telas volta uma tela e, na primeira, fecha a folha.
-* ⚠️ Hoje só a folha do perfil (`StackSheet`) tem os gestos; as outras folhas (`Dialog`) e as páginas não.
 
 **P20 — Mola no que o dedo conduz.** Movimento comandado pelo dedo (arrastar folha, voltar pela borda, puxar para atualizar) termina com mola e herda a velocidade do dedo; pode ser interrompido no meio (tocar de novo segura a página onde está). O que abre por toque segue a tabela 9.1, com a mesma mola padrão.
 
 ### 9.3. Navegação e voltar
 
-**P19 — Toda camada no histórico.** Cada página, folha ou diálogo aberto cria uma entrada no histórico do navegador. O botão voltar do Android, o gesto de voltar do iPhone e o voltar do navegador fecham sempre a camada de cima (folha → página → tela anterior), nunca saem do app de uma vez. Fechar pelo `X`, pelo arraste ou pelo `BackButton` também tira a entrada do histórico, para o voltar seguinte não reabrir a camada. Telas que podem ser compartilhadas (anúncio, evento) têm a URL própria; folhas de ação (confirmar, filtros) entram no histórico sem mudar a URL visível. ⚠️ Hoje só o menu lateral e o anúncio estão no histórico; as folhas e as páginas internas do painel abrem só por estado e precisam ser conferidas no teste.
+**P19 — Toda camada no histórico.** Cada página, folha ou diálogo aberto cria uma entrada no histórico do navegador. O botão voltar do Android, o gesto de voltar do iPhone e o voltar do navegador fecham sempre a camada de cima (folha → página → tela anterior), nunca saem do app de uma vez. Fechar pelo `X`, pelo arraste ou pelo `BackButton` também tira a entrada do histórico, para o voltar seguinte não reabrir a camada. Telas que podem ser compartilhadas (anúncio, evento) têm a URL própria; folhas de ação (confirmar, filtros) entram no histórico sem mudar a URL visível.
 
 **P23 — Cada aba guarda o seu lugar.** Trocar de aba na barra inferior e voltar mantém a rolagem e a página que estava aberta naquela aba. Tocar na aba já ativa leva ao topo dela e, se houver página aberta, volta à raiz da aba (como no iPhone). Voltar de uma página devolve a rolagem exata de onde a pessoa saiu.
 
@@ -433,10 +431,10 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 | B46 — arquivo inicial de 531 KB comprimidos (parcial); faltam `zod`, P7 e P13 | P7, P11, P12, P13, P15 |
 | B47 — texto secundário reprova AA no tema claro | P1 |
 | B48 — fontes, tamanhos de texto, raios e ícones fora da escala | P2, P3, P5, P6 |
-| B49 — `Skeleton`, controles do mapa, `glassmorphism-vibrant` e variáveis que sobram | P8 |
+| B49 — controles do mapa, `glassmorphism-vibrant` e variáveis que sobram (o `Skeleton` foi resolvido em 2026-11-30) | P8 |
 | B50 — entrada de página copiada em 3 arquivos; leitor da portaria anima `top` | P9, P10 |
 | B51 — manifesto do app instalado com `#000000` | P16 |
-| B52 — folhas e páginas sem gesto, fora do histórico; aba não guarda rolagem e página | P18, P19, P20, P23 |
+| B52 — aba guardar rolagem e página, a conferir (gestos e histórico de folhas e páginas resolvidos em 2026-11-30) | P23 |
 | B53 — teclado sem tratamento; menu do sistema no toque longo | P21, P24 |
 | B54 — sem convite de instalação (no iPhone o push não chega sem instalar) | P22 |
 
@@ -451,6 +449,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
 1. Para cada arquivo tocado, cada determinação recebe um de três resultados: **ok** (verificado, com a prova; o que estava errado foi corrigido), **não se aplica** (com o motivo em poucas palavras) ou **débito** (com o número em `docs/arquitetura/debitos.md` e qual das exceções do item 3 o justifica). Pular sem registrar é proibido.
 2. A entrega (AGENTS.md §16.3) traz a tabela por arquivo. Determinações "não se aplica" iguais em vários arquivos PODEM ser agrupadas numa linha.
 3. O que estava errado no arquivo antes de tocá-lo também conta e DEVE ser corrigido na mesma tarefa (§14 item 3). Débito só é permitido quando a correção (a) precisa de autorização pelo AGENTS.md §15 e ela foi negada ou ainda não veio, (b) depende de algo que ainda não existe e cuja criação também cai no §15, ou (c) exige mudar arquivos fora da tarefa; nesse caso, corrige-se a parte do arquivo tocado e registra-se o restante.
+4. Débito registrado que cite o arquivo (no §15 ou em `docs/arquitetura/debitos.md`) também é resolvido na mesma tarefa, como manda o AGENTS.md §18 item 4.
 
 ### V1 · Cores e tema (§2, P1)
 

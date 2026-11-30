@@ -808,3 +808,13 @@ Pedido do responsável (vídeo da folha "Verificação do estabelecimento", que 
 Pranchas em `propostas/folhas/`: `d26-folhas.jpg` (prints de hoje e do protótipo), `d26-tabela.jpg` (as 63 folhas classificadas: 2 meias, 41 cheias, 18 páginas, 1 alerta, 1 sem uso; 23 passam a abrir como página em pelo menos um caminho) e `d26-texto-design.jpg` (texto proposto para o DESIGN.md §7, §8, §9.1, §14.1 e §16 V6).
 
 **Tabela e texto do DESIGN.md aprovados em 2026-11-30**, com as folhas que ganham páginas usando a barra da D33 (`<` e título no centro: Horário, Sessão do evento, Plano do anúncio, Código do estabelecimento e Cupom) e "Avisar que chegou" como alerta no centro. DESIGN.md §7, §8, §9.1, §14.1 e §16 V6 mudados com autorização. Implementação junto do PR #40, em duas fases: fase 1, o `Dialog` exige o tamanho e mostra o carregando dentro (tira o tranco em todo o app); fase 2, as folhas abertas de dentro de outra folha viram páginas.
+
+Ajustes da implementação (2026-11-30, PR #40):
+
+* A folha que virou alerta no centro é a de **"Não vou mais"** (avisa o estabelecimento que a pessoa não vai). A tabela d26 a chamou de "Avisar que chegou"; a regra aprovada é a mesma (aviso que não se desfaz).
+* O "Mapa do vento" (`WindMapModal`, sem uso) saiu; o resto do mapa ficou sem uso e virou o débito B88, ligado à decisão 7.
+* O `<` das páginas do painel do parceiro e do admin voltava direto ao Início (relato do responsável em produção): o clique chegava à pilha como "quantas páginas voltar". Corrigido na barra e na pilha, com teste.
+
+## D39 — Débitos do arquivo tocado (2026-11-30)
+
+Pedido do responsável: ao tocar um arquivo, os débitos registrados que o citam são resolvidos na mesma tarefa. Entrou como item 4 do "Como aplicar" do AGENTS.md §18 e do DESIGN.md §16 (autorizado na mesma conversa): antes de mexer no arquivo, o agente procura em `docs/arquitetura/debitos.md` e no DESIGN.md §15 todo débito que cite o arquivo e o resolve, com as mesmas exceções do item 3; o resolvido é marcado com a data e aparece na entrega. Primeira aplicação no PR #40: B11 resolvido (`PartnerPanel` dividido), B52 resolvido para folhas e páginas, B48 e B49 avançados.
