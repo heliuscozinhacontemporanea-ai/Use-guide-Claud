@@ -8,7 +8,6 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 
 | # | Item | Situação | Decisão |
 |---|---|---|---|
-| d26 | **Folhas em dois tamanhos e uma folha por vez** (D38): fase 1, o `Dialog` exige meia ou cheia e mostra o carregando dentro; fase 2, as folhas abertas de dentro de outra folha viram páginas | Aprovado em 2026-11-30 (regras, tabela e DESIGN.md); em implementação no PR #40 | D38 |
 | v3-A2 | **Mapa, logo depois da fase A:** aba "Por perto" (4ª da barra) e "Leve-me até lá" no anúncio, com o pino marcado pelo parceiro | Pranchas prontas (`decisao-7a-por-perto.jpg`, `decisao-7b-leve-me.jpg`); **decisão 7 em aberto** (fornecedor, localização no anúncio, privacidade, mapa do vento B82) | D37 itens 15 e 16 |
 | v3-D | **Lembrete: destinos criados pelo admin** (opção B de 2026-11-30): o admin cria destino no painel (nome, regiões que pertencem a ele, frase, descrição, foto, ordem, publicar), com sugestão automática das cidades com muitos anúncios publicados que ainda não estão em nenhum destino | **Lembrar o responsável antes de abrir outra cidade.** Hoje ficam os 3 destinos no código (opção A, escolhida em 2026-11-30). Exige modelo de dados novo (§15) e os textos em en/fr dependem do item 5b; resolve junto o B40 | D37 item 5 |
 | 5b | **Tradução automática** do conteúdo cadastrado (D5): domínio `translation` com Google Cloud Translation, só no backend, `LocalizedText` com `source` e traduções, aviso "Traduzido automaticamente pelo Google · Ver original" | Pendente (responsável, 2026-11-17); serviço pago: proposta antes do código (AGENTS.md §15) | D5, AGENTS.md §12.6 |
@@ -16,6 +15,8 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 8 | **D34 · F6**: o tour sai e entram as dicas de primeira visita (Agenda e Ganhos) | | D34 |
 | 9 | Resto do **item 5 da D33**: link de cortesia e durações e curvas soltas nos componentes menores (DESIGN.md P10) | | D33 |
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
+
+Publicados em 2026-11-30 (PR #40): folhas em dois tamanhos e uma folha por vez (D38: meia ou cheia, carregando dentro, folha aberta de dentro de outra vira página dela, "Não vou mais" como alerta); `<` das páginas do painel e do admin voltando uma página por vez (voltava ao Início); foto do cartão de vitrine encostada no topo nos carrosséis; arquivos tocados na escala, nos tokens e nos componentes do design system; `PartnerPanel` dividido (B11); regra dos débitos do arquivo tocado (D39). A conferir em produção: tema claro e "reduzir movimento" nas folhas com páginas, e os casos abertos só pelo mecanismo comum (sessão do evento, código do estabelecimento, pagamento do plano, editar cupom, termos e os do Perfil).
 
 Publicados em 2026-11-30 (PR #39): lupa da Explorar sem piscar; topo sem vidro no arraste de voltar quando as telas não estão roladas; degradê nos cartões de destino; região no cartão de vitrine e na busca e "Novo no Use Guide" só nos 60 dias depois da publicação (`publishedAt`); previsão de ventos com App Check; verificação do perfil de produtor pela opção A (CNPJ próprio) e folhas de verificação e plano nos tokens (B87); ícones `Tickets` e `Luggage`.
 
