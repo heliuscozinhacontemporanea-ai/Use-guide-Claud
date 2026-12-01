@@ -85,34 +85,32 @@ export function ShowcaseCard({
         }}
         // Coluna a partir do topo: no carrossel o cartão estica até o mais alto, e o botão centralizava o
         // conteúdo na vertical, descendo a foto ~11 px nos mais baixos (print de 2026-11-30).
-        className="press flex flex-col w-full h-full text-left overflow-hidden rounded-card bg-surface border border-line select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        // `items-stretch` explícito: o Safari dá `align-items: flex-start` ao <button> por padrão, e a
+        // foto (sem conteúdo próprio, a imagem é absoluta) ficava com largura e altura zero (prints do
+        // iPhone, 2026-11-30).
+        className="press flex flex-col items-stretch w-full h-full text-left overflow-hidden rounded-card bg-surface border border-line select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
-        {/* A proporção fica num bloco comum, fora do cálculo da coluna flexível: como item direto da
-            coluna, o Safari dava altura zero à foto (ela só tem proporção; a imagem é absoluta) e o
-            cartão ficava só com o texto (prints do iPhone em produção, 2026-11-30). */}
-        <span className="block shrink-0">
-          <span
-            {...{ [LISTING_PHOTO_ATTR]: '' }}
-            className="relative block aspect-[16/10] overflow-hidden bg-ink/[0.06]"
-          >
-            {item.image && !imageError ? (
-              <img
-                src={optimizeImage(item.image, 800)}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-                loading={priority ? 'eager' : 'lazy'}
-                fetchPriority={priority ? 'high' : 'auto'}
-                decoding="async"
-                onError={() => setImageError(true)}
-              />
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className={cn('text-caption font-semibold', category.colorClass)}>
-                  {typeLabel}
-                </span>
+        <span
+          {...{ [LISTING_PHOTO_ATTR]: '' }}
+          className="relative block shrink-0 aspect-[16/10] overflow-hidden bg-ink/[0.06]"
+        >
+          {item.image && !imageError ? (
+            <img
+              src={optimizeImage(item.image, 800)}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover"
+              loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority ? 'high' : 'auto'}
+              decoding="async"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className={cn('text-caption font-semibold', category.colorClass)}>
+                {typeLabel}
               </span>
-            )}
-          </span>
+            </span>
+          )}
         </span>
         <span className="flex flex-col gap-1 px-3.5 pt-3 pb-3.5">
           <span className="text-title font-semibold text-ink line-clamp-2">
