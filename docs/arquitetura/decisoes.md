@@ -818,3 +818,15 @@ Ajustes da implementação (2026-11-30, PR #40):
 ## D39 — Débitos do arquivo tocado (2026-11-30)
 
 Pedido do responsável: ao tocar um arquivo, os débitos registrados que o citam são resolvidos na mesma tarefa. Entrou como item 4 do "Como aplicar" do AGENTS.md §18 e do DESIGN.md §16 (autorizado na mesma conversa): antes de mexer no arquivo, o agente procura em `docs/arquitetura/debitos.md` e no DESIGN.md §15 todo débito que cite o arquivo e o resolve, com as mesmas exceções do item 3; o resolvido é marcado com a data e aparece na entrega. Primeira aplicação no PR #40: B11 resolvido (`PartnerPanel` dividido), B52 resolvido para folhas e páginas, B48 e B49 avançados.
+
+## D40 — Painel abre com moldura e segmentos vindos do servidor (2026-12-01)
+
+Aprovada pelo responsável do produto em 2026-12-01 (opção A da pergunta sobre a pré-carga do painel, com a cópia no aparelho; painel do admin incluído). Motivo: o painel mostrava spinner de tela cheia enquanto esperava o login e o perfil (contra o DESIGN.md P13 e P15), mais pelo atalho do topo, que não pré-carregava; e os avisos que abrem o painel direto num item precisam das abas certas em qualquer aparelho.
+
+* **Segmentos:** continuam saindo do que o parceiro cadastrou (anúncios e eventos). O servidor os calcula e devolve junto com o perfil de parceiro (campo a mais só na resposta, sem campo novo no banco nem migração); a regra fica no `server/shared/kernel` e o app usa o que vem.
+* **Cópia no aparelho:** só a lista de segmentos, por conta, sem dado pessoal, usada para desenhar a moldura antes da primeira resposta; o servidor confirma. Apagada ao sair da conta.
+* **Abertura:** pelo botão do Perfil, pelo atalho do topo ou pelo link de um aviso, a moldura aparece na hora (topo e abas; sem cópia, a linha de abas em skeleton) com skeleton no formato da tela de destino; nunca spinner de tela cheia. Vale também para o painel do admin (abas fixas, skeleton no formato dos cartões).
+* **Pré-carga no toque nos dois caminhos** (botão do Perfil e atalho do topo, DESIGN.md P12): código e dados de abertura começam a carregar no toque. Depois do login, quando o aparelho fica ocioso, o app baixa só a base do painel e as partes dos segmentos da conta.
+* **Código dividido em partes:** base (moldura, Início, Mais), vendas (Agenda, Ganhos, check-in), ofertas, eventos (editor, lotes, convidados, portaria) e estabelecimento (hospedagem e restaurante), ligadas aos segmentos por uma tabela única no app.
+* **Marcador no ícone do app instalado** (pedido do responsável, padrão do mercado): número de avisos não lidos da central; aparece quando o push chega e diminui ou some quando os avisos são lidos (API de marcador do navegador; no iPhone, no app adicionado à Tela de Início).
+* Prints em `docs/design/painel-moldura/` (passeio, restaurante, tema claro e admin), aguardando aprovação antes do código.
