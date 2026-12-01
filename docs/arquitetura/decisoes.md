@@ -829,4 +829,13 @@ Aprovada pelo responsável do produto em 2026-12-01 (opção A da pergunta sobre
 * **Pré-carga no toque nos dois caminhos** (botão do Perfil e atalho do topo, DESIGN.md P12): código e dados de abertura começam a carregar no toque. Depois do login, quando o aparelho fica ocioso, o app baixa só a base do painel e as partes dos segmentos da conta.
 * **Código dividido em partes:** base (moldura, Início, Mais), vendas (Agenda, Ganhos, check-in), ofertas, eventos (editor, lotes, convidados, portaria) e estabelecimento (hospedagem e restaurante), ligadas aos segmentos por uma tabela única no app.
 * **Marcador no ícone do app instalado** (pedido do responsável, padrão do mercado): número de avisos não lidos da central; aparece quando o push chega e diminui ou some quando os avisos são lidos (API de marcador do navegador; no iPhone, no app adicionado à Tela de Início).
-* Prints em `docs/design/painel-moldura/` (passeio, restaurante, tema claro e admin), aguardando aprovação antes do código.
+* Prints em `docs/design/painel-moldura/` (passeio, restaurante, tema claro e admin), aprovados em 2026-12-01.
+
+## D41 — Avisos do dia para o parceiro (2026-12-01)
+
+Aprovada pelo responsável do produto em 2026-12-01, como na proposta `propostas/avisos-do-dia-parceiro.md` (pontos de decisão respondidos):
+
+* **Resumo da véspera às 18:00** (hora do estabelecimento) com tudo da agenda do dia seguinte que tem reserva ou ingresso, um aviso por conta somando os estabelecimentos; abre a Agenda no dia seguinte.
+* **Antecedências:** passeio e translado 1 h antes de cada horário com reserva (abre o horário); aluguel 1 h antes da primeira retirada do dia, um por oferta (abre as reservas do dia); evento e atração com entrada 2 h antes de a portaria abrir (abre a portaria).
+* **Equipe da portaria** convidada pelo @ recebe o aviso da portaria do evento ou estabelecimento em que trabalha.
+* Avisos de operação: chegam sempre, sem interruptor; push e central; idioma de quem recebe; sem reserva ou ingresso, nenhum aviso; cancelamento e remarcação seguem com os avisos que já existem. Abrem o painel com a moldura da D40.
