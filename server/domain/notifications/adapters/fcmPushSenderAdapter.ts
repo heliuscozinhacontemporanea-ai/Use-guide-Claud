@@ -1,23 +1,7 @@
 import { adminMessaging } from '../../../infrastructure/firebase/adminClient';
 import { SITE_URL } from '../../../shared/kernel/siteUrl';
 import type { PushMessage, PushSenderPort } from '../ports/pushPorts';
-import type { NotificationLink } from '../types/notificationTypes';
-
-// O menu do app abre pela URL (`?menu=<tela>`) e o painel do parceiro por `?partner=1`.
-const PATHS: Record<NotificationLink['screen'], string> = {
-  tickets: '/?menu=tickets',
-  bookings: '/?menu=bookings',
-  purchases: '/?menu=purchases',
-  reviews: '/?menu=reviews',
-  account: '/?menu=username',
-  partner: '/?partner=1',
-  item: '/?partner=1',
-  event: '/?partner=1',
-  promotions: '/?menu=promotions',
-  gate: '/?menu=gate',
-  terms: '/?menu=terms',
-  partner_terms: '/?menu=partner-terms',
-};
+import { notificationPath } from '../utils/notificationPath';
 
 // Erros do FCM que significam "este aparelho não recebe mais": o token sai da lista.
 // Referência: https://firebase.google.com/docs/cloud-messaging/manage-tokens
@@ -28,7 +12,7 @@ const INVALID_TOKEN_CODES = new Set([
 
 /** Mensagem do FCM para os aparelhos (web push). Separada para a simulação e os testes. */
 export function buildFcmMulticastMessage(tokens: string[], message: PushMessage) {
-  const link = `${SITE_URL}${message.link ? PATHS[message.link.screen] : '/'}`;
+  const link = `${SITE_URL}${notificationPath(message.link)}`;
   return {
     tokens,
     webpush: {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as app from '../../../src/shared/utils/timeZones';
 import {
   BR_STATES,
+  BRAZIL_TIME_ZONES,
   isoToZonedDateTime,
   PLATFORM_TIME_ZONE,
   timeZoneForBrazilianCity,
@@ -20,6 +21,13 @@ describe('fusos do Brasil', () => {
     expect(timeZoneForBrazilianCity('PE', 'Recife')).toBe('America/Recife');
     expect(BR_STATES).toHaveLength(27);
     expect(PLATFORM_TIME_ZONE).toBe('America/Sao_Paulo');
+  });
+
+  it('a lista de fusos tem cada fuso uma vez, inclusive os das cidades com fuso próprio', () => {
+    expect(BRAZIL_TIME_ZONES).toContain('America/Fortaleza');
+    expect(BRAZIL_TIME_ZONES).toContain('America/Eirunepe');
+    expect(BRAZIL_TIME_ZONES).toContain('America/Noronha');
+    expect(new Set(BRAZIL_TIME_ZONES).size).toBe(BRAZIL_TIME_ZONES.length);
   });
 
   it('20:00 digitado em Jericoacoara e em Manaus vira o instante certo, e volta igual', () => {

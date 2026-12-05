@@ -86,6 +86,14 @@ const CITY_TIME_ZONE: Partial<Record<BrState, Record<string, string>>> = {
   PE: { 'fernando de noronha': 'America/Noronha' },
 };
 
+/** Todo fuso que um estabelecimento pode ter: os dos estados e os das cidades com fuso próprio. */
+export const BRAZIL_TIME_ZONES: readonly string[] = [
+  ...new Set([
+    ...Object.values(STATE_TIME_ZONE),
+    ...Object.values(CITY_TIME_ZONE).flatMap((cities) => Object.values(cities ?? {})),
+  ]),
+];
+
 export function isBrState(value: unknown): value is BrState {
   return BR_STATES.includes(value as BrState);
 }

@@ -1,8 +1,9 @@
 import { MyListingClaimsCards } from '../../domain/partners';
 import { useClaimStore } from '../stores/claimStore';
 import { LogIn, ShieldAlert } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { getActiveSubscriptionPlansUseCase } from '../../domain/admin';
 import { UserRole } from '../../domain/auth';
 import {
@@ -50,6 +51,7 @@ import {
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import { useUI } from '../../shared/stores/useUIStore';
 import { MessagePage } from '../../ui/components/MessagePage';
+import { PANEL_LINK_PARAMS, readPanelTarget } from '../panelDeepLink';
 import { EventPaymentAccountCard } from './EventPaymentAccountCard';
 import { PartnerBookingsComposition } from './PartnerBookingsComposition';
 import { PartnerEventTicketingComposition } from './PartnerEventTicketingComposition';
@@ -61,6 +63,21 @@ export function PartnerPortalComposition() {
   const { openLoginModal } = useUI();
   const { goTo } = useLocalizedRouting();
   const arriveAtSlot = useSlotArrival();
+  // Destino de um aviso do dia (D41), vindo do push ou da central pela URL.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openAt = useMemo(() => readPanelTarget(searchParams), [searchParams]);
+  const clearOpenAt = useCallback(
+    () =>
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          for (const name of PANEL_LINK_PARAMS) next.delete(name);
+          return next;
+        },
+        { replace: true }
+      ),
+    [setSearchParams]
+  );
 
   const [profile, setProfile] = useState<PartnerProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -200,6 +217,8 @@ export function PartnerPortalComposition() {
       key={profileVersion}
       profile={profile}
       onPlanPurchased={() => setProfileVersion((version) => version + 1)}
+      openAt={openAt}
+      onOpenAtDone={clearOpenAt}
       subscriptionPlans={plans}
       renderReports={({ partnerId, items, events, unansweredReviews }) => (
         <ReportsView

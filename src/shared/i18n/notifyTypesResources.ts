@@ -133,6 +133,51 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     title: 'Cliente reembolsado',
     body: 'A chegada não foi confirmada com o código e o cliente não respondeu em 72 horas.',
   },
+  partner_day_summary: {
+    title: 'Agenda de amanhã · {{business}}',
+    titleGeneric: 'Agenda de amanhã',
+    body: '{{summary}}. Toque para ver a agenda de amanhã.',
+    tours_one: '{{count}} passeio',
+    tours_other: '{{count}} passeios',
+    transfers_one: '{{count}} translado',
+    transfers_other: '{{count}} translados',
+    rentals_one: '{{count}} aluguel',
+    rentals_other: '{{count}} aluguéis',
+    entries_one: '{{count}} entrada',
+    entries_other: '{{count}} entradas',
+    events_one: '{{count}} evento',
+    events_other: '{{count}} eventos',
+    people_one: '{{count}} pessoa',
+    people_other: '{{count}} pessoas',
+    tickets_one: '{{count}} ingresso',
+    tickets_other: '{{count}} ingressos',
+    withDetail: '{{part}} ({{detail}})',
+  },
+  partner_slot_soon: {
+    title: '{{offer}} às {{time}}',
+    body_one: '{{count}} pessoa confirmada · encontro: {{meetingPoint}}. Toque para o check-in.',
+    body_other:
+      '{{count}} pessoas confirmadas · encontro: {{meetingPoint}}. Toque para o check-in.',
+    bodyGeneric_one: '{{count}} pessoa confirmada. Toque para o check-in.',
+    bodyGeneric_other: '{{count}} pessoas confirmadas. Toque para o check-in.',
+  },
+  partner_rental_day: {
+    title: 'Retiradas de aluguel hoje',
+    body_one: '{{offer}}: {{count}} retirada às {{time}}. Toque para ver as reservas.',
+    body_other: '{{offer}}: {{count}} retiradas a partir das {{time}}. Toque para ver as reservas.',
+  },
+  partner_gate_soon: {
+    title: '{{event}} às {{time}}',
+    body_one: 'A portaria abre às {{gateTime}} · {{count}} ingresso. Toque para abrir a portaria.',
+    body_other:
+      'A portaria abre às {{gateTime}} · {{count}} ingressos. Toque para abrir a portaria.',
+  },
+  partner_entries_soon: {
+    title: '{{offer}} a partir das {{time}}',
+    body_one: 'A portaria abre às {{gateTime}} · {{count}} entrada. Toque para abrir a portaria.',
+    body_other:
+      'A portaria abre às {{gateTime}} · {{count}} entradas. Toque para abrir a portaria.',
+  },
   review_received: {
     title: 'Nova avaliação',
     body_one: '{{user}} deu {{count}} estrela para {{item}}.',

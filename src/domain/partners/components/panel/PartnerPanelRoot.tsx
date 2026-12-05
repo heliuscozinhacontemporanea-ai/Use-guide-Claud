@@ -35,6 +35,7 @@ export function PartnerPanelRoot({
   catalogPart,
   eventsVersion,
   agendaVersion,
+  agendaFocus,
   visitsCard,
   renders,
   onBack,
@@ -60,6 +61,8 @@ export function PartnerPanelRoot({
   catalogPart: CatalogSegment;
   eventsVersion: number;
   agendaVersion: number;
+  /** Dia que um aviso pediu para abrir na Agenda (D41). */
+  agendaFocus: { date: string } | null;
   visitsCard?: ReactNode;
   renders: Pick<
     PartnerPanelProps,
@@ -145,6 +148,7 @@ export function PartnerPanelRoot({
             onOpenItem={onOpenAgendaItem}
             reloadKey={agendaVersion}
             timeZone={home.timeZone}
+            focus={agendaFocus}
           />
         ) : panelTab === 'catalog' ? (
           <PartnerCatalogSection
