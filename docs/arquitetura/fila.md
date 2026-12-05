@@ -16,7 +16,9 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 9 | Resto do **item 5 da D33**: link de cortesia e durações e curvas soltas nos componentes menores (DESIGN.md P10) | | D33 |
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
 | 11 | **D40 · código do painel dividido por segmento** (a moldura, os segmentos do servidor, a pré-carga no toque e o marcador foram publicados em 2026-12-05, PR #43) | PR próprio, com medição antes e depois | D40 |
-| 12 | **D41 · Avisos do dia para o parceiro** (push e central, abrindo o painel no item): véspera às 18:00, 1 h antes de passeio, translado e primeira retirada, 2 h antes da portaria; equipe da portaria recebe o da portaria | PR #44 aberto em 2026-12-05, aguardando "aprovado, pode publicar" | D41 |
+| 12 | **D42 · Aviso da central abre o item como página dela** (opção A de 2026-12-05) e "Receber ingresso" como página da mesma folha | Prints do fluxo antes do código; PR próprio | D42, B92 |
+
+Publicados em 2026-12-05 (PR #44, merge b8cd393): D41 — avisos do dia para o parceiro (resumo da véspera às 18:00, antecedências por horário, portaria e equipe da portaria; push e central abrindo o painel no item); título da central no centro (D33); Configurações da central como página dela (D38, item 5); troca de folha em pilha sem deixar a anterior montada; cantos da folha arredondados durante a troca de página (Safari).
 
 Publicados em 2026-12-05 (PR #43, merge d17eb4f): D40 — painel do parceiro e do admin abrem com moldura e skeleton (sem spinner), segmentos do servidor (`/api/partner-home/segments`) com cópia no aparelho, pré-carga no toque no atalho do topo e no "Meu painel", marcador de não lidos no ícone do app instalado; Relatórios do admin nos tokens e traduzidos; correções de segurança das dependências (raiz e Functions, B91). Conferido em produção sem login: a rota dos segmentos responde 401 e o service worker tem o marcador. Falta o responsável conferir no iPhone: abrir o painel pelos dois caminhos e o número no ícone ao chegar um aviso.
 

@@ -840,4 +840,19 @@ Aprovada pelo responsável do produto em 2026-12-01, como na proposta `propostas
 * **Equipe da portaria** convidada pelo @ recebe o aviso da portaria do evento ou estabelecimento em que trabalha.
 * Avisos de operação: chegam sempre, sem interruptor; push e central; idioma de quem recebe; sem reserva ou ingresso, nenhum aviso; cancelamento e remarcação seguem com os avisos que já existem. Abrem o painel com a moldura da D40.
 
-**Implementação (PR #44, aberto em 2026-12-05):** job `sendPartnerDayRemindersApplicationUseCase` na rodada de 15 min dos lembretes (`/internal/notifications/reminders`); tipos `partner_day_summary`, `partner_slot_soon`, `partner_rental_day`, `partner_gate_soon` e `partner_entries_soon` (categoria operação); o toque leva o painel pelos parâmetros `agenda`, `item`, `gate` e `offer` (iguais no push e na central, com teste de paridade). Escolhas locais registradas na entrega: a portaria abre 2 h antes do início, então o aviso sai 4 h antes do início; o título da portaria não diz "hoje" (evento depois da meia-noite); "encontro: X" no aviso do horário; o resumo traz o nome do estabelecimento quando há um só; a Agenda aberta por aviso mostra "Todos"; a equipe da portaria abre "Minhas portarias"; translado por veículo e aluguel abrem as reservas da oferta.
+**Implementação (PR #44, publicado em 2026-12-05, merge b8cd393):** job `sendPartnerDayRemindersApplicationUseCase` na rodada de 15 min dos lembretes (`/internal/notifications/reminders`); tipos `partner_day_summary`, `partner_slot_soon`, `partner_rental_day`, `partner_gate_soon` e `partner_entries_soon` (categoria operação); o toque leva o painel pelos parâmetros `agenda`, `item`, `gate` e `offer` (iguais no push e na central, com teste de paridade). Escolhas locais registradas na entrega: a portaria abre 2 h antes do início, então o aviso sai 4 h antes do início; o título da portaria não diz "hoje" (evento depois da meia-noite); "encontro: X" no aviso do horário; o resumo traz o nome do estabelecimento quando há um só; a Agenda aberta por aviso mostra "Todos"; a equipe da portaria abre "Minhas portarias"; translado por veículo e aluguel abrem as reservas da oferta.
+
+## D42 — Aviso da central abre o item como página dela (2026-12-05)
+
+Pedido do responsável (vídeo e ideia de 2026-12-05) e aplicação da D38, item 5, à central de notificações. **Opção A aprovada em 2026-12-05:**
+
+1. Configurações abre como página dentro da central (feito no PR #44).
+2. Tocar num aviso cujo destino é folha ou tela do Perfil abre o **item do aviso** como página da central, entrando da direita, com o `<` voltando à lista: "ingresso recebido" mostra o ingresso recebido; "reserva confirmada", a reserva; aviso de compra, a compra. Dentro dela, as ações continuam empilhando páginas (QR, transferir).
+3. Aviso sem item específico (Avaliações, @, Divulgações, Portarias, Termos) abre a tela correspondente como página da central. Item que não existe mais abre a lista.
+4. Aviso que leva ao painel do parceiro continua fechando a central e abrindo o painel no item (o painel é tela cheia, não folha).
+5. O "Receber ingresso" aberto por link mostra o ingresso recebido como página da mesma folha, sem descer para o Perfil.
+6. O voltar do Android e o arraste para a direita voltam à lista.
+7. O servidor grava no link do aviso qual é o item (campo `id`, que hoje só os avisos do painel usam). Antes da liberação, sem compatibilidade com avisos antigos (§2.2, item 8).
+
+Prints do fluxo antes do código. Débito ligado: B92.
+
