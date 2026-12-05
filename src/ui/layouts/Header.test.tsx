@@ -24,6 +24,26 @@ describe('Header: página aberta dentro da aba (P18, opção A do d22)', () => {
     expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
   });
 
+  it('toque, mouse por cima ou foco no atalho do painel começam a carregar (P12, D40)', () => {
+    const onAdminIntent = vi.fn();
+    const onAdminOpen = vi.fn();
+    render(
+      <Header
+        {...base}
+        isPartner
+        account={{ photoURL: null, displayName: 'Ana', email: null }}
+        onAdminOpen={onAdminOpen}
+        onAdminIntent={onAdminIntent}
+      />
+    );
+    const shortcut = screen.getByRole('button', { name: 'Abrir meu painel' });
+    fireEvent.pointerDown(shortcut);
+    fireEvent.mouseEnter(shortcut);
+    fireEvent.focus(shortcut);
+    expect(onAdminIntent).toHaveBeenCalledTimes(3);
+    expect(onAdminOpen).not.toHaveBeenCalled();
+  });
+
   it('com página aberta, só o "<" fica à esquerda; a busca continua', () => {
     const onBack = vi.fn();
     render(

@@ -5,6 +5,7 @@ import { getPartnerEarningsApplicationUseCase } from '../../../application/useca
 import { getPartnerEventSalesApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerEventSalesApplicationUseCase';
 import { getPartnerHomeApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerHomeApplicationUseCase';
 import { getPartnerReportsApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerReportsApplicationUseCase';
+import { getPartnerSegmentsApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerSegmentsApplicationUseCase';
 import { listPartnerSessionEntriesApplicationUseCase } from '../../../application/usecases/partnerHome/listPartnerSessionEntriesApplicationUseCase';
 import { listPartnerEventOrdersApplicationUseCase } from '../../../application/usecases/partnerHome/listPartnerEventOrdersApplicationUseCase';
 import {
@@ -14,6 +15,7 @@ import {
 } from '../../../domain/partners';
 import { TicketingDomainError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
 import {
   PanelTourActionSchema,
   PartnerAgendaQuerySchema,
@@ -25,7 +27,8 @@ import {
 } from './schemas/partnerHomeSchemas';
 
 function sendError(res: Response, status: number, code: string, message: string): Response {
-  return res.status(status).json({ error: { code, message } });
+  const requestId = currentLogContext()?.requestId;
+  return res.status(status).json({ error: { code, message, ...(requestId ? { requestId } : {}) } });
 }
 
 export class PartnerHomeController {
@@ -35,7 +38,7 @@ export class PartnerHomeController {
       // Só lê o que é do próprio uid: não há parâmetro de dono (AGENTS.md §7.10, A01).
       return res.status(200).json({ data: await getPartnerHomeApplicationUseCase(req.user.uid) });
     } catch (error) {
-      console.error('[PartnerHomeController.get]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.get' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(
@@ -43,6 +46,25 @@ export class PartnerHomeController {
         503,
         'PARTNER_HOME_UNAVAILABLE',
         'Não foi possível carregar o início do painel agora.'
+      );
+    }
+  }
+
+  /** Segmentos para a moldura do painel (D40); só os do próprio uid. */
+  static async getSegments(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    if (!req.user?.uid) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
+    try {
+      const segments = await getPartnerSegmentsApplicationUseCase(req.user.uid);
+      return res.status(200).json({ data: { segments } });
+    } catch (error) {
+      console.error({ domain: 'partners', operation: 'partnerHome.getSegments' }, 'falhou', {
+        name: error instanceof Error ? error.name : 'UnknownError',
+      });
+      return sendError(
+        res,
+        503,
+        'PARTNER_HOME_UNAVAILABLE',
+        'Não foi possível carregar o painel agora.'
       );
     }
   }
@@ -60,7 +82,7 @@ export class PartnerHomeController {
         const code = error.code === 'NOT_FOUND' ? 'NOT_FOUND' : 'VALIDATION_ERROR';
         return sendError(res, status, code, error.message);
       }
-      console.error('[PartnerHomeController.saveCards]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.saveCards' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(res, 503, 'PARTNER_HOME_UNAVAILABLE', 'Não foi possível salvar agora.');
@@ -76,7 +98,7 @@ export class PartnerHomeController {
       await recordPartnerPanelTourUseCase(req.user.uid, body.data.action);
       return res.status(204).send();
     } catch (error) {
-      console.error('[PartnerHomeController.recordTour]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.recordTour' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(res, 503, 'PARTNER_HOME_UNAVAILABLE', 'Não foi possível salvar agora.');
@@ -95,7 +117,7 @@ export class PartnerHomeController {
       );
       return res.status(200).json({ data });
     } catch (error) {
-      console.error('[PartnerHomeController.getAgenda]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.getAgenda' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(res, 503, 'PARTNER_HOME_UNAVAILABLE', 'Não foi possível carregar a agenda.');
@@ -110,7 +132,7 @@ export class PartnerHomeController {
         .status(200)
         .json({ data: await getPartnerCatalogApplicationUseCase(req.user.uid) });
     } catch (error) {
-      console.error('[PartnerHomeController.getCatalog]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.getCatalog' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(
@@ -138,7 +160,7 @@ export class PartnerHomeController {
       ) {
         return sendError(res, 404, 'EVENT_NOT_FOUND', 'Evento não encontrado.');
       }
-      console.error('[PartnerHomeController.getEventSales]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.getEventSales' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(
@@ -175,7 +197,7 @@ export class PartnerHomeController {
       ) {
         return sendError(res, 404, 'EVENT_NOT_FOUND', 'Evento não encontrado.');
       }
-      console.error('[PartnerHomeController.listEventOrders]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.listEventOrders' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(
@@ -206,7 +228,7 @@ export class PartnerHomeController {
       ) {
         return sendError(res, 404, 'EVENT_NOT_FOUND', 'Evento não encontrado.');
       }
-      console.error('[PartnerHomeController.listSessionEntries]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.listSessionEntries' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(
@@ -226,7 +248,7 @@ export class PartnerHomeController {
         .status(200)
         .json({ data: await getPartnerEarningsApplicationUseCase(req.user.uid) });
     } catch (error) {
-      console.error('[PartnerHomeController.getEarnings]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.getEarnings' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(
@@ -246,7 +268,7 @@ export class PartnerHomeController {
       const data = await getPartnerReportsApplicationUseCase(req.user.uid, query.data.period);
       return res.status(200).json({ data });
     } catch (error) {
-      console.error('[PartnerHomeController.getReports]', {
+      console.error({ domain: 'partners', operation: 'partnerHome.getReports' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       return sendError(

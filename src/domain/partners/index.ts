@@ -8,11 +8,15 @@ export { deletePartnerContentEventUseCase } from './application/usecases/deleteP
 export { deletePartnerProfileUseCase } from './application/usecases/deletePartnerProfileUseCase';
 export { getAllPartnersUseCase } from './application/usecases/getAllPartnersUseCase';
 export { getPartnerProfileUseCase } from './application/usecases/getPartnerProfileUseCase';
+export { openPartnerPanelUseCase } from './application/usecases/openPartnerPanelUseCase';
+export { prefetchPartnerPanelUseCase } from './application/usecases/prefetchPartnerPanelUseCase';
+export { forgetPanelSegmentsUseCase } from './application/usecases/forgetPanelSegmentsUseCase';
 export { subscribeToPartnerProfileUseCase } from './application/usecases/subscribeToPartnerProfileUseCase';
 export { updatePartnerStatusUseCase } from './application/usecases/updatePartnerStatusUseCase';
 export { AdminListingSealControl } from './components/plan/AdminListingSealControl';
 export { ListingVerificationQueue } from './components/verification/ListingVerificationQueue';
 export { PartnerPanel } from './components/PartnerPanel';
+export { PartnerPanelFrame } from './components/panel/PartnerPanelFrame';
 export { PartnerBusinessPage } from './components/join/PartnerBusinessPage';
 // Páginas do anúncio que o admin também usa (escolhas da F4), só para src/app/compositions.
 export { type EditorBlock, ListingEditorPage } from './components/guide/ListingEditorPage';

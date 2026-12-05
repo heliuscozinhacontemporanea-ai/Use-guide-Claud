@@ -311,6 +311,8 @@ export interface TranslationResource {
     partnerLoginRequired: string;
     signIn: string;
     partnerOnly: string;
+    adminAreaTitle: string;
+    adminOnly: string;
     partnerProfileNotFound: string;
     partnerProfileLoadError: string;
     partnerSuspendedTitle: string;
@@ -662,6 +664,8 @@ const ptBR: TranslationResource = {
     partnerLoginRequired: 'Entre na sua conta de parceiro para abrir o painel.',
     signIn: 'Entrar',
     partnerOnly: 'Este painel é exclusivo para parceiros cadastrados.',
+    adminAreaTitle: 'Acesso restrito',
+    adminOnly: 'Este painel é exclusivo para a administração do Use Guide.',
     partnerProfileNotFound: 'Não encontramos o seu cadastro de parceiro.',
     partnerProfileLoadError: 'Não foi possível carregar o seu cadastro de parceiro.',
     partnerSuspendedTitle: 'Conta de parceiro suspensa',

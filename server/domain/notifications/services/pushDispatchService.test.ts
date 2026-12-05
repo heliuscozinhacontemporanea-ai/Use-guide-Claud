@@ -62,8 +62,21 @@ describe('PushDispatchService', () => {
       deleteAllForUser: vi.fn(),
       listDailySalesRecipients: vi.fn().mockResolvedValue([]),
       countSalesSince: vi.fn(),
+      countUnread: vi.fn().mockResolvedValue(3),
     };
     service = new PushDispatchService(outbox, devices, sender, repo);
+  });
+
+  it('leva os não lidos de quem recebe, para o marcador no ícone do app (D40)', async () => {
+    await service.dispatch(AFTERNOON);
+    expect(repo.countUnread).toHaveBeenCalledWith('u1');
+    expect(sender.send).toHaveBeenCalledWith(['t-pt'], expect.objectContaining({ unread: 3 }));
+  });
+
+  it('sem aparelho, nem conta os não lidos', async () => {
+    devices.listForUser = vi.fn().mockResolvedValue([]);
+    await service.dispatch(AFTERNOON);
+    expect(repo.countUnread).not.toHaveBeenCalled();
   });
 
   it('envia no idioma de cada aparelho e tira da fila', async () => {
@@ -73,6 +86,7 @@ describe('PushDispatchService', () => {
       body: 'Um ingresso para Luau está na sua carteira.',
       link: { screen: 'tickets' },
       tag: 'n1',
+      unread: 3,
     });
     expect(sender.send).toHaveBeenCalledWith(
       ['t-fr'],

@@ -6,6 +6,7 @@ import { PartnerListingController } from './partnerListingController';
 const router = Router();
 
 router.get('/', verifyAuthToken, PartnerHomeController.get);
+router.get('/segments', verifyAuthToken, PartnerHomeController.getSegments);
 router.put('/cards', verifyAuthToken, PartnerHomeController.saveCards);
 router.put('/tour', verifyAuthToken, PartnerHomeController.recordTour);
 router.get('/agenda', verifyAuthToken, PartnerHomeController.getAgenda);

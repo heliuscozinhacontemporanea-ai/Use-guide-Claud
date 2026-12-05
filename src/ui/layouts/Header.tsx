@@ -18,6 +18,8 @@ interface HeaderProps {
   /** O título grande saiu de vista. */
   showTitle?: boolean;
   onAdminOpen?: () => void;
+  /** Toque, mouse por cima ou foco no atalho do painel: começa a carregar antes de abrir (P12). */
+  onAdminIntent?: () => void;
   isAdmin?: boolean;
   isPartner?: boolean;
   /** Quem está logado, montado em src/app (o design system não conhece domínios). */
@@ -51,6 +53,7 @@ export function Header({
   title = null,
   showTitle = false,
   onAdminOpen,
+  onAdminIntent,
   isAdmin = false,
   isPartner = false,
   account = null,
@@ -101,6 +104,9 @@ export function Header({
                 <button
                   type="button"
                   onClick={onAdminOpen}
+                  onPointerDown={onAdminIntent}
+                  onMouseEnter={onAdminIntent}
+                  onFocus={onAdminIntent}
                   aria-label={isAdmin ? t('header.openManagementPanel') : t('header.openMyPanel')}
                   className={ICON_BUTTON}
                 >

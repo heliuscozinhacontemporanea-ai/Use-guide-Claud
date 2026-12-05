@@ -16,6 +16,7 @@ function createRepository(): NotificationRepositoryPort {
     deleteAllForUser: vi.fn(),
     listDailySalesRecipients: vi.fn(),
     countSalesSince: vi.fn(),
+    countUnread: vi.fn(),
   };
 }
 

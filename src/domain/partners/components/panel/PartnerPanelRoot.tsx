@@ -18,6 +18,7 @@ import type { CatalogSegment } from './PartnerCatalogTab';
 import { PartnerEarningsTab } from './PartnerEarningsTab';
 import { PartnerHomeTab } from './PartnerHomeTab';
 import { PartnerMoreSection } from './PartnerMoreSection';
+import { PANEL_ROOT_CLASS, PANEL_STACK_CLASS } from './panelLayout';
 import { PartnerPanelTop } from './PartnerPanelTop';
 
 type PanelHome = ReturnType<typeof usePartnerPanelHome>;
@@ -87,14 +88,14 @@ export function PartnerPanelRoot({
   const { renderCoupons, renderAgora } = renders;
   const hasEvents = segments.segments.length === 0 || segments.segments.includes('events');
   return (
-    <div className="min-h-full pt-12 pb-40 px-4 bg-app font-sans selection:bg-accent-soft relative overflow-x-hidden">
-      <div className="max-w-4xl mx-auto space-y-8 relative z-10">
+    <div className={PANEL_ROOT_CLASS}>
+      <div className={PANEL_STACK_CLASS}>
         <PartnerPanelTop
           home={home}
           tab={panelTab}
           onTabChange={nav.openTab}
           onBack={onBack}
-          tabs={segments.tabs}
+          tabs={segments.known ? segments.tabs : null}
           catalogLabel={segments.catalogLabel}
         />
 

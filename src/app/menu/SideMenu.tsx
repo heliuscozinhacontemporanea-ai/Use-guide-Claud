@@ -55,10 +55,16 @@ interface SideMenuProps {
   /** Convite "Tem um negócio?" de quem ainda não tem conta (D35, item 9). */
   onPartnerInvite: () => void;
   onAdminOpen: () => void;
+  onAdminIntent?: () => void;
 }
 
 /** Compõe as telas de vários domínios (perfil, ingressos, reservas, compras, favoritos, avaliações, conteúdo) no menu. */
-export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideMenuProps) {
+export function SideMenu({
+  onPartnersOpen,
+  onPartnerInvite,
+  onAdminOpen,
+  onAdminIntent,
+}: SideMenuProps) {
   const { t } = useTranslation();
   const { user, profile } = useAccount();
   // A linha Divulgação só aparece para quem divulga ou tem convite (D27).
@@ -289,6 +295,7 @@ export function SideMenu({ onPartnersOpen, onPartnerInvite, onAdminOpen }: SideM
               onPartnerInvite={onPartnerInvite}
               onOpenTerms={() => showView('terms')}
               onAdminOpen={onAdminOpen}
+              onAdminIntent={onAdminIntent}
               onLogout={handleLogout}
               onPhotoClick={() => fileInputRef.current?.click()}
               onPromotionsOpen={hasPromotions ? () => showView('promotions') : undefined}

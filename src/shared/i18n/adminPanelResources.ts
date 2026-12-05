@@ -92,9 +92,35 @@ export interface AdminPanelTranslation {
     ownerUseGuide: string;
     ownerPartner: string;
   };
+  stats: {
+    users: string;
+    items: string;
+    events: string;
+    reviews: string;
+    byCategory: string;
+    byRegion: string;
+    share: string;
+    satisfaction: string;
+    satisfactionHint_one: string;
+    satisfactionHint_other: string;
+  };
 }
 
 export const adminPanelPtBR: AdminPanelTranslation = {
+  stats: {
+    users: 'Usuários',
+    items: 'Anúncios no guia',
+    events: 'Eventos',
+    reviews: 'Avaliações',
+    byCategory: 'Por categoria',
+    byRegion: 'Por região',
+    share: '{{count}} ({{percent}})',
+    satisfaction: 'Nota média',
+    satisfactionHint_one:
+      'Com base em {{count}} avaliação enviada pelas pessoas que usaram o guia.',
+    satisfactionHint_other:
+      'Com base em {{count}} avaliações enviadas pelas pessoas que usaram o guia.',
+  },
   title: 'Painel admin',
   back: 'Voltar para o início',
   tabsLabel: 'Seções do painel admin',

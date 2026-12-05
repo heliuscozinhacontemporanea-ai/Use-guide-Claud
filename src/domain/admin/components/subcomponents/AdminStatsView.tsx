@@ -1,139 +1,134 @@
-import { Calendar, Database, Layers, MapPin, RefreshCw, Star } from 'lucide-react';
-import { motion } from 'motion/react';
-import { cn } from '../../../../shared/utils/cn';
+import { Calendar, Database, Layers, type LucideIcon, MapPin, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { REGIONS } from '../../../search';
-import { AdminStats } from '../../types/admin';
+import type { AdminStats } from '../../types/admin';
 
 interface AdminStatsViewProps {
   stats: AdminStats | null;
-  isLoading: boolean;
   categories: Array<{ id: string; label: string; color: string }>;
 }
 
-export function AdminStatsView({ stats, isLoading, categories }: AdminStatsViewProps) {
-  // Exibe um esqueleto de carregamento polido caso as métricas estejam sendo calculadas em tempo real
-  if (isLoading) {
-    return (
-      <div className="py-24 text-center">
-        <div className="inline-block animate-spin mb-6 text-amber-500">
-          <RefreshCw size={32} />
-        </div>
-        <div className="animate-pulse text-white/50 font-black uppercase tracking-[0.4em] text-[10px] italic">
-          Calculando métricas...
-        </div>
-      </div>
-    );
-  }
+const CARD = 'rounded-card bg-surface border border-line';
 
+function Summary({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
+  const { i18n } = useTranslation();
+  return (
+    <div className={`${CARD} p-5 flex flex-col items-center text-center gap-2`}>
+      <span className="w-11 h-11 rounded-control bg-ink/[0.06] flex items-center justify-center text-ink-muted">
+        <Icon size={20} aria-hidden="true" />
+      </span>
+      <span className="text-heading font-display font-bold text-ink tabular-nums">
+        {new Intl.NumberFormat(i18n.language).format(value)}
+      </span>
+      <span className="text-caption text-ink-muted">{label}</span>
+    </div>
+  );
+}
+
+/** Barras de distribuição; a largura não anima (DESIGN.md P9: só posição, escala e transparência). */
+function Distribution({
+  icon: Icon,
+  title,
+  rows,
+  total,
+}: {
+  icon: LucideIcon;
+  title: string;
+  rows: Array<{ key: string; label: string; count: number }>;
+  total: number;
+}) {
+  const { t, i18n } = useTranslation();
+  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
+  return (
+    <section className={`${CARD} p-5 space-y-4`}>
+      <h3 className="text-title font-semibold text-ink flex items-center gap-2">
+        <Icon size={20} className="text-ink-muted" aria-hidden="true" />
+        {title}
+      </h3>
+      <ul className="space-y-4">
+        {rows.map((row) => {
+          const share = total > 0 ? row.count / total : 0;
+          return (
+            <li key={row.key} className="space-y-1.5">
+              <div className="flex justify-between gap-3 text-meta">
+                <span className="text-ink-muted">{row.label}</span>
+                <span className="text-ink tabular-nums">
+                  {t('adminPanel.stats.share', {
+                    count: row.count,
+                    percent: percent.format(share),
+                  })}
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-ink/[0.06] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{ width: `${share * 100}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function AdminStatsView({ stats, categories }: AdminStatsViewProps) {
+  const { t, i18n } = useTranslation();
   if (!stats) return null;
 
   return (
-    <div className="space-y-8">
-      {/* Cards de Resumo Geral */}
+    <div className="space-y-6">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" id="stats-summary-grid">
-        {[
-          { label: 'Usuários', value: stats.totalUsers, icon: Database, color: 'text-blue-400' },
-          { label: 'Itens Guia', value: stats.totalItems, icon: Layers, color: 'text-teal-400' },
-          { label: 'Eventos', value: stats.totalEvents, icon: Calendar, color: 'text-[#00D4FF]' },
-          { label: 'Avaliações', value: stats.totalReviews, icon: Star, color: 'text-star' },
-        ].map((s, idx) => (
-          <div
-            key={idx}
-            className="glassmorphism rounded-3xl p-6 flex flex-col items-center text-center group hover:scale-[1.05] transition-transform duration-500"
-            id={`stats-card-${idx}`}
-          >
-            <div
-              className={cn(
-                'p-4 rounded-2xl bg-white/5 mb-4 group-hover:bg-white/10 transition-colors',
-                s.color
-              )}
-            >
-              <s.icon size={22} className="drop-shadow-lg" />
-            </div>
-            <div className="text-2xl font-display font-black text-white">{s.value}</div>
-            <div className="text-[8px] font-black uppercase tracking-widest text-white/50 mt-1">
-              {s.label}
-            </div>
-          </div>
-        ))}
+        <Summary icon={Database} label={t('adminPanel.stats.users')} value={stats.totalUsers} />
+        <Summary icon={Layers} label={t('adminPanel.stats.items')} value={stats.totalItems} />
+        <Summary icon={Calendar} label={t('adminPanel.stats.events')} value={stats.totalEvents} />
+        <Summary icon={Star} label={t('adminPanel.stats.reviews')} value={stats.totalReviews} />
       </div>
 
-      {/* Gráficos / Barras de Distribuição das Categorias e da Geografia */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id="distribution-charts-grid">
-        <div className="glassmorphism rounded-[2.5rem] p-8">
-          <h3 className="text-xs font-black uppercase tracking-widest text-white/50 mb-6 flex items-center gap-2">
-            <Layers size={14} className="text-teal-500" /> Distribuição por Categoria
-          </h3>
-          <div className="space-y-5">
-            {Object.entries(stats.itemsByCategory).map(([cat, count]: [string, number]) => {
-              const percentage = stats.totalItems > 0 ? (count / stats.totalItems) * 100 : 0;
-              const categoryLabel = categories.find((c) => c.id === cat)?.label || cat;
-              return (
-                <div key={cat} className="space-y-2">
-                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-tight">
-                    <span className="text-white/50">{categoryLabel}</span>
-                    <span className="text-white">
-                      {count} ({percentage.toFixed(0)}%)
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${percentage}%` }}
-                      className="h-full bg-teal-500"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="glassmorphism rounded-[2.5rem] p-8">
-          <h3 className="text-xs font-black uppercase tracking-widest text-white/50 mb-6 flex items-center gap-2">
-            <MapPin size={14} className="text-sky-500" /> Distribuição Geográfica
-          </h3>
-          <div className="space-y-5">
-            {REGIONS.map((loc) => {
-              const count = stats.itemsByLocation[loc] || 0;
-              const percentage = stats.totalItems > 0 ? (count / stats.totalItems) * 100 : 0;
-              return (
-                <div key={loc} className="space-y-2">
-                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-tight">
-                    <span className="text-white/50">{loc}</span>
-                    <span className="text-white">
-                      {count} ({percentage.toFixed(0)}%)
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${percentage}%` }}
-                      className="h-full bg-sky-500"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <Distribution
+          icon={Layers}
+          title={t('adminPanel.stats.byCategory')}
+          total={stats.totalItems}
+          rows={Object.entries(stats.itemsByCategory).map(([category, count]) => ({
+            key: category,
+            label: categories.find((entry) => entry.id === category)?.label ?? category,
+            count,
+          }))}
+        />
+        {/* Regiões ainda as de Jericoacoara (B40). */}
+        <Distribution
+          icon={MapPin}
+          title={t('adminPanel.stats.byRegion')}
+          total={stats.totalItems}
+          rows={REGIONS.map((region) => ({
+            key: region,
+            label: region,
+            count: stats.itemsByLocation[region] ?? 0,
+          }))}
+        />
       </div>
 
-      {/* Box de Média de Satisfação de Usuários */}
-      <div className="bg-gradient-to-br from-amber-500/10 to-transparent border border-amber-500/20 glassmorphism rounded-[2.5rem] p-8 flex flex-col md:flex-row items-center gap-8">
-        <div className="w-24 h-24 rounded-full border-4 border-amber-500/30 flex items-center justify-center text-3xl font-display font-black text-amber-500 shadow-2xl shadow-amber-500/20">
-          {stats.avgRating.toFixed(1)}
-        </div>
-        <div>
-          <h4 className="text-lg font-display font-extrabold text-white mb-2">
-            Média de Satisfação
-          </h4>
-          <p className="text-sm text-white/50 leading-relaxed max-w-sm">
-            Baseado em {stats.totalReviews} avaliações enviadas pelos usuários. Mantenha os
-            estabelecimentos atualizados para melhorar a experiência.
+      <section className={`${CARD} p-5 flex items-center gap-5`}>
+        <span className="w-20 h-20 shrink-0 rounded-card bg-ink/[0.06] flex flex-col items-center justify-center">
+          <Star size={20} className="text-star" fill="currentColor" aria-hidden="true" />
+          <span className="text-heading font-display font-bold text-ink tabular-nums">
+            {new Intl.NumberFormat(i18n.language, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            }).format(stats.avgRating)}
+          </span>
+        </span>
+        <div className="space-y-1">
+          <h3 className="text-title font-semibold text-ink">
+            {t('adminPanel.stats.satisfaction')}
+          </h3>
+          <p className="text-meta text-ink-muted">
+            {t('adminPanel.stats.satisfactionHint', { count: stats.totalReviews })}
           </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { usePartnerPanelHome } from '../../hooks/usePartnerPanelHome';
 import { PartnerHomeHeader } from './PartnerHomeHeader';
-import { PartnerShortcuts } from './PartnerShortcuts';
+import { PanelTabsSkeleton, PartnerShortcuts } from './PartnerShortcuts';
 import type { PartnerPanelTab } from './partnerPanelTabs';
 
 /** Cabeçalho do Início e os atalhos; somem no modo Personalizar (p03). */
@@ -16,7 +16,8 @@ export function PartnerPanelTop({
   tab: PartnerPanelTab;
   onTabChange: (tab: PartnerPanelTab) => void;
   onBack: () => void;
-  tabs: readonly PartnerPanelTab[];
+  /** `null`: segmentos ainda desconhecidos (aparelho novo, D40), abas em skeleton. */
+  tabs: readonly PartnerPanelTab[] | null;
   catalogLabel: string;
 }) {
   if (home.cards.editing) return null;
@@ -24,6 +25,8 @@ export function PartnerPanelTop({
     <>
       {tab === 'home' && (
         <PartnerHomeHeader
+          // Até a lista de estabelecimentos chegar, o nome fica em skeleton (não "Todos", D40).
+          loading={home.loading && !home.data}
           establishments={home.establishments}
           filterName={home.filterName}
           otherPending={home.otherPending}
@@ -31,12 +34,16 @@ export function PartnerPanelTop({
           onBack={onBack}
         />
       )}
-      <PartnerShortcuts
-        value={tab}
-        onChange={onTabChange}
-        tabs={tabs}
-        catalogLabel={catalogLabel}
-      />
+      {tabs ? (
+        <PartnerShortcuts
+          value={tab}
+          onChange={onTabChange}
+          tabs={tabs}
+          catalogLabel={catalogLabel}
+        />
+      ) : (
+        <PanelTabsSkeleton />
+      )}
     </>
   );
 }

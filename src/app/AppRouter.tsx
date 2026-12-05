@@ -5,6 +5,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { UserRole } from '../domain/auth';
 import { destinationBySlug, useGuideCatalog } from '../domain/guide';
 import { NotificationBell } from '../domain/notifications';
+import { prefetchPartnerPanelUseCase } from '../domain/partners';
 import { useAccount, useAccountEntry } from '../domain/user';
 import { ACCOUNT_ACTION_PATH } from '../shared/constants/accountActionPath';
 import { isPageInsideTab, pageTitleKey, tabOfRoute } from '../shared/constants/navigation';
@@ -19,6 +20,7 @@ import { BackdropCard } from './BackdropCard';
 import { useClaimListing } from './claim/useClaimListing';
 import { ListingDetailComposition } from './compositions/ListingDetailComposition';
 import { AboutTermsView } from './lazy/menuScreens';
+import { prefetchChunk } from '../ui/lazy/loadChunk';
 import { prefetchWhenIdle } from './lazy/prefetchWhenIdle';
 import {
   AdminPanelComposition,
@@ -92,6 +94,16 @@ export function AppRouter() {
   }, [searchParams, openLoginModal, setSearchParams]);
 
   const isPartnerPortalOpen = searchParams.get('partner') === '1';
+
+  // Toque no atalho do painel (topo ou Perfil): código e dados da abertura começam a carregar (D40, P12).
+  const handlePanelIntent = () => {
+    if (isPartner && user) {
+      prefetchChunk(loadPartnerPortal);
+      prefetchPartnerPanelUseCase(user.uid);
+    } else if (isAdmin) {
+      prefetchChunk(loadAdminPanel);
+    }
+  };
 
   const handleAdminOpen = () => {
     const target = isAdmin ? 'admin' : isPartner ? 'partner' : null;
@@ -260,6 +272,7 @@ export function AppRouter() {
                 onBack={pageInTab ? swipe.back : undefined}
                 hideSearch={searchPillVisible}
                 onAdminOpen={handleAdminOpen}
+                onAdminIntent={handlePanelIntent}
                 isAdmin={isAdmin}
                 isPartner={isPartner}
                 account={
@@ -315,6 +328,7 @@ export function AppRouter() {
             onPartnersOpen={openPartnerJoin}
             onPartnerInvite={startPartnerInvite}
             onAdminOpen={handleAdminOpen}
+            onAdminIntent={handlePanelIntent}
           />
 
           {partnersMounted && (
