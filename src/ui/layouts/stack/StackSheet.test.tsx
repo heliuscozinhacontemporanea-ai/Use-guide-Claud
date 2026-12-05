@@ -77,6 +77,13 @@ describe('StackSheet', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('o recorte arredondado vale para a folha inteira, inclusive as páginas que deslizam (Safari)', () => {
+    render(<Page open />);
+    expect(screen.getByRole('dialog').className).toContain(
+      '[clip-path:inset(0_round_var(--radius-sheet)_var(--radius-sheet)_0_0)]'
+    );
+  });
+
   it('Esc na primeira tela fecha a folha', () => {
     const onClose = vi.fn();
     render(<Page open onClose={onClose} />);
