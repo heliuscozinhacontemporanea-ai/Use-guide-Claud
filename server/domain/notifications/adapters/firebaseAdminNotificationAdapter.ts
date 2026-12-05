@@ -124,6 +124,16 @@ export class FirebaseAdminNotificationAdapter implements NotificationRepositoryP
     return snap.docs.map((doc) => doc.id);
   }
 
+  async countUnread(uid: string): Promise<number> {
+    const snap = await adminDb
+      .collection(NOTIFICATIONS)
+      .where('recipientUid', '==', uid)
+      .where('read', '==', false)
+      .count()
+      .get();
+    return snap.data().count;
+  }
+
   async countSalesSince(uid: string, since: Date): Promise<number> {
     const snap = await adminDb
       .collection(NOTIFICATIONS)

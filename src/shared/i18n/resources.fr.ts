@@ -244,7 +244,8 @@ export const fr: TranslationResource = {
       confirmFailed: 'Le paiement n’a pas pu être confirmé.',
       loading: 'Chargement du paiement…',
       loadFailedTitle: 'Le paiement n’a pas pu être chargé',
-      loadFailedBody: 'Vérifiez votre connexion Internet et réessayez. Aucun montant n’a été débité.',
+      loadFailedBody:
+        'Vérifiez votre connexion Internet et réessayez. Aucun montant n’a été débité.',
       retry: 'Réessayer',
       holdKept: 'Votre place reste réservée jusqu’à la fin du délai.',
     },
@@ -377,6 +378,8 @@ export const fr: TranslationResource = {
       'Connectez-vous à votre compte partenaire pour ouvrir le tableau de bord.',
     signIn: 'Se connecter',
     partnerOnly: 'Ce tableau de bord est réservé aux partenaires inscrits.',
+    adminAreaTitle: 'Accès restreint',
+    adminOnly: 'Ce tableau de bord est réservé à l’équipe Use Guide.',
     partnerProfileNotFound: 'Nous n’avons pas trouvé votre inscription de partenaire.',
     partnerProfileLoadError: 'Impossible de charger votre inscription de partenaire.',
     partnerSuspendedTitle: 'Compte partenaire suspendu',

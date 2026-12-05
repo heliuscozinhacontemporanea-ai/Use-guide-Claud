@@ -1,6 +1,18 @@
 import type { AdminPanelTranslation } from './adminPanelResources';
 
 export const adminPanelEn: AdminPanelTranslation = {
+  stats: {
+    users: 'Users',
+    items: 'Guide listings',
+    events: 'Events',
+    reviews: 'Reviews',
+    byCategory: 'By category',
+    byRegion: 'By region',
+    share: '{{count}} ({{percent}})',
+    satisfaction: 'Average rating',
+    satisfactionHint_one: 'Based on {{count}} review from people who used the guide.',
+    satisfactionHint_other: 'Based on {{count}} reviews from people who used the guide.',
+  },
   title: 'Admin panel',
   back: 'Back to home',
   tabsLabel: 'Admin panel sections',

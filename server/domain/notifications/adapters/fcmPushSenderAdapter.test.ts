@@ -40,4 +40,15 @@ describe('buildFcmMulticastMessage', () => {
     const none = buildFcmMulticastMessage(['t'], { title: 'a', body: 'b', link: null, tag: 'x' });
     expect(none.data.link).toBe('https://useguide.com.br/');
   });
+
+  it('leva os não lidos como texto em data, para o marcador no ícone (D40)', () => {
+    const message = buildFcmMulticastMessage(['t'], {
+      title: 'a',
+      body: 'b',
+      link: null,
+      tag: 'x',
+      unread: 4,
+    });
+    expect(message.data).toEqual({ link: 'https://useguide.com.br/', unread: '4' });
+  });
 });

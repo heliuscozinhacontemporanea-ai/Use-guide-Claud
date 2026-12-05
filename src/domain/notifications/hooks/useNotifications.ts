@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { syncAppBadgeUseCase } from '../application/usecases/syncAppBadgeUseCase';
 import { useTranslation } from 'react-i18next';
 import { markAllNotificationsAsReadUseCase } from '../application/usecases/markAllNotificationsAsReadUseCase';
 import { markNotificationAsReadUseCase } from '../application/usecases/markNotificationAsReadUseCase';
@@ -46,6 +47,11 @@ export function useNotifications(uid: string | undefined) {
     [raw, t, i18n.language]
   );
   const unreadCount = items.filter((item) => !item.read).length;
+
+  // O marcador no ícone acompanha a central: some quando tudo foi lido e ao sair da conta (D40).
+  useEffect(() => {
+    if (!loading && !error) syncAppBadgeUseCase(uid ? unreadCount : 0);
+  }, [uid, unreadCount, loading, error]);
 
   const markAsRead = useCallback((id: string) => markNotificationAsReadUseCase(id), []);
   const markAllAsRead = useCallback(() => markAllNotificationsAsReadUseCase(), []);

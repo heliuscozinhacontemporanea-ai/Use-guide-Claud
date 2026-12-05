@@ -25,6 +25,8 @@ export interface PushMessage {
   link: NotificationLink | null;
   /** Mesmo aviso substitui o anterior no aparelho em vez de empilhar. */
   tag: string;
+  /** Avisos não lidos de quem recebe: o número do marcador no ícone do app instalado (D40). */
+  unread?: number;
 }
 
 export interface PushSenderPort {

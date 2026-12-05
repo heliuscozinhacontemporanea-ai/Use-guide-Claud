@@ -3,6 +3,19 @@
  * O FCM entrega o JSON com `notification` e `fcmOptions.link`; o toque abre o app na tela do aviso.
  * Referência: https://firebase.google.com/docs/cloud-messaging/js/receive
  */
+/*
+ * Marcador no ícone do app instalado (D40): o servidor manda os avisos não lidos em `data.unread`.
+ * No iPhone só no app da Tela de Início (iOS 16.4+). Referência:
+ * https://developer.mozilla.org/docs/Web/API/Badging_API
+ */
+function updateBadge(data) {
+  const count = Number(data && data.unread);
+  if (!data || data.unread === undefined || !Number.isFinite(count)) return Promise.resolve();
+  if (!self.navigator.setAppBadge || !self.navigator.clearAppBadge) return Promise.resolve();
+  const done = count > 0 ? self.navigator.setAppBadge(count) : self.navigator.clearAppBadge();
+  return done.catch(() => undefined);
+}
+
 self.addEventListener('push', (event) => {
   let payload = {};
   try {
@@ -14,13 +27,16 @@ self.addEventListener('push', (event) => {
   const link = (payload.fcmOptions && payload.fcmOptions.link) || (payload.data && payload.data.link) || '/';
   if (!notification.title) return;
   event.waitUntil(
-    self.registration.showNotification(notification.title, {
-      body: notification.body || '',
-      icon: notification.icon || '/pwa-192x192.png',
-      badge: notification.badge || '/favicon-32x32.png',
-      tag: notification.tag,
-      data: { link },
-    })
+    Promise.all([
+      self.registration.showNotification(notification.title, {
+        body: notification.body || '',
+        icon: notification.icon || '/pwa-192x192.png',
+        badge: notification.badge || '/favicon-32x32.png',
+        tag: notification.tag,
+        data: { link },
+      }),
+      updateBadge(payload.data),
+    ])
   );
 });
 

@@ -29,6 +29,8 @@ interface MainMenuViewProps {
   /** Sem conta: "Termos e políticas" (D35 1b). */
   onOpenTerms: () => void;
   onAdminOpen: () => void;
+  /** Toque no "Meu painel": o painel começa a carregar antes de abrir (D40). */
+  onAdminIntent?: () => void;
   onLogout: () => void;
   onPhotoClick: () => void;
   /** "Próximo" e os cartões de ingressos, reservas, favoritos e avaliações, da composição. */
@@ -58,6 +60,7 @@ export function MainMenuView({
   onPartnerInvite,
   onOpenTerms,
   onAdminOpen,
+  onAdminIntent,
   onLogout,
   onPhotoClick,
   highlights,
@@ -131,6 +134,7 @@ export function MainMenuView({
                 icon={Handshake}
                 label={isAdmin ? t('menu.managementPanel') : t('menu.myPanel')}
                 onClick={onAdminOpen}
+                onIntent={onAdminIntent}
               />
             ) : null}
           </ul>

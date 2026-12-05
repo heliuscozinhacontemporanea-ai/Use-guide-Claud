@@ -364,6 +364,8 @@ export const en: TranslationResource = {
     partnerLoginRequired: 'Sign in to your partner account to open the dashboard.',
     signIn: 'Sign in',
     partnerOnly: 'This dashboard is only for registered partners.',
+    adminAreaTitle: 'Restricted access',
+    adminOnly: 'This dashboard is only for the Use Guide team.',
     partnerProfileNotFound: 'We couldn’t find your partner registration.',
     partnerProfileLoadError: 'We couldn’t load your partner registration.',
     partnerSuspendedTitle: 'Partner account suspended',

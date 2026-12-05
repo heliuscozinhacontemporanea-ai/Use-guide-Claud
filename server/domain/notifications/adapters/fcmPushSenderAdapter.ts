@@ -41,7 +41,8 @@ export function buildFcmMulticastMessage(tokens: string[], message: PushMessage)
       },
       fcmOptions: { link },
     },
-    data: { link },
+    // O service worker põe o número no ícone do app (API de marcador; o FCM só leva texto em `data`).
+    data: { link, ...(message.unread === undefined ? {} : { unread: String(message.unread) }) },
   };
 }
 

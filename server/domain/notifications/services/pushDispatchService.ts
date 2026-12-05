@@ -104,6 +104,9 @@ export class PushDispatchService {
     }
 
     const devices = await this.devices.listForUser(entry.recipientUid);
+    // Sem aparelho, não há marcador para atualizar: nem conta os não lidos.
+    const unread =
+      devices.length > 0 ? await this.notifications.countUnread(entry.recipientUid) : 0;
     const invalid = new Set<string>();
     const byLocale = new Map<string, string[]>();
     for (const device of devices) {
@@ -116,6 +119,7 @@ export class PushDispatchService {
         ...text,
         link: entry.link,
         tag: entry.id,
+        unread,
       });
       for (const token of invalidTokens) invalid.add(token);
     }

@@ -1,4 +1,4 @@
-import { RefreshCw, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
@@ -26,6 +26,7 @@ import {
   partnerPanelPageAction,
   partnerPanelPageTitle,
 } from './panel/PartnerPanelPageContent';
+import { PartnerPanelFrame } from './panel/PartnerPanelFrame';
 import { PartnerPanelRoot } from './panel/PartnerPanelRoot';
 import { PartnerPanelSheets } from './panel/PartnerPanelSheets';
 import { PartnerPanelStack } from './panel/PartnerPanelStack';
@@ -96,7 +97,10 @@ export function PartnerPanel({
     handleImageUpload,
     handleSaveEvent,
   } = usePartnerPanelActions(profile);
-  const segments = usePartnerSegments(itemsList, eventsList);
+  const segments = usePartnerSegments(itemsList, eventsList, {
+    uid: user?.uid,
+    ready: Boolean(user?.uid) && !dataLoading,
+  });
   const catalogPart = segments.catalogParts.includes(catalogSegment)
     ? catalogSegment
     : (segments.catalogParts[0] ?? 'places');
@@ -151,11 +155,7 @@ export function PartnerPanel({
   const { eventsVersion } = eventEditor;
 
   if (userLoading || profileStatus === 'loading') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-app">
-        <RefreshCw className="animate-spin text-accent" size={32} aria-hidden="true" />
-      </div>
-    );
+    return <PartnerPanelFrame uid={user?.uid} onBack={() => goTo('explore')} />;
   }
 
   if (!user || profileStatus === 'empty') {

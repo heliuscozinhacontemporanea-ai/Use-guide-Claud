@@ -16,6 +16,8 @@ export interface NotificationRepositoryPort {
   deleteAllForUser(uid: string): Promise<void>;
   /** Parceiros que escolheram o resumo no fim do dia. */
   listDailySalesRecipients(): Promise<string[]>;
+  /** Avisos ainda não lidos na central: o número do marcador no ícone do app (D40). */
+  countUnread(uid: string): Promise<number>;
   /** Avisos de venda e reserva gravados desde `since` (para o resumo do dia). */
   countSalesSince(uid: string, since: Date): Promise<number>;
 }

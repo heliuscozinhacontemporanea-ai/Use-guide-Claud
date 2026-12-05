@@ -13,7 +13,9 @@ const authState = vi.hoisted(() => ({
 vi.mock('../../domain/user', () => ({ useAccount: () => authState.value }));
 vi.mock('../../domain/partners', () => ({
   PartnerPanel: () => <div>partner-panel</div>,
+  PartnerPanelFrame: () => <div>partner-panel-frame</div>,
   getPartnerProfileUseCase: vi.fn(),
+  openPartnerPanelUseCase: vi.fn(),
 }));
 vi.mock('../../domain/admin', () => ({
   getActiveSubscriptionPlansUseCase: vi.fn().mockResolvedValue([]),
@@ -62,13 +64,25 @@ describe('PartnerPortalComposition', () => {
   });
 });
 
-describe('PartnerPortalComposition — parceiro suspenso', () => {
+describe('PartnerPortalComposition — parceiro', () => {
+  it('enquanto o perfil chega, mostra a moldura do painel, nunca spinner (D40)', async () => {
+    const { openPartnerPanelUseCase } = await import('../../domain/partners');
+    vi.mocked(openPartnerPanelUseCase).mockReturnValue({
+      profile: new Promise(() => undefined),
+      segments: Promise.resolve([]),
+    });
+    authState.value = { user: { uid: 'p1', role: UserRole.PARTNER }, loading: false };
+    renderPortal();
+    expect(await screen.findByText('partner-panel-frame')).toBeTruthy();
+    expect(openPartnerPanelUseCase).toHaveBeenCalledWith('p1');
+  });
+
   it('mostra o aviso de suspensão em vez do painel', async () => {
-    const { getPartnerProfileUseCase } = await import('../../domain/partners');
-    vi.mocked(getPartnerProfileUseCase).mockResolvedValue({
-      id: 'p1',
-      status: 'suspended',
-    } as never);
+    const { openPartnerPanelUseCase } = await import('../../domain/partners');
+    vi.mocked(openPartnerPanelUseCase).mockReturnValue({
+      profile: Promise.resolve({ id: 'p1', status: 'suspended' } as never),
+      segments: Promise.resolve([]),
+    });
     authState.value = { user: { uid: 'p1', role: UserRole.PARTNER }, loading: false };
     await i18n.changeLanguage('pt-BR');
     renderPortal();

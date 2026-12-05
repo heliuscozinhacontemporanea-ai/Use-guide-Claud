@@ -9,9 +9,12 @@ import type {
   PartnerReports,
   PartnerTodayItem,
 } from '../types/partnerHome';
+import type { PartnerSegment } from '../utils/partnerSegments';
 
 export interface PartnerHomePort {
   get(): Promise<PartnerHomeView>;
+  /** Segmentos do dono para a moldura do painel (D40), calculados no servidor. */
+  getSegments(): Promise<PartnerSegment[]>;
   /** Publica o rascunho no guia; `ListingIncompleteError` com os passos que faltam (D34). */
   publishListing(itemId: string): Promise<void>;
   /** Horários e sessões do dono em [from, to). */

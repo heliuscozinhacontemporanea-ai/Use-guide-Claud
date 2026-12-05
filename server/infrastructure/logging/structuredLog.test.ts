@@ -13,6 +13,20 @@ describe('logs estruturados', () => {
     });
   });
 
+  it('{ domain, operation } no começo vira campo da linha, fora do texto (§10.3)', () => {
+    const line = JSON.parse(
+      formatLogEntry(
+        'ERROR',
+        [{ domain: 'partners', operation: 'partnerHome.get' }, 'falhou', { name: 'Error' }],
+        { requestId: 'r1' },
+        undefined
+      )
+    );
+    expect(line.domain).toBe('partners');
+    expect(line.operation).toBe('partnerHome.get');
+    expect(line.message).toBe("falhou { name: 'Error' }");
+  });
+
   it('sem header válido, gera um id local e não inventa trace', () => {
     const context = logContextFromTraceHeader('lixo', 'meu-projeto');
     expect(context.trace).toBeUndefined();

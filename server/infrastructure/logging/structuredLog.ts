@@ -43,13 +43,31 @@ export function logContextFromTraceHeader(
   return { requestId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}` };
 }
 
+/** Campos de busca do §10.3: `console.error({ domain, operation }, 'texto', detalhes)`. */
+export interface LogFields {
+  domain: string;
+  operation: string;
+}
+
+function splitFields(args: unknown[]): { fields: LogFields | null; rest: unknown[] } {
+  const [first, ...rest] = args;
+  if (first && typeof first === 'object' && !(first instanceof Error)) {
+    const { domain, operation } = first as Partial<Record<keyof LogFields, unknown>>;
+    if (typeof domain === 'string' && typeof operation === 'string') {
+      return { fields: { domain, operation }, rest };
+    }
+  }
+  return { fields: null, rest: args };
+}
+
 /** Uma linha JSON do Cloud Logging; `Error` entra com a pilha para o Error Reporting agrupar. */
 export function formatLogEntry(
   severity: LogSeverity,
-  args: unknown[],
+  allArgs: unknown[],
   context: LogContext | undefined,
   service: string | undefined
 ): string {
+  const { fields, rest: args } = splitFields(allArgs);
   const error = args.find((arg): arg is Error => arg instanceof Error);
   const text = format(
     ...args.map((arg) => (arg instanceof Error ? (arg.stack ?? arg.message) : arg))
@@ -57,6 +75,7 @@ export function formatLogEntry(
   const entry: Record<string, unknown> = {
     severity,
     message: text,
+    ...(fields ?? {}),
     ...(context ? { requestId: context.requestId } : {}),
     ...(context?.trace ? { 'logging.googleapis.com/trace': context.trace } : {}),
   };

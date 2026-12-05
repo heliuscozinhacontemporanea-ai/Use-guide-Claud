@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListError, ListLoading } from '../../../../ui/components/ListState';
+import { ListError } from '../../../../ui/components/ListState';
 import type {
   PartnerAttentionItem,
   ListingStepId,
@@ -11,6 +11,7 @@ import type {
 import type { PartnerHomeCardId } from '../../types/partnerHomeCards';
 import type { PartnerCardData } from '../../utils/partnerHomeCardData';
 import { PartnerAttentionList } from './PartnerAttentionList';
+import { PartnerHomeSkeleton } from './PartnerHomeSkeleton';
 import { PartnerCardsEditor } from './PartnerCardsEditor';
 import { PartnerListingGuideCard } from './PartnerListingGuideCard';
 import { PartnerHomeCards } from './PartnerHomeCards';
@@ -72,7 +73,7 @@ export function PartnerHomeTab({
   top?: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (loading && !view) return <ListLoading label={t('partnerPanel.tabs.home')} />;
+  if (loading && !view) return <PartnerHomeSkeleton />;
   if (error && !view) return <ListError message={t('partnerPanel.home.error')} onRetry={onRetry} />;
   if (!view) return null;
   if (cards.draft) {

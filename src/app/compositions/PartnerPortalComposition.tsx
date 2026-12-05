@@ -1,6 +1,6 @@
 import { MyListingClaimsCards } from '../../domain/partners';
 import { useClaimStore } from '../stores/claimStore';
-import { LogIn, RefreshCw, ShieldAlert } from 'lucide-react';
+import { LogIn, ShieldAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveSubscriptionPlansUseCase } from '../../domain/admin';
@@ -21,7 +21,12 @@ import { EventSessionsField } from '../../domain/events';
 import { MonthVisitsTile, ReportsView } from '../../domain/insights';
 import { NotificationSettingsView, SalesAlertsSummary } from '../../domain/notifications';
 import type { PartnerProfile, SubscriptionPlan } from '../../domain/partners';
-import { getPartnerProfileUseCase, PartnerPanel } from '../../domain/partners';
+import {
+  getPartnerProfileUseCase,
+  openPartnerPanelUseCase,
+  PartnerPanel,
+  PartnerPanelFrame,
+} from '../../domain/partners';
 import { useAccount } from '../../domain/user';
 import {
   CheckoutModal,
@@ -108,7 +113,11 @@ export function PartnerPortalComposition() {
     setProfileLoading(profileVersion === 0);
     setProfileError(null);
 
-    getPartnerProfileUseCase(user.uid)
+    // A primeira abertura reaproveita o que o toque no botão já começou a buscar (D40).
+    (profileVersion === 0
+      ? openPartnerPanelUseCase(user.uid).profile
+      : getPartnerProfileUseCase(user.uid)
+    )
       .then((result) => {
         if (!active) {
           return;
@@ -139,12 +148,9 @@ export function PartnerPortalComposition() {
     };
   }, [user, loading, profileVersion]);
 
+  // Moldura do painel enquanto o login e o perfil chegam, nunca spinner (D40, DESIGN.md P13).
   if (loading || profileLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#020508]">
-        <RefreshCw className="animate-spin text-teal-500" size={32} />
-      </div>
-    );
+    return <PartnerPanelFrame uid={user?.uid} onBack={() => goTo('explore')} />;
   }
 
   if (!user) {

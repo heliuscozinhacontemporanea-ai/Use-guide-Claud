@@ -34,6 +34,8 @@ interface AdminNavigationProps {
   showFinance?: boolean;
   /** A fila de denúncias vem do reviews (D19); a aba só aparece quando a composição a monta. */
   showModeration?: boolean;
+  /** Enquanto o login chega (moldura da D40): as abas aparecem, mas ainda não respondem. */
+  disabled?: boolean;
 }
 
 // Ordem das abas; o rótulo de cada uma vem da tradução (as de outros domínios usam o namespace deles).
@@ -59,6 +61,7 @@ export function AdminNavigation({
   showVerifications = false,
   showFinance = false,
   showModeration = false,
+  disabled = false,
 }: AdminNavigationProps) {
   const { t } = useTranslation();
   const activeRef = useRef<HTMLButtonElement>(null);
@@ -78,6 +81,7 @@ export function AdminNavigation({
     <nav
       aria-label={t('adminPanel.tabsLabel')}
       id="admin-navigation-tabs"
+      inert={disabled}
       className="sticky top-0 z-30 -mx-4 px-4 py-2 bg-app"
     >
       <div className="flex gap-1 p-1 rounded-full bg-ink/[0.06] overflow-x-auto no-scrollbar">
@@ -93,8 +97,8 @@ export function AdminNavigation({
               aria-label={label}
               onClick={() => onSelectTab(tab.id)}
               className={cn(
-                'press shrink-0 min-h-11 px-4 rounded-full inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
-                active ? 'bg-ink text-app' : 'text-ink/70 hover:text-ink'
+                'press shrink-0 min-h-11 px-4 rounded-full inline-flex items-center gap-2 whitespace-nowrap text-control font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
+                active ? 'bg-ink text-app' : 'text-ink-muted hover:text-ink'
               )}
             >
               <tab.icon size={16} aria-hidden="true" />

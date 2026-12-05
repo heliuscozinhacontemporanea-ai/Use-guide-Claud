@@ -1,5 +1,3 @@
-import { RefreshCw } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../../../shared/constants/categories';
@@ -15,6 +13,7 @@ import { AdminNavigation, type AdminTabId } from './subcomponents/AdminNavigatio
 import { AdminNotificationsView } from './subcomponents/AdminNotificationsView';
 import { AdminPartnersView } from './subcomponents/AdminPartnersView';
 import { AdminPlansView } from './subcomponents/AdminPlansView';
+import { AdminStatsSkeleton } from './subcomponents/AdminStatsSkeleton';
 import { AdminStatsView } from './subcomponents/AdminStatsView';
 
 export interface AdminPanelProps {
@@ -64,7 +63,7 @@ export function AdminPanel({
 
   const categories = useMemo(
     () => [
-      { id: 'all', label: t('adminPanel.guide.filters.all'), color: 'bg-white/10' },
+      { id: 'all', label: t('adminPanel.guide.filters.all'), color: 'bg-ink/[0.06]' },
       ...Object.values(CATEGORIES).map((c) => ({
         id: c.id,
         label: c.label,
@@ -79,30 +78,24 @@ export function AdminPanel({
     removePartner,
   });
 
-  if (userLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <RefreshCw className="animate-spin text-teal-500" size={32} />
-      </div>
-    );
-  }
-
-  if (!user || !isAdminUser) {
+  // Enquanto o login chega, a moldura (topo e abas) com o conteúdo em skeleton (D40, P13).
+  if (!userLoading && (!user || !isAdminUser)) {
     return <AdminAccessDenied onBack={() => goTo('explore')} />;
   }
 
   return (
     <div
-      className="min-h-screen pt-[max(1rem,env(safe-area-inset-top))] pb-40 px-4 bg-app font-sans selection:bg-teal-500/30 relative"
+      className="min-h-screen pt-[max(1rem,env(safe-area-inset-top))] pb-40 px-4 bg-app font-sans selection:bg-accent-soft relative"
       id="admin-panel-viewport"
     >
       <div className="max-w-4xl mx-auto space-y-6 relative">
         <div className="flex items-center gap-2">
           <BackButton label={t('adminPanel.back')} onClick={() => goTo('explore')} />
-          <h1 className="text-[22px] font-display font-bold text-ink">{t('adminPanel.title')}</h1>
+          <h1 className="text-heading font-display font-bold text-ink">{t('adminPanel.title')}</h1>
         </div>
 
         <AdminNavigation
+          disabled={userLoading}
           activeTab={activeTab}
           onSelectTab={setActiveTab}
           showVerifications={Boolean(renderVerificationQueue)}
@@ -110,64 +103,50 @@ export function AdminPanel({
           showModeration={Boolean(renderModerationQueue)}
         />
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.25 }}
-            id="admin-rendered-content"
-          >
-            {activeTab === 'reports' ? (
-              statsError ? (
-                <div className="py-6">
-                  <ErrorState message={statsError} onRetry={fetchStatsData} />
-                </div>
-              ) : (
-                <AdminStatsView stats={stats} isLoading={statsLoading} categories={categories} />
-              )
-            ) : activeTab === 'partners' ? (
-              partnersError ? (
-                <div className="py-6">
-                  <ErrorState message={partnersError} onRetry={fetchPartners} />
-                </div>
-              ) : (
-                <AdminPartnersView
-                  partners={partners}
-                  isLoading={partnersLoading}
-                  onToggleStatus={handleToggleStatus}
-                  onDeletePartner={handleDeletePartner}
-                />
-              )
-            ) : activeTab === 'verifications' ? (
-              renderVerificationQueue?.()
-            ) : activeTab === 'finance' ? (
-              renderFinanceQueues?.()
-            ) : activeTab === 'moderation' ? (
-              renderModerationQueue?.()
-            ) : activeTab === 'plans' ? (
-              <AdminPlansView />
-            ) : activeTab === 'notifications' ? (
-              <AdminNotificationsView />
-            ) : activeTab === 'items' ? (
-              renderGuideTab?.()
+        {/* Abas trocam sem deslizar (DESIGN.md §9.1). */}
+        <div key={activeTab} id="admin-rendered-content">
+          {userLoading ? (
+            <AdminStatsSkeleton />
+          ) : activeTab === 'reports' ? (
+            statsError ? (
+              <div className="py-6">
+                <ErrorState message={statsError} onRetry={fetchStatsData} />
+              </div>
+            ) : statsLoading ? (
+              <AdminStatsSkeleton />
             ) : (
-              renderEventsTab?.()
-            )}
-          </motion.div>
-        </AnimatePresence>
+              <AdminStatsView stats={stats} categories={categories} />
+            )
+          ) : activeTab === 'partners' ? (
+            partnersError ? (
+              <div className="py-6">
+                <ErrorState message={partnersError} onRetry={fetchPartners} />
+              </div>
+            ) : (
+              <AdminPartnersView
+                partners={partners}
+                isLoading={partnersLoading}
+                onToggleStatus={handleToggleStatus}
+                onDeletePartner={handleDeletePartner}
+              />
+            )
+          ) : activeTab === 'verifications' ? (
+            renderVerificationQueue?.()
+          ) : activeTab === 'finance' ? (
+            renderFinanceQueues?.()
+          ) : activeTab === 'moderation' ? (
+            renderModerationQueue?.()
+          ) : activeTab === 'plans' ? (
+            <AdminPlansView />
+          ) : activeTab === 'notifications' ? (
+            <AdminNotificationsView />
+          ) : activeTab === 'items' ? (
+            renderGuideTab?.()
+          ) : (
+            renderEventsTab?.()
+          )}
+        </div>
       </div>
-
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
     </div>
   );
 }

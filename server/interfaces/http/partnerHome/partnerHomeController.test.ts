@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   entries: vi.fn(),
   earnings: vi.fn(),
   reports: vi.fn(),
+  segments: vi.fn(),
 }));
 
 vi.mock('../../../application/usecases/partnerHome/getPartnerHomeApplicationUseCase', () => ({
@@ -42,6 +43,12 @@ vi.mock('../../../application/usecases/partnerHome/getPartnerEarningsApplication
 }));
 vi.mock('../../../application/usecases/partnerHome/getPartnerReportsApplicationUseCase', () => ({
   getPartnerReportsApplicationUseCase: m.reports,
+}));
+vi.mock('../../../application/usecases/partnerHome/getPartnerSegmentsApplicationUseCase', () => ({
+  getPartnerSegmentsApplicationUseCase: m.segments,
+}));
+vi.mock('../../../infrastructure/logging/structuredLog', () => ({
+  currentLogContext: () => ({ requestId: 'req-1' }),
 }));
 vi.mock('../../../domain/partners', async () => {
   const { PartnerDomainError } = await import('../../../domain/partners/errors/partnerDomainError');
@@ -94,6 +101,40 @@ describe('PartnerHomeController', () => {
     await PartnerHomeController.get(request({ uid: 'owner-1' }), res as unknown as Response);
     expect(res.status).toHaveBeenCalledWith(503);
     expect(JSON.stringify(res.json.mock.calls[0]?.[0])).not.toContain('firestore');
+  });
+
+  it('segmentos (D40): 401 sem login e só os do próprio dono', async () => {
+    const anonymous = response();
+    await PartnerHomeController.getSegments(request(), anonymous as unknown as Response);
+    expect(anonymous.status).toHaveBeenCalledWith(401);
+    expect(m.segments).not.toHaveBeenCalled();
+
+    m.segments.mockResolvedValue(['tours', 'rentals']);
+    const res = response();
+    await PartnerHomeController.getSegments(
+      request({ uid: 'owner-1' }),
+      res as unknown as Response
+    );
+    expect(m.segments).toHaveBeenCalledWith('owner-1');
+    expect(res.json).toHaveBeenCalledWith({ data: { segments: ['tours', 'rentals'] } });
+  });
+
+  it('segmentos: falha no formato padrão, com requestId e sem detalhe interno', async () => {
+    m.segments.mockRejectedValue(new Error('firestore down at /items'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const res = response();
+    await PartnerHomeController.getSegments(
+      request({ uid: 'owner-1' }),
+      res as unknown as Response
+    );
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({
+      error: {
+        code: 'PARTNER_HOME_UNAVAILABLE',
+        message: 'Não foi possível carregar o painel agora.',
+        requestId: 'req-1',
+      },
+    });
   });
 
   it('salva os cartões de quem está logado', async () => {

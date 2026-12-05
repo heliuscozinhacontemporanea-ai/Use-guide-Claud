@@ -12,6 +12,7 @@ import type {
   PartnerReports,
   PartnerTodayItem,
 } from '../types/partnerHome';
+import type { PartnerSegment } from '../utils/partnerSegments';
 
 const OPTIONS = { requireAuth: true, requireAppCheck: true } as const;
 const ORDERS_PAGE = 20;
@@ -25,6 +26,19 @@ export class ApiPartnerHomeAdapter implements PartnerHomePort {
       throw new Error(typeof body?.error?.code === 'string' ? body.error.code : 'INTERNAL_ERROR');
     }
     return (body as { data: PartnerHomeView }).data;
+  }
+
+  async getSegments(): Promise<PartnerSegment[]> {
+    const response = await firebaseApiFetch(
+      '/api/partner-home/segments',
+      { method: 'GET' },
+      OPTIONS
+    );
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(typeof body?.error?.code === 'string' ? body.error.code : 'INTERNAL_ERROR');
+    }
+    return (body as { data: { segments: PartnerSegment[] } }).data.segments;
   }
 
   async getAgenda(fromIso: string, toIso: string): Promise<PartnerTodayItem[]> {
