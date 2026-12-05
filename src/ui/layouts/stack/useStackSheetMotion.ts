@@ -32,8 +32,8 @@ const SETTLED = 0.999;
 
 /**
  * Movimento da folha em pilha (DESIGN.md §9.1, D33). Sozinha, a folha segue `stackSheetProgress`, o
- * mesmo valor que faz o app atrás virar cartão. Quando uma folha dá lugar a outra (a central de
- * notificações leva ao Perfil, o ingresso recebido leva a Ingressos), o fundo já é cartão e continua
+ * mesmo valor que faz o app atrás virar cartão. Quando uma folha dá lugar a outra (um aviso da central
+ * leva a uma tela do Perfil, o ingresso recebido leva a Ingressos), o fundo já é cartão e continua
  * cartão: a que sai desce e a que entra sobe, cada uma no próprio valor. Num valor só, a animação da
  * que entra interromperia a da que sai, e esta ficaria montada por baixo, ainda recebendo teclas.
  */

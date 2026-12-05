@@ -1,12 +1,13 @@
 import { PLATFORM_TIME_ZONE } from '../../../shared/utils/timeZones';
 import { BellCheck, CheckCheck, Ellipsis, SlidersHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../shared/utils/cn';
 import { Dialog } from '../../../ui/components/Dialog';
 import { DropdownMenu } from '../../../ui/components/DropdownMenu';
 import { TextButton } from '../../../ui/components/TextButton';
 import type { NotificationCenterItem } from '../types/notificationCategories';
+import { NotificationSettingsPage } from './NotificationSettingsPage';
 
 const TIME_ZONE = PLATFORM_TIME_ZONE;
 
@@ -36,7 +37,8 @@ interface NotificationCenterSheetProps {
   onRetry: () => void;
   onOpenItem: (item: NotificationCenterItem) => void;
   onMarkAllRead: () => void;
-  onOpenSettings: () => void;
+  /** Configurações › Notificações do parceiro mostra o aviso de vendas. */
+  isPartner: boolean;
   now?: Date;
 }
 
@@ -53,11 +55,16 @@ export function NotificationCenterSheet({
   onRetry,
   onOpenItem,
   onMarkAllRead,
-  onOpenSettings,
+  isPartner,
   now = new Date(),
 }: NotificationCenterSheetProps) {
   const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState<'unread' | 'all'>('all');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // A central reabre na lista, não na página de Configurações.
+  useEffect(() => {
+    if (!open) setSettingsOpen(false);
+  }, [open]);
   const today = dayKey(now);
   const shown = filter === 'unread' ? items.filter((item) => !item.read) : items;
   const groups = [
@@ -106,7 +113,7 @@ export function NotificationCenterSheet({
               {
                 label: t('notify.center.settings'),
                 icon: <SlidersHorizontal size={18} aria-hidden="true" />,
-                onClick: onOpenSettings,
+                onClick: () => setSettingsOpen(true),
               },
               {
                 label: t('notify.center.markAll'),
@@ -191,6 +198,12 @@ export function NotificationCenterSheet({
           ))}
         </div>
       )}
+
+      <NotificationSettingsPage
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        isPartner={isPartner}
+      />
     </Dialog>
   );
 }

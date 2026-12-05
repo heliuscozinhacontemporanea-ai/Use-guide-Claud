@@ -5,7 +5,6 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { UserRole } from '../domain/auth';
 import { destinationBySlug, useGuideCatalog } from '../domain/guide';
 import { NotificationBell } from '../domain/notifications';
-import { prefetchPartnerPanelUseCase } from '../domain/partners';
 import { useAccount, useAccountEntry } from '../domain/user';
 import { ACCOUNT_ACTION_PATH } from '../shared/constants/accountActionPath';
 import { isPageInsideTab, pageTitleKey, tabOfRoute } from '../shared/constants/navigation';
@@ -20,7 +19,6 @@ import { BackdropCard } from './BackdropCard';
 import { useClaimListing } from './claim/useClaimListing';
 import { ListingDetailComposition } from './compositions/ListingDetailComposition';
 import { AboutTermsView } from './lazy/menuScreens';
-import { prefetchChunk } from '../ui/lazy/loadChunk';
 import { prefetchWhenIdle } from './lazy/prefetchWhenIdle';
 import {
   AdminPanelComposition,
@@ -45,6 +43,7 @@ import { useSwipeBack } from './tabPage/useSwipeBack';
 import { useTabPageBack } from './tabPage/useTabPageBack';
 import { useNotificationNavigation } from './useNotificationNavigation';
 import { useOpenListing } from './useOpenListing';
+import { usePanelOpening } from './usePanelOpening';
 import { useRouteSEO } from './useRouteSEO';
 import { SCROLLED_PX, useScrollContainer } from './useScrollContainer';
 import { useSearchSheet } from './useSearchSheet';
@@ -93,62 +92,13 @@ export function AppRouter() {
     }
   }, [searchParams, openLoginModal, setSearchParams]);
 
-  const isPartnerPortalOpen = searchParams.get('partner') === '1';
-
-  // Toque no atalho do painel (topo ou Perfil): código e dados da abertura começam a carregar (D40, P12).
-  const handlePanelIntent = () => {
-    if (isPartner && user) {
-      prefetchChunk(loadPartnerPortal);
-      prefetchPartnerPanelUseCase(user.uid);
-    } else if (isAdmin) {
-      prefetchChunk(loadAdminPanel);
-    }
-  };
-
-  const handleAdminOpen = () => {
-    const target = isAdmin ? 'admin' : isPartner ? 'partner' : null;
-    if (!target) {
-      return;
-    }
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete('admin');
-        next.delete('partner');
-        next.set(target, '1');
-        return next;
-      },
-      { replace: true }
-    );
-    setTimeout(() => {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          next.delete('menu');
-          next.delete('admin');
-          next.delete('partner');
-          next.set(target, '1');
-          return next;
-        },
-        { replace: true }
-      );
-    }, 850);
-  };
-
-  // O papel de parceiro vem do perfil no Firestore: recarrega antes de abrir o portal recém-liberado.
-  const openPartnerPortalAfterSignup = async () => {
-    await refreshProfile();
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete('partners');
-        next.delete('menu');
-        next.set('partner', '1');
-        return next;
-      },
-      { replace: true }
-    );
-  };
+  const {
+    isPartnerPortalOpen,
+    isAdminOpen,
+    prefetchPanel,
+    openPanel,
+    openPartnerPortalAfterSignup,
+  } = usePanelOpening({ uid: user?.uid ?? null, isPartner, isAdmin, refreshProfile });
 
   const { items, events, loading: catalogLoading, error: catalogError } = useGuideCatalog();
 
@@ -165,11 +115,7 @@ export function AppRouter() {
     events,
     catalogReady: !catalogLoading && !catalogError,
   });
-  useRouteSEO({
-    selectedItem,
-    isAdminOpen: searchParams.get('admin') === '1',
-    isPartnersOpen,
-  });
+  useRouteSEO({ selectedItem, isAdminOpen, isPartnersOpen });
 
   const setIsPartnersOpen = (open: boolean) => {
     setSearchParams((prev) => {
@@ -227,7 +173,6 @@ export function AppRouter() {
   const rememberedPlace = useTabMemory(location);
   const reselectTab = useReselectTab(scrollContainerRef);
   const isAccountActionPage = location.pathname === ACCOUNT_ACTION_PATH;
-  const isAdminOpen = searchParams.get('admin') === '1';
   const isHideGlobalUI =
     isAccountActionPage || isAdminOpen || isPartnerPortalOpen || location.pathname === '/admin';
   // Anúncio é página da aba, abaixo da barra (P23); aberto pela busca ou sem a barra, fica por cima.
@@ -271,8 +216,8 @@ export function AppRouter() {
                 showTitle={isPastTitle}
                 onBack={pageInTab ? swipe.back : undefined}
                 hideSearch={searchPillVisible}
-                onAdminOpen={handleAdminOpen}
-                onAdminIntent={handlePanelIntent}
+                onAdminOpen={openPanel}
+                onAdminIntent={prefetchPanel}
                 isAdmin={isAdmin}
                 isPartner={isPartner}
                 account={
@@ -289,7 +234,7 @@ export function AppRouter() {
                     <NotificationBell
                       uid={user.uid}
                       onNavigate={openNotificationLink}
-                      onOpenSettings={() => openMenu('notifications')}
+                      isPartner={isPartner}
                     />
                   ) : null
                 }
@@ -327,8 +272,8 @@ export function AppRouter() {
           <SideMenu
             onPartnersOpen={openPartnerJoin}
             onPartnerInvite={startPartnerInvite}
-            onAdminOpen={handleAdminOpen}
-            onAdminIntent={handlePanelIntent}
+            onAdminOpen={openPanel}
+            onAdminIntent={prefetchPanel}
           />
 
           {partnersMounted && (
