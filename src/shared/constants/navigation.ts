@@ -1,4 +1,15 @@
-import { Compass, Luggage, Tickets } from 'lucide-react';
+import {
+  BedDouble,
+  CalendarDays,
+  Compass,
+  KeyRound,
+  Landmark,
+  LayoutGrid,
+  Luggage,
+  Tickets,
+  Utensils,
+  Van,
+} from 'lucide-react';
 import type { RouteKey } from '../i18n';
 
 export type NavTab = 'explore' | 'experiences' | 'services';
@@ -31,20 +42,20 @@ export const NAVIGATION: ReadonlyArray<{
  */
 export const TAB_FILTERS: Record<
   Exclude<NavTab, 'explore'>,
-  ReadonlyArray<{ routeKey: RouteKey; translationKey: string }>
+  ReadonlyArray<{ routeKey: RouteKey; translationKey: string; icon: typeof Compass }>
 > = {
   experiences: [
-    { routeKey: 'experiences', translationKey: 'navigation.allExperiences' },
-    { routeKey: 'tours', translationKey: 'navigation.tours' },
-    { routeKey: 'events', translationKey: 'navigation.events' },
-    { routeKey: 'attractions', translationKey: 'navigation.attractions' },
+    { routeKey: 'experiences', translationKey: 'navigation.allExperiences', icon: LayoutGrid },
+    { routeKey: 'tours', translationKey: 'navigation.tours', icon: Compass },
+    { routeKey: 'events', translationKey: 'navigation.events', icon: CalendarDays },
+    { routeKey: 'attractions', translationKey: 'navigation.attractions', icon: Landmark },
   ],
   services: [
-    { routeKey: 'services', translationKey: 'navigation.allServices' },
-    { routeKey: 'stays', translationKey: 'navigation.accommodations' },
-    { routeKey: 'restaurants', translationKey: 'navigation.restaurants' },
-    { routeKey: 'transfers', translationKey: 'navigation.transfers' },
-    { routeKey: 'rentals', translationKey: 'navigation.rentals' },
+    { routeKey: 'services', translationKey: 'navigation.allServices', icon: LayoutGrid },
+    { routeKey: 'stays', translationKey: 'navigation.accommodations', icon: BedDouble },
+    { routeKey: 'restaurants', translationKey: 'navigation.restaurants', icon: Utensils },
+    { routeKey: 'transfers', translationKey: 'navigation.transfers', icon: Van },
+    { routeKey: 'rentals', translationKey: 'navigation.rentals', icon: KeyRound },
   ],
 };
 

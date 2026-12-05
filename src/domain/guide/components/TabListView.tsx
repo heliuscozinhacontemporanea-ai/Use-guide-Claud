@@ -60,6 +60,7 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
         options={filters.map((filter) => ({
           value: filter.routeKey,
           label: t(filter.translationKey),
+          icon: filter.icon,
         }))}
       />
       <div className="px-4 grid grid-cols-1 sm:grid-cols-2 gap-3">

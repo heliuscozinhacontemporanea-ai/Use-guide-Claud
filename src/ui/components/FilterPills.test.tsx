@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Compass, LayoutGrid } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { FilterPills } from './FilterPills';
 
@@ -20,5 +21,43 @@ describe('FilterPills', () => {
     expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Passeios' }));
     expect(onChange).toHaveBeenCalledWith('b');
+  });
+
+  it('com ícone, a de fora da escolha mostra só o ícone e o nome fica para o leitor de tela (D43)', () => {
+    render(
+      <FilterPills
+        label="Tipo"
+        value="a"
+        onChange={vi.fn()}
+        options={[
+          { value: 'a', label: 'Todas', icon: LayoutGrid },
+          { value: 'b', label: 'Passeios', icon: Compass },
+        ]}
+      />
+    );
+    const chosen = screen.getByRole('button', { name: 'Todas' });
+    const other = screen.getByRole('button', { name: 'Passeios' });
+    expect(chosen).toHaveClass('bg-ink', 'text-app');
+    expect(screen.getByText('Todas')).not.toHaveClass('sr-only');
+    expect(screen.getByText('Passeios')).toHaveClass('sr-only');
+    expect(other).toHaveAttribute('title', 'Passeios');
+    expect(other).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('sem ícone, todas mostram o nome e a escolhida fica invertida (busca por destino)', () => {
+    render(
+      <FilterPills
+        label="Destino"
+        value="jeri"
+        onChange={vi.fn()}
+        options={[
+          { value: 'all', label: 'Todos' },
+          { value: 'jeri', label: 'Jericoacoara' },
+        ]}
+      />
+    );
+    expect(screen.getByText('Todos')).not.toHaveClass('sr-only');
+    expect(screen.getByRole('button', { name: 'Jericoacoara' })).toHaveClass('bg-ink', 'text-app');
+    expect(screen.getByRole('button', { name: 'Todos' })).not.toHaveAttribute('title');
   });
 });

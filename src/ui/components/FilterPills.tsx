@@ -1,14 +1,20 @@
-import { Check } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { cn } from '../../shared/utils/cn';
+import { SPRING } from '../motion/tokens';
 
 export interface FilterPill<T extends string> {
   value: T;
   label: string;
+  /** Com ícone, a pílula fora da escolha mostra só o ícone, e o nome fica para o leitor de tela. */
+  icon?: LucideIcon;
 }
 
 /**
- * Pílulas de filtro (D37): fileira que rola de lado; a escolhida fica com o tom de ação e o ✓.
- * Toque de 44 px (P5 `rounded-full`).
+ * Pílulas de filtro (D37, D43): fileira que rola de lado; a escolhida fica invertida, com o nome. As
+ * que têm ícone ficam só com o ícone, encostadas umas nas outras, e a escolhida se abre no lugar
+ * (a ordem não muda). Toque de 44 px (P5 `rounded-full`).
  */
 export function FilterPills<T extends string>({
   options,
@@ -21,30 +27,50 @@ export function FilterPills<T extends string>({
   onChange: (value: T) => void;
   label: string;
 }) {
+  const reduced = useReducedMotion() ?? false;
+  const selectedRef = useRef<HTMLButtonElement>(null);
+
+  // `value` muda a escolhida: ela pode ter ficado fora da fileira visível (francês em 320 px).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a rolagem acompanha a troca da escolhida.
+  useEffect(() => {
+    selectedRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [value]);
+
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex gap-2 overflow-x-auto no-scrollbar px-4 py-1"
-    >
-      {options.map((option) => {
+    <div role="group" aria-label={label} className="flex overflow-x-auto no-scrollbar px-4 py-1">
+      {options.map((option, index) => {
         const selected = option.value === value;
+        const Icon = option.icon;
+        const iconOnly = Boolean(Icon) && !selected;
+        const previous = options[index - 1];
+        // Só ícones seguidos se encostam, como no modelo; a escolhida e as de texto ficam com espaço.
+        const leansOnPrevious = iconOnly && previous?.icon && previous.value !== value;
         return (
-          <button
+          <motion.button
             key={option.value}
+            ref={selected ? selectedRef : undefined}
             type="button"
             aria-pressed={selected}
+            title={iconOnly ? option.label : undefined}
             onClick={() => onChange(option.value)}
+            layout={!reduced}
+            transition={SPRING}
             className={cn(
-              'press shrink-0 inline-flex items-center gap-2 min-h-11 px-4 rounded-full border text-control font-semibold whitespace-nowrap focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
-              selected
-                ? 'bg-accent-soft border-accent-line text-accent'
-                : 'bg-surface border-line text-ink'
+              'press relative shrink-0 inline-flex items-center justify-center gap-2 min-h-11 rounded-full border text-control font-semibold whitespace-nowrap ring-2 ring-app focus-visible:ring-teal-400/50 focus-visible:outline-none',
+              index > 0 && (leansOnPrevious ? '-ml-2' : 'ml-2'),
+              iconOnly ? 'w-13 px-0' : 'px-4',
+              selected ? 'bg-ink border-ink text-app' : 'bg-surface-solid border-line text-ink'
             )}
           >
-            {selected && <Check size={16} aria-hidden="true" />}
-            {option.label}
-          </button>
+            <motion.span
+              layout={reduced ? false : 'position'}
+              transition={SPRING}
+              className="inline-flex items-center gap-2"
+            >
+              {Icon && <Icon size={20} aria-hidden="true" />}
+              <span className={iconOnly ? 'sr-only' : undefined}>{option.label}</span>
+            </motion.span>
+          </motion.button>
         );
       })}
     </div>
