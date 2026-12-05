@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../shared/i18n';
 import { NotificationCenterSheet } from './NotificationCenterSheet';
@@ -69,5 +69,30 @@ describe('NotificationCenterSheet', () => {
     expect(screen.getByText('Nenhuma notificação')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Não lidas' }));
     expect(screen.getByText('Você está em dia')).toBeTruthy();
+  });
+
+  it('usa a barra da D33: título no centro e o < fecha a folha na primeira tela', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <NotificationCenterSheet
+        open
+        onOpenChange={onOpenChange}
+        items={items}
+        loading={false}
+        error={false}
+        onRetry={() => undefined}
+        onOpenItem={() => undefined}
+        onMarkAllRead={() => undefined}
+        onOpenSettings={() => undefined}
+        now={NOW}
+      />
+    );
+    const sheet = screen.getByRole('dialog', { name: 'Notificações' });
+    const title = within(sheet).getByRole('heading', { name: 'Notificações' });
+    const back = within(sheet).getByRole('button', { name: 'Fechar' });
+    // Na folha simples o X vinha depois do título (à direita); na barra da D33, o `<` vem antes.
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(back);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

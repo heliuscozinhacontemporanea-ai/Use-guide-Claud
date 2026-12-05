@@ -40,7 +40,10 @@ interface NotificationCenterSheetProps {
   now?: Date;
 }
 
-/** Central de notificações de todas as contas (D25): filtro Não lidas/Tudo, Hoje e Anteriores; tocar abre o lugar certo. */
+/**
+ * Central de notificações de todas as contas (D25): filtro Não lidas/Tudo, Hoje e Anteriores; tocar
+ * abre o lugar certo. Folha cheia com a barra da D33, como as outras listas em folha (DESIGN.md §8).
+ */
 export function NotificationCenterSheet({
   open,
   onOpenChange,
@@ -64,8 +67,14 @@ export function NotificationCenterSheet({
   const hasUnread = items.some((item) => !item.read);
 
   return (
-    <Dialog size="full" open={open} onOpenChange={onOpenChange} title={t('notify.center.title')}>
-      <div className="relative flex items-center justify-center -mt-1 mb-4 min-h-11">
+    <Dialog
+      size="full"
+      pages
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('notify.center.title')}
+    >
+      <div className="relative flex items-center justify-center mb-4 min-h-11">
         <div className="flex gap-2">
           {(['unread', 'all'] as const).map((key) => (
             <button
