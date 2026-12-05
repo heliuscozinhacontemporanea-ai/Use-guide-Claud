@@ -7,14 +7,18 @@ import {
   type NotificationTypeTexts,
 } from '../i18n/notificationTexts';
 import type { NotificationParams } from '../types/notificationTypes';
+import { daySummaryCounts } from './daySummaryParts';
 
 const TEXTS: Record<Locale, NotificationTypeTexts> = {
   'pt-BR': NOTIFICATION_TEXTS_PT_BR,
   en: NOTIFICATION_TEXTS_EN,
   fr: NOTIFICATION_TEXTS_FR,
 };
-const NAMED_PARAMS = ['event', 'business', 'username', 'listing', 'offer'];
+/** Dados que, se vierem vazios, trocam o texto pela versão sem eles (`titleGeneric`/`bodyGeneric`). */
+const NAMED_PARAMS = ['event', 'business', 'username', 'listing', 'offer', 'meetingPoint'];
 const COUNT_PARAMS = ['count', 'participants', 'rating', 'days'];
+/** Instantes que entram no texto só com a hora: `startsAt` → `{{time}}`, `gateOpensAt` → `{{gateTime}}`. */
+const TIME_PARAMS: Record<string, string> = { startsAt: 'time', gateOpensAt: 'gateTime' };
 
 export function toLocale(value: unknown): Locale {
   return SUPPORTED_LOCALES.includes(value as Locale) ? (value as Locale) : DEFAULT_LOCALE;
@@ -22,6 +26,22 @@ export function toLocale(value: unknown): Locale {
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key] ?? ''));
+}
+
+function plural(texts: Record<string, string>, key: string, count: number, locale: Locale): string {
+  const form = new Intl.PluralRules(locale).select(count);
+  return fill(texts[`${key}_${form}`] ?? texts[`${key}_other`] ?? '', { count });
+}
+
+/** "3 passeios (14 pessoas) e 1 aluguel", com o plural e o "e" do idioma (D41). */
+function daySummary(texts: Record<string, string>, params: NotificationParams, locale: Locale) {
+  const parts = daySummaryCounts(params).map((part) => {
+    const text = plural(texts, part.key, part.count, locale);
+    if (!part.detail) return text;
+    const detail = plural(texts, part.detail.key, part.detail.count, locale);
+    return fill(texts.withDetail ?? '', { part: text, detail });
+  });
+  return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts);
 }
 
 /**
@@ -40,25 +60,32 @@ export function renderNotificationText(
   if (typeof params.username === 'string' && params.username) {
     values.username = `@${params.username}`;
   }
+  // A data do serviço sai na hora do lugar (D28); avisos sem o fuso usam o da plataforma.
+  const timeZone = typeof params.timeZone === 'string' ? params.timeZone : PLATFORM_TIME_ZONE;
   if (typeof params.startsAt === 'string') {
     values.date = new Intl.DateTimeFormat(locale, {
       dateStyle: 'long',
       timeStyle: 'short',
-      // A data do serviço sai na hora do lugar (D28); avisos sem o fuso usam o da plataforma.
-      timeZone: typeof params.timeZone === 'string' ? params.timeZone : PLATFORM_TIME_ZONE,
+      timeZone,
     }).format(new Date(params.startsAt));
   }
+  for (const [param, name] of Object.entries(TIME_PARAMS)) {
+    const iso = params[param];
+    if (typeof iso === 'string' && iso) {
+      values[name] = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(
+        new Date(iso)
+      );
+    }
+  }
+  if (type === 'partner_day_summary') values.summary = daySummary(texts, params, locale);
   for (const key of COUNT_PARAMS) {
     if (typeof params[key] === 'number') values.count = params[key];
   }
   const missingName = NAMED_PARAMS.some((name) => name in params && !params[name]);
-  const pick = (part: 'title' | 'body'): string => {
-    const generic = texts[`${part}Generic`];
-    if (missingName && generic) return generic;
-    const plain = texts[part];
-    if (plain) return plain;
-    const plural = new Intl.PluralRules(locale).select(Number(values.count ?? 0));
-    return texts[`${part}_${plural}`] ?? texts[`${part}_other`] ?? '';
-  };
+  const form = new Intl.PluralRules(locale).select(Number(values.count ?? 0));
+  const variant = (key: string): string | undefined =>
+    texts[key] ?? texts[`${key}_${form}`] ?? texts[`${key}_other`];
+  const pick = (part: 'title' | 'body'): string =>
+    (missingName ? variant(`${part}Generic`) : undefined) ?? variant(part) ?? '';
   return { title: fill(pick('title'), values), body: fill(pick('body'), values) };
 }

@@ -3,6 +3,7 @@ import type { EventSessionsFieldProps } from '../../events';
 import type { PartnerProfile, SubscriptionPlan } from '../types/partner';
 import type { PartnerContentRecord } from '../types/partnerContent';
 import type { PartnerTodayItem } from '../types/partnerHome';
+import type { PanelOpenTarget } from '../types/panelOpenTarget';
 import type { PartnerAgoraRenders } from './panel/PartnerAgoraSection';
 import type { PartnerCatalogRenders } from './panel/PartnerCatalogSection';
 import type { PartnerEarningsRenders } from './panel/PartnerEarningsTab';
@@ -66,4 +67,8 @@ export interface PartnerPanelProps {
   renderSessionSheet?: (props: AgendaSheetProps) => ReactNode;
   /** Notificações, termos do parceiro e ajuda (outros domínios), montados pela composição. */
   renderAccountView?: (view: PartnerAccountView) => ReactNode;
+  /** Destino de um aviso do dia (D41): o painel abre ali quando as abas são conhecidas. */
+  openAt?: PanelOpenTarget | null;
+  /** Chamado quando o painel assume o destino, para a composição limpar a URL. */
+  onOpenAtDone?: () => void;
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addBusinessDays,
   businessDay,
+  businessDayOfKey,
   monthGrid,
   sameBusinessDay,
   weekStart,
@@ -15,6 +16,13 @@ describe('calendário da Agenda (fuso de Fortaleza)', () => {
       '2026-11-04T03:00:00.000Z'
     );
     expect(sameBusinessDay('2026-11-05T02:59:00.000Z', '2026-11-04T12:00:00.000Z', TZ)).toBe(true);
+  });
+
+  it('o dia de um aviso abre às 00:00 do lugar (D41)', () => {
+    expect(businessDayOfKey('2026-12-06', TZ).toISOString()).toBe('2026-12-06T03:00:00.000Z');
+    expect(businessDayOfKey('2026-12-06', 'America/Manaus').toISOString()).toBe(
+      '2026-12-06T04:00:00.000Z'
+    );
   });
 
   it('a semana começa na segunda', () => {

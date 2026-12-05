@@ -7,6 +7,7 @@ import { PanelTimeZoneProvider } from '../hooks/panelTimeZone';
 import { usePanelEventEditor } from '../hooks/usePanelEventEditor';
 import { type PanelPage, usePanelNavigation } from '../hooks/usePanelNavigation';
 import { usePanelOfferPages } from '../hooks/usePanelOfferPages';
+import { usePanelOpenTarget } from '../hooks/usePanelOpenTarget';
 import { usePanelPlanSheets } from '../hooks/usePanelPlanSheets';
 import { usePanelTour } from '../hooks/usePanelTour';
 import { usePartnerPanelActions } from '../hooks/usePartnerPanelActions';
@@ -52,6 +53,8 @@ export function PartnerPanel({
   renderNotificationsHint,
   renderCoupons,
   renderGateStaff,
+  openAt,
+  onOpenAtDone,
 }: PartnerPanelProps) {
   const { goTo } = useLocalizedRouting();
   const { t } = useTranslation();
@@ -64,6 +67,7 @@ export function PartnerPanel({
   const [agendaItem, setAgendaItem] = React.useState<PartnerTodayItem | null>(null);
   const [agendaGate, setAgendaGate] = React.useState(false);
   const [agendaVersion, setAgendaVersion] = React.useState(0);
+  const [agendaFocus, setAgendaFocus] = React.useState<{ date: string } | null>(null);
   const tour = usePanelTour({
     tour: home.data?.tour,
     tab: panelTab,
@@ -108,6 +112,10 @@ export function PartnerPanel({
   React.useEffect(() => {
     if (!segments.tabs.includes(panelTab)) setPanelTab('home');
   }, [segments.tabs, panelTab, setPanelTab]);
+  // O dia pedido por um aviso vale até sair da Agenda; ao voltar, ela abre em hoje.
+  React.useEffect(() => {
+    if (panelTab !== 'agenda') setAgendaFocus(null);
+  }, [panelTab]);
 
   // Início por segmento (S4): só os cartões que fazem sentido para o que o parceiro faz.
   const homeCards = React.useMemo(() => {
@@ -153,6 +161,28 @@ export function PartnerPanel({
     handleDeleteEvent,
   });
   const { eventsVersion } = eventEditor;
+  usePanelOpenTarget({
+    target: openAt,
+    ready: segments.known && !dataLoading && Boolean(user),
+    hasAgenda: segments.tabs.includes('agenda'),
+    onDone: onOpenAtDone,
+    // O resumo da véspera soma os estabelecimentos: a Agenda abre em "Todos".
+    openAgenda: (date) => {
+      home.setFilter(null);
+      setAgendaFocus({ date });
+      nav.openTab('agenda');
+    },
+    openItem: (item, gate) => {
+      setAgendaGate(gate);
+      setAgendaItem(item);
+    },
+    openOfferBookings: (offerId) =>
+      offerPages.pageContext.onOpenOfferPage({
+        kind: 'bookings',
+        offerId,
+        title: t('bookings.partner.viewBookings'),
+      }),
+  });
 
   if (userLoading || profileStatus === 'loading') {
     return <PartnerPanelFrame uid={user?.uid} onBack={() => goTo('explore')} />;
@@ -272,6 +302,7 @@ export function PartnerPanel({
             catalogPart={catalogPart}
             eventsVersion={eventsVersion}
             agendaVersion={agendaVersion}
+            agendaFocus={agendaFocus}
             visitsCard={visitsCard}
             renders={{
               renderCoupons,

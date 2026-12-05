@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { NotificationLink } from '../domain/notifications';
 import type { MenuView } from './menu/menuViews';
+import { PANEL_LINK_PARAMS, panelLinkParams } from './panelDeepLink';
 
 const MENU_TARGET: Partial<Record<NotificationLink['screen'], MenuView>> = {
   tickets: 'tickets',
@@ -17,7 +18,8 @@ const MENU_TARGET: Partial<Record<NotificationLink['screen'], MenuView>> = {
 
 /**
  * Leva cada aviso para a tela certa (D25): ingressos, reservas e compras abrem no menu; avisos do
- * parceiro (venda, reclamação, plano, avaliação de um item dele) abrem o painel do parceiro.
+ * parceiro (venda, reclamação, plano, avaliação de um item dele) abrem o painel do parceiro, e os
+ * avisos do dia (D41) abrem o painel no dia da Agenda, no horário, na portaria ou nas reservas.
  */
 export function useNotificationNavigation(openMenu: (view: MenuView) => void) {
   const [, setSearchParams] = useSearchParams();
@@ -33,7 +35,9 @@ export function useNotificationNavigation(openMenu: (view: MenuView) => void) {
         (prev) => {
           const next = new URLSearchParams(prev);
           next.delete('admin');
+          for (const name of PANEL_LINK_PARAMS) next.delete(name);
           next.set('partner', '1');
+          for (const [name, value] of Object.entries(panelLinkParams(link))) next.set(name, value);
           return next;
         },
         { replace: false }

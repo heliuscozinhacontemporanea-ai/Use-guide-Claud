@@ -10,11 +10,11 @@ interface NotificationBellProps {
   uid: string;
   /** O app decide para onde cada aviso leva (ingressos, reservas, compras, painel). */
   onNavigate: (link: NotificationLink) => void;
-  onOpenSettings: () => void;
+  isPartner: boolean;
 }
 
 /** Sininho do topo com a central de notificações, para todas as contas (D25). */
-export function NotificationBell({ uid, onNavigate, onOpenSettings }: NotificationBellProps) {
+export function NotificationBell({ uid, onNavigate, isPartner }: NotificationBellProps) {
   const { items, unreadCount, loading, error, retry, markAsRead, markAllAsRead } =
     useNotifications(uid);
   const [open, setOpen] = useState(false);
@@ -45,10 +45,7 @@ export function NotificationBell({ uid, onNavigate, onOpenSettings }: Notificati
           }
         }}
         onMarkAllRead={() => void markAllAsRead().catch(() => undefined)}
-        onOpenSettings={() => {
-          setOpen(false);
-          onOpenSettings();
-        }}
+        isPartner={isPartner}
       />
     </>
   );

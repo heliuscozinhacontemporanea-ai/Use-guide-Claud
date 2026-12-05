@@ -20,8 +20,18 @@ export interface NotificationLink {
     | 'promotions'
     | 'gate'
     | 'terms'
-    | 'partner_terms';
+    | 'partner_terms'
+    | 'partner_agenda'
+    | 'partner_slot'
+    | 'partner_gate'
+    | 'partner_offer_bookings';
+  /**
+   * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
+   * `partner_offer_bookings`: a oferta.
+   */
   id?: string;
+  /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */
+  date?: string;
 }
 
 /** Aviso como está no Firestore (D25): tipo + dados, sem texto pronto. */

@@ -3,20 +3,22 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDate } from '../../../../shared/utils/businessDateTime';
 import { cn } from '../../../../shared/utils/cn';
-import { ListError, ListLoading } from '../../../../ui/components/ListState';
+import { ListError } from '../../../../ui/components/ListState';
 import { usePartnerAgenda } from '../../hooks/usePartnerAgenda';
 import type { PartnerTodayItem } from '../../types/partnerHome';
 import {
   addBusinessDays,
   businessDay,
+  businessDayOfKey,
   sameBusinessDay,
   weekStart,
 } from '../../utils/agendaCalendar';
 import { AgendaDayList } from './AgendaDayList';
+import { AgendaDaySkeleton } from './AgendaDaySkeleton';
 import { AgendaMonthSheet } from './AgendaMonthSheet';
 
 const ARROW =
-  'press w-11 h-11 rounded-xl flex items-center justify-center text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50';
+  'press w-11 h-11 rounded-control flex items-center justify-center text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50';
 // Arrastar a faixa da semana além disso troca de semana.
 const SWIPE_PX = 50;
 
@@ -30,6 +32,7 @@ export function PartnerAgendaTab({
   onOpenItem,
   reloadKey,
   timeZone,
+  focus,
 }: {
   /** Filtro de estabelecimento da casca. */
   visible: (item: PartnerTodayItem) => boolean;
@@ -39,10 +42,22 @@ export function PartnerAgendaTab({
   reloadKey: number;
   /** Fuso dos dias da Agenda (D28): o do estabelecimento filtrado, ou o do painel. */
   timeZone: string;
+  /** Dia pedido por um aviso (D41); um objeto novo a cada toque, mesmo no mesmo dia. */
+  focus?: { date: string } | null;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const [selected, setSelected] = useState(() => businessDay(new Date(), timeZone));
+  const [selected, setSelected] = useState(() =>
+    focus ? businessDayOfKey(focus.date, timeZone) : businessDay(new Date(), timeZone)
+  );
+  const zoneRef = useRef(timeZone);
+  zoneRef.current = timeZone;
+  const seenFocus = useRef(focus);
+  useEffect(() => {
+    if (!focus || seenFocus.current === focus) return;
+    seenFocus.current = focus;
+    setSelected(businessDayOfKey(focus.date, zoneRef.current));
+  }, [focus]);
   const [monthOpen, setMonthOpen] = useState(false);
   const start = weekStart(selected, timeZone);
   const agenda = usePartnerAgenda(start, addBusinessDays(start, 7, timeZone));
@@ -80,7 +95,7 @@ export function PartnerAgendaTab({
             onClick={() => setMonthOpen(true)}
             aria-haspopup="dialog"
             aria-label={t('partnerPanel.agenda.openMonth')}
-            className="press min-h-11 px-1 rounded-xl text-[22px] font-display font-bold text-ink first-letter:uppercase truncate focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className="press min-h-11 px-1 rounded-control text-heading font-display font-bold text-ink first-letter:uppercase truncate focus-visible:ring-2 focus-visible:ring-teal-400/50"
           >
             {formatBusinessDate(selected.toISOString(), lang, { month: 'long' }, timeZone)}
           </button>
@@ -96,7 +111,7 @@ export function PartnerAgendaTab({
         <button
           type="button"
           onClick={() => setSelected(businessDay(new Date(), timeZone))}
-          className="press min-h-11 px-2 rounded-xl text-[14px] font-semibold text-accent focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className="press min-h-11 px-2 rounded-control text-control font-semibold text-accent focus-visible:ring-2 focus-visible:ring-teal-400/50"
         >
           {t('partnerPanel.agenda.today')}
         </button>
@@ -136,20 +151,20 @@ export function PartnerAgendaTab({
               )}
               onClick={() => setSelected(day)}
               className={cn(
-                'press min-h-16 rounded-2xl flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                'press min-h-16 rounded-control flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50',
                 active ? 'bg-ink text-app' : 'text-ink'
               )}
             >
-              <span className={cn('text-[11px]', active ? 'text-app/80' : 'text-ink/60')}>
+              <span className={cn('text-caption', active ? 'text-app' : 'text-ink-muted')}>
                 {formatBusinessDate(iso, lang, { weekday: 'short' }, timeZone).replace('.', '')}
               </span>
-              <span className="text-[17px] font-bold">
+              <span className="text-title font-bold">
                 {formatBusinessDate(iso, lang, { day: 'numeric' }, timeZone)}
               </span>
               <span
                 className={cn(
                   'w-1.5 h-1.5 rounded-full mt-1',
-                  busy ? 'bg-teal-400' : 'bg-transparent'
+                  busy ? 'bg-accent' : 'bg-transparent'
                 )}
               />
             </button>
@@ -158,7 +173,7 @@ export function PartnerAgendaTab({
       </div>
 
       {agenda.loading && agenda.data.length === 0 ? (
-        <ListLoading label={t('partnerPanel.agenda.title')} />
+        <AgendaDaySkeleton />
       ) : agenda.error ? (
         <ListError message={t('partnerPanel.agenda.error')} onRetry={() => void agenda.reload()} />
       ) : (

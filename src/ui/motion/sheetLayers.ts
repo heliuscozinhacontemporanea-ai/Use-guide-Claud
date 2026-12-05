@@ -18,11 +18,18 @@ function subscribe(listener: () => void) {
 
 const snapshot = () => layers;
 
+/** Quantas folhas estão abertas agora (uma folha que já fechou não conta, mesmo saindo da tela). */
+export function openSheetCount(): number {
+  return layers.length;
+}
+
 export interface SheetLayer {
   /** É a primeira folha aberta: o app atrás vira cartão por causa dela. */
   isBottom: boolean;
   /** Há outra folha aberta por cima desta. */
   hasAbove: boolean;
+  /** Há outra folha aberta além desta (ex.: a que abriu no lugar dela). */
+  othersOpen: boolean;
 }
 
 /** Registra a folha `id` enquanto `open` e diz a posição dela entre as abertas. */
@@ -41,5 +48,9 @@ export function useSheetLayer(id: string, open: boolean): SheetLayer {
 
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);
   const index = current.indexOf(id);
-  return { isBottom: index === 0, hasAbove: index >= 0 && index < current.length - 1 };
+  return {
+    isBottom: index === 0,
+    hasAbove: index >= 0 && index < current.length - 1,
+    othersOpen: current.some((layer) => layer !== id),
+  };
 }

@@ -1,15 +1,24 @@
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { animate, motion, useReducedMotion } from 'motion/react';
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Z_INDEX } from '../../../shared/constants/zIndex';
 import { cn } from '../../../shared/utils/cn';
 import { readSafeAreaTop } from '../../motion/safeAreaTop';
-import { useSheetLayer } from '../../motion/sheetLayers';
+import { openSheetCount, useSheetLayer } from '../../motion/sheetLayers';
 import { stackSheetProgress } from '../../motion/stackSheetProgress';
 import { CARD_PEEK_PX, FADE, SPRING } from '../../motion/tokens';
 import { SheetPageHostProvider, useSheetPages } from './sheetPageHost';
 import { StackPages } from './StackPages';
 import type { StackEntry } from './stackTypes';
+import { useStackSheetMotion } from './useStackSheetMotion';
 
 export interface StackSheetProps {
   isOpen: boolean;
@@ -46,23 +55,14 @@ export function StackSheet(props: StackSheetProps) {
     if (isOpen) setMounted(true);
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!mounted) return;
-    const velocity = releaseVelocity.current;
-    releaseVelocity.current = undefined;
-    const transition = reduced ? FADE : { ...SPRING, velocity };
-    const run = animate(stackSheetProgress, isOpen ? 1 : 0, transition);
-    if (!isOpen) void run.then(() => setMounted(false));
-    return () => run.stop();
-  }, [isOpen, mounted, reduced]);
-
   // Folha tirada da tela de uma vez (o pai deixou de mostrá-la, como o horário do painel ao fechar
   // arrastando): sem isto, o app atrás ficava preso como cartão, encolhido e com o véu.
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
   useEffect(
     () => () => {
-      if (stackSheetProgress.get() <= 0) return;
+      // Outra folha abriu no lugar desta (ex.: o ingresso recebido leva a Ingressos): o fundo fica cartão.
+      if (stackSheetProgress.get() <= 0 || openSheetCount() > 0) return;
       // O motion para a animação de um valor sem ninguém ouvindo; a folha que saiu deixou de ouvir.
       const keep = stackSheetProgress.on('change', () => undefined);
       void animate(stackSheetProgress, 0, reducedRef.current ? FADE : SPRING).then(keep, keep);
@@ -85,6 +85,9 @@ export function StackSheet(props: StackSheetProps) {
           props.onPopped?.();
         }}
         receded={Boolean(props.receded) || layer.hasAbove}
+        othersOpen={layer.othersOpen}
+        releaseVelocity={releaseVelocity}
+        onExited={() => setMounted(false)}
         onDismissDrag={(velocity) => {
           releaseVelocity.current = velocity;
           props.onClose();
@@ -106,7 +109,15 @@ function SheetBody({
   overlay,
   onPopped,
   onDismissDrag,
-}: StackSheetProps & { onDismissDrag: (velocity: number) => void }) {
+  othersOpen,
+  releaseVelocity,
+  onExited,
+}: StackSheetProps & {
+  onDismissDrag: (velocity: number) => void;
+  othersOpen: boolean;
+  releaseVelocity: RefObject<number | undefined>;
+  onExited: () => void;
+}) {
   const reduced = useReducedMotion();
   const [safeTop] = useState(() => readSafeAreaTop());
   const top = Math.max(safeTop, 16) + CARD_PEEK_PX;
@@ -120,13 +131,14 @@ function SheetBody({
   }, [top]);
 
   // "Reduzir movimento": o automático esmaece; o arraste do dedo continua movendo a folha (dragY).
-  const dragY = useMotionValue(0);
-  const live = useRef({ reduced, height });
-  live.current = { reduced, height };
-  const y = useTransform([stackSheetProgress, dragY], ([p = 0, d = 0]: number[]) =>
-    live.current.reduced ? d : (1 - p) * live.current.height
-  );
-  const opacity = useTransform(stackSheetProgress, (p) => (live.current.reduced ? p : 1));
+  const { y, opacity, dragY } = useStackSheetMotion({
+    isOpen,
+    height,
+    reduced: Boolean(reduced),
+    othersOpen,
+    releaseVelocity,
+    onExited,
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -167,7 +179,9 @@ function SheetBody({
       animate={{ scale: receded ? 0.92 : 1 }}
       transition={reduced ? FADE : SPRING}
       className={cn(
-        'fixed inset-x-0 bottom-0 mx-auto w-full max-w-[480px] flex flex-col overflow-hidden rounded-t-sheet outline-none origin-top',
+        // `clip-path` além do `overflow-hidden`: no Safari, o canto arredondado não corta as páginas que
+        // deslizam (camadas próprias, `will-change`), e a folha ficava com os cantos retos na troca.
+        'fixed inset-x-0 bottom-0 mx-auto w-full max-w-[480px] flex flex-col overflow-hidden rounded-t-sheet [clip-path:inset(0_round_var(--radius-sheet)_var(--radius-sheet)_0_0)] outline-none origin-top',
         takeover ? 'bg-black' : 'bg-app text-ink'
       )}
     >

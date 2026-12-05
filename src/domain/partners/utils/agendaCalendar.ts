@@ -15,6 +15,11 @@ export function businessDay(date: Date, timeZone: string): Date {
   return startOf(keyOf(date, timeZone), timeZone);
 }
 
+/** 00:00 do dia "AAAA-MM-DD" no fuso dado (dia que um aviso pede para abrir, D41). */
+export function businessDayOfKey(key: string, timeZone: string): Date {
+  return startOf(key, timeZone);
+}
+
 export function addBusinessDays(day: Date, days: number, timeZone: string): Date {
   return startOf(shiftKey(keyOf(day, timeZone), days), timeZone);
 }

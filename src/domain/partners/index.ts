@@ -25,6 +25,7 @@ export { ListingPublishPage } from './components/guide/ListingPublishPage';
 export { ListingStepPage } from './components/guide/ListingStepPage';
 export { NewListingPage } from './components/join/NewListingPage';
 export type { ListingStep } from './types/partnerHome';
+export type { PanelOpenTarget } from './types/panelOpenTarget';
 export { type EventEditorSection, PartnerEventEditor } from './components/PartnerEventEditor';
 export { usePartnerEventSessions } from './hooks/usePartnerEventSessions';
 export { newPartnerEventDraft } from './utils/newPartnerEventDraft';

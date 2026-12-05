@@ -132,6 +132,53 @@ export const notifyTypesFr: NotificationTypeTexts = {
     title: 'Client remboursé',
     body: 'L’arrivée n’a pas été confirmée avec le code et le client n’a pas répondu sous 72 heures.',
   },
+  partner_day_summary: {
+    title: 'Agenda de demain · {{business}}',
+    titleGeneric: 'Agenda de demain',
+    body: '{{summary}}. Touchez pour voir l’agenda de demain.',
+    tours_one: '{{count}} excursion',
+    tours_other: '{{count}} excursions',
+    transfers_one: '{{count}} transfert',
+    transfers_other: '{{count}} transferts',
+    rentals_one: '{{count}} location',
+    rentals_other: '{{count}} locations',
+    entries_one: '{{count}} entrée',
+    entries_other: '{{count}} entrées',
+    events_one: '{{count}} événement',
+    events_other: '{{count}} événements',
+    people_one: '{{count}} personne',
+    people_other: '{{count}} personnes',
+    tickets_one: '{{count}} billet',
+    tickets_other: '{{count}} billets',
+    withDetail: '{{part}} ({{detail}})',
+  },
+  partner_slot_soon: {
+    title: '{{offer}} à {{time}}',
+    body_one:
+      '{{count}} personne confirmée · rendez-vous : {{meetingPoint}}. Touchez pour le check-in.',
+    body_other:
+      '{{count}} personnes confirmées · rendez-vous : {{meetingPoint}}. Touchez pour le check-in.',
+    bodyGeneric_one: '{{count}} personne confirmée. Touchez pour le check-in.',
+    bodyGeneric_other: '{{count}} personnes confirmées. Touchez pour le check-in.',
+  },
+  partner_rental_day: {
+    title: 'Retraits de location aujourd’hui',
+    body_one: '{{offer}} : {{count}} retrait à {{time}}. Touchez pour voir les réservations.',
+    body_other:
+      '{{offer}} : {{count}} retraits à partir de {{time}}. Touchez pour voir les réservations.',
+  },
+  partner_gate_soon: {
+    title: '{{event}} à {{time}}',
+    body_one: 'L’accueil ouvre à {{gateTime}} · {{count}} billet. Touchez pour ouvrir l’accueil.',
+    body_other:
+      'L’accueil ouvre à {{gateTime}} · {{count}} billets. Touchez pour ouvrir l’accueil.',
+  },
+  partner_entries_soon: {
+    title: '{{offer}} à partir de {{time}}',
+    body_one: 'L’accueil ouvre à {{gateTime}} · {{count}} entrée. Touchez pour ouvrir l’accueil.',
+    body_other:
+      'L’accueil ouvre à {{gateTime}} · {{count}} entrées. Touchez pour ouvrir l’accueil.',
+  },
   review_received: {
     title: 'Nouvel avis',
     body_one: '{{user}} a donné {{count}} étoile à {{item}}.',

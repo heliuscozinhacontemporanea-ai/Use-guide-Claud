@@ -42,6 +42,11 @@ export const NOTIFICATION_TYPES = {
   booking_confirmation_denied: 'operations',
   booking_confirmation_refunded_partner: 'operations',
   booking_confirmation_expired_partner: 'operations',
+  partner_day_summary: 'operations',
+  partner_slot_soon: 'operations',
+  partner_rental_day: 'operations',
+  partner_gate_soon: 'operations',
+  partner_entries_soon: 'operations',
   review_received: 'partnerReviews',
   review_updated: 'partnerReviews',
   plan_expiring: 'finance',
@@ -73,8 +78,18 @@ export interface NotificationLink {
     | 'promotions'
     | 'gate'
     | 'terms'
-    | 'partner_terms';
+    | 'partner_terms'
+    | 'partner_agenda'
+    | 'partner_slot'
+    | 'partner_gate'
+    | 'partner_offer_bookings';
+  /**
+   * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
+   * `partner_offer_bookings`: a oferta.
+   */
   id?: string;
+  /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */
+  date?: string;
 }
 
 export interface NewNotification {

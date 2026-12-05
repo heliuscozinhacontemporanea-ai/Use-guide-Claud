@@ -48,6 +48,59 @@ describe('describeNotification', () => {
     expect(item.body).toContain('8:00');
   });
 
+  it('avisos do dia do parceiro (D41): resumo, horário e portaria nos idiomas', async () => {
+    const t = i18n.t.bind(i18n);
+    const summary = describeNotification(
+      {
+        ...base,
+        type: 'partner_day_summary',
+        params: { business: '', tours: 3, tourPeople: 14, rentals: 1, events: 0, tickets: 0 },
+      },
+      t,
+      'pt-BR'
+    );
+    expect(summary).toMatchObject({
+      title: 'Agenda de amanhã',
+      body: '3 passeios (14 pessoas) e 1 aluguel. Toque para ver a agenda de amanhã.',
+    });
+    const slot = describeNotification(
+      {
+        ...base,
+        type: 'partner_slot_soon',
+        params: {
+          offer: 'Buggy',
+          startsAt: '2026-12-06T11:00:00.000Z',
+          timeZone: 'America/Fortaleza',
+          count: 1,
+          meetingPoint: '',
+        },
+      },
+      t,
+      'pt-BR'
+    );
+    expect(slot.title).toContain('Buggy às 08:00');
+    expect(slot.body).toBe('1 pessoa confirmada. Toque para o check-in.');
+
+    await i18n.changeLanguage('fr');
+    const gate = describeNotification(
+      {
+        ...base,
+        type: 'partner_gate_soon',
+        params: {
+          event: 'Festa do Branco',
+          startsAt: '2026-12-07T02:00:00.000Z',
+          gateOpensAt: '2026-12-07T00:00:00.000Z',
+          timeZone: 'America/Fortaleza',
+          count: 2,
+        },
+      },
+      i18n.t.bind(i18n),
+      'fr'
+    );
+    expect(gate.title).toContain('Festa do Branco à 23:00');
+    expect(gate.body).toContain('L’accueil ouvre à 21:00');
+  });
+
   it('tipo desconhecido não quebra a lista', () => {
     const item = describeNotification({ ...base, type: 'novo_tipo' }, i18n.t.bind(i18n), 'pt-BR');
     expect(item).toMatchObject({ title: 'Notificações', body: '' });

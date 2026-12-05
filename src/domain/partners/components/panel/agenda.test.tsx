@@ -84,4 +84,30 @@ describe('Agenda (p05)', () => {
     expect(new Date(nextFrom).getTime() - new Date(from).getTime()).toBe(7 * 24 * 60 * 60_000);
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
   });
+
+  it('aviso do dia abre a Agenda na semana e no dia pedidos, mesmo tocado de novo (D41)', async () => {
+    m.agenda.mockResolvedValue([]);
+    const props = {
+      visible: () => true,
+      labelFor: () => null,
+      onOpenItem: vi.fn(),
+      reloadKey: 0,
+      timeZone: 'America/Fortaleza',
+    };
+    const { rerender } = render(<PartnerAgendaTab {...props} focus={{ date: '2026-12-17' }} />);
+    await waitFor(() => expect(m.agenda).toHaveBeenCalledTimes(1));
+    // Segunda, 14/12, às 00:00 de Fortaleza.
+    expect(m.agenda.mock.calls[0]?.[0]).toBe('2026-12-14T03:00:00.000Z');
+    expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName(
+      'quinta-feira, 17 de dezembro'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
+    rerender(<PartnerAgendaTab {...props} focus={{ date: '2026-12-17' }} />);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName(
+        'quinta-feira, 17 de dezembro'
+      )
+    );
+  });
 });
