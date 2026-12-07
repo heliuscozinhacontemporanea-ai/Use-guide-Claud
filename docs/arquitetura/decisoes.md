@@ -866,5 +866,7 @@ Pedido do responsável (plano feito a partir das categorias do app Mail do iPhon
 4. Pílulas sem ícone (destinos na busca) continuam com o nome à vista e usam a mesma escolhida invertida.
 5. Na barra do destino das abas, o nome do destino não quebra (francês em 320 px): sem espaço, o número de opções desce para a linha de baixo.
 
-DESIGN.md: a linha do `FilterPills` na tabela do §7 aguarda autorização (§15).
+DESIGN.md: a linha do `FilterPills` entrou na tabela do §7 (autorizada em 2026-12-07).
+
+**Implementação (PR #45, publicado em 2026-12-07, merge 9f81079):** `FilterPills` com a escolhida invertida e as outras só com ícone, ícones em `src/ui/components/navigationIcons.ts` e lucide-react 1.88; junto, os débitos B52, B93, B94 e B96.
 
