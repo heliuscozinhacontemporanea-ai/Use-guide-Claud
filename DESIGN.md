@@ -196,13 +196,14 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 | `TextButton` | ações secundárias (tons `ink`, `accent`, `warn`, `danger`) |
 | `INPUT` (`controls.ts`), `E164PhoneField`, `PhoneInputField`, `CodeBoxesInput` | campos; telefone em E.164; código de caixas |
 | `Switch`, `RadioCardGroup`, `SegmentedControl` | liga/desliga; escolha entre cartões; abas em pílula com a ativa invertida |
+| `FilterPills` | filtros de categoria em pílulas: a escolhida invertida, com ícone e nome; as outras só com o ícone (D43) |
 | `Dialog` | toda folha ou diálogo: folha de baixo no celular, em um dos dois tamanhos (`size`: `half` ou `full`, obrigatório; §8), cartão central do `sm:` em diante. Nunca abre por cima de outra folha (§8) |
 | `ConfirmDialog` | confirmação; no lugar de `confirm()` |
 | `Toast` (`sonner`) | retorno curto; no lugar de `alert()` |
 | `DropdownMenu`, `Popover` | menu "…" e conteúdo flutuante |
 | `StatusText` | status como texto com ponto colorido |
 | `StatTile`, `ShortcutTile`, `ListRows` | número com rótulo; atalho com ícone; lista de linhas tocáveis |
-| `Skeleton`, `ListLoading`, `ListEmpty`, `ListError`, `ErrorState` | estados carregando, vazio e erro |
+| `Skeleton`, `ListLoading`, `ListEmpty`, `ListError`, `ErrorState`, `OfflineState`, `OfflineNotice` | estados carregando, vazio, erro e sem internet (sem nada carregado; com o que já carregou) |
 | `MessagePage`, `NotFoundView` | página inteira de mensagem; 404 |
 | `BackButton` | voltar, só com o chevron `<` |
 | `Header`, `PageLayout`, `BottomNav` | estrutura das telas |
