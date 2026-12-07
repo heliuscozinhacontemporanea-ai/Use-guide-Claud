@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { BOTTOM_NAV_CLEARANCE } from '../../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
+import { OfflineNotice } from '../../../ui/components/OfflineState';
 import { SearchPill } from '../../../ui/components/SearchPill';
 import { useExploreSections } from '../hooks/useExploreSections';
 import { useGuideCatalog } from '../hooks/useGuideCatalog';
@@ -12,6 +13,7 @@ import type { GuideItem } from '../types/guide';
 import { orderHighlights } from '../utils/highlights';
 import { listSeed, seededRandom } from '../utils/visitRandom';
 import { DestinationsRail } from './destinations/DestinationsRail';
+import { CatalogUnavailable } from './explore/CatalogUnavailable';
 import { ExploreSection } from './explore/ExploreSection';
 import { EXPLORE_SECTIONS } from './explore/exploreSections';
 import { PullRefreshIndicator } from './explore/PullRefreshIndicator';
@@ -44,7 +46,8 @@ export function ExploreView({
   const { t } = useTranslation();
   const { goTo, destinationPathFor, destinationsIndexPath } = useLocalizedRouting();
   const navigate = useNavigate();
-  const { items, events, featured, destinationPhotos, loading, error, retry } = useGuideCatalog();
+  const { items, events, featured, destinationPhotos, loading, error, retry, availability } =
+    useGuideCatalog();
   const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
 
@@ -84,41 +87,49 @@ export function ExploreView({
           <SearchPill label={t('explore.search.label')} phrases={phrases} onClick={onOpenSearch} />
         </div>
 
+        {availability === 'stale' && (
+          <div className="px-4">
+            <OfflineNotice message={t('explore.offline.stale')} />
+          </div>
+        )}
+
         <DestinationsRail
           photos={destinationPhotos}
           onOpen={(slug) => navigate(destinationPathFor(slug))}
           onSeeAll={() => navigate(destinationsIndexPath)}
         />
 
-        <ExploreSection
-          title={t('explore.sections.highlights')}
-          items={highlights.items}
-          featuredIds={highlights.featuredIds}
-          loading={loading}
-          error={error}
-          onRetry={retry}
-          onSelectItem={onSelectItem}
-          onSponsoredInfo={() => setSponsoredInfo(true)}
-          renderFavorite={renderFavorite}
-          priority
-        />
+        {availability === 'error' || availability === 'offline' ? (
+          <CatalogUnavailable error={error} onRetry={retry} />
+        ) : (
+          <>
+            <ExploreSection
+              title={t('explore.sections.highlights')}
+              items={highlights.items}
+              featuredIds={highlights.featuredIds}
+              loading={loading}
+              onSelectItem={onSelectItem}
+              onSponsoredInfo={() => setSponsoredInfo(true)}
+              renderFavorite={renderFavorite}
+              priority
+            />
 
-        {sections.map(({ config, items: sectionItems, featuredIds }) => (
-          <ExploreSection
-            key={config.category}
-            title={t(config.titleKey)}
-            onSeeAll={() => goTo(config.route)}
-            seeAllGender={config.seeAllGender}
-            items={sectionItems}
-            featuredIds={featuredIds}
-            loading={loading}
-            error={error}
-            onRetry={retry}
-            onSelectItem={onSelectItem}
-            onSponsoredInfo={() => setSponsoredInfo(true)}
-            renderFavorite={renderFavorite}
-          />
-        ))}
+            {sections.map(({ config, items: sectionItems, featuredIds }) => (
+              <ExploreSection
+                key={config.category}
+                title={t(config.titleKey)}
+                onSeeAll={() => goTo(config.route)}
+                seeAllGender={config.seeAllGender}
+                items={sectionItems}
+                featuredIds={featuredIds}
+                loading={loading}
+                onSelectItem={onSelectItem}
+                onSponsoredInfo={() => setSponsoredInfo(true)}
+                renderFavorite={renderFavorite}
+              />
+            ))}
+          </>
+        )}
 
         {conditions}
       </div>

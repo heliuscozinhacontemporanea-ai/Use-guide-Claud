@@ -79,6 +79,12 @@ export interface ExploreTranslation {
     invalidRange: string;
   };
   loadError: string;
+  offline: {
+    /** Sem internet e nada carregado ainda. */
+    waiting: string;
+    /** Sem internet, com o que já foi carregado na tela. */
+    stale: string;
+  };
   tabs: { empty: string };
   sections: {
     seeAll: string;
@@ -244,6 +250,10 @@ export const explorePtBR: ExploreTranslation = {
     openNow: 'Aberto agora · fecha às {{time}}',
   },
   loadError: 'Não foi possível carregar as opções agora.',
+  offline: {
+    waiting: 'As opções aparecem assim que a conexão voltar.',
+    stale: 'Sem internet. Você está vendo o que já foi carregado.',
+  },
   tabs: {
     empty: 'Nada por aqui ainda. Volte logo, sempre entram anúncios novos.',
   },

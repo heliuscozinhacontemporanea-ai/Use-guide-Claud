@@ -28,4 +28,10 @@ describe('DestinationContextBar (D37 item 8)', () => {
     expect(destination.parentElement).toHaveClass('flex-wrap');
     expect(screen.getByText('2 options')).toHaveClass('whitespace-nowrap', 'ml-auto');
   });
+
+  it('sem o total (carregando, erro ou sem internet), o número não aparece: "Nenhuma opção" seria falso', () => {
+    render(<DestinationContextBar />);
+    expect(screen.getByRole('button', { name: /Todos os destinos/ })).toBeInTheDocument();
+    expect(screen.queryByText(/opç/)).toBeNull();
+  });
 });

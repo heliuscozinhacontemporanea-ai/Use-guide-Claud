@@ -116,6 +116,10 @@ export const exploreFr: ExploreTranslation = {
     openNow: 'Ouvert · ferme à {{time}}',
   },
   loadError: 'Impossible de charger les options pour le moment.',
+  offline: {
+    waiting: 'Les options s’afficheront dès le retour de la connexion.',
+    stale: 'Hors connexion. Vous voyez ce qui a déjà été chargé.',
+  },
   tabs: {
     empty: 'Rien pour l’instant. Revenez bientôt, de nouvelles annonces arrivent souvent.',
   },

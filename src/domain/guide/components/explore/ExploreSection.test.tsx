@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import type { GuideItem } from '../../types/guide';
@@ -21,8 +21,6 @@ const renderSection = (props: Partial<Parameters<typeof ExploreSection>[0]> = {}
       items={[card('Lagoa'), card('Pedra Furada')]}
       featuredIds={new Set()}
       loading={false}
-      error={null}
-      onRetry={vi.fn()}
       onSelectItem={vi.fn()}
       onSponsoredInfo={vi.fn()}
       {...props}
@@ -58,14 +56,8 @@ describe('ExploreSection', () => {
     for (const img of photos) expect(img).toHaveAttribute('loading', 'lazy');
   });
 
-  it('o erro do catálogo chega como chave e aparece no idioma ativo (AGENTS.md §12.5)', async () => {
-    await i18n.changeLanguage('fr');
-    const onRetry = vi.fn();
-    renderSection({ error: 'explore.loadError', onRetry });
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Impossible de charger les options pour le moment.'
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
-    expect(onRetry).toHaveBeenCalledOnce();
+  it('seção sem nada não aparece (o erro e o sem internet ficam num aviso só, na tela)', () => {
+    const { container } = renderSection({ items: [] });
+    expect(container).toBeEmptyDOMElement();
   });
 });

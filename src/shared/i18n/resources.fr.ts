@@ -111,6 +111,7 @@ export const fr: TranslationResource = {
     loading: 'Chargement…',
     cancel: 'Annuler',
     retry: 'Réessayer',
+    offline: 'Pas de connexion internet',
     confirm: 'Confirmer',
     close: 'Fermer',
     notificationsArea: 'Notifications',

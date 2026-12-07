@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import { useConnection } from '../../../shared/hooks/useConnection';
 import { useGuideCatalogStore } from '../stores/useGuideCatalogStore';
+import { catalogAvailability } from '../utils/catalogAvailability';
 
 export function useGuideCatalog() {
   const items = useGuideCatalogStore((state) => state.items);
@@ -9,6 +11,7 @@ export function useGuideCatalog() {
   const loading = useGuideCatalogStore((state) => state.loading);
   const error = useGuideCatalogStore((state) => state.error);
   const retry = useGuideCatalogStore((state) => state.retry);
+  const { isActuallyOnline } = useConnection();
 
   useEffect(() => {
     const release = useGuideCatalogStore.getState().acquire();
@@ -23,5 +26,6 @@ export function useGuideCatalog() {
     loading,
     error,
     retry,
+    availability: catalogAvailability({ loading, error, online: isActuallyOnline }),
   };
 }

@@ -6,6 +6,7 @@ import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../../shared/i18n';
 import { FilterPills } from '../../../ui/components/FilterPills';
 import { ListError } from '../../../ui/components/ListState';
+import { OfflineNotice, OfflineState } from '../../../ui/components/OfflineState';
 import { FILTER_ICONS } from '../../../ui/components/navigationIcons';
 import { Skeleton } from '../../../ui/components/Skeleton';
 import { DelayedFallback } from '../../../ui/lazy/DelayedFallback';
@@ -35,13 +36,10 @@ interface TabListViewProps {
 export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: TabListViewProps) {
   const { t } = useTranslation();
   const { goTo } = useLocalizedRouting();
-  const { items, events, featured, loading, error, retry } = useGuideCatalog();
+  const { items, events, featured, loading, error, retry, availability } = useGuideCatalog();
   const destination = destinationBySlug(useDestinationContextStore((state) => state.slug));
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
   const filters = TAB_FILTERS[tab];
-  // Na volta à aba o catálogo é assinado de novo: o que já chegou fica na tela, sem piscar o skeleton
-  // (P15, P23).
-  const waiting = loading && items.length === 0 && events.length === 0;
   const visitSeed = useVisitSeed();
 
   const { items: list, featuredIds } = useMemo(
@@ -58,7 +56,7 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
 
   return (
     <div className="relative z-10 space-y-3" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
-      <DestinationContextBar count={list.length} />
+      <DestinationContextBar count={loading || error ? undefined : list.length} />
       <FilterPills
         label={t(`navigation.${tab}`)}
         value={routeKey}
@@ -69,12 +67,21 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
           icon: FILTER_ICONS[filter.routeKey],
         }))}
       />
+      {availability === 'stale' && (
+        <div className="px-4">
+          <OfflineNotice message={t('explore.offline.stale')} />
+        </div>
+      )}
       <div className="px-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {error ? (
           <div className="sm:col-span-2">
             <ListError message={t('explore.loadError')} onRetry={retry} />
           </div>
-        ) : waiting ? (
+        ) : availability === 'offline' ? (
+          <div className="sm:col-span-2">
+            <OfflineState message={t('explore.offline.waiting')} />
+          </div>
+        ) : loading ? (
           <DelayedFallback>
             {[1, 2, 3].map((i) => (
               <Skeleton key={i} className="aspect-[16/14] w-full rounded-card" />
@@ -96,7 +103,7 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
             />
           ))
         )}
-        {!waiting && !error && list.length === 0 && (
+        {availability === 'ready' && !loading && list.length === 0 && (
           <p className="sm:col-span-2 text-center py-20 text-body text-ink-muted">
             {t('explore.tabs.empty')}
           </p>
