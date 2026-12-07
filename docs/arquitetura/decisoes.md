@@ -883,7 +883,7 @@ Pedidos do responsável em 2026-12-07: reformular o painel admin a partir da ref
 
 1. Papéis, grupos e concessões desde a fase 0, mesmo com uma pessoa; o Responsável recebe todos os papéis.
 2. Console em endereço próprio (subdomínio `console` do Hosting, com o rewrite `/api/**`).
-3. Login da equipe num tenant próprio do Identity Platform, com e-mail, senha, TOTP e convite. **Antes de ligar,** a fase 0 confere o preço do Identity Platform e se a mudança do projeto pode ser desfeita, e confirma com o responsável (§15.3 e §15.5).
+3. Login da equipe num tenant próprio do Identity Platform, com e-mail, senha, TOTP e convite. **Antes de ligar,** a fase 0 confere o preço do Identity Platform e se a mudança do projeto pode ser desfeita, e confirma com o responsável (§15.3 e §15.5). **Conferido em 2026-12-07** (print do console do Firebase enviado pelo responsável): o projeto já está em "Authentication with Identity Platform", com o seletor de locatários; não há upgrade a fazer, e o custo segue a tabela por usuário ativo no mês (grátis até 50.000).
 4. "Pedir ajuda" no app, com conversa do caso e pedido de informação ao parceiro, na fase 3.
 5. Falhas de reembolso e de repasse viram casos (com o estado de falha gravado).
 6. Avisos à equipe: central no console e push no navegador para quem ligar.
