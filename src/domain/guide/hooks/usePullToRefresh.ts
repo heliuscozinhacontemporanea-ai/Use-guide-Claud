@@ -7,25 +7,26 @@ import {
 } from 'motion/react';
 import { type RefObject, useEffect, useRef } from 'react';
 import { useStackGestures } from '../../../ui/layouts/stack/useStackGestures';
-import { FADE, SPRING } from '../../../ui/motion/tokens';
+import {
+  FADE,
+  PULL_REFRESH_MAX_PX,
+  PULL_REFRESH_RESISTANCE,
+  PULL_REFRESH_THRESHOLD_PX,
+  SPRING,
+} from '../../../ui/motion/tokens';
 
-/** O anel se completa com 76 px de puxão; soltar daí em diante recarrega a página. */
-export const PULL_REFRESH_THRESHOLD = 76;
-/** O conteúdo anda 42% do que o dedo anda, até 120 px. */
-const PULL_RESISTANCE = 0.42;
-const PULL_MAX = 120;
 /**
  * Teto da velocidade herdada, em px/s do conteúdo: acima do arraste mais rápido de um dedo (~4.500 px/s,
  * ou ~1.900 px/s no conteúdo); só corta leituras com tempo quase zero entre dois eventos.
  */
 const MAX_RELEASE_VELOCITY = 2500;
-/** A página recarrega com o conteúdo já voltando, para o indicador não sumir de uma vez. */
-const RELOAD_DELAY_MS = 150;
+/** A página recarrega depois do esmaecido do anel, com o conteúdo já voltando. */
+const RELOAD_DELAY_MS = FADE.duration * 1000;
 
 export interface PullToRefresh {
   /** Quanto o conteúdo desceu, em px. */
   pull: MotionValue<number>;
-  /** Anel do indicador, de 0 a 1: segue o dedo e fica parado depois de soltar. */
+  /** De 0 a 1 até o limite: segue o dedo e fica parado depois de soltar. */
   progress: MotionValue<number>;
 }
 
@@ -102,18 +103,21 @@ export function usePullToRefresh(
           // Com o mouse, o arraste selecionaria o texto por onde passa.
           window.getSelection()?.removeAllRanges();
         }
-        const next = Math.min(PULL_MAX, Math.max(0, dragFrom.current + dy * PULL_RESISTANCE));
+        const next = Math.min(
+          PULL_REFRESH_MAX_PX,
+          Math.max(0, dragFrom.current + dy * PULL_REFRESH_RESISTANCE)
+        );
         pull.set(next);
-        progress.set(Math.min(next / PULL_REFRESH_THRESHOLD, 1));
+        progress.set(Math.min(next / PULL_REFRESH_THRESHOLD_PX, 1));
       },
       onSheetRelease: (_dy, velocityY) => {
         dragFrom.current = null;
         const distance = pull.get();
-        if (distance >= PULL_REFRESH_THRESHOLD) {
+        if (distance >= PULL_REFRESH_THRESHOLD_PX) {
           window.setTimeout(() => live.current.onRefresh(), RELOAD_DELAY_MS);
         }
         // No limite de 120 px o conteúdo já não acompanha o dedo: não herda velocidade.
-        const velocity = distance >= PULL_MAX ? 0 : velocityY * PULL_RESISTANCE;
+        const velocity = distance >= PULL_REFRESH_MAX_PX ? 0 : velocityY * PULL_REFRESH_RESISTANCE;
         engine.current.settle(
           Math.max(-MAX_RELEASE_VELOCITY, Math.min(MAX_RELEASE_VELOCITY, velocity))
         );

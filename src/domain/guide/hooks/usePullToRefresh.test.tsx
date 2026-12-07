@@ -2,8 +2,8 @@ import { createEvent, fireEvent, render, screen, waitFor } from '@testing-librar
 import type { MotionValue } from 'motion/react';
 import { useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FADE, SPRING } from '../../../ui/motion/tokens';
-import { PULL_REFRESH_THRESHOLD, usePullToRefresh } from './usePullToRefresh';
+import { FADE, PULL_REFRESH_THRESHOLD_PX, SPRING } from '../../../ui/motion/tokens';
+import { usePullToRefresh } from './usePullToRefresh';
 
 const motionSpy = vi.hoisted(() => ({ reduced: false, animate: vi.fn() }));
 
@@ -63,7 +63,7 @@ describe('usePullToRefresh (DESIGN.md P20)', () => {
     render(<Probe onRefresh={vi.fn()} />);
     drag(100, { release: false });
     expect(pull.get()).toBeCloseTo(42);
-    expect(progress.get()).toBeCloseTo(42 / PULL_REFRESH_THRESHOLD);
+    expect(progress.get()).toBeCloseTo(42 / PULL_REFRESH_THRESHOLD_PX);
     pointer('pointerMove', 50 + 400, 200);
     expect(pull.get()).toBe(120);
     expect(progress.get()).toBe(1);

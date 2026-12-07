@@ -28,9 +28,9 @@ describe('PullRefreshIndicator', () => {
     });
     // O motion escreve o estilo no quadro seguinte.
     await waitFor(() => expect(Number(root.style.opacity)).toBeGreaterThan(0));
-    expect(idle).toHaveClass('bg-ink/10', 'border-ink/20');
+    expect(idle).toHaveClass('bg-line', 'border-line');
     expect(idle.style.opacity).toBe('1');
-    expect(ready).toHaveClass('bg-accent/40', 'border-accent/70');
+    expect(ready).toHaveClass('bg-accent-line', 'border-accent');
     expect(ready.style.opacity).toBe('0');
     act(() => {
       pull.set(80);
@@ -42,8 +42,11 @@ describe('PullRefreshIndicator', () => {
     });
   });
 
-  it('só usa cores do tema e não desfoca o fundo (DESIGN.md P1 e §5.1)', () => {
+  it('só usa tokens de cor com nome e não desfoca o fundo (DESIGN.md P1 e §5.1)', () => {
     const { root } = setup();
-    expect(root.innerHTML).not.toMatch(/white|indigo|rgba|shadow-\[|backdrop-blur/);
+    // Opacidade solta (`bg-ink/10`) também fica de fora: a cor vem inteira do token.
+    expect(root.innerHTML).not.toMatch(
+      /white|indigo|rgba|shadow-\[|backdrop-blur|(bg|border)-[a-z-]+\/\d/
+    );
   });
 });
