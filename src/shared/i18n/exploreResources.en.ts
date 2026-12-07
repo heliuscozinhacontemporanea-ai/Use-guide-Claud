@@ -113,7 +113,10 @@ export const exploreEn: ExploreTranslation = {
     breakfast: 'Breakfast included',
     openNow: 'Open now · closes at {{time}}',
   },
-  tabs: { empty: 'Nothing here yet. Check back soon, new listings come in all the time.' },
+  tabs: {
+    empty: 'Nothing here yet. Check back soon, new listings come in all the time.',
+    loadError: 'We couldn’t load the options right now.',
+  },
   search: {
     label: 'Search',
     destination: 'Where are you going?',

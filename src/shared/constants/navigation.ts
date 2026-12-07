@@ -1,40 +1,19 @@
-import {
-  ArrowRightLeft,
-  BedDouble,
-  Calendars,
-  Compass,
-  GalleryVerticalEnd,
-  LayoutGrid,
-  Luggage,
-  MapPinned,
-  PersonCycling,
-  Tickets,
-  Utensils,
-} from 'lucide-react';
 import type { RouteKey } from '../i18n';
 
 export type NavTab = 'explore' | 'experiences' | 'services';
 
-/** Barra inferior da D37: Explorar · Experiências · Serviços (ícones trocados em 2026-11-30). */
+/** Rotas que viram pílula de filtro numa aba (as da Explorar não têm pílula). */
+export type FilterRouteKey = Exclude<RouteKey, 'explore' | 'guide'>;
+
+/** Barra inferior da D37: Explorar · Experiências · Serviços (os ícones ficam em `src/ui`, §3.2). */
 export const NAVIGATION: ReadonlyArray<{
   tab: NavTab;
   routeKey: RouteKey;
   translationKey: string;
-  icon: typeof Compass;
 }> = [
-  { tab: 'explore', routeKey: 'explore', translationKey: 'navigation.explore', icon: Compass },
-  {
-    tab: 'experiences',
-    routeKey: 'experiences',
-    translationKey: 'navigation.experiences',
-    icon: Tickets,
-  },
-  {
-    tab: 'services',
-    routeKey: 'services',
-    translationKey: 'navigation.services',
-    icon: Luggage,
-  },
+  { tab: 'explore', routeKey: 'explore', translationKey: 'navigation.explore' },
+  { tab: 'experiences', routeKey: 'experiences', translationKey: 'navigation.experiences' },
+  { tab: 'services', routeKey: 'services', translationKey: 'navigation.services' },
 ];
 
 /**
@@ -43,20 +22,20 @@ export const NAVIGATION: ReadonlyArray<{
  */
 export const TAB_FILTERS: Record<
   Exclude<NavTab, 'explore'>,
-  ReadonlyArray<{ routeKey: RouteKey; translationKey: string; icon: typeof Compass }>
+  ReadonlyArray<{ routeKey: FilterRouteKey; translationKey: string }>
 > = {
   experiences: [
-    { routeKey: 'experiences', translationKey: 'navigation.allExperiences', icon: LayoutGrid },
-    { routeKey: 'tours', translationKey: 'navigation.tours', icon: MapPinned },
-    { routeKey: 'events', translationKey: 'navigation.events', icon: Calendars },
-    { routeKey: 'attractions', translationKey: 'navigation.attractions', icon: GalleryVerticalEnd },
+    { routeKey: 'experiences', translationKey: 'navigation.allExperiences' },
+    { routeKey: 'tours', translationKey: 'navigation.tours' },
+    { routeKey: 'events', translationKey: 'navigation.events' },
+    { routeKey: 'attractions', translationKey: 'navigation.attractions' },
   ],
   services: [
-    { routeKey: 'services', translationKey: 'navigation.allServices', icon: LayoutGrid },
-    { routeKey: 'stays', translationKey: 'navigation.accommodations', icon: BedDouble },
-    { routeKey: 'restaurants', translationKey: 'navigation.restaurants', icon: Utensils },
-    { routeKey: 'transfers', translationKey: 'navigation.transfers', icon: ArrowRightLeft },
-    { routeKey: 'rentals', translationKey: 'navigation.rentals', icon: PersonCycling },
+    { routeKey: 'services', translationKey: 'navigation.allServices' },
+    { routeKey: 'stays', translationKey: 'navigation.accommodations' },
+    { routeKey: 'restaurants', translationKey: 'navigation.restaurants' },
+    { routeKey: 'transfers', translationKey: 'navigation.transfers' },
+    { routeKey: 'rentals', translationKey: 'navigation.rentals' },
   ],
 };
 
