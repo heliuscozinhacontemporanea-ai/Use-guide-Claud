@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGuideCatalogStore } from './useGuideCatalogStore';
 import { subscribeGuideCatalog } from '../factory';
+import type { GuideItem } from '../types/guide';
 
 vi.mock('../factory', () => ({
   subscribeGuideCatalog: vi.fn(),
@@ -73,6 +74,54 @@ describe('useGuideCatalogStore', () => {
     expect(state.loading).toBe(false);
     expect(state.error).toBeNull();
 
+    release();
+  });
+
+  it('assinado de novo com dados já na tela, não volta a carregar (P15, P23)', () => {
+    vi.mocked(subscribeGuideCatalog).mockReturnValue(vi.fn());
+    useGuideCatalogStore.setState({
+      items: [{ id: 'item-1', name: 'Hotel Sol' }] as GuideItem[],
+      loading: false,
+    });
+
+    const release = useGuideCatalogStore.getState().acquire();
+
+    expect(subscribeGuideCatalog).toHaveBeenCalledTimes(1);
+    expect(useGuideCatalogStore.getState().loading).toBe(false);
+    expect(useGuideCatalogStore.getState().items).toHaveLength(1);
+    release();
+  });
+
+  it('sem nada ainda, a primeira assinatura carrega', () => {
+    vi.mocked(subscribeGuideCatalog).mockReturnValue(vi.fn());
+    useGuideCatalogStore.setState({ loading: false });
+
+    const release = useGuideCatalogStore.getState().acquire();
+
+    expect(useGuideCatalogStore.getState().loading).toBe(true);
+    release();
+  });
+
+  it('falha devolve a chave de tradução, e "Tentar de novo" assina outra vez (§12.5)', () => {
+    let fail: ((error: Error) => void) | undefined;
+    const unsubscribe = vi.fn();
+    vi.mocked(subscribeGuideCatalog).mockImplementation((_onUpdate, onError) => {
+      fail = onError;
+      return unsubscribe;
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const release = useGuideCatalogStore.getState().acquire();
+    fail?.(new Error('permission-denied'));
+    expect(useGuideCatalogStore.getState()).toMatchObject({
+      loading: false,
+      error: 'explore.loadError',
+    });
+
+    useGuideCatalogStore.getState().retry();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    expect(subscribeGuideCatalog).toHaveBeenCalledTimes(2);
+    expect(useGuideCatalogStore.getState()).toMatchObject({ loading: true, error: null });
     release();
   });
 

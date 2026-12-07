@@ -115,9 +115,9 @@ export const exploreFr: ExploreTranslation = {
     breakfast: 'Petit-déjeuner inclus',
     openNow: 'Ouvert · ferme à {{time}}',
   },
+  loadError: 'Impossible de charger les options pour le moment.',
   tabs: {
     empty: 'Rien pour l’instant. Revenez bientôt, de nouvelles annonces arrivent souvent.',
-    loadError: 'Impossible de charger les options pour le moment.',
   },
   search: {
     label: 'Rechercher',

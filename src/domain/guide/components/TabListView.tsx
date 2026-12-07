@@ -72,7 +72,7 @@ export function TabListView({ tab, routeKey, onSelectItem, renderFavorite }: Tab
       <div className="px-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {error ? (
           <div className="sm:col-span-2">
-            <ListError message={t('explore.tabs.loadError')} onRetry={retry} />
+            <ListError message={t('explore.loadError')} onRetry={retry} />
           </div>
         ) : waiting ? (
           <DelayedFallback>

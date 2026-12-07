@@ -78,7 +78,8 @@ export interface ExploreTranslation {
     deviceOnly: string;
     invalidRange: string;
   };
-  tabs: { empty: string; loadError: string };
+  loadError: string;
+  tabs: { empty: string };
   sections: {
     seeAll: string;
     /** "Ver todas" quando a seção é de palavra feminina (experiências, atrações, dicas). */
@@ -242,9 +243,9 @@ export const explorePtBR: ExploreTranslation = {
     breakfast: 'Café da manhã incluso',
     openNow: 'Aberto agora · fecha às {{time}}',
   },
+  loadError: 'Não foi possível carregar as opções agora.',
   tabs: {
     empty: 'Nada por aqui ainda. Volte logo, sempre entram anúncios novos.',
-    loadError: 'Não foi possível carregar as opções agora.',
   },
   search: {
     label: 'Buscar',

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorState } from '../../../../ui/components/ErrorState';
 import { Skeleton } from '../../../../ui/components/Skeleton';
 import type { GuideItem } from '../../types/guide';
@@ -13,6 +14,7 @@ interface ExploreSectionProps {
   items: GuideItem[];
   featuredIds: ReadonlySet<string>;
   loading: boolean;
+  /** Chave de tradução do erro do catálogo. */
   error: string | null;
   onRetry: () => void;
   onSelectItem: (item: GuideItem) => void;
@@ -37,6 +39,7 @@ export function ExploreSection({
   renderFavorite,
   priority = false,
 }: ExploreSectionProps) {
+  const { t } = useTranslation();
   // Seção sem nada não aparece; só o carregamento e o erro ocupam lugar.
   if (!loading && !error && items.length === 0) return null;
   return (
@@ -44,7 +47,7 @@ export function ExploreSection({
       <SectionTitle title={title} onSeeAll={onSeeAll} seeAllGender={seeAllGender} />
       <div className="px-4 flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory scroll-px-4">
         {error ? (
-          <ErrorState message={error} onRetry={onRetry} />
+          <ErrorState message={t(error)} onRetry={onRetry} />
         ) : loading ? (
           [1, 2].map((i) => (
             <Skeleton key={i} className="w-[280px] shrink-0 aspect-[16/14] rounded-card" />
