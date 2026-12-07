@@ -870,5 +870,5 @@ DESIGN.md: a linha do `FilterPills` entrou na tabela do §7 (autorizada em 2026-
 
 **Implementação (PR #45, publicado em 2026-12-07, merge 9f81079):** `FilterPills` com a escolhida invertida e as outras só com ícone, ícones em `src/ui/components/navigationIcons.ts` e lucide-react 1.88; junto, os débitos B52, B93, B94 e B96.
 
-**Ajuste (aprovado em 2026-12-07, PR #46, débito B97):** depois dos vídeos do responsável, a pílula escolhida se abre só quando a escolha muda (fechar uma folha não mexe mais nos ícones), o nome entra e sai esmaecendo e trocar de pílula não escurece a lista. Com a resposta "sim", entrou junto a troca de aba pela barra inferior na hora, como já pedia o DESIGN.md §9.1; abrir as páginas da Explorar (destino) continua esmaecendo.
+**Ajuste (aprovado em 2026-12-07, PR #46, publicado no merge 0c8263a, débito B97):** depois dos vídeos do responsável, a pílula escolhida se abre só quando a escolha muda (fechar uma folha não mexe mais nos ícones), o nome entra e sai esmaecendo e trocar de pílula não escurece a lista. Com a resposta "sim", entrou junto a troca de aba pela barra inferior na hora, como já pedia o DESIGN.md §9.1; abrir as páginas da Explorar (destino) continua esmaecendo.
 
