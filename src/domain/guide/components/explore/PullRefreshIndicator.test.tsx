@@ -8,8 +8,9 @@ const setup = () => {
   const progress = motionValue(0);
   const { container } = render(<PullRefreshIndicator pull={pull} progress={progress} />);
   const root = container.firstElementChild as HTMLElement;
-  const arc = container.querySelectorAll('circle')[1] as SVGCircleElement;
-  return { pull, progress, root, arc };
+  const ring = (state: 'idle' | 'ready') =>
+    container.querySelector(`[data-ring="${state}"]`) as HTMLElement;
+  return { pull, progress, root, idle: ring('idle'), ready: ring('ready') };
 };
 
 describe('PullRefreshIndicator', () => {
@@ -19,24 +20,30 @@ describe('PullRefreshIndicator', () => {
     expect(root.style.opacity).toBe('0');
   });
 
-  it('o anel é cinza até o limite e fica na cor de destaque quando completa', async () => {
-    const { pull, progress, root, arc } = setup();
+  it('o anel é cinza até o limite e fica verde quando soltar recarrega', async () => {
+    const { pull, progress, root, idle, ready } = setup();
     act(() => {
       pull.set(40);
       progress.set(0.5);
     });
     // O motion escreve o estilo no quadro seguinte.
     await waitFor(() => expect(Number(root.style.opacity)).toBeGreaterThan(0));
-    expect(arc).toHaveClass('stroke-ink-subtle');
+    expect(idle).toHaveClass('bg-ink/10', 'border-ink/20');
+    expect(idle.style.opacity).toBe('1');
+    expect(ready).toHaveClass('bg-accent/40', 'border-accent/70');
+    expect(ready.style.opacity).toBe('0');
     act(() => {
       pull.set(80);
       progress.set(1);
     });
-    expect(arc).toHaveClass('stroke-accent');
+    await waitFor(() => {
+      expect(ready.style.opacity).toBe('1');
+      expect(idle.style.opacity).toBe('0');
+    });
   });
 
-  it('só usa cores do tema (DESIGN.md P1)', () => {
+  it('só usa cores do tema e não desfoca o fundo (DESIGN.md P1 e §5.1)', () => {
     const { root } = setup();
-    expect(root.innerHTML).not.toMatch(/white|indigo|rgba|shadow-\[/);
+    expect(root.innerHTML).not.toMatch(/white|indigo|rgba|shadow-\[|backdrop-blur/);
   });
 });
