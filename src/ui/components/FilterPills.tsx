@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { cn } from '../../shared/utils/cn';
-import { SPRING } from '../motion/tokens';
+import { FADE, SPRING } from '../motion/tokens';
 
 export interface FilterPill<T extends string> {
   value: T;
@@ -64,22 +64,45 @@ export function FilterPills<T extends string>({
             title={iconOnly ? option.label : undefined}
             onClick={() => onChange(option.value)}
             layout={!reduced}
+            layoutDependency={value}
             transition={SPRING}
+            style={{ borderRadius: 9999 }}
             className={cn(
-              'press relative shrink-0 inline-flex items-center justify-center gap-2 min-h-11 rounded-full border text-control font-semibold whitespace-nowrap ring-2 ring-app focus-visible:ring-teal-400/50 focus-visible:outline-none',
+              'press relative overflow-hidden shrink-0 inline-flex items-center justify-center gap-2 min-h-11 rounded-full border text-control font-semibold whitespace-nowrap ring-2 ring-app focus-visible:ring-teal-400/50 focus-visible:outline-none',
               index > 0 && (leansOnPrevious ? '-ml-2' : 'ml-2'),
               iconOnly ? 'w-13 px-0' : 'px-4',
               selected ? 'bg-ink border-ink text-app' : 'bg-surface-solid border-line text-ink'
             )}
           >
-            <motion.span
-              layout={reduced ? false : 'position'}
-              transition={SPRING}
-              className="inline-flex items-center gap-2"
-            >
-              {Icon && <Icon size={20} aria-hidden="true" />}
-              <span className={iconOnly ? 'sr-only' : undefined}>{option.label}</span>
-            </motion.span>
+            {Icon && (
+              <motion.span
+                layout={reduced ? false : 'position'}
+                layoutDependency={value}
+                transition={SPRING}
+                className="inline-flex"
+              >
+                <Icon size={20} aria-hidden="true" />
+              </motion.span>
+            )}
+            <AnimatePresence initial={false} mode="popLayout">
+              {iconOnly ? (
+                <span key="hidden" className="sr-only">
+                  {option.label}
+                </span>
+              ) : (
+                <motion.span
+                  key="label"
+                  layout={reduced ? false : 'position'}
+                  layoutDependency={value}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ ...SPRING, opacity: FADE }}
+                >
+                  {option.label}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </motion.button>
         );
       })}

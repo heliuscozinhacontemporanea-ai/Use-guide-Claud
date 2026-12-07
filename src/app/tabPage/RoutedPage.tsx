@@ -21,6 +21,7 @@ export function RoutedPage({
   bare,
   inert,
   swipe,
+  tabSwitch,
   onSelectItem,
   onOpenSearch,
   onPageMount,
@@ -33,6 +34,8 @@ export function RoutedPage({
   /** Atrás do anúncio aberto: fora do toque, do Tab e do leitor de tela. */
   inert: boolean;
   swipe: SwipeBack;
+  /** Veio de outra aba da barra inferior: troca na hora (DESIGN.md §9.1). */
+  tabSwitch: boolean;
   onSelectItem: (item: GuideItem) => void;
   onOpenSearch: () => void;
   /** A página nova montou, depois de a anterior terminar de sair. */
@@ -50,7 +53,7 @@ export function RoutedPage({
   const follows = moving && draggedKey.current === pageKey;
 
   return (
-    <InstantPageSwapContext.Provider value={swipe.phase === 'leaving'}>
+    <InstantPageSwapContext.Provider value={swipe.phase === 'leaving' || tabSwitch}>
       <AnimatePresence mode="wait">
         <motion.div
           key={pageKey}
