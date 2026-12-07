@@ -1,5 +1,6 @@
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { GlassCard } from './GlassCard';
+import { useTranslation } from 'react-i18next';
+import { BUTTON_SECONDARY } from '../styles/controls';
 
 interface ErrorStateProps {
   message: string;
@@ -7,18 +8,22 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
+  const { t } = useTranslation();
   return (
-    <GlassCard className="p-6 flex flex-col items-center text-center gap-3">
-      <AlertTriangle size={28} className="text-amber-400" />
-      <p className="text-sm text-white/70 leading-relaxed">{message}</p>
+    <div
+      role="alert"
+      className="glassmorphism rounded-card p-6 flex flex-col items-center text-center gap-3"
+    >
+      <AlertTriangle size={28} className="text-warn" aria-hidden="true" />
+      <p className="text-body text-ink-muted">{message}</p>
       <button
+        type="button"
         onClick={onRetry}
-        aria-label="Tentar novamente"
-        className="flex items-center gap-2 px-4 py-2.5 bg-teal-500/10 border border-teal-500/25 rounded-xl text-xs font-bold uppercase tracking-wide text-teal-400 hover:bg-teal-500/20 transition-colors focus-visible:ring-2 focus-visible:ring-teal-400/50"
+        className={`${BUTTON_SECONDARY} inline-flex items-center gap-2`}
       >
-        <RefreshCw size={14} />
-        Tentar novamente
+        <RefreshCw size={16} aria-hidden="true" />
+        {t('common.retry')}
       </button>
-    </GlassCard>
+    </div>
   );
 }
