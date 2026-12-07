@@ -160,9 +160,8 @@ export function AppRouter() {
   useScrollLock(!!selectedItem);
   useScrollLock(isLoginModalOpen && !isMenuOpen);
 
-  const { scrollContainerRef, isScrolled, isPastTitle, savedScrollTop } = useScrollContainer(
-    location.pathname
-  );
+  const { scrollContainerRef, isScrolled, isPastTitle, savedScrollTop, restoreScroll } =
+    useScrollContainer(location.pathname, pageKey);
   const tabPageBack = useTabPageBack(pathFor('explore'));
   // Voltar arrastando da esquerda para a direita (P18), só com a página livre de folhas por cima.
   const swipe = useSwipeBack({
@@ -261,6 +260,7 @@ export function AppRouter() {
                 swipe={swipe}
                 onSelectItem={setSelectedItem}
                 onOpenSearch={search.open}
+                onPageMount={restoreScroll}
               />
             </SearchPillVisibilityContext.Provider>
           )}

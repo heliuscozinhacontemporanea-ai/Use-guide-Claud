@@ -115,7 +115,14 @@ export const exploreFr: ExploreTranslation = {
     breakfast: 'Petit-déjeuner inclus',
     openNow: 'Ouvert · ferme à {{time}}',
   },
-  tabs: { empty: 'Rien pour l’instant. Revenez bientôt, de nouvelles annonces arrivent souvent.' },
+  loadError: 'Impossible de charger les options pour le moment.',
+  offline: {
+    waiting: 'Les options s’afficheront dès le retour de la connexion.',
+    stale: 'Hors connexion. Vous voyez ce qui a déjà été chargé.',
+  },
+  tabs: {
+    empty: 'Rien pour l’instant. Revenez bientôt, de nouvelles annonces arrivent souvent.',
+  },
   search: {
     label: 'Rechercher',
     destination: 'Où allez-vous ?',

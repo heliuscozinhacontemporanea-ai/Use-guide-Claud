@@ -196,13 +196,14 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 | `TextButton` | ações secundárias (tons `ink`, `accent`, `warn`, `danger`) |
 | `INPUT` (`controls.ts`), `E164PhoneField`, `PhoneInputField`, `CodeBoxesInput` | campos; telefone em E.164; código de caixas |
 | `Switch`, `RadioCardGroup`, `SegmentedControl` | liga/desliga; escolha entre cartões; abas em pílula com a ativa invertida |
+| `FilterPills` | filtros de categoria em pílulas: a escolhida invertida, com ícone e nome; as outras só com o ícone (D43) |
 | `Dialog` | toda folha ou diálogo: folha de baixo no celular, em um dos dois tamanhos (`size`: `half` ou `full`, obrigatório; §8), cartão central do `sm:` em diante. Nunca abre por cima de outra folha (§8) |
 | `ConfirmDialog` | confirmação; no lugar de `confirm()` |
 | `Toast` (`sonner`) | retorno curto; no lugar de `alert()` |
 | `DropdownMenu`, `Popover` | menu "…" e conteúdo flutuante |
 | `StatusText` | status como texto com ponto colorido |
 | `StatTile`, `ShortcutTile`, `ListRows` | número com rótulo; atalho com ícone; lista de linhas tocáveis |
-| `Skeleton`, `ListLoading`, `ListEmpty`, `ListError`, `ErrorState` | estados carregando, vazio e erro |
+| `Skeleton`, `ListLoading`, `ListEmpty`, `ListError`, `ErrorState`, `OfflineState`, `OfflineNotice` | estados carregando, vazio, erro e sem internet (sem nada carregado; com o que já carregou) |
 | `MessagePage`, `NotFoundView` | página inteira de mensagem; 404 |
 | `BackButton` | voltar, só com o chevron `<` |
 | `Header`, `PageLayout`, `BottomNav` | estrutura das telas |
@@ -274,7 +275,7 @@ Regras ✅:
 
 **P9 — Animar só o que o navegador compõe barato:** proibido animar `width`, `height`, `top`, `left`, `margin` e `padding`, porque essas animações engasgam no celular. Para expandir e recolher, usar `grid-template-rows` ou o `layout` do motion. ⚠️ A barra do leitor da portaria anima `top`; trocar por `translate`.
 
-**P10 — Movimento num lugar só:** mola, duração e curva vêm de `src/ui/motion/tokens.ts` (`SPRING`, `DURATION`, `EASE`, `RECEDE`, `HERO_*`), e as peças `PushStack` (páginas com barra do topo fixa) e `StackSheet` (folha com o fundo virando cartão) ficam no design system. Ninguém mais escreve duração ou curva solta. ⚠️ Hoje a entrada de página está copiada em `PartnersModal` (B50).
+**P10 — Movimento num lugar só:** mola, duração e curva vêm de `src/ui/motion/tokens.ts` (`SPRING`, `FADE`, `DIALOG_*`, `RECEDE_SHIFT`, `HERO_*` e os números dos gestos), e as peças `PushStack` (páginas com barra do topo fixa) e `StackSheet` (folha com o fundo virando cartão) ficam no design system. Ninguém mais escreve duração ou curva solta. ⚠️ Hoje a entrada de página está copiada em `PartnersModal` (B50).
 
 ### 9.2. Gestos
 
@@ -434,7 +435,6 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 | B49 — controles do mapa, `glassmorphism-vibrant` e variáveis que sobram (o `Skeleton` foi resolvido em 2026-11-30) | P8 |
 | B50 — entrada de página copiada em 3 arquivos; leitor da portaria anima `top` | P9, P10 |
 | B51 — manifesto do app instalado com `#000000` | P16 |
-| B52 — aba guardar rolagem e página, a conferir (gestos e histórico de folhas e páginas resolvidos em 2026-11-30) | P23 |
 | B53 — teclado sem tratamento; menu do sistema no toque longo | P21, P24 |
 | B54 — sem convite de instalação (no iPhone o push não chega sem instalar) | P22 |
 

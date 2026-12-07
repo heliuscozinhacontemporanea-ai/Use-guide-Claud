@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ErrorState } from '../../../../ui/components/ErrorState';
 import { Skeleton } from '../../../../ui/components/Skeleton';
+import { DelayedFallback } from '../../../../ui/lazy/DelayedFallback';
 import type { GuideItem } from '../../types/guide';
 import { SectionTitle } from '../SectionTitle';
 import { ShowcaseCard } from '../ShowcaseCard';
@@ -13,8 +13,6 @@ interface ExploreSectionProps {
   items: GuideItem[];
   featuredIds: ReadonlySet<string>;
   loading: boolean;
-  error: string | null;
-  onRetry: () => void;
   onSelectItem: (item: GuideItem) => void;
   onSponsoredInfo: () => void;
   renderFavorite?: (item: GuideItem) => ReactNode;
@@ -30,25 +28,23 @@ export function ExploreSection({
   items,
   featuredIds,
   loading,
-  error,
-  onRetry,
   onSelectItem,
   onSponsoredInfo,
   renderFavorite,
   priority = false,
 }: ExploreSectionProps) {
-  // Seção sem nada não aparece; só o carregamento e o erro ocupam lugar.
-  if (!loading && !error && items.length === 0) return null;
+  // Seção sem nada não aparece; o erro e o "sem internet" ficam num aviso só, no lugar das seções.
+  if (!loading && items.length === 0) return null;
   return (
     <section className="space-y-2">
       <SectionTitle title={title} onSeeAll={onSeeAll} seeAllGender={seeAllGender} />
       <div className="px-4 flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory scroll-px-4">
-        {error ? (
-          <ErrorState message={error} onRetry={onRetry} />
-        ) : loading ? (
-          [1, 2].map((i) => (
-            <Skeleton key={i} className="w-[280px] shrink-0 aspect-[16/14] rounded-card" />
-          ))
+        {loading ? (
+          <DelayedFallback>
+            {[1, 2].map((i) => (
+              <Skeleton key={i} className="w-[280px] shrink-0 aspect-[16/14] rounded-card" />
+            ))}
+          </DelayedFallback>
         ) : (
           items.map((item, index) => (
             <ShowcaseCard

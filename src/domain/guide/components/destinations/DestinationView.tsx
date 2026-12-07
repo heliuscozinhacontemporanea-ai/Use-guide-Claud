@@ -5,6 +5,7 @@ import { BOTTOM_NAV_CLEARANCE } from '../../../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../../../shared/i18n';
 import { MessagePage } from '../../../../ui/components/MessagePage';
+import { OfflineNotice } from '../../../../ui/components/OfflineState';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { destinationBySlug } from '../../data/destinations';
 import { useGuideCatalog } from '../../hooks/useGuideCatalog';
@@ -17,6 +18,7 @@ import { byOrganicRank } from '../../utils/featuredOrdering';
 import { orderTabListing } from '../../utils/tabListing';
 import { formatTripRange } from '../../utils/tripDates';
 import { listSeed, seededRandom } from '../../utils/visitRandom';
+import { CatalogUnavailable } from '../explore/CatalogUnavailable';
 import { ExploreSection } from '../explore/ExploreSection';
 import { SectionTitle } from '../SectionTitle';
 import { SponsoredInfoSheet } from '../SponsoredInfoSheet';
@@ -48,7 +50,8 @@ export function DestinationView({
   const { t, i18n } = useTranslation();
   const { goTo } = useLocalizedRouting();
   const destination = destinationBySlug(slug);
-  const { items, events, featured, destinationPhotos, loading, error, retry } = useGuideCatalog();
+  const { items, events, featured, destinationPhotos, loading, error, retry, availability } =
+    useGuideCatalog();
   const setContext = useDestinationContextStore((state) => state.setSlug);
   const tripAnswer = useTripAnswerStore((state) => state.answers[slug]);
   const answerTrip = useTripAnswerStore((state) => state.answer);
@@ -103,6 +106,8 @@ export function DestinationView({
     setContext(destination.slug);
     goTo(routeKey);
   };
+  // Sem o catálogo (carregando, erro ou sem internet), "Nenhuma hospedagem" seria falso.
+  const countsKnown = !loading && !error;
   const tiles = [
     { icon: PlaneLanding, title: 'howToGetThere', count: 'transfers', route: 'transfers' },
     { icon: BedDouble, title: 'whereToStay', count: 'stays', route: 'stays' },
@@ -120,6 +125,7 @@ export function DestinationView({
       </header>
 
       <div className="px-4 space-y-3">
+        {availability === 'stale' && <OfflineNotice message={t('explore.offline.stale')} />}
         <img
           src={destinationPhoto(destination, destinationPhotos)}
           alt=""
@@ -167,9 +173,11 @@ export function DestinationView({
                   <span className="block text-control font-semibold text-ink">
                     {t(`explore.destination.${title}`)}
                   </span>
-                  <span className="block text-meta text-ink-muted tabular-nums">
-                    {t(`explore.destination.${count}`, { count: lists.counts[count] })}
-                  </span>
+                  {countsKnown && (
+                    <span className="block text-meta text-ink-muted tabular-nums">
+                      {t(`explore.destination.${count}`, { count: lists.counts[count] })}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>
@@ -177,53 +185,53 @@ export function DestinationView({
         </ul>
       </section>
 
-      <ExploreSection
-        title={t('explore.destination.experiencesIn', {
-          name: destination.name,
-          context: destination.textKey,
-        })}
-        onSeeAll={() => openTab('experiences')}
-        seeAllGender="female"
-        items={lists.experiences.items}
-        featuredIds={lists.experiences.featuredIds}
-        loading={loading}
-        error={error}
-        onRetry={retry}
-        onSelectItem={onSelectItem}
-        onSponsoredInfo={() => setSponsoredInfo(true)}
-        renderFavorite={renderFavorite}
-      />
-      <ExploreSection
-        title={t('explore.destination.servicesIn', {
-          name: destination.name,
-          context: destination.textKey,
-        })}
-        onSeeAll={() => openTab('services')}
-        items={lists.services.items}
-        featuredIds={lists.services.featuredIds}
-        loading={loading}
-        error={error}
-        onRetry={retry}
-        onSelectItem={onSelectItem}
-        onSponsoredInfo={() => setSponsoredInfo(true)}
-        renderFavorite={renderFavorite}
-      />
-      <ExploreSection
-        title={t('explore.destination.tipsIn', {
-          name: destination.name,
-          context: destination.textKey,
-        })}
-        onSeeAll={() => goTo('guide')}
-        seeAllGender="female"
-        items={lists.tips}
-        featuredIds={NO_PAID_SLOTS}
-        loading={loading}
-        error={error}
-        onRetry={retry}
-        onSelectItem={onSelectItem}
-        onSponsoredInfo={() => setSponsoredInfo(true)}
-        renderFavorite={renderFavorite}
-      />
+      {availability === 'error' || availability === 'offline' ? (
+        <CatalogUnavailable error={error} onRetry={retry} />
+      ) : (
+        <>
+          <ExploreSection
+            title={t('explore.destination.experiencesIn', {
+              name: destination.name,
+              context: destination.textKey,
+            })}
+            onSeeAll={() => openTab('experiences')}
+            seeAllGender="female"
+            items={lists.experiences.items}
+            featuredIds={lists.experiences.featuredIds}
+            loading={loading}
+            onSelectItem={onSelectItem}
+            onSponsoredInfo={() => setSponsoredInfo(true)}
+            renderFavorite={renderFavorite}
+          />
+          <ExploreSection
+            title={t('explore.destination.servicesIn', {
+              name: destination.name,
+              context: destination.textKey,
+            })}
+            onSeeAll={() => openTab('services')}
+            items={lists.services.items}
+            featuredIds={lists.services.featuredIds}
+            loading={loading}
+            onSelectItem={onSelectItem}
+            onSponsoredInfo={() => setSponsoredInfo(true)}
+            renderFavorite={renderFavorite}
+          />
+          <ExploreSection
+            title={t('explore.destination.tipsIn', {
+              name: destination.name,
+              context: destination.textKey,
+            })}
+            onSeeAll={() => goTo('guide')}
+            seeAllGender="female"
+            items={lists.tips}
+            featuredIds={NO_PAID_SLOTS}
+            loading={loading}
+            onSelectItem={onSelectItem}
+            onSponsoredInfo={() => setSponsoredInfo(true)}
+            renderFavorite={renderFavorite}
+          />
+        </>
+      )}
 
       <TripQuestionSheet
         open={askTrip}

@@ -34,6 +34,13 @@ export const PAGE_BACK_VELOCITY = 500;
 export const FLICK_MAX_PAUSE_MS = 80;
 /** Puxar a folha para cima estica com resistência. */
 export const OVERDRAG_RESISTANCE = 0.15;
+/**
+ * Puxar para atualizar (P20): o conteúdo anda 42% do que o dedo anda, até 120 px; soltar a partir de
+ * 76 px recarrega a página.
+ */
+export const PULL_REFRESH_RESISTANCE = 0.42;
+export const PULL_REFRESH_MAX_PX = 120;
+export const PULL_REFRESH_THRESHOLD_PX = 76;
 
 /**
  * A mola do efeito anda de 0 a 1 (progresso). Com o repouso padrão ela só termina ~250 ms depois de

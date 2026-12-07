@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Compass, LayoutGrid } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
-import { FilterPills } from './FilterPills';
+import { FilterPills, scrollLeftToShow } from './FilterPills';
 
 describe('FilterPills', () => {
   it('marca a escolhida e avisa a troca', () => {
@@ -20,5 +21,84 @@ describe('FilterPills', () => {
     expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Passeios' }));
     expect(onChange).toHaveBeenCalledWith('b');
+  });
+
+  it('com ícone, a de fora da escolha mostra só o ícone e o nome fica para o leitor de tela (D43)', () => {
+    render(
+      <FilterPills
+        label="Tipo"
+        value="a"
+        onChange={vi.fn()}
+        options={[
+          { value: 'a', label: 'Todas', icon: LayoutGrid },
+          { value: 'b', label: 'Passeios', icon: Compass },
+        ]}
+      />
+    );
+    const chosen = screen.getByRole('button', { name: 'Todas' });
+    const other = screen.getByRole('button', { name: 'Passeios' });
+    expect(chosen).toHaveClass('bg-ink', 'text-app');
+    expect(screen.getByText('Todas')).not.toHaveClass('sr-only');
+    expect(screen.getByText('Passeios')).toHaveClass('sr-only');
+    expect(other).toHaveAttribute('aria-label', 'Passeios');
+    expect(chosen).not.toHaveAttribute('aria-label');
+    expect(other).toHaveAttribute('title', 'Passeios');
+    expect(other).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('sem ícone, todas mostram o nome e a escolhida fica invertida (busca por destino)', () => {
+    render(
+      <FilterPills
+        label="Destino"
+        value="jeri"
+        onChange={vi.fn()}
+        options={[
+          { value: 'all', label: 'Todos' },
+          { value: 'jeri', label: 'Jericoacoara' },
+        ]}
+      />
+    );
+    expect(screen.getByText('Todos')).not.toHaveClass('sr-only');
+    expect(screen.getByRole('button', { name: 'Jericoacoara' })).toHaveClass('bg-ink', 'text-app');
+    expect(screen.getByRole('button', { name: 'Todos' })).not.toHaveAttribute('title');
+  });
+
+  it('a escolhida aparece rolando só a fileira, nunca a página (P23)', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const { rerender } = render(
+      <FilterPills
+        label="Tipo"
+        value="a"
+        onChange={vi.fn()}
+        options={[
+          { value: 'a', label: 'Todas' },
+          { value: 'b', label: 'Passeios' },
+        ]}
+      />
+    );
+    rerender(
+      <FilterPills
+        label="Tipo"
+        value="b"
+        onChange={vi.fn()}
+        options={[
+          { value: 'a', label: 'Todas' },
+          { value: 'b', label: 'Passeios' },
+        ]}
+      />
+    );
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('rolagem da fileira: a menor que deixa a pílula inteira à vista, com a margem', () => {
+    const row = { scrollLeft: 0, clientWidth: 288 } as HTMLElement;
+    const pill = (offsetLeft: number, offsetWidth = 52) =>
+      ({ offsetLeft, offsetWidth }) as HTMLElement;
+    expect(scrollLeftToShow(row, pill(16))).toBe(0);
+    expect(scrollLeftToShow(row, pill(260))).toBe(260 + 52 + 16 - 288);
+    expect(scrollLeftToShow({ scrollLeft: 100, clientWidth: 288 } as HTMLElement, pill(60))).toBe(
+      44
+    );
   });
 });

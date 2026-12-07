@@ -6,27 +6,35 @@ import { i18n } from '../../../../shared/i18n';
 import { useDestinationContextStore } from '../../stores/destinationContextStore';
 import { useTripAnswerStore } from '../../stores/tripAnswerStore';
 import type { GuideItem } from '../../types/guide';
+import type { CatalogAvailability } from '../../utils/catalogAvailability';
 import { DestinationView } from './DestinationView';
 
 const item = (id: string, category: GuideItem['category'], location: string) =>
   ({ id, name: id, description: '', category, image: '', location }) as GuideItem;
 
+const catalogItems = [
+  item('Pousada Sol', 'hotel', 'Jericoacoara'),
+  item('Cozinha Mar', 'restaurant', 'Jericoacoara'),
+  item('Buggy Preá', 'tour', 'Praia do Preá'),
+  item('Peixe do Preá', 'restaurant', 'Praia do Preá'),
+  item('Barco Barrinha', 'tour', 'Barrinha de Baixo'),
+  item('Melhor hora do kite', 'tips', 'Praia do Preá'),
+];
+const retry = vi.fn();
+let catalog: {
+  items: GuideItem[];
+  loading: boolean;
+  error: string | null;
+  availability: CatalogAvailability;
+};
+
 vi.mock('../../hooks/useGuideCatalog', () => ({
   useGuideCatalog: () => ({
-    items: [
-      item('Pousada Sol', 'hotel', 'Jericoacoara'),
-      item('Cozinha Mar', 'restaurant', 'Jericoacoara'),
-      item('Buggy Preá', 'tour', 'Praia do Preá'),
-      item('Peixe do Preá', 'restaurant', 'Praia do Preá'),
-      item('Barco Barrinha', 'tour', 'Barrinha de Baixo'),
-      item('Melhor hora do kite', 'tips', 'Praia do Preá'),
-    ],
+    ...catalog,
     events: [],
     featured: { pools: {}, slots: 0 },
     destinationPhotos: {},
-    loading: false,
-    error: null,
-    retry: vi.fn(),
+    retry,
   }),
 }));
 
@@ -53,6 +61,8 @@ describe('DestinationView (D37 item 6)', () => {
     await i18n.changeLanguage('pt-BR');
     useTripAnswerStore.setState({ answers: {} });
     useDestinationContextStore.setState({ slug: null });
+    catalog = { items: catalogItems, loading: false, error: null, availability: 'ready' };
+    retry.mockClear();
   });
 
   it('na primeira visita pergunta quando a pessoa vem; "Só estou olhando" guarda e fecha', async () => {
@@ -123,5 +133,38 @@ describe('DestinationView (D37 item 6)', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
     await screen.findByRole('dialog', { name: 'Quando você vem à Barrinha de Baixo?' });
+  });
+
+  it('sem internet e nada carregado: um aviso no lugar das três seções e sem os totais (B94)', () => {
+    useTripAnswerStore.setState({ answers: { prea: { kind: 'looking' } } });
+    catalog = { items: [], loading: true, error: null, availability: 'offline' };
+    renderPage('prea');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Sem internetAs opções aparecem assim que a conexão voltar.'
+    );
+    expect(screen.queryByRole('heading', { name: 'Experiências no Preá' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Onde ficar' })).toBeInTheDocument();
+    expect(screen.queryByText(/Nenhuma/)).toBeNull();
+  });
+
+  it('erro do catálogo: um aviso só, com "Tentar novamente"', () => {
+    useTripAnswerStore.setState({ answers: { prea: { kind: 'looking' } } });
+    catalog = { items: [], loading: false, error: 'explore.loadError', availability: 'error' };
+    renderPage('prea');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(retry).toHaveBeenCalledOnce();
+    expect(screen.queryByText(/Nenhuma/)).toBeNull();
+  });
+
+  it('sem internet com o que já carregou: a faixa no alto e as seções continuam (B94)', () => {
+    useTripAnswerStore.setState({ answers: { prea: { kind: 'looking' } } });
+    catalog = { items: catalogItems, loading: false, error: null, availability: 'stale' };
+    renderPage('prea');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Sem internet. Você está vendo o que já foi carregado.'
+    );
+    expect(screen.getByRole('heading', { name: 'Experiências no Preá' })).toBeInTheDocument();
+    expect(screen.getByText('Melhor hora do kite')).toBeInTheDocument();
   });
 });

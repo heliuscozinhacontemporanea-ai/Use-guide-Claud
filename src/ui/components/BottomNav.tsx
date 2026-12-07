@@ -10,6 +10,7 @@ import { Z_INDEX } from '../../shared/constants/zIndex';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import type { RouteKey } from '../../shared/i18n';
 import { cn } from '../../shared/utils/cn';
+import { NAV_TAB_ICONS } from './navigationIcons';
 
 interface BottomNavProps {
   /** Onde a aba estava (pílula e anúncio abertos), para voltar a esse lugar ao trocar de aba (P23). */
@@ -54,6 +55,7 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
       <div className="glassmorphism-vibrant rounded-full h-16 w-full max-w-sm px-2 flex items-center justify-around shadow-xl border-line pointer-events-auto">
         {NAVIGATION.map((item) => {
           const active = activeTab === item.tab;
+          const Icon = NAV_TAB_ICONS[item.tab];
           const place = active ? null : rememberedPlace?.(item.tab);
           const to = place
             ? `${place.destinationSlug ? destinationPathFor(place.destinationSlug) : place.destinationsIndex ? destinationsIndexPath : pathFor(place.routeKey)}${place.search}`
@@ -74,7 +76,7 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
                 active ? 'text-accent' : 'text-ink-muted hover:text-ink'
               )}
             >
-              <item.icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
+              <Icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
               <span className={cn('text-caption', active ? 'font-semibold' : 'font-medium')}>
                 {t(item.translationKey)}
               </span>

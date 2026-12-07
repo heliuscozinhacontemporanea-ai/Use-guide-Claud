@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useTransform } from 'motion/react';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Location } from 'react-router-dom';
 import type { GuideItem } from '../../domain/guide';
@@ -23,6 +23,7 @@ export function RoutedPage({
   swipe,
   onSelectItem,
   onOpenSearch,
+  onPageMount,
 }: {
   location: Location;
   pageKey: string;
@@ -34,6 +35,8 @@ export function RoutedPage({
   swipe: SwipeBack;
   onSelectItem: (item: GuideItem) => void;
   onOpenSearch: () => void;
+  /** A página nova montou, depois de a anterior terminar de sair. */
+  onPageMount: () => void;
 }) {
   const { t } = useTranslation();
   const transform = useTransform(swipe.offset, (q) =>
@@ -58,6 +61,7 @@ export function RoutedPage({
             follows && 'shadow-[-8px_0_24px_rgba(0,0,0,0.12)]'
           )}
         >
+          <PageMounted onMount={onPageMount} />
           <PageFrame bare={bare}>
             {titleKey && <ScreenTitle>{t(titleKey)}</ScreenTitle>}
             <AppRoutes
@@ -70,4 +74,12 @@ export function RoutedPage({
       </AnimatePresence>
     </InstantPageSwapContext.Provider>
   );
+}
+
+/** Avisa antes da primeira pintura que a página montou (a rolagem guardada volta sem piscar). */
+function PageMounted({ onMount }: { onMount: () => void }) {
+  useLayoutEffect(() => {
+    onMount();
+  }, [onMount]);
+  return null;
 }

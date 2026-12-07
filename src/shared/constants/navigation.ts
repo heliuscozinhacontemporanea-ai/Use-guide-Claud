@@ -1,28 +1,19 @@
-import { Compass, Luggage, Tickets } from 'lucide-react';
 import type { RouteKey } from '../i18n';
 
 export type NavTab = 'explore' | 'experiences' | 'services';
 
-/** Barra inferior da D37: Explorar · Experiências · Serviços (ícones trocados em 2026-11-30). */
+/** Rotas que viram pílula de filtro numa aba (as da Explorar não têm pílula). */
+export type FilterRouteKey = Exclude<RouteKey, 'explore' | 'guide'>;
+
+/** Barra inferior da D37: Explorar · Experiências · Serviços (os ícones ficam em `src/ui`, §3.2). */
 export const NAVIGATION: ReadonlyArray<{
   tab: NavTab;
   routeKey: RouteKey;
   translationKey: string;
-  icon: typeof Compass;
 }> = [
-  { tab: 'explore', routeKey: 'explore', translationKey: 'navigation.explore', icon: Compass },
-  {
-    tab: 'experiences',
-    routeKey: 'experiences',
-    translationKey: 'navigation.experiences',
-    icon: Tickets,
-  },
-  {
-    tab: 'services',
-    routeKey: 'services',
-    translationKey: 'navigation.services',
-    icon: Luggage,
-  },
+  { tab: 'explore', routeKey: 'explore', translationKey: 'navigation.explore' },
+  { tab: 'experiences', routeKey: 'experiences', translationKey: 'navigation.experiences' },
+  { tab: 'services', routeKey: 'services', translationKey: 'navigation.services' },
 ];
 
 /**
@@ -31,7 +22,7 @@ export const NAVIGATION: ReadonlyArray<{
  */
 export const TAB_FILTERS: Record<
   Exclude<NavTab, 'explore'>,
-  ReadonlyArray<{ routeKey: RouteKey; translationKey: string }>
+  ReadonlyArray<{ routeKey: FilterRouteKey; translationKey: string }>
 > = {
   experiences: [
     { routeKey: 'experiences', translationKey: 'navigation.allExperiences' },

@@ -9,11 +9,28 @@ interface GuideCatalogState {
   featured: FeaturedListings;
   destinationPhotos: Record<string, string>;
   loading: boolean;
+  /** Chave de tradução do erro (AGENTS.md §12.5); a tela traduz. */
   error: string | null;
   subscriberCount: number;
   catalogUnsubscribe: (() => void) | null;
   acquire: () => () => void;
   retry: () => void;
+}
+
+const CATALOG_LOAD_ERROR = 'explore.loadError';
+
+type SetCatalog = (partial: Partial<GuideCatalogState>) => void;
+
+function openCatalog(set: SetCatalog) {
+  return subscribeGuideCatalog(
+    ({ items, events, featured, destinationPhotos }) => {
+      set({ items, events, featured, destinationPhotos, loading: false, error: null });
+    },
+    (error) => {
+      console.error('[GuideCatalogStore]', error);
+      set({ loading: false, error: CATALOG_LOAD_ERROR });
+    }
+  );
 }
 
 export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
@@ -28,36 +45,16 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
 
   acquire: () => {
     const current = get();
-    set({
-      subscriberCount: current.subscriberCount + 1,
-    });
+    set({ subscriberCount: current.subscriberCount + 1 });
 
     if (current.subscriberCount === 0) {
-      const unsubscribe = subscribeGuideCatalog(
-        ({ items, events, featured, destinationPhotos }) => {
-          set({
-            items,
-            events,
-            featured,
-            destinationPhotos,
-            loading: false,
-            error: null,
-          });
-        },
-        (error) => {
-          console.error('[GuideCatalogStore]', error);
-          set({
-            loading: false,
-            error: 'Não foi possível carregar o conteúdo do guia agora.',
-          });
-        }
-      );
-
+      // Assinado de novo (a pessoa voltou a uma tela do guia): o que já chegou continua na tela,
+      // sem piscar o skeleton (P15, P23).
       set({
-        catalogUnsubscribe: unsubscribe,
-        loading: true,
+        loading: current.items.length === 0 && current.events.length === 0,
         error: null,
       });
+      set({ catalogUnsubscribe: openCatalog(set) });
     }
 
     let released = false;
@@ -71,16 +68,11 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
 
       if (nextCount === 0) {
         state.catalogUnsubscribe?.();
-        set({
-          subscriberCount: 0,
-          catalogUnsubscribe: null,
-        });
+        set({ subscriberCount: 0, catalogUnsubscribe: null });
         return;
       }
 
-      set({
-        subscriberCount: nextCount,
-      });
+      set({ subscriberCount: nextCount });
     };
   },
 
@@ -98,29 +90,7 @@ export const useGuideCatalogStore = create<GuideCatalogState>((set, get) => ({
     });
 
     if (current.subscriberCount > 0) {
-      const unsubscribe = subscribeGuideCatalog(
-        ({ items, events, featured, destinationPhotos }) => {
-          set({
-            items,
-            events,
-            featured,
-            destinationPhotos,
-            loading: false,
-            error: null,
-          });
-        },
-        (error) => {
-          console.error('[GuideCatalogStore]', error);
-          set({
-            loading: false,
-            error: 'Não foi possível carregar o conteúdo do guia agora.',
-          });
-        }
-      );
-
-      set({
-        catalogUnsubscribe: unsubscribe,
-      });
+      set({ catalogUnsubscribe: openCatalog(set) });
     }
   },
 }));

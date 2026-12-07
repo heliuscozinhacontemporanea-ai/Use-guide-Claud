@@ -128,6 +128,8 @@ export interface TranslationResource {
     /** Nome da área de avisos para o leitor de tela (B66). */
     notificationsArea: string;
     retry: string;
+    /** Título do estado sem internet (DESIGN.md §8). */
+    offline: string;
     /** Selo "Use Guide Verificado" explicado ao toque (D11). */
     seal: {
       label: string;
@@ -402,6 +404,7 @@ const ptBR: TranslationResource = {
     loading: 'Carregando…',
     cancel: 'Cancelar',
     retry: 'Tentar novamente',
+    offline: 'Sem internet',
     confirm: 'Confirmar',
     close: 'Fechar',
     notificationsArea: 'Avisos',
