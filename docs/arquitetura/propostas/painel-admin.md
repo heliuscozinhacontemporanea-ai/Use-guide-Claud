@@ -1,5 +1,7 @@
 # Proposta · Console da equipe (painel admin, versão 3)
 
+> **Aprovada em 2026-12-07 (D44):** os 22 pontos na opção recomendada e as regras 1 a 12, já aplicadas no AGENTS.md e no DESIGN.md. Implementação pela fila (`fila.md`, seção 1, item 13).
+
 Pedidos do responsável do produto em 2026-12-07. O primeiro trouxe uma referência: o console interno de um marketplace grande de hospedagem. O segundo pediu três coisas:
 
 * todas as telas possíveis;

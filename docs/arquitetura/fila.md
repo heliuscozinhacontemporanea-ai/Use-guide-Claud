@@ -17,6 +17,7 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
 | 11 | **D40 · código do painel dividido por segmento** (a moldura, os segmentos do servidor, a pré-carga no toque e o marcador foram publicados em 2026-12-05, PR #43) | PR próprio, com medição antes e depois | D40 |
 | 12 | **D42 · Aviso da central abre o item como página dela** (opção A de 2026-12-05) e "Receber ingresso" como página da mesma folha | Prints do fluxo antes do código; PR próprio | D42, B92 |
+| 13 | **D44 · Console da equipe**, fases 0 a 7 (`propostas/painel-admin.md`, seção 9). Fase 0: `staff` e `audit`, tenant da equipe com TOTP (B74), site próprio, `requireStaff`, convite, pessoas, grupos e papéis | **Antes de ligar o Identity Platform:** conferir o preço e se a mudança pode ser desfeita, e confirmar com o responsável (ponto 3). Os prints das telas já existem; telas que mudarem na implementação ganham print novo antes do código | D44, B74 |
 
 Publicados em 2026-12-07 (PR #46, merge 0c8263a): B97 — os ícones das pílulas não pulam ao fechar uma folha arrastando, trocar de pílula não escurece a lista nem recarrega as fotos, e trocar de aba pela barra inferior troca na hora (DESIGN.md §9.1); abrir as páginas da Explorar continua esmaecendo
 
@@ -67,7 +68,7 @@ Cada proposta é apresentada antes de qualquer código; a implementação só co
 | 8D | **v3 · fase D · Minha viagem:** roteiro por dia, sugestões e convite | Em aberto |
 | 8E | **v3 · fase E · Depois da viagem:** avaliação no fim do serviço e resumo da viagem | Em aberto |
 | 8F | **v3 · fase F · Publicidade** (fases 2 e 3 da v1): campanhas pagas e o patrocinado pago dividindo as posições das vagas | Em aberto; mexe com dinheiro (AGENTS.md §15) |
-| 9 | **Console da equipe** (painel admin, versão 3): 17 ferramentas com o nome da função (Início, Casos, Busca, Financeiro, …), traduzidas nos 3 idiomas; 22 papéis em 4 camadas concedidos por grupo; filas de casos com prazo, passar adiante, quatro olhos e Auditoria com motivo e registro de leitura; comparação com Airbnb, Stripe, Zendesk, Salesforce, Google, Shopify, Meta e casos de abuso de acesso; 128 telas (`propostas/painel-admin.md`, prints em `propostas/painel-admin/`) | Versão 3 apresentada em 2026-12-07; aguardando os pontos 1 a 22 e as regras 1 a 12 (AGENTS.md e DESIGN.md, §15) |
+| 9 | **Console da equipe** (painel admin, versão 3): 17 ferramentas com o nome da função (Início, Casos, Busca, Financeiro, …), traduzidas nos 3 idiomas; 22 papéis em 4 camadas concedidos por grupo; filas de casos com prazo, passar adiante, quatro olhos e Auditoria com motivo e registro de leitura; comparação com Airbnb, Stripe, Zendesk, Salesforce, Google, Shopify, Meta e casos de abuso de acesso; 128 telas (`propostas/painel-admin.md`, prints em `propostas/painel-admin/`) | Aprovada em 2026-12-07 (D44); implementação na seção 1 |
 
 ### Proposta 2 · Termos no cadastro comum e "Sou o dono"
 

@@ -872,3 +872,47 @@ DESIGN.md: a linha do `FilterPills` entrou na tabela do §7 (autorizada em 2026-
 
 **Ajuste (aprovado em 2026-12-07, PR #46, publicado no merge 0c8263a, débito B97):** depois dos vídeos do responsável, a pílula escolhida se abre só quando a escolha muda (fechar uma folha não mexe mais nos ícones), o nome entra e sai esmaecendo e trocar de pílula não escurece a lista. Com a resposta "sim", entrou junto a troca de aba pela barra inferior na hora, como já pedia o DESIGN.md §9.1; abrir as páginas da Explorar (destino) continua esmaecendo.
 
+
+## D44 — Console da equipe (aprovada em 2026-12-07)
+
+Pedidos do responsável em 2026-12-07: reformular o painel admin a partir da referência do console interno de um marketplace grande de hospedagem, com todas as telas possíveis, pensado para uma equipe de 1 a 5.000 pessoas em que cada grupo recebe o seu papel, com camadas e um jeito claro de passar o trabalho adiante; depois, os nomes reais das ferramentas e a comparação com as grandes plataformas. Proposta na versão 3, em `propostas/painel-admin.md`, com 128 telas e 20 pranchas em `propostas/painel-admin/`. Aprovada com a resposta "Aprovado o recomendado dos 22 pontos, aprovado as alterações de regras".
+
+**O console:** "Console da equipe", em site próprio, com 17 ferramentas com o nome da função, traduzidas nos 3 idiomas (Início, Casos, Busca, Financeiro, Confiança, Catálogo, Parceiros, Comunicação, Procedimentos, Qualidade, Turnos, Relatórios, Sistema, Configurações, Equipe, Auditoria e Privacidade); 22 papéis em 4 camadas, concedidos a grupos com escopo e validade; filas de casos com prazo, passar adiante, aprovação por uma segunda pessoa e Auditoria com motivo e registro de leitura.
+
+**Pontos (todos na opção recomendada):**
+
+1. Papéis, grupos e concessões desde a fase 0, mesmo com uma pessoa; o Responsável recebe todos os papéis.
+2. Console em endereço próprio (subdomínio `console` do Hosting, com o rewrite `/api/**`).
+3. Login da equipe num tenant próprio do Identity Platform, com e-mail, senha, TOTP e convite. **Antes de ligar,** a fase 0 confere o preço do Identity Platform e se a mudança do projeto pode ser desfeita, e confirma com o responsável (§15.3 e §15.5).
+4. "Pedir ajuda" no app, com conversa do caso e pedido de informação ao parceiro, na fase 3.
+5. Falhas de reembolso e de repasse viram casos (com o estado de falha gravado).
+6. Avisos à equipe: central no console e push no navegador para quem ligar.
+7. Contestações viram casos, com o prazo do Stripe gravado pelo webhook.
+8. Para fora, só os prazos já decididos (5 dias, 3 dias, o do Stripe, 24 h da dívida, 15 dias da LGPD); os demais são metas internas em Configurações.
+9. Bloquear comprador por fraude confirmada, na fase 4: sai de todos os aparelhos, reservas e ingressos futuros cancelados com reembolso integral, aviso com o motivo e revisão pelo "Pedir ajuda"; bloquear e desbloquear ficam na Auditoria.
+10. Regras de dinheiro e de política só leitura em Configurações; mudar continua sendo decisão e publicação.
+11. Chaves de funções só na fase 7, se houver necessidade.
+12. Alçadas: reembolso até R$ 500 (Atendimento 1), R$ 2.000 (Atendimento 2) e R$ 5.000 (Líder de atendimento); cancelar a multa de força maior até R$ 2.000 (Parcerias) e R$ 5.000 (Líder de parcerias); perdoar dívida até R$ 200 (Analista financeiro); acima disso, o Aprovador financeiro, e a partir de R$ 20.000 também uma segunda pessoa. Ajustáveis em Configurações.
+13. Vendas futuras de parceiro suspenso: escolha no caso; o Analista de confiança propõe, e cancelar exige o Líder de confiança e o Aprovador financeiro.
+14. Denunciar anúncio, avaliação e perfil, com os motivos da D19 mais "anúncio enganoso", na fase 4.
+15. Fases na ordem abaixo.
+16. Equipe de uma pessoa: a nova segunda etapa, marcada na Auditoria, vale como a segunda pessoa.
+17. Auditoria: 5 anos para decisões e acessos, 1 ano para leituras.
+18. Fornecedores como organizações: o modelo nasce pronto, sem nenhum até haver contrato e acordo de tratamento de dados.
+19. Sem e-mail nem WhatsApp integrados por enquanto; "Registrar contato" manual.
+20. Sinais da Confiança por regras simples, sem modelo de risco, na fase 4.
+21. Nomes: "Console da equipe" e as ferramentas com o nome da função.
+22. Mostrar ao titular quando a equipe abriu os dados dele: não agora; reavaliar depois da fase 6.
+
+**Regras:** as regras 1 a 12 da seção 10 da proposta entraram no mesmo dia no AGENTS.md (§1 domínios `staff`, `casework`, `audit`, `opsconfig` e `privacy`; §2.1; §2.2 item 1; §5.4; §7.3 item 4; §7.5; §7.6; §7.9; §7.10 "Papéis da equipe" e "Contas da equipe"; §7.11 novo, "Equipe e console") e no DESIGN.md §12 (console em `lg:` em diante).
+
+**Fases** (cada uma em um ou mais PRs, com prints antes do código onde a tela muda):
+
+* **0 · Fundações:** `staff` e `audit`, tenant da equipe com TOTP (resolve o B74), site próprio, `requireStaff`, convite, primeiro acesso, pessoas, grupos e papéis.
+* **1 · Casos:** `casework` com as filas que já existem, "Próximo caso", passar adiante, quatro olhos e motivo.
+* **2 · Dinheiro:** Financeiro, contestações, falhas de reembolso e repasse, conciliação e avisos à equipe.
+* **3 · Atendimento:** Busca com fichas e registro de leitura, "Pedir ajuda", "Registrar contato", respostas prontas e Procedimentos.
+* **4 · Confiança, catálogo e parceiros:** as abas antigas saem e o `/admin` sai.
+* **5 · Operação da equipe:** Turnos, Qualidade, Relatórios e Sistema, com teste de carga.
+* **6 · Governança:** Configurações versionadas, Privacidade, organizações, revisão trimestral e emergência.
+* **7 · Só se aprovados:** chaves de funções, revelar dado e e-mail ou WhatsApp integrados.

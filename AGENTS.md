@@ -37,7 +37,12 @@ O **Use Guide** é um guia turístico e marketplace (referência de mercado: Tri
 | Venda de passeios, aluguel (ex: quadriciclo), translado, entradas de atrações privadas | `bookings` (§9.3) |
 | Pagamentos, Stripe Connect, repasse ao parceiro, taxa da plataforma | `payment` |
 | Parceiros/estabelecimentos (cadastro, verificação, planos) | `partners` |
-| Planos de assinatura e administração | `admin` |
+| Planos de assinatura | `admin` |
+| Equipe, papéis e acesso | `staff` |
+| Casos, filas, procedimentos e respostas prontas | `casework` |
+| Registro da equipe (Auditoria) | `audit` |
+| Configuração da operação | `opsconfig` |
+| Pedidos de titulares, de autoridades e incidentes | `privacy` |
 | Usuários e perfis públicos | `users` |
 | Avaliações (somente após uso verificado, quando aplicável) | `reviews` |
 | Favoritos | `favorites` |
@@ -66,7 +71,7 @@ O código DEVE funcionar **sem alterações** nos dois ambientes. Nenhuma funcio
 | Node.js | 26 (Functions: 24) | 26 no Cloud Run; 24 nas Functions (D29) |
 | `NODE_ENV` | ≠ `production` | `production` |
 | Porta | `PORT` ou `3000` | `process.env.PORT` (definida pelo Cloud Run) |
-| Frontend | Servido pelo Vite middleware do mesmo Express | Firebase Hosting (CDN) com rewrite `/api/**` → Cloud Run |
+| Frontend | Servido pelo Vite middleware do mesmo Express | Firebase Hosting (CDN) com rewrite `/api/**` → Cloud Run; o console da equipe em site próprio do Hosting (subdomínio `console`), com o mesmo rewrite |
 | Firestore | Emulador ou `FIRESTORE_DATABASE_ID` do projeto | `FIRESTORE_DATABASE_ID` de produção |
 | Segredos | `.env` local, fora do git, só com chaves de teste | Secret Manager montado como variável de ambiente no Cloud Run |
 | Credenciais Admin SDK | **ADC** (`gcloud auth application-default login`) ou emuladores; nunca chave JSON | **ADC** — conta de serviço anexada ao Cloud Run |
@@ -75,7 +80,7 @@ O código DEVE funcionar **sem alterações** nos dois ambientes. Nenhuma funcio
 
 ### 2.2. Regras obrigatórias
 
-1. Toda configuração DEVE vir de variáveis de ambiente documentadas em `.env.example`. Variável nova sem entrada no `.env.example` = PR incompleto.
+1. Toda configuração DEVE vir de variáveis de ambiente documentadas em `.env.example`. Variável nova sem entrada no `.env.example` = PR incompleto. Exceção: a configuração da operação da equipe (alçadas, prazos internos, distribuição de casos, limites de uso e turnos) fica em Configurações, versionada, com vigência, aprovação de duas pessoas (quem propõe e o líder da área ou o Responsável) e histórico na Auditoria. Taxas, preços, prazos e políticas que o comprador ou o parceiro veem continuam em variáveis de ambiente e decisão.
 2. Variáveis expostas ao navegador DEVEM ter prefixo `VITE_` e conter **somente** valores públicos (chave publicável do Stripe, config do Firebase Web). Segredos NUNCA usam `VITE_`.
 3. Detecção de ambiente DEVE ser centralizada (uma função/módulo de config), nunca espalhada com `host.includes(...)` em vários arquivos.
 4. Adapters DEVEM inicializar SDKs de forma preguiçosa (*lazy*): a importação de um módulo NÃO DEVE abrir conexões, ler segredos obrigatórios nem lançar exceção. Falta de configuração DEVE falhar na primeira chamada, com mensagem clara.
@@ -266,7 +271,7 @@ favorites┤
 insights ┼──► guide · events ◄── ticketing ◄── (application) ──► payment
 partners ┘                                     bookings ──► payment
 notifications  (folha: não importa nenhum domínio; recebe dados por parâmetro)
-users · admin · climawind · seo  (folhas)
+users · admin · climawind · seo · staff · casework · audit · opsconfig · privacy  (folhas; o console é composto em `server/application/usecases/console/`)
 ```
 
 4. `payment` é folha de negócio: NÃO DEVE conhecer `ticketing`, `bookings`, `partners` ou `admin`. Quem conhece "pedido de ingresso" ou "plano" é o Application UseCase que chama `payment`.
@@ -347,7 +352,7 @@ Documentos lidos pelo cliente DEVEM ser **projeções públicas** (ex: `publicPr
 1. **Frontend:** formulários com React Hook Form + `zodResolver`. É só UX — não é controle de segurança.
 2. **App Check:** obrigatório em produção para `/api/*` (exceto webhooks, health e jobs internos autenticados).
 3. **Autenticação:** `verifyIdToken` com `checkRevoked: true` em operações sensíveis (pagamento, exclusão de conta, mudança de papel).
-4. **Autorização:** papel vindo de **custom claims** ou do documento do usuário lido no servidor; nunca do body. Toda operação em recurso DEVE checar posse (`ownerId === uid`) ou papel `admin`.
+4. **Autorização:** papel vindo de **custom claims** ou do documento do usuário lido no servidor; nunca do body. Toda operação em recurso DEVE checar posse (`ownerId === uid`) ou a permissão da equipe para aquela ação, dentro do escopo dela (`requireStaff`).
 5. **Validação:** `schema.safeParse()` em `body`, `params` e `query`; falha → `400` com `VALIDATION_ERROR`.
 6. **DTO:** allowlist de campos; campos como `isAdmin`, `isVerified`, `status`, `price`, `ownerId`, `partnerId` NUNCA vêm do cliente sem regra explícita.
 7. **Firestore Rules:** `default deny`; cada coleção nova DEVE nascer com regra e teste. Coleções só de backend: `allow read, write: if false`.
@@ -369,6 +374,7 @@ Documentos lidos pelo cliente DEVEM ser **projeções públicas** (ex: `publicPr
 * PII NUNCA em logs, metadata do Stripe, analytics ou URLs.
 * O usuário DEVE conseguir exportar e excluir seus dados (`deleteUserAccountApplicationUseCase` é o ponto de entrada da exclusão e DEVE cobrir todos os domínios).
 * Dados financeiros e fiscais têm retenção legal: exclusão de conta DEVE anonimizar (e não apagar) registros de transação.
+* A Auditoria guarda decisões, mudanças de acesso e de configuração por 5 anos, e leituras de ficha por 1 ano. Depois, as entradas são apagadas por job. Nenhuma entrada é editada.
 * Incidente com dado pessoal DEVE ser comunicado ao responsável do produto imediatamente; a comunicação à ANPD e aos titulares segue a Resolução CD/ANPD nº 15/2024.
 
 ### 7.6. Classificação de dados
@@ -378,8 +384,8 @@ Todo campo novo DEVE ser classificado antes de ser persistido. A classe define o
 | Classe | Exemplos | Leitura pelo cliente | Proteção obrigatória |
 |---|---|---|---|
 | **Pública** | nome do estabelecimento, fotos, preço exibido, avaliações, eventos publicados | direto do Firestore (§6.2) | integridade (escrita só pelo backend) |
-| **Interna** | contadores, status operacionais, logs de auditoria | só via API (admin/dono) | rules `if false` + autorização no backend |
-| **Confidencial (PII)** | e-mail, telefone, nome completo, endereço, data de nascimento, foto de perfil privada | só o próprio titular, via API ou documento próprio com rule | minimização, nunca em logs/metadata, mascaramento na exibição |
+| **Interna** | contadores, status operacionais, logs de auditoria | só via API (equipe com a permissão ou dono) | rules `if false` + autorização no backend |
+| **Confidencial (PII)** | e-mail, telefone, nome completo, endereço, data de nascimento, foto de perfil privada | só o próprio titular, via API ou documento próprio com rule | minimização, nunca em logs/metadata, mascaramento na exibição; **no console da equipe, só o papel Privacidade revela um campo, com motivo, por 5 minutos, e cada revelação fica na Auditoria; dado Restrito nunca é revelado no console** |
 | **Restrita (PII sensível)** | CPF, CNPJ de pessoa física (MEI), documentos de identidade, comprovantes de verificação | nunca em texto puro; exibir mascarado (`***.***.***-12`) | **criptografia em nível de campo** + *blind index* (§7.7) |
 | **Segredos** | chaves de API, `STRIPE_*`, PEMs, chaves HMAC, tokens de job | nunca | Secret Manager, rotação (§7.8) |
 | **Dados de cartão / bancários** | número do cartão, CVV, conta bancária do parceiro | nunca | **proibido armazenar**: ficam no Stripe (Payment Element e Connect onboarding) |
@@ -445,6 +451,7 @@ Regras:
 | Canal | Transporte | Autenticação | Regras |
 |---|---|---|---|
 | Navegador → Firebase Hosting (site e `/api/**`) | HTTPS, TLS ≥ 1.2, certificado gerenciado | ID Token no header `Authorization` + App Check | HSTS `max-age=63072000; includeSubDomains`; sem conteúdo misto; tokens nunca na URL/query |
+| Navegador → console da equipe | HTTPS, TLS ≥ 1.2 | ID Token do tenant da equipe com segunda etapa + App Check | site e bundle separados do app; CSP própria, sem origens de pagamento |
 | Firebase Hosting → Cloud Run | HTTPS na rede do Google | a mesma da requisição original | o backend revalida tudo; não confiar em headers de proxy além de `X-Forwarded-For` tratado por `trust proxy` |
 | Acesso direto `*.run.app` | HTTPS | a mesma | páginas redirecionam para o domínio canônico; `/api` e `/internal` exigem autenticação |
 | Navegador → Firestore/Auth/Storage (Client SDK) | HTTPS/WebSocket TLS | ID Token + App Check | só leituras permitidas pelo §6.2 |
@@ -473,9 +480,9 @@ Regras obrigatórias:
 | A04 Design inseguro | funcionalidades com dinheiro ou PII DEVEM ter modelagem de ameaças curta no PR (quem ataca, o quê, como bloqueamos) |
 | A05 Configuração insegura | CSP sem origens desnecessárias; erros sem `err.message` interno para o cliente (o handler global do `server.ts` hoje devolve `err.message` — débito); nada de rotas de debug em produção |
 | A06 Componentes vulneráveis | `npm audit` nos gates; atualizações de segurança semanais; lockfile versionado |
-| A07 Falhas de autenticação | e-mail verificado antes de comprar ou virar parceiro; **MFA obrigatório para admin** (Identity Platform); revogar sessões (`revokeRefreshTokens`) ao trocar senha, perder papel ou excluir conta |
+| A07 Falhas de autenticação | e-mail verificado antes de comprar ou virar parceiro; **segunda etapa (TOTP) obrigatória para toda conta da equipe**, pedida de novo antes de decisão de dinheiro quando a entrada tiver mais de 1 h (Identity Platform); revogar sessões (`revokeRefreshTokens`) ao trocar senha, perder papel, ser desligado ou excluir conta |
 | A08 Integridade de dados e software | assinatura de webhooks; builds a partir do lockfile; nenhum script de terceiros fora da CSP |
-| A09 Falhas de log e monitoramento | log de auditoria (quem, o quê, quando, de onde) para ações de admin, mudanças de preço, reembolsos e mudanças de papel; alertas para picos de `401/403/429` e falhas de webhook |
+| A09 Falhas de log e monitoramento | log de auditoria (quem, o quê, quando, de onde **e por quê**) para ações da equipe, mudanças de preço, reembolsos e mudanças de papel; **decisão da equipe sobre dinheiro, conta, acesso ou conteúdo de terceiros exige motivo de uma lista fechada, com nota opcional que fica só no registro;** **abrir no console da equipe a ficha de uma pessoa, de um estabelecimento, de um pedido ou de uma reserva também fica no registro (quem abriu, qual ficha, quando e por quê), sem PII no registro; abrir sem caso ligado pede motivo;** alertas para picos de `401/403/429` e falhas de webhook |
 | A10 SSRF | §7.9 regra 2 |
 
 **Uploads (foto de perfil, fotos de itens, documentos de verificação):**
@@ -485,9 +492,16 @@ Regras obrigatórias:
 * Limite de tamanho no servidor; reprocessar imagens (redimensionar e regravar) removendo **metadados EXIF, incluindo localização GPS**.
 * Nome de arquivo gerado pelo servidor (aleatório); documentos de verificação em caminho privado, nunca públicos.
 
-**Papel de admin:** a custom claim `admin` só é concedida por script operacional auditado ou pelo console, nunca por endpoint da API.
+**Papéis da equipe:** os papéis da equipe são definidos no código, cada um com uma lista fechada de permissões. O console da equipe concede papéis a grupos, com escopo e validade, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11). A custom claim `admin` (Responsável do produto, todas as permissões) só é concedida por script operacional auditado, nunca por endpoint da API.
+
+**Contas da equipe:** a equipe entra no console da equipe com conta própria, num tenant separado do Identity Platform (ou pelo provedor do Google Workspace da organização), criada só por convite. Conta de comprador ou de parceiro nunca recebe papel da equipe. Desligar revoga sessões e papéis na hora.
 
 **Continuidade:** Firestore com *point-in-time recovery* ou exportação agendada; restauração testada pelo menos uma vez por trimestre.
+
+
+### 7.11. Equipe e console
+
+Ninguém aprova a própria proposta nem concede papel acima do seu. Exigem a aprovação de uma segunda pessoa: decisão acima da alçada, concessão da camada 2 em diante, mudança em Configurações, suspensão de parceiro com vendas futuras, mudança de preço de plano, acesso de emergência (1 h, sem renovar), exportação com dado pessoal e aviso a todos os parceiros. A aprovação mostra exatamente o que será executado, e a proposta não muda depois de enviada. Quem concede acesso não aprova dinheiro, e o Auditor só lê. A pessoa da equipe declara as próprias contas e negócios no Use Guide, e o console não entrega caso nem abre ficha ligados a eles. Enquanto só uma pessoa tiver o papel que aprova, a aprovação é a própria pessoa com nova segunda etapa, marcada na Auditoria. Ninguém da equipe troca o e-mail, a senha ou o telefone de entrada de outra pessoa, nem entra no app como ela; a recuperação de conta é feita pela própria pessoa.
 
 ---
 
