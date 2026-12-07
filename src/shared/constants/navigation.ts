@@ -71,6 +71,16 @@ export function screenTitleKey(routeKey: RouteKey | null): string | null {
   return tab ? SCREEN_TITLE_KEY[tab] : null;
 }
 
+/** Aba acesa na barra inferior: a lista dos destinos e a página do destino ficam na Explorar (D37 item 6). */
+export function activeTabOf(place: {
+  routeKey: RouteKey | null;
+  destinationSlug: string | null;
+  isDestinationsIndex: boolean;
+}): NavTab | null {
+  if (place.destinationSlug || place.isDestinationsIndex) return 'explore';
+  return tabOfRoute(place.routeKey);
+}
+
 /**
  * Página aberta dentro da Explorar (dicas, lista de destinos e página do destino): tem `<` no topo,
  * volta arrastando da esquerda para a direita (P18) e a aba ativa volta à raiz (P23). Nas outras abas

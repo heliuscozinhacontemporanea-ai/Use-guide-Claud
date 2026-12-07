@@ -1,11 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { isPageInsideTab, pageTitleKey } from './navigation';
+import { activeTabOf, isPageInsideTab, pageTitleKey } from './navigation';
 
 const place = (routeKey: Parameters<typeof isPageInsideTab>[0]['routeKey'], extra = {}) => ({
   routeKey,
   destinationSlug: null,
   isDestinationsIndex: false,
   ...extra,
+});
+
+describe('activeTabOf (D37 item 6)', () => {
+  it('cada categoria acende a aba dela', () => {
+    expect(activeTabOf(place('explore'))).toBe('explore');
+    expect(activeTabOf(place('guide'))).toBe('explore');
+    expect(activeTabOf(place('tours'))).toBe('experiences');
+    expect(activeTabOf(place('rentals'))).toBe('services');
+  });
+
+  it('a lista dos destinos e a página do destino ficam na Explorar', () => {
+    expect(activeTabOf(place(null, { isDestinationsIndex: true }))).toBe('explore');
+    expect(activeTabOf(place(null, { destinationSlug: 'prea' }))).toBe('explore');
+  });
+
+  it('fora das abas (resultado do pagamento, página não encontrada) nenhuma acende', () => {
+    expect(activeTabOf(place(null))).toBeNull();
+  });
 });
 
 describe('isPageInsideTab (P18, P23)', () => {

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
+  activeTabOf,
   isPageInsideTab,
   NAVIGATION,
   type NavTab,
-  tabOfRoute,
 } from '../../shared/constants/navigation';
 import { Z_INDEX } from '../../shared/constants/zIndex';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
@@ -35,13 +35,9 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
     destinationsIndexPath,
   } = useLocalizedRouting();
   const { t } = useTranslation();
-  // A página do destino abre pela Explorar (D37 item 6).
-  const activeTab = destinationSlug || isDestinationsIndex ? 'explore' : tabOfRoute(routeKey);
-  const pageOpenInTab = isPageInsideTab({
-    routeKey,
-    destinationSlug: destinationSlug ?? null,
-    isDestinationsIndex,
-  });
+  const place = { routeKey, destinationSlug: destinationSlug ?? null, isDestinationsIndex };
+  const activeTab = activeTabOf(place);
+  const pageOpenInTab = isPageInsideTab(place);
 
   return (
     <nav

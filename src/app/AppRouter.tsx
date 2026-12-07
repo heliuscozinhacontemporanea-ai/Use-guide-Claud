@@ -7,7 +7,12 @@ import { destinationBySlug, useGuideCatalog } from '../domain/guide';
 import { NotificationBell } from '../domain/notifications';
 import { useAccount, useAccountEntry } from '../domain/user';
 import { ACCOUNT_ACTION_PATH } from '../shared/constants/accountActionPath';
-import { isPageInsideTab, pageTitleKey, tabOfRoute } from '../shared/constants/navigation';
+import {
+  activeTabOf,
+  isPageInsideTab,
+  pageTitleKey,
+  tabOfRoute,
+} from '../shared/constants/navigation';
 import { useLocalizedRouting, useSyncLocaleWithUrl } from '../shared/hooks/useLocalizedRouting';
 import { useScrollLock } from '../shared/hooks/useScrollLock';
 import { useUI, useUIStore } from '../shared/stores/useUIStore';
@@ -47,6 +52,7 @@ import { usePanelOpening } from './usePanelOpening';
 import { useRouteSEO } from './useRouteSEO';
 import { SCROLLED_PX, useScrollContainer } from './useScrollContainer';
 import { useSearchSheet } from './useSearchSheet';
+import { useTabSwitch } from './tabPage/useTabSwitch';
 import { useTabMemory } from './useTabMemory';
 
 // Tempo para a folha do menu terminar de descer antes de outra subir.
@@ -65,6 +71,10 @@ export function AppRouter() {
   // Trocar de pílula dentro de Experiências ou Serviços não troca de página (só a lista muda).
   const tab = tabOfRoute(routeKey);
   const pageKey = tab === 'experiences' || tab === 'services' ? tab : location.pathname;
+  const tabSwitch = useTabSwitch(
+    pageKey,
+    activeTabOf({ routeKey, destinationSlug, isDestinationsIndex })
+  );
   useSyncLocaleWithUrl();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
@@ -258,6 +268,7 @@ export function AppRouter() {
                 bare={isAccountActionPage}
                 inert={behindListing}
                 swipe={swipe}
+                tabSwitch={tabSwitch}
                 onSelectItem={setSelectedItem}
                 onOpenSearch={search.open}
                 onPageMount={restoreScroll}

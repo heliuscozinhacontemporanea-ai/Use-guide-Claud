@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Location } from 'react-router-dom';
-import { type NavTab, tabOfRoute } from '../shared/constants/navigation';
+import { activeTabOf, type NavTab } from '../shared/constants/navigation';
 import {
   parseDestinationPath,
   parseDestinationsIndexPath,
@@ -32,7 +32,11 @@ export function useTabMemory(location: Location) {
     const destination = parseDestinationPath(location.pathname);
     const destinationsIndex = parseDestinationsIndexPath(location.pathname) !== null;
     const parsed = parseLocalizedPath(location.pathname);
-    const tab = destination || destinationsIndex ? 'explore' : tabOfRoute(parsed?.routeKey ?? null);
+    const tab = activeTabOf({
+      routeKey: parsed?.routeKey ?? null,
+      destinationSlug: destination?.slug ?? null,
+      isDestinationsIndex: destinationsIndex,
+    });
     if (!tab || (!parsed && !destination && !destinationsIndex)) return;
     const params = new URLSearchParams(location.search);
     const kept = new URLSearchParams();

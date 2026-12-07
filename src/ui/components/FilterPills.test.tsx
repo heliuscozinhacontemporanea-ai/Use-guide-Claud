@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Compass, LayoutGrid } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { FilterPills, scrollLeftToShow } from './FilterPills';
@@ -44,6 +44,26 @@ describe('FilterPills', () => {
     expect(chosen).not.toHaveAttribute('aria-label');
     expect(other).toHaveAttribute('title', 'Passeios');
     expect(other).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('ao trocar, a nova escolhida mostra o nome e o da anterior sai, ficando só para o leitor de tela', async () => {
+    const options = [
+      { value: 'a', label: 'Todas', icon: LayoutGrid },
+      { value: 'b', label: 'Passeios', icon: Compass },
+    ];
+    const { rerender } = render(
+      <FilterPills label="Tipo" value="a" onChange={vi.fn()} options={options} />
+    );
+    rerender(<FilterPills label="Tipo" value="b" onChange={vi.fn()} options={options} />);
+    expect(screen.getByText('Passeios')).not.toHaveClass('sr-only');
+    expect(screen.getByRole('button', { name: 'Passeios' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-label', 'Todas');
+    // O nome visível da anterior esmaece antes de sair; depois sobra só o do leitor de tela.
+    await waitFor(() => expect(screen.getAllByText('Todas')).toHaveLength(1));
+    expect(screen.getByText('Todas')).toHaveClass('sr-only');
   });
 
   it('sem ícone, todas mostram o nome e a escolhida fica invertida (busca por destino)', () => {
