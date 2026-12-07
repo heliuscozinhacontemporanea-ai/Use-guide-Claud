@@ -856,3 +856,15 @@ Pedido do responsável (vídeo e ideia de 2026-12-05) e aplicação da D38, item
 
 Prints do fluxo antes do código. Débito ligado: B92.
 
+## D43 — Filtros de categoria com ícone e a escolhida invertida (registrada em 2026-12-07)
+
+Pedido do responsável (plano feito a partir das categorias do app Mail do iPhone). Plano aprovado com as respostas "invertida", "aprovado", "encostadas" e "sim"; prints aprovados com a troca de ícones e o ajuste do francês feito junto:
+
+1. A pílula escolhida fica invertida: fundo `ink` e texto `app` (escura no tema claro e clara no escuro), com o ícone e o nome.
+2. As outras pílulas de categoria mostram só o ícone, encostadas umas nas outras. O nome vai para o leitor de tela (`aria-label` traduzido) e aparece ao passar o ponteiro (`title`). Ao tocar, a escolhida se abre no próprio lugar, sem mudar a ordem; com "reduzir movimento", sem animação de posição.
+3. Ícones (lucide): Todas/Todos `layout-grid`; Passeios `map-pinned`; Eventos `calendars`; Atrações `gallery-vertical-end`; Hospedagem `bed-double`; Restaurantes `utensils`; Translados `arrow-right-left`; Aluguéis `person-cycling` (existe a partir do lucide-react 1.85; o app foi para a 1.88 em 2026-12-07).
+4. Pílulas sem ícone (destinos na busca) continuam com o nome à vista e usam a mesma escolhida invertida.
+5. Na barra do destino das abas, o nome do destino não quebra (francês em 320 px): sem espaço, o número de opções desce para a linha de baixo.
+
+DESIGN.md: a linha do `FilterPills` na tabela do §7 aguarda autorização (§15).
+
