@@ -434,7 +434,6 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 | B49 — controles do mapa, `glassmorphism-vibrant` e variáveis que sobram (o `Skeleton` foi resolvido em 2026-11-30) | P8 |
 | B50 — entrada de página copiada em 3 arquivos; leitor da portaria anima `top` | P9, P10 |
 | B51 — manifesto do app instalado com `#000000` | P16 |
-| B52 — aba guardar rolagem e página, a conferir (gestos e histórico de folhas e páginas resolvidos em 2026-11-30) | P23 |
 | B53 — teclado sem tratamento; menu do sistema no toque longo | P21, P24 |
 | B54 — sem convite de instalação (no iPhone o push não chega sem instalar) | P22 |
 
