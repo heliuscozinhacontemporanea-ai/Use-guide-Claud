@@ -28,16 +28,25 @@ export function FilterPills<T extends string>({
   label: string;
 }) {
   const reduced = useReducedMotion() ?? false;
+  const rowRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
 
-  // `value` muda a escolhida: ela pode ter ficado fora da fileira visível (francês em 320 px).
+  // `value` muda a escolhida: ela pode ter ficado fora da fileira visível (francês em 320 px). Só a
+  // fileira rola; `scrollIntoView` rolaria também a página e tiraria a rolagem guardada do lugar (P23).
   // biome-ignore lint/correctness/useExhaustiveDependencies: a rolagem acompanha a troca da escolhida.
   useEffect(() => {
-    selectedRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const row = rowRef.current;
+    const pill = selectedRef.current;
+    if (row && pill) row.scrollLeft = scrollLeftToShow(row, pill);
   }, [value]);
 
   return (
-    <div role="group" aria-label={label} className="flex overflow-x-auto no-scrollbar px-4 py-1">
+    <div
+      ref={rowRef}
+      role="group"
+      aria-label={label}
+      className="relative flex overflow-x-auto no-scrollbar px-4 py-1"
+    >
       {options.map((option, index) => {
         const selected = option.value === value;
         const Icon = option.icon;
@@ -76,4 +85,13 @@ export function FilterPills<T extends string>({
       })}
     </div>
   );
+}
+
+/** Menor rolagem da fileira que deixa a pílula inteira à vista, com a margem da fileira (`px-4`). */
+export function scrollLeftToShow(row: HTMLElement, pill: HTMLElement, margin = 16): number {
+  const start = pill.offsetLeft - margin;
+  const end = pill.offsetLeft + pill.offsetWidth + margin;
+  if (start < row.scrollLeft) return Math.max(0, start);
+  if (end > row.scrollLeft + row.clientWidth) return end - row.clientWidth;
+  return row.scrollLeft;
 }
