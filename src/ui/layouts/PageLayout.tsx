@@ -1,6 +1,5 @@
 import { motion } from 'motion/react';
 import { createContext, type ReactNode, useContext } from 'react';
-import { useLocation } from 'react-router-dom';
 import { FADE } from '../motion/tokens';
 
 /**
@@ -10,12 +9,10 @@ import { FADE } from '../motion/tokens';
 export const InstantPageSwapContext = createContext(false);
 
 export function PageLayout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
   const instant = useContext(InstantPageSwapContext);
 
   return (
     <motion.div
-      key={pathname}
       initial={instant ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={instant ? undefined : { opacity: 0 }}
