@@ -67,6 +67,7 @@ Cada proposta é apresentada antes de qualquer código; a implementação só co
 | 8D | **v3 · fase D · Minha viagem:** roteiro por dia, sugestões e convite | Em aberto |
 | 8E | **v3 · fase E · Depois da viagem:** avaliação no fim do serviço e resumo da viagem | Em aberto |
 | 8F | **v3 · fase F · Publicidade** (fases 2 e 3 da v1): campanhas pagas e o patrocinado pago dividindo as posições das vagas | Em aberto; mexe com dinheiro (AGENTS.md §15) |
+| 9 | **Painel admin reformulado** a partir de uma referência de console interno: 5 segmentos (Hoje, Casos, Buscar, Catálogo, Mais), fila única de casos por prazo, busca e fichas só de leitura, registro com motivo, segunda etapa (B74) e regras vigentes (`propostas/painel-admin.md`, prints em `propostas/painel-admin/`) | Apresentada em 2026-12-07; aguardando as decisões 1 a 11 e as regras R2 e R3 (R1 e R4 só com as opções b e B) |
 
 ### Proposta 2 · Termos no cadastro comum e "Sou o dono"
 
