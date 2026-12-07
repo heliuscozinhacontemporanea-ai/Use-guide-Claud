@@ -916,3 +916,11 @@ Pedidos do responsável em 2026-12-07: reformular o painel admin a partir da ref
 * **5 · Operação da equipe:** Turnos, Qualidade, Relatórios e Sistema, com teste de carga.
 * **6 · Governança:** Configurações versionadas, Privacidade, organizações, revisão trimestral e emergência.
 * **7 · Só se aprovados:** chaves de funções, revelar dado e e-mail ou WhatsApp integrados.
+
+**Fase 0, escolhas aprovadas em 2026-12-07** (resposta "De acordo", opções recomendadas):
+
+1. **Convite:** link de uso único válido por 72 h, copiado no console por quem convida e enviado pelo canal que ela quiser; o servidor guarda só o HMAC do token (§7.7). Sem e-mail automático (ponto 19).
+2. **Teste local da segunda etapa:** o emulador não faz TOTP; no locatário da equipe do emulador, a segunda etapa é por SMS do emulador (código no terminal, nenhum SMS enviado). O servidor confere a mesma coisa nos dois ambientes (entrada com segunda etapa); em produção o locatário só tem TOTP. O caso TOTP fica coberto por teste automático. Não se usa o locatário de produção no desenvolvimento local (§2.1, §7.8).
+3. **Textos do primeiro acesso** (termo de confidencialidade, treinamento de LGPD e do papel): escritos pelo agente nos 3 idiomas e aprovados pelo responsável antes da publicação.
+
+A fase 0 vai em três partes: **0a** servidor (`staff`, `audit`, `requireStaff`, papéis, grupos, convites e Auditoria); **0b** console (entrada própria, EN1 a EN6, EQ1 a EQ7 e EQ10, Auditoria e Início mínimo); **0c** publicação (segundo site do Hosting, domínio `console.useguide.com.br`, domínio autorizado, App Check e o script da conta do Responsável).
