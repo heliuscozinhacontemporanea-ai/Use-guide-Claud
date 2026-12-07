@@ -1,4 +1,5 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { BOTTOM_NAV_CLEARANCE } from '../../../shared/constants/bottomNav';
@@ -48,7 +49,8 @@ export function ExploreView({
   const navigate = useNavigate();
   const { items, events, featured, destinationPhotos, loading, error, retry, availability } =
     useGuideCatalog();
-  const { pullDistance, isPulling, isRefreshing } = usePullToRefresh();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const { pull, progress } = usePullToRefresh(contentRef);
   const [sponsoredInfo, setSponsoredInfo] = useState(false);
 
   const visitSeed = useVisitSeed();
@@ -63,25 +65,14 @@ export function ExploreView({
   );
   const phrases = useMemo(() => SEARCH_PHRASES.map((key) => t(`explore.search.${key}`)), [t]);
 
-  const transformStyle =
-    pullDistance > 0
-      ? {
-          transform: `translate3d(0, ${pullDistance}px, 0)`,
-          transition: isPulling ? 'none' : 'transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-        }
-      : undefined;
-
   return (
     <>
-      <PullRefreshIndicator
-        pullDistance={pullDistance}
-        isPulling={isPulling}
-        isRefreshing={isRefreshing}
-      />
+      <PullRefreshIndicator pull={pull} progress={progress} />
 
-      <div
+      <motion.div
+        ref={contentRef}
         className="space-y-4 relative z-10"
-        style={{ ...transformStyle, paddingBottom: BOTTOM_NAV_CLEARANCE }}
+        style={{ y: pull, paddingBottom: BOTTOM_NAV_CLEARANCE }}
       >
         <div className="px-4">
           <SearchPill label={t('explore.search.label')} phrases={phrases} onClick={onOpenSearch} />
@@ -132,7 +123,7 @@ export function ExploreView({
         )}
 
         {conditions}
-      </div>
+      </motion.div>
       <SponsoredInfoSheet open={sponsoredInfo} onOpenChange={setSponsoredInfo} />
     </>
   );

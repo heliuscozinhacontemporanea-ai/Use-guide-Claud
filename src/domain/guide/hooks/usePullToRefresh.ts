@@ -1,161 +1,159 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  type AnimationPlaybackControls,
+  animate,
+  type MotionValue,
+  useMotionValue,
+  useReducedMotion,
+} from 'motion/react';
+import { type RefObject, useEffect, useRef } from 'react';
+import { useStackGestures } from '../../../ui/layouts/stack/useStackGestures';
+import { FADE, SPRING } from '../../../ui/motion/tokens';
 
-// O círculo se forma por completo com 76 px de puxão.
+/** O anel se completa com 76 px de puxão; soltar daí em diante recarrega a página. */
 export const PULL_REFRESH_THRESHOLD = 76;
+/** O conteúdo anda 42% do que o dedo anda, até 120 px. */
+const PULL_RESISTANCE = 0.42;
+const PULL_MAX = 120;
+/**
+ * Teto da velocidade herdada, em px/s do conteúdo: acima do arraste mais rápido de um dedo (~4.500 px/s,
+ * ou ~1.900 px/s no conteúdo); só corta leituras com tempo quase zero entre dois eventos.
+ */
+const MAX_RELEASE_VELOCITY = 2500;
+/** A página recarrega com o conteúdo já voltando, para o indicador não sumir de uma vez. */
+const RELOAD_DELAY_MS = 150;
 
-/** Puxar para atualizar no topo da rolagem (toque e mouse). Recarrega a página ao soltar. */
-export function usePullToRefresh() {
-  const [pullDistance, setPullDistance] = useState(0);
-  const [isPulling, setIsPulling] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+export interface PullToRefresh {
+  /** Quanto o conteúdo desceu, em px. */
+  pull: MotionValue<number>;
+  /** Anel do indicador, de 0 a 1: segue o dedo e fica parado depois de soltar. */
+  progress: MotionValue<number>;
+}
 
-  const startYRef = useRef<number | null>(null);
-  const startXRef = useRef<number | null>(null);
-  const isPullingRef = useRef(false);
-  const isMouseActiveRef = useRef(false);
+function scrollParent(element: HTMLElement | null): HTMLElement | null {
+  for (let node = element?.parentElement ?? null; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (overflowY === 'auto' || overflowY === 'scroll') return node;
+  }
+  return null;
+}
 
-  useEffect(() => {
-    const scrollContainer = document.querySelector<HTMLElement>('.overflow-y-auto');
-    if (!scrollContainer) return;
+function reloadPage() {
+  window.location.reload();
+}
 
-    const handleStart = (clientY: number, clientX: number, isMouse: boolean) => {
-      if (isRefreshing) return;
-      if (
-        document.documentElement.classList.contains('scroll-locked') ||
-        scrollContainer.style.overflowY === 'hidden'
-      )
-        return;
+/**
+ * Puxar para atualizar (DESIGN.md P20): com a rolagem no topo, o conteúdo desce com resistência e,
+ * ao soltar, volta com a mola padrão herdando a velocidade do dedo; tocar de novo segura o conteúdo
+ * onde está. Passado o limite, recarrega a página. Com "reduzir movimento", volta em 150 ms.
+ */
+export function usePullToRefresh(
+  contentRef: RefObject<HTMLElement | null>,
+  onRefresh: () => void = reloadPage
+): PullToRefresh {
+  const reduced = useReducedMotion();
+  const pull = useMotionValue(0);
+  const progress = useMotionValue(0);
+  const settling = useRef<AnimationPlaybackControls | null>(null);
+  const dragFrom = useRef<number | null>(null);
+  const live = useRef({ reduced, onRefresh });
+  live.current = { reduced, onRefresh };
 
-      // Só inicia se estiver no topo absoluto da rolagem (scrollTop <= 0)
-      if (scrollContainer.scrollTop <= 0) {
-        startYRef.current = clientY;
-        startXRef.current = clientX;
-        isPullingRef.current = true;
-        isMouseActiveRef.current = isMouse;
-      }
-    };
+  const engine = useRef({
+    hold() {
+      const controls = settling.current;
+      settling.current = null;
+      controls?.stop();
+    },
+    settle(velocity: number) {
+      engine.current.hold();
+      let unsubscribe = () => {};
+      const controls = animate(pull, 0, live.current.reduced ? FADE : { ...SPRING, velocity });
+      const finish = () => {
+        unsubscribe();
+        // Parada por um toque: o conteúdo fica onde o dedo o segurou.
+        if (settling.current !== controls) return;
+        settling.current = null;
+        controls.stop();
+        pull.set(0);
+        progress.set(0);
+      };
+      settling.current = controls;
+      // Num arraste rápido para cima a mola passaria do zero, e o conteúdo subiria além do lugar.
+      unsubscribe = pull.on('change', (value) => {
+        if (value <= 0) finish();
+      });
+      void controls.then(finish);
+    },
+  });
 
-    const handleMove = (clientY: number, clientX: number, e: TouchEvent | MouseEvent) => {
-      if (!isPullingRef.current || isRefreshing) return;
-      if (startYRef.current === null || startXRef.current === null) return;
-
-      const deltaY = clientY - startYRef.current;
-      const deltaX = clientX - startXRef.current;
-
-      // Se mover horizontalmente mais do que verticalmente, cancela o puxão
-      // Isso evita acidentes ao arrastar carrosséis de banners
-      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
-        isPullingRef.current = false;
-        setIsPulling(false);
-        setPullDistance(0);
-        return;
-      }
-
-      if (deltaY > 0) {
-        if (scrollContainer.scrollTop <= 0) {
-          if (e.cancelable) {
-            e.preventDefault();
-          }
-          // Resistência elástica amortecida
-          const distance = Math.min(deltaY * 0.42, 120);
-          setPullDistance(distance);
-          setIsPulling(true);
+  useStackGestures(
+    contentRef,
+    {
+      enabled: true,
+      sheet: true,
+      canGoBack: false,
+      getScroller: () => scrollParent(contentRef.current),
+    },
+    {
+      onSheetDrag: (dy) => {
+        if (dragFrom.current === null) {
+          engine.current.hold();
+          dragFrom.current = pull.get();
+          // Com o mouse, o arraste selecionaria o texto por onde passa.
+          window.getSelection()?.removeAllRanges();
         }
-      } else {
-        setPullDistance(0);
-        setIsPulling(false);
+        const next = Math.min(PULL_MAX, Math.max(0, dragFrom.current + dy * PULL_RESISTANCE));
+        pull.set(next);
+        progress.set(Math.min(next / PULL_REFRESH_THRESHOLD, 1));
+      },
+      onSheetRelease: (_dy, velocityY) => {
+        dragFrom.current = null;
+        const distance = pull.get();
+        if (distance >= PULL_REFRESH_THRESHOLD) {
+          window.setTimeout(() => live.current.onRefresh(), RELOAD_DELAY_MS);
+        }
+        // No limite de 120 px o conteúdo já não acompanha o dedo: não herda velocidade.
+        const velocity = distance >= PULL_MAX ? 0 : velocityY * PULL_RESISTANCE;
+        engine.current.settle(
+          Math.max(-MAX_RELEASE_VELOCITY, Math.min(MAX_RELEASE_VELOCITY, velocity))
+        );
+      },
+      onPageDragStart: () => undefined,
+      onPageDrag: () => undefined,
+      onPageRelease: () => undefined,
+    }
+  );
+
+  // Tocar segura o conteúdo; soltar sem arrastar deixa a mola terminar.
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const onPress = () => engine.current.hold();
+    const onLift = () => {
+      if (dragFrom.current === null && settling.current === null && pull.get() > 0) {
+        engine.current.settle(0);
       }
     };
-
-    const handleEnd = () => {
-      if (!isPullingRef.current || isRefreshing) return;
-      isPullingRef.current = false;
-      isMouseActiveRef.current = false;
-
-      if (pullDistance >= PULL_REFRESH_THRESHOLD) {
-        // Dispara o reload um pouco depois para o sumiço visual terminar
-        setTimeout(() => {
-          window.location.reload();
-        }, 150);
-
-        // Zera o estado para o círculo sumir instantaneamente com transição elástica ao soltar
-        setPullDistance(0);
-        setIsPulling(false);
-        setIsRefreshing(false);
-      } else {
-        // Retorno elástico suave à posição inicial
-        const current = pullDistance;
-        const duration = 200;
-        const startTime = performance.now();
-
-        const animateBack = (time: number) => {
-          const elapsed = time - startTime;
-          const pct = Math.min(elapsed / duration, 1);
-          const ease = 1 - (1 - pct) ** 3; // ease-out cubic
-          const val = current * (1 - ease);
-
-          if (pct < 1) {
-            setPullDistance(val);
-            requestAnimationFrame(animateBack);
-          } else {
-            setPullDistance(0);
-            setIsPulling(false);
-          }
-        };
-        requestAnimationFrame(animateBack);
-      }
+    // O toque chega pelos eventos de toque; os de ponteiro ficam para o mouse.
+    const onPointerPress = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') onPress();
     };
-
-    const onTouchStart = (e: TouchEvent) => {
-      const touch = e.touches[0];
-      if (!touch) return;
-      handleStart(touch.clientY, touch.clientX, false);
+    const onPointerLift = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') onLift();
     };
-
-    const onTouchMove = (e: TouchEvent) => {
-      const touch = e.touches[0];
-      if (!touch) return;
-      handleMove(touch.clientY, touch.clientX, e);
-    };
-
-    const onTouchEnd = () => {
-      handleEnd();
-    };
-
-    const onMouseDown = (e: MouseEvent) => {
-      if (e.button !== 0) return; // Apenas clique esquerdo
-      handleStart(e.clientY, e.clientX, true);
-    };
-
-    const onMouseMove = (e: MouseEvent) => {
-      if (!isMouseActiveRef.current) return;
-      handleMove(e.clientY, e.clientX, e);
-    };
-
-    const onMouseUp = () => {
-      if (isMouseActiveRef.current) {
-        handleEnd();
-      }
-    };
-
-    scrollContainer.addEventListener('touchstart', onTouchStart, { passive: true });
-    scrollContainer.addEventListener('touchmove', onTouchMove, { passive: false });
-    scrollContainer.addEventListener('touchend', onTouchEnd, { passive: true });
-
-    scrollContainer.addEventListener('mousedown', onMouseDown, { passive: true });
-    window.addEventListener('mousemove', onMouseMove, { passive: false });
-    window.addEventListener('mouseup', onMouseUp, { passive: true });
-
+    content.addEventListener('touchstart', onPress, { passive: true });
+    content.addEventListener('touchend', onLift);
+    content.addEventListener('touchcancel', onLift);
+    content.addEventListener('pointerdown', onPointerPress);
+    window.addEventListener('pointerup', onPointerLift);
     return () => {
-      scrollContainer.removeEventListener('touchstart', onTouchStart);
-      scrollContainer.removeEventListener('touchmove', onTouchMove);
-      scrollContainer.removeEventListener('touchend', onTouchEnd);
-
-      scrollContainer.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
+      content.removeEventListener('touchstart', onPress);
+      content.removeEventListener('touchend', onLift);
+      content.removeEventListener('touchcancel', onLift);
+      content.removeEventListener('pointerdown', onPointerPress);
+      window.removeEventListener('pointerup', onPointerLift);
     };
-  }, [pullDistance, isRefreshing]);
+  }, [contentRef, pull]);
 
-  return { pullDistance, isPulling, isRefreshing };
+  return { pull, progress };
 }

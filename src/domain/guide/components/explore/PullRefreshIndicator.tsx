@@ -1,72 +1,55 @@
+import { motion, useMotionValueEvent, useTransform } from 'motion/react';
+import { useState } from 'react';
 import { Z_INDEX } from '../../../../shared/constants/zIndex';
-import { cn } from '../../../../shared/utils/cn';
-import { PULL_REFRESH_THRESHOLD } from '../../hooks/usePullToRefresh';
+import { PULL_REFRESH_THRESHOLD, type PullToRefresh } from '../../hooks/usePullToRefresh';
 
-interface PullRefreshIndicatorProps {
-  pullDistance: number;
-  isPulling: boolean;
-  isRefreshing: boolean;
-}
+const RING_RADIUS = 13;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-export function PullRefreshIndicator({
-  pullDistance,
-  isPulling,
-  isRefreshing,
-}: PullRefreshIndicatorProps) {
-  if (pullDistance < 20 && !isRefreshing) return null;
+/**
+ * Círculo do puxar para atualizar: aparece com o puxão, desce na metade da velocidade do conteúdo e
+ * o anel se completa no limite. Segue os mesmos valores do conteúdo, então volta junto com ele.
+ */
+export function PullRefreshIndicator({ pull, progress }: PullToRefresh) {
+  const opacity = useTransform(pull, [20, 56], [0, 1]);
+  const y = useTransform(pull, (value) => 54 + value * 0.45);
+  const scale = useTransform(pull, [0, PULL_REFRESH_THRESHOLD], [0.5, 1]);
+  const dashOffset = useTransform(progress, (value) => RING_LENGTH * (1 - value));
+  const [ready, setReady] = useState(false);
+  useMotionValueEvent(progress, 'change', (value) => setReady(value >= 1));
+
   return (
-    <div
-      className="fixed left-0 right-0 pointer-events-none select-none flex justify-center"
-      style={{
-        zIndex: Z_INDEX.toast,
-        top: isRefreshing ? '84px' : `${54 + pullDistance * 0.45}px`,
-        opacity: isRefreshing ? 1 : Math.min((pullDistance - 20) / 36, 1),
-        transform: `scale(${isRefreshing ? 1 : Math.min(0.5 + (pullDistance / PULL_REFRESH_THRESHOLD) * 0.5, 1)})`,
-        transition: isPulling
-          ? 'none'
-          : 'top 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-      }}
+    <motion.div
+      aria-hidden="true"
+      className="fixed inset-x-0 top-[env(safe-area-inset-top)] flex justify-center pointer-events-none select-none"
+      style={{ zIndex: Z_INDEX.toast, opacity, y }}
     >
-      <div
-        className={cn(
-          'w-11 h-11 rounded-full backdrop-blur-xl flex items-center justify-center relative transition-all duration-300',
-          pullDistance >= PULL_REFRESH_THRESHOLD
-            ? 'bg-white/25 border border-white/40 shadow-[0_0_12px_rgba(99,102,241,0.4)]'
-            : 'bg-white/10 border border-white/20 shadow-md'
-        )}
-        style={{
-          maskImage: 'radial-gradient(circle, transparent 52%, black 53%)',
-          WebkitMaskImage: 'radial-gradient(circle, transparent 52%, black 53%)',
-        }}
+      <motion.div
+        className="size-11 rounded-full bg-surface-solid border border-line flex items-center justify-center"
+        style={{ scale }}
       >
-        <svg
-          className={cn(
-            'w-8 h-8 transform -rotate-90 origin-center absolute',
-            isRefreshing && 'animate-spin'
-          )}
-          viewBox="0 0 36 36"
-        >
-          <circle cx="18" cy="18" r="13" fill="none" className="stroke-white/5" strokeWidth="2.5" />
+        <svg className="size-8 -rotate-90" viewBox="0 0 36 36">
           <circle
             cx="18"
             cy="18"
-            r="13"
+            r={RING_RADIUS}
             fill="none"
-            className={cn(
-              'transition-all duration-300',
-              pullDistance >= PULL_REFRESH_THRESHOLD
-                ? 'stroke-indigo-400 drop-shadow-[0_0_6px_rgba(129,140,248,0.9)]'
-                : 'stroke-indigo-300/70'
-            )}
             strokeWidth="2.5"
-            strokeDasharray={isRefreshing ? '22 60' : '81.68'} // 2 * pi * r = 2 * 3.14159 * 13 ≈ 81.68
-            strokeDashoffset={
-              isRefreshing ? 0 : 81.68 - 81.68 * Math.min(pullDistance / PULL_REFRESH_THRESHOLD, 1)
-            }
+            className="stroke-line"
+          />
+          <motion.circle
+            cx="18"
+            cy="18"
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth="2.5"
             strokeLinecap="round"
+            strokeDasharray={RING_LENGTH}
+            style={{ strokeDashoffset: dashOffset }}
+            className={ready ? 'stroke-accent' : 'stroke-ink-subtle'}
           />
         </svg>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
