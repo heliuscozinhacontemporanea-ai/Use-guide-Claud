@@ -51,6 +51,7 @@ export function FilterPills<T extends string>({
             ref={selected ? selectedRef : undefined}
             type="button"
             aria-pressed={selected}
+            aria-label={iconOnly ? option.label : undefined}
             title={iconOnly ? option.label : undefined}
             onClick={() => onChange(option.value)}
             layout={!reduced}

@@ -1,14 +1,15 @@
 import {
+  ArrowRightLeft,
   BedDouble,
-  CalendarDays,
+  Calendars,
   Compass,
-  KeyRound,
-  Landmark,
+  GalleryVerticalEnd,
   LayoutGrid,
   Luggage,
+  MapPinned,
+  PersonCycling,
   Tickets,
   Utensils,
-  Van,
 } from 'lucide-react';
 import type { RouteKey } from '../i18n';
 
@@ -46,16 +47,16 @@ export const TAB_FILTERS: Record<
 > = {
   experiences: [
     { routeKey: 'experiences', translationKey: 'navigation.allExperiences', icon: LayoutGrid },
-    { routeKey: 'tours', translationKey: 'navigation.tours', icon: Compass },
-    { routeKey: 'events', translationKey: 'navigation.events', icon: CalendarDays },
-    { routeKey: 'attractions', translationKey: 'navigation.attractions', icon: Landmark },
+    { routeKey: 'tours', translationKey: 'navigation.tours', icon: MapPinned },
+    { routeKey: 'events', translationKey: 'navigation.events', icon: Calendars },
+    { routeKey: 'attractions', translationKey: 'navigation.attractions', icon: GalleryVerticalEnd },
   ],
   services: [
     { routeKey: 'services', translationKey: 'navigation.allServices', icon: LayoutGrid },
     { routeKey: 'stays', translationKey: 'navigation.accommodations', icon: BedDouble },
     { routeKey: 'restaurants', translationKey: 'navigation.restaurants', icon: Utensils },
-    { routeKey: 'transfers', translationKey: 'navigation.transfers', icon: Van },
-    { routeKey: 'rentals', translationKey: 'navigation.rentals', icon: KeyRound },
+    { routeKey: 'transfers', translationKey: 'navigation.transfers', icon: ArrowRightLeft },
+    { routeKey: 'rentals', translationKey: 'navigation.rentals', icon: PersonCycling },
   ],
 };
 

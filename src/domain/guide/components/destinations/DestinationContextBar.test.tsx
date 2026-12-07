@@ -19,4 +19,13 @@ describe('DestinationContextBar (D37 item 8)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('button', { name: /Preá/ })).toHaveAttribute('aria-haspopup', 'dialog');
   });
+
+  it('em francês o nome do destino fica numa linha e, sem espaço, o número de opções desce', async () => {
+    await i18n.changeLanguage('fr');
+    render(<DestinationContextBar count={2} />);
+    const destination = screen.getByRole('button', { name: /Toutes les destinations/ });
+    expect(destination).toHaveClass('whitespace-nowrap');
+    expect(destination.parentElement).toHaveClass('flex-wrap');
+    expect(screen.getByText('2 options')).toHaveClass('whitespace-nowrap', 'ml-auto');
+  });
 });

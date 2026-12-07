@@ -40,6 +40,8 @@ describe('FilterPills', () => {
     expect(chosen).toHaveClass('bg-ink', 'text-app');
     expect(screen.getByText('Todas')).not.toHaveClass('sr-only');
     expect(screen.getByText('Passeios')).toHaveClass('sr-only');
+    expect(other).toHaveAttribute('aria-label', 'Passeios');
+    expect(chosen).not.toHaveAttribute('aria-label');
     expect(other).toHaveAttribute('title', 'Passeios');
     expect(other).toHaveAttribute('aria-pressed', 'false');
   });

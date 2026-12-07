@@ -18,19 +18,20 @@ export function DestinationContextBar({ count }: { count: number }) {
     ...DESTINATIONS.map((destination) => ({ slug: destination.slug, label: destination.name })),
   ];
 
+  // O nome do destino não quebra nem é cortado (§12.3); sem espaço, o número de opções desce.
   return (
-    <div className="px-4 flex items-center justify-between gap-3">
+    <div className="px-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="press inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full border border-line bg-surface text-control font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        className="press inline-flex items-center gap-1.5 min-h-11 px-3 whitespace-nowrap rounded-full border border-line bg-surface text-control font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         <MapPin size={16} aria-hidden="true" />
         {current?.name ?? t('explore.context.all')}
         <ChevronDown size={16} className="text-ink-muted" aria-hidden="true" />
       </button>
-      <span className="text-meta text-ink-muted tabular-nums">
+      <span className="ml-auto text-meta text-ink-muted tabular-nums whitespace-nowrap">
         {t('explore.context.options', { count })}
       </span>
       <Dialog size="full" open={open} onOpenChange={setOpen} title={t('explore.context.choose')}>
