@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '../../../../ui/components/ErrorState';
 import { Skeleton } from '../../../../ui/components/Skeleton';
+import { DelayedFallback } from '../../../../ui/lazy/DelayedFallback';
 import type { GuideItem } from '../../types/guide';
 import { SectionTitle } from '../SectionTitle';
 import { ShowcaseCard } from '../ShowcaseCard';
@@ -49,9 +50,11 @@ export function ExploreSection({
         {error ? (
           <ErrorState message={t(error)} onRetry={onRetry} />
         ) : loading ? (
-          [1, 2].map((i) => (
-            <Skeleton key={i} className="w-[280px] shrink-0 aspect-[16/14] rounded-card" />
-          ))
+          <DelayedFallback>
+            {[1, 2].map((i) => (
+              <Skeleton key={i} className="w-[280px] shrink-0 aspect-[16/14] rounded-card" />
+            ))}
+          </DelayedFallback>
         ) : (
           items.map((item, index) => (
             <ShowcaseCard

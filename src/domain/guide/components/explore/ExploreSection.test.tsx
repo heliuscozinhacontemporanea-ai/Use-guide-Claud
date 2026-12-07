@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import type { GuideItem } from '../../types/guide';
@@ -31,7 +31,16 @@ const renderSection = (props: Partial<Parameters<typeof ExploreSection>[0]> = {}
 
 describe('ExploreSection', () => {
   afterEach(async () => {
+    vi.useRealTimers();
     await i18n.changeLanguage('pt-BR');
+  });
+
+  it('carregando, o skeleton só aparece depois de ~150 ms (DESIGN.md P15)', () => {
+    vi.useFakeTimers();
+    const { container } = renderSection({ items: [], loading: true });
+    expect(container.querySelectorAll('.animate-pulse-slow')).toHaveLength(0);
+    act(() => vi.advanceTimersByTime(150));
+    expect(container.querySelectorAll('.animate-pulse-slow')).toHaveLength(2);
   });
 
   it('na primeira seção, só a primeira foto carrega com prioridade alta (DESIGN.md P7)', () => {
