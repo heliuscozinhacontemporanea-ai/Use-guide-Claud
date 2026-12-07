@@ -17,7 +17,7 @@ A ordem abaixo foi proposta em 2026-11-15 e pode ser mudada pelo responsável.
 | 10 | **Acerto com o divulgador**, fase 1 e fase 2 | Aprovado em 2026-11-12; prints antes do código | `decisoes.md` (Acerto com o divulgador) |
 | 11 | **D40 · código do painel dividido por segmento** (a moldura, os segmentos do servidor, a pré-carga no toque e o marcador foram publicados em 2026-12-05, PR #43) | PR próprio, com medição antes e depois | D40 |
 | 12 | **D42 · Aviso da central abre o item como página dela** (opção A de 2026-12-05) e "Receber ingresso" como página da mesma folha | Prints do fluxo antes do código; PR próprio | D42, B92 |
-| 13 | **D43 · Filtros de categoria com ícone e a escolhida invertida** (modelo do Mail do iPhone) e destino sem quebra em francês | Pronto na `claude/agents/useguide` (6a48c26, 5033c45 e f67c572); aguarda o PR e "aprovado, pode publicar" | D43 |
+| 13 | **D43 · Filtros de categoria com ícone e a escolhida invertida** (modelo do Mail do iPhone) e destino sem quebra em francês | Pronto na `claude/agents/useguide` (6a48c26, 5033c45, f67c572, fc3d5a3, 8cc3169 e bf4e1d8), no PR #45 com os débitos B52 e B93; aguarda "aprovado, pode publicar" | D43 |
 
 Publicados em 2026-12-05 (PR #44, merge b8cd393): D41 — avisos do dia para o parceiro (resumo da véspera às 18:00, antecedências por horário, portaria e equipe da portaria; push e central abrindo o painel no item); título da central no centro (D33); Configurações da central como página dela (D38, item 5); troca de folha em pilha sem deixar a anterior montada; cantos da folha arredondados durante a troca de página (Safari).
 
