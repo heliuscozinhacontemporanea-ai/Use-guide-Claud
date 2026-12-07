@@ -4,23 +4,23 @@ const I = (n, s = 20, extra = '') => {
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICONS[n] || ''}</svg>`;
 };
 const TOOLS = {
-  hoje: ['house', 'Hoje', 'O que é seu agora'],
-  mare: ['waves-horizontal', 'Maré', 'Casos e filas'],
-  bussola: ['compass', 'Bússola', 'Busca e fichas'],
-  ancora: ['anchor', 'Âncora', 'Dinheiro'],
-  rede: ['shield-check', 'Rede', 'Confiança e segurança'],
-  duna: ['mountain', 'Duna', 'Catálogo e conteúdo'],
-  jangada: ['sailboat', 'Jangada', 'Parceiros e planos'],
-  mural: ['megaphone', 'Mural', 'Avisos e respostas prontas'],
-  carta: ['map', 'Carta', 'Procedimentos'],
-  prumo: ['badge-check', 'Prumo', 'Qualidade'],
-  escala: ['calendar-clock', 'Escala', 'Turnos e distribuição'],
-  horizonte: ['chart-column', 'Horizonte', 'Relatórios e dados'],
-  farol: ['radar', 'Farol', 'Saúde do sistema e incidentes'],
-  leme: ['ship-wheel', 'Leme', 'Regras e configuração'],
-  tripulacao: ['users-round', 'Tripulação', 'Equipe e acesso'],
-  diario: ['notebook-pen', 'Diário', 'Registro do que a equipe faz'],
-  cofre: ['vault', 'Cofre', 'Privacidade e pedidos legais'],
+  inicio: ['house', 'Início', 'O que é seu agora'],
+  casos: ['inbox', 'Casos', 'Filas, casos e aprovações'],
+  busca: ['search', 'Busca', 'Pessoas, estabelecimentos, pedidos e reservas'],
+  financeiro: ['wallet', 'Financeiro', 'Repasses, dívidas, reembolsos e contestações'],
+  confianca: ['shield-check', 'Confiança', 'Sinais, verificações, denúncias e bloqueios'],
+  catalogo: ['layers', 'Catálogo', 'Guia local, agenda, destinos e destaques'],
+  parceiros: ['handshake', 'Parceiros', 'Saúde dos parceiros e planos'],
+  comunicacao: ['megaphone', 'Comunicação', 'Avisos e respostas prontas'],
+  procedimentos: ['book-open', 'Procedimentos', 'Passo a passo de cada tipo de caso'],
+  qualidade: ['badge-check', 'Qualidade', 'Revisão de casos e notas'],
+  turnos: ['calendar-clock', 'Turnos', 'Turnos, carga e distribuição'],
+  relatorios: ['chart-column', 'Relatórios', 'Relatórios e exportações'],
+  sistema: ['activity', 'Sistema', 'Saúde, webhooks, jobs e incidentes'],
+  configuracoes: ['sliders-horizontal', 'Configurações', 'Regras vigentes e configuração da operação'],
+  equipe: ['users-round', 'Equipe', 'Pessoas, grupos, papéis e acesso'],
+  auditoria: ['scroll-text', 'Auditoria', 'Tudo que a equipe faz e lê'],
+  privacidade: ['shield-user', 'Privacidade', 'Titulares, autoridades e incidentes'],
   ferramentas: ['layout-grid', 'Ferramentas', ''],
 };
 const add = (id, html, caption, cls = '') =>
@@ -29,10 +29,10 @@ const addWide = (id, html, caption, cls = '') =>
   screens.push(`<div class="shot wide" id="${id}"><div class="desk ${cls}">${html}</div><div class="label">${caption}</div></div>`);
 
 /* topo do console: marca, status e você */
-const head = (title = 'Cais', sub = 'Segunda-feira, 7 de dezembro', status = 'Disponível') =>
-  `<div class="top"><div class="brand">${I('anchor', 22)}</div><div style="flex:1;min-width:0"><div class="h-display">${title}</div><div class="t-meta" style="font-size:15px">${sub}</div></div></div>
+const head = (title = 'Console', sub = 'Segunda-feira, 7 de dezembro', status = 'Disponível') =>
+  `<div class="top"><div class="brand">${I('briefcase-business', 22)}</div><div style="flex:1;min-width:0"><div class="h-display">${title}</div><div class="t-meta" style="font-size:15px">${sub}</div></div></div>
   <div style="position:absolute;top:12px;right:16px;display:flex;gap:8px;align-items:center">${status ? `<span class="status ${status === 'Pausa' ? 'pause' : ''}">${status}</span>` : ''}<div class="me">C</div></div>`;
-const tiles = (on, list = ['hoje', 'mare', 'bussola', 'ferramentas'], badges = { mare: 6 }) =>
+const tiles = (on, list = ['inicio', 'casos', 'busca', 'ferramentas'], badges = { casos: 6 }) =>
   `<div class="tiles" style="grid-template-columns:repeat(${list.length},1fr)">${list
     .map((k) => {
       const [ic, l] = TOOLS[k];
@@ -86,9 +86,9 @@ const meter = (pct, tone = '') => `<div class="meter ${tone}"><i style="width:${
 const gap = (h = 12) => `<div style="height:${h}px"></div>`;
 
 /* computador: trilho de ferramentas à esquerda */
-const rail = (on, list = ['hoje', 'mare', 'bussola', 'ancora', 'rede', 'jangada', 'duna', 'ferramentas']) =>
-  `<div class="dr"><div class="brand" style="margin-bottom:10px">${I('anchor', 22)}</div>${list
-    .map((k) => `<div class="it ${k === on ? 'on' : ''}">${I(TOOLS[k][0], 20)}<span>${TOOLS[k][1]}</span>${k === 'mare' ? '<span class="badge" style="top:2px;right:4px">6</span>' : ''}</div>`)
+const rail = (on, list = ['inicio', 'casos', 'busca', 'financeiro', 'confianca', 'parceiros', 'catalogo', 'ferramentas']) =>
+  `<div class="dr"><div class="brand" style="margin-bottom:10px">${I('briefcase-business', 22)}</div>${list
+    .map((k) => `<div class="it ${k === on ? 'on' : ''}">${I(TOOLS[k][0], 20)}<span>${TOOLS[k][1]}</span>${k === 'casos' ? '<span class="badge" style="top:2px;right:4px">6</span>' : ''}</div>`)
     .join('')}</div>`;
 const dtop = (title, sub = '') =>
   `<div class="dtop"><div style="flex:1"><div class="t-title" style="font-size:20px;font-family:Outfit;font-weight:700">${title}</div>${sub ? `<div class="t-meta">${sub}</div>` : ''}</div><div style="width:360px">${field('Buscar pessoa, pedido, reserva, CNPJ…', 'search', true, true)}</div><span class="status">Disponível</span><div class="me">C</div></div>`;
