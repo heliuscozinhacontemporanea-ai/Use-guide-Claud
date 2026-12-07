@@ -292,6 +292,44 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    // Token de uma conta do locatário da equipe (D44, regra 7); o tipo do SDK de teste não lista `tenant`.
+    const staffToken = (extra: Record<string, unknown> = {}) =>
+      ({
+        ...extra,
+        firebase: { sign_in_provider: 'password', tenant: 'equipe-teste' },
+      }) as Parameters<typeof testEnv.authenticatedContext>[1];
+
+    it('console da equipe (D44): pessoas, grupos, concessões, convites e Auditoria negados até para o admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const staffDb = testEnv
+        .authenticatedContext('staff-1', staffToken({ admin: true }))
+        .firestore();
+      for (const db of [adminDb, staffDb]) {
+        for (const path of [
+          'staffMembers/staff-1',
+          'staffGroups/g-1',
+          'staffGrants/gr-1',
+          'staffInvites/inv-1',
+          'auditEntries/a-1',
+        ]) {
+          await assertFails(getDoc(doc(db, path)));
+          await assertFails(setDoc(doc(db, path), { status: 'active' }));
+        }
+      }
+    });
+
+    it('conta do locatário da equipe (D44) não age como conta do app, nem com a claim admin', async () => {
+      const staffDb = testEnv
+        .authenticatedContext('partner-1', staffToken({ admin: true }))
+        .firestore();
+      const sameUidDb = testEnv
+        .authenticatedContext('user-1', staffToken())
+        .firestore();
+      await assertFails(getDoc(doc(staffDb, 'partners/partner-1')));
+      await assertFails(getDoc(doc(sameUidDb, 'users/user-1')));
+      await assertSucceeds(getDoc(doc(staffDb, 'items/item-1')));
+    });
+
     it('listingClaims (D35): pedido negado até para quem pediu e para o admin', async () => {
       const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
       const claimantDb = testEnv.authenticatedContext('partner-1').firestore();

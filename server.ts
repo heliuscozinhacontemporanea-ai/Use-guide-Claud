@@ -32,6 +32,7 @@ import {
   PRODUCTION_HELMET_OPTIONS,
 } from './server/infrastructure/http/securityHeaders';
 import {
+  currentLogContext,
   installStructuredConsole,
   logContextFromTraceHeader,
   runWithLogContext,
@@ -49,6 +50,7 @@ import {
 import { InternalBookingsController } from './server/interfaces/http/bookings/internalBookingsController';
 import clientErrorRouter from './server/interfaces/http/clientErrors/clientErrorRoutes';
 import { courtesyRouter } from './server/interfaces/http/courtesies/courtesyRoutes';
+import { consoleRouter } from './server/interfaces/http/console/consoleRoutes';
 import { gateStaffRouter } from './server/interfaces/http/gateStaff/gateStaffRoutes';
 import listingStatsRouter from './server/interfaces/http/insights/listingStatsRoutes';
 import listingClaimRouter from './server/interfaces/http/listingClaims/listingClaimRoutes';
@@ -212,6 +214,8 @@ async function startServer() {
   app.use('/api/promoters', promoterRouter);
   app.use('/e', promoterLinkRouter);
   app.use('/api/gate-staff', gateStaffRouter);
+  // Console da equipe (D44): contas do locatário da equipe, nunca as do app.
+  app.use('/api/console', consoleRouter);
   app.use('/api/admin/sale-claims', adminSaleClaimRouter);
   app.use('/api/admin/account-debts', adminAccountDebtRouter);
   app.use('/api/payment', paymentRouter);
@@ -260,14 +264,19 @@ async function startServer() {
       };
       const rawStatus = details.status ?? details.statusCode;
       const statusCode = rawStatus && rawStatus >= 400 && rawStatus < 500 ? rawStatus : 500;
-      console.error('[Error Handler]', { name: details.name, type: details.type, statusCode });
+      console.error({ domain: 'http', operation: 'unhandledError' }, 'falhou', {
+        name: details.name,
+        type: details.type,
+        statusCode,
+      });
       const error =
         statusCode === 413
           ? { code: 'PAYLOAD_TOO_LARGE', message: 'Requisição grande demais.' }
           : statusCode < 500
             ? { code: 'BAD_REQUEST', message: 'Requisição inválida.' }
             : { code: 'INTERNAL_ERROR', message: 'Erro interno do servidor.' };
-      res.status(statusCode).json({ error });
+      const requestId = currentLogContext()?.requestId;
+      res.status(statusCode).json({ error: { ...error, ...(requestId ? { requestId } : {}) } });
     }
   );
 
@@ -278,7 +287,9 @@ async function startServer() {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600');
       res.send(xml);
     } catch (error) {
-      console.error('[sitemap]', error instanceof Error ? error.message : error);
+      console.error({ domain: 'seo', operation: 'sitemap.render' }, 'falhou', {
+        name: error instanceof Error ? error.name : 'UnknownError',
+      });
       res.status(503).end();
     }
   });
@@ -306,7 +317,9 @@ async function startServer() {
         // Endereço que não existe: o app mostra "Página não encontrada" com status 404 de verdade.
         res.status(isKnownPagePath(req.path) ? 200 : 404).send(html);
       } catch (error) {
-        console.error('[SEO render]', error instanceof Error ? error.message : error);
+        console.error({ domain: 'seo', operation: 'page.render' }, 'falhou', {
+          name: error instanceof Error ? error.name : 'UnknownError',
+        });
         res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(path.join(distPath, 'index.html'));
       }
@@ -323,7 +336,10 @@ async function startServer() {
       process.exit(0);
     });
     setTimeout(() => {
-      console.error('[Server] Não foi possível fechar as conexões a tempo, forçando encerramento.');
+      console.error(
+        { domain: 'http', operation: 'shutdown' },
+        'conexões não fecharam a tempo; encerrando à força'
+      );
       process.exit(1);
     }, 10000);
   };

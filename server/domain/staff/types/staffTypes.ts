@@ -1,0 +1,143 @@
+import type { StaffPermission } from './staffPermissions';
+import type { StaffRoleId } from './staffRoles';
+
+/** Organização padrão: o próprio Use Guide. Fornecedores entram como organizações na fase 6 (ponto 18). */
+export const USE_GUIDE_ORG_ID = 'useguide';
+
+/** Nome de exibição na equipe: primeiro nome e inicial (proposta, seção 8.4), sem marcação. */
+export const STAFF_DISPLAY_NAME_PATTERN = /^\p{L}[\p{L} .'-]*$/u;
+export const STAFF_DISPLAY_NAME_MAX = 40;
+
+/** Até onde o papel vale (proposta seção 4.1). Vazio = sem restrição naquele eixo. */
+export interface StaffScope {
+  queues: string[];
+  locales: string[];
+  destinations: string[];
+}
+
+export type StaffMemberStatus = 'onboarding' | 'active' | 'offboarded';
+
+/**
+ * Versão vigente de cada texto do primeiro acesso. Texto novo sobe a versão, e quem fez a anterior faz de
+ * novo. Os textos ficam nas traduções do console.
+ */
+export const STAFF_ONBOARDING_VERSIONS = {
+  confidentiality: 1,
+  lgpdTraining: 1,
+  roleTraining: 1,
+} as const;
+
+/** Treinamentos valem 12 meses (proposta seção 4.3 e EN4). */
+export const STAFF_TRAINING_VALIDITY_DAYS = 365;
+
+export interface StaffCompletion {
+  at: string;
+  version: number;
+}
+
+/** O que falta no primeiro acesso (EN3, EN4). A segunda etapa vem do token, não daqui. */
+export interface StaffOnboarding {
+  confidentiality: StaffCompletion | null;
+  lgpdTraining: StaffCompletion | null;
+  /** Treinamento feito por papel. */
+  roleTrainings: Partial<Record<StaffRoleId, StaffCompletion>>;
+  declarationsAt: string | null;
+}
+
+/** Concessão efetiva, copiada no documento da pessoa para o `requireStaff` ler uma vez só. */
+export interface EffectiveGrant {
+  grantId: string;
+  roleId: StaffRoleId;
+  groupId: string;
+  scope: StaffScope;
+  expiresAt: string;
+}
+
+/**
+ * Pessoa da equipe (`staffMembers/{uid}`). Classe Confidencial (e-mail de trabalho) e Interna. Ao desligar,
+ * o e-mail e o nome saem; fica o uid, que a Auditoria usa.
+ */
+export interface StaffMember {
+  uid: string;
+  orgId: string;
+  /** Responsável do produto: espelha a claim `admin`, e os dois são gravados pelo mesmo script (regra 1). */
+  isOwner: boolean;
+  /** Primeiro nome e inicial (proposta seção 8.4). */
+  displayName: string | null;
+  workEmail: string | null;
+  status: StaffMemberStatus;
+  onboarding: StaffOnboarding;
+  /** uids de contas do app que a pessoa declarou como dela (conflito de interesse, §7.11). */
+  declaredAccountUids: string[];
+  grants: EffectiveGrant[];
+  invitedBy: string | null;
+  createdAt: string;
+  activatedAt: string | null;
+  offboardedAt: string | null;
+}
+
+export interface StaffGroup {
+  id: string;
+  name: string;
+  roleId: StaffRoleId;
+  scope: StaffScope;
+  ownerUid: string;
+  orgId: string;
+  /** Validade de cada concessão do grupo, em dias; nunca maior que a do papel. */
+  validityDays: number;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type StaffGrantStatus = 'pending' | 'active' | 'rejected' | 'revoked' | 'expired';
+export type StaffApprovalMode = 'none' | 'secondPerson' | 'selfStepUp';
+
+/** Concessão (`staffGrants/{id}`): uma pessoa num grupo, com quem propôs, quem aprovou e até quando. */
+export interface StaffGrant {
+  id: string;
+  uid: string;
+  groupId: string;
+  roleId: StaffRoleId;
+  status: StaffGrantStatus;
+  proposedBy: string;
+  proposedAt: string;
+  reason: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  approvalMode: StaffApprovalMode | null;
+  /** Prazo para aprovar a proposta (24 h); vencido, a proposta volta para quem propôs. */
+  approvalDeadline: string | null;
+  expiresAt: string | null;
+  endedBy: string | null;
+  endedAt: string | null;
+}
+
+export type StaffInviteStatus = 'pending' | 'accepted' | 'revoked';
+
+/**
+ * Convite (`staffInvites/{id}`, EQ10): link de uso único por 72 h, para um grupo; guarda só o HMAC do
+ * token (§7.7). O nome a pessoa escreve no primeiro acesso.
+ */
+export interface StaffInvite {
+  id: string;
+  tokenHash: string;
+  workEmail: string;
+  orgId: string;
+  groupId: string;
+  roleId: StaffRoleId;
+  status: StaffInviteStatus;
+  invitedBy: string;
+  createdAt: string;
+  expiresAt: string;
+  acceptedUid: string | null;
+  acceptedAt: string | null;
+}
+
+/** Quem está agindo no console, montado pelo `requireStaff` a cada requisição. */
+export interface StaffActor {
+  member: StaffMember;
+  permissions: ReadonlySet<StaffPermission>;
+  /** Entrou há no máximo 5 minutos, com a segunda etapa (aprovação de uma pessoa só, §7.11). */
+  recentSecondFactor: boolean;
+}

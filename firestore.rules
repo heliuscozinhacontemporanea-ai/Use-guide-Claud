@@ -1,8 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Conta do locatário da equipe (D44, regra 7) não é conta do app: o console só fala com a API.
     function isAuthenticated() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.firebase.get('tenant', null) == null;
     }
     function isAdmin() {
       return isAuthenticated()
@@ -252,6 +254,22 @@ service cloud.firestore {
     }
     // Pedidos de "Sou o dono" (D35): documento cifrado e arquivos privados; só pela API.
     match /listingClaims/{claimId} {
+      allow read, write: if false;
+    }
+    // Console da equipe (D44): pessoas, grupos, concessões, convites e Auditoria só pela API do console.
+    match /staffMembers/{uid} {
+      allow read, write: if false;
+    }
+    match /staffGroups/{groupId} {
+      allow read, write: if false;
+    }
+    match /staffGrants/{grantId} {
+      allow read, write: if false;
+    }
+    match /staffInvites/{inviteId} {
+      allow read, write: if false;
+    }
+    match /auditEntries/{entryId} {
       allow read, write: if false;
     }
     match /{document=**} {

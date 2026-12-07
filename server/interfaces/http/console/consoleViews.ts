@@ -1,0 +1,110 @@
+import type {
+  StaffGrant,
+  StaffGroup,
+  StaffInvite,
+  StaffMember,
+  StaffRoleDefinition,
+} from '../../../domain/staff';
+
+/** Respostas por lista de campos (§7.9 regra 4): o documento interno nunca sai inteiro. */
+export function memberView(member: StaffMember) {
+  const { onboarding } = member;
+  return {
+    uid: member.uid,
+    displayName: member.displayName,
+    workEmail: member.workEmail,
+    status: member.status,
+    isOwner: member.isOwner,
+    orgId: member.orgId,
+    grants: member.grants.map((grant) => ({
+      grantId: grant.grantId,
+      roleId: grant.roleId,
+      groupId: grant.groupId,
+      scope: grant.scope,
+      expiresAt: grant.expiresAt,
+      trainedAt: onboarding.roleTrainings[grant.roleId]?.at ?? null,
+    })),
+    onboarding: {
+      confidentialityAcceptedAt: onboarding.confidentiality?.at ?? null,
+      confidentialityVersion: onboarding.confidentiality?.version ?? null,
+      lgpdTrainingAt: onboarding.lgpdTraining?.at ?? null,
+      lgpdTrainingVersion: onboarding.lgpdTraining?.version ?? null,
+      roleTrainings: Object.fromEntries(
+        Object.entries(onboarding.roleTrainings).map(([roleId, done]) => [
+          roleId,
+          { at: done?.at ?? null, version: done?.version ?? null },
+        ])
+      ),
+      declarationsAt: onboarding.declarationsAt,
+    },
+    invitedBy: member.invitedBy,
+    createdAt: member.createdAt,
+    activatedAt: member.activatedAt,
+    offboardedAt: member.offboardedAt,
+  };
+}
+
+/** Sem o HMAC do token: o link só existe na resposta de quem convidou. */
+export function inviteView(invite: StaffInvite, now: Date) {
+  const expired = invite.status === 'pending' && Date.parse(invite.expiresAt) <= now.getTime();
+  return {
+    id: invite.id,
+    workEmail: invite.workEmail,
+    groupId: invite.groupId,
+    roleId: invite.roleId,
+    status: expired ? 'expired' : invite.status,
+    invitedBy: invite.invitedBy,
+    createdAt: invite.createdAt,
+    expiresAt: invite.expiresAt,
+    acceptedAt: invite.acceptedAt,
+  };
+}
+
+export function groupView(group: StaffGroup) {
+  return {
+    id: group.id,
+    name: group.name,
+    roleId: group.roleId,
+    scope: group.scope,
+    ownerUid: group.ownerUid,
+    orgId: group.orgId,
+    validityDays: group.validityDays,
+    createdBy: group.createdBy,
+    createdAt: group.createdAt,
+    updatedAt: group.updatedAt,
+  };
+}
+
+export function grantView(grant: StaffGrant & { canDecide?: boolean }) {
+  return {
+    id: grant.id,
+    uid: grant.uid,
+    groupId: grant.groupId,
+    roleId: grant.roleId,
+    status: grant.status,
+    proposedBy: grant.proposedBy,
+    proposedAt: grant.proposedAt,
+    reason: grant.reason,
+    decidedBy: grant.decidedBy,
+    decidedAt: grant.decidedAt,
+    approvalMode: grant.approvalMode,
+    approvalDeadline: grant.approvalDeadline,
+    expiresAt: grant.expiresAt,
+    endedBy: grant.endedBy,
+    endedAt: grant.endedAt,
+    ...(grant.canDecide !== undefined ? { canDecide: grant.canDecide } : {}),
+  };
+}
+
+export function roleView(role: StaffRoleDefinition) {
+  return {
+    id: role.id,
+    layer: role.layer,
+    permissions: [...role.permissions],
+    proposer: role.proposer,
+    approver: role.approver,
+    validityDays: role.validityDays,
+    training: role.training,
+    forwardsTo: [...role.forwardsTo],
+  };
+}

@@ -1,0 +1,89 @@
+import type {
+  StaffGrant,
+  StaffGrantStatus,
+  StaffGroup,
+  StaffInvite,
+  StaffInviteStatus,
+  StaffMember,
+  StaffMemberStatus,
+} from '../types/staffTypes';
+
+export interface StaffPage<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+/**
+ * Persistência da equipe (`staffMembers`, `staffGroups`, `staffGrants`, `staffInvites`). As funções
+ * `mutate` rodam dentro da transação sobre o estado atual e podem lançar `StaffError`, o que desfaz tudo.
+ */
+export interface StaffStorePort {
+  newId(kind: 'invite' | 'group' | 'grant'): string;
+
+  getMember(uid: string): Promise<StaffMember | null>;
+  getMembers(uids: readonly string[]): Promise<StaffMember[]>;
+  findMemberByWorkEmail(workEmail: string): Promise<StaffMember | null>;
+  listMembers(query: {
+    limit: number;
+    cursor?: string;
+    status?: StaffMemberStatus;
+  }): Promise<StaffPage<StaffMember>>;
+  /** Pessoas ativas com uma concessão do papel (vencida ou não; quem chama filtra). */
+  listActiveMembersWithRole(roleId: string, limit: number): Promise<StaffMember[]>;
+  listActiveOwners(limit: number): Promise<StaffMember[]>;
+  updateMember(uid: string, mutate: (member: StaffMember) => StaffMember): Promise<StaffMember>;
+  /** Grava a pessoa nova ou muda a que já existe, na mesma transação (script do Responsável). */
+  upsertMember(
+    created: StaffMember,
+    mutate: (member: StaffMember) => StaffMember
+  ): Promise<StaffMember>;
+  /** Desliga a pessoa e encerra as concessões abertas dela (ativas e propostas) na mesma transação. */
+  offboardMember(
+    uid: string,
+    mutate: (member: StaffMember) => StaffMember,
+    endGrant: (grant: StaffGrant) => StaffGrant
+  ): Promise<StaffMember>;
+
+  createInvite(invite: StaffInvite): Promise<void>;
+  getInvite(id: string): Promise<StaffInvite | null>;
+  findInviteByTokenHash(tokenHash: string): Promise<StaffInvite | null>;
+  findPendingInviteByEmail(workEmail: string): Promise<StaffInvite | null>;
+  listInvites(query: { limit: number; status: StaffInviteStatus }): Promise<StaffInvite[]>;
+  updateInvite(id: string, mutate: (invite: StaffInvite) => StaffInvite): Promise<StaffInvite>;
+  /** Usa o convite, cria a pessoa e a concessão do grupo, se o convite ainda estiver pendente. */
+  acceptInvite(
+    inviteId: string,
+    accept: (invite: StaffInvite) => StaffInvite,
+    member: StaffMember,
+    grant: StaffGrant
+  ): Promise<void>;
+
+  createGroup(group: StaffGroup): Promise<void>;
+  getGroup(id: string): Promise<StaffGroup | null>;
+  getGroups(ids: readonly string[]): Promise<StaffGroup[]>;
+  listGroups(query: { limit: number; ownerUid?: string }): Promise<StaffGroup[]>;
+  /** Muda o grupo e, na mesma transação, cada pessoa com concessão nele (o escopo é copiado nela). */
+  updateGroup(
+    id: string,
+    mutate: (group: StaffGroup) => StaffGroup,
+    mutateMember: (member: StaffMember, group: StaffGroup) => StaffMember
+  ): Promise<StaffGroup>;
+
+  getGrant(id: string): Promise<StaffGrant | null>;
+  listGrants(query: {
+    limit: number;
+    status?: StaffGrantStatus;
+    uid?: string;
+    groupId?: string;
+  }): Promise<StaffGrant[]>;
+  /** Cria a concessão e muda a pessoa dela na mesma transação. */
+  createGrant(
+    grant: StaffGrant,
+    mutateMember: (member: StaffMember) => StaffMember
+  ): Promise<StaffMember>;
+  /** Muda a concessão e a pessoa dela juntas (aprovar, recusar, revogar). */
+  updateGrant(
+    id: string,
+    mutate: (grant: StaffGrant, member: StaffMember) => { grant: StaffGrant; member: StaffMember }
+  ): Promise<{ grant: StaffGrant; member: StaffMember }>;
+}

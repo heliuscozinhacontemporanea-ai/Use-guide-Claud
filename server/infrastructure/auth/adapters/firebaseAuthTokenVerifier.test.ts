@@ -55,6 +55,16 @@ describe('FirebaseAuthTokenVerifier', () => {
     expect(user.uid).toBe('admin-123');
   });
 
+  it('recusa o token de uma conta da equipe (locatário próprio)', async () => {
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'staff-1',
+      auth_time: 1600000000,
+      firebase: { tenant: 'equipe-3dzja', sign_in_provider: 'password' },
+    });
+
+    await expect(verifier.verifyToken('staff-token')).rejects.toThrow();
+  });
+
   it('handles missing optional claims gracefully', async () => {
     mockVerifyIdToken.mockResolvedValueOnce({
       uid: 'no-email-user',

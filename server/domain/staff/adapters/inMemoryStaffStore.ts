@@ -1,0 +1,277 @@
+import { StaffError } from '../errors/staffError';
+import type { StaffPage, StaffStorePort } from '../ports/staffStorePort';
+import type { StaffRoleId } from '../types/staffRoles';
+import {
+  STAFF_ONBOARDING_VERSIONS,
+  type StaffGrant,
+  type StaffGroup,
+  type StaffInvite,
+  type StaffMember,
+} from '../types/staffTypes';
+
+/** Armazenamento em memória, só para os testes do domínio (§2.2 item 7). */
+export class InMemoryStaffStore implements StaffStorePort {
+  members = new Map<string, StaffMember>();
+  groups = new Map<string, StaffGroup>();
+  grants = new Map<string, StaffGrant>();
+  invites = new Map<string, StaffInvite>();
+  private seq = 0;
+
+  newId(kind: 'invite' | 'group' | 'grant'): string {
+    this.seq += 1;
+    return `${kind}-${this.seq}`;
+  }
+
+  async getMember(uid: string) {
+    return this.members.get(uid) ?? null;
+  }
+  async getMembers(uids: readonly string[]) {
+    return uids.flatMap((uid) => this.members.get(uid) ?? []);
+  }
+  async findMemberByWorkEmail(workEmail: string) {
+    return [...this.members.values()].find((member) => member.workEmail === workEmail) ?? null;
+  }
+  async listMembers(query: {
+    limit: number;
+    status?: StaffMember['status'];
+  }): Promise<StaffPage<StaffMember>> {
+    const items = [...this.members.values()]
+      .filter((member) => !query.status || member.status === query.status)
+      .slice(0, query.limit);
+    return { items, nextCursor: null };
+  }
+  async listActiveMembersWithRole(roleId: string, limit: number) {
+    return [...this.members.values()]
+      .filter((m) => m.status === 'active' && m.grants.some((g) => g.roleId === roleId))
+      .slice(0, limit);
+  }
+  async listActiveOwners(limit: number) {
+    return [...this.members.values()]
+      .filter((member) => member.isOwner && member.status === 'active')
+      .slice(0, limit);
+  }
+  async upsertMember(created: StaffMember, mutate: (member: StaffMember) => StaffMember) {
+    const current = this.members.get(created.uid);
+    const next = current ? mutate(current) : created;
+    this.members.set(next.uid, next);
+    return next;
+  }
+
+  async updateMember(uid: string, mutate: (member: StaffMember) => StaffMember) {
+    const current = this.members.get(uid);
+    if (!current) throw new StaffError('NOT_FOUND', 'Pessoa não encontrada.');
+    const next = mutate(current);
+    this.members.set(uid, next);
+    return next;
+  }
+  async offboardMember(
+    uid: string,
+    mutate: (member: StaffMember) => StaffMember,
+    endGrant: (grant: StaffGrant) => StaffGrant
+  ) {
+    const next = await this.updateMember(uid, mutate);
+    for (const grant of this.grants.values()) {
+      if (grant.uid === uid && (grant.status === 'active' || grant.status === 'pending')) {
+        this.grants.set(grant.id, endGrant(grant));
+      }
+    }
+    return next;
+  }
+
+  async createInvite(invite: StaffInvite) {
+    this.invites.set(invite.id, invite);
+  }
+  async getInvite(id: string) {
+    return this.invites.get(id) ?? null;
+  }
+  async findInviteByTokenHash(tokenHash: string) {
+    return [...this.invites.values()].find((invite) => invite.tokenHash === tokenHash) ?? null;
+  }
+  async findPendingInviteByEmail(workEmail: string) {
+    return (
+      [...this.invites.values()].find(
+        (invite) => invite.workEmail === workEmail && invite.status === 'pending'
+      ) ?? null
+    );
+  }
+  async listInvites(query: { limit: number; status: StaffInvite['status'] }) {
+    return [...this.invites.values()]
+      .filter((i) => i.status === query.status)
+      .slice(0, query.limit);
+  }
+  async updateInvite(id: string, mutate: (invite: StaffInvite) => StaffInvite) {
+    const current = this.invites.get(id);
+    if (!current) throw new StaffError('NOT_FOUND', 'Convite não encontrado.');
+    const next = mutate(current);
+    this.invites.set(id, next);
+    return next;
+  }
+  async acceptInvite(
+    inviteId: string,
+    accept: (invite: StaffInvite) => StaffInvite,
+    member: StaffMember,
+    grant: StaffGrant
+  ) {
+    const current = this.invites.get(inviteId);
+    if (!current) throw new StaffError('INVITE_INVALID', 'Convite inválido ou vencido.');
+    const next = accept(current);
+    if (this.members.has(member.uid)) throw new Error('já existe');
+    this.invites.set(inviteId, next);
+    this.members.set(member.uid, member);
+    this.grants.set(grant.id, grant);
+  }
+
+  async createGroup(group: StaffGroup) {
+    this.groups.set(group.id, group);
+  }
+  async getGroup(id: string) {
+    return this.groups.get(id) ?? null;
+  }
+  async getGroups(ids: readonly string[]) {
+    return ids.flatMap((id) => this.groups.get(id) ?? []);
+  }
+  async listGroups(query: { limit: number; ownerUid?: string }) {
+    return [...this.groups.values()]
+      .filter((group) => !query.ownerUid || group.ownerUid === query.ownerUid)
+      .slice(0, query.limit);
+  }
+  async updateGroup(
+    id: string,
+    mutate: (group: StaffGroup) => StaffGroup,
+    mutateMember: (member: StaffMember, group: StaffGroup) => StaffMember
+  ) {
+    const current = this.groups.get(id);
+    if (!current) throw new StaffError('NOT_FOUND', 'Grupo não encontrado.');
+    const next = mutate(current);
+    this.groups.set(id, next);
+    for (const member of this.members.values()) {
+      if (member.grants.some((grant) => grant.groupId === id)) {
+        this.members.set(member.uid, mutateMember(member, next));
+      }
+    }
+    return next;
+  }
+
+  async getGrant(id: string) {
+    return this.grants.get(id) ?? null;
+  }
+  async listGrants(query: {
+    limit: number;
+    status?: StaffGrant['status'];
+    uid?: string;
+    groupId?: string;
+  }) {
+    return [...this.grants.values()]
+      .filter(
+        (grant) =>
+          (!query.status || grant.status === query.status) &&
+          (!query.uid || grant.uid === query.uid) &&
+          (!query.groupId || grant.groupId === query.groupId)
+      )
+      .slice(0, query.limit);
+  }
+  async createGrant(grant: StaffGrant, mutateMember: (member: StaffMember) => StaffMember) {
+    const member = this.members.get(grant.uid);
+    if (!member) throw new StaffError('NOT_FOUND', 'Pessoa não encontrada.');
+    const next = mutateMember(member);
+    this.grants.set(grant.id, grant);
+    this.members.set(member.uid, next);
+    return next;
+  }
+  async updateGrant(
+    id: string,
+    mutate: (grant: StaffGrant, member: StaffMember) => { grant: StaffGrant; member: StaffMember }
+  ) {
+    const grant = this.grants.get(id);
+    const member = grant ? this.members.get(grant.uid) : undefined;
+    if (!grant || !member) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
+    const result = mutate(grant, member);
+    this.grants.set(id, result.grant);
+    this.members.set(member.uid, result.member);
+    return result;
+  }
+}
+
+/** Pessoa ativa com o primeiro acesso feito em `at` e, opcionalmente, papéis já treinados. */
+export function readyStaffMember(
+  uid: string,
+  at: string,
+  options: {
+    isOwner?: boolean;
+    roles?: Array<{ roleId: StaffRoleId; groupId: string; expiresAt: string }>;
+  } = {}
+): StaffMember {
+  const done = (version: number) => ({ at, version });
+  const roles = options.roles ?? [];
+  return {
+    uid,
+    orgId: 'useguide',
+    isOwner: options.isOwner ?? false,
+    displayName: `${uid} X.`,
+    workEmail: `${uid}@useguide.com.br`,
+    status: 'active',
+    onboarding: {
+      confidentiality: done(STAFF_ONBOARDING_VERSIONS.confidentiality),
+      lgpdTraining: done(STAFF_ONBOARDING_VERSIONS.lgpdTraining),
+      roleTrainings: Object.fromEntries(
+        roles.map((role) => [role.roleId, done(STAFF_ONBOARDING_VERSIONS.roleTraining)])
+      ),
+      declarationsAt: at,
+    },
+    declaredAccountUids: [],
+    grants: roles.map((role) => ({
+      grantId: `seed-${uid}-${role.groupId}`,
+      roleId: role.roleId,
+      groupId: role.groupId,
+      scope: { queues: [], locales: [], destinations: [] },
+      expiresAt: role.expiresAt,
+    })),
+    invitedBy: null,
+    createdAt: at,
+    activatedAt: at,
+    offboardedAt: null,
+  };
+}
+
+const NO_SCOPE = { queues: [], locales: [], destinations: [] };
+
+/**
+ * Equipe de teste: o Responsável, um Administrador de acesso, um Líder de atendimento dono dos grupos
+ * de atendimento e uma pessoa sem papel. Grupos de vários papéis para as regras de concessão.
+ */
+export function seedStaffScenario(store: InMemoryStaffStore, at: string, expiresAt: string): void {
+  const group = (id: string, roleId: StaffRoleId, ownerUid: string, validityDays: number) =>
+    store.groups.set(id, {
+      id,
+      name: id,
+      roleId,
+      scope: NO_SCOPE,
+      ownerUid,
+      orgId: 'useguide',
+      validityDays,
+      createdBy: 'owner',
+      createdAt: at,
+      updatedAt: at,
+    });
+  group('g-access', 'accessAdmin', 'owner', 90);
+  group('g-lead', 'supportLead', 'admin1', 180);
+  group('g-s1', 'support1', 'lead1', 180);
+  group('g-s2', 'support2', 'lead1', 60);
+  group('g-fin', 'financeAnalyst', 'lead1', 180);
+  group('g-fap', 'financeApprover', 'admin1', 90);
+  group('g-aud', 'auditor', 'owner', 90);
+
+  const member = (m: StaffMember) => store.members.set(m.uid, m);
+  member(readyStaffMember('owner', at, { isOwner: true }));
+  member(
+    readyStaffMember('admin1', at, {
+      roles: [{ roleId: 'accessAdmin', groupId: 'g-access', expiresAt }],
+    })
+  );
+  member(
+    readyStaffMember('lead1', at, {
+      roles: [{ roleId: 'supportLead', groupId: 'g-lead', expiresAt }],
+    })
+  );
+  member(readyStaffMember('agent', at));
+}
