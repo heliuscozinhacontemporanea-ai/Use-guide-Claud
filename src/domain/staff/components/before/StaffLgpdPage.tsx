@@ -53,6 +53,7 @@ export function StaffLgpdPage({ me, onDone }: { me: ConsoleMe; onDone: () => voi
             <button
               type="button"
               onClick={() => go(index - 1)}
+              aria-label={t('lgpd.backLabel')}
               className={cn(BUTTON_SECONDARY, 'min-h-[52px] flex-1 text-base')}
             >
               {t('lgpd.back')}

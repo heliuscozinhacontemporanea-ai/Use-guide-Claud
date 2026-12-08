@@ -215,7 +215,6 @@ export interface ConsoleTranslation {
     nameLabel: string;
     nameHint: string;
     note: string;
-    nameInvalid: string;
     missingToken: string;
   };
   firstAccess: { title: string; step: string };
@@ -286,6 +285,8 @@ export interface ConsoleTranslation {
     progress: string;
     parts: ConsoleReadingPart[];
     back: string;
+    /** Nome do botão para leitor de tela: começa pela palavra visível e não se confunde com o `<`. */
+    backLabel: string;
     next: string;
     finish: string;
   };
@@ -720,7 +721,6 @@ export const consolePtBR: ConsoleTranslation = {
     nameHint:
       'Primeiro nome e a inicial do sobrenome. É assim que a equipe e a Auditoria mostram você.',
     note: 'Este link vale uma vez, até 72 h depois de criado. A conta da equipe nasce dele; contas de comprador e de parceiro não servem aqui.',
-    nameInvalid: 'Use só letras, como "Lia S.", com até 40 caracteres.',
     missingToken: 'Este link está incompleto. Abra de novo o link inteiro que você recebeu.',
   },
   firstAccess: { title: 'Primeiro acesso', step: 'Passo {{n}} de {{total}}' },
@@ -862,6 +862,7 @@ export const consolePtBR: ConsoleTranslation = {
       },
     ],
     back: 'Voltar',
+    backLabel: 'Voltar à parte anterior',
     next: 'Próxima',
     finish: 'Concluí',
   },

@@ -9,38 +9,40 @@ export class ConsoleApiError extends Error {
   }
 }
 
-async function staffHeaders(init: RequestInit): Promise<Headers> {
-  const headers = new Headers(init.headers);
+async function idToken(): Promise<string | null> {
   const user = getStaffAuth().currentUser;
-  if (user) headers.set('Authorization', `Bearer ${await user.getIdToken()}`);
+  if (!user) return null;
   try {
-    headers.set('X-Firebase-AppCheck', await getFirebaseAppCheckToken());
+    return await user.getIdToken();
   } catch (error) {
-    // Só no desenvolvimento local o App Check pode faltar (APP_CHECK_REQUIRED=false, AGENTS.md §2.1).
-    if (!import.meta.env.DEV) throw error;
+    // Renovar o token sem internet é falta de conexão; qualquer outra falha é a entrada que não vale mais.
+    const code = (error as { code?: unknown } | null)?.code;
+    throw new ConsoleApiError(
+      code === 'auth/network-request-failed' ? 'NETWORK' : 'UNAUTHENTICATED'
+    );
   }
-  return headers;
+}
+
+async function appCheckToken(): Promise<string | null> {
+  try {
+    return await getFirebaseAppCheckToken();
+  } catch {
+    // Só no desenvolvimento local o App Check pode faltar (APP_CHECK_REQUIRED=false, AGENTS.md §2.1).
+    if (import.meta.env.DEV) return null;
+    throw new ConsoleApiError('APP_CHECK_REQUIRED');
+  }
 }
 
 /**
- * Chamada à API do console (`/api/console/*`) com o token da conta da equipe e o App Check. Sem conta
- * aberta, vai sem token: a rota responde 401 e o console volta para a entrada.
+ * `/api/console{path}` com o token da conta da equipe e o App Check → o `data` da resposta; erro vira
+ * `ConsoleApiError` com o código. Sem conta aberta, vai sem token: a rota responde 401 e o console volta
+ * para a entrada.
  */
-export async function staffApiFetch(
-  input: RequestInfo | URL,
-  init: RequestInit = {}
-): Promise<Response> {
-  return fetch(input, { ...init, headers: await staffHeaders(init) });
-}
-
-/** `/api/console{path}` → o `data` da resposta; erro vira `ConsoleApiError` com o código. */
 export async function staffApiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  let headers: Headers;
-  try {
-    headers = await staffHeaders(init);
-  } catch {
-    throw new ConsoleApiError('APP_CHECK_REQUIRED');
-  }
+  const headers = new Headers(init.headers);
+  const [token, appCheck] = await Promise.all([idToken(), appCheckToken()]);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (appCheck) headers.set('X-Firebase-AppCheck', appCheck);
   let response: Response;
   try {
     response = await fetch(`/api/console${path}`, { ...init, headers });

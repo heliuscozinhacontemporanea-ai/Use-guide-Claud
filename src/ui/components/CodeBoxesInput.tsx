@@ -72,11 +72,11 @@ export function CodeBoxesInput({
 
   return (
     <fieldset className="space-y-2 min-w-0 w-full" disabled={disabled}>
-      <legend className="text-[13px] font-semibold text-ink/80">{label}</legend>
+      <legend className="text-meta font-semibold text-ink-muted">{label}</legend>
       <div className="flex items-center gap-1 sm:gap-2">
         {prefix && (
           <span
-            className="font-display text-[15px] font-bold text-ink/70 shrink-0"
+            className="font-display text-body font-bold text-ink-muted shrink-0"
             aria-hidden="true"
           >
             {prefix}:
@@ -101,7 +101,7 @@ export function CodeBoxesInput({
             aria-label={boxLabel(index)}
             className={cn(
               // Caixas dividem a largura: 8 caixas cabem no celular de 360 px sem rolar para o lado.
-              'flex-1 min-w-0 max-w-11 h-12 rounded-xl bg-surface border border-line text-center font-display text-lg font-bold text-ink uppercase',
+              'flex-1 min-w-0 max-w-11 h-12 rounded-control bg-surface border border-line text-center font-display text-title font-bold text-ink uppercase tabular-nums',
               'focus-visible:ring-2 focus-visible:ring-teal-400/50 focus:border-accent-line outline-none'
             )}
           />
