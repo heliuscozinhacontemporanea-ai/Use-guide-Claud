@@ -257,6 +257,7 @@ export interface ConsoleTranslation {
   before: {
     title: string;
     roleLine: string;
+    roleOnly: string;
     noRole: string;
     confidentiality: string;
     confidentialityDone: string;
@@ -766,6 +767,7 @@ export const consolePtBR: ConsoleTranslation = {
   before: {
     title: 'Antes de começar',
     roleLine: 'Seu papel: <b>{{role}}</b> · Grupo {{group}}',
+    roleOnly: 'Seu papel: <b>{{role}}</b>',
     noRole: 'Seu papel aparece aqui quando for concedido.',
     confidentiality: 'Termo de confidencialidade',
     confidentialityDone: 'Aceito {{when}}',

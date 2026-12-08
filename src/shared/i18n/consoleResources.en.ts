@@ -160,6 +160,7 @@ export const consoleEn: ConsoleTranslation = {
   before: {
     title: 'Before you start',
     roleLine: 'Your role: <b>{{role}}</b> · Group {{group}}',
+    roleOnly: 'Your role: <b>{{role}}</b>',
     noRole: 'Your role shows up here once it is granted.',
     confidentiality: 'Confidentiality agreement',
     confidentialityDone: 'Accepted {{when}}',

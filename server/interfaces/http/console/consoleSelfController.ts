@@ -24,6 +24,7 @@ export const ConsoleSelfController = {
       member: memberView(me.member),
       permissions: me.permissions,
       firstAccessComplete: me.firstAccessComplete,
+      onboardingDone: me.onboardingDone,
       onboardingVersions: me.onboardingVersions,
       declaredUsernames: me.declaredUsernames,
       groups: me.groups.map(({ group, ownerName }) => ({ ...groupView(group), ownerName })),

@@ -87,11 +87,20 @@ export interface OnboardingVersions {
   roleTraining: number;
 }
 
+/** Passos do primeiro acesso em dia, decididos pelo servidor (validade de 12 meses inclusa). */
+export interface OnboardingDone {
+  confidentiality: boolean;
+  lgpdTraining: boolean;
+  declarations: boolean;
+  roleTrainings: Partial<Record<StaffRoleId, boolean>>;
+}
+
 /** A própria pessoa (EN4, EN6): permissões, passos do primeiro acesso e os grupos dela. */
 export interface ConsoleMe {
   member: StaffMemberView;
   permissions: string[];
   firstAccessComplete: boolean;
+  onboardingDone: OnboardingDone;
   onboardingVersions: OnboardingVersions;
   declaredUsernames: string[];
   groups: Array<StaffGroupView & { ownerName: string | null }>;

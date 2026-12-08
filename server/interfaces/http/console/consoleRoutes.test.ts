@@ -257,8 +257,15 @@ describe('porta do console (requireStaff)', () => {
       'firstAccessComplete',
       'groups',
       'member',
+      'onboardingDone',
       'onboardingVersions',
       'permissions',
+    ]);
+    expect(Object.keys(result.body.data.onboardingDone).sort()).toEqual([
+      'confidentiality',
+      'declarations',
+      'lgpdTraining',
+      'roleTrainings',
     ]);
     const owner = store.groups.get('g-lead')?.ownerUid;
     expect(result.body.data.groups).toEqual([

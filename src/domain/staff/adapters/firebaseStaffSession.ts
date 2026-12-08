@@ -70,6 +70,8 @@ async function accountOf(user: User): Promise<StaffAccount> {
 export class FirebaseStaffSession implements StaffSessionPort {
   private pendingSignIn: PendingSignIn | null = null;
   private pendingEnrollment: PendingEnrollment | null = null;
+  /** O mesmo cadastro para quem pedir de novo antes de terminar (o StrictMode monta a tela duas vezes). */
+  private starting: Promise<AuthenticatorSetup> | null = null;
   private verifier: RecaptchaVerifier | null = null;
   private readonly listeners = new Set<(account: StaffAccount | null) => void>();
 
@@ -149,9 +151,9 @@ export class FirebaseStaffSession implements StaffSessionPort {
     }
   }
 
-  async refresh(): Promise<void> {
+  async refresh(): Promise<StaffAccount | null> {
     const user = getStaffAuth().currentUser;
-    if (!user) return;
+    if (!user) return null;
     try {
       await user.reload();
       // O token novo leva o e-mail confirmado ao servidor e ao cadastro da segunda etapa.
@@ -160,9 +162,18 @@ export class FirebaseStaffSession implements StaffSessionPort {
       throw sessionError(error);
     }
     await Promise.all([...this.listeners].map((listener) => this.emit(user, listener)));
+    return accountOf(user);
   }
 
-  async startAuthenticator(): Promise<AuthenticatorSetup> {
+  startAuthenticator(): Promise<AuthenticatorSetup> {
+    this.starting ??= this.beginAuthenticator().catch((error: unknown) => {
+      this.starting = null;
+      throw error;
+    });
+    return this.starting;
+  }
+
+  private async beginAuthenticator(): Promise<AuthenticatorSetup> {
     const user = this.currentUser();
     try {
       const session = await multiFactor(user).getSession();
@@ -198,7 +209,10 @@ export class FirebaseStaffSession implements StaffSessionPort {
 
   async finishAuthenticator(code: string): Promise<void> {
     const pending = this.pendingEnrollment;
-    if (!pending) throw new StaffSessionError('CODE_EXPIRED');
+    if (!pending) {
+      this.starting = null;
+      throw new StaffSessionError('CODE_EXPIRED');
+    }
     const user = this.currentUser();
     try {
       const assertion =
@@ -209,8 +223,15 @@ export class FirebaseStaffSession implements StaffSessionPort {
             );
       await multiFactor(user).enroll(assertion, pending.method);
       this.pendingEnrollment = null;
+      this.starting = null;
     } catch (error) {
-      throw sessionError(error);
+      const failure = sessionError(error);
+      // Cadastro vencido: o próximo pedido começa outro, com segredo novo.
+      if (failure.code === 'CODE_EXPIRED') {
+        this.pendingEnrollment = null;
+        this.starting = null;
+      }
+      throw failure;
     }
     await this.refresh();
   }
@@ -228,6 +249,7 @@ export class FirebaseStaffSession implements StaffSessionPort {
   async signOut(): Promise<void> {
     this.pendingSignIn = null;
     this.pendingEnrollment = null;
+    this.starting = null;
     await signOut(getStaffAuth());
   }
 

@@ -5,6 +5,7 @@ import {
   effectiveGrants,
   isFirstAccessComplete,
   memberHoldsRole,
+  onboardingStatusOf,
   staffPermissionsOf,
 } from './staffAccess';
 
@@ -54,6 +55,23 @@ describe('staffAccess', () => {
     const undeclared = readyStaffMember('f', AT);
     undeclared.onboarding.declarationsAt = null;
     expect(isFirstAccessComplete(undeclared, NOW)).toBe(false);
+  });
+
+  it('diz o que está em dia no primeiro acesso, com a validade de 12 meses do treinamento', () => {
+    const member = readyStaffMember('g', AT, {
+      roles: [
+        { roleId: 'support1', groupId: 'g1', expiresAt: LATER },
+        { roleId: 'moderation', groupId: 'g2', expiresAt: LATER },
+      ],
+    });
+    member.onboarding.roleTrainings.moderation = { at: '2025-12-01T00:00:00.000Z', version: 1 };
+    member.onboarding.declarationsAt = null;
+    expect(onboardingStatusOf(member, NOW)).toEqual({
+      confidentiality: true,
+      lgpdTraining: true,
+      declarations: false,
+      roleTrainings: { support1: true, moderation: false },
+    });
   });
 
   it('o Responsável tem todas as permissões e conta como dono de todos os papéis', () => {

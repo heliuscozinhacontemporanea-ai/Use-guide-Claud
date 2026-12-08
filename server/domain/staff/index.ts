@@ -71,4 +71,9 @@ export { revokeOwnStaffSessionsUseCase } from './usecases/revokeOwnStaffSessions
 export { revokeStaffGrantUseCase } from './usecases/revokeStaffGrantUseCase';
 export { revokeStaffInviteUseCase } from './usecases/revokeStaffInviteUseCase';
 export { updateStaffGroupUseCase } from './usecases/updateStaffGroupUseCase';
-export { auditAreasOf as staffAuditAreasOf, isFirstAccessComplete } from './utils/staffAccess';
+export {
+  auditAreasOf as staffAuditAreasOf,
+  isFirstAccessComplete,
+  onboardingStatusOf,
+  type StaffOnboardingStatus,
+} from './utils/staffAccess';

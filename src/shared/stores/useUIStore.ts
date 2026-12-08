@@ -25,7 +25,7 @@ export interface UIState {
   showToast: (message: string, type?: ToastType) => void;
   confirmAction: (
     message: string,
-    options?: { tone?: ConfirmDialogTone; confirmLabel?: string }
+    options?: { tone?: ConfirmDialogTone; confirmLabel?: string; title?: string }
   ) => Promise<boolean>;
   closeConfirmDialog: () => void;
 }

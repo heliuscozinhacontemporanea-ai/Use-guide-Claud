@@ -12,8 +12,8 @@ export interface StaffSessionPort {
   signInWithInviteToken(token: string): Promise<void>;
   createPassword(password: string): Promise<void>;
   sendEmailVerification(): Promise<void>;
-  /** Relê a conta (e-mail confirmado, senha, segunda etapa) e avisa quem observa. */
-  refresh(): Promise<void>;
+  /** Relê a conta (e-mail confirmado, senha, segunda etapa), avisa quem observa e a devolve. */
+  refresh(): Promise<StaffAccount | null>;
   startAuthenticator(): Promise<AuthenticatorSetup>;
   /** Só no emulador (SMS): manda o código para o celular informado. */
   sendEnrollmentCode(phoneNumber: string): Promise<void>;

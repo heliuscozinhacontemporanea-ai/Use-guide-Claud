@@ -1,9 +1,10 @@
 import { Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { StaffSessionProvider } from '../domain/staff';
 import { isStaffAuthConfigured } from '../shared/infrastructure/firebase/staffFirebaseAuth';
-import { ListLoading } from '../ui/components/ListState';
 import { ConsoleErrorBoundary } from './ConsoleErrorBoundary';
 import { ConsoleProviders } from './ConsoleProviders';
+import { ConsoleRoutes } from './ConsoleRoutes';
 import { ConsoleNotice } from './layout/ConsoleNotice';
 
 function ConsoleUnavailable() {
@@ -15,14 +16,15 @@ function ConsoleUnavailable() {
   );
 }
 
-/** Raiz do console da equipe (D44): provedores e, sem o locatário da equipe no build, o aviso. */
+/** Raiz do console da equipe (D44): provedores, a sessão da equipe e as rotas de cada fase dela. */
 export function ConsoleApp() {
-  const { t } = useTranslation();
   return (
     <ConsoleErrorBoundary>
       <ConsoleProviders>
         {isStaffAuthConfigured() ? (
-          <ListLoading label={t('common.loading')} />
+          <StaffSessionProvider>
+            <ConsoleRoutes />
+          </StaffSessionProvider>
         ) : (
           <ConsoleUnavailable />
         )}
