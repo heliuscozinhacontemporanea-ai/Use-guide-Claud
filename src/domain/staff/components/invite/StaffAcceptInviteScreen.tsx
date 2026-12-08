@@ -43,6 +43,8 @@ export function StaffAcceptInviteScreen() {
   const { t } = useTranslation();
   const [token] = useState(takeInviteToken);
   const [error, setError] = useState<string | null>(null);
+  // Envio barrado na validação: o erro do envio anterior não fica na tela junto do erro do campo.
+  const clearError = () => setError(null);
   const {
     register,
     handleSubmit,
@@ -57,7 +59,7 @@ export function StaffAcceptInviteScreen() {
     } catch (failure) {
       setError(staffErrorCode(failure));
     }
-  });
+  }, clearError);
 
   const page = (
     <StaffPage

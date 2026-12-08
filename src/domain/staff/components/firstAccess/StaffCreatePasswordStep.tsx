@@ -3,6 +3,7 @@ import { Check, Circle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n/locale';
 import { cn } from '../../../../shared/utils/cn';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { createStaffPasswordUseCase } from '../../application/usecases/createStaffPasswordUseCase';
@@ -43,9 +44,11 @@ export function StaffCreatePasswordStep({
   workEmail: string | null;
   onLinkSent: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { signOut } = useStaffSession();
   const [error, setError] = useState<string | null>(null);
+  // Envio barrado na validação: o erro do envio anterior não fica na tela junto do erro do campo.
+  const clearError = () => setError(null);
   const schema = useMemo(() => staffPasswordSchema(workEmail), [workEmail]);
   const {
     register,
@@ -73,12 +76,12 @@ export function StaffCreatePasswordStep({
       return;
     }
     try {
-      await sendStaffEmailVerificationUseCase();
+      await sendStaffEmailVerificationUseCase(normalizeLocale(i18n.language) ?? DEFAULT_LOCALE);
       onLinkSent();
     } catch {
       // O passo 2 oferece "Reenviar link" na hora.
     }
-  });
+  }, clearError);
 
   return (
     <StaffPage

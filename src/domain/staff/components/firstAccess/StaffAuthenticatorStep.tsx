@@ -48,6 +48,8 @@ export function StaffAuthenticatorStep() {
   const { signOut } = useStaffSession();
   const [state, setState] = useState<SetupState>({ status: 'loading' });
   const [error, setError] = useState<string | null>(null);
+  // Envio barrado na validação: o erro do envio anterior não fica na tela junto do erro do campo.
+  const clearError = () => setError(null);
   const [smsSent, setSmsSent] = useState(false);
   const codeForm = useForm<StaffCodeForm>({ resolver: zodResolver(staffCodeSchema) });
   const phoneForm = useForm<StaffPhoneForm>({ resolver: zodResolver(staffPhoneSchema) });
@@ -97,7 +99,7 @@ export function StaffAuthenticatorStep() {
     } catch (failure) {
       await failed(failure);
     }
-  });
+  }, clearError);
 
   const sendSms = phoneForm.handleSubmit(async ({ phone }) => {
     setError(null);
@@ -108,7 +110,7 @@ export function StaffAuthenticatorStep() {
     } catch (failure) {
       await failed(failure);
     }
-  });
+  }, clearError);
 
   const setup = state.status === 'ready' ? state.setup : null;
   const sms = setup?.method === 'sms';
@@ -193,7 +195,7 @@ export function StaffAuthenticatorStep() {
         <form id={FORM_ID} noValidate onSubmit={activate}>
           <StaffField
             id="staff-authenticator-code"
-            label={t('authenticator.codeLabel')}
+            label={t(sms ? 'code.smsHeading' : 'authenticator.codeLabel')}
             icon={KeyRound}
             placeholder={t('authenticator.codePlaceholder')}
             registration={codeForm.register('code')}

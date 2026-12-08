@@ -6,6 +6,22 @@ import { staffErrorCode } from '../utils/staffErrorCode';
 // Os papéis são definidos no código do servidor (§7.10): mudam só com um deploy, então a lista vale
 // até a página recarregar.
 let cached: StaffRoleView[] | null = null;
+// Um pedido só para quem chamar ao mesmo tempo (o StrictMode monta a tela duas vezes).
+let pending: Promise<StaffRoleView[]> | null = null;
+
+function fetchRoles(): Promise<StaffRoleView[]> {
+  pending ??= listStaffRolesUseCase().then(
+    (roles) => {
+      cached = roles;
+      return roles;
+    },
+    (failure: unknown) => {
+      pending = null;
+      throw failure;
+    }
+  );
+  return pending;
+}
 
 /** Papéis da equipe (treinamento, Equipe › Papéis), com carregando, erro e tentar de novo. */
 export function useStaffRoles(): {
@@ -20,9 +36,8 @@ export function useStaffRoles(): {
   const load = useCallback(() => {
     let active = true;
     setError(null);
-    listStaffRolesUseCase()
+    fetchRoles()
       .then((roles) => {
-        cached = roles;
         if (active) setData(roles);
       })
       .catch((failure: unknown) => {

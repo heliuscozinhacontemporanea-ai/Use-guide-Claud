@@ -2,6 +2,7 @@ import { CircleExclamationPoint, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n/locale';
 import { cn } from '../../../../shared/utils/cn';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { refreshStaffAccountUseCase } from '../../application/usecases/refreshStaffAccountUseCase';
@@ -26,7 +27,7 @@ export function StaffConfirmEmailStep({
   linkSentAt: number | null;
   onLinkSent: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const remaining = useCountdown(linkSentAt ? linkSentAt + EMAIL_LINK_RESEND_MS : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ code: string | null; textKey?: string } | null>(null);
@@ -49,7 +50,7 @@ export function StaffConfirmEmailStep({
     setBusy(true);
     setError(null);
     try {
-      await sendStaffEmailVerificationUseCase();
+      await sendStaffEmailVerificationUseCase(normalizeLocale(i18n.language) ?? DEFAULT_LOCALE);
       onLinkSent();
       toast.success(t('email.sent'));
     } catch (failure) {

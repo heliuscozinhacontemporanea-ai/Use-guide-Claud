@@ -25,6 +25,8 @@ export function StaffSignInForm({ onForgot }: { onForgot: () => void }) {
   const { state, clearNotice } = useStaffSession();
   const notice = state.status === 'signedOut' ? state.notice : null;
   const [error, setError] = useState<string | null>(null);
+  // Envio barrado na validação: o erro do envio anterior não fica na tela junto do erro do campo.
+  const clearError = () => setError(null);
   const [challenge, setChallenge] = useState<SecondFactorMethod | null>(null);
   const {
     register,
@@ -41,7 +43,7 @@ export function StaffSignInForm({ onForgot }: { onForgot: () => void }) {
     } catch (failure) {
       setError(staffErrorCode(failure));
     }
-  });
+  }, clearError);
 
   return (
     <StaffPage navBar={false}>

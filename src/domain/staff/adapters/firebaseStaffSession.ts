@@ -21,6 +21,7 @@ import {
   type User,
   updatePassword,
 } from 'firebase/auth';
+import type { Locale } from '../../../shared/i18n/locale';
 import { useEmulators } from '../../../shared/infrastructure/firebase/emulators';
 import { getStaffAuth } from '../../../shared/infrastructure/firebase/staffFirebaseAuth';
 import type { StaffSessionPort } from '../ports/staffSessionPort';
@@ -135,17 +136,29 @@ export class FirebaseStaffSession implements StaffSessionPort {
   }
 
   async createPassword(password: string): Promise<void> {
+    const user = this.currentUser();
     try {
-      await updatePassword(this.currentUser(), password);
+      await updatePassword(user, password);
+      // Trocar a senha revoga as sessões anteriores, e o backend confere a revogação (`checkRevoked`). Entrar
+      // de novo com a senha nova dá um token com `auth_time` depois da revogação, e a sessão continua.
+      if (user.email) {
+        await reauthenticateWithCredential(
+          user,
+          EmailAuthProvider.credential(user.email, password)
+        );
+      }
     } catch (error) {
       throw sessionError(error);
     }
     await this.refresh();
   }
 
-  async sendEmailVerification(): Promise<void> {
+  async sendEmailVerification(locale: Locale): Promise<void> {
+    const user = this.currentUser();
+    // O Firebase escolhe o modelo do e-mail pelo idioma da instância.
+    getStaffAuth().languageCode = locale;
     try {
-      await sendEmailVerification(this.currentUser());
+      await sendEmailVerification(user);
     } catch (error) {
       throw sessionError(error);
     }
@@ -236,9 +249,11 @@ export class FirebaseStaffSession implements StaffSessionPort {
     await this.refresh();
   }
 
-  async sendPasswordReset(email: string): Promise<void> {
+  async sendPasswordReset(email: string, locale: Locale): Promise<void> {
+    const auth = getStaffAuth();
+    auth.languageCode = locale;
     try {
-      await sendPasswordResetEmail(getStaffAuth(), email.trim());
+      await sendPasswordResetEmail(auth, email.trim());
     } catch (error) {
       // A resposta é a mesma para e-mail que não é da equipe (EN1b, §7.11).
       if (staffAuthErrorCode(error) === 'INVALID_CREDENTIALS') return;
@@ -267,11 +282,15 @@ export class FirebaseStaffSession implements StaffSessionPort {
       listener(null);
       return;
     }
+    let account: StaffAccount | null;
     try {
-      listener(await accountOf(user));
+      account = await accountOf(user);
     } catch {
-      listener(null);
+      account = null;
     }
+    // A conta é lida sem pressa: se a pessoa saiu (ou trocou) no meio, o aviso velho não reabre a sessão.
+    if (!this.listeners.has(listener) || getStaffAuth().currentUser?.uid !== user.uid) return;
+    listener(account);
   }
 
   /** Senha certa com a segunda etapa cadastrada: guarda o pedido e, no SMS, manda o código. */

@@ -14,7 +14,7 @@ import { StaffPage } from '../layout/StaffPage';
 
 function Section({ title, items }: { title: string; items: string[] }) {
   return (
-    <section className="mt-5">
+    <section className="mt-5 first:mt-0">
       <h3 className="text-title font-semibold text-ink">{title}</h3>
       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-body text-ink-muted marker:text-ink-subtle">
         {items.map((item) => (

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n/locale';
 import { cn } from '../../../../shared/utils/cn';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { sendStaffPasswordResetUseCase } from '../../application/usecases/sendStaffPasswordResetUseCase';
@@ -21,8 +22,10 @@ const FORM_ID = 'staff-forgot-form';
 
 /** EN1b: a própria pessoa cria a senha nova pelo e-mail (§7.11); a resposta não diz se o e-mail existe. */
 export function StaffForgotPasswordPage({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
+  // Envio barrado na validação: o erro do envio anterior não fica na tela junto do erro do campo.
+  const clearError = () => setError(null);
   const {
     register,
     handleSubmit,
@@ -32,13 +35,13 @@ export function StaffForgotPasswordPage({ onDone }: { onDone: () => void }) {
   const submit = handleSubmit(async ({ email }) => {
     setError(null);
     try {
-      await sendStaffPasswordResetUseCase(email);
+      await sendStaffPasswordResetUseCase(email, normalizeLocale(i18n.language) ?? DEFAULT_LOCALE);
       toast.success(t('forgot.sent'));
       onDone();
     } catch (failure) {
       setError(staffErrorCode(failure));
     }
-  });
+  }, clearError);
 
   return (
     <StaffPage

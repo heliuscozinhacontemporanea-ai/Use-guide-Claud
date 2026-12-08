@@ -6,6 +6,11 @@ import { Z_INDEX } from '../shared/constants/zIndex';
 import { ThemeProvider, useTheme } from '../shared/context/ThemeContext';
 import { useUIStore } from '../shared/stores/useUIStore';
 import { ConfirmDialog } from '../ui/components/ConfirmDialog';
+import { ACTION_BAR_HEIGHT_VAR } from '../ui/hooks/useActionBarHeight';
+
+// Acima da ação fixa embaixo (rodapé das telas do console), com a folga padrão do sonner.
+const OFFSET = { bottom: `calc(var(${ACTION_BAR_HEIGHT_VAR}, 0px) + 24px)` };
+const MOBILE_OFFSET = { bottom: `calc(var(${ACTION_BAR_HEIGHT_VAR}, 0px) + 16px)` };
 
 function ThemedToaster() {
   const { resolvedTheme } = useTheme();
@@ -14,6 +19,8 @@ function ThemedToaster() {
     <Toaster
       containerAriaLabel={t('common.notificationsArea')}
       position="bottom-center"
+      offset={OFFSET}
+      mobileOffset={MOBILE_OFFSET}
       theme={resolvedTheme}
       closeButton
       richColors
