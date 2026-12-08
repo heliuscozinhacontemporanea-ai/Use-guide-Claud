@@ -5,6 +5,7 @@ import type {
   StaffInvite,
   StaffMember,
   StaffRoleDefinition,
+  StaffTargetLabel,
 } from '../../../domain/staff';
 
 /** Respostas por lista de campos (§7.9 regra 4): o documento interno nunca sai inteiro. */
@@ -130,7 +131,13 @@ export function auditEntryView(entry: ConsoleAuditEntryView) {
     },
     action: entry.action,
     area: entry.area,
-    target: { type: entry.target.type, id: entry.target.id },
+    target: {
+      type: entry.target.type,
+      id: entry.target.id,
+      ...pick(entry.targetLabel, 'personName'),
+      ...pick(entry.targetLabel, 'roleId'),
+      ...pick(entry.targetLabel, 'groupName'),
+    },
     reason: entry.reason ?? null,
     note: entry.note ?? null,
     flags: entry.flags ? [...entry.flags] : [],
@@ -143,6 +150,11 @@ export function auditEntryView(entry: ConsoleAuditEntryView) {
       : null,
     requestId: entry.requestId ?? null,
   };
+}
+
+/** O campo só sai quando o rótulo tem ele (`null` inclusive: quem saiu da equipe). */
+function pick<K extends keyof StaffTargetLabel>(label: StaffTargetLabel, key: K) {
+  return key in label ? { [key]: label[key] ?? null } : {};
 }
 
 /** `201.17.4.9` → `201.17.*.*`; `2804:14c:5b80::1` → `2804:14c:*`. */

@@ -24,6 +24,7 @@ describe('auditEntryView', () => {
     action: 'staff.grant.approve',
     area: 'access' as const,
     target: { type: 'staffGrant', id: 'g7Kx' },
+    targetLabel: { personName: null, roleId: 'support2' as const },
     reason: 'justified',
     origin: { ip: '201.17.4.9', session: '7f2a9c0d1e2b3a4c', device: 'Chrome · macOS' },
     requestId: 'b42c91',
@@ -38,6 +39,19 @@ describe('auditEntryView', () => {
     });
     expect(JSON.stringify(view)).not.toContain('201.17.4.9');
     expect(JSON.stringify(view)).not.toContain('useguide');
+  });
+
+  it('o alvo leva só os campos do rótulo: quem saiu da equipe fica null', () => {
+    expect(auditEntryView(entry).target).toEqual({
+      type: 'staffGrant',
+      id: 'g7Kx',
+      personName: null,
+      roleId: 'support2',
+    });
+    expect(auditEntryView({ ...entry, targetLabel: {} }).target).toEqual({
+      type: 'staffGrant',
+      id: 'g7Kx',
+    });
   });
 
   it('forma estável: campos ausentes viram null ou lista vazia', () => {

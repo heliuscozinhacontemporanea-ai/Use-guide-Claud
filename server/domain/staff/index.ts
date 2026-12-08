@@ -3,6 +3,11 @@ export type { StaffPage } from './ports/staffStorePort';
 export type { GrantDecision } from './services/staffGrantService';
 export type { StaffGroupInput, StaffGroupPatch } from './services/staffGroupService';
 export {
+  type StaffTargetLabel,
+  type StaffTargetRef,
+  staffTargetKey,
+} from './services/staffTargetLabelService';
+export {
   type AcceptedStaffInvite,
   type IssuedStaffInvite,
   STAFF_INVITE_HOURS,
@@ -58,6 +63,7 @@ export { declareStaffAccountsUseCase } from './usecases/declareStaffAccountsUseC
 export { getStaffGroupUseCase } from './usecases/getStaffGroupUseCase';
 export { getStaffMemberNamesUseCase } from './usecases/getStaffMemberNamesUseCase';
 export { getStaffMemberUseCase } from './usecases/getStaffMemberUseCase';
+export { getStaffTargetLabelsUseCase } from './usecases/getStaffTargetLabelsUseCase';
 export { listOwnStaffGroupsUseCase } from './usecases/listOwnStaffGroupsUseCase';
 export { listStaffGrantsUseCase } from './usecases/listStaffGrantsUseCase';
 export { listStaffGroupsUseCase } from './usecases/listStaffGroupsUseCase';

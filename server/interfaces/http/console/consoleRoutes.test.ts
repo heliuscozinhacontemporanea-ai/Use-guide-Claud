@@ -22,6 +22,9 @@ vi.mock('../../../domain/staff/factory', async () => {
   const { StaffGroupService } = await import('../../../domain/staff/services/staffGroupService');
   const { StaffInviteService } = await import('../../../domain/staff/services/staffInviteService');
   const { StaffMemberService } = await import('../../../domain/staff/services/staffMemberService');
+  const { StaffTargetLabelService } = await import(
+    '../../../domain/staff/services/staffTargetLabelService'
+  );
   const tokens = {
     issue: () => ({ token: 'T'.repeat(43), tokenHash: `hash:${'T'.repeat(43)}` }),
     hash: (token: string) => `hash:${token}`,
@@ -32,6 +35,7 @@ vi.mock('../../../domain/staff/factory', async () => {
     getStaffGrantService: () => new StaffGrantService(state.store),
     getStaffGroupService: () => new StaffGroupService(state.store),
     getStaffMemberService: () => new StaffMemberService(state.store, state.identity),
+    getStaffTargetLabelService: () => new StaffTargetLabelService(state.store),
   };
 });
 
@@ -561,6 +565,33 @@ describe('concessões e Auditoria', () => {
       ].sort()
     );
     expect(Object.keys(view.actor).sort()).toEqual(['isOwner', 'name', 'roleIds', 'uid']);
+  });
+
+  it('Auditoria: o alvo vem com pessoa, papel e grupo, sem o e-mail do convite (AU1)', async () => {
+    const created = await call('POST', '/invites', session('lead1'), {
+      workEmail: 'lia@atende.com.br',
+      groupId: 'g-s1',
+    });
+    await call('POST', '/invites/accept', undefined, {
+      token: created.body.data.token,
+      displayName: 'Lia S.',
+    });
+    const all = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
+    const target = (action: string) =>
+      all.body.data.entries.find((entry: { action: string }) => entry.action === action)?.target;
+    expect(target('staff.invite.create')).toEqual({
+      type: 'staffInvite',
+      id: created.body.data.invite.id,
+      groupName: 'g-s1',
+      roleId: 'support1',
+    });
+    expect(target('staff.grant.activate')).toMatchObject({
+      type: 'staffGrant',
+      personName: 'Lia S.',
+      roleId: 'support1',
+    });
+    expect(target('staff.invite.create')).not.toHaveProperty('personName');
+    expect(JSON.stringify(all.body)).not.toContain('lia@atende.com.br');
   });
 
   it('falha ao gravar a Auditoria não desfaz a ação e vai para o log', async () => {
