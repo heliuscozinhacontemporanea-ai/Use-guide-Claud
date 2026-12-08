@@ -111,7 +111,9 @@ describe('StaffInviteService', () => {
     expect(store.invites.get(accepted.invite.id)).toMatchObject({
       status: 'accepted',
       acceptedUid: 'uid-1',
+      workEmail: null,
     });
+    expect(accepted.member.workEmail).toBe('lia@x.com');
 
     await expect(service.accept({ token: 'tok-1', displayName: 'Lia' })).rejects.toMatchObject({
       code: 'INVITE_INVALID',

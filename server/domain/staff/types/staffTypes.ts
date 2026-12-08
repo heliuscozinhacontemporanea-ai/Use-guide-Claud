@@ -117,12 +117,13 @@ export type StaffInviteStatus = 'pending' | 'accepted' | 'revoked';
 
 /**
  * Convite (`staffInvites/{id}`, EQ10): link de uso único por 72 h, para um grupo; guarda só o HMAC do
- * token (§7.7). O nome a pessoa escreve no primeiro acesso.
+ * token (§7.7). O nome a pessoa escreve no primeiro acesso. O e-mail sai do convite no aceite: dali em
+ * diante só a ficha da pessoa o guarda, e o desligamento o apaga de lá (§7.5).
  */
 export interface StaffInvite {
   id: string;
   tokenHash: string;
-  workEmail: string;
+  workEmail: string | null;
   orgId: string;
   groupId: string;
   roleId: StaffRoleId;

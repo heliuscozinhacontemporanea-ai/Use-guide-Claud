@@ -165,7 +165,7 @@ export function inviteFromDoc(id: string, data: Doc): StaffInvite {
   return {
     id,
     tokenHash: text(data.tokenHash),
-    workEmail: text(data.workEmail),
+    workEmail: textOrNull(data.workEmail),
     orgId: text(data.orgId),
     groupId: text(data.groupId),
     roleId: roleId(data.roleId),

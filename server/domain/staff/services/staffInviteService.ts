@@ -116,7 +116,12 @@ export class StaffInviteService {
     const now = this.now();
     const at = now.toISOString();
     const invite = await this.store.findInviteByTokenHash(this.tokens.hash(input.token));
-    if (invite?.status !== 'pending' || Date.parse(invite.expiresAt) <= now.getTime()) {
+    const workEmail = invite?.workEmail;
+    if (
+      invite?.status !== 'pending' ||
+      !workEmail ||
+      Date.parse(invite.expiresAt) <= now.getTime()
+    ) {
       throw new StaffError('INVITE_INVALID', 'Convite inválido ou vencido.');
     }
     const [inviter, group] = await Promise.all([
@@ -127,13 +132,13 @@ export class StaffInviteService {
     if (!inviter || !isStaffMemberReady(inviter, now) || !group || group.roleId !== invite.roleId) {
       throw new StaffError('INVITE_INVALID', 'Convite inválido ou vencido.');
     }
-    if (await this.store.findMemberByWorkEmail(invite.workEmail)) {
+    if (await this.store.findMemberByWorkEmail(workEmail)) {
       throw new StaffError('STAFF_ALREADY_EXISTS', 'Este e-mail já é de uma pessoa da equipe.');
     }
 
     const displayName = input.displayName.trim();
     const uid = await this.identity
-      .createAccount({ workEmail: invite.workEmail, displayName })
+      .createAccount({ workEmail, displayName })
       .catch((error: unknown) => {
         if (error instanceof StaffAccountExistsError) {
           throw new StaffError('STAFF_ALREADY_EXISTS', 'Este e-mail já é de uma pessoa da equipe.');
@@ -154,7 +159,7 @@ export class StaffInviteService {
         uid,
         orgId: invite.orgId,
         displayName,
-        workEmail: invite.workEmail,
+        workEmail,
         invitedBy: invite.invitedBy,
         createdAt: at,
       }),
@@ -165,7 +170,7 @@ export class StaffInviteService {
       if (current.status !== 'pending') {
         throw new StaffError('INVITE_INVALID', 'Convite inválido ou vencido.');
       }
-      return { ...current, status: 'accepted', acceptedUid: uid, acceptedAt: at };
+      return { ...current, status: 'accepted', workEmail: null, acceptedUid: uid, acceptedAt: at };
     };
     try {
       await this.store.acceptInvite(invite.id, accepted, member, grant);
