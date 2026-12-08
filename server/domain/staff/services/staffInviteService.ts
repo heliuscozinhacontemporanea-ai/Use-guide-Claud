@@ -18,6 +18,8 @@ import { type StaffClock, systemClock } from './staffClock';
 
 /** O link do convite vale 72 h (EQ10). */
 export const STAFF_INVITE_HOURS = 72;
+/** Dias depois do vencimento em que o convite, com o e-mail, é apagado (§7.5). */
+export const STAFF_INVITE_RETENTION_DAYS = 30;
 const INVITE_LIST_MAX = 50;
 
 export interface IssuedStaffInvite {
@@ -68,6 +70,7 @@ export class StaffInviteService {
     }
 
     const { token, tokenHash } = this.tokens.issue();
+    const expiresAt = now.getTime() + STAFF_INVITE_HOURS * 3_600_000;
     const invite: StaffInvite = {
       id: this.store.newId('invite'),
       tokenHash,
@@ -78,7 +81,8 @@ export class StaffInviteService {
       status: 'pending',
       invitedBy: actor.member.uid,
       createdAt: now.toISOString(),
-      expiresAt: new Date(now.getTime() + STAFF_INVITE_HOURS * 3_600_000).toISOString(),
+      expiresAt: new Date(expiresAt).toISOString(),
+      purgeAt: new Date(expiresAt + STAFF_INVITE_RETENTION_DAYS * 86_400_000).toISOString(),
       acceptedUid: null,
       acceptedAt: null,
     };

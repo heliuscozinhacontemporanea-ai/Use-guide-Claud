@@ -173,6 +173,7 @@ export function inviteFromDoc(id: string, data: Doc): StaffInvite {
     invitedBy: text(data.invitedBy),
     createdAt: text(data.createdAt),
     expiresAt: text(data.expiresAt),
+    purgeAt: text(data.purgeAt),
     acceptedUid: textOrNull(data.acceptedUid),
     acceptedAt: textOrNull(data.acceptedAt),
   };

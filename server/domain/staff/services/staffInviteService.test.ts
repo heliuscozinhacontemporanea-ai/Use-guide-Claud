@@ -70,6 +70,7 @@ describe('StaffInviteService', () => {
       roleId: 'support1',
       status: 'pending',
       expiresAt: '2026-12-10T12:00:00.000Z',
+      purgeAt: '2027-01-09T12:00:00.000Z',
       tokenHash: 'hash:tok-1',
     });
     expect(JSON.stringify([...store.invites.values()])).not.toContain('"tok-1"');

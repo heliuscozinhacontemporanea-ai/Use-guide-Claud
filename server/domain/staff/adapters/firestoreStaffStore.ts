@@ -1,4 +1,4 @@
-import { FieldPath, type Query, type Transaction } from 'firebase-admin/firestore';
+import { FieldPath, type Query, Timestamp, type Transaction } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import {
   grantFromDoc,
@@ -45,6 +45,20 @@ function decodeCursor(cursor: string): [string, string] {
     // cai no erro abaixo
   }
   throw new StaffError('INVALID_CURSOR', 'Cursor inválido.');
+}
+
+// `purgeAt` vai como Timestamp: a política de TTL do Firestore só apaga por campo de data
+// (firestore.indexes.json).
+function inviteDoc(invite: StaffInvite): Record<string, unknown> {
+  return { ...inviteToDoc(invite), purgeAt: Timestamp.fromDate(new Date(invite.purgeAt)) };
+}
+
+function readInvite(id: string, data: Record<string, unknown>): StaffInvite {
+  const { purgeAt } = data;
+  return inviteFromDoc(id, {
+    ...data,
+    purgeAt: purgeAt instanceof Timestamp ? purgeAt.toDate().toISOString() : purgeAt,
+  });
 }
 
 async function memberInTx(tx: Transaction, uid: string): Promise<StaffMember> {
@@ -161,18 +175,18 @@ export class FirestoreStaffStore implements StaffStorePort {
   }
 
   async createInvite(invite: StaffInvite): Promise<void> {
-    await col(INVITES).doc(invite.id).create(inviteToDoc(invite));
+    await col(INVITES).doc(invite.id).create(inviteDoc(invite));
   }
 
   async getInvite(id: string): Promise<StaffInvite | null> {
     const snap = await col(INVITES).doc(id).get();
-    return snap.exists ? inviteFromDoc(id, snap.data() ?? {}) : null;
+    return snap.exists ? readInvite(id, snap.data() ?? {}) : null;
   }
 
   async findInviteByTokenHash(tokenHash: string): Promise<StaffInvite | null> {
     const snap = await col(INVITES).where('tokenHash', '==', tokenHash).limit(1).get();
     const doc = snap.docs[0];
-    return doc ? inviteFromDoc(doc.id, doc.data()) : null;
+    return doc ? readInvite(doc.id, doc.data()) : null;
   }
 
   async findPendingInviteByEmail(workEmail: string): Promise<StaffInvite | null> {
@@ -181,7 +195,7 @@ export class FirestoreStaffStore implements StaffStorePort {
       .where('status', '==', 'pending')
       .limit(10)
       .get();
-    const invites = snap.docs.map((doc) => inviteFromDoc(doc.id, doc.data()));
+    const invites = snap.docs.map((doc) => readInvite(doc.id, doc.data()));
     invites.sort((a, b) => b.expiresAt.localeCompare(a.expiresAt));
     return invites[0] ?? null;
   }
@@ -192,7 +206,7 @@ export class FirestoreStaffStore implements StaffStorePort {
       .orderBy('createdAt', 'desc')
       .limit(query.limit)
       .get();
-    return snap.docs.map((doc) => inviteFromDoc(doc.id, doc.data()));
+    return snap.docs.map((doc) => readInvite(doc.id, doc.data()));
   }
 
   updateInvite(id: string, mutate: (invite: StaffInvite) => StaffInvite): Promise<StaffInvite> {
@@ -200,8 +214,8 @@ export class FirestoreStaffStore implements StaffStorePort {
       const ref = col(INVITES).doc(id);
       const snap = await tx.get(ref);
       if (!snap.exists) throw new StaffError('NOT_FOUND', 'Convite não encontrado.');
-      const next = mutate(inviteFromDoc(id, snap.data() ?? {}));
-      tx.set(ref, inviteToDoc(next));
+      const next = mutate(readInvite(id, snap.data() ?? {}));
+      tx.set(ref, inviteDoc(next));
       return next;
     });
   }
@@ -216,7 +230,7 @@ export class FirestoreStaffStore implements StaffStorePort {
       const ref = col(INVITES).doc(inviteId);
       const snap = await tx.get(ref);
       if (!snap.exists) throw new StaffError('INVITE_INVALID', 'Convite inválido ou vencido.');
-      tx.set(ref, inviteToDoc(accept(inviteFromDoc(inviteId, snap.data() ?? {}))));
+      tx.set(ref, inviteDoc(accept(readInvite(inviteId, snap.data() ?? {}))));
       tx.create(col(MEMBERS).doc(member.uid), memberToDoc(member));
       tx.create(col(GRANTS).doc(grant.id), grantToDoc(grant));
     });
