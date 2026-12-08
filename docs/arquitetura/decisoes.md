@@ -927,3 +927,19 @@ Pedidos do responsável em 2026-12-07: reformular o painel admin a partir da ref
 A fase 0 vai em três partes: **0a** servidor (`staff`, `audit`, `requireStaff`, papéis, grupos, convites e Auditoria); **0b** console (entrada própria, EN1 a EN6, EQ1 a EQ7 e EQ10, Auditoria e Início mínimo); **0c** publicação (segundo site do Hosting, domínio `console.useguide.com.br`, domínio autorizado, App Check e o script da conta do Responsável).
 
 **AGENTS.md, 2026-12-08** (autorizado pelo responsável): o §7.10 A05 perde o trecho "(o handler global do `server.ts` hoje devolve `err.message` — débito)". O handler global só devolve código estável e `requestId` desde a fase 0a.
+
+**Fase 0b, aprovada em 2026-12-08** (prints em `propostas/painel-admin/pranchas-0b/`, protótipo em `prototipo/mock-0b.html`, textos em `propostas/painel-admin/textos-0b.md`):
+
+1. **Confirmação do e-mail** (CV3): pelo e-mail do próprio Firebase, no locatário da equipe, sem fornecedor novo. É exigida porque o Identity Platform só ativa a segunda etapa com e-mail confirmado, e o link do convite vai por qualquer canal, então não prova o e-mail.
+2. **Esqueci a senha** (EN1b): pelo e-mail do Firebase, com a mesma resposta para e-mail que não existe; a proteção contra enumeração de e-mail é ligada no locatário na 0c.
+3. **Perdi o app autenticador** (EN2b): a pessoa é desligada e recebe convite novo, com o mesmo e-mail (o desligamento já apaga nome e e-mail da ficha). Ninguém mexe na segunda etapa de outra pessoa (§7.11). O Responsável recupera a conta pelo script auditado.
+4. **Senha:** de 12 a 128 caracteres, sem regra de composição, como já configurado no locatário.
+5. **"De onde" na Auditoria** (opção B): cada entrada guarda o IP inteiro, o código da sessão (derivado da entrada, sem o token) e o aparelho (navegador e sistema, sem versão), pelo mesmo prazo da entrada (5 anos para decisões e acessos, 1 ano para leituras). O IP é dado Confidencial (§7.6): no console aparece mascarado, e só o papel Privacidade o revela, com motivo, quando essa ferramenta existir (fase 6). Exportar a Auditoria com IP é exportação com dado pessoal (§7.11).
+6. **Servidor na 0b:** o campo "de onde" na entrada da Auditoria; a ficha da pessoa mostra quantas contas ela declarou (a lista só a própria pessoa vê).
+7. **Treinamento do papel:** montado a partir da definição do papel no código (o que pode, para quem passa adiante, quem concede e aprova, validade) mais uma parte comum a todos os papéis; as frases de cada permissão servem também ao EQ7.
+
+**Textos do primeiro acesso** (termo de confidencialidade e LGPD para a equipe, versão 1, nos 3 idiomas) aprovados como estão em `textos-0b.md`; recomendada a revisão jurídica antes da liberação (mudar só sobe a versão).
+
+**Telas da 0b** além das aprovadas na proposta: EN1b, EN2b, CV1 a CV3, EN4a a EN4c, IN0b (Início de quem atende: só Início e Auditoria), EQ3b, EQ3c, EQ5b, EQ9c (aprovar sozinho com o código de novo) e EQ10b e EQ10c (link do convite para copiar e lista de convites). Linhas de lista quebram em vez de cortar com reticências (DESIGN.md P17).
+
+**AGENTS.md, 2026-12-08** (autorizado pelo responsável): o console entra na estrutura do frontend como `src/console/` (entrada `console.html`, bundle próprio, mesmas regras de `src/app`), no §3.4, no §4.2, no §5.1 e no §5.2 item 5.
