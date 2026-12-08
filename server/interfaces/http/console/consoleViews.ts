@@ -1,3 +1,4 @@
+import type { ConsoleAuditEntryView } from '../../../application/usecases/console/listConsoleAuditApplicationUseCase';
 import type {
   StaffGrant,
   StaffGroup,
@@ -37,6 +38,8 @@ export function memberView(member: StaffMember) {
       ),
       declarationsAt: onboarding.declarationsAt,
     },
+    /** Quantas contas do app a pessoa declarou; quais, só ela vê (Minhas contas). */
+    declaredAccounts: member.declaredAccountUids.length,
     invitedBy: member.invitedBy,
     createdAt: member.createdAt,
     activatedAt: member.activatedAt,
@@ -107,4 +110,48 @@ export function roleView(role: StaffRoleDefinition) {
     training: role.training,
     forwardsTo: [...role.forwardsTo],
   };
+}
+
+/**
+ * Entrada da Auditoria por lista de campos. O IP inteiro nunca sai do servidor: só os dois primeiros
+ * blocos (decisão 5 da fase 0b); revelar o IP inteiro é do papel Privacidade, na fase 6.
+ */
+export function auditEntryView(entry: ConsoleAuditEntryView) {
+  return {
+    id: entry.id,
+    at: entry.at,
+    expireAt: entry.expireAt,
+    retention: entry.retention,
+    actor: {
+      uid: entry.actor.uid,
+      name: entry.actorName,
+      isOwner: entry.actor.isOwner,
+      roleIds: [...entry.actor.roleIds],
+    },
+    action: entry.action,
+    area: entry.area,
+    target: { type: entry.target.type, id: entry.target.id },
+    reason: entry.reason ?? null,
+    note: entry.note ?? null,
+    flags: entry.flags ? [...entry.flags] : [],
+    origin: entry.origin
+      ? {
+          ip: entry.origin.ip ? maskIp(entry.origin.ip) : null,
+          session: entry.origin.session,
+          device: entry.origin.device,
+        }
+      : null,
+    requestId: entry.requestId ?? null,
+  };
+}
+
+/** `201.17.4.9` → `201.17.*.*`; `2804:14c:5b80::1` → `2804:14c:*`. */
+export function maskIp(ip: string): string {
+  if (!ip.includes(':')) {
+    const [a = '*', b = '*'] = ip.split('.');
+    return `${a}.${b}.*.*`;
+  }
+  const head = (ip.split('::')[0] ?? '').split(':').filter(Boolean);
+  const [a = '0', b = '0'] = head;
+  return `${a}:${b}:*`;
 }

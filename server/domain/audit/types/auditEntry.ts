@@ -1,7 +1,7 @@
 /**
  * Uma entrada da Auditoria (AGENTS.md §7.10 A09, §7.5; D44). Só cresce: nenhuma entrada é editada. Classe
  * Interna: só o servidor lê e grava. Não guarda PII de terceiros; a nota é escrita por quem decide e fica
- * só no registro.
+ * só no registro. O IP de quem agiu (`origin.ip`) é Confidencial: sai do servidor só mascarado.
  */
 export const AUDIT_AREAS = [
   'access',
@@ -36,6 +36,16 @@ export interface AuditTarget {
   id: string;
 }
 
+/**
+ * De onde veio a ação (decisão 5 da fase 0b): IP inteiro, código da sessão e aparelho (navegador ·
+ * sistema, sem versão). Fica pelo mesmo tempo da entrada.
+ */
+export interface AuditOrigin {
+  ip: string | null;
+  session: string | null;
+  device: string | null;
+}
+
 export interface AuditEntryInput {
   actor: AuditActor;
   /** Código estável da ação (ex.: `staff.grant.approve`), traduzido na tela. */
@@ -47,6 +57,7 @@ export interface AuditEntryInput {
   note?: string;
   flags?: AuditFlag[];
   requestId?: string;
+  origin?: AuditOrigin;
   retention: AuditRetention;
 }
 
@@ -72,4 +83,6 @@ export interface AuditPage {
 }
 
 export const AUDIT_NOTE_MAX_LENGTH = 500;
+/** Tamanhos da origem: IPv6 por extenso tem até 45 caracteres; a sessão, 16. */
+export const AUDIT_ORIGIN_LIMITS = { ip: 45, session: 16, device: 60 } as const;
 export const AUDIT_PAGE_MAX = 50;

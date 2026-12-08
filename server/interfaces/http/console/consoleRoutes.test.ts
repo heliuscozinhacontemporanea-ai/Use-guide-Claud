@@ -117,10 +117,17 @@ function session(
   return token;
 }
 
-async function call(method: string, path: string, token?: string, body?: unknown) {
+async function call(
+  method: string,
+  path: string,
+  token?: string,
+  body?: unknown,
+  headers: Record<string, string> = {}
+) {
   const response = await fetch(`${base}${path}`, {
     method,
     headers: {
+      ...headers,
       ...(token ? { authorization: `Bearer ${token}` } : {}),
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
     },
@@ -269,6 +276,26 @@ describe('validação de entrada (§7.3)', () => {
   it('Auditoria: filtro de quem agiu só no escopo "todas"', async () => {
     const result = await call('GET', '/audit?scope=own&actorUid=owner', session('lead1'));
     expect(result.status).toBe(400);
+  });
+});
+
+const CHROME_MAC =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const SAFARI_IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+
+describe('ficha da equipe', () => {
+  it('mostra quantas contas do app a pessoa declarou, sem dizer quais (decisão 6)', async () => {
+    const before = await call('GET', '/members/agent', session('owner', { owner: true }));
+    expect(before.body.data.declaredAccounts).toBe(0);
+    expect(before.body.data).not.toHaveProperty('declaredAccountUids');
+    const declared = await call('POST', '/me/declarations', session('agent'), {
+      usernames: ['ana', 'bia'],
+    });
+    expect(declared.status).toBe(200);
+    const after = await call('GET', '/members/agent', session('owner', { owner: true }));
+    expect(after.body.data.declaredAccounts).toBe(2);
+    expect(JSON.stringify(after.body)).not.toContain('app-ana');
   });
 });
 
@@ -451,8 +478,63 @@ describe('concessões e Auditoria', () => {
     const all = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
     expect(all.body.data.entries[0]).toMatchObject({
       action: 'staff.invite.create',
-      actorName: 'lead1 X.',
+      actor: { uid: 'lead1', name: 'lead1 X.' },
     });
+  });
+
+  it('de onde (opção B): a entrada guarda IP inteiro, sessão e aparelho; a API mostra o IP mascarado', async () => {
+    const created = await call(
+      'POST',
+      '/invites',
+      session('lead1'),
+      { workEmail: 'lia@atende.com.br', groupId: 'g-s1' },
+      { 'user-agent': CHROME_MAC }
+    );
+    await call(
+      'POST',
+      '/invites/accept',
+      undefined,
+      { token: created.body.data.token, displayName: 'Lia S.' },
+      { 'user-agent': SAFARI_IPHONE }
+    );
+
+    const invite = state.audit.find((entry) => entry.action === 'staff.invite.create');
+    expect(invite?.origin).toEqual({
+      ip: '127.0.0.1',
+      session: expect.stringMatching(/^[0-9a-f]{16}$/),
+      device: 'Chrome · macOS',
+    });
+    const accept = state.audit.find((entry) => entry.action === 'staff.invite.accept');
+    expect(accept?.origin).toEqual({ ip: '127.0.0.1', session: null, device: 'Safari · iOS' });
+
+    const all = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
+    const view = all.body.data.entries.find(
+      (entry: { action: string }) => entry.action === 'staff.invite.create'
+    );
+    expect(view.origin).toEqual({
+      ip: '127.0.*.*',
+      session: invite?.origin?.session,
+      device: 'Chrome · macOS',
+    });
+    expect(JSON.stringify(all.body)).not.toContain('127.0.0.1');
+    expect(Object.keys(view).sort()).toEqual(
+      [
+        'action',
+        'actor',
+        'area',
+        'at',
+        'expireAt',
+        'flags',
+        'id',
+        'note',
+        'origin',
+        'reason',
+        'requestId',
+        'retention',
+        'target',
+      ].sort()
+    );
+    expect(Object.keys(view.actor).sort()).toEqual(['isOwner', 'name', 'roleIds', 'uid']);
   });
 
   it('falha ao gravar a Auditoria não desfaz a ação e vai para o log', async () => {

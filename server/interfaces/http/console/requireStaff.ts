@@ -8,7 +8,9 @@ import {
 import { FirebaseStaffTokenVerifier } from '../../../infrastructure/auth/adapters/firebaseStaffTokenVerifier';
 import { extractBearerToken } from '../../../infrastructure/auth/authMiddleware';
 import type { StaffTokenVerifier } from '../../../infrastructure/auth/ports/staffTokenVerifier';
+import { staffSessionCode } from '../../../infrastructure/crypto/staffSessionCode';
 import { StaffTenantNotConfiguredError } from '../../../infrastructure/firebase/staffTenant';
+import { setRequestSession } from '../../../infrastructure/http/requestOrigin';
 import { type StaffRequest, sendError } from './consoleHttp';
 
 let verifier: StaffTokenVerifier = new FirebaseStaffTokenVerifier();
@@ -38,6 +40,7 @@ export function requireStaff(requirement: StaffStage | StaffPermission) {
       }
       return sendError(res, 401, 'UNAUTHENTICATED', 'Sessão inválida ou encerrada.');
     }
+    setRequestSession(staffSessionCode(claims.uid, claims.authTime));
     try {
       req.staff = await resolveStaffActorUseCase(claims, requirement);
       return next();

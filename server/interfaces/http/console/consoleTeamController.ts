@@ -9,7 +9,7 @@ import {
   listStaffRolesUseCase,
 } from '../../../domain/staff';
 import { handleStaff, parse } from './consoleHttp';
-import { inviteView, memberView, roleView } from './consoleViews';
+import { auditEntryView, inviteView, memberView, roleView } from './consoleViews';
 import {
   auditQuerySchema,
   idParamsSchema,
@@ -61,10 +61,14 @@ export const ConsoleTeamController = {
     return inviteView(await revokeStaffInviteApplicationUseCase(actor, id, body), new Date());
   }),
 
-  audit: handleStaff('audit', 200, (actor, req) => {
+  audit: handleStaff('audit', 200, async (actor, req) => {
     const query = parse(auditQuerySchema, req.query);
     const { targetType, targetId, ...rest } = query;
     const target = targetType && targetId ? { type: targetType, id: targetId } : undefined;
-    return listConsoleAuditApplicationUseCase(actor, { ...rest, ...(target ? { target } : {}) });
+    const page = await listConsoleAuditApplicationUseCase(actor, {
+      ...rest,
+      ...(target ? { target } : {}),
+    });
+    return { entries: page.entries.map(auditEntryView), nextCursor: page.nextCursor };
   }),
 };

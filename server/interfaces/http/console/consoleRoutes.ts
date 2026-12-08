@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { rateLimitByIp } from '../../../infrastructure/http/rateLimitByIp';
+import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { ConsoleAccessController } from './consoleAccessController';
 import { rateLimitByStaff } from './consoleHttp';
 import { ConsoleSelfController } from './consoleSelfController';
@@ -10,6 +11,9 @@ const HOUR = 60 * 60_000;
 
 /** API do console da equipe (D44, fase 0). Cada rota declara a fase do acesso ou a permissão. */
 export const consoleRouter = Router();
+
+// De onde veio cada ação, para a Auditoria (decisão 5 da fase 0b).
+consoleRouter.use(captureRequestOrigin);
 
 // Aberta: o token do convite é o segredo. Limite por IP contra varredura (§7.4).
 consoleRouter.post(
