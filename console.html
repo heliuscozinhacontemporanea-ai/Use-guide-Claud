@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Console da equipe · Use Guide</title>
+    <!-- Console da equipe (D44): fora dos buscadores e sem mandar o endereço a outros sites. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0d0e10" />
+    <link rel="preload" href="/src/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Aplica o tema antes da primeira pintura (sem piscar escuro no tema claro). Mesma regra do ThemeContext.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (e) {}
+        var theme = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
+        var dark =
+          theme === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : theme === 'dark';
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0d0e10' : '#f3eee4');
+      })();
+    </script>
+  </head>
+  <body class="bg-app text-ink antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/console/main.tsx"></script>
+  </body>
+</html>

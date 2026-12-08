@@ -27,6 +27,7 @@ import { verifyAppCheck } from './server/infrastructure/auth/appCheckMiddleware'
 import { verifyInternalJobKey } from './server/infrastructure/auth/internalJobAuth';
 import { isDirectCloudRunHost } from './server/infrastructure/config/canonicalHost';
 import { resolveTrustProxyHops } from './server/infrastructure/config/trustProxy';
+import { consoleDevHtml, resolveConsoleDevPort } from './server/infrastructure/http/consoleDevHtml';
 import {
   DEVELOPMENT_HELMET_OPTIONS,
   PRODUCTION_HELMET_OPTIONS,
@@ -49,8 +50,8 @@ import {
 } from './server/interfaces/http/bookings/bookingsRoutes';
 import { InternalBookingsController } from './server/interfaces/http/bookings/internalBookingsController';
 import clientErrorRouter from './server/interfaces/http/clientErrors/clientErrorRoutes';
-import { courtesyRouter } from './server/interfaces/http/courtesies/courtesyRoutes';
 import { consoleRouter } from './server/interfaces/http/console/consoleRoutes';
+import { courtesyRouter } from './server/interfaces/http/courtesies/courtesyRoutes';
 import { gateStaffRouter } from './server/interfaces/http/gateStaff/gateStaffRoutes';
 import listingStatsRouter from './server/interfaces/http/insights/listingStatsRoutes';
 import listingClaimRouter from './server/interfaces/http/listingClaims/listingClaimRoutes';
@@ -91,6 +92,10 @@ async function startServer() {
   if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
     throw new Error(`PORT inválida: ${rawPort}`);
   }
+  const consolePort =
+    process.env.NODE_ENV === 'production'
+      ? null
+      : resolveConsoleDevPort(process.env.CONSOLE_DEV_PORT, PORT);
   app.set('trust proxy', resolveTrustProxyHops());
   if (process.env.NODE_ENV === 'production') {
     installStructuredConsole(process.env.K_SERVICE);
@@ -300,6 +305,14 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: 'spa',
     });
+    if (consolePort) {
+      app.use(
+        consoleDevHtml({
+          port: consolePort,
+          transform: (url, html) => vite.transformIndexHtml(url, html),
+        })
+      );
+    }
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
@@ -329,8 +342,14 @@ async function startServer() {
   const server = app.listen(PORT, '0.0.0.0', () => {
     console.info(`[App Control Plane] Servidor executando em http://localhost:${PORT}`);
   });
+  const consoleServer = consolePort
+    ? app.listen(consolePort, '0.0.0.0', () => {
+        console.info(`[Console] Console da equipe em http://localhost:${consolePort}`);
+      })
+    : null;
   const shutdown = (signal: string) => {
     console.info(`\n[Server] Recebido ${signal}. Encerrando o servidor de forma graciosa...`);
+    consoleServer?.close();
     server.close(() => {
       console.info('[Server] Servidor Express encerrado.');
       process.exit(0);

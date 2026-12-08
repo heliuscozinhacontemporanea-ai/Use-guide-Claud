@@ -1,0 +1,1437 @@
+/**
+ * Textos do console da equipe (D44, fase 0b). O console tem bundle e i18n próprios (`consoleI18n.ts`) e
+ * não carrega os textos do app. pt-BR é a fonte; o termo, a LGPD e a parte comum do treinamento seguem a
+ * versão em `STAFF_ONBOARDING_VERSIONS` do servidor: texto novo sobe a versão.
+ */
+
+export const CONSOLE_ROLE_IDS = [
+  'support1',
+  'moderation',
+  'catalogEditor',
+  'support2',
+  'trustAnalyst',
+  'financeAnalyst',
+  'partnerships',
+  'supportLead',
+  'trustLead',
+  'financeApprover',
+  'partnershipsLead',
+  'catalogLead',
+  'communicationsLead',
+  'accessAdmin',
+  'privacy',
+  'legal',
+  'auditor',
+  'data',
+  'opsEngineer',
+  'quality',
+  'planning',
+  'communications',
+] as const;
+export type ConsoleRoleId = (typeof CONSOLE_ROLE_IDS)[number];
+
+export const CONSOLE_PERMISSIONS = [
+  'case.read',
+  'case.claim',
+  'case.reply',
+  'case.requestInfo',
+  'case.decide',
+  'case.forward',
+  'case.assign',
+  'case.approve',
+  'case.reopen',
+  'case.recordContact',
+  'record.read',
+  'record.readWithoutCase',
+  'record.reveal',
+  'record.readAccessLog',
+  'refund.decide',
+  'refund.retry',
+  'debt.forgive',
+  'penalty.waive',
+  'dispute.evidence',
+  'payout.read',
+  'reconciliation.read',
+  'revenue.read',
+  'money.approve',
+  'verification.decide',
+  'listingClaim.decide',
+  'report.decide',
+  'watchlist.manage',
+  'partner.suspend.propose',
+  'partner.suspend.approve',
+  'buyer.block',
+  'buyer.unblock',
+  'session.revoke',
+  'catalog.edit',
+  'catalog.publish',
+  'featured.manage',
+  'destination.manage',
+  'catalogBulk.approve',
+  'partner.read',
+  'partner.notify',
+  'plan.read',
+  'plan.price.propose',
+  'forceMajeure.decide',
+  'notice.write',
+  'notice.approveBroad',
+  'macro.write',
+  'macro.approve',
+  'procedure.write',
+  'procedure.approve',
+  'quality.review',
+  'quality.readTeam',
+  'schedule.manage',
+  'routing.propose',
+  'reports.read',
+  'reports.export',
+  'reports.exportPersonal.approve',
+  'ops.read',
+  'ops.reprocess',
+  'ops.runJob',
+  'incident.manage',
+  'config.read',
+  'config.propose',
+  'config.approve',
+  'staff.read',
+  'staff.invite',
+  'staff.offboard',
+  'grant.request',
+  'grant.approve',
+  'group.manage',
+  'accessReview.run',
+  'breakGlass.request',
+  'breakGlass.confirm',
+  'org.manage',
+  'audit.read.own',
+  'audit.read.area',
+  'audit.read.all',
+  'audit.export',
+  'privacy.subject.handle',
+  'privacy.authority.handle',
+  'privacy.incident.manage',
+] as const;
+export type ConsolePermission = (typeof CONSOLE_PERMISSIONS)[number];
+
+export const CONSOLE_AUDIT_AREAS = [
+  'access',
+  'support',
+  'trust',
+  'finance',
+  'partners',
+  'catalog',
+  'communication',
+  'privacy',
+  'ops',
+  'config',
+] as const;
+export type ConsoleAuditArea = (typeof CONSOLE_AUDIT_AREAS)[number];
+
+/** Parte de um texto lido em partes (termo, LGPD): parágrafo e, se houver, lista. */
+export interface ConsoleReadingPart {
+  title: string;
+  body: string;
+  items?: string[];
+}
+
+type Layers = Record<'1' | '2' | '3' | '4', string>;
+
+export interface ConsoleTranslation {
+  common: {
+    close: string;
+    confirm: string;
+    cancel: string;
+    retry: string;
+    offline: string;
+    loading: string;
+    continue: string;
+    save: string;
+    done: string;
+    more: string;
+    reason: string;
+    note: string;
+    notePlaceholder: string;
+    showPassword: string;
+    hidePassword: string;
+    none: string;
+    unknownPerson: string;
+    brasilia: string;
+    listSeparator: string;
+    notificationsArea: string;
+  };
+  settings: { back: string };
+  time: {
+    todayAt: string;
+    yesterdayAt: string;
+    yesterday: string;
+    tomorrow: string;
+    inMinutes: string;
+    inHours: string;
+  };
+  brand: { name: string; product: string; team: string; myAccount: string; tools: string };
+  unavailable: { title: string; body: string };
+  crash: { title: string; body: string; reload: string };
+  tools: Record<'inicio' | 'equipe' | 'auditoria', { name: string; description: string }>;
+  signIn: { email: string; password: string; submit: string; forgot: string; note: string };
+  forgot: {
+    title: string;
+    heading: string;
+    intro: string;
+    note: string;
+    submit: string;
+    sent: string;
+  };
+  code: {
+    heading: string;
+    intro: string;
+    smsHeading: string;
+    smsIntro: string;
+    label: string;
+    digit: string;
+    submit: string;
+    lost: string;
+  };
+  lost: {
+    heading: string;
+    intro: string;
+    offboard: { title: string; body: string };
+    invite: { title: string; body: string };
+    history: { title: string; body: string };
+    ok: string;
+  };
+  invite: {
+    heading: string;
+    subtitle: string;
+    nameLabel: string;
+    nameHint: string;
+    note: string;
+    nameInvalid: string;
+    missingToken: string;
+  };
+  firstAccess: { title: string; step: string };
+  password: {
+    heading: string;
+    forEmail: string;
+    label: string;
+    ruleLength: string;
+    ruleEmail: string;
+    submit: string;
+  };
+  email: {
+    heading: string;
+    intro: string;
+    note: string;
+    confirmed: string;
+    resend: string;
+    resendIn: string;
+    notYet: string;
+    sent: string;
+  };
+  authenticator: {
+    heading: string;
+    intro: string;
+    key: string;
+    qrLabel: string;
+    codeLabel: string;
+    codePlaceholder: string;
+    submit: string;
+    smsHeading: string;
+    smsIntro: string;
+    phoneLabel: string;
+    phoneHint: string;
+    send: string;
+    smsSent: string;
+    signInAgain: string;
+  };
+  reauth: { heading: string; intro: string; submit: string };
+  before: {
+    title: string;
+    roleLine: string;
+    noRole: string;
+    confidentiality: string;
+    confidentialityDone: string;
+    lgpd: string;
+    lgpdDone: string;
+    accounts: string;
+    accountsHint: string;
+    accountsDone: string;
+    training: string;
+    trainingHint: string;
+    trainingDone: string;
+    missing: string;
+    note: string;
+  };
+  terms: {
+    title: string;
+    version: string;
+    parts: ConsoleReadingPart[];
+    accept: string;
+    submit: string;
+  };
+  lgpd: {
+    title: string;
+    meta: string;
+    partTitle: string;
+    progress: string;
+    parts: ConsoleReadingPart[];
+    back: string;
+    next: string;
+    finish: string;
+  };
+  accounts: {
+    title: string;
+    intro: string;
+    label: string;
+    add: string;
+    remove: string;
+    none: string;
+    limit: string;
+    invalid: string;
+    repeated: string;
+    save: string;
+    saved: string;
+  };
+  training: {
+    title: string;
+    does: string;
+    forwards: string;
+    forwardsNone: string;
+    how: string;
+    howDirect: string;
+    howApproval: string;
+    common: string;
+    commonItems: string[];
+    finish: string;
+  };
+  noAccess: { title: string; body: string; who: string; whoLine: string };
+  account: {
+    title: string;
+    roles: string;
+    rolesNone: string;
+    roleUntil: string;
+    trainings: string;
+    trainingsUntil: string;
+    trainingsMissing: string;
+    accounts: string;
+    accountsCount_one: string;
+    accountsCount_other: string;
+    accountsNone: string;
+    sessions: string;
+    sessionsSub: string;
+    sessionsTitle: string;
+    sessionsBody: string;
+    sessionsConfirm: string;
+    preferences: string;
+    preferencesLine: string;
+    language: string;
+    theme: string;
+    themes: Record<'dark' | 'light' | 'system', string>;
+    locales: Record<'pt-BR' | 'en' | 'fr', string>;
+    signOut: string;
+    termsRow: string;
+    lgpdRow: string;
+    trainingRow: string;
+    versionOn: string;
+    until: string;
+  };
+  home: {
+    forYou: string;
+    grantsToApprove: string;
+    grantLine: string;
+    grantsMore: string;
+    invitesOpen: string;
+    invitesLine: string;
+    onboarding: string;
+    onboardingOne: string;
+    onboardingMany_one: string;
+    onboardingMany_other: string;
+    missing: Record<'confidentiality' | 'lgpd' | 'accounts' | 'training', string>;
+    team: string;
+    people: string;
+    peopleActive_one: string;
+    peopleActive_other: string;
+    groups: string;
+    emptyTitle: string;
+    emptyBody: string;
+    access: string;
+    accessRole: string;
+    trainingsLine: string;
+  };
+  team: {
+    people: string;
+    groups: string;
+    roles: string;
+    rolesLine: string;
+    grants: string;
+    grantsForYou_one: string;
+    grantsForYou_other: string;
+    grantsNone: string;
+    invites: string;
+    invitesOpen_one: string;
+    invitesOpen_other: string;
+    invitesNone: string;
+    statsPeopleLine: string;
+  };
+  people: {
+    title: string;
+    active: string;
+    onboarding: string;
+    offboarded: string;
+    since: string;
+    pendingRole: string;
+    invite: string;
+    empty: string;
+  };
+  person: {
+    title: string;
+    status: string;
+    invitedBy: string;
+    terms: string;
+    termsValue: string;
+    lgpd: string;
+    lgpdValue: string;
+    declared: string;
+    roles: string;
+    roleLine: string;
+    end: string;
+    pendingLine: string;
+    pending: string;
+    propose: string;
+    offboard: string;
+    missing: string;
+    noRoles: string;
+  };
+  scope: { allLocales: string; allDestinations: string };
+  statuses: Record<'onboarding' | 'active' | 'offboarded', string>;
+  offboard: { heading: string; body: string; submit: string; done: string };
+  endRole: { heading: string; body: string; submit: string; done: string };
+  propose: {
+    title: string;
+    group: string;
+    groupLine: string;
+    noGroups: string;
+    submit: string;
+    sentPending: string;
+    sentActive: string;
+  };
+  groups: {
+    title: string;
+    people_one: string;
+    people_other: string;
+    waiting: string;
+    owner: string;
+    create: string;
+    empty: string;
+  };
+  group: {
+    title: string;
+    owner: string;
+    roleSection: string;
+    role: string;
+    locales: string;
+    destinations: string;
+    validity: string;
+    people: string;
+    personUntil: string;
+    personOnboarding: string;
+    invite: string;
+    inviteToGroup: string;
+    edit: string;
+    empty: string;
+  };
+  groupForm: {
+    createTitle: string;
+    editTitle: string;
+    name: string;
+    role: string;
+    locales: string;
+    destinations: string;
+    allDestinations: string;
+    owner: string;
+    ownerHint: string;
+    validity: string;
+    validityHint: string;
+    submitCreate: string;
+    submitEdit: string;
+    created: string;
+    saved: string;
+  };
+  destinations: Record<'jericoacoara' | 'prea' | 'barrinha-de-baixo', string>;
+  roles: { title: string; footer: string; layers: Layers };
+  role: {
+    layers: Layers;
+    can: string;
+    forwards: string;
+    proposer: string;
+    approver: string;
+    validity: string;
+    requires: string;
+    days_one: string;
+    days_other: string;
+  };
+  roleNames: Record<ConsoleRoleId, string>;
+  ownerRole: string;
+  ownerRoleShort: string;
+  permissions: Record<ConsolePermission, string>;
+  proposers: Record<'groupOwner' | 'accessAdmin' | 'owner', string>;
+  approvers: Record<'accessAdmin' | 'owner' | 'accessAdminOrOwner' | 'none', string>;
+  trainingKinds: Record<'role' | 'leader' | 'lgpdAdvanced', string>;
+  grants: {
+    title: string;
+    forYou: string;
+    active: string;
+    ended: string;
+    pendingLine: string;
+    expiresIn: string;
+    activeLine: string;
+    endedLine: string;
+    endedStatus: Record<'rejected' | 'revoked' | 'expired', string>;
+    note: string;
+    empty: string;
+  };
+  decide: {
+    title: string;
+    person: string;
+    role: string;
+    group: string;
+    scope: string;
+    validity: string;
+    validityValue: string;
+    proposedBy: string;
+    proposedValue: string;
+    reason: string;
+    decision: string;
+    approve: string;
+    reject: string;
+    approved: string;
+    rejected: string;
+    cannotDecide: string;
+  };
+  selfApprove: { heading: string; body: string; submit: string };
+  invites: {
+    title: string;
+    open: string;
+    accepted: string;
+    revoked: string;
+    expires: string;
+    expired: string;
+    acceptedOn: string;
+    revokedLine: string;
+    note: string;
+    cancel: string;
+    empty: string;
+  };
+  inviteForm: {
+    title: string;
+    email: string;
+    group: string;
+    groupLine: string;
+    note: string;
+    info: string;
+    submit: string;
+    noGroups: string;
+  };
+  inviteCreated: {
+    title: string;
+    heading: string;
+    body: string;
+    copy: string;
+    copied: string;
+    warn: string;
+    done: string;
+  };
+  revokeInvite: { heading: string; body: string; submit: string; done: string };
+  audit: {
+    scopeLabel: string;
+    own: string;
+    area: string;
+    all: string;
+    areaLabel: string;
+    allAreas: string;
+    empty: string;
+    dayCount_one: string;
+    dayCount_other: string;
+  };
+  auditEntry: {
+    title: string;
+    who: string;
+    what: string;
+    target: string;
+    reason: string;
+    note: string;
+    when: string;
+    from: string;
+    session: string;
+    requestId: string;
+    keptUntil: string;
+    marks: string;
+    flags: Record<'noSecondPerson' | 'stepUp', string>;
+  };
+  auditTable: Record<'when' | 'who' | 'role' | 'what' | 'target' | 'reason' | 'from', string>;
+  auditActions: Record<string, string>;
+  auditGrantActions: Record<'propose' | 'approve' | 'reject' | 'activate' | 'revoke', string>;
+  auditTargets: {
+    forPerson: string;
+    group: string;
+    version: string;
+    personRole: string;
+    withId: string;
+  };
+  auditTargetTypes: Record<'staffMember' | 'staffGrant' | 'staffGroup' | 'staffInvite', string>;
+  auditAreas: Record<ConsoleAuditArea, string>;
+  reasons: {
+    proposal: Record<'newMember' | 'roleChange' | 'coverage' | 'project' | 'other', string>;
+    rejection: Record<
+      'notNeeded' | 'insufficientJustification' | 'separationOfDuties' | 'other',
+      string
+    >;
+    approval: Record<'justified' | 'other', string>;
+    revocation: Record<
+      'roleChange' | 'leftGroup' | 'noLongerNeeded' | 'security' | 'policyViolation' | 'other',
+      string
+    >;
+    offboarding: Record<
+      'leftCompany' | 'contractEnded' | 'security' | 'policyViolation' | 'other',
+      string
+    >;
+    inviteRevocation: Record<'wrongEmail' | 'notNeeded' | 'security' | 'other', string>;
+  };
+  errors: Record<string, string>;
+}
+
+export const consolePtBR: ConsoleTranslation = {
+  common: {
+    close: 'Fechar',
+    confirm: 'Confirmar',
+    cancel: 'Cancelar',
+    retry: 'Tentar novamente',
+    offline: 'Sem internet',
+    loading: 'Carregando…',
+    continue: 'Continuar',
+    save: 'Salvar',
+    done: 'Pronto',
+    more: 'Ver mais',
+    reason: 'Motivo',
+    note: 'Nota',
+    notePlaceholder: 'Nota (opcional, só na Auditoria)',
+    showPassword: 'Mostrar a senha',
+    hidePassword: 'Esconder a senha',
+    none: '—',
+    unknownPerson: 'pessoa que saiu da equipe',
+    brasilia: '(Brasília)',
+    listSeparator: ' · ',
+    notificationsArea: 'Avisos',
+  },
+  settings: { back: 'Voltar' },
+  time: {
+    todayAt: 'hoje, {{time}}',
+    yesterdayAt: 'ontem, {{time}}',
+    yesterday: 'ontem',
+    tomorrow: 'amanhã',
+    inMinutes: 'em {{count}} min',
+    inHours: 'em {{count}} h',
+  },
+  brand: {
+    name: 'Console',
+    product: 'Use Guide',
+    team: 'Console da equipe',
+    myAccount: 'Minha conta',
+    tools: 'Ferramentas',
+  },
+  unavailable: {
+    title: 'Console indisponível',
+    body: 'O console da equipe não está configurado neste endereço. Fale com o Responsável do produto.',
+  },
+  crash: {
+    title: 'Algo deu errado',
+    body: 'O console encontrou um problema inesperado. Recarregue a página.',
+    reload: 'Recarregar',
+  },
+  tools: {
+    inicio: { name: 'Início', description: 'O que é seu agora' },
+    equipe: { name: 'Equipe', description: 'Pessoas, grupos, papéis e acesso' },
+    auditoria: { name: 'Auditoria', description: 'Tudo que a equipe faz e lê' },
+  },
+  signIn: {
+    email: 'E-mail de trabalho',
+    password: 'Senha',
+    submit: 'Entrar',
+    forgot: 'Esqueci a senha',
+    note: 'Contas de comprador e de parceiro não entram aqui. A conta da equipe é outra, criada pelo convite.',
+  },
+  forgot: {
+    title: 'Esqueci a senha',
+    heading: 'Criar uma senha nova',
+    intro: 'Digite o e-mail de trabalho. O link para criar a senha nova vale 1 hora.',
+    note: 'Se o e-mail for de uma conta da equipe, o link chega em alguns minutos. A segunda etapa não muda: depois da senha nova, o console pede o código do app autenticador.',
+    submit: 'Enviar link',
+    sent: 'Pronto. Se o e-mail for de uma conta da equipe, o link chega em alguns minutos.',
+  },
+  code: {
+    heading: 'Código do app autenticador',
+    intro: 'Abra o app autenticador e digite o código de 6 números.',
+    smsHeading: 'Código por SMS',
+    smsIntro:
+      'No emulador local, a segunda etapa é por SMS. O código aparece no terminal do emulador.',
+    label: 'Código de 6 números',
+    digit: 'Número {{n}} de 6',
+    submit: 'Confirmar',
+    lost: 'Perdi o acesso ao app',
+  },
+  lost: {
+    heading: 'Perdeu o app autenticador?',
+    intro:
+      'Ninguém da equipe troca a segunda etapa de outra pessoa. Peça um convite novo a quem cuida do seu grupo.',
+    offboard: { title: 'Esta conta é desligada', body: 'seus papéis saem na hora' },
+    invite: { title: 'Você entra pelo convite novo', body: 'mesmo e-mail, senha e app novos' },
+    history: { title: 'O histórico fica na Auditoria', body: 'nada é apagado' },
+    ok: 'Entendi',
+  },
+  invite: {
+    heading: 'Entrar na equipe',
+    subtitle: 'Console da equipe do Use Guide',
+    nameLabel: 'Seu nome na equipe',
+    nameHint:
+      'Primeiro nome e a inicial do sobrenome. É assim que a equipe e a Auditoria mostram você.',
+    note: 'Este link vale uma vez, até 72 h depois de criado. A conta da equipe nasce dele; contas de comprador e de parceiro não servem aqui.',
+    nameInvalid: 'Use só letras, como "Lia S.", com até 40 caracteres.',
+    missingToken: 'Este link está incompleto. Abra de novo o link inteiro que você recebeu.',
+  },
+  firstAccess: { title: 'Primeiro acesso', step: 'Passo {{n}} de {{total}}' },
+  password: {
+    heading: 'Crie sua senha',
+    forEmail: 'Para {{email}}',
+    label: 'Senha',
+    ruleLength: 'Pelo menos 12 caracteres',
+    ruleEmail: 'Diferente do e-mail',
+    submit: 'Criar senha',
+  },
+  email: {
+    heading: 'Confirme seu e-mail',
+    intro: 'Enviamos um link para <b>{{email}}</b>. Abra o link e volte aqui.',
+    note: 'A segunda etapa só pode ser ativada com o e-mail confirmado. Isso prova que o e-mail é seu, além do link do convite.',
+    confirmed: 'Já confirmei',
+    resend: 'Reenviar link',
+    resendIn: 'Reenviar link · em {{count}} s',
+    notYet: 'O e-mail ainda não foi confirmado. Abra o link que enviamos e tente de novo.',
+    sent: 'Link enviado.',
+  },
+  authenticator: {
+    heading: 'Configure o app autenticador',
+    intro: 'Use Google Authenticator, Microsoft Authenticator ou 1Password.',
+    key: 'Ou digite a chave: <b>{{key}}</b>',
+    qrLabel: 'Código QR para o app autenticador',
+    codeLabel: 'Depois de escanear',
+    codePlaceholder: 'Código de 6 números',
+    submit: 'Ativar',
+    smsHeading: 'Cadastre o celular',
+    smsIntro:
+      'No emulador local, a segunda etapa é por SMS. O código aparece no terminal do emulador.',
+    phoneLabel: 'Celular',
+    phoneHint: 'Com o código do país, como +55 88 99999 9999.',
+    send: 'Enviar código',
+    smsSent: 'Código enviado. Digite os 6 números.',
+    signInAgain: 'App ativado. Entre de novo com a senha e o código para continuar.',
+  },
+  reauth: {
+    heading: 'Confirme que é você',
+    intro: 'Digite a sua senha. Depois, o console pede o código do app autenticador.',
+    submit: 'Continuar',
+  },
+  before: {
+    title: 'Antes de começar',
+    roleLine: 'Seu papel: <b>{{role}}</b> · Grupo {{group}}',
+    noRole: 'Seu papel aparece aqui quando for concedido.',
+    confidentiality: 'Termo de confidencialidade',
+    confidentialityDone: 'Aceito {{when}}',
+    lgpd: 'LGPD para a equipe',
+    lgpdDone: 'Concluído {{when}} · vale 12 meses',
+    accounts: 'Suas contas no Use Guide',
+    accountsHint: 'Para o console não entregar o que é seu',
+    accountsDone: 'Informadas {{when}}',
+    training: 'Treinamento: {{role}}',
+    trainingHint: 'Libera o papel · vale 12 meses',
+    trainingDone: 'Concluído {{when}}',
+    missing: 'falta',
+    note: 'O console abre quando o termo, a LGPD e as contas estiverem feitos. Cada papel começa a valer depois do treinamento dele.',
+  },
+  terms: {
+    title: 'Termo de confidencialidade',
+    version: 'Versão {{version}} · 8 de dezembro de 2026',
+    parts: [
+      {
+        title: '1. O que este termo cobre',
+        body: 'Tudo o que você vê ou faz no console da equipe do Use Guide: dados de compradores, parceiros, estabelecimentos, pedidos, reservas, pagamentos e da própria equipe, e as regras internas da operação.',
+      },
+      {
+        title: '2. Para que você usa',
+        body: 'Só para a tarefa do seu papel, no caso em que está trabalhando. Abrir uma ficha sem motivo é proibido, mesmo quando o console deixa.',
+      },
+      {
+        title: '3. O que não pode',
+        body: '',
+        items: [
+          'Copiar, fotografar, gravar a tela, exportar ou guardar fora do console o que viu nele.',
+          'Contar ou mostrar a quem não é da equipe, ou a quem é da equipe e não precisa saber.',
+          'Usar o que viu para benefício seu ou de outra pessoa.',
+          'Atender caso ou abrir ficha ligados às suas contas, aos seus negócios ou aos de pessoas próximas. Declare suas contas no primeiro acesso e mantenha a lista em dia.',
+        ],
+      },
+      {
+        title: '4. Seu acesso é só seu',
+        body: 'Conta, senha e app autenticador são pessoais. Não empreste, não divida a sessão e não entre como outra pessoa.',
+      },
+      {
+        title: '5. Tudo fica registrado',
+        body: 'Cada ação, decisão e ficha aberta fica na Auditoria com o seu nome, a hora, de onde e o motivo. Ninguém edita a Auditoria.',
+      },
+      {
+        title: '6. Incidente',
+        body: 'Se suspeitar de vazamento, perda de aparelho, acesso indevido ou erro com dado pessoal, avise na hora o Responsável do produto. Não tente apagar nada.',
+      },
+      {
+        title: '7. Depois de sair',
+        body: 'Estas obrigações continuam valendo depois que você deixar a equipe.',
+      },
+      {
+        title: '8. Descumprimento',
+        body: 'Leva à perda do acesso na hora e às medidas do seu contrato e da lei, inclusive da LGPD (Lei 13.709/2018).',
+      },
+    ],
+    accept: 'Li e aceito o termo',
+    submit: 'Aceitar',
+  },
+  lgpd: {
+    title: 'LGPD para a equipe',
+    meta: 'Versão {{version}} · cerca de 20 minutos',
+    partTitle: '{{n}} de {{total}} · {{title}}',
+    progress: 'Parte {{n}} de {{total}}',
+    parts: [
+      {
+        title: 'O que é dado pessoal',
+        body: 'Dado pessoal é qualquer informação que identifica uma pessoa ou permite identificá-la: nome, e-mail, telefone, @, endereço, foto, IP, um pedido ligado a ela. A LGPD (Lei 13.709/2018) chama de sensível o dado sobre saúde, vida sexual, origem racial ou étnica, religião, opinião política, filiação a sindicato, e o dado genético ou biométrico. No Use Guide, CPF, CNPJ de pessoa física e documentos são dados restritos: ficam cifrados e nunca aparecem por inteiro.',
+      },
+      {
+        title: 'Por que o Use Guide trata dados',
+        body: 'Cada dado tem um motivo previsto em lei (art. 7º): cumprir o contrato com quem compra e com quem vende, cumprir obrigação legal (fiscal, por exemplo), proteger contra fraude e garantir a segurança (legítimo interesse) e defender direitos num processo. Os princípios valem para você em toda tarefa (art. 6º): use o dado só para a finalidade do caso e só o necessário.',
+      },
+      {
+        title: 'Dado pessoal no console',
+        body: 'O console mostra o mínimo. E-mail e telefone aparecem mascarados; só o papel Privacidade revela um campo, com motivo, por 5 minutos. Dado restrito, como CPF, nunca aparece. Abrir uma ficha fica registrado, mesmo sem nenhuma ação; sem caso ligado, o console pede o motivo.',
+      },
+      {
+        title: 'O que nunca fazer',
+        body: '',
+        items: [
+          'Copiar dado para planilha, chat, e-mail pessoal ou print.',
+          'Conversar com cliente ou parceiro fora da plataforma.',
+          'Pedir dado que o procedimento não pede, como CPF ou foto de documento.',
+          'Escrever dado pessoal na nota de uma decisão: a nota fica na Auditoria por 5 anos.',
+        ],
+      },
+      {
+        title: 'Direitos e incidentes',
+        body: 'A pessoa pode pedir acesso, correção, exclusão e portabilidade dos próprios dados (art. 18). Não responda por conta própria: encaminhe ao papel Privacidade. Incidente com dado pessoal (vazamento, acesso indevido, perda de aparelho) é avisado na hora ao Responsável do produto; a comunicação à ANPD e às pessoas afetadas segue a Resolução CD/ANPD nº 15/2024, em até 3 dias úteis.',
+      },
+    ],
+    back: 'Voltar',
+    next: 'Próxima',
+    finish: 'Concluí',
+  },
+  accounts: {
+    title: 'Suas contas no Use Guide',
+    intro:
+      'Informe o @ das contas que você usa no app, como comprador ou como parceiro. O console não entrega casos nem abre fichas ligados a elas.',
+    label: '@ da conta',
+    add: 'Incluir',
+    remove: 'Tirar @{{username}}',
+    none: 'Não tenho conta no Use Guide',
+    limit: 'Até 20 contas.',
+    invalid: 'Use o @ como aparece no app: letras, números, ponto ou sublinhado.',
+    repeated: 'Este @ já está na lista.',
+    save: 'Salvar',
+    saved: 'Contas salvas.',
+  },
+  training: {
+    title: 'Treinamento: {{role}}',
+    does: 'O que você faz',
+    forwards: 'Para quem passa adiante',
+    forwardsNone: 'Ninguém: as decisões do papel param em você.',
+    how: 'Como o papel chega a você',
+    howDirect: '{{proposer}} concede; vale {{days}} dias; o treinamento vale 12 meses.',
+    howApproval:
+      '{{proposer}} propõe e {{approver}} aprova; vale {{days}} dias; o treinamento vale 12 meses.',
+    common: 'Igual para todos os papéis',
+    commonItems: [
+      'Toda decisão pede um motivo da lista; a nota é opcional e fica na Auditoria.',
+      'Acima da sua alçada, a decisão vai para outra pessoa aprovar. Ninguém aprova a própria proposta.',
+      'O console não entrega caso nem abre ficha ligados às suas contas declaradas.',
+      'Em dúvida, passe adiante em vez de decidir.',
+    ],
+    finish: 'Concluí',
+  },
+  noAccess: {
+    title: 'Esta página não está no seu papel',
+    body: 'Pessoas e grupos da equipe são de quem cuida de grupos e do Administrador de acesso. Se precisar, fale com quem cuida do seu grupo.',
+    who: 'Quem cuida do seu grupo',
+    whoLine: '{{name}} · {{group}}',
+  },
+  account: {
+    title: 'Minha conta',
+    roles: 'Meus papéis',
+    rolesNone: 'nenhum papel ainda',
+    roleUntil: '{{role}} · até {{date}}',
+    trainings: 'Termo e treinamentos',
+    trainingsUntil: 'em dia até {{date}}',
+    trainingsMissing: 'falta fazer',
+    accounts: 'Minhas contas no Use Guide',
+    accountsCount_one: '{{count}} conta',
+    accountsCount_other: '{{count}} contas',
+    accountsNone: 'nenhuma conta',
+    sessions: 'Sair de todos os aparelhos',
+    sessionsSub: 'inclusive deste',
+    sessionsTitle: 'Sair de todos os aparelhos?',
+    sessionsBody:
+      'O console fecha em todos os aparelhos onde você entrou, inclusive neste. Para voltar, entre com a senha e o código.',
+    sessionsConfirm: 'Sair de todos',
+    preferences: 'Idioma e tema',
+    preferencesLine: '{{locale}} · {{theme}}',
+    language: 'Idioma',
+    theme: 'Tema',
+    themes: { dark: 'escuro', light: 'claro', system: 'do aparelho' },
+    locales: { 'pt-BR': 'Português', en: 'English', fr: 'Français' },
+    signOut: 'Sair do console',
+    termsRow: 'Termo de confidencialidade',
+    lgpdRow: 'LGPD para a equipe',
+    trainingRow: 'Treinamento: {{role}}',
+    versionOn: 'versão {{version}} · {{date}}',
+    until: 'até {{date}}',
+  },
+  home: {
+    forYou: 'Para você',
+    grantsToApprove: 'Concessões para aprovar',
+    grantLine: '{{person}} → {{role}}',
+    grantsMore: '{{first}} e mais {{count}}',
+    invitesOpen: 'Convites abertos',
+    invitesLine: '{{count}} · o primeiro vence {{when}}',
+    onboarding: 'No primeiro acesso',
+    onboardingOne: '{{name}} · faltam {{missing}}',
+    onboardingMany_one: '{{count}} pessoa',
+    onboardingMany_other: '{{count}} pessoas',
+    missing: {
+      confidentiality: 'o termo',
+      lgpd: 'a LGPD',
+      accounts: 'as contas',
+      training: 'o treinamento',
+    },
+    team: 'A equipe',
+    people: 'Pessoas',
+    peopleActive_one: '{{count}} ativa',
+    peopleActive_other: '{{count}} ativas',
+    groups: 'Grupos',
+    emptyTitle: 'Nada para você agora',
+    emptyBody: 'Quando houver algo do seu papel, aparece aqui.',
+    access: 'Seu acesso',
+    accessRole: 'Grupo {{group}} · até {{date}}',
+    trainingsLine: 'em dia até {{date}}',
+  },
+  team: {
+    people: 'Pessoas',
+    groups: 'Grupos',
+    roles: 'Papéis',
+    rolesLine: '{{count}} em 4 camadas',
+    grants: 'Concessões',
+    grantsForYou_one: '{{count}} para você',
+    grantsForYou_other: '{{count}} para você',
+    grantsNone: 'nada para você',
+    invites: 'Convites',
+    invitesOpen_one: '{{count}} aberto',
+    invitesOpen_other: '{{count}} abertos',
+    invitesNone: 'nenhum aberto',
+    statsPeopleLine: '{{active}} ativas · {{onboarding}} no primeiro acesso',
+  },
+  people: {
+    title: 'Pessoas',
+    active: 'Ativas · {{count}}',
+    onboarding: 'Primeiro acesso · {{count}}',
+    offboarded: 'Desligadas',
+    since: 'desde {{date}}',
+    pendingRole: '{{role}} aguardando',
+    invite: 'Convidar pessoa',
+    empty: 'Ninguém nesta lista.',
+  },
+  person: {
+    title: 'Pessoa da equipe',
+    status: 'Situação',
+    invitedBy: 'Convidado por',
+    terms: 'Termo',
+    termsValue: 'versão {{version}} · {{date}}',
+    lgpd: 'LGPD',
+    lgpdValue: 'até {{date}}',
+    declared: 'Contas declaradas',
+    roles: 'Papéis',
+    roleLine: 'Grupo {{group}} · {{scope}} · até {{date}}',
+    end: 'Encerrar',
+    pendingLine: 'proposto por {{name}} · aguardando aprovação',
+    pending: 'pendente',
+    propose: 'Propor papel',
+    offboard: 'Desligar',
+    missing: 'falta',
+    noRoles: 'Nenhum papel.',
+  },
+  scope: { allLocales: 'todos os idiomas', allDestinations: 'todos os destinos' },
+  statuses: { onboarding: 'primeiro acesso', active: 'ativa', offboarded: 'desligada' },
+  offboard: {
+    heading: 'Desligar {{name}}?',
+    body: 'Na hora: sai de todos os aparelhos, perde os papéis e a conta é apagada. Nome e e-mail saem da ficha. O histórico fica na Auditoria.',
+    submit: 'Desligar agora',
+    done: '{{name}} foi desligada.',
+  },
+  endRole: {
+    heading: 'Encerrar {{role}}?',
+    body: '{{name}} perde o papel na hora e sai do grupo {{group}}. Os outros papéis continuam.',
+    submit: 'Encerrar papel',
+    done: 'Papel encerrado.',
+  },
+  propose: {
+    title: 'Propor papel',
+    group: 'Grupo',
+    groupLine: '{{role}} · dono {{owner}}',
+    noGroups: 'Não há grupo em que você possa propor papel.',
+    submit: 'Enviar proposta',
+    sentPending: 'Proposta enviada. Ela vale 24 h esperando a aprovação.',
+    sentActive: 'Papel concedido.',
+  },
+  groups: {
+    title: 'Grupos',
+    people_one: '{{count}} pessoa',
+    people_other: '{{count}} pessoas',
+    waiting: '{{count}} aguardando',
+    owner: 'dono {{name}}',
+    create: 'Novo grupo',
+    empty: 'Nenhum grupo ainda.',
+  },
+  group: {
+    title: 'Grupo',
+    owner: 'Dono: {{name}} · {{role}}',
+    roleSection: 'Papel do grupo',
+    role: 'Papel',
+    locales: 'Idiomas',
+    destinations: 'Destinos',
+    validity: 'Validade',
+    people: 'Pessoas · {{count}}',
+    personUntil: 'até {{date}}',
+    personOnboarding: 'no primeiro acesso',
+    invite: 'Convidar',
+    inviteToGroup: 'Convidar para o grupo',
+    edit: 'Editar',
+    empty: 'Ninguém neste grupo ainda.',
+  },
+  groupForm: {
+    createTitle: 'Novo grupo',
+    editTitle: 'Editar grupo',
+    name: 'Nome',
+    role: 'Papel',
+    locales: 'Idiomas',
+    destinations: 'Destinos',
+    allDestinations: 'Todos',
+    owner: 'Dono do grupo',
+    ownerHint: 'Quem cuida do grupo: propõe papéis e convida pessoas.',
+    validity: 'Validade de cada concessão',
+    validityHint: 'Nunca maior que a do papel.',
+    submitCreate: 'Criar grupo',
+    submitEdit: 'Salvar',
+    created: 'Grupo criado.',
+    saved: 'Grupo salvo.',
+  },
+  destinations: {
+    jericoacoara: 'Jericoacoara',
+    prea: 'Preá',
+    'barrinha-de-baixo': 'Barrinha de Baixo',
+  },
+  roles: {
+    title: 'Papéis',
+    footer: 'Papéis são definidos no código; o console só concede.',
+    layers: {
+      '1': 'Camada 1 · linha de frente',
+      '2': 'Camada 2 · especialistas',
+      '3': 'Camada 3 · líderes',
+      '4': 'Camada 4 · governança e apoio',
+    },
+  },
+  role: {
+    layers: {
+      '1': 'Camada 1 · linha de frente',
+      '2': 'Camada 2 · especialista',
+      '3': 'Camada 3 · líder',
+      '4': 'Camada 4 · governança e apoio',
+    },
+    can: 'Pode',
+    forwards: 'Passa adiante para',
+    proposer: 'Quem concede',
+    approver: 'Aprovação',
+    validity: 'Validade',
+    requires: 'Exige',
+    days_one: '{{count}} dia',
+    days_other: '{{count}} dias',
+  },
+  roleNames: {
+    support1: 'Atendimento 1',
+    moderation: 'Moderação',
+    catalogEditor: 'Editor de catálogo',
+    support2: 'Atendimento 2',
+    trustAnalyst: 'Analista de confiança',
+    financeAnalyst: 'Analista financeiro',
+    partnerships: 'Parcerias',
+    supportLead: 'Líder de atendimento',
+    trustLead: 'Líder de confiança',
+    financeApprover: 'Aprovador financeiro',
+    partnershipsLead: 'Líder de parcerias',
+    catalogLead: 'Líder de catálogo',
+    communicationsLead: 'Líder de comunicação',
+    accessAdmin: 'Administrador de acesso',
+    privacy: 'Privacidade',
+    legal: 'Jurídico',
+    auditor: 'Auditor',
+    data: 'Dados',
+    opsEngineer: 'Operação técnica',
+    quality: 'Qualidade',
+    planning: 'Planejamento',
+    communications: 'Comunicação',
+  },
+  ownerRole: 'Responsável do produto',
+  ownerRoleShort: 'Responsável',
+  permissions: {
+    'case.read': 'ver os casos da fila',
+    'case.claim': 'pegar casos da fila',
+    'case.reply': 'responder na conversa do caso',
+    'case.requestInfo': 'pedir informação a quem abriu o caso',
+    'case.decide': 'decidir casos',
+    'case.forward': 'passar casos adiante',
+    'case.assign': 'atribuir casos a outras pessoas',
+    'case.approve': 'aprovar decisões acima da alçada',
+    'case.reopen': 'reabrir casos',
+    'case.recordContact': 'registrar contato fora da conversa',
+    'record.read': 'abrir fichas com caso ligado, com dados mascarados',
+    'record.readWithoutCase': 'abrir fichas sem caso, com motivo',
+    'record.reveal': 'revelar um campo mascarado, com motivo, por 5 minutos',
+    'record.readAccessLog': 'ver quem abriu cada ficha',
+    'refund.decide': 'decidir reembolso dentro da alçada',
+    'refund.retry': 'tentar de novo um reembolso que falhou',
+    'debt.forgive': 'perdoar dívida dentro da alçada',
+    'penalty.waive': 'cancelar multa por força maior dentro da alçada',
+    'dispute.evidence': 'montar o pacote de provas de uma contestação',
+    'payout.read': 'consultar repasses',
+    'reconciliation.read': 'ver a conciliação com o Stripe',
+    'revenue.read': 'ver a receita e as taxas',
+    'money.approve': 'aprovar decisões de dinheiro acima da alçada',
+    'verification.decide': 'decidir verificações de estabelecimento',
+    'listingClaim.decide': 'decidir pedidos de "Sou o dono"',
+    'report.decide': 'decidir denúncias',
+    'watchlist.manage': 'cuidar da lista de observação',
+    'partner.suspend.propose': 'propor suspensão de parceiro',
+    'partner.suspend.approve': 'aprovar suspensão de parceiro',
+    'buyer.block': 'bloquear comprador por fraude confirmada',
+    'buyer.unblock': 'desbloquear comprador',
+    'session.revoke': 'tirar uma conta de todos os aparelhos',
+    'catalog.edit': 'criar e editar itens do Use Guide',
+    'catalog.publish': 'publicar itens do Use Guide',
+    'featured.manage': 'cuidar dos destaques',
+    'destination.manage': 'cuidar dos destinos',
+    'catalogBulk.approve': 'aprovar mudanças em massa no catálogo',
+    'partner.read': 'ver a ficha dos parceiros',
+    'partner.notify': 'mandar aviso a um parceiro',
+    'plan.read': 'ver os planos',
+    'plan.price.propose': 'propor mudança de preço de plano',
+    'forceMajeure.decide': 'decidir força maior',
+    'notice.write': 'escrever avisos aos parceiros',
+    'notice.approveBroad': 'aprovar avisos para vários parceiros',
+    'macro.write': 'escrever respostas prontas',
+    'macro.approve': 'aprovar respostas prontas',
+    'procedure.write': 'escrever procedimentos',
+    'procedure.approve': 'aprovar procedimentos',
+    'quality.review': 'revisar casos decididos',
+    'quality.readTeam': 'ver as notas de qualidade da equipe',
+    'schedule.manage': 'cuidar dos turnos',
+    'routing.propose': 'propor regras de distribuição',
+    'reports.read': 'ver relatórios',
+    'reports.export': 'exportar relatórios sem dado pessoal',
+    'reports.exportPersonal.approve': 'aprovar exportação com dado pessoal',
+    'ops.read': 'ver a saúde do sistema',
+    'ops.reprocess': 'reprocessar webhooks',
+    'ops.runJob': 'rodar jobs sem dinheiro',
+    'incident.manage': 'cuidar de incidentes',
+    'config.read': 'ler as regras vigentes',
+    'config.propose': 'propor mudança na configuração da operação',
+    'config.approve': 'aprovar mudança na configuração da operação',
+    'staff.read': 'ver as pessoas da equipe',
+    'staff.invite': 'convidar pessoas',
+    'staff.offboard': 'desligar pessoas',
+    'grant.request': 'propor papéis',
+    'grant.approve': 'aprovar papéis',
+    'group.manage': 'criar grupos e cuidar deles',
+    'accessReview.run': 'organizar a revisão de acessos',
+    'breakGlass.request': 'pedir acesso de emergência',
+    'breakGlass.confirm': 'confirmar acesso de emergência',
+    'org.manage': 'cuidar das organizações',
+    'audit.read.own': 'ver as próprias ações na Auditoria',
+    'audit.read.area': 'ver a Auditoria da área',
+    'audit.read.all': 'ver a Auditoria inteira',
+    'audit.export': 'exportar a Auditoria',
+    'privacy.subject.handle': 'atender pedidos de titulares',
+    'privacy.authority.handle': 'atender pedidos de autoridades',
+    'privacy.incident.manage': 'cuidar de incidentes com dado pessoal',
+  },
+  proposers: {
+    groupOwner: 'O dono do grupo',
+    accessAdmin: 'O Administrador de acesso',
+    owner: 'O Responsável do produto',
+  },
+  approvers: {
+    accessAdmin: 'o Administrador de acesso',
+    owner: 'o Responsável do produto',
+    accessAdminOrOwner: 'o Administrador de acesso ou o Responsável do produto',
+    none: 'sem segunda pessoa',
+  },
+  trainingKinds: {
+    role: 'treinamento do papel',
+    leader: 'treinamento de líder',
+    lgpdAdvanced: 'LGPD avançado',
+  },
+  grants: {
+    title: 'Concessões',
+    forYou: 'Para você · {{count}}',
+    active: 'Ativas',
+    ended: 'Encerradas',
+    pendingLine: '{{role}} · proposto por {{name}}',
+    expiresIn: 'vence {{when}}',
+    activeLine: '{{role}} · até {{date}}',
+    endedLine: '{{role}} · {{status}}',
+    endedStatus: { rejected: 'recusada', revoked: 'encerrada', expired: 'vencida' },
+    note: 'Ninguém aprova a própria proposta nem papel acima do seu. A proposta não muda depois de enviada e vale 24 h; vencida, volta para quem propôs.',
+    empty: 'Nada nesta lista.',
+  },
+  decide: {
+    title: 'Aprovar concessão',
+    person: 'Pessoa',
+    role: 'Papel',
+    group: 'Grupo',
+    scope: 'Escopo',
+    validity: 'Validade',
+    validityValue: '{{count}} dias depois de aprovar',
+    proposedBy: 'Proposto por',
+    proposedValue: '{{name}} · {{when}}',
+    reason: 'Motivo',
+    decision: 'Decisão',
+    approve: 'Aprovar',
+    reject: 'Recusar',
+    approved: 'Concessão aprovada.',
+    rejected: 'Concessão recusada.',
+    cannotDecide: 'Esta concessão espera outra pessoa: quem propõe não aprova.',
+  },
+  selfApprove: {
+    heading: 'Aprovar a sua proposta?',
+    body: 'Hoje só você aprova {{role}}. Confirme a senha e o código do app autenticador; a Auditoria marca que você aprovou sozinho.',
+    submit: 'Confirmar e aprovar',
+  },
+  invites: {
+    title: 'Convites',
+    open: 'Abertos · {{count}}',
+    accepted: 'Aceitos',
+    revoked: 'Cancelados',
+    expires: '{{group}} · vence {{when}}',
+    expired: '{{group}} · vencido',
+    acceptedOn: '{{group}} · aceito {{when}}',
+    revokedLine: '{{group}} · cancelado',
+    note: 'Convites, aceitos ou não, são apagados 30 dias depois de vencer. A Auditoria guarda o registro, sem e-mail.',
+    cancel: 'Cancelar convite',
+    empty: 'Nenhum convite nesta lista.',
+  },
+  inviteForm: {
+    title: 'Convidar pessoa',
+    email: 'E-mail de trabalho',
+    group: 'Grupo',
+    groupLine: '{{group}} ({{role}})',
+    note: 'Nota',
+    info: 'O link vale uma vez, por 72 h. A pessoa cria a senha, confirma o e-mail, ativa o app autenticador e faz os treinamentos antes de usar o console.',
+    submit: 'Criar convite',
+    noGroups: 'Não há grupo para o qual você possa convidar.',
+  },
+  inviteCreated: {
+    title: 'Convite criado',
+    heading: 'Envie o link para {{email}}',
+    body: 'Pelo canal que preferir. Vale uma vez, até {{when}}.',
+    copy: 'Copiar link',
+    copied: 'Link copiado',
+    warn: 'O link aparece só agora. Se perder, cancele o convite e crie outro.',
+    done: 'Pronto',
+  },
+  revokeInvite: {
+    heading: 'Cancelar o convite?',
+    body: 'O link deixa de valer na hora. Se precisar, crie outro convite.',
+    submit: 'Cancelar convite',
+    done: 'Convite cancelado.',
+  },
+  audit: {
+    scopeLabel: 'Quais entradas',
+    own: 'Minhas',
+    area: 'Da área',
+    all: 'Todas',
+    areaLabel: 'Área',
+    allAreas: 'Todas as áreas',
+    empty: 'Nenhuma entrada ainda.',
+    dayCount_one: '{{day}} · {{count}} entrada',
+    dayCount_other: '{{day}} · {{count}} entradas',
+  },
+  auditEntry: {
+    title: 'Entrada da Auditoria',
+    who: 'Quem',
+    what: 'O quê',
+    target: 'Alvo',
+    reason: 'Motivo',
+    note: 'Nota',
+    when: 'Quando',
+    from: 'De onde',
+    session: 'sessão {{code}}',
+    requestId: 'requestId',
+    keptUntil: 'Guardado até',
+    marks: 'Marcas',
+    flags: { noSecondPerson: 'sem segunda pessoa', stepUp: 'código pedido de novo' },
+  },
+  auditTable: {
+    when: 'Quando',
+    who: 'Quem',
+    role: 'Papel',
+    what: 'O quê',
+    target: 'Alvo',
+    reason: 'Motivo',
+    from: 'De onde',
+  },
+  auditActions: {
+    'staff.invite.create': 'Criou convite',
+    'staff.invite.accept': 'Aceitou o convite',
+    'staff.invite.revoke': 'Cancelou convite',
+    'staff.grant.propose': 'Propôs concessão',
+    'staff.grant.approve': 'Aprovou concessão',
+    'staff.grant.reject': 'Recusou concessão',
+    'staff.grant.activate': 'Concedeu papel',
+    'staff.grant.revoke': 'Encerrou papel',
+    'staff.group.create': 'Criou grupo',
+    'staff.group.update': 'Editou grupo',
+    'staff.group.owner': 'Trocou o dono do grupo',
+    'staff.member.offboard': 'Desligou',
+    'staff.member.activate': 'Concluiu o primeiro acesso',
+    'staff.declarations.update': 'Atualizou as contas declaradas',
+    'staff.sessions.revoke': 'Saiu de todos os aparelhos',
+    'staff.owner.bootstrap': 'Conta do Responsável criada',
+    'staff.onboarding.confidentiality': 'Aceitou o termo',
+    'staff.onboarding.lgpdTraining': 'Concluiu a LGPD',
+    'staff.onboarding.roleTraining': 'Concluiu o treinamento',
+    unknown: 'Ação {{code}}',
+  },
+  auditGrantActions: {
+    propose: 'Propôs {{role}}',
+    approve: 'Aprovou {{role}}',
+    reject: 'Recusou {{role}}',
+    activate: 'Concedeu {{role}}',
+    revoke: 'Encerrou {{role}}',
+  },
+  auditTargets: {
+    forPerson: 'para {{name}}',
+    group: 'grupo {{name}}',
+    version: 'versão {{version}}',
+    personRole: '{{name}} → {{role}}',
+    withId: '{{type}} #{{id}}',
+  },
+  auditTargetTypes: {
+    staffMember: 'pessoa',
+    staffGrant: 'concessão',
+    staffGroup: 'grupo',
+    staffInvite: 'convite',
+  },
+  auditAreas: {
+    access: 'Acesso',
+    support: 'Atendimento',
+    trust: 'Confiança',
+    finance: 'Financeiro',
+    partners: 'Parceiros',
+    catalog: 'Catálogo',
+    communication: 'Comunicação',
+    privacy: 'Privacidade',
+    ops: 'Sistema',
+    config: 'Configuração',
+  },
+  reasons: {
+    proposal: {
+      newMember: 'Pessoa nova',
+      roleChange: 'Mudança de papel',
+      coverage: 'Cobertura da equipe',
+      project: 'Projeto',
+      other: 'Outro',
+    },
+    rejection: {
+      notNeeded: 'Não precisa',
+      insufficientJustification: 'Justificativa insuficiente',
+      separationOfDuties: 'Conflito de funções',
+      other: 'Outro',
+    },
+    approval: { justified: 'Justificado', other: 'Outro' },
+    revocation: {
+      roleChange: 'Mudou de papel',
+      leftGroup: 'Saiu do grupo',
+      noLongerNeeded: 'Não precisa mais',
+      security: 'Segurança',
+      policyViolation: 'Violou uma regra',
+      other: 'Outro',
+    },
+    offboarding: {
+      leftCompany: 'Saiu da empresa',
+      contractEnded: 'Fim do contrato',
+      security: 'Segurança',
+      policyViolation: 'Violou uma regra',
+      other: 'Outro',
+    },
+    inviteRevocation: {
+      wrongEmail: 'E-mail errado',
+      notNeeded: 'Não precisa mais',
+      security: 'Segurança',
+      other: 'Outro',
+    },
+  },
+  errors: {
+    FORBIDDEN: 'Seu papel não permite esta ação.',
+    NOT_FOUND: 'Não encontramos. Pode ter mudado; atualize a página.',
+    VALIDATION_ERROR: 'Confira os campos e tente de novo.',
+    INVALID_INPUT: 'Confira os campos e tente de novo.',
+    INVALID_CURSOR: 'A lista mudou. Atualize a página.',
+    INVALID_STATE: 'Isto mudou enquanto você olhava. Atualize e tente de novo.',
+    STEP_UP_REQUIRED: 'Para aprovar sozinho, confirme a entrada de novo.',
+    SELF_APPROVAL: 'Ninguém aprova a própria proposta.',
+    APPROVAL_EXPIRED: 'A proposta venceu (24 h) e voltou para quem propôs.',
+    GRANT_ALREADY_ACTIVE: 'A pessoa já tem este papel.',
+    GRANT_ALREADY_PENDING: 'Já existe uma proposta deste papel para a pessoa.',
+    GRANT_NOT_PENDING: 'Esta proposta já foi decidida.',
+    INVITE_INVALID: 'Este convite não vale mais. Peça um convite novo a quem convidou você.',
+    STAFF_ALREADY_EXISTS: 'Já existe uma conta da equipe com este e-mail.',
+    TOO_MANY_ACCOUNTS: 'Até 20 contas.',
+    VALIDITY_TOO_LONG: 'A validade passa da validade do papel.',
+    MFA_REQUIRED: 'Entre com o código do app autenticador.',
+    ONBOARDING_INCOMPLETE: 'Termine o primeiro acesso antes.',
+    UNAUTHENTICATED: 'Sua sessão terminou. Entre de novo.',
+    STAFF_UNAVAILABLE: 'O console está indisponível agora. Tente de novo em alguns minutos.',
+    RATE_LIMITED: 'Muitas tentativas. Tente de novo em alguns minutos.',
+    USERNAME_NOT_FOUND: 'Um dos @ não existe no Use Guide. Confira e tente de novo.',
+    USERNAME_INVALID: 'Um dos @ não está no formato do app. Confira e tente de novo.',
+    APP_CHECK_REQUIRED: 'Não conseguimos confirmar este navegador. Atualize a página.',
+    APP_CHECK_INVALID: 'Não conseguimos confirmar este navegador. Atualize a página.',
+    INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
+    INVALID_CODE: 'Código incorreto. Confira e tente de novo.',
+    CODE_EXPIRED: 'O código venceu. Peça outro.',
+    WEAK_PASSWORD: 'A senha não segue as regras.',
+    ACCOUNT_DISABLED: 'Esta conta foi desligada.',
+    EMAIL_NOT_VERIFIED: 'Confirme o e-mail antes.',
+    INVALID_PHONE: 'Confira o celular, com o código do país.',
+    NETWORK: 'Sem internet. Confira a conexão e tente de novo.',
+    INTERNAL_ERROR: 'Não foi possível concluir. Tente de novo.',
+  },
+};

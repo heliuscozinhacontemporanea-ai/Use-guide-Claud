@@ -58,6 +58,7 @@ const env = {
   APP_CHECK_REQUIRED: 'false',
   APP_URL: 'http://localhost:3000',
   STAFF_AUTH_TENANT_ID: STAFF_TENANT,
+  VITE_STAFF_AUTH_TENANT_ID: STAFF_TENANT,
   // O que já estiver no ambiente (ex.: chaves de teste do Stripe) vale mais que o padrão acima.
   ...process.env,
 };
