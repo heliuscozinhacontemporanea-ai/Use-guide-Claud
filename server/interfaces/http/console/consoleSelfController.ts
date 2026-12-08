@@ -5,7 +5,7 @@ import { declareStaffAccountsApplicationUseCase } from '../../../application/use
 import { getConsoleMeApplicationUseCase } from '../../../application/usecases/console/getConsoleMeApplicationUseCase';
 import { revokeOwnStaffSessionsApplicationUseCase } from '../../../application/usecases/console/revokeOwnStaffSessionsApplicationUseCase';
 import { handlePublic, handleStaff, parse } from './consoleHttp';
-import { memberView } from './consoleViews';
+import { groupView, memberView } from './consoleViews';
 import {
   acceptInviteSchema,
   declarationsSchema,
@@ -20,7 +20,14 @@ export const ConsoleSelfController = {
 
   me: handleStaff('me', 200, async (actor) => {
     const me = await getConsoleMeApplicationUseCase(actor);
-    return { ...me, member: memberView(me.member) };
+    return {
+      member: memberView(me.member),
+      permissions: me.permissions,
+      firstAccessComplete: me.firstAccessComplete,
+      onboardingVersions: me.onboardingVersions,
+      declaredUsernames: me.declaredUsernames,
+      groups: me.groups.map(({ group, ownerName }) => ({ ...groupView(group), ownerName })),
+    };
   }),
 
   completeStep: handleStaff('completeStep', 200, async (actor, req) =>

@@ -48,6 +48,22 @@ export const consoleEn: ConsoleTranslation = {
     body: 'The console hit an unexpected problem. Reload the page.',
     reload: 'Reload',
   },
+  validation: {
+    required: 'Fill in this field.',
+    email: 'Enter a valid email.',
+    password: 'The password needs at least 12 characters and must differ from the email.',
+    code: 'Enter the 6 digits.',
+    name: 'Letters only, like "Lia S.", up to 40 characters.',
+    groupName: 'From 2 to 60 characters.',
+    noteMax: 'Up to 500 characters.',
+  },
+  leave: {
+    title: 'Leave the console?',
+    body: 'To continue, sign in again with your email and password.',
+    bodyNoPassword:
+      'You have not created your password yet: to come back, you will need a new invitation.',
+    confirm: 'Leave',
+  },
   tools: {
     inicio: { name: 'Home', description: 'What is yours right now' },
     equipe: { name: 'Team', description: 'People, groups, roles and access' },
@@ -803,6 +819,11 @@ export const consoleEn: ConsoleTranslation = {
     },
   },
   errors: {
+    INVITE_ALREADY_PENDING: 'There is already an open invitation for this email.',
+    SEPARATION_OF_DUTIES: 'This role cannot be combined with another role the person already has.',
+    VERSION_OUTDATED: 'The text has a new version. Refresh the page and read it again.',
+    GROUP_OWNER_INVALID: 'The group owner must be a lead or manage access.',
+    AUDIT_INVALID_CURSOR: 'The list changed. Refresh the page.',
     FORBIDDEN: 'Your role doesn’t allow this action.',
     NOT_FOUND: 'We couldn’t find it. It may have changed; refresh the page.',
     VALIDATION_ERROR: 'Check the fields and try again.',

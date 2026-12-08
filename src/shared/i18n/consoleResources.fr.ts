@@ -49,6 +49,22 @@ export const consoleFr: ConsoleTranslation = {
     body: 'La console a rencontré un problème inattendu. Rechargez la page.',
     reload: 'Recharger',
   },
+  validation: {
+    required: 'Remplissez ce champ.',
+    email: 'Saisissez un e-mail valide.',
+    password: 'Le mot de passe doit avoir au moins 12 caractères et être différent de l’e-mail.',
+    code: 'Saisissez les 6 chiffres.',
+    name: 'Uniquement des lettres, comme «\u00a0Lia S.\u00a0», 40 caractères au maximum.',
+    groupName: 'De 2 à 60 caractères.',
+    noteMax: '500 caractères au maximum.',
+  },
+  leave: {
+    title: 'Quitter la console\u00a0?',
+    body: 'Pour continuer, reconnectez-vous avec l’e-mail et le mot de passe.',
+    bodyNoPassword:
+      'Vous n’avez pas encore créé de mot de passe\u00a0: pour revenir, il vous faudra une nouvelle invitation.',
+    confirm: 'Quitter',
+  },
   tools: {
     inicio: { name: 'Accueil', description: 'Ce qui vous revient maintenant' },
     equipe: { name: 'Équipe', description: 'Personnes, groupes, rôles et accès' },
@@ -808,6 +824,11 @@ export const consoleFr: ConsoleTranslation = {
     },
   },
   errors: {
+    INVITE_ALREADY_PENDING: 'Une invitation est déjà ouverte pour cet e-mail.',
+    SEPARATION_OF_DUTIES: 'Ce rôle ne peut pas s’ajouter à un autre rôle que la personne a déjà.',
+    VERSION_OUTDATED: 'Le texte a changé de version. Actualisez la page et relisez-le.',
+    GROUP_OWNER_INVALID: 'Le responsable du groupe doit être chef d’équipe ou gérer les accès.',
+    AUDIT_INVALID_CURSOR: 'La liste a changé. Actualisez la page.',
     FORBIDDEN: 'Votre rôle ne permet pas cette action.',
     NOT_FOUND: 'Introuvable. Cela a peut-être changé ; actualisez la page.',
     VALIDATION_ERROR: 'Vérifiez les champs et réessayez.',

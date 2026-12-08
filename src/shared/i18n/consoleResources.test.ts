@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AUDIT_AREAS } from '../../../server/domain/audit/types/auditEntry';
+import type { StaffErrorCode } from '../../../server/domain/staff/errors/staffError';
 import { STAFF_PERMISSIONS } from '../../../server/domain/staff/types/staffPermissions';
 import { STAFF_ROLE_IDS } from '../../../server/domain/staff/types/staffRoles';
 import {
@@ -47,12 +48,57 @@ describe('textos do console', () => {
     ['en', consoleEn],
     ['fr', consoleFr],
   ])('%s usa as mesmas variáveis do pt-BR', (_locale, resource) => {
-    expect(placeholders(resource)).toEqual(placeholders(consolePtBR));
+    expect(placeholders(resource).sort()).toEqual(placeholders(consolePtBR).sort());
   });
 
   it('papéis, permissões e áreas são os do servidor', () => {
     expect([...CONSOLE_ROLE_IDS]).toEqual([...STAFF_ROLE_IDS]);
     expect([...CONSOLE_PERMISSIONS].sort()).toEqual([...STAFF_PERMISSIONS].sort());
     expect([...CONSOLE_AUDIT_AREAS].sort()).toEqual([...AUDIT_AREAS].sort());
+  });
+});
+
+describe('erros do servidor', () => {
+  // Record exaustivo: código novo no servidor sem texto aqui quebra o typecheck.
+  const staffCodes: Record<StaffErrorCode, true> = {
+    STAFF_UNAVAILABLE: true,
+    FORBIDDEN: true,
+    NOT_FOUND: true,
+    INVITE_INVALID: true,
+    INVITE_ALREADY_PENDING: true,
+    STAFF_ALREADY_EXISTS: true,
+    ONBOARDING_INCOMPLETE: true,
+    MFA_REQUIRED: true,
+    STEP_UP_REQUIRED: true,
+    SELF_APPROVAL: true,
+    SEPARATION_OF_DUTIES: true,
+    GRANT_NOT_PENDING: true,
+    GRANT_ALREADY_ACTIVE: true,
+    GRANT_ALREADY_PENDING: true,
+    VERSION_OUTDATED: true,
+    APPROVAL_EXPIRED: true,
+    VALIDITY_TOO_LONG: true,
+    GROUP_OWNER_INVALID: true,
+    TOO_MANY_ACCOUNTS: true,
+    INVALID_CURSOR: true,
+    INVALID_INPUT: true,
+    INVALID_STATE: true,
+  };
+  const httpCodes = [
+    'VALIDATION_ERROR',
+    'UNAUTHENTICATED',
+    'RATE_LIMITED',
+    'INTERNAL_ERROR',
+    'APP_CHECK_REQUIRED',
+    'APP_CHECK_INVALID',
+    'USERNAME_NOT_FOUND',
+    'USERNAME_INVALID',
+    'AUDIT_INVALID_CURSOR',
+  ];
+
+  it('cada código que o console recebe tem texto', () => {
+    for (const code of [...Object.keys(staffCodes), ...httpCodes]) {
+      expect(consolePtBR.errors[code], code).toBeTruthy();
+    }
   });
 });

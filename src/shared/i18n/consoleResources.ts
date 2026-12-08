@@ -171,6 +171,16 @@ export interface ConsoleTranslation {
   brand: { name: string; product: string; team: string; myAccount: string; tools: string };
   unavailable: { title: string; body: string };
   crash: { title: string; body: string; reload: string };
+  validation: {
+    required: string;
+    email: string;
+    password: string;
+    code: string;
+    name: string;
+    groupName: string;
+    noteMax: string;
+  };
+  leave: { title: string; body: string; bodyNoPassword: string; confirm: string };
   tools: Record<'inicio' | 'equipe' | 'auditoria', { name: string; description: string }>;
   signIn: { email: string; password: string; submit: string; forgot: string; note: string };
   forgot: {
@@ -621,6 +631,21 @@ export const consolePtBR: ConsoleTranslation = {
     brasilia: '(Brasília)',
     listSeparator: ' · ',
     notificationsArea: 'Avisos',
+  },
+  validation: {
+    required: 'Preencha este campo.',
+    email: 'Digite um e-mail válido.',
+    password: 'A senha precisa de pelo menos 12 caracteres e ser diferente do e-mail.',
+    code: 'Digite os 6 números.',
+    name: 'Só letras, como "Lia S.", até 40 caracteres.',
+    groupName: 'De 2 a 60 caracteres.',
+    noteMax: 'Até 500 caracteres.',
+  },
+  leave: {
+    title: 'Sair do console?',
+    body: 'Para continuar, entre de novo com o e-mail e a senha.',
+    bodyNoPassword: 'Você ainda não criou a senha: para voltar, vai precisar de um convite novo.',
+    confirm: 'Sair',
   },
   settings: { back: 'Voltar' },
   time: {
@@ -1399,6 +1424,11 @@ export const consolePtBR: ConsoleTranslation = {
     },
   },
   errors: {
+    INVITE_ALREADY_PENDING: 'Já existe um convite aberto para este e-mail.',
+    SEPARATION_OF_DUTIES: 'Este papel não pode ser somado a outro que a pessoa já tem.',
+    VERSION_OUTDATED: 'O texto mudou de versão. Atualize a página e leia de novo.',
+    GROUP_OWNER_INVALID: 'O dono do grupo precisa ser líder ou cuidar do acesso.',
+    AUDIT_INVALID_CURSOR: 'A lista mudou. Atualize a página.',
     FORBIDDEN: 'Seu papel não permite esta ação.',
     NOT_FOUND: 'Não encontramos. Pode ter mudado; atualize a página.',
     VALIDATION_ERROR: 'Confira os campos e tente de novo.',

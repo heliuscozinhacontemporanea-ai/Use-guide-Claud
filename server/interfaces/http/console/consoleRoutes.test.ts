@@ -1,6 +1,6 @@
-import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import express from 'express';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuditEntry, AuditPage, AuditQuery } from '../../../domain/audit/types/auditEntry';
 import type { StaffIdentityPort } from '../../../domain/staff/ports/staffIdentityPort';
@@ -218,8 +218,10 @@ describe('porta do console (requireStaff)', () => {
       onboarding: { ...agent.onboarding, confidentiality: null },
     });
     const token = session('agent');
-    const roles = await call('GET', '/roles', token);
-    expect(roles.body.error.code).toBe('ONBOARDING_INCOMPLETE');
+    const groups = await call('GET', '/groups', token);
+    expect(groups.body.error.code).toBe('ONBOARDING_INCOMPLETE');
+    // O treinamento do papel é do primeiro acesso: os papéis já podem ser lidos.
+    expect((await call('GET', '/roles', token)).status).toBe(200);
     const step = await call('POST', '/me/onboarding', token, {
       step: 'confidentiality',
       version: 1,
@@ -245,6 +247,23 @@ describe('porta do console (requireStaff)', () => {
   it('a claim admin sem o documento de Responsável não vira Responsável', async () => {
     const result = await call('GET', '/members', session('agent', { owner: true }));
     expect(result.status).toBe(403);
+  });
+
+  it('/me traz os grupos da própria pessoa, com quem cuida de cada um, por lista de campos', async () => {
+    const result = await call('GET', '/me', session('lead1'));
+    expect(result.status).toBe(200);
+    expect(Object.keys(result.body.data).sort()).toEqual([
+      'declaredUsernames',
+      'firstAccessComplete',
+      'groups',
+      'member',
+      'onboardingVersions',
+      'permissions',
+    ]);
+    const owner = store.groups.get('g-lead')?.ownerUid;
+    expect(result.body.data.groups).toEqual([
+      expect.objectContaining({ id: 'g-lead', roleId: 'supportLead', ownerName: `${owner} X.` }),
+    ]);
   });
 
   it('respostas do console não ficam em cache', async () => {

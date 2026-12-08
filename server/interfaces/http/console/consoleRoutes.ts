@@ -42,7 +42,8 @@ consoleRouter.post(
   ConsoleSelfController.revokeSessions
 );
 
-consoleRouter.get('/roles', requireStaff('ready'), ConsoleTeamController.roles);
+// No primeiro acesso: o treinamento de cada papel mostra o que ele pode e para quem passa adiante.
+consoleRouter.get('/roles', requireStaff('firstAccess'), ConsoleTeamController.roles);
 consoleRouter.get('/members', requireStaff('staff.read'), ConsoleTeamController.members);
 consoleRouter.get('/members/:uid', requireStaff('ready'), ConsoleTeamController.member);
 consoleRouter.post(
