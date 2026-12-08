@@ -478,7 +478,7 @@ Regras obrigatórias:
 | A02 Falhas criptográficas | §7.6–§7.9 |
 | A03 Injeção / XSS | React escapa por padrão; `dangerouslySetInnerHTML` proibido sem sanitização (DOMPurify); HTML gerado no servidor (`seoService`) DEVE escapar todo valor dinâmico; nunca montar query/caminho do Firestore com string não validada |
 | A04 Design inseguro | funcionalidades com dinheiro ou PII DEVEM ter modelagem de ameaças curta no PR (quem ataca, o quê, como bloqueamos) |
-| A05 Configuração insegura | CSP sem origens desnecessárias; erros sem `err.message` interno para o cliente (o handler global do `server.ts` hoje devolve `err.message` — débito); nada de rotas de debug em produção |
+| A05 Configuração insegura | CSP sem origens desnecessárias; erros sem `err.message` interno para o cliente; nada de rotas de debug em produção |
 | A06 Componentes vulneráveis | `npm audit` nos gates; atualizações de segurança semanais; lockfile versionado |
 | A07 Falhas de autenticação | e-mail verificado antes de comprar ou virar parceiro; **segunda etapa (TOTP) obrigatória para toda conta da equipe**, pedida de novo antes de decisão de dinheiro quando a entrada tiver mais de 1 h (Identity Platform); revogar sessões (`revokeRefreshTokens`) ao trocar senha, perder papel, ser desligado ou excluir conta |
 | A08 Integridade de dados e software | assinatura de webhooks; builds a partir do lockfile; nenhum script de terceiros fora da CSP |
