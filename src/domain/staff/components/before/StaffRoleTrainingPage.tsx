@@ -8,7 +8,7 @@ import { completeStaffOnboardingStepUseCase } from '../../application/usecases/c
 import { useStaffSession } from '../../context/StaffSessionContext';
 import { useStaffRoles } from '../../hooks/useStaffRoles';
 import type { ConsoleMe, StaffRoleId, StaffRoleView } from '../../types/staffConsole';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
 
@@ -87,7 +87,7 @@ export function StaffRoleTrainingPage({
       await reloadMe();
       onDone();
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     } finally {
       setSending(false);
     }

@@ -12,7 +12,7 @@ import {
   type StaffForgotPasswordForm as Form,
   staffForgotPasswordSchema,
 } from '../../schemas/staffAccessSchemas';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffNote } from '../layout/StaffNote';
@@ -39,7 +39,7 @@ export function StaffForgotPasswordPage({ onDone }: { onDone: () => void }) {
       toast.success(t('forgot.sent'));
       onDone();
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     }
   }, clearError);
 

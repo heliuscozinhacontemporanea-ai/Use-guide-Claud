@@ -20,9 +20,8 @@ vi.mock('sonner', () => ({ toast: { success: (text: string) => fakes.toasts.push
 const { InMemoryStaffSession: Session, signedInStaffAccount } = await import(
   '../../adapters/inMemoryStaffSession'
 );
-const { InMemoryStaffConsoleApi: Api, staffConsoleMe } = await import(
-  '../../adapters/inMemoryStaffConsoleApi'
-);
+const { InMemoryStaffConsoleApi: Api } = await import('../../adapters/inMemoryStaffConsoleApi');
+const { staffConsoleMe } = await import('../../adapters/inMemoryStaffFixtures');
 const { StaffSessionProvider, useStaffSession } = await import('../../context/StaffSessionContext');
 const { StaffBeforeStartScreen } = await import('./StaffBeforeStartScreen');
 const { staffBeforePages } = await import('./staffBeforePages');

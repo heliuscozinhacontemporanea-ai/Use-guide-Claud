@@ -10,7 +10,7 @@ import { signInStaffUseCase } from '../../application/usecases/signInStaffUseCas
 import { useStaffSession } from '../../context/StaffSessionContext';
 import { type StaffSignInForm as Form, staffSignInSchema } from '../../schemas/staffAccessSchemas';
 import type { SecondFactorMethod } from '../../types/staffSession';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
@@ -41,7 +41,7 @@ export function StaffSignInForm({ onForgot }: { onForgot: () => void }) {
       const result = await signInStaffUseCase(email, password);
       if (result.status === 'secondFactor') setChallenge(result.method);
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     }
   }, clearError);
 

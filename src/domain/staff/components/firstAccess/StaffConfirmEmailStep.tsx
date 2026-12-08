@@ -8,7 +8,7 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls
 import { refreshStaffAccountUseCase } from '../../application/usecases/refreshStaffAccountUseCase';
 import { sendStaffEmailVerificationUseCase } from '../../application/usecases/sendStaffEmailVerificationUseCase';
 import { useCountdown } from '../../hooks/useCountdown';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffNote } from '../layout/StaffNote';
 import { StaffPage } from '../layout/StaffPage';
@@ -40,7 +40,7 @@ export function StaffConfirmEmailStep({
       // Confirmado, a conta passa para o passo 3 sozinha; senão, a tela diz o que fazer.
       if (!account?.emailVerified) setError({ code: null, textKey: 'email.notYet' });
     } catch (failure) {
-      setError({ code: staffErrorCode(failure) });
+      setError({ code: stableErrorCode(failure) });
     } finally {
       setBusy(false);
     }
@@ -54,7 +54,7 @@ export function StaffConfirmEmailStep({
       onLinkSent();
       toast.success(t('email.sent'));
     } catch (failure) {
-      setError({ code: staffErrorCode(failure) });
+      setError({ code: stableErrorCode(failure) });
     } finally {
       setBusy(false);
     }

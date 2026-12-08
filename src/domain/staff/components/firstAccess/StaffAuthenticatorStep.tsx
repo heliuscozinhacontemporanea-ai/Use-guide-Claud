@@ -20,7 +20,7 @@ import {
   staffPhoneSchema,
 } from '../../schemas/staffAccessSchemas';
 import type { AuthenticatorSetup } from '../../types/staffSession';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
@@ -60,7 +60,7 @@ export function StaffAuthenticatorStep() {
       const setup = await startStaffAuthenticatorUseCase();
       if (active()) setState({ status: 'ready', setup });
     } catch (failure) {
-      if (active()) setState({ status: 'error', code: staffErrorCode(failure) });
+      if (active()) setState({ status: 'error', code: stableErrorCode(failure) });
     }
   }, []);
 
@@ -73,7 +73,7 @@ export function StaffAuthenticatorStep() {
   }, [start]);
 
   const failed = async (failure: unknown) => {
-    const code = staffErrorCode(failure);
+    const code = stableErrorCode(failure);
     // Sem entrada recente, o Firebase recusa o cadastro: entrar de novo com a senha resolve.
     if (code === 'UNAUTHENTICATED') {
       await signOut('errors.UNAUTHENTICATED');

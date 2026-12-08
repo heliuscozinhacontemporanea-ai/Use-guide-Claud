@@ -1,24 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { StaffSessionError } from '../types/staffSession';
 import { staffAuthErrorCode } from './staffAuthErrorCode';
-import { staffErrorCode } from './staffErrorCode';
-
-describe('staffErrorCode', () => {
-  it('mantém o código estável do erro', () => {
-    expect(staffErrorCode(new StaffSessionError('CODE_EXPIRED'))).toBe('CODE_EXPIRED');
-    expect(staffErrorCode({ code: 'STEP_UP_REQUIRED' })).toBe('STEP_UP_REQUIRED');
-  });
-
-  it('o resto vira INTERNAL_ERROR, sem mostrar mensagem do SDK', () => {
-    expect(staffErrorCode(new Error('Firebase: Error (auth/internal-error).'))).toBe(
-      'INTERNAL_ERROR'
-    );
-    expect(staffErrorCode({ code: 'auth/invalid-credential' })).toBe('INTERNAL_ERROR');
-    expect(staffErrorCode({ code: 'lower_case' })).toBe('INTERNAL_ERROR');
-    expect(staffErrorCode(null)).toBe('INTERNAL_ERROR');
-    expect(staffErrorCode(undefined)).toBe('INTERNAL_ERROR');
-  });
-});
 
 describe('staffAuthErrorCode', () => {
   it.each([

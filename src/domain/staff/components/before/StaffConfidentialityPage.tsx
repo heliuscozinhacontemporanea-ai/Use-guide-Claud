@@ -6,7 +6,7 @@ import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { completeStaffOnboardingStepUseCase } from '../../application/usecases/completeStaffOnboardingStepUseCase';
 import { useStaffSession } from '../../context/StaffSessionContext';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffCheckbox } from '../fields/StaffCheckbox';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
@@ -30,7 +30,7 @@ export function StaffConfidentialityPage({ me, onDone }: { me: ConsoleMe; onDone
       await reloadMe();
       onDone();
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     } finally {
       setSending(false);
     }

@@ -57,7 +57,7 @@ describe('Convite (CV1)', () => {
     const enter = vi.spyOn(fakes.session, 'signInWithInviteToken');
     renderInvite();
     await submit('  Lia S. ');
-    expect(fakes.api.invites).toEqual([{ token: TOKEN, displayName: 'Lia S.' }]);
+    expect(fakes.api.acceptedInvites).toEqual([{ token: TOKEN, displayName: 'Lia S.' }]);
     expect(enter).toHaveBeenCalledWith('custom-token');
   });
 
@@ -67,7 +67,7 @@ describe('Convite (CV1)', () => {
     expect(
       await screen.findByText('Só letras, como "Lia S.", até 40 caracteres.')
     ).toBeInTheDocument();
-    expect(fakes.api.invites).toEqual([]);
+    expect(fakes.api.acceptedInvites).toEqual([]);
   });
 
   it('convite que não vale mais mostra o motivo', async () => {

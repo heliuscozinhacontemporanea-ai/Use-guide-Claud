@@ -15,7 +15,7 @@ import {
   type StaffPasswordForm,
   staffPasswordSchema,
 } from '../../schemas/staffAccessSchemas';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
 import { StaffPage } from '../layout/StaffPage';
@@ -66,7 +66,7 @@ export function StaffCreatePasswordStep({
     try {
       await createStaffPasswordUseCase(value);
     } catch (failure) {
-      const code = staffErrorCode(failure);
+      const code = stableErrorCode(failure);
       // Entrada pelo convite já vencida (o Firebase pede entrada recente para criar a senha).
       if (code === 'UNAUTHENTICATED') {
         await signOut('leave.bodyNoPassword');

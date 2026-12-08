@@ -124,3 +124,130 @@ export interface StaffRoleView {
   training: 'role' | 'leader' | 'lgpdAdvanced';
   forwardsTo: Array<StaffRoleId | 'owner'>;
 }
+
+export interface StaffPage<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+/** `expired` não é gravado: o servidor calcula pelo prazo de 72 h. */
+export type StaffInviteStatus = 'pending' | 'accepted' | 'revoked' | 'expired';
+
+/** Convite (EQ10c): o e-mail só aparece para quem cuida de convites; o token, só na criação. */
+export interface StaffInviteView {
+  id: string;
+  workEmail: string | null;
+  groupId: string;
+  roleId: StaffRoleId;
+  status: StaffInviteStatus;
+  invitedBy: string;
+  createdAt: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+}
+
+export type StaffGrantStatus = 'pending' | 'active' | 'rejected' | 'revoked' | 'expired';
+
+/** Concessão de papel (EQ3, EQ9): proposta, ativa ou encerrada. */
+export interface StaffGrantView {
+  id: string;
+  uid: string;
+  groupId: string;
+  roleId: StaffRoleId;
+  status: StaffGrantStatus;
+  proposedBy: string;
+  proposedAt: string;
+  reason: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  approvalMode: 'secondPerson' | 'selfStepUp' | null;
+  /** Prazo de 24 h da proposta; vencida, volta para quem propôs. */
+  approvalDeadline: string | null;
+  expiresAt: string | null;
+  endedBy: string | null;
+  endedAt: string | null;
+  /** Quem pergunta pode aprovar ou recusar esta proposta agora. */
+  canDecide?: boolean;
+}
+
+/** Um filtro por vez: cada um tem o próprio índice no servidor. */
+export type StaffGrantFilter = { status: StaffGrantStatus } | { uid: string } | { groupId: string };
+
+export interface StaffGroupInput {
+  name: string;
+  roleId: StaffRoleId;
+  scope: StaffScopeView;
+  ownerUid: string;
+  validityDays: number;
+}
+
+export type StaffGroupPatch = Partial<Omit<StaffGroupInput, 'roleId'>>;
+
+/**
+ * Motivos de lista fechada das decisões de acesso (AGENTS.md §7.10 A09), na ordem das pílulas. Espelho
+ * do servidor, conferido por teste de paridade.
+ */
+export const GRANT_PROPOSAL_REASONS = [
+  'newMember',
+  'roleChange',
+  'coverage',
+  'project',
+  'other',
+] as const;
+export const GRANT_REJECTION_REASONS = [
+  'notNeeded',
+  'insufficientJustification',
+  'separationOfDuties',
+  'other',
+] as const;
+export const GRANT_APPROVAL_REASONS = ['justified', 'other'] as const;
+export const GRANT_REVOCATION_REASONS = [
+  'roleChange',
+  'leftGroup',
+  'noLongerNeeded',
+  'security',
+  'policyViolation',
+  'other',
+] as const;
+export const OFFBOARDING_REASONS = [
+  'leftCompany',
+  'contractEnded',
+  'security',
+  'policyViolation',
+  'other',
+] as const;
+export const INVITE_REVOCATION_REASONS = ['wrongEmail', 'notNeeded', 'security', 'other'] as const;
+
+/** Motivo da lista e nota opcional, que fica só na Auditoria. */
+export interface StaffDecision<R extends string> {
+  reason: R;
+  note?: string;
+}
+
+export type GrantProposalReason = (typeof GRANT_PROPOSAL_REASONS)[number];
+export type GrantRejectionReason = (typeof GRANT_REJECTION_REASONS)[number];
+export type GrantApprovalReason = (typeof GRANT_APPROVAL_REASONS)[number];
+export type GrantRevocationReason = (typeof GRANT_REVOCATION_REASONS)[number];
+export type OffboardingReason = (typeof OFFBOARDING_REASONS)[number];
+export type InviteRevocationReason = (typeof INVITE_REVOCATION_REASONS)[number];
+
+export type GrantDecisionInput =
+  | ({ approve: true } & StaffDecision<GrantApprovalReason>)
+  | ({ approve: false } & StaffDecision<GrantRejectionReason>);
+
+export type GrantProposalInput = {
+  uid: string;
+  groupId: string;
+} & StaffDecision<GrantProposalReason>;
+
+export interface StaffInviteInput {
+  workEmail: string;
+  groupId: string;
+  note?: string;
+}
+
+/** O token aparece só aqui, uma vez: o servidor guarda só o HMAC (EQ10b). */
+export interface StaffIssuedInvite {
+  invite: StaffInviteView;
+  token: string;
+}

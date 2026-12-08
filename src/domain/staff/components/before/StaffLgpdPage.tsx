@@ -6,7 +6,7 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls
 import { completeStaffOnboardingStepUseCase } from '../../application/usecases/completeStaffOnboardingStepUseCase';
 import { useStaffSession } from '../../context/StaffSessionContext';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
 import { StaffReadingPart } from './StaffReadingPart';
@@ -39,7 +39,7 @@ export function StaffLgpdPage({ me, onDone }: { me: ConsoleMe; onDone: () => voi
       await reloadMe();
       onDone();
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     } finally {
       setSending(false);
     }

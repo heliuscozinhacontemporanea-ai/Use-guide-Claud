@@ -12,7 +12,7 @@ import {
   staffDeclaredUsernameSchema,
 } from '../../schemas/staffAccessSchemas';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffCheckbox } from '../fields/StaffCheckbox';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
@@ -65,7 +65,7 @@ export function StaffAccountsPage({ me, onDone }: { me: ConsoleMe; onDone: () =>
       toast.success(t('accounts.saved'));
       onDone();
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     } finally {
       setSaving(false);
     }

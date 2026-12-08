@@ -14,7 +14,7 @@ import { signOutStaffUseCase } from '../application/usecases/signOutStaffUseCase
 import type { ConsoleMe } from '../types/staffConsole';
 import type { StaffAccount } from '../types/staffSession';
 import { staffAccountStage } from '../utils/staffAccountStage';
-import { staffErrorCode } from '../utils/staffErrorCode';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 
 /**
  * A sessão da equipe neste navegador. `notice` é a chave do aviso mostrado na entrada depois de sair
@@ -68,7 +68,7 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
         );
       } catch (error) {
         if (loadingUid.current !== uid) return;
-        const code = staffErrorCode(error);
+        const code = stableErrorCode(error);
         const exit = SIGN_OUT_NOTICE[code];
         if (exit) {
           await signOut(exit);

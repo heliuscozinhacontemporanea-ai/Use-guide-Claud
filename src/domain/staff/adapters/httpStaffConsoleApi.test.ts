@@ -1,0 +1,112 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const request = vi.hoisted(() => vi.fn(async (_path: string, _init?: RequestInit) => undefined));
+vi.mock('../../../shared/infrastructure/firebase/staffApiFetch', async (original) => ({
+  ...(await original<typeof import('../../../shared/infrastructure/firebase/staffApiFetch')>()),
+  staffApiRequest: request,
+}));
+
+const { HttpStaffConsoleApi } = await import('./httpStaffConsoleApi');
+const api = new HttpStaffConsoleApi();
+
+const sent = () => {
+  const [path, init] = request.mock.calls[0] ?? [];
+  return {
+    path,
+    method: init?.method ?? 'GET',
+    body: init?.body ? JSON.parse(String(init.body)) : null,
+  };
+};
+
+describe('HttpStaffConsoleApi (Equipe)', () => {
+  beforeEach(() => request.mockClear());
+
+  it.each([
+    ['listMembers', () => api.listMembers({ status: 'active' }), '/members?status=active'],
+    [
+      'listMembers com cursor',
+      () => api.listMembers({ status: 'offboarded', cursor: 'c/2' }),
+      '/members?status=offboarded&cursor=c%2F2',
+    ],
+    ['getMember', () => api.getMember('uid/../x'), '/members/uid%2F..%2Fx'],
+    ['listInvites', () => api.listInvites('accepted'), '/invites?status=accepted'],
+    ['listGroups', () => api.listGroups(), '/groups'],
+    ['getGroup', () => api.getGroup('g?1'), '/groups/g%3F1'],
+    [
+      'listGrants por situação',
+      () => api.listGrants({ status: 'pending' }),
+      '/grants?status=pending',
+    ],
+    ['listGrants por pessoa', () => api.listGrants({ uid: 'u1' }), '/grants?uid=u1'],
+    ['listGrants por grupo', () => api.listGrants({ groupId: 'g1' }), '/grants?groupId=g1'],
+  ])('%s lê o caminho certo', async (_name, call, path) => {
+    await call();
+    expect(sent()).toEqual({ path, method: 'GET', body: null });
+  });
+
+  it.each([
+    [
+      'offboardMember',
+      () => api.offboardMember('u1', { reason: 'leftCompany' }),
+      ['/members/u1/offboard', 'POST', { reason: 'leftCompany' }],
+    ],
+    [
+      'createInvite',
+      () => api.createInvite({ workEmail: 'rui@atende.com.br', groupId: 'g1' }),
+      ['/invites', 'POST', { workEmail: 'rui@atende.com.br', groupId: 'g1' }],
+    ],
+    [
+      'revokeInvite',
+      () => api.revokeInvite('i1', { reason: 'wrongEmail', note: 'digitado errado' }),
+      ['/invites/i1/revoke', 'POST', { reason: 'wrongEmail', note: 'digitado errado' }],
+    ],
+    [
+      'createGroup',
+      () =>
+        api.createGroup({
+          name: 'Compras',
+          roleId: 'support1',
+          scope: { queues: [], locales: ['pt-BR'], destinations: [] },
+          ownerUid: 'u1',
+          validityDays: 90,
+        }),
+      [
+        '/groups',
+        'POST',
+        {
+          name: 'Compras',
+          roleId: 'support1',
+          scope: { queues: [], locales: ['pt-BR'], destinations: [] },
+          ownerUid: 'u1',
+          validityDays: 90,
+        },
+      ],
+    ],
+    [
+      'updateGroup',
+      () => api.updateGroup('g1', { validityDays: 30 }),
+      ['/groups/g1', 'PATCH', { validityDays: 30 }],
+    ],
+    [
+      'proposeGrant',
+      () => api.proposeGrant({ uid: 'u1', groupId: 'g1', reason: 'coverage' }),
+      ['/grants', 'POST', { uid: 'u1', groupId: 'g1', reason: 'coverage' }],
+    ],
+    [
+      'decideGrant',
+      () => api.decideGrant('gr1', { approve: false, reason: 'notNeeded' }),
+      ['/grants/gr1/decision', 'POST', { approve: false, reason: 'notNeeded' }],
+    ],
+    [
+      'revokeGrant',
+      () => api.revokeGrant('gr1', { reason: 'security' }),
+      ['/grants/gr1/revoke', 'POST', { reason: 'security' }],
+    ],
+  ] as const)(
+    '%s grava com o método e o corpo certos',
+    async (_name, call, [path, method, body]) => {
+      await call();
+      expect(sent()).toEqual({ path, method, body });
+    }
+  );
+});

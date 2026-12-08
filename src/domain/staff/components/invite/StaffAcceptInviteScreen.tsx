@@ -11,7 +11,7 @@ import {
   type StaffInviteNameForm as Form,
   staffInviteNameSchema,
 } from '../../schemas/staffAccessSchemas';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffBrandHeader } from '../layout/StaffBrandHeader';
@@ -57,7 +57,7 @@ export function StaffAcceptInviteScreen() {
     try {
       await acceptStaffInviteUseCase(token, displayName);
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
     }
   }, clearError);
 

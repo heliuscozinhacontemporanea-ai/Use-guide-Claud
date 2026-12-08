@@ -7,7 +7,7 @@ import { TextButton } from '../../../../ui/components/TextButton';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { confirmStaffSecondFactorUseCase } from '../../application/usecases/confirmStaffSecondFactorUseCase';
 import type { SecondFactorMethod } from '../../types/staffSession';
-import { staffErrorCode } from '../../utils/staffErrorCode';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffLostAuthenticatorPage } from './StaffLostAuthenticatorPage';
 
@@ -47,7 +47,7 @@ export function StaffSecondFactorSheet({
       await confirmStaffSecondFactorUseCase(value);
       close();
     } catch (failure) {
-      setError(staffErrorCode(failure));
+      setError(stableErrorCode(failure));
       setCode('');
     } finally {
       setSending(false);

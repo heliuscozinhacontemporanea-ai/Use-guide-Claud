@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listStaffRolesUseCase } from '../application/usecases/listStaffRolesUseCase';
 import type { StaffRoleView } from '../types/staffConsole';
-import { staffErrorCode } from '../utils/staffErrorCode';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 
 // Os papéis são definidos no código do servidor (§7.10): mudam só com um deploy, então a lista vale
 // até a página recarregar.
@@ -41,7 +41,7 @@ export function useStaffRoles(): {
         if (active) setData(roles);
       })
       .catch((failure: unknown) => {
-        if (active) setError(staffErrorCode(failure));
+        if (active) setError(stableErrorCode(failure));
       });
     return () => {
       active = false;
