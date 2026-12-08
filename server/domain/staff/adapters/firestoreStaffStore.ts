@@ -1,0 +1,331 @@
+import { FieldPath, type Query, Timestamp, type Transaction } from 'firebase-admin/firestore';
+import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import {
+  grantFromDoc,
+  grantToDoc,
+  groupFromDoc,
+  groupToDoc,
+  inviteFromDoc,
+  inviteToDoc,
+  memberFromDoc,
+  memberToDoc,
+} from '../dtos/staffPersistence';
+import { StaffError } from '../errors/staffError';
+import type { StaffPage, StaffStorePort } from '../ports/staffStorePort';
+import type {
+  StaffGrant,
+  StaffGrantStatus,
+  StaffGroup,
+  StaffInvite,
+  StaffInviteStatus,
+  StaffMember,
+  StaffMemberStatus,
+} from '../types/staffTypes';
+
+const MEMBERS = 'staffMembers';
+const GROUPS = 'staffGroups';
+const GRANTS = 'staffGrants';
+const INVITES = 'staffInvites';
+const GET_ALL_CHUNK = 100;
+
+const col = (name: string) => adminDb.collection(name);
+
+function encodeCursor(parts: string[]): string {
+  return Buffer.from(JSON.stringify(parts)).toString('base64url');
+}
+
+function decodeCursor(cursor: string): [string, string] {
+  try {
+    const parts: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
+    if (Array.isArray(parts) && parts.length === 2) {
+      const [at, id] = parts;
+      if (typeof at === 'string' && typeof id === 'string') return [at, id];
+    }
+  } catch {
+    // cai no erro abaixo
+  }
+  throw new StaffError('INVALID_CURSOR', 'Cursor inválido.');
+}
+
+// `purgeAt` vai como Timestamp: a política de TTL do Firestore só apaga por campo de data
+// (firestore.indexes.json).
+function inviteDoc(invite: StaffInvite): Record<string, unknown> {
+  return { ...inviteToDoc(invite), purgeAt: Timestamp.fromDate(new Date(invite.purgeAt)) };
+}
+
+function readInvite(id: string, data: Record<string, unknown>): StaffInvite {
+  const { purgeAt } = data;
+  return inviteFromDoc(id, {
+    ...data,
+    purgeAt: purgeAt instanceof Timestamp ? purgeAt.toDate().toISOString() : purgeAt,
+  });
+}
+
+async function memberInTx(tx: Transaction, uid: string): Promise<StaffMember> {
+  const snap = await tx.get(col(MEMBERS).doc(uid));
+  if (!snap.exists) throw new StaffError('NOT_FOUND', 'Pessoa não encontrada.');
+  return memberFromDoc(uid, snap.data() ?? {});
+}
+
+/** Persistência da equipe no Firestore (Admin SDK); as coleções são só do servidor (rules `if false`). */
+export class FirestoreStaffStore implements StaffStorePort {
+  newId(kind: 'invite' | 'group' | 'grant'): string {
+    const name = kind === 'invite' ? INVITES : kind === 'group' ? GROUPS : GRANTS;
+    return col(name).doc().id;
+  }
+
+  async getMember(uid: string): Promise<StaffMember | null> {
+    const snap = await col(MEMBERS).doc(uid).get();
+    return snap.exists ? memberFromDoc(uid, snap.data() ?? {}) : null;
+  }
+
+  async getMembers(uids: readonly string[]): Promise<StaffMember[]> {
+    const members: StaffMember[] = [];
+    for (let i = 0; i < uids.length; i += GET_ALL_CHUNK) {
+      const refs = uids.slice(i, i + GET_ALL_CHUNK).map((uid) => col(MEMBERS).doc(uid));
+      const snaps = await adminDb.getAll(...refs);
+      for (const snap of snaps) {
+        if (snap.exists) members.push(memberFromDoc(snap.id, snap.data() ?? {}));
+      }
+    }
+    return members;
+  }
+
+  async findMemberByWorkEmail(workEmail: string): Promise<StaffMember | null> {
+    const snap = await col(MEMBERS).where('workEmail', '==', workEmail).limit(1).get();
+    const doc = snap.docs[0];
+    return doc ? memberFromDoc(doc.id, doc.data()) : null;
+  }
+
+  async listMembers(query: {
+    limit: number;
+    cursor?: string;
+    status?: StaffMemberStatus;
+  }): Promise<StaffPage<StaffMember>> {
+    let q: Query = col(MEMBERS);
+    if (query.status) q = q.where('status', '==', query.status);
+    q = q.orderBy('createdAt', 'desc').orderBy(FieldPath.documentId(), 'desc');
+    if (query.cursor) q = q.startAfter(...decodeCursor(query.cursor));
+    const snap = await q.limit(query.limit + 1).get();
+    const items = snap.docs.slice(0, query.limit).map((doc) => memberFromDoc(doc.id, doc.data()));
+    const last = items[items.length - 1];
+    return {
+      items,
+      nextCursor:
+        snap.docs.length > query.limit && last ? encodeCursor([last.createdAt, last.uid]) : null,
+    };
+  }
+
+  async listActiveMembersWithRole(roleId: string, limit: number): Promise<StaffMember[]> {
+    const snap = await col(MEMBERS)
+      .where('status', '==', 'active')
+      .where('roleIds', 'array-contains', roleId)
+      .limit(limit)
+      .get();
+    return snap.docs.map((doc) => memberFromDoc(doc.id, doc.data()));
+  }
+
+  async upsertMember(
+    created: StaffMember,
+    mutate: (member: StaffMember) => StaffMember
+  ): Promise<StaffMember> {
+    const ref = col(MEMBERS).doc(created.uid);
+    return adminDb.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const next = snap.exists ? mutate(memberFromDoc(created.uid, snap.data() ?? {})) : created;
+      tx.set(ref, memberToDoc(next));
+      return next;
+    });
+  }
+
+  async listActiveOwners(limit: number): Promise<StaffMember[]> {
+    const snap = await col(MEMBERS)
+      .where('isOwner', '==', true)
+      .where('status', '==', 'active')
+      .limit(limit)
+      .get();
+    return snap.docs.map((doc) => memberFromDoc(doc.id, doc.data()));
+  }
+
+  updateMember(uid: string, mutate: (member: StaffMember) => StaffMember): Promise<StaffMember> {
+    return adminDb.runTransaction(async (tx) => {
+      const next = mutate(await memberInTx(tx, uid));
+      tx.set(col(MEMBERS).doc(uid), memberToDoc(next));
+      return next;
+    });
+  }
+
+  offboardMember(
+    uid: string,
+    mutate: (member: StaffMember) => StaffMember,
+    endGrant: (grant: StaffGrant) => StaffGrant
+  ): Promise<StaffMember> {
+    return adminDb.runTransaction(async (tx) => {
+      const member = await memberInTx(tx, uid);
+      const open = await tx.get(
+        col(GRANTS).where('uid', '==', uid).where('status', 'in', ['active', 'pending'])
+      );
+      const next = mutate(member);
+      for (const doc of open.docs) {
+        tx.set(doc.ref, grantToDoc(endGrant(grantFromDoc(doc.id, doc.data()))));
+      }
+      tx.set(col(MEMBERS).doc(uid), memberToDoc(next));
+      return next;
+    });
+  }
+
+  async createInvite(invite: StaffInvite): Promise<void> {
+    await col(INVITES).doc(invite.id).create(inviteDoc(invite));
+  }
+
+  async getInvite(id: string): Promise<StaffInvite | null> {
+    const snap = await col(INVITES).doc(id).get();
+    return snap.exists ? readInvite(id, snap.data() ?? {}) : null;
+  }
+
+  async findInviteByTokenHash(tokenHash: string): Promise<StaffInvite | null> {
+    const snap = await col(INVITES).where('tokenHash', '==', tokenHash).limit(1).get();
+    const doc = snap.docs[0];
+    return doc ? readInvite(doc.id, doc.data()) : null;
+  }
+
+  async findPendingInviteByEmail(workEmail: string): Promise<StaffInvite | null> {
+    const snap = await col(INVITES)
+      .where('workEmail', '==', workEmail)
+      .where('status', '==', 'pending')
+      .limit(10)
+      .get();
+    const invites = snap.docs.map((doc) => readInvite(doc.id, doc.data()));
+    invites.sort((a, b) => b.expiresAt.localeCompare(a.expiresAt));
+    return invites[0] ?? null;
+  }
+
+  async listInvites(query: { limit: number; status: StaffInviteStatus }): Promise<StaffInvite[]> {
+    const snap = await col(INVITES)
+      .where('status', '==', query.status)
+      .orderBy('createdAt', 'desc')
+      .limit(query.limit)
+      .get();
+    return snap.docs.map((doc) => readInvite(doc.id, doc.data()));
+  }
+
+  updateInvite(id: string, mutate: (invite: StaffInvite) => StaffInvite): Promise<StaffInvite> {
+    return adminDb.runTransaction(async (tx) => {
+      const ref = col(INVITES).doc(id);
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new StaffError('NOT_FOUND', 'Convite não encontrado.');
+      const next = mutate(readInvite(id, snap.data() ?? {}));
+      tx.set(ref, inviteDoc(next));
+      return next;
+    });
+  }
+
+  async acceptInvite(
+    inviteId: string,
+    accept: (invite: StaffInvite) => StaffInvite,
+    member: StaffMember,
+    grant: StaffGrant
+  ): Promise<void> {
+    await adminDb.runTransaction(async (tx) => {
+      const ref = col(INVITES).doc(inviteId);
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new StaffError('INVITE_INVALID', 'Convite inválido ou vencido.');
+      tx.set(ref, inviteDoc(accept(readInvite(inviteId, snap.data() ?? {}))));
+      tx.create(col(MEMBERS).doc(member.uid), memberToDoc(member));
+      tx.create(col(GRANTS).doc(grant.id), grantToDoc(grant));
+    });
+  }
+
+  async createGroup(group: StaffGroup): Promise<void> {
+    await col(GROUPS).doc(group.id).create(groupToDoc(group));
+  }
+
+  async getGroup(id: string): Promise<StaffGroup | null> {
+    const snap = await col(GROUPS).doc(id).get();
+    return snap.exists ? groupFromDoc(id, snap.data() ?? {}) : null;
+  }
+
+  async getGroups(ids: readonly string[]): Promise<StaffGroup[]> {
+    const groups: StaffGroup[] = [];
+    for (let i = 0; i < ids.length; i += GET_ALL_CHUNK) {
+      const refs = ids.slice(i, i + GET_ALL_CHUNK).map((id) => col(GROUPS).doc(id));
+      for (const snap of await adminDb.getAll(...refs)) {
+        if (snap.exists) groups.push(groupFromDoc(snap.id, snap.data() ?? {}));
+      }
+    }
+    return groups;
+  }
+
+  async listGroups(query: { limit: number; ownerUid?: string }): Promise<StaffGroup[]> {
+    let q: Query = col(GROUPS);
+    if (query.ownerUid) q = q.where('ownerUid', '==', query.ownerUid);
+    const snap = await q.orderBy('name').limit(query.limit).get();
+    return snap.docs.map((doc) => groupFromDoc(doc.id, doc.data()));
+  }
+
+  updateGroup(
+    id: string,
+    mutate: (group: StaffGroup) => StaffGroup,
+    mutateMember: (member: StaffMember, group: StaffGroup) => StaffMember
+  ): Promise<StaffGroup> {
+    return adminDb.runTransaction(async (tx) => {
+      const ref = col(GROUPS).doc(id);
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new StaffError('NOT_FOUND', 'Grupo não encontrado.');
+      const members = await tx.get(col(MEMBERS).where('groupIds', 'array-contains', id));
+      const next = mutate(groupFromDoc(id, snap.data() ?? {}));
+      tx.set(ref, groupToDoc(next));
+      for (const doc of members.docs) {
+        tx.set(doc.ref, memberToDoc(mutateMember(memberFromDoc(doc.id, doc.data()), next)));
+      }
+      return next;
+    });
+  }
+
+  async getGrant(id: string): Promise<StaffGrant | null> {
+    const snap = await col(GRANTS).doc(id).get();
+    return snap.exists ? grantFromDoc(id, snap.data() ?? {}) : null;
+  }
+
+  async listGrants(query: {
+    limit: number;
+    status?: StaffGrantStatus;
+    uid?: string;
+    groupId?: string;
+  }): Promise<StaffGrant[]> {
+    let q: Query = col(GRANTS);
+    if (query.uid) q = q.where('uid', '==', query.uid);
+    if (query.groupId) q = q.where('groupId', '==', query.groupId);
+    if (query.status) q = q.where('status', '==', query.status);
+    const snap = await q.orderBy('proposedAt', 'desc').limit(query.limit).get();
+    return snap.docs.map((doc) => grantFromDoc(doc.id, doc.data()));
+  }
+
+  createGrant(
+    grant: StaffGrant,
+    mutateMember: (member: StaffMember) => StaffMember
+  ): Promise<StaffMember> {
+    return adminDb.runTransaction(async (tx) => {
+      const next = mutateMember(await memberInTx(tx, grant.uid));
+      tx.create(col(GRANTS).doc(grant.id), grantToDoc(grant));
+      tx.set(col(MEMBERS).doc(grant.uid), memberToDoc(next));
+      return next;
+    });
+  }
+
+  updateGrant(
+    id: string,
+    mutate: (grant: StaffGrant, member: StaffMember) => { grant: StaffGrant; member: StaffMember }
+  ): Promise<{ grant: StaffGrant; member: StaffMember }> {
+    return adminDb.runTransaction(async (tx) => {
+      const ref = col(GRANTS).doc(id);
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
+      const current = grantFromDoc(id, snap.data() ?? {});
+      const result = mutate(current, await memberInTx(tx, current.uid));
+      tx.set(ref, grantToDoc(result.grant));
+      tx.set(col(MEMBERS).doc(current.uid), memberToDoc(result.member));
+      return result;
+    });
+  }
+}

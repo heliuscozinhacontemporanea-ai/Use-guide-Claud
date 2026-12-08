@@ -5,19 +5,17 @@ import { spawn } from 'node:child_process';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { BUCKET, DATABASE, PROJECT, STAFF_TENANT } from './emulatorConfig.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const dataDir = path.join(root, '.emulator-data');
 const exportDir = path.join(dataDir, 'firebase');
 const keysFile = path.join(dataDir, 'dev-keys.json');
-const PROJECT = 'demo-useguide';
-const DATABASE = 'ai-studio-3b61db50-1942-4c81-9044-7e5c7c930e12';
-// O mesmo bucket do firebase.json, para o emulador carregar o storage.rules.
-const BUCKET = 'gen-lang-client-0788355965.firebasestorage.app';
 
-// Chaves só deste computador, geradas na primeira vez: nunca as de produção (§7.8 regra 1).
+// Chaves só deste computador, geradas na primeira vez: nunca as de produção (§7.8 regra 1). Chave nova
+// no código entra no arquivo que já existe, sem trocar as antigas.
 function devKeys() {
-  if (existsSync(keysFile)) return JSON.parse(readFileSync(keysFile, 'utf8'));
+  const saved = existsSync(keysFile) ? JSON.parse(readFileSync(keysFile, 'utf8')) : {};
   const secret = () => randomBytes(32).toString('base64url');
   const ed25519 = () =>
     generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -33,10 +31,14 @@ function devKeys() {
     TICKET_QR_KEY_ID: 'dev-ticket-1',
     BOOKING_ENTRY_QR_PRIVATE_KEY_PEM: ed25519(),
     BOOKING_ENTRY_QR_KEY_ID: 'dev-entry-1',
+    STAFF_INVITE_TOKEN_KEY: secret(),
   };
+  const missing = Object.keys(keys).filter((name) => !(name in saved));
+  if (missing.length === 0) return saved;
+  const merged = { ...Object.fromEntries(missing.map((name) => [name, keys[name]])), ...saved };
   mkdirSync(dataDir, { recursive: true });
-  writeFileSync(keysFile, JSON.stringify(keys, null, 2), { mode: 0o600 });
-  return keys;
+  writeFileSync(keysFile, JSON.stringify(merged, null, 2), { mode: 0o600 });
+  return merged;
 }
 
 const env = {
@@ -55,6 +57,7 @@ const env = {
   FIREBASE_STORAGE_BUCKET: BUCKET,
   APP_CHECK_REQUIRED: 'false',
   APP_URL: 'http://localhost:3000',
+  STAFF_AUTH_TENANT_ID: STAFF_TENANT,
   // O que já estiver no ambiente (ex.: chaves de teste do Stripe) vale mais que o padrão acima.
   ...process.env,
 };

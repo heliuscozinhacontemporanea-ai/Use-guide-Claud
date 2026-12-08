@@ -1,0 +1,61 @@
+export type StaffErrorCode =
+  | 'STAFF_UNAVAILABLE'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'INVITE_INVALID'
+  | 'INVITE_ALREADY_PENDING'
+  | 'STAFF_ALREADY_EXISTS'
+  | 'ONBOARDING_INCOMPLETE'
+  | 'MFA_REQUIRED'
+  | 'STEP_UP_REQUIRED'
+  | 'SELF_APPROVAL'
+  | 'SEPARATION_OF_DUTIES'
+  | 'GRANT_NOT_PENDING'
+  | 'GRANT_ALREADY_ACTIVE'
+  | 'GRANT_ALREADY_PENDING'
+  | 'VERSION_OUTDATED'
+  | 'APPROVAL_EXPIRED'
+  | 'VALIDITY_TOO_LONG'
+  | 'GROUP_OWNER_INVALID'
+  | 'TOO_MANY_ACCOUNTS'
+  | 'INVALID_CURSOR'
+  | 'INVALID_INPUT'
+  | 'INVALID_STATE';
+
+const STATUS: Record<StaffErrorCode, number> = {
+  STAFF_UNAVAILABLE: 503,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  INVITE_INVALID: 404,
+  INVITE_ALREADY_PENDING: 409,
+  STAFF_ALREADY_EXISTS: 409,
+  ONBOARDING_INCOMPLETE: 403,
+  MFA_REQUIRED: 403,
+  STEP_UP_REQUIRED: 401,
+  SELF_APPROVAL: 403,
+  SEPARATION_OF_DUTIES: 422,
+  GRANT_NOT_PENDING: 409,
+  GRANT_ALREADY_ACTIVE: 409,
+  GRANT_ALREADY_PENDING: 409,
+  VERSION_OUTDATED: 409,
+  APPROVAL_EXPIRED: 409,
+  VALIDITY_TOO_LONG: 422,
+  GROUP_OWNER_INVALID: 422,
+  TOO_MANY_ACCOUNTS: 422,
+  INVALID_CURSOR: 400,
+  INVALID_INPUT: 400,
+  INVALID_STATE: 409,
+};
+
+/** Erros da equipe e do acesso ao console, com `code` estável para a tela traduzir (§10.2). */
+export class StaffError extends Error {
+  readonly status: number;
+  constructor(
+    public readonly code: StaffErrorCode,
+    message: string
+  ) {
+    super(message);
+    this.name = 'StaffError';
+    this.status = STATUS[code];
+  }
+}

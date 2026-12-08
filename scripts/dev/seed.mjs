@@ -1,10 +1,22 @@
 // Contas de teste nos emuladores (só desenvolvimento local, AGENTS.md §2.2 item 6). Rode com o app de
 // pé (`npm run dev:emulators`): o perfil é criado pela API, como no cadastro do app. Pode rodar de novo: conta que já existe é mantida.
 // Uso: npm run dev:seed
-const AUTH = 'http://127.0.0.1:9099';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import {
+  AUTH_HOST,
+  BUCKET,
+  DATABASE,
+  FIRESTORE_HOST,
+  PROJECT,
+  STAFF_TENANT,
+} from './emulatorConfig.mjs';
+
+const AUTH = `http://${AUTH_HOST}`;
 const APP = process.env.APP_URL || 'http://localhost:3000';
-const PROJECT = 'demo-useguide';
 const PASSWORD = 'useguide-dev';
+// Responsável do console da equipe (D44), no locatário da equipe do emulador.
+const STAFF_OWNER = { email: 'responsavel@useguide.test', name: 'Responsável T.' };
 
 // `items`: estabelecimentos criados pela API do painel, como no cadastro de parceiro.
 const ACCOUNTS = [
@@ -183,4 +195,38 @@ for (const account of ACCOUNTS) {
   }
   console.log(`${account.email} (${account.note}) uid=${uid}`);
 }
+
+// O mesmo script da produção (fase 0c), apontado para os emuladores.
+function bootstrapStaffOwner() {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const result = spawnSync(
+    'npx',
+    ['tsx', 'server/scripts/bootstrapStaffOwner.ts', '--email', STAFF_OWNER.email, '--name', STAFF_OWNER.name],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        FIREBASE_AUTH_EMULATOR_HOST: AUTH_HOST,
+        FIRESTORE_EMULATOR_HOST: FIRESTORE_HOST,
+        GOOGLE_CLOUD_PROJECT: PROJECT,
+        FIREBASE_PROJECT_ID: PROJECT,
+        FIRESTORE_DATABASE_ID: DATABASE,
+        FIREBASE_STORAGE_BUCKET: BUCKET,
+        STAFF_AUTH_TENANT_ID: STAFF_TENANT,
+      },
+    }
+  );
+  if (result.status !== 0) throw new Error(`Responsável da equipe: ${result.stderr || result.stdout}`);
+  return /uid=([\w-]+)/.exec(result.stdout)?.[1];
+}
+
+// Só no emulador: senha de teste e e-mail confirmado, para entrar no console e cadastrar a segunda etapa.
+const ownerUid = bootstrapStaffOwner();
+await call(
+  `projects/${PROJECT}/tenants/${STAFF_TENANT}/accounts:update`,
+  { localId: ownerUid, password: PASSWORD, emailVerified: true },
+  true
+);
+console.log(`${STAFF_OWNER.email} (Responsável do console, locatário ${STAFF_TENANT}) uid=${ownerUid}`);
 console.log(`Senha de todas as contas: ${PASSWORD}`);

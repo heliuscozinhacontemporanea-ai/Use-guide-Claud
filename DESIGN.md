@@ -378,6 +378,7 @@ Metas no p75 do celular: **LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1**. Rotas e
 | `xl:` | 1280 px | desktop |
 
 * Informação funcional nunca existe só num tamanho maior.
+* **Console da equipe em `lg:` em diante:** trilho de ferramentas à esquerda, barra de cima com a busca, e lista, detalhe e contexto lado a lado. Listas densas (repasses, Auditoria, pessoas) podem virar tabela, com as mesmas informações da linha do celular. No celular, as mesmas telas em blocos de segmento, folhas e páginas empilhadas.
 * Francês e inglês ficam até 30% mais longos: nada de largura fixa em texto; testar toda tela nova em `fr` (AGENTS.md §12.3).
 
 ---
