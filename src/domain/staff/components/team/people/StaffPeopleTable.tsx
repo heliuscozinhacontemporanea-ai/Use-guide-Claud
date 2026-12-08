@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { type DataColumn, DataTable } from '../../../../../ui/components/DataTable';
 import type { StaffMemberView } from '../../../types/staffConsole';
-import { formatStaffDate, formatStaffMonth } from '../../../utils/staffDates';
+import { formatStaffMonth, formatStaffShortDate } from '../../../utils/staffDates';
 import { staffMemberName } from '../../../utils/staffText';
 import {
   memberGrantsUntil,
@@ -33,14 +33,14 @@ export function StaffPeopleTable({
     {
       key: 'since',
       header: t('peopleTable.since'),
-      cell: (m) => formatStaffDate(memberSince(m), locale),
+      cell: (m) => formatStaffShortDate(memberSince(m), locale),
     },
     {
       key: 'expires',
       header: t('peopleTable.expires'),
       cell: (m) => {
         const until = memberGrantsUntil(m);
-        return until ? formatStaffDate(until, locale) : none;
+        return until ? formatStaffShortDate(until, locale) : none;
       },
     },
     {

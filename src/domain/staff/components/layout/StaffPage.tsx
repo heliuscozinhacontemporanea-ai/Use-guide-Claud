@@ -42,7 +42,7 @@ export function StaffPage({
       <div
         className={cn(
           'w-full max-w-md mx-auto flex-1 px-4 md:px-6 pb-6',
-          wide && 'lg:max-w-5xl lg:px-8'
+          wide && 'lg:max-w-7xl lg:px-8'
         )}
         style={inset ? { paddingBottom: inset + 24 } : undefined}
       >

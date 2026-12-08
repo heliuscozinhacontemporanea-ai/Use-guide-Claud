@@ -15,6 +15,7 @@ const COLUMNS: DataColumn<Person>[] = [
     header: 'Situação',
     cell: (row) => row.status,
     tone: (row) => (row.status === 'ativa' ? 'success' : 'warn'),
+    nowrap: true,
   },
 ];
 const ROWS: Person[] = [
@@ -32,7 +33,8 @@ describe('DataTable (PC4, PC5)', () => {
     ]);
     expect(table.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(screen.getByText('ativa')).toHaveClass('text-success');
-    expect(screen.getByText('primeiro acesso')).toHaveClass('text-warn');
+    expect(screen.getByText('primeiro acesso')).toHaveClass('text-warn', 'whitespace-nowrap');
+    expect(screen.getByText('Rui P.')).not.toHaveClass('whitespace-nowrap');
   });
 
   it('com onOpen, a primeira célula é o botão (teclado) e a linha marca a escolhida', () => {

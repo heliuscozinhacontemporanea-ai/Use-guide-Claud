@@ -1,6 +1,6 @@
 import type { Translate } from '../../../shared/i18n/translate';
 import { PLATFORM_TIME_ZONE, zonedDayKey } from '../../../shared/utils/timeZones';
-import { formatStaffDate } from './staffDates';
+import { formatStaffShortDate } from './staffDates';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -20,5 +20,5 @@ export function formatStaffDeadline(
   if (left < DAY_MS) return t('time.inHours', { count: Math.floor(left / HOUR_MS) });
   const tomorrow = zonedDayKey(new Date(now.getTime() + DAY_MS).toISOString(), PLATFORM_TIME_ZONE);
   if (zonedDayKey(iso, PLATFORM_TIME_ZONE) === tomorrow) return t('time.tomorrow');
-  return formatStaffDate(iso, locale);
+  return formatStaffShortDate(iso, locale, now);
 }

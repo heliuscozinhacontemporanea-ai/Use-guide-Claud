@@ -23,7 +23,7 @@ import { StaffAccessCard } from './StaffAccessCard';
 import { StaffHomeEmpty } from './StaffHomeEmpty';
 import { grantsLine, onboardingLine } from './staffHomeLines';
 
-/** Até três nomes cabem na linha de apoio do ladrilho de grupos. */
+/** Até três papéis cabem na linha de apoio do ladrilho de grupos. */
 const GROUP_NAMES_MAX = 3;
 
 /**
@@ -136,7 +136,8 @@ function TeamTiles({ me }: { me: ConsoleMe }) {
   const people = useStaffDirectory(me).data;
   const groups = useStaffGroups(me).data;
   const active = people?.filter((member) => member.status === 'active').length ?? 0;
-  const names = groups?.map((group) => group.name) ?? [];
+  // O ladrilho diz que papéis os grupos dão ("Atendimento 1 e Atendimento 2"), não o nome de cada grupo.
+  const names = [...new Set(groups?.map((group) => t(`roleNames.${group.roleId}`)) ?? [])];
   return (
     <div className="grid grid-cols-2 gap-2">
       <StatTile

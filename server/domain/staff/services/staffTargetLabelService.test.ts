@@ -56,8 +56,12 @@ describe('StaffTargetLabelService', () => {
     (await service.labelsOf([{ type, id }])).get(staffTargetKey({ type, id }));
 
   it('pessoa: o nome; no treinamento, também o papel do alvo', async () => {
-    expect(await labelOf('staffMember', 'agent')).toEqual({ personName: 'agent X.' });
+    expect(await labelOf('staffMember', 'agent')).toEqual({
+      personUid: 'agent',
+      personName: 'agent X.',
+    });
     expect(await labelOf('staffMember', 'agent:support1')).toEqual({
+      personUid: 'agent',
       personName: 'agent X.',
       roleId: 'support1',
     });
@@ -65,6 +69,7 @@ describe('StaffTargetLabelService', () => {
 
   it('concessão: a pessoa e o papel', async () => {
     expect(await labelOf('staffGrant', 'gr1')).toEqual({
+      personUid: 'agent',
       personName: 'agent X.',
       roleId: 'support2',
     });
@@ -78,14 +83,17 @@ describe('StaffTargetLabelService', () => {
   });
 
   it('quem saiu da equipe e o que já foi apagado ficam null', async () => {
-    expect(await labelOf('staffMember', 'saiu')).toEqual({ personName: null });
+    expect(await labelOf('staffMember', 'saiu')).toEqual({ personUid: 'saiu', personName: null });
     expect(await labelOf('staffGrant', 'apagada')).toEqual({ personName: null });
     expect(await labelOf('staffInvite', 'apagado')).toEqual({ groupName: null });
     expect(await labelOf('staffGroup', 'apagado')).toEqual({ groupName: null });
   });
 
   it('papel desconhecido no alvo do treinamento não vira rótulo', async () => {
-    expect(await labelOf('staffMember', 'agent:inventado')).toEqual({ personName: 'agent X.' });
+    expect(await labelOf('staffMember', 'agent:inventado')).toEqual({
+      personUid: 'agent',
+      personName: 'agent X.',
+    });
   });
 
   it('uma leitura em lote por coleção, sem repetir ids', async () => {

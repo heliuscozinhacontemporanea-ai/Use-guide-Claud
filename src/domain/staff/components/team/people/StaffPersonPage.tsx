@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAsyncData } from '../../../../../shared/hooks/useAsyncData';
 import { cn } from '../../../../../shared/utils/cn';
 import { CardRow, CardRowIcon } from '../../../../../ui/components/CardRow';
+import { EmailText } from '../../../../../ui/components/EmailText';
 import { KeyValueList } from '../../../../../ui/components/KeyValueList';
 import { LetterAvatar } from '../../../../../ui/components/LetterAvatar';
 import { ListCard } from '../../../../../ui/components/ListRows';
@@ -135,7 +136,9 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
         <div className="min-w-0">
           <h2 className="font-display text-heading font-bold text-ink break-words">{name}</h2>
           {member.workEmail && (
-            <p className="text-meta text-ink-muted break-all">{member.workEmail}</p>
+            <p className="text-meta text-ink-muted break-words">
+              <EmailText email={member.workEmail} />
+            </p>
           )}
         </div>
       </div>

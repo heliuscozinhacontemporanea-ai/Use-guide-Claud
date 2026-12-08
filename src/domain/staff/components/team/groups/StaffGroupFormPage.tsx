@@ -251,7 +251,7 @@ function GroupForm({
           error={errors.ownerUid?.message}
         >
           <option value="" disabled>
-            {t('groupForm.owner')}
+            {t('groupForm.ownerPlaceholder')}
           </option>
           {owners.map((member) => (
             <option key={member.uid} value={member.uid}>

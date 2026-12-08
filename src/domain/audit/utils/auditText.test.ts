@@ -47,6 +47,7 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
       target: {
         type: 'staffMember',
         id: 'staff-lia:support1',
+        personUid: 'staff-lia',
         personName: 'Lia S.',
         roleId: 'support1',
       },
@@ -55,7 +56,12 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
     expect(auditTargetLine(entry, t)).toBe('Atendimento 1 · versão 2');
     const lgpd = auditEntryView({
       action: 'staff.onboarding.lgpdTraining.v1',
-      target: { type: 'staffMember', id: 'staff-owner', personName: 'Elisa T.' },
+      target: {
+        type: 'staffMember',
+        id: 'staff-owner',
+        personUid: 'staff-owner',
+        personName: 'Elisa T.',
+      },
     });
     expect(auditTargetFull(lgpd, t)).toBe('versão 1');
   });
@@ -74,10 +80,24 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
     const gone = auditEntryView({
       action: 'staff.member.offboard',
       actor: { uid: 'staff-owner', name: null, isOwner: true, roleIds: [] },
-      target: { type: 'staffMember', id: 'staff-rui', personName: null },
+      target: { type: 'staffMember', id: 'staff-rui', personUid: 'staff-rui', personName: null },
     });
     expect(auditActorName(gone, t)).toBe('pessoa que saiu da equipe');
     expect(auditTargetLine(gone, t)).toBe('para pessoa que saiu da equipe');
+  });
+
+  it('papel concedido a quem agiu (aceitar o convite): o nome não se repete; homônimo, sim', () => {
+    const self = auditEntryView({
+      action: 'staff.grant.activate',
+      actor: { uid: 'staff-lia', name: 'Lia S.', isOwner: false, roleIds: [] },
+    });
+    expect(auditActionTitle(self, t)).toBe('Concedeu Atendimento 2');
+    expect(auditTargetLine(self, t)).toBe('');
+    expect(auditTargetFull(self, t)).toBe('Atendimento 2');
+    const namesake = auditEntryView({
+      actor: { uid: 'staff-lia-2', name: 'Lia S.', isOwner: false, roleIds: ['supportLead'] },
+    });
+    expect(auditTargetLine(namesake, t)).toBe('para Lia S.');
   });
 
   it('ação desconhecida mostra o código, sem quebrar a lista', () => {
@@ -92,6 +112,9 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
       auditReasonText(auditEntryView({ action: 'staff.grant.revoke', reason: 'roleChange' }), t)
     ).toBe('Mudou de papel');
     expect(auditReasonText(auditEntryView({ reason: null }), t)).toBe('—');
+    expect(
+      auditReasonText(auditEntryView({ action: 'staff.invite.create', reason: 'newMember' }), t)
+    ).toBe('Pessoa nova');
     expect(auditActorRole(auditEntryView(), t)).toBe('Responsável');
     expect(
       auditActorRole(

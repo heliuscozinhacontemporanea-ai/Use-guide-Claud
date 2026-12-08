@@ -8,6 +8,13 @@ export function formatStaffDate(iso: string, locale: string): string {
   return formatBusinessDate(iso, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** "8 de dez." no ano corrente e "8 de dez. de 2025" fora dele: data curta de linha de lista (EQ2). */
+export function formatStaffShortDate(iso: string, locale: string, now: Date = new Date()): string {
+  const year = (value: string) => formatBusinessDate(value, 'en', { year: 'numeric' });
+  if (year(iso) !== year(now.toISOString())) return formatStaffDate(iso, locale);
+  return formatBusinessDate(iso, locale, { day: 'numeric', month: 'short' });
+}
+
 /** "dez. de 2027": validade de treinamento, que vence no mês. */
 export function formatStaffMonth(iso: string, locale: string): string {
   return formatBusinessDate(iso, locale, { month: 'short', year: 'numeric' });

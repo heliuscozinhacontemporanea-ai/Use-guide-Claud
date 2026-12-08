@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAsyncData } from '../../../../../shared/hooks/useAsyncData';
 import { CardRow, CardRowIcon } from '../../../../../ui/components/CardRow';
+import { EmailText } from '../../../../../ui/components/EmailText';
 import { ListCard } from '../../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../../ui/components/ListState';
 import { SegmentedControl } from '../../../../../ui/components/SegmentedControl';
@@ -109,7 +110,7 @@ function InviteList({
         <CardRow
           key={invite.id}
           leading={<CardRowIcon icon={Link} />}
-          title={invite.workEmail ?? t('common.none')}
+          title={invite.workEmail ? <EmailText email={invite.workEmail} /> : t('common.none')}
           sub={line(invite)}
           onClick={
             invite.status === 'pending'

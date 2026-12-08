@@ -452,6 +452,7 @@ export interface ConsoleTranslation {
   group: {
     title: string;
     owner: string;
+    all: string;
     roleSection: string;
     role: string;
     locales: string;
@@ -470,10 +471,12 @@ export interface ConsoleTranslation {
     editTitle: string;
     name: string;
     role: string;
+    rolePlaceholder: string;
     locales: string;
     destinations: string;
     allDestinations: string;
     owner: string;
+    ownerPlaceholder: string;
     ownerHint: string;
     validity: string;
     validityHint: string;
@@ -500,7 +503,12 @@ export interface ConsoleTranslation {
   ownerRoleShort: string;
   permissions: Record<ConsolePermission, string>;
   proposers: Record<'groupOwner' | 'accessAdmin' | 'owner', string>;
-  approvers: Record<'accessAdmin' | 'owner' | 'accessAdminOrOwner' | 'none', string>;
+  approvers: Record<'accessAdmin' | 'owner' | 'accessAdminOrOwner', string>;
+  /** Quem concede e quem aprova como valor da ficha do papel (EQ7), sem artigo. */
+  roleParties: Record<
+    'groupOwner' | 'accessAdmin' | 'owner' | 'accessAdminOrOwner' | 'none',
+    string
+  >;
   trainingKinds: Record<'role' | 'leader' | 'lgpdAdvanced', string>;
   grants: {
     title: string;
@@ -1066,6 +1074,7 @@ export const consolePtBR: ConsoleTranslation = {
   },
   group: {
     title: 'Grupo',
+    all: 'todos',
     owner: 'Dono: {{name}} · {{role}}',
     roleSection: 'Papel do grupo',
     role: 'Papel',
@@ -1085,10 +1094,12 @@ export const consolePtBR: ConsoleTranslation = {
     editTitle: 'Editar grupo',
     name: 'Nome',
     role: 'Papel',
+    rolePlaceholder: 'Escolha o papel',
     locales: 'Idiomas',
     destinations: 'Destinos',
     allDestinations: 'Todos',
     owner: 'Dono do grupo',
+    ownerPlaceholder: 'Escolha quem cuida',
     ownerHint: 'Quem cuida do grupo: propõe papéis e convida pessoas.',
     validity: 'Validade de cada concessão',
     validityHint: 'Nunca maior que a do papel.',
@@ -1244,6 +1255,12 @@ export const consolePtBR: ConsoleTranslation = {
     accessAdmin: 'o Administrador de acesso',
     owner: 'o Responsável do produto',
     accessAdminOrOwner: 'o Administrador de acesso ou o Responsável do produto',
+  },
+  roleParties: {
+    groupOwner: 'dono do grupo',
+    accessAdmin: 'Administrador de acesso',
+    owner: 'Responsável do produto',
+    accessAdminOrOwner: 'Administrador de acesso ou Responsável do produto',
     none: 'sem segunda pessoa',
   },
   trainingKinds: {

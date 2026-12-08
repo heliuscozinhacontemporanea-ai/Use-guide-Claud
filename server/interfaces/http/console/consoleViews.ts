@@ -134,6 +134,7 @@ export function auditEntryView(entry: ConsoleAuditEntryView) {
     target: {
       type: entry.target.type,
       id: entry.target.id,
+      ...pick(entry.targetLabel, 'personUid'),
       ...pick(entry.targetLabel, 'personName'),
       ...pick(entry.targetLabel, 'roleId'),
       ...pick(entry.targetLabel, 'groupName'),

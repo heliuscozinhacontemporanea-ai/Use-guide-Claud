@@ -16,7 +16,7 @@ function BrandIcon({ icon: Icon }: { icon: LucideIcon }) {
 export function ConsoleHomeHeader({ name, onAccount }: { name: string; onAccount: () => void }) {
   const { t } = useTranslation();
   return (
-    <header className="flex items-center gap-3 pt-[calc(env(safe-area-inset-top,0px)+2.5rem)]">
+    <header className="relative flex items-center gap-3 pt-[calc(env(safe-area-inset-top,0px)+3.25rem)]">
       <BrandIcon icon={BriefcaseBusiness} />
       <div className="min-w-0 flex-1">
         <h1 className="font-display text-display font-bold tracking-tight text-ink break-words">
@@ -26,7 +26,9 @@ export function ConsoleHomeHeader({ name, onAccount }: { name: string; onAccount
           <ConsoleToday />
         </p>
       </div>
-      <ConsoleAvatarButton name={name} onClick={onAccount} />
+      <div className="absolute right-0 top-[calc(env(safe-area-inset-top,0px)+0.5rem)]">
+        <ConsoleAvatarButton name={name} onClick={onAccount} />
+      </div>
     </header>
   );
 }

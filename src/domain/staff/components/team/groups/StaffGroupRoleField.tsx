@@ -33,7 +33,7 @@ export function StaffGroupRoleField({
   return (
     <StaffSelectField id={id} label={t('groupForm.role')} registration={registration} error={error}>
       <option value="" disabled>
-        {t('groupForm.role')}
+        {t('groupForm.rolePlaceholder')}
       </option>
       {LAYERS.map((layer) => (
         <optgroup key={layer} label={t(`roles.layers.${layer}`)}>

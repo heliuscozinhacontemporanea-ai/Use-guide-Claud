@@ -447,6 +447,7 @@ export const consoleEn: ConsoleTranslation = {
   },
   group: {
     title: 'Group',
+    all: 'all',
     owner: 'Owner: {{name}} · {{role}}',
     roleSection: 'Group role',
     role: 'Role',
@@ -466,10 +467,12 @@ export const consoleEn: ConsoleTranslation = {
     editTitle: 'Edit group',
     name: 'Name',
     role: 'Role',
+    rolePlaceholder: 'Choose the role',
     locales: 'Languages',
     destinations: 'Destinations',
     allDestinations: 'All',
     owner: 'Group owner',
+    ownerPlaceholder: 'Choose who looks after it',
     ownerHint: 'Who runs the group: proposes roles and invites people.',
     validity: 'Validity of each grant',
     validityHint: 'Never longer than the role’s.',
@@ -625,6 +628,12 @@ export const consoleEn: ConsoleTranslation = {
     accessAdmin: 'the Access administrator',
     owner: 'the Product Owner',
     accessAdminOrOwner: 'the Access administrator or the Product Owner',
+  },
+  roleParties: {
+    groupOwner: 'group owner',
+    accessAdmin: 'Access administrator',
+    owner: 'Product Owner',
+    accessAdminOrOwner: 'Access administrator or Product Owner',
     none: 'no second person',
   },
   trainingKinds: {

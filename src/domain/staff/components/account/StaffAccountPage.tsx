@@ -8,6 +8,7 @@ import type { Translate } from '../../../../shared/i18n/translate';
 import { useUIStore } from '../../../../shared/stores/useUIStore';
 import { cn } from '../../../../shared/utils/cn';
 import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
+import { EmailText } from '../../../../ui/components/EmailText';
 import { LetterAvatar } from '../../../../ui/components/LetterAvatar';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
@@ -82,7 +83,9 @@ export function StaffAccountPage({ me }: { me: ConsoleMe }) {
             {staffMemberName(me.member, t)}
           </h2>
           {me.member.workEmail && (
-            <p className="text-meta text-ink-muted break-all">{me.member.workEmail}</p>
+            <p className="text-meta text-ink-muted break-words">
+              <EmailText email={me.member.workEmail} />
+            </p>
           )}
         </div>
       </div>

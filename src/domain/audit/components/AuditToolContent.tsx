@@ -193,9 +193,10 @@ function AuditTable({
       key: 'when',
       header: t('auditTable.when'),
       cell: (e) => auditFullTime(e.at, t, i18n.language),
+      nowrap: true,
     },
-    { key: 'who', header: t('auditTable.who'), cell: (e) => auditActorName(e, t) },
-    { key: 'role', header: t('auditTable.role'), cell: (e) => auditActorRole(e, t) },
+    { key: 'who', header: t('auditTable.who'), cell: (e) => auditActorName(e, t), nowrap: true },
+    { key: 'role', header: t('auditTable.role'), cell: (e) => auditActorRole(e, t), nowrap: true },
     { key: 'what', header: t('auditTable.what'), cell: (e) => auditActionName(e, t) },
     { key: 'target', header: t('auditTable.target'), cell: (e) => auditTargetFull(e, t) },
     { key: 'reason', header: t('auditTable.reason'), cell: (e) => auditReasonText(e, t) },
@@ -203,6 +204,7 @@ function AuditTable({
       key: 'from',
       header: t('auditTable.from'),
       cell: (e) => e.origin?.device ?? t('common.none'),
+      nowrap: true,
     },
   ];
   return (

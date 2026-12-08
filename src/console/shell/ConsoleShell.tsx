@@ -10,7 +10,6 @@ import {
   useStaffConsoleStack,
   useStaffDecisionQueue,
 } from '../../domain/staff';
-import { cn } from '../../shared/utils/cn';
 import { LG_MEDIA_QUERY, useMediaQuery } from '../../ui/hooks/useMediaQuery';
 import { PushStack } from '../../ui/layouts/stack/PushStack';
 import type { StackEntry } from '../../ui/layouts/stack/stackTypes';
@@ -105,9 +104,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
                 name={name}
                 onAccount={openAccount}
               />
-              <div className={cn('px-8 py-6', tool.id !== 'auditoria' && 'max-w-5xl')}>
-                {body(true)}
-              </div>
+              <div className="mx-auto max-w-7xl px-8 py-6">{body(true)}</div>
             </div>
           ),
         },

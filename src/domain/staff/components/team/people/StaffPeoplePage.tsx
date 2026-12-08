@@ -12,7 +12,7 @@ import { BUTTON_PRIMARY } from '../../../../../ui/styles/controls';
 import { useStaffDirectory, useStaffPendingGrants } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe, StaffMemberStatus } from '../../../types/staffConsole';
 import { staffCan } from '../../../utils/staffCan';
-import { formatStaffDate } from '../../../utils/staffDates';
+import { formatStaffShortDate } from '../../../utils/staffDates';
 import { staffMemberName } from '../../../utils/staffText';
 import { StaffPage } from '../../layout/StaffPage';
 import { staffConsolePages } from '../staffConsolePages';
@@ -63,8 +63,14 @@ export function StaffPeoplePage({
               title={name}
               sub={memberRolesLine(member, pending, t)}
               aside={
-                <span className="shrink-0 text-meta text-ink-muted">
-                  {t('people.since', { date: formatStaffDate(memberSince(member), i18n.language) })}
+                <span className="text-meta text-ink-muted">
+                  {t('people.since', {
+                    // A data não se parte entre linhas ("8 déc." inteiro); só a frase em volta quebra.
+                    date: formatStaffShortDate(memberSince(member), i18n.language).replace(
+                      /\s/g,
+                      '\u00a0'
+                    ),
+                  })}
                 </span>
               }
               onClick={() => open(member.uid)}

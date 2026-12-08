@@ -52,6 +52,12 @@ describe('auditEntryView', () => {
       type: 'staffGrant',
       id: 'g7Kx',
     });
+    const self = { personUid: 'staff-lia', personName: 'Lia S.', roleId: 'support1' as const };
+    expect(auditEntryView({ ...entry, targetLabel: self }).target).toEqual({
+      type: 'staffGrant',
+      id: 'g7Kx',
+      ...self,
+    });
   });
 
   it('forma estável: campos ausentes viram null ou lista vazia', () => {

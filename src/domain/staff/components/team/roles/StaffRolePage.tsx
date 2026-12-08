@@ -55,12 +55,12 @@ function RoleDetail({ role }: { role: StaffRoleView }) {
               {
                 key: 'proposer',
                 label: t('role.proposer'),
-                value: t(`proposers.${role.proposer}`),
+                value: t(`roleParties.${role.proposer}`),
               },
               {
                 key: 'approver',
                 label: t('role.approver'),
-                value: t(`approvers.${role.approver ?? 'none'}`),
+                value: t(`roleParties.${role.approver ?? 'none'}`),
               },
               {
                 key: 'validity',

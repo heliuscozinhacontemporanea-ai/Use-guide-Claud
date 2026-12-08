@@ -23,6 +23,8 @@ export interface AuditEntryView {
   target: {
     type: string;
     id: string;
+    /** Quem é a pessoa do alvo, para não repetir quem agiu (AU1). */
+    personUid?: string | null;
     personName?: string | null;
     roleId?: string;
     groupName?: string | null;

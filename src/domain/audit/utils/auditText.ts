@@ -13,6 +13,8 @@ const GRANT = /^staff\.grant\.(propose|approve|reject|activate|revoke)$/;
 const REASON_GROUP: Record<string, string> = {
   'staff.grant.propose': 'proposal',
   'staff.grant.activate': 'proposal',
+  // O convite propõe o papel do grupo a uma pessoa nova (`newMember`).
+  'staff.invite.create': 'proposal',
   'staff.grant.approve': 'approval',
   'staff.grant.reject': 'rejection',
   'staff.grant.revoke': 'revocation',
@@ -57,8 +59,7 @@ function onboardingTarget(entry: AuditEntryView, t: Translate): string | null {
 function otherPerson(entry: AuditEntryView, t: Translate): string | null {
   const { target } = entry;
   if (!('personName' in target)) return null;
-  const uid = target.id.split(':')[0];
-  if (target.type === 'staffMember' && uid === entry.actor.uid) return null;
+  if (target.personUid === entry.actor.uid) return null;
   return unknownPerson(target.personName, t);
 }
 
@@ -81,8 +82,9 @@ export function auditTargetFull(entry: AuditEntryView, t: Translate): string {
   const onboarding = onboardingTarget(entry, t);
   if (onboarding) return onboarding;
   const person = otherPerson(entry, t);
-  if (person && entry.target.type === 'staffGrant' && entry.target.roleId) {
-    return t('auditTargets.personRole', { name: person, role: roleName(entry.target.roleId, t) });
+  if (entry.target.type === 'staffGrant' && entry.target.roleId) {
+    const role = roleName(entry.target.roleId, t);
+    return person ? t('auditTargets.personRole', { name: person, role }) : role;
   }
   return person ?? groupTarget(entry, t) ?? '';
 }

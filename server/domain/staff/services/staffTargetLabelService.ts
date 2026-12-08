@@ -9,9 +9,12 @@ export interface StaffTargetRef {
 
 /**
  * O que a tela mostra no lugar do id (AU1, AU2). Cada campo só existe quando faz sentido para o tipo
- * do alvo; `null` é quem saiu da equipe (o nome sai da ficha) ou o que já foi apagado. Sem e-mail.
+ * do alvo; `null` é quem saiu da equipe (o nome sai da ficha) ou o que já foi apagado. Sem e-mail. O
+ * `personUid` deixa a tela não repetir a pessoa quando o alvo é quem agiu (aceitar o convite concede o
+ * papel à própria pessoa); nomes iguais não servem para isso.
  */
 export interface StaffTargetLabel {
+  personUid?: string;
   personName?: string | null;
   roleId?: StaffRoleId;
   groupName?: string | null;
@@ -51,6 +54,7 @@ export class StaffTargetLabelService {
     const labels = new Map<string, StaffTargetLabel>();
     for (const ref of memberRefs) {
       labels.set(staffTargetKey({ type: 'staffMember', id: ref.id }), {
+        personUid: ref.uid,
         personName: nameOf(ref.uid),
         ...(ref.roleId ? { roleId: ref.roleId } : {}),
       });
@@ -59,7 +63,9 @@ export class StaffTargetLabelService {
       const grant = grants.find((g) => g.id === id);
       labels.set(
         staffTargetKey({ type: 'staffGrant', id }),
-        grant ? { personName: nameOf(grant.uid), roleId: grant.roleId } : { personName: null }
+        grant
+          ? { personUid: grant.uid, personName: nameOf(grant.uid), roleId: grant.roleId }
+          : { personName: null }
       );
     }
     for (const id of ids('staffGroup')) {

@@ -63,12 +63,19 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
         {
           key: 'locales',
           label: t('group.locales'),
-          value: staffLocalesText(group.scope, t, locale),
+          // Ao lado do rótulo, "todos" basta (EQ5).
+          value:
+            group.scope.locales.length > 0
+              ? staffLocalesText(group.scope, t, locale)
+              : t('group.all'),
         },
         {
           key: 'destinations',
           label: t('group.destinations'),
-          value: staffDestinationsText(group.scope, t, locale),
+          value:
+            group.scope.destinations.length > 0
+              ? staffDestinationsText(group.scope, t, locale)
+              : t('group.all'),
         },
         {
           key: 'validity',
@@ -115,8 +122,9 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
     );
   };
 
-  const footer = (canInvite || canEdit) && (
-    <div className="grid grid-cols-2 gap-2">
+  // No computador as ações ficam embaixo do papel do grupo, à esquerda (PC4); no celular, fixas embaixo.
+  const actions = (canInvite || canEdit) && (
+    <div className={cn('grid gap-2', wide ? 'mt-3' : 'grid-cols-2')}>
       {canInvite && (
         <button
           type="button"
@@ -124,7 +132,7 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
           className={cn(
             BUTTON_SECONDARY,
             'min-h-[52px] text-base inline-flex items-center justify-center gap-2',
-            !canEdit && 'col-span-2'
+            !canEdit && !wide && 'col-span-2'
           )}
         >
           <UserPlus size={18} aria-hidden="true" />
@@ -138,7 +146,7 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
           className={cn(
             BUTTON_SECONDARY,
             'min-h-[52px] text-base inline-flex items-center justify-center gap-2',
-            !canInvite && 'col-span-2'
+            !canInvite && !wide && 'col-span-2'
           )}
         >
           <Pencil size={18} aria-hidden="true" />
@@ -149,7 +157,7 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
   );
 
   return (
-    <StaffPage wide footer={footer}>
+    <StaffPage wide footer={wide ? undefined : actions}>
       <h2 className="font-display text-heading font-bold text-ink break-words">{group.name}</h2>
       <p className="mt-0.5 text-caption text-ink-muted break-words">
         {ownerRole
@@ -159,6 +167,7 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
       <div className="lg:mt-2 lg:grid lg:grid-cols-[340px_1fr] lg:gap-8">
         <StaffSection title={t('group.roleSection')} className="lg:mt-4">
           {facts}
+          {wide && actions}
         </StaffSection>
         <StaffSection title={t('group.people', { count: people.length })} className="lg:mt-4">
           {peopleList()}

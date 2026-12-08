@@ -452,6 +452,7 @@ export const consoleFr: ConsoleTranslation = {
   },
   group: {
     title: 'Groupe',
+    all: 'tous',
     owner: 'Responsable : {{name}} · {{role}}',
     roleSection: 'Rôle du groupe',
     role: 'Rôle',
@@ -471,10 +472,12 @@ export const consoleFr: ConsoleTranslation = {
     editTitle: 'Modifier le groupe',
     name: 'Nom',
     role: 'Rôle',
+    rolePlaceholder: 'Choisir le rôle',
     locales: 'Langues',
     destinations: 'Destinations',
     allDestinations: 'Toutes',
     owner: 'Responsable du groupe',
+    ownerPlaceholder: 'Choisir qui s’en occupe',
     ownerHint: 'La personne qui gère le groupe : propose des rôles et invite des personnes.',
     validity: 'Validité de chaque attribution',
     validityHint: 'Jamais plus longue que celle du rôle.',
@@ -630,6 +633,12 @@ export const consoleFr: ConsoleTranslation = {
     accessAdmin: 'l’Administrateur des accès',
     owner: 'le Responsable du produit',
     accessAdminOrOwner: 'l’Administrateur des accès ou le Responsable du produit',
+  },
+  roleParties: {
+    groupOwner: 'responsable du groupe',
+    accessAdmin: 'Administrateur des accès',
+    owner: 'Responsable du produit',
+    accessAdminOrOwner: 'Administrateur des accès ou Responsable du produit',
     none: 'sans deuxième personne',
   },
   trainingKinds: {

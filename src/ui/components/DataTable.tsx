@@ -7,6 +7,8 @@ export interface DataColumn<T> {
   cell: (row: T) => ReactNode;
   /** Tom do texto da célula (ex.: situação "ativa" em verde). */
   tone?: (row: T) => 'success' | 'warn' | 'danger' | undefined;
+  /** Valor curto que não quebra (hora, nome, aparelho); as colunas longas dividem o resto. */
+  nowrap?: boolean;
 }
 
 const TONE = { success: 'text-success', warn: 'text-warn', danger: 'text-danger' } as const;
@@ -67,7 +69,11 @@ export function DataTable<T>({
                   return (
                     <td
                       key={column.key}
-                      className={cn('px-4 py-3 align-top text-ink', tone && TONE[tone])}
+                      className={cn(
+                        'px-4 py-3 align-top text-ink',
+                        column.nowrap && 'whitespace-nowrap',
+                        tone && TONE[tone]
+                      )}
                     >
                       {index === 0 && onOpen ? (
                         <button

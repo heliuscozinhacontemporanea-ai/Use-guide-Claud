@@ -24,4 +24,16 @@ describe('CardRow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Meus papéis.*Atendimento 1/ }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('o que vai à direita fica junto do texto, para descer embaixo dele sem espaço (P17)', () => {
+    render(
+      <ul>
+        <CardRow title="Responsável T." aside={<span>depuis le 8 déc.</span>} />
+      </ul>
+    );
+    const aside = screen.getByText('depuis le 8 déc.').parentElement;
+    const title = screen.getByText('Responsável T.').parentElement;
+    expect(aside?.parentElement).toBe(title?.parentElement);
+    expect(aside?.parentElement).toHaveClass('flex-wrap');
+  });
 });
