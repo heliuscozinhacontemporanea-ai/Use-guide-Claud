@@ -1,6 +1,6 @@
-import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import express from 'express';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuditEntry, AuditPage, AuditQuery } from '../../../domain/audit/types/auditEntry';
 import type { StaffIdentityPort } from '../../../domain/staff/ports/staffIdentityPort';
@@ -22,6 +22,9 @@ vi.mock('../../../domain/staff/factory', async () => {
   const { StaffGroupService } = await import('../../../domain/staff/services/staffGroupService');
   const { StaffInviteService } = await import('../../../domain/staff/services/staffInviteService');
   const { StaffMemberService } = await import('../../../domain/staff/services/staffMemberService');
+  const { StaffTargetLabelService } = await import(
+    '../../../domain/staff/services/staffTargetLabelService'
+  );
   const tokens = {
     issue: () => ({ token: 'T'.repeat(43), tokenHash: `hash:${'T'.repeat(43)}` }),
     hash: (token: string) => `hash:${token}`,
@@ -32,6 +35,7 @@ vi.mock('../../../domain/staff/factory', async () => {
     getStaffGrantService: () => new StaffGrantService(state.store),
     getStaffGroupService: () => new StaffGroupService(state.store),
     getStaffMemberService: () => new StaffMemberService(state.store, state.identity),
+    getStaffTargetLabelService: () => new StaffTargetLabelService(state.store),
   };
 });
 
@@ -117,10 +121,17 @@ function session(
   return token;
 }
 
-async function call(method: string, path: string, token?: string, body?: unknown) {
+async function call(
+  method: string,
+  path: string,
+  token?: string,
+  body?: unknown,
+  headers: Record<string, string> = {}
+) {
   const response = await fetch(`${base}${path}`, {
     method,
     headers: {
+      ...headers,
       ...(token ? { authorization: `Bearer ${token}` } : {}),
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
     },
@@ -211,8 +222,10 @@ describe('porta do console (requireStaff)', () => {
       onboarding: { ...agent.onboarding, confidentiality: null },
     });
     const token = session('agent');
-    const roles = await call('GET', '/roles', token);
-    expect(roles.body.error.code).toBe('ONBOARDING_INCOMPLETE');
+    const groups = await call('GET', '/groups', token);
+    expect(groups.body.error.code).toBe('ONBOARDING_INCOMPLETE');
+    // O treinamento do papel é do primeiro acesso: os papéis já podem ser lidos.
+    expect((await call('GET', '/roles', token)).status).toBe(200);
     const step = await call('POST', '/me/onboarding', token, {
       step: 'confidentiality',
       version: 1,
@@ -238,6 +251,30 @@ describe('porta do console (requireStaff)', () => {
   it('a claim admin sem o documento de Responsável não vira Responsável', async () => {
     const result = await call('GET', '/members', session('agent', { owner: true }));
     expect(result.status).toBe(403);
+  });
+
+  it('/me traz os grupos da própria pessoa, com quem cuida de cada um, por lista de campos', async () => {
+    const result = await call('GET', '/me', session('lead1'));
+    expect(result.status).toBe(200);
+    expect(Object.keys(result.body.data).sort()).toEqual([
+      'declaredUsernames',
+      'firstAccessComplete',
+      'groups',
+      'member',
+      'onboardingDone',
+      'onboardingVersions',
+      'permissions',
+    ]);
+    expect(Object.keys(result.body.data.onboardingDone).sort()).toEqual([
+      'confidentiality',
+      'declarations',
+      'lgpdTraining',
+      'roleTrainings',
+    ]);
+    const owner = store.groups.get('g-lead')?.ownerUid;
+    expect(result.body.data.groups).toEqual([
+      expect.objectContaining({ id: 'g-lead', roleId: 'supportLead', ownerName: `${owner} X.` }),
+    ]);
   });
 
   it('respostas do console não ficam em cache', async () => {
@@ -269,6 +306,26 @@ describe('validação de entrada (§7.3)', () => {
   it('Auditoria: filtro de quem agiu só no escopo "todas"', async () => {
     const result = await call('GET', '/audit?scope=own&actorUid=owner', session('lead1'));
     expect(result.status).toBe(400);
+  });
+});
+
+const CHROME_MAC =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const SAFARI_IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+
+describe('ficha da equipe', () => {
+  it('mostra quantas contas do app a pessoa declarou, sem dizer quais (decisão 6)', async () => {
+    const before = await call('GET', '/members/agent', session('owner', { owner: true }));
+    expect(before.body.data.declaredAccounts).toBe(0);
+    expect(before.body.data).not.toHaveProperty('declaredAccountUids');
+    const declared = await call('POST', '/me/declarations', session('agent'), {
+      usernames: ['ana', 'bia'],
+    });
+    expect(declared.status).toBe(200);
+    const after = await call('GET', '/members/agent', session('owner', { owner: true }));
+    expect(after.body.data.declaredAccounts).toBe(2);
+    expect(JSON.stringify(after.body)).not.toContain('app-ana');
   });
 });
 
@@ -451,8 +508,90 @@ describe('concessões e Auditoria', () => {
     const all = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
     expect(all.body.data.entries[0]).toMatchObject({
       action: 'staff.invite.create',
-      actorName: 'lead1 X.',
+      actor: { uid: 'lead1', name: 'lead1 X.' },
     });
+  });
+
+  it('de onde (opção B): a entrada guarda IP inteiro, sessão e aparelho; a API mostra o IP mascarado', async () => {
+    const created = await call(
+      'POST',
+      '/invites',
+      session('lead1'),
+      { workEmail: 'lia@atende.com.br', groupId: 'g-s1' },
+      { 'user-agent': CHROME_MAC }
+    );
+    await call(
+      'POST',
+      '/invites/accept',
+      undefined,
+      { token: created.body.data.token, displayName: 'Lia S.' },
+      { 'user-agent': SAFARI_IPHONE }
+    );
+
+    const invite = state.audit.find((entry) => entry.action === 'staff.invite.create');
+    expect(invite?.origin).toEqual({
+      ip: '127.0.0.1',
+      session: expect.stringMatching(/^[0-9a-f]{16}$/),
+      device: 'Chrome · macOS',
+    });
+    const accept = state.audit.find((entry) => entry.action === 'staff.invite.accept');
+    expect(accept?.origin).toEqual({ ip: '127.0.0.1', session: null, device: 'Safari · iOS' });
+
+    const all = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
+    const view = all.body.data.entries.find(
+      (entry: { action: string }) => entry.action === 'staff.invite.create'
+    );
+    expect(view.origin).toEqual({
+      ip: '127.0.*.*',
+      session: invite?.origin?.session,
+      device: 'Chrome · macOS',
+    });
+    expect(JSON.stringify(all.body)).not.toContain('127.0.0.1');
+    expect(Object.keys(view).sort()).toEqual(
+      [
+        'action',
+        'actor',
+        'area',
+        'at',
+        'expireAt',
+        'flags',
+        'id',
+        'note',
+        'origin',
+        'reason',
+        'requestId',
+        'retention',
+        'target',
+      ].sort()
+    );
+    expect(Object.keys(view.actor).sort()).toEqual(['isOwner', 'name', 'roleIds', 'uid']);
+  });
+
+  it('Auditoria: o alvo vem com pessoa, papel e grupo, sem o e-mail do convite (AU1)', async () => {
+    const created = await call('POST', '/invites', session('lead1'), {
+      workEmail: 'lia@atende.com.br',
+      groupId: 'g-s1',
+    });
+    await call('POST', '/invites/accept', undefined, {
+      token: created.body.data.token,
+      displayName: 'Lia S.',
+    });
+    const all = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
+    const target = (action: string) =>
+      all.body.data.entries.find((entry: { action: string }) => entry.action === action)?.target;
+    expect(target('staff.invite.create')).toEqual({
+      type: 'staffInvite',
+      id: created.body.data.invite.id,
+      groupName: 'g-s1',
+      roleId: 'support1',
+    });
+    expect(target('staff.grant.activate')).toMatchObject({
+      type: 'staffGrant',
+      personName: 'Lia S.',
+      roleId: 'support1',
+    });
+    expect(target('staff.invite.create')).not.toHaveProperty('personName');
+    expect(JSON.stringify(all.body)).not.toContain('lia@atende.com.br');
   });
 
   it('falha ao gravar a Auditoria não desfaz a ação e vai para o log', async () => {

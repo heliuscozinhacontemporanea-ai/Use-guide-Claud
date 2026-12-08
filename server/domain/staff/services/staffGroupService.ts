@@ -1,7 +1,7 @@
 import { StaffError } from '../errors/staffError';
 import type { StaffStorePort } from '../ports/staffStorePort';
 import { STAFF_ROLES, type StaffRoleId } from '../types/staffRoles';
-import type { StaffActor, StaffGroup, StaffScope } from '../types/staffTypes';
+import type { StaffActor, StaffGroup, StaffMember, StaffScope } from '../types/staffTypes';
 import { USE_GUIDE_ORG_ID } from '../types/staffTypes';
 import { canManageGroup, managesAllGroups } from '../utils/grantPolicy';
 import { staffPermissionsOf } from '../utils/staffAccess';
@@ -103,6 +103,12 @@ export class StaffGroupService {
       (this.seesAllGroups(actor) || canManageGroup(actor.member, group, this.now()));
     if (!group || !visible) throw new StaffError('NOT_FOUND', 'Grupo não encontrado.');
     return group;
+  }
+
+  /** Os grupos das concessões da própria pessoa (Antes de começar, Início e "quem cuida do seu grupo"). */
+  async ofMember(member: StaffMember): Promise<StaffGroup[]> {
+    const ids = [...new Set(member.grants.map((grant) => grant.groupId))];
+    return ids.length > 0 ? this.store.getGroups(ids) : [];
   }
 
   /** O líder lê a equipe, mas no Equipe só cuida dos próprios grupos (proposta seção 4.3). */

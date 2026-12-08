@@ -94,9 +94,7 @@ describe('BottomNav (D37, P23)', () => {
       );
       fireEvent.click(screen.getByRole('link', { name: i18n.t('navigation.explore') }));
       expect(onReselect).not.toHaveBeenCalled();
-      expect(screen.getByTestId('where').textContent).toBe(
-        start.startsWith('/en') ? '/en' : '/'
-      );
+      expect(screen.getByTestId('where').textContent).toBe(start.startsWith('/en') ? '/en' : '/');
       unmount();
     }
   });

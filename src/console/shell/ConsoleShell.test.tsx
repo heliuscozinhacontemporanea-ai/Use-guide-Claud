@@ -1,0 +1,217 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { InMemoryAuditApi } from '../../domain/audit/adapters/inMemoryAuditApi';
+import type { InMemoryStaffConsoleApi } from '../../domain/staff/adapters/inMemoryStaffConsoleApi';
+import type { InMemoryStaffSession } from '../../domain/staff/adapters/inMemoryStaffSession';
+import type { ConsoleMe } from '../../domain/staff/types/staffConsole';
+import { ThemeProvider } from '../../shared/context/ThemeContext';
+import { consoleI18n, consoleI18nReady } from '../../shared/i18n/consoleI18n';
+import { useUIStore } from '../../shared/stores/useUIStore';
+
+const fakes = vi.hoisted(() => ({
+  session: null as unknown as InMemoryStaffSession,
+  api: null as unknown as InMemoryStaffConsoleApi,
+  audit: null as unknown as InMemoryAuditApi,
+  toasts: [] as string[],
+}));
+vi.mock('../../domain/staff/factory', () => ({
+  getStaffSession: () => fakes.session,
+  getStaffConsoleApi: () => fakes.api,
+}));
+vi.mock('../../domain/audit/factory', () => ({ getAuditApi: () => fakes.audit }));
+vi.mock('sonner', () => ({
+  toast: {
+    success: (text: string) => fakes.toasts.push(text),
+    error: (text: string) => fakes.toasts.push(text),
+  },
+}));
+
+const { InMemoryStaffSession: Session, signedInStaffAccount } = await import(
+  '../../domain/staff/adapters/inMemoryStaffSession'
+);
+const { InMemoryStaffConsoleApi: Api } = await import(
+  '../../domain/staff/adapters/inMemoryStaffConsoleApi'
+);
+const { staffConsoleMe, staffGrantView, staffGroupView, staffMemberView, STAFF_FIXTURE_AT } =
+  await import('../../domain/staff/adapters/inMemoryStaffFixtures');
+const { InMemoryAuditApi: Audit } = await import('../../domain/audit/adapters/inMemoryAuditApi');
+const { StaffSessionProvider } = await import('../../domain/staff');
+const { staffConsolePages } = await import('../../domain/staff/components/team/staffConsolePages');
+const { auditPages } = await import('../../domain/audit/components/auditPages');
+const { ConsoleRoutes } = await import('../ConsoleRoutes');
+
+let people = 0;
+
+/** A própria pessoa com o console aberto; cada teste tem um uid, para não herdar o que o outro leu. */
+function insideMe(permissions: string[]): ConsoleMe {
+  const me = staffConsoleMe();
+  people += 1;
+  return {
+    ...me,
+    member: {
+      ...me.member,
+      uid: `staff-shell-${people}`,
+      status: 'active',
+      onboarding: {
+        confidentialityAcceptedAt: STAFF_FIXTURE_AT,
+        confidentialityVersion: 1,
+        lgpdTrainingAt: STAFF_FIXTURE_AT,
+        lgpdTrainingVersion: 1,
+        roleTrainings: {},
+        declarationsAt: STAFF_FIXTURE_AT,
+      },
+    },
+    permissions,
+    firstAccessComplete: true,
+    onboardingDone: {
+      confidentiality: true,
+      lgpdTraining: true,
+      declarations: true,
+      roleTrainings: { support1: false },
+    },
+  };
+}
+
+function Where() {
+  return <output aria-label="endereço">{useLocation().pathname}</output>;
+}
+
+async function renderAt(path: string) {
+  render(
+    <I18nextProvider i18n={consoleI18n}>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <StaffSessionProvider>
+            <ConsoleRoutes />
+            <Where />
+          </StaffSessionProvider>
+        </MemoryRouter>
+      </ThemeProvider>
+    </I18nextProvider>
+  );
+  await screen.findByRole('navigation', { name: 'Ferramentas' });
+}
+
+const path = () => screen.getByRole('status', { name: 'endereço' }).textContent;
+
+const click = async (element: HTMLElement) => {
+  await act(async () => {
+    fireEvent.click(element);
+  });
+};
+
+function desktop(matches: boolean) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
+
+describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
+  beforeAll(async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    await consoleI18nReady;
+    await consoleI18n.changeLanguage('pt-BR');
+  });
+
+  beforeEach(() => {
+    fakes.session = new Session();
+    fakes.session.account = signedInStaffAccount();
+    fakes.api = new Api();
+    fakes.audit = new Audit();
+    fakes.toasts.length = 0;
+    desktop(false);
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      await staffConsolePages.closeAll();
+      await auditPages.closeAll();
+    });
+    window.history.replaceState(null, '');
+    useUIStore.setState({ confirmDialog: null });
+  });
+
+  it('celular: o Início mostra as ferramentas do papel e o selo do que espera você', async () => {
+    fakes.api.me = insideMe(['staff.read', 'grant.approve', 'audit.read.own']);
+    fakes.api.members = [staffMemberView({ uid: 'staff-rui', displayName: 'Rui P.' })];
+    fakes.api.grants = [staffGrantView({ uid: 'staff-rui', canDecide: true })];
+    await renderAt('/');
+    const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(
+      within(tools)
+        .getAllByRole('button')
+        .map((button) => button.textContent)
+    ).toEqual(['Início', 'Equipe1', 'Auditoria']);
+    expect(await within(tools).findByRole('button', { name: 'Equipe (1)' })).toBeInTheDocument();
+    expect(await screen.findByText('Concessões para aprovar')).toBeInTheDocument();
+    expect(screen.getByText('Rui P. → Atendimento 1')).toBeInTheDocument();
+  });
+
+  it('celular: a ferramenta entra por cima do Início, e o < volta', async () => {
+    fakes.api.me = insideMe(['staff.read', 'audit.read.own']);
+    await renderAt('/');
+    await click(screen.getByRole('button', { name: 'Equipe' }));
+    await waitFor(() => expect(path()).toBe('/equipe'));
+    expect(await screen.findByText('Pessoas, grupos, papéis e acesso')).toBeInTheDocument();
+    await click(screen.getByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(path()).toBe('/'));
+  });
+
+  it('EN5: link para uma ferramenta fora do papel explica e mostra quem cuida do grupo', async () => {
+    fakes.api.me = insideMe(['audit.read.own']);
+    await renderAt('/equipe');
+    expect(await screen.findByText('Esta página não está no seu papel')).toBeInTheDocument();
+    expect(screen.getByText('Elisa T. · Atendimento pt-BR')).toBeInTheDocument();
+    const tools = screen.getByRole('navigation', { name: 'Ferramentas' });
+    expect(within(tools).queryByRole('button', { name: 'Equipe' })).not.toBeInTheDocument();
+  });
+
+  it('endereço desconhecido volta ao Início', async () => {
+    fakes.api.me = insideMe([]);
+    await renderAt('/nao-existe');
+    await waitFor(() => expect(path()).toBe('/'));
+    expect(await screen.findByText('Nada para você agora')).toBeInTheDocument();
+  });
+
+  it('EN6: Minha conta abre por cima; sair de todos os aparelhos pede confirmação', async () => {
+    fakes.api.me = insideMe([]);
+    await renderAt('/');
+    await click(screen.getByRole('button', { name: 'Minha conta' }));
+    expect(await screen.findByRole('button', { name: /Meus papéis/ })).toBeInTheDocument();
+    await click(screen.getByRole('button', { name: /Sair de todos os aparelhos/ }));
+    const dialog = useUIStore.getState().confirmDialog;
+    expect(dialog?.title).toBe('Sair de todos os aparelhos?');
+    await act(async () => {
+      dialog?.onConfirm();
+    });
+    await waitFor(() => expect(path()).toBe('/entrar'));
+    expect(fakes.api.writes.map((write) => write.method)).toContain('revokeOwnSessions');
+  });
+
+  it('EN6: treinamento que falta leva ao Antes de começar', async () => {
+    fakes.api.me = insideMe([]);
+    await renderAt('/');
+    await click(screen.getByRole('button', { name: 'Minha conta' }));
+    await click(await screen.findByRole('button', { name: /Termo e treinamentos/ }));
+    await click(await screen.findByRole('button', { name: /Treinamento: Atendimento 1/ }));
+    await waitFor(() => expect(path()).toBe('/antes-de-comecar'));
+  });
+
+  it('computador: trilho à esquerda, barra de cima e a Auditoria em tabela', async () => {
+    desktop(true);
+    fakes.api.me = insideMe(['audit.read.own']);
+    fakes.api.groups = [staffGroupView()];
+    await renderAt('/');
+    const rail = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(screen.getByRole('heading', { name: 'Início' })).toBeInTheDocument();
+    await click(within(rail).getByRole('button', { name: 'Auditoria' }));
+    await waitFor(() => expect(path()).toBe('/auditoria'));
+    expect(await screen.findByRole('table', { name: 'Auditoria' })).toBeInTheDocument();
+    expect(screen.getByText('Tudo que a equipe faz e lê')).toBeInTheDocument();
+  });
+});

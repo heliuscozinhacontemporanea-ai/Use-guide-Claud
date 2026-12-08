@@ -8,6 +8,7 @@ import { StaffGroupService } from './services/staffGroupService';
 import { StaffInviteService } from './services/staffInviteService';
 import { StaffMemberService } from './services/staffMemberService';
 import { StaffOwnerService } from './services/staffOwnerService';
+import { StaffTargetLabelService } from './services/staffTargetLabelService';
 
 let store: StaffStorePort | null = null;
 let identity: FirebaseStaffIdentity | null = null;
@@ -17,6 +18,7 @@ let grants: StaffGrantService | null = null;
 let groups: StaffGroupService | null = null;
 let members: StaffMemberService | null = null;
 let owners: StaffOwnerService | null = null;
+let targetLabels: StaffTargetLabelService | null = null;
 
 /** Composição interna (lazy): nada abre conexão nem lê segredo na importação (§2.2). */
 function staffStore(): StaffStorePort {
@@ -57,4 +59,9 @@ export function getStaffMemberService(): StaffMemberService {
 export function getStaffOwnerService(): StaffOwnerService {
   owners ??= new StaffOwnerService(staffStore(), staffIdentity());
   return owners;
+}
+
+export function getStaffTargetLabelService(): StaffTargetLabelService {
+  targetLabels ??= new StaffTargetLabelService(staffStore());
+  return targetLabels;
 }

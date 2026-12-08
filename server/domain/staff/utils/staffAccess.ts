@@ -27,23 +27,40 @@ export function isCompletionCurrent(
   return now.getTime() - Date.parse(completion.at) < validityDays * DAY_MS;
 }
 
-/** Termo, LGPD e declaração em dia (EN4). O treinamento de cada papel vale para o papel. */
-export function isFirstAccessComplete(member: StaffMember, now: Date): boolean {
+/** O que está em dia no primeiro acesso (EN4): termo, LGPD, contas e o treinamento de cada papel. */
+export interface StaffOnboardingStatus {
+  confidentiality: boolean;
+  lgpdTraining: boolean;
+  declarations: boolean;
+  roleTrainings: Partial<Record<StaffRoleId, boolean>>;
+}
+
+export function onboardingStatusOf(member: StaffMember, now: Date): StaffOnboardingStatus {
   const { onboarding } = member;
-  return (
-    isCompletionCurrent(
+  const roleIds = [...new Set(member.grants.map((grant) => grant.roleId))];
+  return {
+    confidentiality: isCompletionCurrent(
       onboarding.confidentiality,
       STAFF_ONBOARDING_VERSIONS.confidentiality,
       now
-    ) &&
-    isCompletionCurrent(
+    ),
+    lgpdTraining: isCompletionCurrent(
       onboarding.lgpdTraining,
       STAFF_ONBOARDING_VERSIONS.lgpdTraining,
       now,
       STAFF_TRAINING_VALIDITY_DAYS
-    ) &&
-    onboarding.declarationsAt !== null
-  );
+    ),
+    declarations: onboarding.declarationsAt !== null,
+    roleTrainings: Object.fromEntries(
+      roleIds.map((roleId) => [roleId, isRoleTrainingCurrent(member, roleId, now)])
+    ),
+  };
+}
+
+/** Termo, LGPD e declaração em dia (EN4). O treinamento de cada papel vale para o papel. */
+export function isFirstAccessComplete(member: StaffMember, now: Date): boolean {
+  const status = onboardingStatusOf(member, now);
+  return status.confidentiality && status.lgpdTraining && status.declarations;
 }
 
 export function isRoleTrainingCurrent(

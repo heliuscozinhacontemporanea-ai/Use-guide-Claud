@@ -1,0 +1,78 @@
+import {
+  createSharedResource,
+  type SharedResourceState,
+  useSharedResource,
+} from '../../../shared/hooks/sharedResource';
+import { listStaffDirectoryUseCase } from '../application/usecases/listStaffDirectoryUseCase';
+import { listStaffGrantsUseCase } from '../application/usecases/listStaffGrantsUseCase';
+import { listStaffGroupsUseCase } from '../application/usecases/listStaffGroupsUseCase';
+import { listStaffInvitesUseCase } from '../application/usecases/listStaffInvitesUseCase';
+import type {
+  ConsoleMe,
+  StaffGrantView,
+  StaffGroupView,
+  StaffInviteView,
+  StaffMemberView,
+} from '../types/staffConsole';
+import { staffCan } from '../utils/staffCan';
+
+// Uma leitura de cada para o Início, a Equipe e os selos abertos juntos, guardada por pessoa (a chave
+// é o uid de quem está no console).
+const directory = createSharedResource(listStaffDirectoryUseCase);
+const groups = createSharedResource(listStaffGroupsUseCase);
+const invites = createSharedResource(() => listStaffInvitesUseCase('pending'));
+const pendingGrants = createSharedResource(() => listStaffGrantsUseCase({ status: 'pending' }));
+
+// Mesmas regras de leitura do servidor: sem a permissão, a tela nem pede.
+const READS = {
+  directory: { resource: directory, permissions: ['staff.read'] },
+  groups: { resource: groups, permissions: ['staff.read', 'group.manage'] },
+  invites: { resource: invites, permissions: ['staff.invite', 'group.manage'] },
+  grants: { resource: pendingGrants, permissions: ['staff.read', 'grant.approve'] },
+} as const;
+
+export type StaffTeamPart = keyof typeof READS;
+
+const keyOf = (me: ConsoleMe, part: StaffTeamPart) =>
+  staffCan(me, ...READS[part].permissions) ? me.member.uid : null;
+
+/** Pessoas ativas e no primeiro acesso (nomes, contagens e pessoas de cada grupo). */
+export function useStaffDirectory(me: ConsoleMe): SharedResourceState<StaffMemberView[]> {
+  return useSharedResource(directory, keyOf(me, 'directory'));
+}
+
+/** Grupos que a pessoa vê: todos, ou os que ela cuida. */
+export function useStaffGroups(me: ConsoleMe): SharedResourceState<StaffGroupView[]> {
+  return useSharedResource(groups, keyOf(me, 'groups'));
+}
+
+/** Convites abertos, inclusive os que venceram sem ser aceitos (`expired`). */
+export function useStaffOpenInvites(me: ConsoleMe): SharedResourceState<StaffInviteView[]> {
+  return useSharedResource(invites, keyOf(me, 'invites'));
+}
+
+/** Propostas de papel esperando decisão. */
+export function useStaffPendingGrants(me: ConsoleMe): SharedResourceState<StaffGrantView[]> {
+  return useSharedResource(pendingGrants, keyOf(me, 'grants'));
+}
+
+/**
+ * Propostas que a pessoa pode aprovar ou recusar agora (EQ9 "Para você", IN0, selo da Equipe); vazia
+ * para quem não aprova.
+ */
+export function useStaffDecisionQueue(me: ConsoleMe): SharedResourceState<StaffGrantView[]> {
+  const pending = useStaffPendingGrants(me);
+  if (!staffCan(me, 'grant.approve')) {
+    return { data: [], loading: false, error: null, retry: () => undefined };
+  }
+  return { ...pending, data: pending.data?.filter((grant) => grant.canDecide) ?? null };
+}
+
+/** Relê o que uma escrita mudou (desligar, propor, decidir, convidar, criar grupo). */
+export function refreshStaffTeam(me: ConsoleMe, parts: StaffTeamPart[]): Promise<void> {
+  const reads = parts.flatMap((part) => {
+    const key = keyOf(me, part);
+    return key ? [READS[part].resource.refresh(key)] : [];
+  });
+  return Promise.all(reads).then(() => undefined);
+}

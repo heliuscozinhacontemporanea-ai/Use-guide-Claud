@@ -21,6 +21,9 @@ interface StoredAuditEntry {
   note?: string;
   flags?: AuditEntry['flags'];
   requestId?: string;
+  originIp?: string;
+  originSession?: string;
+  originDevice?: string;
   retention: AuditEntry['retention'];
 }
 
@@ -63,6 +66,15 @@ function toEntry(id: string, data: StoredAuditEntry): AuditEntry {
     ...(data.note ? { note: data.note } : {}),
     ...(data.flags?.length ? { flags: data.flags } : {}),
     ...(data.requestId ? { requestId: data.requestId } : {}),
+    ...(data.originIp || data.originSession || data.originDevice
+      ? {
+          origin: {
+            ip: data.originIp ?? null,
+            session: data.originSession ?? null,
+            device: data.originDevice ?? null,
+          },
+        }
+      : {}),
     retention: data.retention,
   };
 }
@@ -92,6 +104,9 @@ export class FirestoreAuditStore implements AuditStorePort {
       ...(entry.note ? { note: entry.note } : {}),
       ...(entry.flags?.length ? { flags: entry.flags } : {}),
       ...(entry.requestId ? { requestId: entry.requestId } : {}),
+      ...(entry.origin?.ip ? { originIp: entry.origin.ip } : {}),
+      ...(entry.origin?.session ? { originSession: entry.origin.session } : {}),
+      ...(entry.origin?.device ? { originDevice: entry.origin.device } : {}),
       retention: entry.retention,
     };
     // `create` e não `set`: uma entrada nunca é sobrescrita.

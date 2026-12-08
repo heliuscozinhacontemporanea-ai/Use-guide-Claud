@@ -1,0 +1,172 @@
+import type { Translate } from '../../../shared/i18n/translate';
+import { formatBusinessDate, formatBusinessDay } from '../../../shared/utils/businessDateTime';
+import { isDeviceInOtherZone } from '../../../shared/utils/placeTime';
+import { PLATFORM_TIME_ZONE, zonedDayKey } from '../../../shared/utils/timeZones';
+import type { AuditEntryView } from '../types/auditEntry';
+
+const DAY_MS = 86_400_000;
+// O servidor grava a versão no código da ação (`staff.onboarding.lgpdTraining.v1`).
+const ONBOARDING = /^(staff\.onboarding\.[a-zA-Z]+)\.v(\d+)$/;
+const GRANT = /^staff\.grant\.(propose|approve|reject|activate|revoke)$/;
+
+/** Lista de motivos de cada ação (§7.10 A09); a mesma chave pode existir em mais de uma lista. */
+const REASON_GROUP: Record<string, string> = {
+  'staff.grant.propose': 'proposal',
+  'staff.grant.activate': 'proposal',
+  // O convite propõe o papel do grupo a uma pessoa nova (`newMember`).
+  'staff.invite.create': 'proposal',
+  'staff.grant.approve': 'approval',
+  'staff.grant.reject': 'rejection',
+  'staff.grant.revoke': 'revocation',
+  'staff.member.offboard': 'offboarding',
+  'staff.invite.revoke': 'inviteRevocation',
+};
+
+const unknownPerson = (name: string | null | undefined, t: Translate) =>
+  name ?? t('common.unknownPerson');
+
+const roleName = (roleId: string, t: Translate) =>
+  t(`roleNames.${roleId}`, { defaultValue: roleId });
+
+/** "Aprovou concessão", "Concluiu a LGPD": a ação sem o alvo (PC5, AU2). */
+export function auditActionName(entry: AuditEntryView, t: Translate): string {
+  const code = ONBOARDING.exec(entry.action)?.[1] ?? entry.action;
+  return t(`auditActions.${code}`, {
+    defaultValue: t('auditActions.unknown', { code: entry.action }),
+  });
+}
+
+/** "Aprovou Atendimento 2": título da linha (AU1), com o papel quando a ação é de concessão. */
+export function auditActionTitle(entry: AuditEntryView, t: Translate): string {
+  const grant = GRANT.exec(entry.action)?.[1];
+  if (grant && entry.target.roleId) {
+    return t(`auditGrantActions.${grant}`, { role: roleName(entry.target.roleId, t) });
+  }
+  return auditActionName(entry, t);
+}
+
+/** "versão 1" ou "Atendimento 1 · versão 1" de um passo do primeiro acesso. */
+function onboardingTarget(entry: AuditEntryView, t: Translate): string | null {
+  const version = ONBOARDING.exec(entry.action)?.[2];
+  if (!version) return null;
+  const text = t('auditTargets.version', { version });
+  return entry.target.roleId
+    ? [roleName(entry.target.roleId, t), text].join(t('common.listSeparator'))
+    : text;
+}
+
+/** Pessoa do alvo quando não é quem agiu (a própria pessoa não se repete na linha). */
+function otherPerson(entry: AuditEntryView, t: Translate): string | null {
+  const { target } = entry;
+  if (!('personName' in target)) return null;
+  if (target.personUid === entry.actor.uid) return null;
+  return unknownPerson(target.personName, t);
+}
+
+function groupTarget(entry: AuditEntryView, t: Translate): string | null {
+  if (!('groupName' in entry.target)) return null;
+  return t('auditTargets.group', { name: entry.target.groupName ?? t('common.none') });
+}
+
+/** "para Fábio L.", "grupo Compras pt-BR", "versão 1": o alvo na linha da lista (AU1). */
+export function auditTargetLine(entry: AuditEntryView, t: Translate): string {
+  const onboarding = onboardingTarget(entry, t);
+  if (onboarding) return onboarding;
+  const person = otherPerson(entry, t);
+  if (person) return t('auditTargets.forPerson', { name: person });
+  return groupTarget(entry, t) ?? '';
+}
+
+/** "Fábio L. → Atendimento 2": o alvo por extenso, na tabela (PC5) e na entrada (AU2). */
+export function auditTargetFull(entry: AuditEntryView, t: Translate): string {
+  const onboarding = onboardingTarget(entry, t);
+  if (onboarding) return onboarding;
+  const person = otherPerson(entry, t);
+  if (entry.target.type === 'staffGrant' && entry.target.roleId) {
+    const role = roleName(entry.target.roleId, t);
+    return person ? t('auditTargets.personRole', { name: person, role }) : role;
+  }
+  return person ?? groupTarget(entry, t) ?? '';
+}
+
+/** "concessão #g7Kx…": tipo e começo do id, para achar a entrada certa entre parecidas (AU2). */
+export function auditTargetId(entry: AuditEntryView, t: Translate): string {
+  const { type, id } = entry.target;
+  return t('auditTargets.withId', {
+    type: t(`auditTargetTypes.${type}`, { defaultValue: type }),
+    id: id.length > 6 ? `${id.slice(0, 4)}…` : id,
+  });
+}
+
+/** Nome de quem agiu; `null` é quem saiu da equipe. */
+export function auditActorName(entry: AuditEntryView, t: Translate): string {
+  return unknownPerson(entry.actor.name, t);
+}
+
+/** Papéis de quem agiu na hora da ação. */
+export function auditActorRole(entry: AuditEntryView, t: Translate): string {
+  if (entry.actor.isOwner) return t('ownerRoleShort');
+  return entry.actor.roleIds.map((id) => roleName(id, t)).join(t('common.listSeparator'));
+}
+
+/** Motivo pela lista da ação; sem motivo, o traço. */
+export function auditReasonText(entry: AuditEntryView, t: Translate): string {
+  if (!entry.reason) return t('common.none');
+  const group = REASON_GROUP[entry.action];
+  return group
+    ? t(`reasons.${group}.${entry.reason}`, { defaultValue: entry.reason })
+    : entry.reason;
+}
+
+/** "10:31" hoje, "ontem" ou "3 de dez.": a hora curta da linha (AU1). */
+export function auditShortTime(
+  iso: string,
+  t: Translate,
+  locale: string,
+  now = new Date()
+): string {
+  const day = zonedDayKey(iso, PLATFORM_TIME_ZONE);
+  if (day === zonedDayKey(now.toISOString(), PLATFORM_TIME_ZONE)) {
+    return formatBusinessDate(iso, locale, { hour: '2-digit', minute: '2-digit' });
+  }
+  if (day === zonedDayKey(new Date(now.getTime() - DAY_MS).toISOString(), PLATFORM_TIME_ZONE)) {
+    return t('time.yesterday');
+  }
+  return formatBusinessDay(iso, locale);
+}
+
+/**
+ * "hoje, 10:31:07 (Brasília)": a hora inteira, com os segundos (AU2, PC5). A Auditoria é conta da
+ * plataforma (AGENTS.md §1), sempre em Brasília; o fuso aparece para quem está em outro.
+ */
+export function auditFullTime(iso: string, t: Translate, locale: string, now = new Date()): string {
+  const day = zonedDayKey(iso, PLATFORM_TIME_ZONE);
+  const time = formatBusinessDate(iso, locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  let text: string;
+  if (day === zonedDayKey(now.toISOString(), PLATFORM_TIME_ZONE)) {
+    text = t('time.todayAt', { time });
+  } else if (
+    day === zonedDayKey(new Date(now.getTime() - DAY_MS).toISOString(), PLATFORM_TIME_ZONE)
+  ) {
+    text = t('time.yesterdayAt', { time });
+  } else {
+    text = `${formatBusinessDay(iso, locale)}, ${time}`;
+  }
+  return isDeviceInOtherZone(undefined, iso) ? `${text} ${t('common.brasilia')}` : text;
+}
+
+/** "sessão 7f2… · Chrome · macOS · 201.17.*.*": de onde veio a ação; sem origem, o traço. */
+export function auditOriginText(entry: AuditEntryView, t: Translate): string {
+  const { origin } = entry;
+  if (!origin) return t('common.none');
+  const parts = [
+    origin.session ? t('auditEntry.session', { code: `${origin.session.slice(0, 3)}…` }) : null,
+    origin.device,
+    origin.ip,
+  ].filter((part): part is string => Boolean(part));
+  return parts.length ? parts.join(t('common.listSeparator')) : t('common.none');
+}
