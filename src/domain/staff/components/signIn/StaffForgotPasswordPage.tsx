@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n/locale';
 import { cn } from '../../../../shared/utils/cn';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { sendStaffPasswordResetUseCase } from '../../application/usecases/sendStaffPasswordResetUseCase';
 import {
   type StaffForgotPasswordForm as Form,
   staffForgotPasswordSchema,
 } from '../../schemas/staffAccessSchemas';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffNote } from '../layout/StaffNote';

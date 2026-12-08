@@ -63,8 +63,12 @@ export class HttpStaffConsoleApi implements StaffConsoleApiPort {
   listMembers(query: {
     status: StaffMemberStatus;
     cursor?: string;
+    limit?: number;
   }): Promise<StaffPage<StaffMemberView>> {
-    return staffApiRequest(withQuery('/members', query));
+    const { limit, ...rest } = query;
+    return staffApiRequest(
+      withQuery('/members', { ...rest, limit: limit ? String(limit) : undefined })
+    );
   }
 
   getMember(uid: string): Promise<StaffMemberView> {

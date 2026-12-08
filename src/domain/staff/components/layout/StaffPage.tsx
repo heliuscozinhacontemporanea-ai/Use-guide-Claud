@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { cn } from '../../../../shared/utils/cn';
 import { useActionBarHeight } from '../../../../ui/hooks/useActionBarHeight';
 import { useKeyboardInset } from '../../../../ui/hooks/useKeyboardInset';
 import { NAV_BAR_HEIGHT } from '../../../../ui/layouts/stack/StackNavBar';
@@ -6,16 +7,19 @@ import { NAV_BAR_HEIGHT } from '../../../../ui/layouts/stack/StackNavBar';
 /**
  * Tela do console dentro da pilha (`PushStack`, entrada `bare`): conteúdo na largura de formulário e a
  * ação principal fixa embaixo, que sobe com o teclado (DESIGN.md §8, P21). Sem a barra do topo
- * (`navBar` falso), a tela começa no próprio cabeçalho (EN1, CV1).
+ * (`navBar` falso), a tela começa no próprio cabeçalho (EN1, CV1). Listas e fichas (`wide`) usam a
+ * largura do computador (DESIGN.md §12); formulários ficam na largura de leitura.
  */
 export function StaffPage({
   children,
   footer,
   navBar = true,
+  wide = false,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   navBar?: boolean;
+  wide?: boolean;
 }) {
   const inset = useKeyboardInset();
   const page = useRef<HTMLDivElement>(null);
@@ -36,7 +40,10 @@ export function StaffPage({
       style={{ paddingTop: navBar ? NAV_BAR_HEIGHT + 8 : 0 }}
     >
       <div
-        className="w-full max-w-md mx-auto flex-1 px-4 md:px-6 pb-6"
+        className={cn(
+          'w-full max-w-md mx-auto flex-1 px-4 md:px-6 pb-6',
+          wide && 'lg:max-w-5xl lg:px-8'
+        )}
         style={inset ? { paddingBottom: inset + 24 } : undefined}
       >
         {children}

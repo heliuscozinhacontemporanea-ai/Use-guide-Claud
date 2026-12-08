@@ -3,11 +3,6 @@ export type { StaffPage } from './ports/staffStorePort';
 export type { GrantDecision } from './services/staffGrantService';
 export type { StaffGroupInput, StaffGroupPatch } from './services/staffGroupService';
 export {
-  type StaffTargetLabel,
-  type StaffTargetRef,
-  staffTargetKey,
-} from './services/staffTargetLabelService';
-export {
   type AcceptedStaffInvite,
   type IssuedStaffInvite,
   STAFF_INVITE_HOURS,
@@ -16,6 +11,11 @@ export {
   STAFF_DECLARED_ACCOUNTS_MAX,
   type StaffOnboardingStep,
 } from './services/staffMemberService';
+export {
+  type StaffTargetLabel,
+  type StaffTargetRef,
+  staffTargetKey,
+} from './services/staffTargetLabelService';
 export { type AuditAreaCode, STAFF_AUDIT_AREA_CODES } from './types/staffAuditAreas';
 export { STAFF_PERMISSIONS, type StaffPermission } from './types/staffPermissions';
 export {

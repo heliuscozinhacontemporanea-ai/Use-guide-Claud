@@ -20,6 +20,11 @@ export interface PageStack<T> {
   replace: (page: T) => void;
   /** Fecha todas as páginas desta pilha (ex.: ir para outra aba a partir de uma página). */
   clear: () => void;
+  /**
+   * Como `clear`, mas resolve só quando as entradas já saíram do histórico: quem navega em seguida
+   * (ex.: o trilho do console) não corre com o `history.go`, que é assíncrono.
+   */
+  closeAll: () => Promise<void>;
   getPages: () => readonly T[];
   subscribe: (listener: () => void) => () => void;
 }
@@ -46,6 +51,22 @@ export function createPageStack<T>(scope: string): PageStack<T> {
       emit();
     }
   };
+
+  const closeAll = () =>
+    new Promise<void>((resolve) => {
+      const open = depth();
+      if (pages.length > 0) {
+        pages = [];
+        emit();
+      }
+      // As entradas saem do histórico depois; quando o `popstate` chegar, não há mais o que fechar.
+      if (open > 0 && markers().at(-1)?.startsWith(`${scope}#`)) {
+        window.addEventListener('popstate', () => resolve(), { once: true });
+        window.history.go(-open);
+      } else {
+        resolve();
+      }
+    });
 
   return {
     push(page) {
@@ -74,14 +95,9 @@ export function createPageStack<T>(scope: string): PageStack<T> {
       emit();
     },
     clear() {
-      const open = depth();
-      if (pages.length > 0) {
-        pages = [];
-        emit();
-      }
-      // As entradas saem do histórico depois; quando o `popstate` chegar, não há mais o que fechar.
-      if (open > 0 && markers().at(-1)?.startsWith(`${scope}#`)) window.history.go(-open);
+      void closeAll();
     },
+    closeAll,
     getPages: () => pages,
     subscribe(listener) {
       if (listeners.size === 0) window.addEventListener('popstate', onPop);

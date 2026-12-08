@@ -28,6 +28,11 @@ describe('HttpStaffConsoleApi (Equipe)', () => {
       () => api.listMembers({ status: 'offboarded', cursor: 'c/2' }),
       '/members?status=offboarded&cursor=c%2F2',
     ],
+    [
+      'listMembers com limite',
+      () => api.listMembers({ status: 'onboarding', limit: 50 }),
+      '/members?status=onboarding&limit=50',
+    ],
     ['getMember', () => api.getMember('uid/../x'), '/members/uid%2F..%2Fx'],
     ['listInvites', () => api.listInvites('accepted'), '/invites?status=accepted'],
     ['listGroups', () => api.listGroups(), '/groups'],

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { ListError } from '../../../../ui/components/ListState';
 import { Skeleton } from '../../../../ui/components/Skeleton';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
@@ -8,7 +9,6 @@ import { completeStaffOnboardingStepUseCase } from '../../application/usecases/c
 import { useStaffSession } from '../../context/StaffSessionContext';
 import { useStaffRoles } from '../../hooks/useStaffRoles';
 import type { ConsoleMe, StaffRoleId, StaffRoleView } from '../../types/staffConsole';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
 

@@ -2,12 +2,24 @@
 // telas; nenhum outro domínio as importa.
 export { StaffBeforeStartScreen } from './components/before/StaffBeforeStartScreen';
 export { StaffFirstAccessScreen } from './components/firstAccess/StaffFirstAccessScreen';
+export { StaffHomeContent } from './components/home/StaffHomeContent';
+export { StaffNoAccessContent } from './components/home/StaffNoAccessContent';
 export { StaffAcceptInviteScreen } from './components/invite/StaffAcceptInviteScreen';
 export { StaffSignInScreen } from './components/signIn/StaffSignInScreen';
+export { StaffTeamRoot } from './components/team/StaffTeamRoot';
+export {
+  openStaffConsolePage,
+  type StaffConsoleStackActions,
+} from './components/team/staffConsolePages';
+export {
+  prefetchStaffConsolePages,
+  useStaffConsoleStack,
+} from './components/team/useStaffConsoleStack';
 export {
   StaffSessionProvider,
   type StaffSessionState,
   useStaffSession,
 } from './context/StaffSessionContext';
-export type { ConsoleMe } from './types/staffConsole';
+export { useStaffDecisionQueue } from './hooks/useStaffTeamData';
+export { type ConsoleMe, STAFF_INVITE_PATH } from './types/staffConsole';
 export type { StaffAccount } from './types/staffSession';

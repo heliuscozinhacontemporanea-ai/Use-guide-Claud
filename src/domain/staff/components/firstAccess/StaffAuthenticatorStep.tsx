@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { cn } from '../../../../shared/utils/cn';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { ListError } from '../../../../ui/components/ListState';
 import { Skeleton } from '../../../../ui/components/Skeleton';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
@@ -20,7 +21,6 @@ import {
   staffPhoneSchema,
 } from '../../schemas/staffAccessSchemas';
 import type { AuthenticatorSetup } from '../../types/staffSession';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';

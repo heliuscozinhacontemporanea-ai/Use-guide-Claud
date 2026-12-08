@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { PushStack } from '../../../../ui/layouts/stack/PushStack';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { acceptStaffInviteUseCase } from '../../application/usecases/acceptStaffInviteUseCase';
@@ -11,7 +12,6 @@ import {
   type StaffInviteNameForm as Form,
   staffInviteNameSchema,
 } from '../../schemas/staffAccessSchemas';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffBrandHeader } from '../layout/StaffBrandHeader';

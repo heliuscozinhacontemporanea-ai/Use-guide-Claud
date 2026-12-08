@@ -7,8 +7,8 @@ import {
 import {
   getStaffMemberNamesUseCase,
   getStaffTargetLabelsUseCase,
-  StaffError,
   type StaffActor,
+  StaffError,
   type StaffTargetLabel,
   staffAuditAreasOf,
   staffTargetKey,

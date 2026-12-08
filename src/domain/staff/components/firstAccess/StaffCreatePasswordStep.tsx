@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n/locale';
 import { cn } from '../../../../shared/utils/cn';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { createStaffPasswordUseCase } from '../../application/usecases/createStaffPasswordUseCase';
 import { sendStaffEmailVerificationUseCase } from '../../application/usecases/sendStaffEmailVerificationUseCase';
@@ -15,7 +16,6 @@ import {
   type StaffPasswordForm,
   staffPasswordSchema,
 } from '../../schemas/staffAccessSchemas';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
 import { StaffPage } from '../layout/StaffPage';

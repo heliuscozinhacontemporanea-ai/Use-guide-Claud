@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { cn } from '../../../../shared/utils/cn';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
 import { declareStaffAccountsUseCase } from '../../application/usecases/declareStaffAccountsUseCase';
@@ -12,7 +13,6 @@ import {
   staffDeclaredUsernameSchema,
 } from '../../schemas/staffAccessSchemas';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StaffCheckbox } from '../fields/StaffCheckbox';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';

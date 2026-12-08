@@ -8,13 +8,13 @@ import {
   useRef,
   useState,
 } from 'react';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { getConsoleMeUseCase } from '../application/usecases/getConsoleMeUseCase';
 import { observeStaffAccountUseCase } from '../application/usecases/observeStaffAccountUseCase';
 import { signOutStaffUseCase } from '../application/usecases/signOutStaffUseCase';
 import type { ConsoleMe } from '../types/staffConsole';
 import type { StaffAccount } from '../types/staffSession';
 import { staffAccountStage } from '../utils/staffAccountStage';
-import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 
 /**
  * A sessão da equipe neste navegador. `notice` é a chave do aviso mostrado na entrada depois de sair

@@ -394,6 +394,19 @@ export interface ConsoleTranslation {
     invite: string;
     empty: string;
   };
+  peopleTable: Record<
+    | 'person'
+    | 'status'
+    | 'since'
+    | 'expires'
+    | 'terms'
+    | 'version'
+    | 'lgpd'
+    | 'training'
+    | 'done'
+    | 'missing',
+    string
+  >;
   person: {
     title: string;
     status: string;
@@ -406,6 +419,7 @@ export interface ConsoleTranslation {
     roles: string;
     roleLine: string;
     end: string;
+    endLabel: string;
     pendingLine: string;
     pending: string;
     propose: string;
@@ -561,8 +575,6 @@ export interface ConsoleTranslation {
     areaLabel: string;
     allAreas: string;
     empty: string;
-    dayCount_one: string;
-    dayCount_other: string;
   };
   auditEntry: {
     title: string;
@@ -988,6 +1000,18 @@ export const consolePtBR: ConsoleTranslation = {
     invite: 'Convidar pessoa',
     empty: 'Ninguém nesta lista.',
   },
+  peopleTable: {
+    person: 'Pessoa',
+    status: 'Situação',
+    since: 'Desde',
+    expires: 'Vence',
+    terms: 'Termo',
+    version: 'v{{version}}',
+    lgpd: 'LGPD',
+    training: 'Treinamento',
+    done: 'feito',
+    missing: 'falta',
+  },
   person: {
     title: 'Pessoa da equipe',
     status: 'Situação',
@@ -1000,6 +1024,7 @@ export const consolePtBR: ConsoleTranslation = {
     roles: 'Papéis',
     roleLine: 'Grupo {{group}} · {{scope}} · até {{date}}',
     end: 'Encerrar',
+    endLabel: 'Encerrar {{role}}',
     pendingLine: 'proposto por {{name}} · aguardando aprovação',
     pending: 'pendente',
     propose: 'Propor papel',
@@ -1308,8 +1333,6 @@ export const consolePtBR: ConsoleTranslation = {
     areaLabel: 'Área',
     allAreas: 'Todas as áreas',
     empty: 'Nenhuma entrada ainda.',
-    dayCount_one: '{{day}} · {{count}} entrada',
-    dayCount_other: '{{day}} · {{count}} entradas',
   },
   auditEntry: {
     title: 'Entrada da Auditoria',

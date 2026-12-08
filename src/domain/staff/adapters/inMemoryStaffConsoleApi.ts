@@ -105,6 +105,7 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
   async listMembers(query: {
     status: StaffMemberStatus;
     cursor?: string;
+    limit?: number;
   }): Promise<StaffPage<StaffMemberView>> {
     this.fail('listMembers');
     const items = this.members.filter((member) => member.status === query.status);

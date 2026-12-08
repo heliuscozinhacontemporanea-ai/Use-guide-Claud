@@ -30,9 +30,11 @@ export interface StaffConsoleApiPort {
   revokeOwnSessions(): Promise<void>;
   listRoles(): Promise<StaffRoleView[]>;
 
+  /** Até 50 por página (`limit`, padrão do servidor: 20). */
   listMembers(query: {
     status: StaffMemberStatus;
     cursor?: string;
+    limit?: number;
   }): Promise<StaffPage<StaffMemberView>>;
   getMember(uid: string): Promise<StaffMemberView>;
   offboardMember(uid: string, decision: StaffDecision<OffboardingReason>): Promise<StaffMemberView>;

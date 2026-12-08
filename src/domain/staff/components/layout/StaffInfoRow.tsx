@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cn } from '../../../../shared/utils/cn';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 
 /** Linha só de leitura com ícone, dentro de um `ListCard` (EN2b, Antes de começar). */
 export function StaffInfoRow({
-  icon: Icon,
+  icon,
   title,
   sub,
   aside,
@@ -18,20 +18,11 @@ export function StaffInfoRow({
   done?: boolean;
 }) {
   return (
-    <li className="flex min-h-16 items-center gap-3 px-4 py-3.5">
-      <span
-        className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-app',
-          done ? 'text-success' : 'text-ink-muted'
-        )}
-      >
-        <Icon size={18} aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-body font-semibold text-ink break-words">{title}</span>
-        {sub && <span className="block text-meta text-ink-muted break-words">{sub}</span>}
-      </span>
-      {aside}
-    </li>
+    <CardRow
+      leading={<CardRowIcon icon={icon} done={done} />}
+      title={title}
+      sub={sub}
+      aside={aside}
+    />
   );
 }

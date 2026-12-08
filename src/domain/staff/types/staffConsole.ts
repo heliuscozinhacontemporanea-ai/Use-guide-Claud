@@ -111,6 +111,18 @@ export type OnboardingStep =
   | { step: 'lgpdTraining'; version: number }
   | { step: 'roleTraining'; version: number; roleId: StaffRoleId };
 
+/** Página do console que aceita o convite; o token vai depois do `#`, que não chega ao servidor. */
+export const STAFF_INVITE_PATH = '/convite';
+
+/** Destinos que um grupo pode cobrir (escopo); espelho de `DESTINATIONS` do servidor, por teste. */
+export const STAFF_DESTINATIONS = ['jericoacoara', 'prea', 'barrinha-de-baixo'] as const;
+
+/** Validades de concessão que um grupo oferece (EQ5b); nunca acima da do papel. */
+export const STAFF_GROUP_VALIDITY_DAYS = [30, 90, 180] as const;
+
+/** LGPD e treinamento de cada papel valem 365 dias; o termo só muda de versão (espelho do servidor). */
+export const STAFF_TRAINING_VALIDITY_DAYS = 365;
+
 export type StaffGrantProposer = 'groupOwner' | 'accessAdmin' | 'owner';
 export type StaffGrantApprover = 'accessAdmin' | 'owner' | 'accessAdminOrOwner';
 
