@@ -166,6 +166,7 @@ Backend
 
 Frontend
   src/main.tsx → src/app (rotas, providers, compositions)
+  console.html → src/console/main.tsx → src/console (console da equipe, D44; mesmas regras de src/app)
      │
      ▼
   src/domain/<X>/components → hooks → application/usecases → ports ← adapters
@@ -214,7 +215,8 @@ server/
 
 ```
 src/
-├── app/                        # Router, providers, compositions (único lugar que monta UI de vários domínios)
+├── app/                        # Router, providers, compositions (com src/console, os únicos lugares que montam UI de vários domínios)
+├── console/                    # Console da equipe (D44): entrada console.html, rotas, providers e compositions; bundle próprio, não importa src/app nem é importado por ele
 ├── ui/                         # Design system (GlassCard, Dialog, Toast…), sem domínio
 ├── shared/                     # constants, i18n, utils puros, infraestrutura firebase client
 └── domain/<dominio>/
@@ -241,7 +243,7 @@ src/
 | Backend domínio A → Backend domínio B | UseCase público de B (via `index.ts` de B) |
 | Fluxo que envolve ≥ 2 domínios com risco de ciclo | Application/Composition UseCase em `server/application/usecases/` |
 | "Algo aconteceu" sem precisar de resposta | Domain/Application Event (§5.6) |
-| UI de vários domínios na mesma tela | Composição em `src/app/compositions` (slots/props) |
+| UI de vários domínios na mesma tela | Composição em `src/app/compositions` ou `src/console/compositions` (slots/props) |
 
 ### 5.2. O que a fachada `index.ts` PODE exportar (Published Language)
 
@@ -251,7 +253,7 @@ Para consumo por outros domínios, o `index.ts` PODE exportar **somente**:
 2. tipos de entrada/saída desses UseCases (DTOs públicos e entidades read-only);
 3. erros públicos do domínio (para `instanceof` e mapeamento HTTP);
 4. funções puras de regra de domínio sem I/O (ex: `canTransitionOrderStatus`);
-5. no frontend: componentes públicos destinados **exclusivamente** a `src/app/compositions`.
+5. no frontend: componentes públicos destinados **exclusivamente** a `src/app/compositions` ou `src/console/compositions`.
 
 É proibido importar de outro domínio por caminho interno (`../../outroDominio/services/...`, `.../schemas/...`, `.../context/...`, `.../components/...`). Só `index.ts`.
 
