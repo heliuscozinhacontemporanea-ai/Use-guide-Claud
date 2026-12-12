@@ -191,6 +191,8 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
 
 O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem o site da etapa 3.2, o passo do Hosting falha (o Cloud Run já terá sido publicado; basta criar o site e rodar o deploy de novo). Sem a etapa 5, o console abre, mas ninguém entra, porque a API ainda responde 503.
 
+   **Resultado (2026-12-12):** merge do PR #49 em `7e7394f`, deploy `success` ([run](https://github.com/heliuscozinhacontemporanea-ai/Use-guide-Claud/actions/runs/49039554684)). O Hosting publicou os dois sites: 139 arquivos no do app e 41 no `useguide-console`. Índices, regras e Functions foram pulados, porque não mudaram.
+
 ### Etapa 5 — Ligar a API do console (você, no Cloud Shell)
 
 ```bash
@@ -219,6 +221,19 @@ O banco e o bucket são os mesmos do Cloud Run (`gcloud run services describe us
 * `/api/console` recusa quem não está logado e quem não tem App Check.
 * Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
 * Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento). Depende do passo 10 da etapa 3.
+
+**Conferido pelo agente logo depois do deploy (2026-12-12, sem login):**
+
+* `https://console.useguide.com.br/` e `/entrar` respondem 200, com a CSP do console e os cabeçalhos de segurança: HSTS, `X-Frame-Options: DENY`, COOP `same-origin`, `no-referrer`, `noindex`, `nosniff` e `Permissions-Policy`.
+* O HTML responde `no-cache`, e os arquivos de `/assets/` respondem `immutable`.
+* O certificado passou pela validação do proxy. O cadeado no navegador fica para a etapa 6.
+* O locatário `Equipe-dte8x` está no código publicado (`staffApiFetch`).
+* O app não carrega nada do console: `useguide.com.br/console.html` responde 404, e o HTML do app não cita o console. O código do console não cita origens do app nem do Stripe e do Open-Meteo.
+* Os dois sites têm um arquivo de mesmo nome (`preload-helper`), mas cada um serve a própria cópia.
+* `/api/staff/session` sem login responde 401 `APP_CHECK_REQUIRED`, pelo console e pelo app.
+* As respostas do `/api` pelo console trazem os cabeçalhos do servidor (Helmet), não os da regra `**` do `firebase.json`. Então, para rewrites ao Cloud Run, o Hosting não aplica a regra de cabeçalhos, o contrário do que a nota da etapa 2 supunha. Tirar o `/api/` da regra de no-cache continua inofensivo. Para JSON, os cabeçalhos do Helmet bastam.
+* `useguide-console.web.app` também abre o console, mas ninguém entra por ele: o domínio não está entre os autorizados, e a chave do navegador só aceita `console.useguide.com.br`.
+* A página de ação do app (`useguide.com.br/conta/acao`) responde 200.
 
 ## 5. Decisões para o responsável
 
