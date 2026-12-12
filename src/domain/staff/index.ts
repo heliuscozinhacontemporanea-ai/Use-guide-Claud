@@ -1,5 +1,6 @@
 // Fachada do domínio da equipe no frontend (AGENTS.md §5.2): o console (`src/console`) monta estas
 // telas; nenhum outro domínio as importa.
+export { StaffAccountActionScreen } from './components/action/StaffAccountActionScreen';
 export { StaffBeforeStartScreen } from './components/before/StaffBeforeStartScreen';
 export { StaffFirstAccessScreen } from './components/firstAccess/StaffFirstAccessScreen';
 export { StaffHomeContent } from './components/home/StaffHomeContent';
@@ -22,4 +23,4 @@ export {
 } from './context/StaffSessionContext';
 export { useStaffDecisionQueue } from './hooks/useStaffTeamData';
 export { type ConsoleMe, STAFF_INVITE_PATH } from './types/staffConsole';
-export type { StaffAccount } from './types/staffSession';
+export type { StaffAccount, StaffSignInIntent } from './types/staffSession';

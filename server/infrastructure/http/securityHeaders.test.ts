@@ -31,9 +31,10 @@ function helmetHeaders(): Record<string, string> {
 
 function homeRule(): HostingHeaderRule {
   const config = JSON.parse(readFileSync(join(process.cwd(), 'firebase.json'), 'utf8')) as {
-    hosting: { headers: HostingHeaderRule[] };
+    hosting: { target: string; headers: HostingHeaderRule[] }[];
   };
-  const rule = config.hosting.headers.find((entry) => entry.regex === '^/(index\\.html)?$');
+  const app = config.hosting.find((site) => site.target === 'app');
+  const rule = app?.headers.find((entry) => entry.regex === '^/(index\\.html)?$');
   if (!rule) throw new Error('firebase.json sem os cabeçalhos da home');
   return rule;
 }

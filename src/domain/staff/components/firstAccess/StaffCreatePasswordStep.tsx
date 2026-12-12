@@ -1,40 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Circle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n/locale';
 import { cn } from '../../../../shared/utils/cn';
 import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
+import { EmailText } from '../../../../ui/components/EmailText';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { createStaffPasswordUseCase } from '../../application/usecases/createStaffPasswordUseCase';
 import { sendStaffEmailVerificationUseCase } from '../../application/usecases/sendStaffEmailVerificationUseCase';
 import { useStaffSession } from '../../context/StaffSessionContext';
-import {
-  isPasswordDifferentFromEmail,
-  STAFF_PASSWORD_MIN,
-  type StaffPasswordForm,
-  staffPasswordSchema,
-} from '../../schemas/staffAccessSchemas';
+import { type StaffPasswordForm, staffPasswordSchema } from '../../schemas/staffAccessSchemas';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
+import { StaffPasswordRules } from '../fields/StaffPasswordRules';
 import { StaffPage } from '../layout/StaffPage';
 import { StaffStepCaption } from './StaffStepCaption';
 
 const FORM_ID = 'staff-password-form';
-
-function Rule({ met, label }: { met: boolean; label: string }) {
-  return (
-    <li className="flex min-h-12 items-center gap-3 px-4 py-3">
-      {met ? (
-        <Check size={18} aria-hidden="true" className="shrink-0 text-success" />
-      ) : (
-        <Circle size={18} aria-hidden="true" className="shrink-0 text-ink-subtle" />
-      )}
-      <span className={cn('text-body', met ? 'text-ink' : 'text-ink-muted')}>{label}</span>
-    </li>
-  );
-}
 
 /** CV2 (decisão 4): a senha da conta da equipe, com as regras conferidas enquanto a pessoa digita. */
 export function StaffCreatePasswordStep({
@@ -101,7 +84,10 @@ export function StaffCreatePasswordStep({
         {t('password.heading')}
       </h2>
       <p className="mt-1.5 text-meta text-ink-muted break-words">
-        {t('password.forEmail', { email: workEmail ?? '' })}
+        <Trans
+          i18nKey="password.forEmail"
+          components={{ email: <EmailText email={workEmail ?? ''} /> }}
+        />
       </p>
       <form id={FORM_ID} noValidate onSubmit={submit}>
         <StaffPasswordField
@@ -113,13 +99,7 @@ export function StaffCreatePasswordStep({
           initiallyVisible
         />
       </form>
-      <ul className="mt-3 rounded-card border border-line bg-surface divide-y divide-line">
-        <Rule met={password.length >= STAFF_PASSWORD_MIN} label={t('password.ruleLength')} />
-        <Rule
-          met={password.length > 0 && isPasswordDifferentFromEmail(password, workEmail)}
-          label={t('password.ruleEmail')}
-        />
-      </ul>
+      <StaffPasswordRules password={password} workEmail={workEmail} />
       <StaffFormError code={error} />
     </StaffPage>
   );

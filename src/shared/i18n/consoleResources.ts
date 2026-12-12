@@ -236,6 +236,15 @@ export interface ConsoleTranslation {
     notYet: string;
     sent: string;
   };
+  /** Página de ação dos links de e-mail da equipe (CA1 a CA3b, fase 0c). */
+  action: {
+    confirmed: { heading: string; body: string };
+    newPassword: { heading: string; forEmail: string; label: string; submit: string };
+    saved: { heading: string; body: string; note: string };
+    passwordInvalid: { heading: string; body: string; submit: string };
+    emailInvalid: { heading: string; body: string; submit: string };
+    offline: string;
+  };
   authenticator: {
     heading: string;
     intro: string;
@@ -746,7 +755,7 @@ export const consolePtBR: ConsoleTranslation = {
   firstAccess: { title: 'Primeiro acesso', step: 'Passo {{n}} de {{total}}' },
   password: {
     heading: 'Crie sua senha',
-    forEmail: 'Para {{email}}',
+    forEmail: 'Para <email/>',
     label: 'Senha',
     ruleLength: 'Pelo menos 12 caracteres',
     ruleEmail: 'Diferente do e-mail',
@@ -754,13 +763,41 @@ export const consolePtBR: ConsoleTranslation = {
   },
   email: {
     heading: 'Confirme seu e-mail',
-    intro: 'Enviamos um link para <b>{{email}}</b>. Abra o link e volte aqui.',
+    intro: 'Enviamos um link para <email/>. Abra o link e volte aqui.',
     note: 'A segunda etapa só pode ser ativada com o e-mail confirmado. Isso prova que o e-mail é seu, além do link do convite.',
     confirmed: 'Já confirmei',
     resend: 'Reenviar link',
     resendIn: 'Reenviar link · em {{count}} s',
     notYet: 'O e-mail ainda não foi confirmado. Abra o link que enviamos e tente de novo.',
     sent: 'Link enviado.',
+  },
+  action: {
+    confirmed: {
+      heading: 'E-mail confirmado',
+      body: 'Agora dá para ativar o app autenticador. Se a tela do primeiro acesso estiver aberta em outra aba, toque em <b>{{button}}</b> nela, ou continue por aqui.',
+    },
+    newPassword: {
+      heading: 'Crie uma senha nova',
+      forEmail: 'Para <email/>',
+      label: 'Senha nova',
+      submit: 'Salvar senha',
+    },
+    saved: {
+      heading: 'Senha nova salva',
+      body: 'Entre com o e-mail de trabalho e a senha nova. Depois vem o código do app autenticador, ou, no primeiro acesso, a configuração dele.',
+      note: 'Por segurança, a conta saiu dos outros aparelhos em que estava aberta.',
+    },
+    passwordInvalid: {
+      heading: 'Este link não vale mais',
+      body: 'Ele já foi usado ou passou de 1 hora. Peça outro na tela de entrada.',
+      submit: 'Pedir outro link',
+    },
+    emailInvalid: {
+      heading: 'Este link não vale mais',
+      body: 'Ele já foi usado ou venceu. Se o e-mail ainda não estiver confirmado, peça outro link na tela do primeiro acesso.',
+      submit: 'Abrir o console',
+    },
+    offline: 'O link continua valendo. Confira a conexão e tente de novo.',
   },
   authenticator: {
     heading: 'Configure o app autenticador',

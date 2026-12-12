@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InMemoryStaffConsoleApi } from '../adapters/inMemoryStaffConsoleApi';
 import type { InMemoryStaffSession } from '../adapters/inMemoryStaffSession';
 import {
-  type StaffSessionState,
   StaffSessionProvider,
+  type StaffSessionState,
   useStaffSession,
 } from './StaffSessionContext';
 

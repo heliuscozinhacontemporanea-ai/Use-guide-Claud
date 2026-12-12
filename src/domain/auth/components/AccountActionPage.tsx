@@ -3,18 +3,38 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
+import { ScreenFallback } from '../../../ui/lazy/DelayedFallback';
 import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
 import { applyEmailVerificationCodeUseCase } from '../factory';
 import { useAuthStore } from '../stores/useAuthStore';
+import { staffConsoleActionUrl } from '../utils/staffConsoleActionUrl';
 import { ResetPassword } from './ResetPassword';
 
 type VerifyState = 'verifying' | 'verified' | 'invalid';
 
 /**
  * Página de ação da conta (D22), o URL de ação dos modelos de e-mail do Firebase:
- * https://useguide.com.br/conta/acao?mode=...&oobCode=... Confirma o e-mail ou abre a nova senha.
+ * https://useguide.com.br/conta/acao?mode=...&oobCode=... Confirma o e-mail ou abre a nova senha. Link
+ * de conta da equipe (`tenantId`) vai para a página de ação do console (D44, fase 0c).
  */
 export function AccountActionPage() {
+  const [searchParams] = useSearchParams();
+  const consoleUrl = staffConsoleActionUrl({
+    protocol: window.location.protocol,
+    hostname: window.location.hostname,
+    search: `?${searchParams.toString()}`,
+  });
+
+  useEffect(() => {
+    // Sem entrada no histórico: voltar no console não passa de novo por aqui.
+    if (consoleUrl) window.location.replace(consoleUrl);
+  }, [consoleUrl]);
+
+  if (consoleUrl) return <ScreenFallback />;
+  return <AccountAction />;
+}
+
+function AccountAction() {
   const [searchParams] = useSearchParams();
   const mode = searchParams.get('mode');
   const code = searchParams.get('oobCode');

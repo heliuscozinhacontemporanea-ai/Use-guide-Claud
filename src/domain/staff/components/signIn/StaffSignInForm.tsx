@@ -20,7 +20,14 @@ import { StaffPage } from '../layout/StaffPage';
 import { StaffSecondFactorSheet } from './StaffSecondFactorSheet';
 
 /** EN1: só e-mail e senha da conta da equipe; a segunda etapa vem na folha (EN2). */
-export function StaffSignInForm({ onForgot }: { onForgot: () => void }) {
+export function StaffSignInForm({
+  defaultEmail,
+  onForgot,
+}: {
+  /** E-mail já conhecido (senha nova salva, CA2b). */
+  defaultEmail?: string;
+  onForgot: () => void;
+}) {
   const { t } = useTranslation();
   const { state, clearNotice } = useStaffSession();
   const notice = state.status === 'signedOut' ? state.notice : null;
@@ -32,7 +39,10 @@ export function StaffSignInForm({ onForgot }: { onForgot: () => void }) {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<Form>({ resolver: zodResolver(staffSignInSchema) });
+  } = useForm<Form>({
+    resolver: zodResolver(staffSignInSchema),
+    defaultValues: defaultEmail ? { email: defaultEmail } : undefined,
+  });
 
   const submit = handleSubmit(async ({ email, password }) => {
     setError(null);

@@ -13,8 +13,12 @@ const I18N_INIT_MODULE = path.resolve(__dirname, 'src/shared/i18n/config.ts');
 
 export default defineConfig(() => {
   return {
-    // Versão do app (package.json, alterada à mão a cada lançamento) gravada no build.
-    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    define: {
+      // Versão do app (package.json, alterada à mão a cada lançamento) gravada no build.
+      __APP_VERSION__: JSON.stringify(pkg.version),
+      // Porta do console no desenvolvimento local, para o repasse dos links da equipe (padrão do servidor).
+      __CONSOLE_DEV_PORT__: JSON.stringify(process.env.CONSOLE_DEV_PORT?.trim() || '3001'),
+    },
     plugins: [
       react(),
       tailwindcss(),

@@ -118,7 +118,7 @@ export const consoleEn: ConsoleTranslation = {
   firstAccess: { title: 'First access', step: 'Step {{n}} of {{total}}' },
   password: {
     heading: 'Create your password',
-    forEmail: 'For {{email}}',
+    forEmail: 'For <email/>',
     label: 'Password',
     ruleLength: 'At least 12 characters',
     ruleEmail: 'Different from the email',
@@ -126,13 +126,41 @@ export const consoleEn: ConsoleTranslation = {
   },
   email: {
     heading: 'Confirm your email',
-    intro: 'We sent a link to <b>{{email}}</b>. Open the link and come back here.',
+    intro: 'We sent a link to <email/>. Open the link and come back here.',
     note: 'The second step can only be turned on with a confirmed email. It proves the email is yours, on top of the invitation link.',
     confirmed: 'I’ve confirmed it',
     resend: 'Resend link',
     resendIn: 'Resend link · in {{count}} s',
     notYet: 'The email isn’t confirmed yet. Open the link we sent and try again.',
     sent: 'Link sent.',
+  },
+  action: {
+    confirmed: {
+      heading: 'Email confirmed',
+      body: 'You can now set up the authenticator app. If the first access screen is open in another tab, tap <b>{{button}}</b> there, or continue here.',
+    },
+    newPassword: {
+      heading: 'Create a new password',
+      forEmail: 'For <email/>',
+      label: 'New password',
+      submit: 'Save password',
+    },
+    saved: {
+      heading: 'New password saved',
+      body: 'Sign in with your work email and the new password. Then comes the authenticator app code or, on first access, setting it up.',
+      note: 'For security, the account was signed out of the other devices where it was open.',
+    },
+    passwordInvalid: {
+      heading: 'This link is no longer valid',
+      body: 'It has already been used or is more than 1 hour old. Ask for another one on the sign-in screen.',
+      submit: 'Ask for another link',
+    },
+    emailInvalid: {
+      heading: 'This link is no longer valid',
+      body: 'It has already been used or has expired. If your email isn’t confirmed yet, ask for another link on the first access screen.',
+      submit: 'Open the console',
+    },
+    offline: 'The link is still valid. Check your connection and try again.',
   },
   authenticator: {
     heading: 'Set up the authenticator app',

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { consoleI18n, consoleI18nReady } from '../../../../shared/i18n/consoleI18n';
 import type { InMemoryStaffConsoleApi } from '../../adapters/inMemoryStaffConsoleApi';
@@ -20,18 +21,21 @@ const { InMemoryStaffSession: Session } = await import('../../adapters/inMemoryS
 const { InMemoryStaffConsoleApi: Api } = await import('../../adapters/inMemoryStaffConsoleApi');
 const { StaffSessionProvider, useStaffSession } = await import('../../context/StaffSessionContext');
 const { StaffSignInScreen } = await import('./StaffSignInScreen');
+const { staffSignInPages } = await import('./staffSignInPages');
 
 function Status() {
   return <output>{useStaffSession().state.status}</output>;
 }
 
-function renderSignIn() {
+function renderSignIn(state: unknown = null) {
   return render(
     <I18nextProvider i18n={consoleI18n}>
-      <StaffSessionProvider>
-        <StaffSignInScreen />
-        <Status />
-      </StaffSessionProvider>
+      <MemoryRouter initialEntries={[{ pathname: '/entrar', state }]}>
+        <StaffSessionProvider>
+          <StaffSignInScreen />
+          <Status />
+        </StaffSessionProvider>
+      </MemoryRouter>
     </I18nextProvider>
   );
 }
@@ -61,6 +65,8 @@ describe('Entrada da equipe (EN1, EN2, EN1b)', () => {
 
   afterEach(() => {
     window.history.replaceState(null, '');
+    // A pilha do EN1b é do módulo: o que um teste abriu não pode aparecer no próximo.
+    staffSignInPages.clear();
   });
 
   it('senha certa sem segunda etapa pendente: entra', async () => {
@@ -154,5 +160,25 @@ describe('Entrada da equipe (EN1, EN2, EN1b)', () => {
     expect(
       await screen.findByText('App ativado. Entre de novo com a senha e o código para continuar.')
     ).toBeInTheDocument();
+  });
+
+  describe('vindo da página de ação', () => {
+    it('senha nova salva (CA2b): o e-mail já vem preenchido', async () => {
+      renderSignIn({ email: 'lia@useguide.test' });
+      expect(await screen.findByLabelText('E-mail de trabalho')).toHaveValue('lia@useguide.test');
+      expect(screen.getByLabelText('Senha')).toHaveValue('');
+    });
+
+    it('link de senha vencido (CA3): o "Esqueci a senha" abre uma vez só', async () => {
+      renderSignIn({ forgot: true });
+      expect(await screen.findByRole('button', { name: 'Enviar link' })).toBeInTheDocument();
+      expect(window.history.state?.ugPages).toEqual(['staffSignIn#1']);
+    });
+
+    it('estado estranho no histórico é ignorado', async () => {
+      renderSignIn({ email: 7, forgot: 'sim' });
+      expect(await screen.findByLabelText('E-mail de trabalho')).toHaveValue('');
+      expect(screen.queryByRole('button', { name: 'Enviar link' })).not.toBeInTheDocument();
+    });
   });
 });

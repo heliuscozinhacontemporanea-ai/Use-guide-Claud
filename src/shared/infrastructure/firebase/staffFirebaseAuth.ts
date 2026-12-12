@@ -1,5 +1,12 @@
 import { initializeApp } from 'firebase/app';
-import { type Auth, connectAuthEmulator, getAuth } from 'firebase/auth';
+import {
+  type Auth,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth';
 import { EMULATOR_HOST, EMULATOR_PORTS, useEmulators } from './emulators';
 import { firebaseApp } from './firebaseApp';
 
@@ -22,12 +29,18 @@ export function isStaffAuthConfigured(): boolean {
  * Auth do locatário da equipe (D44, regra 7), num app Firebase separado (`staff`): a sessão da equipe
  * nunca se mistura com a conta de comprador ou de parceiro aberta no mesmo navegador. Criado na primeira
  * chamada (AGENTS.md §2.2.4).
+ *
+ * As mesmas formas de guardar a sessão do `getAuth`, mas sem login por janela ou redirecionamento, que a
+ * equipe não usa: no celular e no Safari, o `getAuth` já abriria o iframe de login (apis.google.com e
+ * `/__/auth/iframe`), e a CSP do console não precisa liberar essas origens.
  */
 export function getStaffAuth(): Auth {
   if (staffAuth) return staffAuth;
   const tenantId = import.meta.env.VITE_STAFF_AUTH_TENANT_ID?.trim();
   if (!tenantId) throw new StaffTenantMissingError();
-  const auth = getAuth(initializeApp(firebaseApp.options, 'staff'));
+  const auth = initializeAuth(initializeApp(firebaseApp.options, 'staff'), {
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+  });
   auth.tenantId = tenantId;
   if (useEmulators) {
     connectAuthEmulator(auth, `http://${EMULATOR_HOST}:${EMULATOR_PORTS.auth}`, {

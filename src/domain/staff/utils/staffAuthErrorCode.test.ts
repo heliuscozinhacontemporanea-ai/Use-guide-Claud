@@ -12,6 +12,8 @@ describe('staffAuthErrorCode', () => {
     ['auth/unverified-email', 'EMAIL_NOT_VERIFIED'],
     ['auth/too-many-requests', 'RATE_LIMITED'],
     ['auth/requires-recent-login', 'UNAUTHENTICATED'],
+    ['auth/invalid-action-code', 'LINK_INVALID'],
+    ['auth/expired-action-code', 'LINK_INVALID'],
     ['auth/network-request-failed', 'NETWORK'],
     ['auth/tenant-id-mismatch', 'STAFF_UNAVAILABLE'],
   ])('%s → %s', (firebaseCode, code) => {

@@ -1,8 +1,8 @@
 import { CloudOff, LogOut } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { StaffSignInScreen, useStaffSession } from '../domain/staff';
+import { Navigate, Route, Routes, useMatch, useNavigate } from 'react-router-dom';
+import { type StaffSignInIntent, StaffSignInScreen, useStaffSession } from '../domain/staff';
 import { cn } from '../shared/utils/cn';
 import { ListLoading } from '../ui/components/ListState';
 import { ScreenFallback } from '../ui/lazy/DelayedFallback';
@@ -11,6 +11,7 @@ import { CONSOLE_PATHS } from './consolePaths';
 import { ConsoleNotice } from './layout/ConsoleNotice';
 import {
   StaffAcceptInviteScreen,
+  StaffAccountActionScreen,
   StaffBeforeStartScreen,
   StaffFirstAccessScreen,
 } from './lazy/consoleScreens';
@@ -73,11 +74,26 @@ function MeError({ code }: { code: string }) {
 /**
  * Cada fase da sessão tem as suas telas; qualquer outro endereço leva à tela da fase (D44): fora, a
  * entrada; sem a segunda etapa, o primeiro acesso; sem o termo, a LGPD e as contas, o Antes de começar.
- * Dentro, a casca decide a ferramenta pelo endereço.
+ * Dentro, a casca decide a ferramenta pelo endereço. A página dos links de e-mail vale em qualquer fase.
  */
 export function ConsoleRoutes() {
   const { state } = useStaffSession();
   const navigate = useNavigate();
+  const accountAction = useMatch(CONSOLE_PATHS.accountAction);
+
+  // O link sai do histórico: voltar não usa de novo um código que só vale uma vez.
+  if (accountAction) {
+    return (
+      <Lazy>
+        <StaffAccountActionScreen
+          onOpenConsole={() => navigate(CONSOLE_PATHS.home, { replace: true })}
+          onSignIn={(intent: StaffSignInIntent) =>
+            navigate(CONSOLE_PATHS.signIn, { replace: true, state: intent })
+          }
+        />
+      </Lazy>
+    );
+  }
 
   if (state.status === 'loading') return <FullScreenLoading />;
 
