@@ -45,7 +45,7 @@ O console manda dois e-mails do Firebase: **confirmar e-mail** (CV3) e **nova se
 * Prós: nenhum código.
 * Contras: remetente e página em `gen-lang-client-0788355965.firebaseapp.com`, com texto genérico do Firebase, o que parece golpe para quem recebe. A documentação não garante que a página padrão trate o locatário; só dá para saber testando em produção.
 
-**Primeiro acesso do Responsável.** O script cria a conta sem senha. O caminho recomendado é o "Esqueci a senha" do console com o e-mail de trabalho: nova senha, entrar, confirmar o e-mail, app autenticador e Antes de começar. Depende da decisão acima e será testado no emulador antes da publicação. A alternativa (o script imprimir um link de convite no terminal) não é recomendada, porque expõe um token no terminal.
+**Primeiro acesso do Responsável.** O script cria a conta sem senha. O caminho recomendado é o "Esqueci a senha" do console com o e-mail de trabalho: nova senha, entrar, app autenticador e Antes de começar (no emulador, a senha nova pelo link do e-mail já confirma o e-mail; se não confirmar em produção, o console pede a CV3 no meio; ver o resultado da etapa 2). Depende da decisão acima e será testado no emulador antes da publicação. A alternativa (o script imprimir um link de convite no terminal) não é recomendada, porque expõe um token no terminal.
 
 ## 4. Roteiro
 
@@ -94,6 +94,14 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
 * Opção A: página de ação no console e repasse na página do app, com prints antes do código e testes.
 * Teste no emulador do primeiro acesso do Responsável sem senha ("Esqueci a senha" até Antes de começar).
 * Gates, §18 e DESIGN §16.
+
+**Resultado (2026-12-12).**
+
+* Teste no emulador, com o Responsável sem e-mail confirmado, como em produção: "Esqueci a senha" → link no endereço do app (`:3000/conta/acao`) → repassado ao console (`:3001/conta/acao`) → CA2 → CA2b → Entrar (e-mail já preenchido) → **Passo 3 de 3, app autenticador**. No emulador, salvar a senha pelo link do e-mail também marca o e-mail como confirmado, porque o link prova que a pessoa recebe naquele endereço, então o Responsável não passa pela CV3. Se em produção o e-mail continuar sem confirmação, o console mostra a CV3 antes do Passo 3 e o caminho segue igual; a etapa 7 confere. O mesmo link de novo mostra a CA3, e "Pedir outro link" abre o "Esqueci a senha".
+* Caminho do convite (CV3): link de confirmação no endereço do app → CA1 → Continuar → Passo 3. A aba do primeiro acesso aberta no mesmo navegador avança sozinha, porque a sessão é compartilhada entre as abas. O "Já confirmei" continua servindo quando o link é aberto em outro aparelho. O mesmo link de novo mostra a CA3b.
+* O login da equipe usa `initializeAuth` sem o módulo de login por janela ou redirecionamento. No celular e no Safari, o `getAuth` carregaria, ao abrir, o iframe de `firebaseapp.com` e o script de `apis.google.com`. Sem ele, a CSP do console não precisa dessas origens.
+* CSP conferida no navegador: o console foi montado como em produção e servido em `https://console.useguide.com.br` com os cabeçalhos do `firebase.json`. Entrada, página de ação e raiz abrem sem bloqueio. O único registro é o teste do zod 4, que tenta `Function('')` uma vez e segue no modo sem compilação. Não muda nada e acontece também no app.
+* A regra de HTML sem cache não pega `/api/`: o Hosting aplica os cabeçalhos do `firebase.json` antes do rewrite, e o cache das respostas da API continua sendo o do servidor.
 
 ### Etapa 3 — Produção, antes do merge (você; cerca de 30 min)
 
@@ -144,7 +152,7 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
 
 ### Etapa 4 — Merge (você aprova com "aprovado, pode publicar")
 
-O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem a etapa 5, o console abre, mas ninguém entra, porque a API ainda responde 503.
+O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem o site da etapa 3.2, o passo do Hosting falha (o Cloud Run já terá sido publicado; basta criar o site e rodar o deploy de novo). Sem a etapa 5, o console abre, mas ninguém entra, porque a API ainda responde 503.
 
 ### Etapa 5 — Ligar a API do console (você, no Cloud Shell)
 
@@ -164,14 +172,14 @@ FIRESTORE_DATABASE_ID=<o do serviço> FIREBASE_STORAGE_BUCKET=<o do serviço> \
   npx tsx server/scripts/bootstrapStaffOwner.ts --email <seu e-mail de trabalho> --name "<Nome I.>"
 ```
 
-Os valores `<o do serviço>` são os mesmos do Cloud Run (`gcloud run services describe use-guide --region us-east1 --project "$PROJECT" --format=export`). O script não imprime o e-mail. Depois, em `https://console.useguide.com.br`: "Esqueci a senha", nova senha, entrar, confirmar o e-mail, app autenticador e Antes de começar.
+Os valores `<o do serviço>` são os mesmos do Cloud Run (`gcloud run services describe use-guide --region us-east1 --project "$PROJECT" --format=export`). O script não imprime o e-mail. Depois, em `https://console.useguide.com.br`: "Esqueci a senha", nova senha, entrar, app autenticador (com a CV3 antes, se o e-mail não ficar confirmado) e Antes de começar. O link do e-mail pode abrir em `useguide.com.br/conta/acao`; a página repassa para o console.
 
 ### Etapa 7 — Conferência final (agente e você)
 
 * O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
 * O app não baixa nada do console, e o console não baixa nada do app.
 * `/api/console` recusa quem não está logado e quem não tem App Check.
-* Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`.
+* Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
 * Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento).
 
 ## 5. Decisões para o responsável
