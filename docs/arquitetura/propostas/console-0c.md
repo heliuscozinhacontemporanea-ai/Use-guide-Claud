@@ -7,7 +7,7 @@ A 0c põe no ar o que a 0a e a 0b fizeram: segundo site do Hosting, domínio `co
 ## 1. O que já está pronto (não refazer)
 
 * O projeto já usa o Identity Platform, sem upgrade a fazer (D44, ponto 3, conferido em 2026-12-07).
-* O locatário da equipe `equipe-3dzja` existe: só e-mail e senha, app autenticador (TOTP) com tolerância de 1 intervalo, sem cadastro nem exclusão pelo próprio usuário, senha de 12 a 128 caracteres exigida também no login.
+* O locatário da equipe `equipe-3dzja` existe (será recriado na etapa 3, ver o resultado da etapa 1): só e-mail e senha, app autenticador (TOTP) com tolerância de 1 intervalo, sem cadastro nem exclusão pelo próprio usuário, senha de 12 a 128 caracteres exigida também no login.
 * Servidor (0a) e console (0b) estão na `main` (`6c562b8`). O console é gerado em `dist-console/`, que ainda não é publicado: `/console.html` responde 404 no site do app.
 * `/api/console` responde 503 até o Cloud Run receber `STAFF_AUTH_TENANT_ID` e `STAFF_INVITE_TOKEN_KEY`.
 * `useguide.com.br` já está no Firebase Hosting. Índices e TTL da Auditoria e dos convites já foram publicados na 0a.
@@ -53,12 +53,12 @@ O certificado do domínio pode levar até 24 h, por isso as etapas 1 e 3.1 a 3.3
 
 ### Etapa 1 — Conferências (você; só leitura, cerca de 15 min)
 
-1. **Locatário.** No Cloud Shell, rode o comando abaixo e mande a saída (ela não tem segredo):
+1. **Locatário.** No Cloud Shell, rode o comando abaixo e mande a saída. O `jq` tira o `hashConfig`, que traz a chave do hash das senhas e nunca deve sair do Cloud Shell (corrigido em 2026-12-12: a primeira versão deste comando mostrava essa chave):
 
    ```bash
    PROJECT=gen-lang-client-0788355965
    curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" \
-     "https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants/equipe-3dzja"
+     "https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants/equipe-3dzja" | jq 'del(.hashConfig)'
    ```
 
 2. **Proteção contra enumeração de e-mail do projeto:** Firebase console › Authentication › Configurações › Ações do usuário. A opção "Proteção contra enumeração de e-mails" está marcada? (Projetos criados a partir de 15/09/2023 já vêm com ela ligada.)
@@ -72,6 +72,19 @@ O certificado do domínio pode levar até 24 h, por isso as etapas 1 e 3.1 a 3.3
      --format='value(spec.template.spec.serviceAccountName)'
    ```
 
+**Resultado (2026-12-12, conferido pelo agente com as respostas do responsável):**
+
+1. Locatário: app autenticador ligado (tolerância de 1 intervalo), senha de 12 a 128 exigida também no login, sem cadastro nem exclusão pelo usuário. Falta: `inheritance` vazio (não herda o remetente nem os modelos) e nenhum `emailPrivacyConfig` (proteção contra enumeração não ligada no locatário).
+2. Proteção contra enumeração do projeto: ligada.
+3. Chave do navegador: o responsável não a achou na lista. O agente testou a chave pública do app (a que termina em `C4Pg`, publicada no bundle): ela responde para `https://useguide.com.br/` e recusa (403) `https://console.useguide.com.br/` e outros domínios. Então ela tem restrição de sites, e o console precisa entrar na lista.
+4. reCAPTCHA: `useguide.com.br` já cobre o subdomínio `console`. Os dois domínios `ais-*.run.app` são do AI Studio (outro projeto, abandonado na D23) e devem sair.
+5. DNS: Registro.br.
+6. Conta de serviço do Cloud Run: a padrão do Compute (`377157973786-compute@developer.gserviceaccount.com`). Falta conferir os papéis dela (etapa 3.9).
+
+Os domínios autorizados do projeto (lidos pela API com a chave pública) incluem cinco endereços do AI Studio (`ais-dev-…`, `ais-pre-…`, `ais-shared-…`, `ais-mob-…` e `use-guide.ai.studio`), que devem sair.
+
+**Incidente (2026-12-12, sem dado pessoal):** a primeira versão do comando 1.1 dizia que a saída não tinha segredo, mas ela trazia o `hashConfig` do locatário, com a chave do hash das senhas, e a saída foi enviada no chat. O locatário não tinha nenhuma conta, então nenhuma senha ficou exposta. A chave não pode ser trocada; por isso o locatário é recriado (chave nova) e o antigo apagado, com confirmação do responsável (AGENTS §7.8, regras 3 e 4). O valor não foi copiado para nenhum arquivo, commit ou mensagem. O comando 1.1 foi corrigido, e todo comando que lê o locatário passa pelo `jq 'del(.hashConfig)'`.
+
 ### Etapa 2 — Código (agente; PR para a `main`)
 
 * `firebase.json`: o Hosting vira uma lista com dois alvos. `app` é o site de hoje, sem mudança. `console` publica o `dist-console`, com `/api/**` → Cloud Run e os demais endereços → `/console.html`. O console ganha cabeçalhos próprios: CSP sem Stripe, mapas nem analytics; cache imutável em `/assets/**` e HTML sem cache (regra 11 da D44, já aprovada).
@@ -82,31 +95,52 @@ O certificado do domínio pode levar até 24 h, por isso as etapas 1 e 3.1 a 3.3
 * Teste no emulador do primeiro acesso do Responsável sem senha ("Esqueci a senha" até Antes de começar).
 * Gates, §18 e DESIGN §16.
 
-### Etapa 3 — Produção, antes do merge (você; cerca de 20 min)
+### Etapa 3 — Produção, antes do merge (você; cerca de 30 min)
 
-1. **Criar o site:** Firebase console › Hosting › "Adicionar outro site", com o ID `useguide-console` (sugestão; precisa ser único no Firebase, ter até 30 caracteres, e um ID apagado não volta). Pelo terminal: `npx firebase hosting:sites:create useguide-console --project "$PROJECT"`.
-2. **Ligar o domínio:** no site novo › "Adicionar domínio personalizado" › `console.useguide.com.br`. Crie no DNS os registros que o assistente mostrar: normalmente A e, se ele pedir, o TXT `hosting-site=useguide-console`, que fica para sempre. O certificado leva até 24 h.
-3. **Domínio autorizado:** Firebase console › Authentication › Configurações › Domínios autorizados › adicionar `console.useguide.com.br`.
-4. Se a conferência 1.3 mostrou restrição de sites: adicionar `https://console.useguide.com.br/*` à chave.
-5. Se a lista da 1.4 não cobre o subdomínio: adicionar `console.useguide.com.br` à chave do reCAPTCHA.
-6. **Variável do GitHub:** repositório › Settings › Secrets and variables › Actions › Variables › nova variável `VITE_STAFF_AUTH_TENANT_ID` = `equipe-3dzja`. É um valor público: só diz em qual locatário a tela de entrada procura a conta.
-7. **Segredo do convite** (no Cloud Shell; o valor nunca aparece na tela; troque `<conta da 1.6>`):
+1. **Recriar o locatário** (incidente acima). Primeiro, confira que o atual está vazio: Google Cloud console › Identity Platform › Locatários › `equipe` › Usuários, sem nenhuma conta. Depois, no Cloud Shell:
+
+   ```bash
+   PROJECT=gen-lang-client-0788355965
+   API="https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants"
+   # Copia a configuração do atual, sem o nome e sem os campos que só o Google preenche, e liga a herança e a proteção
+   curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" "$API/equipe-3dzja" \
+     | jq 'del(.name, .hashConfig, .passwordPolicyConfig.lastUpdateTime, .passwordPolicyConfig.passwordPolicyVersions[]?.schemaVersion)
+           | .inheritance = {emailSendingConfig: true}
+           | .emailPrivacyConfig = {enableImprovedEmailPrivacy: true}' > tenant-novo.json
+   cat tenant-novo.json
+   curl -s -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" \
+     -H "Content-Type: application/json" -d @tenant-novo.json "$API" | jq 'del(.hashConfig)'
+   ```
+
+   Mande a saída do último comando. O ID novo está no fim do campo `name` (`equipe-` e cinco letras). Com a conferência do agente, apague o antigo (não tem volta):
+
+   ```bash
+   curl -s -X DELETE -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" "$API/equipe-3dzja"
+   ```
+
+2. **Criar o site:** Firebase console › Hosting › "Adicionar outro site", com o ID `useguide-console` (precisa ser único no Firebase, e um ID apagado não volta). Pelo terminal: `npx firebase hosting:sites:create useguide-console --project "$PROJECT"`.
+3. **Ligar o domínio:** no site novo › "Adicionar domínio personalizado" › `console.useguide.com.br`. No Registro.br (Domínios › `useguide.com.br` › DNS › editar zona), crie os registros que o assistente mostrar: normalmente A e, se ele pedir, o TXT `hosting-site=useguide-console`, que fica para sempre. O certificado leva até 24 h.
+4. **Domínios autorizados:** Firebase console › Authentication › Configurações › Domínios autorizados › adicionar `console.useguide.com.br` e remover os cinco do AI Studio (`ais-dev-…`, `ais-pre-…`, `ais-shared-…`, `ais-mob-…` e `use-guide.ai.studio`).
+5. **Chave do navegador:** Google Cloud console › APIs e serviços › Credenciais › a chave que termina em `C4Pg` (o nome costuma ser "Browser key (auto created by Firebase)"; o fim aparece ao clicar em "Mostrar chave") › Restrições de aplicativos › Sites › adicionar `https://console.useguide.com.br/*`.
+6. **Chave do reCAPTCHA:** nada a adicionar. Remover os dois domínios `ais-*.run.app`.
+7. **Variável do GitHub:** repositório › Settings › Secrets and variables › Actions › Variables › nova variável `VITE_STAFF_AUTH_TENANT_ID` = o ID novo do passo 1. É um valor público: só diz em qual locatário a tela de entrada procura a conta.
+8. **Segredo do convite** (no Cloud Shell; o valor nunca aparece na tela):
 
    ```bash
    gcloud secrets create staff-invite-token-key --replication-policy=automatic --project "$PROJECT"
    openssl rand -base64 48 | tr -d '\n' | gcloud secrets versions add staff-invite-token-key --data-file=- --project "$PROJECT"
    gcloud secrets add-iam-policy-binding staff-invite-token-key --project "$PROJECT" \
-     --member="serviceAccount:<conta da 1.6>" --role=roles/secretmanager.secretAccessor
+     --member="serviceAccount:377157973786-compute@developer.gserviceaccount.com" --role=roles/secretmanager.secretAccessor
    ```
 
-8. **Locatário:** herdar o remetente e os modelos (opção A) e ligar a proteção contra enumeração, se a 1.1 mostrar desligada. O agente confirma o comando com a saída da 1.1, porque a documentação só descreve a proteção no nível do projeto. Comando provável:
+9. **Papéis da conta de serviço** (só leitura; mande a saída):
 
    ```bash
-   curl -s -X PATCH -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" \
-     -H "Content-Type: application/json" \
-     -d '{"inheritance":{"emailSendingConfig":true},"emailPrivacyConfig":{"enableImprovedEmailPrivacy":true}}' \
-     "https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants/equipe-3dzja?updateMask=inheritance.emailSendingConfig,emailPrivacyConfig"
+   gcloud projects get-iam-policy "$PROJECT" --flatten=bindings \
+     --filter='bindings.members:377157973786-compute@developer.gserviceaccount.com' --format='value(bindings.role)'
    ```
+
+   Se aparecer `roles/editor`, a conta tem mais acesso do que o AGENTS §7.9 permite, e o agente registra um débito para trocar por uma conta própria do Cloud Run, só com os papéis necessários.
 
 ### Etapa 4 — Merge (você aprova com "aprovado, pode publicar")
 
@@ -116,7 +150,7 @@ O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem a e
 
 ```bash
 gcloud run services update use-guide --region us-east1 --project "$PROJECT" \
-  --update-env-vars STAFF_AUTH_TENANT_ID=equipe-3dzja \
+  --update-env-vars STAFF_AUTH_TENANT_ID=<ID novo da etapa 3.1> \
   --update-secrets STAFF_INVITE_TOKEN_KEY=staff-invite-token-key:latest
 ```
 
@@ -125,7 +159,7 @@ Cria uma revisão nova do Cloud Run com a mesma imagem. Os próximos deploys man
 ### Etapa 6 — Conta do Responsável (você, no Cloud Shell, num clone do repositório)
 
 ```bash
-STAFF_AUTH_TENANT_ID=equipe-3dzja FIREBASE_PROJECT_ID="$PROJECT" \
+STAFF_AUTH_TENANT_ID=<ID novo da etapa 3.1> FIREBASE_PROJECT_ID="$PROJECT" \
 FIRESTORE_DATABASE_ID=<o do serviço> FIREBASE_STORAGE_BUCKET=<o do serviço> \
   npx tsx server/scripts/bootstrapStaffOwner.ts --email <seu e-mail de trabalho> --name "<Nome I.>"
 ```
