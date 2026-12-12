@@ -158,3 +158,20 @@ Os valores `<o do serviço>` são os mesmos do Cloud Run (`gcloud run services d
 * [App Check com reCAPTCHA Enterprise](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider)
 * [reCAPTCHA — faturamento](https://docs.cloud.google.com/recaptcha/docs/billing-information) e [preços](https://cloud.google.com/recaptcha-enterprise/pricing)
 * [Secret Manager — preços](https://cloud.google.com/secret-manager/pricing) e [nível gratuito do Google Cloud](https://docs.cloud.google.com/free/docs/free-cloud-features)
+
+## 6. Telas novas da opção A (prints para aprovação)
+
+Pranchas em `painel-admin/pranchas-0c/`, protótipo em `painel-admin/prototipo/mock-0c.html` (`s-0c.js`):
+
+* `01-caminho-e-senha.png`: caminho do link (e-mail, repasse pelo app, console), **CA2** senha nova, **CA2b** senha salva e **CA3** link de senha sem validade.
+* `02-email-e-responsavel.png`: **CA1** e-mail confirmado, **CA3b** link de e-mail sem validade e o primeiro acesso do Responsável (decisão 3).
+* `03-claro-frances-320.png`: CA2 em francês, tema claro, 320 px; CA1 no tema claro.
+* `04-pc.png`: CA2 no computador.
+
+Comportamento:
+
+* A página de ação do console fica em `/conta/acao`, fora da casca e da sessão: abre com ou sem login. Ela lê `mode`, `oobCode` e `tenantId` do link, recusa locatário diferente do da equipe (CA3b) e põe o `tenantId` na instância de login antes de usar o código.
+* Enquanto confere o link, o carregando de sempre (só depois de ~150 ms, P13); sem internet, o aviso de sempre, com "Tentar de novo".
+* A CA2 usa as regras e o campo da CV2. Salvar a senha nova encerra as sessões nos outros aparelhos (o Firebase revoga os tokens ao trocar a senha).
+* No app, `useguide.com.br/conta/acao` com `tenantId` no link troca o endereço por `console.useguide.com.br/conta/acao` com os mesmos parâmetros (sem entrada no histórico). Sem `tenantId`, nada muda (D22).
+* Textos novos nos 3 idiomas, no namespace do console.
