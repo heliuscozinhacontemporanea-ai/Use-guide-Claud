@@ -1,5 +1,5 @@
 const RELOAD_FLAG = 'useguide.chunkReload';
-/** Mesma chave do script `stale-html-guard` do index.html. */
+/** Mesma chave do script `stale-html-guard` do index.html e do console.html. */
 const HTML_RELOAD_FLAG = 'useguide.htmlReload';
 
 function hasReloaded(): boolean {
@@ -39,7 +39,8 @@ export async function loadChunk<T>(load: () => Promise<T>): Promise<T> {
 
 /**
  * Recarrega com `_v` no endereço: a CDN guarda o HTML por alguns minutos, e uma recarga comum poderia
- * trazer a mesma cópia antiga. O script `stale-html-guard` do index.html tira o `_v` da barra.
+ * trazer a mesma cópia antiga. O script `stale-html-guard` do index.html (e do console.html) tira o `_v`
+ * da barra.
  */
 export function reloadWithFreshHtml(): void {
   const fresh = new URL(window.location.href);
@@ -52,7 +53,7 @@ export function markAppStarted(): void {
   try {
     sessionStorage.removeItem(HTML_RELOAD_FLAG);
   } catch {
-    // Sem armazenamento, o guarda do index.html nem chega a recarregar.
+    // Sem armazenamento, a guarda do HTML nem chega a recarregar.
   }
 }
 

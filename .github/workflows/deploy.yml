@@ -36,6 +36,8 @@ env:
   VITE_GOOGLE_MAPS_API_KEY: ${{ vars.VITE_GOOGLE_MAPS_API_KEY }}
   VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
   VITE_SUPPORT_WHATSAPP: ${{ vars.VITE_SUPPORT_WHATSAPP }}
+  # Locatário da equipe no Identity Platform (D44); entra só no bundle do console.
+  VITE_STAFF_AUTH_TENANT_ID: ${{ vars.VITE_STAFF_AUTH_TENANT_ID }}
 
 jobs:
   deploy:
@@ -152,6 +154,7 @@ jobs:
           gcloud run services replace service.next.yaml --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --quiet
           gcloud run services update-traffic "$SERVICE" --to-latest --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --quiet
 
-      # Por último, para o site novo só chamar um servidor que já está no ar.
+      # Por último, para o site novo só chamar um servidor que já está no ar. Publica os dois sites
+      # (app e console, alvos do .firebaserc); o `predeploy` do app refaz os dois builds.
       - name: Hosting
         run: npx firebase deploy --only hosting --project "${{ vars.GCP_PROJECT_ID }}" --non-interactive
