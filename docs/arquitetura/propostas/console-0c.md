@@ -202,12 +202,13 @@ Cria uma revisão nova do Cloud Run com a mesma imagem. Os próximos deploys man
 ### Etapa 6 — Conta do Responsável (você, no Cloud Shell, num clone do repositório)
 
 ```bash
-STAFF_AUTH_TENANT_ID=Equipe-dte8x FIREBASE_PROJECT_ID="$PROJECT" \
-FIRESTORE_DATABASE_ID=<o do serviço> FIREBASE_STORAGE_BUCKET=<o do serviço> \
+STAFF_AUTH_TENANT_ID=Equipe-dte8x FIREBASE_PROJECT_ID="$PROJECT" GOOGLE_CLOUD_QUOTA_PROJECT="$PROJECT" \
+FIRESTORE_DATABASE_ID=ai-studio-3b61db50-1942-4c81-9044-7e5c7c930e12 \
+FIREBASE_STORAGE_BUCKET=gen-lang-client-0788355965.firebasestorage.app \
   npx tsx server/scripts/bootstrapStaffOwner.ts --email <seu e-mail de trabalho> --name "<Nome I.>"
 ```
 
-Os valores `<o do serviço>` são os mesmos do Cloud Run (`gcloud run services describe use-guide --region us-east1 --project "$PROJECT" --format=export`). O script não imprime o e-mail. Depois, em `https://console.useguide.com.br`: "Esqueci a senha", nova senha, entrar, app autenticador (com a CV3 antes, se o e-mail não ficar confirmado) e Antes de começar. O link do e-mail pode abrir em `useguide.com.br/conta/acao`; a página repassa para o console.
+O banco e o bucket são os mesmos do Cloud Run (`gcloud run services describe use-guide --region us-east1 --project "$PROJECT" --format=export`). O `GOOGLE_CLOUD_QUOTA_PROJECT` é necessário porque, no Cloud Shell, o script roda com a conta do responsável, e a API do Identity Platform recusa conta pessoal sem projeto de cota (o Admin SDK lê essa variável). O script não imprime o e-mail. Depois, em `https://console.useguide.com.br`: "Esqueci a senha", nova senha, entrar, app autenticador (com a CV3 antes, se o e-mail não ficar confirmado) e Antes de começar. O link do e-mail pode abrir em `useguide.com.br/conta/acao`; a página repassa para o console.
 
 ### Etapa 7 — Conferência final (agente e você)
 
