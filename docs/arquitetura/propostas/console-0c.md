@@ -7,7 +7,7 @@ A 0c põe no ar o que a 0a e a 0b fizeram: segundo site do Hosting, domínio `co
 ## 1. O que já está pronto (não refazer)
 
 * O projeto já usa o Identity Platform, sem upgrade a fazer (D44, ponto 3, conferido em 2026-12-07).
-* O locatário da equipe `equipe-3dzja` existe (será recriado na etapa 3, ver o resultado da etapa 1): só e-mail e senha, app autenticador (TOTP) com tolerância de 1 intervalo, sem cadastro nem exclusão pelo próprio usuário, senha de 12 a 128 caracteres exigida também no login.
+* O locatário da equipe é o `Equipe-dte8x` (recriado na etapa 3 no lugar do `equipe-3dzja`, ver o resultado da etapa 1): só e-mail e senha, app autenticador (TOTP) com tolerância de 1 intervalo, sem cadastro nem exclusão pelo próprio usuário, senha de 12 a 128 caracteres exigida também no login.
 * Servidor (0a) e console (0b) estão na `main` (`6c562b8`). O console é gerado em `dist-console/`, que ainda não é publicado: `/console.html` responde 404 no site do app.
 * `/api/console` responde 503 até o Cloud Run receber `STAFF_AUTH_TENANT_ID` e `STAFF_INVITE_TOKEN_KEY`.
 * `useguide.com.br` já está no Firebase Hosting. Índices e TTL da Auditoria e dos convites já foram publicados na 0a.
@@ -126,6 +126,8 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
    curl -s -X DELETE -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" "$API/equipe-3dzja"
    ```
 
+   **Resultado (2026-12-12):** o responsável apagou o `equipe-3dzja` e criou o locatário novo pelo console do Google Cloud, sem copiar a configuração. A configuração foi aplicada depois, por um `PATCH` em `$API/Equipe-dte8x` com `updateMask=allowPasswordSignup,enableEmailLinkSignin,mfaConfig,passwordPolicyConfig,client.permissions,inheritance,emailPrivacyConfig`. A resposta foi conferida pelo agente: e-mail e senha sem link mágico; app autenticador com tolerância de 1 intervalo; senha de 12 a 128 exigida também no login; sem cadastro nem exclusão pelo usuário; herança dos e-mails do projeto; proteção contra enumeração ligada. **O ID é `Equipe-dte8x`, com E maiúsculo** (a API mantém as letras do nome de exibição). O servidor compara o locatário do login letra por letra (`firebaseStaffTokenVerifier`), então o ID entra assim em todas as variáveis.
+
 2. **Criar o site:** Firebase console › Hosting › "Adicionar outro site", com o ID `useguide-console` (precisa ser único no Firebase, e um ID apagado não volta). Pelo terminal: `npx firebase hosting:sites:create useguide-console --project "$PROJECT"`.
 3. **Ligar o domínio:** no site novo › "Adicionar domínio personalizado" › `console.useguide.com.br`. No Registro.br (Domínios › `useguide.com.br` › DNS › editar zona), crie os registros que o assistente mostrar: normalmente A e, se ele pedir, o TXT `hosting-site=useguide-console`, que fica para sempre. O certificado leva até 24 h.
 4. **Domínios autorizados:** Firebase console › Authentication › Configurações › Domínios autorizados › adicionar `console.useguide.com.br` e remover os cinco do AI Studio (`ais-dev-…`, `ais-pre-…`, `ais-shared-…`, `ais-mob-…` e `use-guide.ai.studio`).
@@ -158,7 +160,7 @@ O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem o s
 
 ```bash
 gcloud run services update use-guide --region us-east1 --project "$PROJECT" \
-  --update-env-vars STAFF_AUTH_TENANT_ID=<ID novo da etapa 3.1> \
+  --update-env-vars STAFF_AUTH_TENANT_ID=Equipe-dte8x \
   --update-secrets STAFF_INVITE_TOKEN_KEY=staff-invite-token-key:latest
 ```
 
@@ -167,7 +169,7 @@ Cria uma revisão nova do Cloud Run com a mesma imagem. Os próximos deploys man
 ### Etapa 6 — Conta do Responsável (você, no Cloud Shell, num clone do repositório)
 
 ```bash
-STAFF_AUTH_TENANT_ID=<ID novo da etapa 3.1> FIREBASE_PROJECT_ID="$PROJECT" \
+STAFF_AUTH_TENANT_ID=Equipe-dte8x FIREBASE_PROJECT_ID="$PROJECT" \
 FIRESTORE_DATABASE_ID=<o do serviço> FIREBASE_STORAGE_BUCKET=<o do serviço> \
   npx tsx server/scripts/bootstrapStaffOwner.ts --email <seu e-mail de trabalho> --name "<Nome I.>"
 ```
