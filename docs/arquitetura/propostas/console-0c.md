@@ -183,7 +183,7 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
       --member="serviceAccount:377157973786-compute@developer.gserviceaccount.com" --role=roles/iam.serviceAccountTokenCreator
     ```
 
-    Mudança de acesso (AGENTS §15, segurança): só com a aprovação do responsável. Quando a conta própria do B100 for criada, ela recebe o mesmo papel sobre ela mesma.
+    Mudança de acesso (AGENTS §15, segurança): **aprovada pelo responsável em 2026-12-12, na opção A** (o papel só sobre a própria conta; as outras eram fazer o B100 antes ou mudar o convite para não usar token de entrada). Quando a conta própria do B100 for criada, ela recebe o mesmo papel sobre ela mesma.
 
 ### Etapa 4 — Merge (você aprova com "aprovado, pode publicar")
 
