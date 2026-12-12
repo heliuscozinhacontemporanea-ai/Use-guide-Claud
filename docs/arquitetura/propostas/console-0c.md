@@ -152,6 +152,39 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
 
    Se aparecer `roles/editor`, a conta tem mais acesso do que o AGENTS §7.9 permite, e o agente registra um débito para trocar por uma conta própria do Cloud Run, só com os papéis necessários.
 
+   **Resultado dos passos 2 a 9 (2026-12-12), conferido pelo agente:**
+
+   * O site `useguide-console` foi criado e o domínio `console.useguide.com.br` está conectado. O DNS aponta para o Hosting, e a página responde 404 até o primeiro deploy.
+   * `console.useguide.com.br` está nos domínios autorizados, e os cinco do AI Studio saíram. Fica `use-guide-377157973786.us-east1.run.app`, que pode sair: o app só é aberto pelo domínio canônico.
+   * A chave `C4Pg` aceita o console e o app e recusa outro site (teste pelo `getProjectConfig`).
+   * No reCAPTCHA, que no Google Cloud agora se chama Fraud Defense, os domínios `ais-*` saíram.
+   * A variável `VITE_STAFF_AUTH_TENANT_ID` vale `Equipe-dte8x`.
+   * O segredo `staff-invite-token-key` foi criado (versão 1). Só a conta do Cloud Run tem acesso a ele.
+   * A conta de serviço não tem `roles/editor`. Mas tem papéis no projeto inteiro além do necessário: o débito B100 registra a correção.
+   * Falta à conta o papel que assina o token do aceite de convite (passo 10).
+
+10. **Assinatura do token do convite** (achado do passo 9). Ao aceitar um convite, o servidor cria um token de entrada (`createCustomToken`, em `firebaseStaffIdentity`).
+    * No Cloud Run, sem arquivo de chave, o Admin SDK assina esse token pela API IAM Credentials, usando a própria conta.
+    * Para isso, a conta precisa da permissão `iam.serviceAccounts.signBlob` sobre ela mesma: é o papel Criador de token da conta de serviço. Fonte: [Firebase, criar tokens personalizados](https://firebase.google.com/docs/auth/admin/create-custom-tokens#troubleshooting).
+    * Nenhum papel da lista do passo 9 traz essa permissão. Sem ela, o aceite do convite da etapa 7 falha com 500.
+
+    Primeiro, confira (só leitura; a primeira linha vazia quer dizer que o papel falta):
+
+    ```bash
+    gcloud iam service-accounts get-iam-policy 377157973786-compute@developer.gserviceaccount.com --project "$PROJECT" \
+      --flatten=bindings --filter='bindings.role=roles/iam.serviceAccountTokenCreator' --format='value(bindings.members)'
+    gcloud services list --enabled --project "$PROJECT" --filter='config.name=iamcredentials.googleapis.com' --format='value(config.name)'
+    ```
+
+    Se o papel faltar, dê à conta o papel **só sobre ela mesma**, não no projeto. A conta continua só podendo assinar como ela mesma:
+
+    ```bash
+    gcloud iam service-accounts add-iam-policy-binding 377157973786-compute@developer.gserviceaccount.com --project "$PROJECT" \
+      --member="serviceAccount:377157973786-compute@developer.gserviceaccount.com" --role=roles/iam.serviceAccountTokenCreator
+    ```
+
+    Mudança de acesso (AGENTS §15, segurança): só com a aprovação do responsável. Quando a conta própria do B100 for criada, ela recebe o mesmo papel sobre ela mesma.
+
 ### Etapa 4 — Merge (você aprova com "aprovado, pode publicar")
 
 O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem o site da etapa 3.2, o passo do Hosting falha (o Cloud Run já terá sido publicado; basta criar o site e rodar o deploy de novo). Sem a etapa 5, o console abre, mas ninguém entra, porque a API ainda responde 503.
@@ -182,7 +215,7 @@ Os valores `<o do serviço>` são os mesmos do Cloud Run (`gcloud run services d
 * O app não baixa nada do console, e o console não baixa nada do app.
 * `/api/console` recusa quem não está logado e quem não tem App Check.
 * Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
-* Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento).
+* Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento). Depende do passo 10 da etapa 3.
 
 ## 5. Decisões para o responsável
 
