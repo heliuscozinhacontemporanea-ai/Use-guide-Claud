@@ -185,6 +185,8 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
 
     Mudança de acesso (AGENTS §15, segurança): **aprovada pelo responsável em 2026-12-12, na opção A** (o papel só sobre a própria conta; as outras eram fazer o B100 antes ou mudar o convite para não usar token de entrada). Quando a conta própria do B100 for criada, ela recebe o mesmo papel sobre ela mesma.
 
+    **Resultado (2026-12-12):** a conferência mostrou o papel ausente e a API `iamcredentials.googleapis.com` ligada. O responsável deu o papel, e a política da conta ficou com dois papéis: `roles/iam.serviceAccountTokenCreator` só para a própria conta e `roles/iam.serviceAccountUser` para a `github-deployer` (que já existia). A leitura de novo confirmou o membro. Com isso, a etapa 3 está concluída.
+
 ### Etapa 4 — Merge (você aprova com "aprovado, pode publicar")
 
 O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem o site da etapa 3.2, o passo do Hosting falha (o Cloud Run já terá sido publicado; basta criar o site e rodar o deploy de novo). Sem a etapa 5, o console abre, mas ninguém entra, porque a API ainda responde 503.
