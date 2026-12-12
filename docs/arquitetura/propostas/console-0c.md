@@ -1,6 +1,6 @@
 # Console da equipe — fase 0c: publicação
 
-> Levantamento de 2026-12-12 (D44, fase 0c). Proposta aguardando as decisões do responsável (seção 5, AGENTS.md §15). Nada foi mudado em produção.
+> Levantamento de 2026-12-12 (D44, fase 0c). **As três decisões da seção 5 foram aprovadas em 2026-12-12, nas opções recomendadas** (registradas na D44).
 
 A 0c põe no ar o que a 0a e a 0b fizeram: segundo site do Hosting, domínio `console.useguide.com.br`, domínio autorizado, App Check e a conta do Responsável (D44).
 

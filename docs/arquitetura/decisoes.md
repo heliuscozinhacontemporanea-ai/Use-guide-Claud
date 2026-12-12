@@ -943,3 +943,13 @@ A fase 0 vai em três partes: **0a** servidor (`staff`, `audit`, `requireStaff`,
 **Telas da 0b** além das aprovadas na proposta: EN1b, EN2b, CV1 a CV3, EN4a a EN4c, IN0b (Início de quem atende: só Início e Auditoria), EQ3b, EQ3c, EQ5b, EQ9c (aprovar sozinho com o código de novo) e EQ10b e EQ10c (link do convite para copiar e lista de convites). Linhas de lista quebram em vez de cortar com reticências (DESIGN.md P17).
 
 **AGENTS.md, 2026-12-08** (autorizado pelo responsável): o console entra na estrutura do frontend como `src/console/` (entrada `console.html`, bundle próprio, mesmas regras de `src/app`), no §3.4, no §4.2, no §5.1 e no §5.2 item 5.
+
+**Fase 0b publicada em 2026-12-12** (PR #48, merge `6c562b8`, "aprovado, pode publicar"). **DESIGN.md §7, 2026-12-12** (autorizado pelo responsável): `CardRow`, `KeyValueList`, `DataTable`, `LetterAvatar` e `EmailText` na tabela de componentes, nas três branches.
+
+**Fase 0c, escolhas aprovadas em 2026-12-12** (as recomendadas da proposta `propostas/console-0c.md`, com custos e roteiro):
+
+1. **Links de e-mail da equipe** (opção A): o locatário herda o remetente e os modelos do projeto (`inheritance.emailSendingConfig`; `noreply@useguide.com.br`). A página de ação do app (D22), ao ver `tenantId` no link, só repassa o endereço para `console.useguide.com.br/conta/acao`, sem código da equipe no app; o console ganha a própria página de ação, que confirma o e-mail ou pede a nova senha no locatário da equipe. Prints antes do código.
+2. **Site do console no Hosting:** ID `useguide-console`, com o domínio `console.useguide.com.br`.
+3. **Primeiro acesso do Responsável:** pelo "Esqueci a senha" do console (EN1b), depois do script `bootstrapStaffOwner.ts`: nova senha, entrar, confirmar o e-mail, app autenticador e Antes de começar. Sem link de convite impresso pelo script.
+
+**Custos da 0c** (páginas oficiais em 2026-12-12): nenhum serviço pago nem fornecedor novo; a mais, até US$ 0,06 por mês (o segredo `STAFF_INVITE_TOKEN_KEY`). O App Check do console soma cerca de 3.500 avaliações por mês com 10 pessoas à cota grátis de 10.000 da organização (acima dela, US$ 8 fixos).
