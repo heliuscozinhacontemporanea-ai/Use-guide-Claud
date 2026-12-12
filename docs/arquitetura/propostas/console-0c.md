@@ -83,7 +83,7 @@ O certificado do domínio pode levar até 24 h, por isso as etapas 1 e 3.1 a 3.3
 
 Os domínios autorizados do projeto (lidos pela API com a chave pública) incluem cinco endereços do AI Studio (`ais-dev-…`, `ais-pre-…`, `ais-shared-…`, `ais-mob-…` e `use-guide.ai.studio`), que devem sair.
 
-**Incidente (2026-12-12, sem dado pessoal):** a primeira versão do comando 1.1 dizia que a saída não tinha segredo, mas ela trazia o `hashConfig` do locatário, com a chave do hash das senhas, e a saída foi enviada no chat. O locatário não tinha nenhuma conta, então nenhuma senha ficou exposta. A chave não pode ser trocada; por isso o locatário é recriado (chave nova) e o antigo apagado, com confirmação do responsável (AGENTS §7.8, regras 3 e 4). O valor não foi copiado para nenhum arquivo, commit ou mensagem. O comando 1.1 foi corrigido, e todo comando que lê o locatário passa pelo `jq 'del(.hashConfig)'`.
+**Incidente (2026-12-12, sem dado pessoal):** a primeira versão do comando 1.1 dizia que a saída não tinha segredo, mas ela trazia o `hashConfig` do locatário, com a chave do hash das senhas, e a saída foi enviada no chat. O locatário não tinha nenhuma conta, então nenhuma senha ficou exposta. A chave não pode ser trocada; por isso o locatário é recriado (chave nova) e o antigo apagado, com confirmação do responsável (AGENTS §7.8, regras 3 e 4). O valor não foi copiado para nenhum arquivo, commit ou mensagem. O comando 1.1 foi corrigido, e todo comando que lê o locatário passa pelo `jq 'del(.hashConfig)'`. Conferido pelo responsável no mesmo dia: a chave de hash do projeto (contas do app) é diferente da do locatário, então as contas do app não foram afetadas. Recriar o locatário e apagar o antigo foi aprovado.
 
 ### Etapa 2 — Código (agente; PR para a `main`)
 
@@ -112,7 +112,7 @@ Os domínios autorizados do projeto (lidos pela API com a chave pública) inclue
    API="https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants"
    # Copia a configuração do atual, sem o nome e sem os campos que só o Google preenche, e liga a herança e a proteção
    curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" "$API/equipe-3dzja" \
-     | jq 'del(.name, .hashConfig, .passwordPolicyConfig.lastUpdateTime, .passwordPolicyConfig.passwordPolicyVersions[]?.schemaVersion)
+     | jq 'del(.name, .hashConfig, .recaptchaConfig.recaptchaKeys, .passwordPolicyConfig.lastUpdateTime, .passwordPolicyConfig.passwordPolicyVersions[]?.schemaVersion)
            | .inheritance = {emailSendingConfig: true}
            | .emailPrivacyConfig = {enableImprovedEmailPrivacy: true}' > tenant-novo.json
    cat tenant-novo.json
