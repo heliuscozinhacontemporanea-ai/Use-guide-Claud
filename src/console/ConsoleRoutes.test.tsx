@@ -73,6 +73,39 @@ describe('Rotas do console por fase da sessão (D44)', () => {
     expect(path()).toBe('/entrar');
   });
 
+  it('a página dos links de e-mail abre em qualquer fase e devolve à fase sem ficar no histórico', async () => {
+    fakes.session.tenantId = 'equipe-test';
+    fakes.session.actionCodes.set('oob-rota', 'lia@useguide.test');
+    fakes.session.account = signedInStaffAccount({
+      emailVerified: false,
+      secondFactorEnrolled: false,
+      signedInWithSecondFactor: false,
+    });
+    renderAt('/conta/acao?mode=verifyEmail&oobCode=oob-rota&tenantId=equipe-test');
+    expect(await screen.findByRole('heading', { name: 'E-mail confirmado' })).toBeInTheDocument();
+    expect(path()).toBe('/conta/acao');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    // E-mail confirmado: o primeiro acesso segue no passo 3, o app autenticador.
+    expect(await screen.findByText('Passo 3 de 3')).toBeInTheDocument();
+    expect(path()).toBe('/primeiro-acesso');
+  });
+
+  it('senha nova salva: Entrar abre a entrada com o e-mail preenchido', async () => {
+    fakes.session.tenantId = 'equipe-test';
+    fakes.session.actionCodes.set('oob-senha-rota', 'lia@useguide.test');
+    renderAt('/conta/acao?mode=resetPassword&oobCode=oob-senha-rota&tenantId=equipe-test');
+    fireEvent.change(await screen.findByLabelText('Senha nova'), {
+      target: { value: 'vento-norte-duna-42' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar senha' }));
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByLabelText('E-mail de trabalho')).toHaveValue('lia@useguide.test');
+    expect(path()).toBe('/entrar');
+  });
+
   it('fora, o convite abre a própria tela', async () => {
     renderAt('/convite');
     expect(await screen.findByText('Entrar na equipe')).toBeInTheDocument();

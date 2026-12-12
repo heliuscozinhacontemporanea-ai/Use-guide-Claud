@@ -14,7 +14,12 @@ type FakeUser = {
 const sdk = vi.hoisted(() => {
   const authError = (code: string) => Object.assign(new Error(code), { code });
   const fake = {
-    auth: { currentUser: null as unknown, languageCode: null as string | null },
+    auth: {
+      currentUser: null as unknown,
+      languageCode: null as string | null,
+      tenantId: 'equipe-test' as string | null,
+      authStateReady: async () => undefined,
+    },
     emulators: false,
     calls: [] as string[],
     tokenListener: null as ((user: unknown) => void) | null,
@@ -55,10 +60,20 @@ const sdk = vi.hoisted(() => {
       assertionForEnrollment: vi.fn((_secret: unknown, code: string) => ({ code })),
     },
     verifyPhoneNumber: vi.fn(async () => 'verification-1'),
+    applyActionCode: vi.fn(async (_auth: unknown, code: string) => {
+      fake.calls.push(`applyActionCode:${code}`);
+    }),
+    verifyPasswordResetCode: vi.fn(async () => 'lia@useguide.test'),
+    confirmPasswordReset: vi.fn(async (_auth: unknown, code: string, password: string) => {
+      fake.calls.push(`confirmPasswordReset:${code}:${password}`);
+    }),
   };
 });
 
 vi.mock('firebase/auth', () => ({
+  applyActionCode: sdk.applyActionCode,
+  confirmPasswordReset: sdk.confirmPasswordReset,
+  verifyPasswordResetCode: sdk.verifyPasswordResetCode,
   EmailAuthProvider: {
     credential: (email: string, password: string) => ({ email, password }),
   },
@@ -113,7 +128,12 @@ describe('FirebaseStaffSession', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.assign(sdk.fake, { emulators: false, tokenListener: null, calls: [] });
-    sdk.fake.auth = { currentUser: fakeUser(), languageCode: null };
+    sdk.fake.auth = {
+      currentUser: fakeUser(),
+      languageCode: null,
+      tenantId: 'equipe-test',
+      authStateReady: async () => undefined,
+    };
     sdk.fake.mfa.enrolledFactors = [];
     session = new FirebaseStaffSession();
   });
@@ -370,6 +390,78 @@ describe('FirebaseStaffSession', () => {
       await session.signOut();
       expect(sdk.signOut).toHaveBeenCalledWith(sdk.fake.auth);
       await rejectsWith(session.confirmSecondFactor('123456'), 'CODE_EXPIRED');
+    });
+  });
+
+  describe('links de e-mail na página de ação (CA1, CA2)', () => {
+    const link = { code: 'oob-1', tenantId: 'equipe-test' };
+
+    it('confirma o e-mail e relê a conta aberta neste navegador', async () => {
+      const user = sdk.fake.auth.currentUser as FakeUser;
+      await session.applyEmailVerification(link);
+      expect(sdk.fake.calls).toEqual(['applyActionCode:oob-1']);
+      expect(user.reload).toHaveBeenCalled();
+      expect(user.getIdToken).toHaveBeenCalledWith(true);
+    });
+
+    it('espera a conta guardada carregar antes de decidir se relê', async () => {
+      const user = fakeUser();
+      sdk.fake.auth.currentUser = null;
+      sdk.fake.auth.authStateReady = async () => {
+        sdk.fake.auth.currentUser = user;
+      };
+      await session.applyEmailVerification(link);
+      expect(user.reload).toHaveBeenCalled();
+    });
+
+    it('sem conta aberta, só confirma', async () => {
+      sdk.fake.auth.currentUser = null;
+      await session.applyEmailVerification(link);
+      expect(sdk.fake.calls).toEqual(['applyActionCode:oob-1']);
+    });
+
+    it('confirmado, mas sem conseguir reler: não falha (o CV3 relê depois)', async () => {
+      const user = sdk.fake.auth.currentUser as FakeUser;
+      user.reload.mockRejectedValueOnce(sdk.authError('auth/network-request-failed'));
+      await expect(session.applyEmailVerification(link)).resolves.toBeUndefined();
+    });
+
+    it('link de outro locatário ou sem locatário: recusado sem chamar o Firebase', async () => {
+      await rejectsWith(
+        session.applyEmailVerification({ code: 'oob-1', tenantId: 'outro' }),
+        'LINK_WRONG_TENANT'
+      );
+      await rejectsWith(
+        session.checkPasswordReset({ code: 'oob-1', tenantId: null }),
+        'LINK_WRONG_TENANT'
+      );
+      await rejectsWith(
+        session.confirmPasswordReset({ code: 'oob-1', tenantId: 'outro' }, 'senha-boa-de-2026'),
+        'LINK_WRONG_TENANT'
+      );
+      expect(sdk.applyActionCode).not.toHaveBeenCalled();
+      expect(sdk.verifyPasswordResetCode).not.toHaveBeenCalled();
+      expect(sdk.confirmPasswordReset).not.toHaveBeenCalled();
+    });
+
+    it('link usado ou vencido: LINK_INVALID', async () => {
+      sdk.applyActionCode.mockRejectedValueOnce(sdk.authError('auth/invalid-action-code'));
+      await rejectsWith(session.applyEmailVerification(link), 'LINK_INVALID');
+      sdk.verifyPasswordResetCode.mockRejectedValueOnce(sdk.authError('auth/expired-action-code'));
+      await rejectsWith(session.checkPasswordReset(link), 'LINK_INVALID');
+    });
+
+    it('confere o link da senha, devolve o e-mail e grava a senha nova', async () => {
+      await expect(session.checkPasswordReset(link)).resolves.toBe('lia@useguide.test');
+      await session.confirmPasswordReset(link, 'senha-boa-de-2026');
+      expect(sdk.fake.calls).toEqual(['confirmPasswordReset:oob-1:senha-boa-de-2026']);
+    });
+
+    it('senha fora da política do locatário: WEAK_PASSWORD', async () => {
+      sdk.confirmPasswordReset.mockRejectedValueOnce(
+        sdk.authError('auth/password-does-not-meet-requirements')
+      );
+      await rejectsWith(session.confirmPasswordReset(link, 'curta'), 'WEAK_PASSWORD');
     });
   });
 });

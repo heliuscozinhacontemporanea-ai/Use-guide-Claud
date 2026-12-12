@@ -120,7 +120,7 @@ export const consoleFr: ConsoleTranslation = {
   firstAccess: { title: 'Premier accès', step: 'Étape {{n}} sur {{total}}' },
   password: {
     heading: 'Créez votre mot de passe',
-    forEmail: 'Pour {{email}}',
+    forEmail: 'Pour <email/>',
     label: 'Mot de passe',
     ruleLength: 'Au moins 12 caractères',
     ruleEmail: 'Différent de l’e-mail',
@@ -128,13 +128,41 @@ export const consoleFr: ConsoleTranslation = {
   },
   email: {
     heading: 'Confirmez votre e-mail',
-    intro: 'Nous avons envoyé un lien à <b>{{email}}</b>. Ouvrez le lien et revenez ici.',
+    intro: 'Nous avons envoyé un lien à <email/>. Ouvrez le lien et revenez ici.',
     note: 'La deuxième étape ne peut être activée qu’avec un e-mail confirmé. Cela prouve que l’e-mail est à vous, en plus du lien d’invitation.',
     confirmed: 'C’est confirmé',
     resend: 'Renvoyer le lien',
     resendIn: 'Renvoyer le lien · dans {{count}} s',
     notYet: 'L’e-mail n’est pas encore confirmé. Ouvrez le lien envoyé et réessayez.',
     sent: 'Lien envoyé.',
+  },
+  action: {
+    confirmed: {
+      heading: 'E-mail confirmé',
+      body: 'Vous pouvez maintenant activer l’application d’authentification. Si l’écran du premier accès est ouvert dans un autre onglet, touchez <b>{{button}}</b> là-bas, ou continuez ici.',
+    },
+    newPassword: {
+      heading: 'Créez un nouveau mot de passe',
+      forEmail: 'Pour <email/>',
+      label: 'Nouveau mot de passe',
+      submit: 'Enregistrer le mot de passe',
+    },
+    saved: {
+      heading: 'Nouveau mot de passe enregistré',
+      body: 'Connectez-vous avec l’e-mail professionnel et le nouveau mot de passe. Ensuite vient le code de l’application d’authentification ou, au premier accès, sa configuration.',
+      note: 'Par sécurité, le compte a été déconnecté des autres appareils où il était ouvert.',
+    },
+    passwordInvalid: {
+      heading: 'Ce lien n’est plus valable',
+      body: 'Il a déjà été utilisé ou date de plus d’une heure. Demandez-en un autre sur l’écran de connexion.',
+      submit: 'Demander un autre lien',
+    },
+    emailInvalid: {
+      heading: 'Ce lien n’est plus valable',
+      body: 'Il a déjà été utilisé ou a expiré. Si l’e-mail n’est pas encore confirmé, demandez un autre lien sur l’écran du premier accès.',
+      submit: 'Ouvrir la console',
+    },
+    offline: 'Le lien est toujours valable. Vérifiez la connexion et réessayez.',
   },
   authenticator: {
     heading: 'Configurez l’application d’authentification',

@@ -1,5 +1,7 @@
 import {
   type Auth,
+  applyActionCode,
+  confirmPasswordReset,
   EmailAuthProvider,
   getMultiFactorResolver,
   type MultiFactorError,
@@ -20,6 +22,7 @@ import {
   type TotpSecret,
   type User,
   updatePassword,
+  verifyPasswordResetCode,
 } from 'firebase/auth';
 import type { Locale } from '../../../shared/i18n/locale';
 import { useEmulators } from '../../../shared/infrastructure/firebase/emulators';
@@ -29,6 +32,7 @@ import {
   type AuthenticatorSetup,
   type SecondFactorMethod,
   type StaffAccount,
+  type StaffActionLink,
   StaffSessionError,
   type StaffSignInResult,
 } from '../types/staffSession';
@@ -261,11 +265,50 @@ export class FirebaseStaffSession implements StaffSessionPort {
     }
   }
 
+  async applyEmailVerification(link: StaffActionLink): Promise<void> {
+    const auth = this.actionAuth(link);
+    try {
+      await applyActionCode(auth, link.code);
+    } catch (error) {
+      throw sessionError(error);
+    }
+    // A conta aberta neste navegador só é restaurada depois de carregar; relida, o primeiro acesso passa
+    // ao app autenticador. Se reler falhar, o e-mail já está confirmado e o "Já confirmei" (CV3) relê.
+    await auth.authStateReady();
+    if (auth.currentUser) await this.refresh().catch(() => undefined);
+  }
+
+  async checkPasswordReset(link: StaffActionLink): Promise<string> {
+    try {
+      return await verifyPasswordResetCode(this.actionAuth(link), link.code);
+    } catch (error) {
+      throw sessionError(error);
+    }
+  }
+
+  async confirmPasswordReset(link: StaffActionLink, password: string): Promise<void> {
+    try {
+      await confirmPasswordReset(this.actionAuth(link), link.code, password);
+    } catch (error) {
+      throw sessionError(error);
+    }
+  }
+
   async signOut(): Promise<void> {
     this.pendingSignIn = null;
     this.pendingEnrollment = null;
     this.starting = null;
     await signOut(getStaffAuth());
+  }
+
+  /**
+   * O código do link vale só no locatário em que foi gerado; a instância já está no da equipe, então um
+   * link de outro locatário é recusado antes de chegar ao Firebase.
+   */
+  private actionAuth(link: StaffActionLink): Auth {
+    const auth = getStaffAuth();
+    if (link.tenantId !== auth.tenantId) throw new StaffSessionError('LINK_WRONG_TENANT');
+    return auth;
   }
 
   private currentUser(): User {

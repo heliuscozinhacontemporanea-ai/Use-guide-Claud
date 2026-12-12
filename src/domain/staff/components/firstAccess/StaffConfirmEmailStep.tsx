@@ -10,6 +10,7 @@ import { refreshStaffAccountUseCase } from '../../application/usecases/refreshSt
 import { sendStaffEmailVerificationUseCase } from '../../application/usecases/sendStaffEmailVerificationUseCase';
 import { useCountdown } from '../../hooks/useCountdown';
 import { StaffFormError } from '../fields/StaffFormError';
+import { StaffEmail } from '../layout/StaffEmail';
 import { StaffNote } from '../layout/StaffNote';
 import { StaffPage } from '../layout/StaffPage';
 import { StaffStepCaption } from './StaffStepCaption';
@@ -94,8 +95,7 @@ export function StaffConfirmEmailStep({
         <p className="mt-1.5 text-meta text-ink-muted break-words">
           <Trans
             i18nKey="email.intro"
-            values={{ email: workEmail ?? '' }}
-            components={{ b: <strong className="font-semibold text-ink" /> }}
+            components={{ email: <StaffEmail email={workEmail ?? ''} /> }}
           />
         </p>
       </div>

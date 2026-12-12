@@ -17,6 +17,8 @@ const CODES: Record<string, string> = {
   'auth/unverified-email': 'EMAIL_NOT_VERIFIED',
   'auth/invalid-phone-number': 'INVALID_PHONE',
   'auth/missing-phone-number': 'INVALID_PHONE',
+  'auth/invalid-action-code': 'LINK_INVALID',
+  'auth/expired-action-code': 'LINK_INVALID',
   'auth/network-request-failed': 'NETWORK',
   'auth/too-many-requests': 'RATE_LIMITED',
   'auth/quota-exceeded': 'RATE_LIMITED',

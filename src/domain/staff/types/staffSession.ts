@@ -17,6 +17,22 @@ export type StaffSignInResult =
   | { status: 'signedIn' }
   | { status: 'secondFactor'; method: SecondFactorMethod };
 
+/** Link de e-mail da equipe aberto na página de ação do console (`/conta/acao`), como veio no endereço. */
+export interface StaffActionLink {
+  code: string;
+  /** Locatário do link; o console só aceita o da equipe. */
+  tenantId: string | null;
+}
+
+/**
+ * Estado do endereço da entrada (EN1) vindo da página de ação: o e-mail para preencher (CA2b) ou o
+ * "Esqueci a senha" aberto (CA3). Vai no histórico do navegador, nunca no endereço.
+ */
+export interface StaffSignInIntent {
+  email?: string;
+  forgot?: boolean;
+}
+
 export type AuthenticatorSetup =
   | { method: 'totp'; qrCodeUrl: string; secretKey: string }
   | { method: 'sms' };

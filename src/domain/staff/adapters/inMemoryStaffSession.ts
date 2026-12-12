@@ -3,6 +3,7 @@ import type { StaffSessionPort } from '../ports/staffSessionPort';
 import {
   type AuthenticatorSetup,
   type StaffAccount,
+  type StaffActionLink,
   StaffSessionError,
   type StaffSignInResult,
 } from '../types/staffSession';
@@ -30,6 +31,12 @@ export class InMemoryStaffSession implements StaffSessionPort {
   authenticatorSetup: AuthenticatorSetup = { method: 'sms' };
   /** Idioma de cada e-mail enviado (confirmação e senha nova). */
   readonly emailLocales: Locale[] = [];
+  /** Locatário da equipe; links de outro são recusados. */
+  tenantId = 'equipe-test';
+  /** Códigos de link ainda válidos e o e-mail da conta de cada um (usar apaga). */
+  readonly actionCodes = new Map<string, string>();
+  /** Senhas gravadas pelos links. */
+  readonly resetPasswords: string[] = [];
   private readonly failures = new Map<keyof StaffSessionPort, string>();
   private readonly listeners = new Set<(account: StaffAccount | null) => void>();
 
@@ -117,8 +124,37 @@ export class InMemoryStaffSession implements StaffSessionPort {
     this.emailLocales.push(locale);
   }
 
+  async applyEmailVerification(link: StaffActionLink): Promise<void> {
+    this.fail('applyEmailVerification');
+    this.consumeCode(link);
+    this.update({ emailVerified: true });
+  }
+
+  async checkPasswordReset(link: StaffActionLink): Promise<string> {
+    this.fail('checkPasswordReset');
+    return this.codeEmail(link);
+  }
+
+  async confirmPasswordReset(link: StaffActionLink, password: string): Promise<void> {
+    this.fail('confirmPasswordReset');
+    this.consumeCode(link);
+    this.resetPasswords.push(password);
+  }
+
   async signOut(): Promise<void> {
     this.setAccount(null);
+  }
+
+  private codeEmail(link: StaffActionLink): string {
+    if (link.tenantId !== this.tenantId) throw new StaffSessionError('LINK_WRONG_TENANT');
+    const email = this.actionCodes.get(link.code);
+    if (!email) throw new StaffSessionError('LINK_INVALID');
+    return email;
+  }
+
+  private consumeCode(link: StaffActionLink): void {
+    this.codeEmail(link);
+    this.actionCodes.delete(link.code);
   }
 
   private update(changes: Partial<StaffAccount>): void {
