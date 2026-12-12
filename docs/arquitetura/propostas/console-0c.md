@@ -1,0 +1,160 @@
+# Console da equipe — fase 0c: publicação
+
+> Levantamento de 2026-12-12 (D44, fase 0c). Proposta aguardando as decisões do responsável (seção 5, AGENTS.md §15). Nada foi mudado em produção.
+
+A 0c põe no ar o que a 0a e a 0b fizeram: segundo site do Hosting, domínio `console.useguide.com.br`, domínio autorizado, App Check e a conta do Responsável (D44).
+
+## 1. O que já está pronto (não refazer)
+
+* O projeto já usa o Identity Platform, sem upgrade a fazer (D44, ponto 3, conferido em 2026-12-07).
+* O locatário da equipe `equipe-3dzja` existe: só e-mail e senha, app autenticador (TOTP) com tolerância de 1 intervalo, sem cadastro nem exclusão pelo próprio usuário, senha de 12 a 128 caracteres exigida também no login.
+* Servidor (0a) e console (0b) estão na `main` (`6c562b8`). O console é gerado em `dist-console/`, que ainda não é publicado: `/console.html` responde 404 no site do app.
+* `/api/console` responde 503 até o Cloud Run receber `STAFF_AUTH_TENANT_ID` e `STAFF_INVITE_TOKEN_KEY`.
+* `useguide.com.br` já está no Firebase Hosting. Índices e TTL da Auditoria e dos convites já foram publicados na 0a.
+* O script da conta do Responsável (`server/scripts/bootstrapStaffOwner.ts`) está pronto e registra `staff.owner.bootstrap` na Auditoria.
+
+## 2. Custos (páginas oficiais consultadas em 2026-12-12)
+
+| Item | Preço oficial | Uso previsto do console | Custo a mais por mês |
+|---|---|---|---|
+| Identity Platform (contas da equipe) | até 50.000 usuários ativos no mês, grátis (Tier 1: e-mail e senha); de 50.001 a 100.000, US$ 0,0055 por usuário. A segunda etapa é cobrada "por mensagem enviada" (SMS, com as 10 primeiras do dia grátis); a página não cobra o TOTP. Nenhuma cobrança separada por locatário | poucas pessoas, somadas às contas do app no mesmo limite de 50.000 | US$ 0 |
+| Segundo site do Hosting, domínio e certificado | "vários sites por projeto" e "domínio personalizado e SSL" sem preço na tabela; até 36 sites por projeto. Armazenamento: 10 GB grátis, depois US$ 0,026/GB. Transferência: 360 MB/dia grátis, depois US$ 0,15/GB (limites do projeto, somados aos do app) | cerca de 0,5 MB por versão do console; poucos acessos | US$ 0 |
+| App Check (reCAPTCHA Enterprise) | 10.000 avaliações grátis por mês, somadas em toda a organização (app e console); de 10.001 a 100.000, US$ 8 fixos; acima disso, US$ 1 por 1.000 | o token renova 2 vezes por hora com a tela aberta: cerca de 16 por pessoa num dia de 8 h; 10 pessoas em 22 dias dão cerca de 3.500 por mês | US$ 0 enquanto app e console juntos ficarem abaixo de 10.000; acima, US$ 8 fixos |
+| Secret Manager (`STAFF_INVITE_TOKEN_KEY`) | 6 versões ativas e 10.000 acessos grátis por mês por conta de faturamento; depois, US$ 0,06 por versão por mês e US$ 0,03 por 10.000 acessos | 1 segredo novo, lido quando o Cloud Run inicia uma instância | até US$ 0,06 (os segredos atuais provavelmente já passam das 6 versões grátis) |
+| Cloud Run | mesmo serviço; nenhum serviço novo | poucas requisições | US$ 0 |
+| E-mails (confirmar e-mail, nova senha) | enviados pelo próprio Firebase | poucos | US$ 0 |
+| DNS | depende de onde está o DNS do `useguide.com.br` | 1 ou 2 registros novos | normalmente US$ 0 |
+
+**Resumo:** nenhum serviço pago novo e nenhum fornecedor novo. O custo a mais esperado é de até US$ 0,06 por mês. O único risco de custo é o App Check: se app e console juntos passarem de 10.000 avaliações no mês, a cobrança é de US$ 8 fixos, e o app chegaria lá antes do console.
+
+## 3. Achado: os links de e-mail da equipe
+
+O console manda dois e-mails do Firebase: **confirmar e-mail** (CV3) e **nova senha** (EN1b). A confirmação é obrigatória, porque o Identity Platform só ativa o app autenticador com e-mail confirmado. Em produção, esses links não funcionam como estão:
+
+* Por padrão, o locatário **não herda** o remetente, os modelos nem o domínio do projeto (`inheritance.emailSendingConfig`, desligado por padrão). Os e-mails saem com o remetente e a página padrão do Firebase, no endereço `gen-lang-client-0788355965.firebaseapp.com`.
+* Se herdar, o link vai para a página de ação do app (`useguide.com.br/conta/acao`, D22), que não conhece o locatário e recusa o código. A documentação manda ler o `tenantId` do link e colocá-lo na instância de login antes de usar o código; o `tenantId` não é guardado entre recargas.
+* No emulador, a 0b usou a página do próprio emulador. Esse caminho nunca foi testado em produção.
+
+**Opção A (recomendada):** o locatário herda o remetente e os modelos do projeto (`noreply@useguide.com.br`, o mesmo visual dos e-mails do app). A página de ação do app, ao ver `tenantId` no link, só repassa o endereço para `console.useguide.com.br/conta/acao`, sem nenhum código da equipe no app. O console ganha a própria página de ação, que confirma o e-mail ou pede a nova senha no locatário da equipe.
+
+* Prós: remetente e endereço oficiais; a pessoa não sai do domínio do Use Guide; app e console continuam separados (§7.9).
+* Contras: uma tela nova no console (prints antes do código); o texto do e-mail é o mesmo do app.
+
+**Opção B:** deixar o padrão do Firebase.
+
+* Prós: nenhum código.
+* Contras: remetente e página em `gen-lang-client-0788355965.firebaseapp.com`, com texto genérico do Firebase, o que parece golpe para quem recebe. A documentação não garante que a página padrão trate o locatário; só dá para saber testando em produção.
+
+**Primeiro acesso do Responsável.** O script cria a conta sem senha. O caminho recomendado é o "Esqueci a senha" do console com o e-mail de trabalho: nova senha, entrar, confirmar o e-mail, app autenticador e Antes de começar. Depende da decisão acima e será testado no emulador antes da publicação. A alternativa (o script imprimir um link de convite no terminal) não é recomendada, porque expõe um token no terminal.
+
+## 4. Roteiro
+
+O certificado do domínio pode levar até 24 h, por isso as etapas 1 e 3.1 a 3.3 devem ser feitas primeiro. Em todo comando, `PROJECT=gen-lang-client-0788355965`. Nunca envie no chat a saída de `gcloud auth print-access-token` sozinha; nos comandos abaixo ela só vai dentro do `curl`.
+
+### Etapa 1 — Conferências (você; só leitura, cerca de 15 min)
+
+1. **Locatário.** No Cloud Shell, rode o comando abaixo e mande a saída (ela não tem segredo):
+
+   ```bash
+   PROJECT=gen-lang-client-0788355965
+   curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" \
+     "https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants/equipe-3dzja"
+   ```
+
+2. **Proteção contra enumeração de e-mail do projeto:** Firebase console › Authentication › Configurações › Ações do usuário. A opção "Proteção contra enumeração de e-mails" está marcada? (Projetos criados a partir de 15/09/2023 já vêm com ela ligada.)
+3. **Chave do navegador:** Google Cloud console › APIs e serviços › Credenciais › a chave usada como `VITE_FIREBASE_API_KEY`. Ela tem "Restrições de sites"? Quais endereços?
+4. **Chave do reCAPTCHA do App Check:** Google Cloud console › Segurança › reCAPTCHA › a chave do app. Quais domínios estão na lista?
+5. **DNS:** onde está o DNS do `useguide.com.br` (Registro.br, Cloudflare, outro)?
+6. **Conta de serviço do Cloud Run:**
+
+   ```bash
+   gcloud run services describe use-guide --region us-east1 --project "$PROJECT" \
+     --format='value(spec.template.spec.serviceAccountName)'
+   ```
+
+### Etapa 2 — Código (agente; PR para a `main`)
+
+* `firebase.json`: o Hosting vira uma lista com dois alvos. `app` é o site de hoje, sem mudança. `console` publica o `dist-console`, com `/api/**` → Cloud Run e os demais endereços → `/console.html`. O console ganha cabeçalhos próprios: CSP sem Stripe, mapas nem analytics; cache imutável em `/assets/**` e HTML sem cache (regra 11 da D44, já aprovada).
+* `.firebaserc`: alvos `app` (site atual) e `console` (site novo).
+* `deploy.yml`: `VITE_STAFF_AUTH_TENANT_ID` no build; o passo do Hosting publica os dois sites.
+* Proteção contra HTML antigo no console (a mesma ideia da `stale-html-guard` do app).
+* Opção A: página de ação no console e repasse na página do app, com prints antes do código e testes.
+* Teste no emulador do primeiro acesso do Responsável sem senha ("Esqueci a senha" até Antes de começar).
+* Gates, §18 e DESIGN §16.
+
+### Etapa 3 — Produção, antes do merge (você; cerca de 20 min)
+
+1. **Criar o site:** Firebase console › Hosting › "Adicionar outro site", com o ID `useguide-console` (sugestão; precisa ser único no Firebase, ter até 30 caracteres, e um ID apagado não volta). Pelo terminal: `npx firebase hosting:sites:create useguide-console --project "$PROJECT"`.
+2. **Ligar o domínio:** no site novo › "Adicionar domínio personalizado" › `console.useguide.com.br`. Crie no DNS os registros que o assistente mostrar: normalmente A e, se ele pedir, o TXT `hosting-site=useguide-console`, que fica para sempre. O certificado leva até 24 h.
+3. **Domínio autorizado:** Firebase console › Authentication › Configurações › Domínios autorizados › adicionar `console.useguide.com.br`.
+4. Se a conferência 1.3 mostrou restrição de sites: adicionar `https://console.useguide.com.br/*` à chave.
+5. Se a lista da 1.4 não cobre o subdomínio: adicionar `console.useguide.com.br` à chave do reCAPTCHA.
+6. **Variável do GitHub:** repositório › Settings › Secrets and variables › Actions › Variables › nova variável `VITE_STAFF_AUTH_TENANT_ID` = `equipe-3dzja`. É um valor público: só diz em qual locatário a tela de entrada procura a conta.
+7. **Segredo do convite** (no Cloud Shell; o valor nunca aparece na tela; troque `<conta da 1.6>`):
+
+   ```bash
+   gcloud secrets create staff-invite-token-key --replication-policy=automatic --project "$PROJECT"
+   openssl rand -base64 48 | tr -d '\n' | gcloud secrets versions add staff-invite-token-key --data-file=- --project "$PROJECT"
+   gcloud secrets add-iam-policy-binding staff-invite-token-key --project "$PROJECT" \
+     --member="serviceAccount:<conta da 1.6>" --role=roles/secretmanager.secretAccessor
+   ```
+
+8. **Locatário:** herdar o remetente e os modelos (opção A) e ligar a proteção contra enumeração, se a 1.1 mostrar desligada. O agente confirma o comando com a saída da 1.1, porque a documentação só descreve a proteção no nível do projeto. Comando provável:
+
+   ```bash
+   curl -s -X PATCH -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "X-Goog-User-Project: $PROJECT" \
+     -H "Content-Type: application/json" \
+     -d '{"inheritance":{"emailSendingConfig":true},"emailPrivacyConfig":{"enableImprovedEmailPrivacy":true}}' \
+     "https://identitytoolkit.googleapis.com/v2/projects/$PROJECT/tenants/equipe-3dzja?updateMask=inheritance.emailSendingConfig,emailPrivacyConfig"
+   ```
+
+### Etapa 4 — Merge (você aprova com "aprovado, pode publicar")
+
+O GitHub Actions publica o Cloud Run, o site do app e o site do console. Sem a etapa 5, o console abre, mas ninguém entra, porque a API ainda responde 503.
+
+### Etapa 5 — Ligar a API do console (você, no Cloud Shell)
+
+```bash
+gcloud run services update use-guide --region us-east1 --project "$PROJECT" \
+  --update-env-vars STAFF_AUTH_TENANT_ID=equipe-3dzja \
+  --update-secrets STAFF_INVITE_TOKEN_KEY=staff-invite-token-key:latest
+```
+
+Cria uma revisão nova do Cloud Run com a mesma imagem. Os próximos deploys mantêm a variável e o segredo, porque o deploy só troca a imagem.
+
+### Etapa 6 — Conta do Responsável (você, no Cloud Shell, num clone do repositório)
+
+```bash
+STAFF_AUTH_TENANT_ID=equipe-3dzja FIREBASE_PROJECT_ID="$PROJECT" \
+FIRESTORE_DATABASE_ID=<o do serviço> FIREBASE_STORAGE_BUCKET=<o do serviço> \
+  npx tsx server/scripts/bootstrapStaffOwner.ts --email <seu e-mail de trabalho> --name "<Nome I.>"
+```
+
+Os valores `<o do serviço>` são os mesmos do Cloud Run (`gcloud run services describe use-guide --region us-east1 --project "$PROJECT" --format=export`). O script não imprime o e-mail. Depois, em `https://console.useguide.com.br`: "Esqueci a senha", nova senha, entrar, confirmar o e-mail, app autenticador e Antes de começar.
+
+### Etapa 7 — Conferência final (agente e você)
+
+* O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
+* O app não baixa nada do console, e o console não baixa nada do app.
+* `/api/console` recusa quem não está logado e quem não tem App Check.
+* Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`.
+* Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento).
+
+## 5. Decisões para o responsável
+
+1. **Links de e-mail da equipe:** opção A (recomendada) ou B (seção 3).
+2. **ID do site do console:** `useguide-console` (recomendado) ou outro.
+3. **Primeiro acesso do Responsável:** "Esqueci a senha" no console (recomendado, sem código novo) ou convite impresso pelo script.
+
+## Fontes
+
+* [Identity Platform — preços](https://cloud.google.com/identity-platform/pricing)
+* [Identity Platform — autenticação com multilocação](https://docs.cloud.google.com/identity-platform/docs/multi-tenancy-authentication)
+* [Identity Platform — recurso `projects.tenants`](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v2/projects.tenants) (`inheritance.emailSendingConfig`, `emailPrivacyConfig`)
+* [Identity Platform — proteção contra enumeração de e-mail](https://docs.cloud.google.com/identity-platform/docs/admin/email-enumeration-protection)
+* [Firebase — preços](https://firebase.google.com/pricing)
+* [Firebase Hosting — vários sites](https://firebase.google.com/docs/hosting/multisites)
+* [Firebase Hosting — domínio personalizado](https://firebase.google.com/docs/hosting/custom-domain)
+* [App Check com reCAPTCHA Enterprise](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider)
+* [reCAPTCHA — faturamento](https://docs.cloud.google.com/recaptcha/docs/billing-information) e [preços](https://cloud.google.com/recaptcha-enterprise/pricing)
+* [Secret Manager — preços](https://cloud.google.com/secret-manager/pricing) e [nível gratuito do Google Cloud](https://docs.cloud.google.com/free/docs/free-cloud-features)
