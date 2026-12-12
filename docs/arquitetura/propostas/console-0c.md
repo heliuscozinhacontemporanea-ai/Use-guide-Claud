@@ -203,6 +203,8 @@ gcloud run services update use-guide --region us-east1 --project "$PROJECT" \
 
 Cria uma revisão nova do Cloud Run com a mesma imagem. Os próximos deploys mantêm a variável e o segredo, porque o deploy só troca a imagem.
 
+**Resultado (2026-12-12):** feito. A revisão `use-guide-00100-smk` atende 100% do tráfego.
+
 ### Etapa 6 — Conta do Responsável (você, no Cloud Shell, num clone do repositório)
 
 ```bash
@@ -240,6 +242,14 @@ O banco e o bucket são os mesmos do Cloud Run (`gcloud run services describe us
 1. **Links de e-mail da equipe:** opção A (recomendada) ou B (seção 3).
 2. **ID do site do console:** `useguide-console` (recomendado) ou outro.
 3. **Primeiro acesso do Responsável:** "Esqueci a senha" no console (recomendado, sem código novo) ou convite impresso pelo script.
+
+
+**Decisões de 2026-12-12, depois da publicação:**
+
+1. Texto da CA1: aprovado. Fica "Se o primeiro acesso estiver aberto em outro aparelho, toque em Já confirmei nele, ou continue por aqui.", nos três idiomas, em PR próprio.
+2. O texto sem internet da página de ação ("O link continua valendo. Confira a conexão e tente de novo.") foi aprovado. Já estava publicado no PR #49.
+3. O responsável tirou `use-guide-377157973786.us-east1.run.app` dos domínios autorizados.
+4. B100: o plano foi pedido e está em `conta-cloud-run-b100.md`.
 
 ## Fontes
 
