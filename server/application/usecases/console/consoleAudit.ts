@@ -1,5 +1,6 @@
 import { type AuditFlag, recordAuditEntryUseCase } from '../../../domain/audit';
 import type { StaffMember } from '../../../domain/staff';
+import { currentRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
 
 export interface ConsoleAuditInput {
@@ -13,11 +14,14 @@ export interface ConsoleAuditInput {
 }
 
 /**
- * Registro da ação na Auditoria, área Acesso (fase 0 da D44), depois da ação. Se a gravação falhar, a
- * ação continua valendo e o erro vai para o Error Reporting.
+ * Registro da ação na Auditoria, área Acesso (fase 0 da D44), depois da ação, com o de onde da
+ * requisição (IP, sessão e aparelho). Se a gravação falhar, a ação continua valendo e o erro vai para o
+ * Error Reporting.
  */
 export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void> {
   const { actor } = input;
+  const requestId = currentLogContext()?.requestId;
+  const origin = currentRequestOrigin();
   try {
     await recordAuditEntryUseCase({
       actor: {
@@ -32,7 +36,8 @@ export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void
       ...(input.reason ? { reason: input.reason } : {}),
       ...(input.note ? { note: input.note } : {}),
       ...(input.flags?.length ? { flags: input.flags } : {}),
-      ...(currentLogContext()?.requestId ? { requestId: currentLogContext()?.requestId } : {}),
+      ...(requestId ? { requestId } : {}),
+      ...(origin ? { origin } : {}),
       retention: 'decision',
     });
   } catch (error) {

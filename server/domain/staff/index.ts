@@ -11,7 +11,12 @@ export {
   STAFF_DECLARED_ACCOUNTS_MAX,
   type StaffOnboardingStep,
 } from './services/staffMemberService';
-export { STAFF_AUDIT_AREA_CODES, type AuditAreaCode } from './types/staffAuditAreas';
+export {
+  type StaffTargetLabel,
+  type StaffTargetRef,
+  staffTargetKey,
+} from './services/staffTargetLabelService';
+export { type AuditAreaCode, STAFF_AUDIT_AREA_CODES } from './types/staffAuditAreas';
 export { STAFF_PERMISSIONS, type StaffPermission } from './types/staffPermissions';
 export {
   GRANT_APPROVAL_REASONS,
@@ -48,7 +53,6 @@ export {
   type StaffMemberStatus,
   type StaffScope,
 } from './types/staffTypes';
-export { auditAreasOf as staffAuditAreasOf, isFirstAccessComplete } from './utils/staffAccess';
 export { acceptStaffInviteUseCase } from './usecases/acceptStaffInviteUseCase';
 export { bootstrapStaffOwnerUseCase } from './usecases/bootstrapStaffOwnerUseCase';
 export { completeStaffOnboardingStepUseCase } from './usecases/completeStaffOnboardingStepUseCase';
@@ -59,6 +63,8 @@ export { declareStaffAccountsUseCase } from './usecases/declareStaffAccountsUseC
 export { getStaffGroupUseCase } from './usecases/getStaffGroupUseCase';
 export { getStaffMemberNamesUseCase } from './usecases/getStaffMemberNamesUseCase';
 export { getStaffMemberUseCase } from './usecases/getStaffMemberUseCase';
+export { getStaffTargetLabelsUseCase } from './usecases/getStaffTargetLabelsUseCase';
+export { listOwnStaffGroupsUseCase } from './usecases/listOwnStaffGroupsUseCase';
 export { listStaffGrantsUseCase } from './usecases/listStaffGrantsUseCase';
 export { listStaffGroupsUseCase } from './usecases/listStaffGroupsUseCase';
 export { listStaffInvitesUseCase } from './usecases/listStaffInvitesUseCase';
@@ -71,3 +77,9 @@ export { revokeOwnStaffSessionsUseCase } from './usecases/revokeOwnStaffSessions
 export { revokeStaffGrantUseCase } from './usecases/revokeStaffGrantUseCase';
 export { revokeStaffInviteUseCase } from './usecases/revokeStaffInviteUseCase';
 export { updateStaffGroupUseCase } from './usecases/updateStaffGroupUseCase';
+export {
+  auditAreasOf as staffAuditAreasOf,
+  isFirstAccessComplete,
+  onboardingStatusOf,
+  type StaffOnboardingStatus,
+} from './utils/staffAccess';

@@ -84,6 +84,9 @@ export class InMemoryStaffStore implements StaffStorePort {
   async getInvite(id: string) {
     return this.invites.get(id) ?? null;
   }
+  async getInvites(ids: readonly string[]) {
+    return ids.flatMap((id) => this.invites.get(id) ?? []);
+  }
   async findInviteByTokenHash(tokenHash: string) {
     return [...this.invites.values()].find((invite) => invite.tokenHash === tokenHash) ?? null;
   }
@@ -154,6 +157,9 @@ export class InMemoryStaffStore implements StaffStorePort {
 
   async getGrant(id: string) {
     return this.grants.get(id) ?? null;
+  }
+  async getGrants(ids: readonly string[]) {
+    return ids.flatMap((id) => this.grants.get(id) ?? []);
   }
   async listGrants(query: {
     limit: number;

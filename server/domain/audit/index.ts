@@ -8,6 +8,7 @@ export {
   type AuditEntry,
   type AuditEntryInput,
   type AuditFlag,
+  type AuditOrigin,
   type AuditPage,
   type AuditQuery,
   type AuditTarget,

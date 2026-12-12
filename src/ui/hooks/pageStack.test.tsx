@@ -42,6 +42,29 @@ describe('createPageStack · back(n)', () => {
   });
 });
 
+describe('createPageStack · closeAll', () => {
+  afterEach(() => window.history.replaceState(null, ''));
+
+  it('resolve só depois que as entradas saem do histórico', async () => {
+    const stack = createPageStack<string>('painel');
+    const { result } = renderHook(() => usePageStack(stack));
+    act(() => stack.push('a'));
+    act(() => stack.push('b'));
+    let closing: Promise<void> = Promise.resolve();
+    act(() => {
+      closing = stack.closeAll();
+    });
+    expect(result.current).toEqual([]);
+    await closing;
+    expect((window.history.state as { ugPages?: string[] } | null)?.ugPages ?? []).toEqual([]);
+  });
+
+  it('sem página aberta, resolve na hora', async () => {
+    const stack = createPageStack<string>('painel');
+    await expect(stack.closeAll()).resolves.toBeUndefined();
+  });
+});
+
 describe('createPageStack · clear', () => {
   afterEach(() => window.history.replaceState(null, ''));
 

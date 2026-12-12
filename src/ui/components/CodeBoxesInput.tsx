@@ -3,7 +3,7 @@ import { cn } from '../../shared/utils/cn';
 
 interface CodeBoxesInputProps {
   /** Prefixo fixo da tela (ex.: `PASS`), só para leitura; não faz parte do valor. */
-  prefix: string;
+  prefix?: string;
   length: number;
   /** Caracteres aceitos; o resto é recusado enquanto a pessoa digita. */
   alphabet: string;
@@ -15,6 +15,8 @@ interface CodeBoxesInputProps {
   /** Rótulo de cada caixa para leitor de tela, ex.: "Caractere 1 de 6". */
   boxLabel: (index: number) => string;
   disabled?: boolean;
+  /** Teclado do celular: `numeric` para código só de números (ex.: o do app autenticador). */
+  inputMode?: 'text' | 'numeric';
 }
 
 /** Código em caixas, como o de verificação de apps (D20): maiúsculas, avanço e colar inteiro. */
@@ -28,6 +30,7 @@ export function CodeBoxesInput({
   label,
   boxLabel,
   disabled,
+  inputMode = 'text',
 }: CodeBoxesInputProps) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
   const chars = value.padEnd(length, ' ').slice(0, length).split('');
@@ -35,7 +38,7 @@ export function CodeBoxesInput({
   const clean = (raw: string) =>
     raw
       .toUpperCase()
-      .replace(new RegExp(`^${prefix}:`), '')
+      .replace(prefix ? new RegExp(`^${prefix}:`) : '', '')
       .split('')
       .filter((char) => alphabet.includes(char))
       .join('');
@@ -69,14 +72,16 @@ export function CodeBoxesInput({
 
   return (
     <fieldset className="space-y-2 min-w-0 w-full" disabled={disabled}>
-      <legend className="text-[13px] font-semibold text-ink/80">{label}</legend>
+      <legend className="text-meta font-semibold text-ink-muted">{label}</legend>
       <div className="flex items-center gap-1 sm:gap-2">
-        <span
-          className="font-display text-[15px] font-bold text-ink/70 shrink-0"
-          aria-hidden="true"
-        >
-          {prefix}:
-        </span>
+        {prefix && (
+          <span
+            className="font-display text-body font-bold text-ink-muted shrink-0"
+            aria-hidden="true"
+          >
+            {prefix}:
+          </span>
+        )}
         {chars.map((char, index) => (
           <input
             key={index}
@@ -87,7 +92,7 @@ export function CodeBoxesInput({
             onChange={(event) => typeAt(index, event.target.value)}
             onKeyDown={(event) => onKeyDown(index, event)}
             onPaste={onPaste}
-            inputMode="text"
+            inputMode={inputMode}
             autoCapitalize="characters"
             autoComplete="one-time-code"
             autoCorrect="off"
@@ -96,7 +101,7 @@ export function CodeBoxesInput({
             aria-label={boxLabel(index)}
             className={cn(
               // Caixas dividem a largura: 8 caixas cabem no celular de 360 px sem rolar para o lado.
-              'flex-1 min-w-0 max-w-11 h-12 rounded-xl bg-surface border border-line text-center font-display text-lg font-bold text-ink uppercase',
+              'flex-1 min-w-0 max-w-11 h-12 rounded-control bg-surface border border-line text-center font-display text-title font-bold text-ink uppercase tabular-nums',
               'focus-visible:ring-2 focus-visible:ring-teal-400/50 focus:border-accent-line outline-none'
             )}
           />

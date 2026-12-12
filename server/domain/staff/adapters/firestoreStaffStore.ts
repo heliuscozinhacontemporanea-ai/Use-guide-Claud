@@ -30,6 +30,22 @@ const GET_ALL_CHUNK = 100;
 
 const col = (name: string) => adminDb.collection(name);
 
+/** Leitura em lote (`getAll`, até 100 por chamada); quem não existe fica de fora. */
+async function getAllDocs<T>(
+  name: string,
+  ids: readonly string[],
+  read: (id: string, data: Record<string, unknown>) => T
+): Promise<T[]> {
+  const found: T[] = [];
+  for (let i = 0; i < ids.length; i += GET_ALL_CHUNK) {
+    const refs = ids.slice(i, i + GET_ALL_CHUNK).map((id) => col(name).doc(id));
+    for (const snap of await adminDb.getAll(...refs)) {
+      if (snap.exists) found.push(read(snap.id, snap.data() ?? {}));
+    }
+  }
+  return found;
+}
+
 function encodeCursor(parts: string[]): string {
   return Buffer.from(JSON.stringify(parts)).toString('base64url');
 }
@@ -79,16 +95,8 @@ export class FirestoreStaffStore implements StaffStorePort {
     return snap.exists ? memberFromDoc(uid, snap.data() ?? {}) : null;
   }
 
-  async getMembers(uids: readonly string[]): Promise<StaffMember[]> {
-    const members: StaffMember[] = [];
-    for (let i = 0; i < uids.length; i += GET_ALL_CHUNK) {
-      const refs = uids.slice(i, i + GET_ALL_CHUNK).map((uid) => col(MEMBERS).doc(uid));
-      const snaps = await adminDb.getAll(...refs);
-      for (const snap of snaps) {
-        if (snap.exists) members.push(memberFromDoc(snap.id, snap.data() ?? {}));
-      }
-    }
-    return members;
+  getMembers(uids: readonly string[]): Promise<StaffMember[]> {
+    return getAllDocs(MEMBERS, uids, memberFromDoc);
   }
 
   async findMemberByWorkEmail(workEmail: string): Promise<StaffMember | null> {
@@ -183,6 +191,10 @@ export class FirestoreStaffStore implements StaffStorePort {
     return snap.exists ? readInvite(id, snap.data() ?? {}) : null;
   }
 
+  getInvites(ids: readonly string[]): Promise<StaffInvite[]> {
+    return getAllDocs(INVITES, ids, readInvite);
+  }
+
   async findInviteByTokenHash(tokenHash: string): Promise<StaffInvite | null> {
     const snap = await col(INVITES).where('tokenHash', '==', tokenHash).limit(1).get();
     const doc = snap.docs[0];
@@ -245,15 +257,8 @@ export class FirestoreStaffStore implements StaffStorePort {
     return snap.exists ? groupFromDoc(id, snap.data() ?? {}) : null;
   }
 
-  async getGroups(ids: readonly string[]): Promise<StaffGroup[]> {
-    const groups: StaffGroup[] = [];
-    for (let i = 0; i < ids.length; i += GET_ALL_CHUNK) {
-      const refs = ids.slice(i, i + GET_ALL_CHUNK).map((id) => col(GROUPS).doc(id));
-      for (const snap of await adminDb.getAll(...refs)) {
-        if (snap.exists) groups.push(groupFromDoc(snap.id, snap.data() ?? {}));
-      }
-    }
-    return groups;
+  getGroups(ids: readonly string[]): Promise<StaffGroup[]> {
+    return getAllDocs(GROUPS, ids, groupFromDoc);
   }
 
   async listGroups(query: { limit: number; ownerUid?: string }): Promise<StaffGroup[]> {
@@ -285,6 +290,10 @@ export class FirestoreStaffStore implements StaffStorePort {
   async getGrant(id: string): Promise<StaffGrant | null> {
     const snap = await col(GRANTS).doc(id).get();
     return snap.exists ? grantFromDoc(id, snap.data() ?? {}) : null;
+  }
+
+  getGrants(ids: readonly string[]): Promise<StaffGrant[]> {
+    return getAllDocs(GRANTS, ids, grantFromDoc);
   }
 
   async listGrants(query: {

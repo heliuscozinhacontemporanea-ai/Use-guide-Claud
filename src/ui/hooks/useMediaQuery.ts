@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
+/** Computador (`lg:` do Tailwind, DESIGN.md §12): trilho, barra de cima e tabelas. */
+export const LG_MEDIA_QUERY = '(min-width: 1024px)';
+
 /** `true` enquanto a media query casa; sem `matchMedia` (testes), `false`. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(

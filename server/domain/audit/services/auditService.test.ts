@@ -77,6 +77,31 @@ describe('AuditService', () => {
     await expect(service.record(input({ note: 'x'.repeat(501) }))).rejects.toThrow(AuditError);
   });
 
+  it('guarda de onde veio a ação (IP, sessão e aparelho), cortando valores longos (opção B da 0b)', async () => {
+    const store = new FakeAuditStore();
+    const service = new AuditService(store, () => NOW);
+
+    const full = await service.record(
+      input({
+        origin: { ip: ' 201.17.4.9 ', session: 'a1b2c3d4e5f60718', device: 'Chrome · macOS' },
+      })
+    );
+    const long = await service.record(
+      input({ origin: { ip: '1'.repeat(80), session: 's'.repeat(40), device: 'd'.repeat(90) } })
+    );
+    const empty = await service.record(input({ origin: { ip: null, session: '', device: null } }));
+    const none = await service.record(input());
+
+    expect(full.origin).toEqual({
+      ip: '201.17.4.9',
+      session: 'a1b2c3d4e5f60718',
+      device: 'Chrome · macOS',
+    });
+    expect(long.origin).toEqual({ ip: null, session: 's'.repeat(16), device: 'd'.repeat(60) });
+    expect(empty).not.toHaveProperty('origin');
+    expect(none).not.toHaveProperty('origin');
+  });
+
   it('limita a página entre 1 e 50', async () => {
     const store = new FakeAuditStore();
     const service = new AuditService(store, () => NOW);

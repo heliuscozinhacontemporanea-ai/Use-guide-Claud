@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { cn } from '../../../shared/utils/cn';
 import { StackPages } from './StackPages';
 import type { StackEntry } from './stackTypes';
 
@@ -11,14 +12,17 @@ export function PushStack({
   entries,
   backLabel,
   onBack,
+  className,
 }: {
   entries: StackEntry[];
   backLabel: string;
   onBack: () => void;
+  /** Recuo da pilha na tela (ex.: o trilho do console no computador, `lg:left-[76px]`). */
+  className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   return (
-    <div ref={containerRef} className="fixed inset-0 flex flex-col bg-app">
+    <div ref={containerRef} className={cn('fixed inset-0 flex flex-col bg-app', className)}>
       <StackPages
         containerRef={containerRef}
         entries={entries}

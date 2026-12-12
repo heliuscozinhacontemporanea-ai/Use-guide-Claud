@@ -203,6 +203,11 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 | `DropdownMenu`, `Popover` | menu "…" e conteúdo flutuante |
 | `StatusText` | status como texto com ponto colorido |
 | `StatTile`, `ShortcutTile`, `ListRows` | número com rótulo; atalho com ícone; lista de linhas tocáveis |
+| `CardRow`, `CardRowIcon` | linha de cartão com ícone, título, linha de apoio e um complemento à direita que desce para baixo do texto quando falta espaço (P17) |
+| `KeyValueList` | pares de rótulo e valor (os fatos de uma ficha) |
+| `DataTable` | tabela no computador; colunas de data, hora e nomes curtos não quebram (`nowrap`) |
+| `LetterAvatar` | avatar com a inicial do nome, quando não há foto |
+| `EmailText` | e-mail que só quebra antes do "@" |
 | `Skeleton`, `ListLoading`, `ListEmpty`, `ListError`, `ErrorState`, `OfflineState`, `OfflineNotice` | estados carregando, vazio, erro e sem internet (sem nada carregado; com o que já carregou) |
 | `MessagePage`, `NotFoundView` | página inteira de mensagem; 404 |
 | `BackButton` | voltar, só com o chevron `<` |

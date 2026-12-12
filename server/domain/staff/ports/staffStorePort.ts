@@ -46,6 +46,7 @@ export interface StaffStorePort {
 
   createInvite(invite: StaffInvite): Promise<void>;
   getInvite(id: string): Promise<StaffInvite | null>;
+  getInvites(ids: readonly string[]): Promise<StaffInvite[]>;
   findInviteByTokenHash(tokenHash: string): Promise<StaffInvite | null>;
   findPendingInviteByEmail(workEmail: string): Promise<StaffInvite | null>;
   listInvites(query: { limit: number; status: StaffInviteStatus }): Promise<StaffInvite[]>;
@@ -70,6 +71,7 @@ export interface StaffStorePort {
   ): Promise<StaffGroup>;
 
   getGrant(id: string): Promise<StaffGrant | null>;
+  getGrants(ids: readonly string[]): Promise<StaffGrant[]>;
   listGrants(query: {
     limit: number;
     status?: StaffGrantStatus;

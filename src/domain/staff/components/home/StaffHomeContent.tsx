@@ -1,0 +1,159 @@
+import { ClipboardCheck, Hourglass, Link } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '../../../../shared/utils/cn';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
+import { ListCard } from '../../../../ui/components/ListRows';
+import { ListError, ListLoading } from '../../../../ui/components/ListState';
+import { StatTile } from '../../../../ui/components/StatTile';
+import { useStaffNames } from '../../hooks/useStaffNames';
+import {
+  useStaffDecisionQueue,
+  useStaffDirectory,
+  useStaffGroups,
+  useStaffOpenInvites,
+} from '../../hooks/useStaffTeamData';
+import type { ConsoleMe } from '../../types/staffConsole';
+import { formatStaffDeadline } from '../../utils/formatStaffDeadline';
+import { staffCan } from '../../utils/staffCan';
+import { joinStaffList } from '../../utils/staffText';
+import { StaffSection } from '../layout/StaffSection';
+import { StaffCountBadge } from '../team/StaffCountBadge';
+import { openStaffConsolePage } from '../team/staffConsolePages';
+import { StaffAccessCard } from './StaffAccessCard';
+import { StaffHomeEmpty } from './StaffHomeEmpty';
+import { grantsLine, onboardingLine } from './staffHomeLines';
+
+/** Até três papéis cabem na linha de apoio do ladrilho de grupos. */
+const GROUP_NAMES_MAX = 3;
+
+/**
+ * Início da fase 0 (IN0, IN0b; PC0 em duas colunas no computador): o que pede a pessoa agora
+ * (aprovações, convites e primeiro acesso) e o tamanho da equipe; quem não vê a equipe vê o próprio
+ * acesso.
+ */
+export function StaffHomeContent({
+  me,
+  wide,
+  onOpenAccount,
+}: {
+  me: ConsoleMe;
+  wide: boolean;
+  onOpenAccount: () => void;
+}) {
+  const { t } = useTranslation();
+  const team = staffCan(me, 'staff.read');
+  return (
+    <div className={cn(wide && 'grid grid-cols-2 gap-x-8')}>
+      <StaffSection title={t('home.forYou')} className={cn(wide && 'mt-0')}>
+        {team ? <ForYou me={me} /> : <StaffHomeEmpty />}
+      </StaffSection>
+      {team ? (
+        <StaffSection title={t('home.team')} className={cn(wide && 'mt-0')}>
+          <TeamTiles me={me} />
+        </StaffSection>
+      ) : (
+        <StaffSection title={t('home.access')} className={cn(wide && 'mt-0')}>
+          <StaffAccessCard me={me} onOpen={onOpenAccount} />
+        </StaffSection>
+      )}
+    </div>
+  );
+}
+
+function ForYou({ me }: { me: ConsoleMe }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
+  const nameOf = useStaffNames(me);
+  const directory = useStaffDirectory(me);
+  const queue = useStaffDecisionQueue(me);
+  const invites = useStaffOpenInvites(me);
+  const failed = directory.error ?? queue.error ?? invites.error;
+  if (failed) {
+    return (
+      <ListError
+        message={t(`errors.${failed}`, { defaultValue: t('errors.INTERNAL_ERROR') })}
+        onRetry={() => {
+          directory.retry();
+          queue.retry();
+          invites.retry();
+        }}
+      />
+    );
+  }
+  if (directory.loading || queue.loading || invites.loading) {
+    return <ListLoading label={t('common.loading')} />;
+  }
+
+  const grants = queue.data ?? [];
+  const open = (invites.data ?? [])
+    .filter((invite) => invite.status === 'pending')
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+  const onboarding = (directory.data ?? []).filter((member) => member.status === 'onboarding');
+  const [firstInvite] = open;
+  const [onlyOnboarding] = onboarding;
+  if (grants.length === 0 && !firstInvite && onboarding.length === 0) return <StaffHomeEmpty />;
+
+  return (
+    <ListCard label={t('home.forYou')}>
+      {grants.length > 0 && (
+        <CardRow
+          leading={<CardRowIcon icon={ClipboardCheck} />}
+          title={t('home.grantsToApprove')}
+          sub={grantsLine(grants, nameOf, t)}
+          aside={<StaffCountBadge count={grants.length} />}
+          onClick={() => openStaffConsolePage({ view: 'grants', tab: 'forYou' })}
+        />
+      )}
+      {firstInvite && (
+        <CardRow
+          leading={<CardRowIcon icon={Link} />}
+          title={t('home.invitesOpen')}
+          sub={t('home.invitesLine', {
+            count: open.length,
+            when: formatStaffDeadline(firstInvite.expiresAt, t, locale),
+          })}
+          onClick={() => openStaffConsolePage({ view: 'invites' })}
+        />
+      )}
+      {onboarding.length > 0 && (
+        <CardRow
+          leading={<CardRowIcon icon={Hourglass} />}
+          title={t('home.onboarding')}
+          sub={onboardingLine(onboarding, t, locale)}
+          onClick={() =>
+            onboarding.length === 1 && onlyOnboarding
+              ? openStaffConsolePage({ view: 'person', uid: onlyOnboarding.uid })
+              : openStaffConsolePage({ view: 'people', status: 'onboarding' })
+          }
+        />
+      )}
+    </ListCard>
+  );
+}
+
+function TeamTiles({ me }: { me: ConsoleMe }) {
+  const { t, i18n } = useTranslation();
+  const people = useStaffDirectory(me).data;
+  const groups = useStaffGroups(me).data;
+  const active = people?.filter((member) => member.status === 'active').length ?? 0;
+  // O ladrilho diz que papéis os grupos dão ("Atendimento 1 e Atendimento 2"), não o nome de cada grupo.
+  const names = [...new Set(groups?.map((group) => t(`roleNames.${group.roleId}`)) ?? [])];
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <StatTile
+        label={t('home.people')}
+        value={people ? people.length : '…'}
+        hint={people ? t('home.peopleActive', { count: active }) : undefined}
+      />
+      <StatTile
+        label={t('home.groups')}
+        value={groups ? groups.length : '…'}
+        hint={
+          names.length > 0 && names.length <= GROUP_NAMES_MAX
+            ? joinStaffList(names, i18n.language)
+            : undefined
+        }
+      />
+    </div>
+  );
+}

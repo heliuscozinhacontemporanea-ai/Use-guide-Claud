@@ -6,9 +6,12 @@ import {
 } from '../../../domain/audit';
 import {
   getStaffMemberNamesUseCase,
-  StaffError,
+  getStaffTargetLabelsUseCase,
   type StaffActor,
+  StaffError,
+  type StaffTargetLabel,
   staffAuditAreasOf,
+  staffTargetKey,
 } from '../../../domain/staff';
 
 export type ConsoleAuditQuery =
@@ -26,6 +29,8 @@ export type ConsoleAuditQuery =
 export interface ConsoleAuditEntryView extends AuditEntry {
   /** Nome de exibição de quem agiu; `null` para quem saiu da equipe. */
   actorName: string | null;
+  /** Pessoa, papel e grupo do alvo, no lugar do id (AU1); vazio para alvo sem rótulo. */
+  targetLabel: StaffTargetLabel;
 }
 
 /**
@@ -37,11 +42,15 @@ export async function listConsoleAuditApplicationUseCase(
   query: ConsoleAuditQuery
 ): Promise<{ entries: ConsoleAuditEntryView[]; nextCursor: string | null }> {
   const page = await listAuditEntriesUseCase(auditQueryFor(actor, query));
-  const names = await getStaffMemberNamesUseCase(page.entries.map((entry) => entry.actor.uid));
+  const [names, labels] = await Promise.all([
+    getStaffMemberNamesUseCase(page.entries.map((entry) => entry.actor.uid)),
+    getStaffTargetLabelsUseCase(page.entries.map((entry) => entry.target)),
+  ]);
   return {
     entries: page.entries.map((entry) => ({
       ...entry,
       actorName: names.get(entry.actor.uid) ?? null,
+      targetLabel: labels.get(staffTargetKey(entry.target)) ?? {},
     })),
     nextCursor: page.nextCursor,
   };
