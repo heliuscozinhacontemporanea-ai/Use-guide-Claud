@@ -774,7 +774,7 @@ export const consolePtBR: ConsoleTranslation = {
   action: {
     confirmed: {
       heading: 'E-mail confirmado',
-      body: 'Agora dá para ativar o app autenticador. Se a tela do primeiro acesso estiver aberta em outra aba, toque em <b>{{button}}</b> nela, ou continue por aqui.',
+      body: 'Agora dá para ativar o app autenticador. Se o primeiro acesso estiver aberto em outro aparelho, toque em <b>{{button}}</b> nele, ou continue por aqui.',
     },
     newPassword: {
       heading: 'Crie uma senha nova',

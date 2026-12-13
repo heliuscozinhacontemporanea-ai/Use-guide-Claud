@@ -137,7 +137,7 @@ export const consoleEn: ConsoleTranslation = {
   action: {
     confirmed: {
       heading: 'Email confirmed',
-      body: 'You can now set up the authenticator app. If the first access screen is open in another tab, tap <b>{{button}}</b> there, or continue here.',
+      body: 'You can now set up the authenticator app. If the first access is open on another device, tap <b>{{button}}</b> on it, or continue here.',
     },
     newPassword: {
       heading: 'Create a new password',

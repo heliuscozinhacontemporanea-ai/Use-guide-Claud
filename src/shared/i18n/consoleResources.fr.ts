@@ -139,7 +139,7 @@ export const consoleFr: ConsoleTranslation = {
   action: {
     confirmed: {
       heading: 'E-mail confirmé',
-      body: 'Vous pouvez maintenant activer l’application d’authentification. Si l’écran du premier accès est ouvert dans un autre onglet, touchez <b>{{button}}</b> là-bas, ou continuez ici.',
+      body: 'Vous pouvez maintenant activer l’application d’authentification. Si le premier accès est ouvert sur un autre appareil, touchez <b>{{button}}</b> sur celui-ci, ou continuez ici.',
     },
     newPassword: {
       heading: 'Créez un nouveau mot de passe',

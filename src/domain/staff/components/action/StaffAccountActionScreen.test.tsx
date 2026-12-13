@@ -80,6 +80,7 @@ describe('Página de ação dos links da equipe (CA1 a CA3b)', () => {
 
       expect(await screen.findByRole('heading', { name: 'E-mail confirmado' })).toBeInTheDocument();
       expect(screen.getByText('Já confirmei')).toBeInTheDocument();
+      expect(screen.getByText(/aberto em outro aparelho/)).toBeInTheDocument();
       expect(apply).toHaveBeenCalledTimes(1);
       expect(fakes.session.account?.emailVerified).toBe(true);
 
