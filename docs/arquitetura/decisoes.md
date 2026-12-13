@@ -963,7 +963,18 @@ O responsável perguntou se a validade do papel é necessária ou se é trabalho
 1. **A concessão não tem data de fim por padrão.** Saem a validade de cada papel (proposta §4.3) e a do grupo.
 2. **A revisão trimestral (EQ11) é o controle periódico:** o dono de cada grupo confirma ou tira cada pessoa, e a concessão não confirmada até o fim da revisão termina sozinha. Concessão sem uso há 30 dias aparece destacada quando o uso for medido (casos, fase 1).
 3. **Acesso temporário tem data de fim,** escolhida na entrada (convite ou proposta): cobertura de temporada, teste, fornecedor. O acesso de emergência (1 h, fase 6) continua.
-4. **A revisão sai da fase 6:** uma versão mínima entra antes do convite à equipe, porque sem validade ela é o único controle periódico. Os detalhes (calendário, duração, avisos e quem revisa quando o dono falta) vão no protótipo, para aprovação com os prints.
+4. **A revisão sai da fase 6:** uma versão mínima entra antes do convite à equipe, porque sem validade ela é o único controle periódico. Os detalhes (calendário, duração, avisos e quem revisa quando o dono falta) foram aprovados com os prints, abaixo.
 5. **Continuam:** treinamento do papel e LGPD com 365 dias, termo por versão, desligamento na hora e aprovação de outra pessoa na entrada da camada 2 em diante.
+
+**Regras da revisão e do acesso temporário, aprovadas com os prints em 2026-12-13** ("Aprovado 19 telas e 8 regras."; protótipo em `propostas/painel-admin/prototipo/mock-d45.html`):
+
+1. **Calendário:** a revisão abre em 1º de março, junho, setembro e dezembro, dura 14 dias e termina às 23h59 (Brasília) do dia 14.
+2. **Quem entra:** toda concessão ativa com 30 dias ou mais na abertura. Ficam de fora a concessão com menos de 30 dias e a temporária que termina antes do fim da revisão.
+3. **Quem revisa:** o dono do grupo; o Administrador de acesso e o Responsável também podem revisar qualquer grupo. Ninguém revisa a própria concessão.
+4. **Manter** é um toque. **Tirar** pede um motivo da lista de "Encerrar papel", com nota opcional, e vale na hora.
+5. **O que não for revisado até o fim termina sozinho,** com registro na Auditoria.
+6. **Aviso:** a revisão aparece em "Para você" e em Equipe enquanto está aberta; nos 3 últimos dias, o prazo fica destacado.
+7. **Acesso temporário:** "Até" de amanhã até no máximo 180 dias; termina às 23h59 (Brasília) desse dia. Prorrogar é uma nova proposta, aceita sobre uma concessão temporária ativa.
+8. **Treinamento:** o texto do treinamento do papel deixa de citar validade, e a versão do treinamento sobe.
 
 **AGENTS.md, 2026-12-13** (autorizado pelo responsável): no §7.10, "Papéis da equipe", o trecho "O console da equipe concede papéis a grupos, com escopo e validade, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11)." passa a "O console da equipe concede papéis a grupos, com escopo, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11). A cada 3 meses, o dono de cada grupo revisa as concessões, e a que não for confirmada termina. Acesso temporário tem data de fim."
