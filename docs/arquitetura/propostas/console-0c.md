@@ -218,6 +218,18 @@ O banco e o bucket são os mesmos do Cloud Run (`gcloud run services describe us
 
 **Resultado (2026-12-13):** o script terminou com "Responsável pronto", situação `onboarding`. A conta do Responsável existe no `Equipe-dte8x`; falta o primeiro acesso.
 
+**6.2, primeira tentativa (2026-12-13):** o link do "Esqueci a senha" abriu a página padrão do Firebase (`gen-lang-client-0788355965.firebaseapp.com/__/auth/action`), que respondeu "expirou ou já foi usado". O código não tinha vencido: essa página não trata contas de locatário.
+
+Causa, conferida por leitura da configuração:
+
+* O URL de ação do projeto (`notification.sendEmail.callbackUri`) está no **padrão do Firebase**, e não em `https://useguide.com.br/conta/acao`, como a D22 manda.
+* O locatário herda a configuração do projeto: `inheritance.emailSendingConfig: true`. O remetente `noreply@useguide.com.br`, que vem do domínio personalizado, chegou certo.
+* Então o e-mail da equipe seguiu o projeto, que aponta para a página padrão.
+* O mesmo vale para os e-mails do app: a página `/conta/acao` da D22 nunca recebeu links de produção.
+* No Firebase console, a aba Modelos só tem o "Locatário padrão" e avisa que as personalizações só se aplicam a ele. A herança pela API leva o remetente; o URL de ação é a próxima conferência.
+
+Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, faltava aplicar. Depois, pedir um link novo no console e conferir que ele abre em `useguide.com.br/conta/acao` com `tenantId=Equipe-dte8x` e repassa para o console.
+
 ### Etapa 7 — Conferência final (agente e você)
 
 * O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
