@@ -494,7 +494,7 @@ Regras obrigatórias:
 * Limite de tamanho no servidor; reprocessar imagens (redimensionar e regravar) removendo **metadados EXIF, incluindo localização GPS**.
 * Nome de arquivo gerado pelo servidor (aleatório); documentos de verificação em caminho privado, nunca públicos.
 
-**Papéis da equipe:** os papéis da equipe são definidos no código, cada um com uma lista fechada de permissões. O console da equipe concede papéis a grupos, com escopo e validade, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11). A custom claim `admin` (Responsável do produto, todas as permissões) só é concedida por script operacional auditado, nunca por endpoint da API.
+**Papéis da equipe:** os papéis da equipe são definidos no código, cada um com uma lista fechada de permissões. O console da equipe concede papéis a grupos, com escopo, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11). A cada 3 meses, o dono de cada grupo revisa as concessões, e a que não for confirmada termina. Acesso temporário tem data de fim. A custom claim `admin` (Responsável do produto, todas as permissões) só é concedida por script operacional auditado, nunca por endpoint da API.
 
 **Contas da equipe:** a equipe entra no console da equipe com conta própria, num tenant separado do Identity Platform (ou pelo provedor do Google Workspace da organização), criada só por convite. Conta de comprador ou de parceiro nunca recebe papel da equipe. Desligar revoga sessões e papéis na hora.
 
