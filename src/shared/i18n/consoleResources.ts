@@ -248,8 +248,16 @@ export interface ConsoleTranslation {
   authenticator: {
     heading: string;
     intro: string;
-    key: string;
+    openApp: string;
     qrLabel: string;
+    showQr: string;
+    hideQr: string;
+    keyLabel: string;
+    copy: string;
+    copyKey: string;
+    copied: string;
+    copyFailed: string;
+    keyType: string;
     codeLabel: string;
     codePlaceholder: string;
     submit: string;
@@ -391,7 +399,8 @@ export interface ConsoleTranslation {
     invitesOpen_one: string;
     invitesOpen_other: string;
     invitesNone: string;
-    statsPeopleLine: string;
+    statsPeopleLine_one: string;
+    statsPeopleLine_other: string;
   };
   people: {
     title: string;
@@ -774,7 +783,7 @@ export const consolePtBR: ConsoleTranslation = {
   action: {
     confirmed: {
       heading: 'E-mail confirmado',
-      body: 'Agora dá para ativar o app autenticador. Se a tela do primeiro acesso estiver aberta em outra aba, toque em <b>{{button}}</b> nela, ou continue por aqui.',
+      body: 'Agora dá para ativar o app autenticador. Se o primeiro acesso estiver aberto em outro aparelho, toque em <b>{{button}}</b> nele, ou continue por aqui.',
     },
     newPassword: {
       heading: 'Crie uma senha nova',
@@ -802,9 +811,17 @@ export const consolePtBR: ConsoleTranslation = {
   authenticator: {
     heading: 'Configure o app autenticador',
     intro: 'Use Google Authenticator, Microsoft Authenticator ou 1Password.',
-    key: 'Ou digite a chave: <b>{{key}}</b>',
+    openApp: 'Abrir no app autenticador',
     qrLabel: 'Código QR para o app autenticador',
-    codeLabel: 'Depois de escanear',
+    showQr: 'Mostrar QR Code para outro aparelho',
+    hideQr: 'Esconder QR Code',
+    keyLabel: 'Ou digite a chave no app',
+    copy: 'Copiar',
+    copyKey: 'Copiar a chave',
+    copied: 'Chave copiada',
+    copyFailed: 'Não deu para copiar. Toque na chave para selecionar e copie.',
+    keyType: 'Se o app perguntar o tipo de chave, escolha <b>Baseada no horário</b>.',
+    codeLabel: 'Código que o app mostra',
     codePlaceholder: 'Código de 6 números',
     submit: 'Ativar',
     smsHeading: 'Cadastre o celular',
@@ -1033,7 +1050,8 @@ export const consolePtBR: ConsoleTranslation = {
     invitesOpen_one: '{{count}} aberto',
     invitesOpen_other: '{{count}} abertos',
     invitesNone: 'nenhum aberto',
-    statsPeopleLine: '{{active}} ativas · {{onboarding}} no primeiro acesso',
+    statsPeopleLine_one: '{{count}} ativa · {{onboarding}} no primeiro acesso',
+    statsPeopleLine_other: '{{count}} ativas · {{onboarding}} no primeiro acesso',
   },
   people: {
     title: 'Pessoas',

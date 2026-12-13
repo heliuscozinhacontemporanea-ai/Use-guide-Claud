@@ -148,6 +148,12 @@ describe('Equipe (EQ1–EQ10c)', () => {
     window.history.replaceState(null, '');
   });
 
+  it('EQ1: com uma pessoa ativa, a linha das pessoas fica no singular', async () => {
+    fakes.api.members = [{ ...me.member }];
+    renderTeam(me);
+    expect(await screen.findByText('1 ativa · 0 no primeiro acesso')).toBeInTheDocument();
+  });
+
   it('EQ3 → desligar: motivo obrigatório da lista, aviso e volta para Pessoas', async () => {
     renderTeam(me);
     await click(await button(/^Pessoas/));

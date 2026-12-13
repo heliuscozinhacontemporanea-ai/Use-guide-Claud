@@ -139,7 +139,7 @@ export const consoleFr: ConsoleTranslation = {
   action: {
     confirmed: {
       heading: 'E-mail confirmé',
-      body: 'Vous pouvez maintenant activer l’application d’authentification. Si l’écran du premier accès est ouvert dans un autre onglet, touchez <b>{{button}}</b> là-bas, ou continuez ici.',
+      body: 'Vous pouvez maintenant activer l’application d’authentification. Si le premier accès est ouvert sur un autre appareil, touchez <b>{{button}}</b> sur celui-ci, ou continuez ici.',
     },
     newPassword: {
       heading: 'Créez un nouveau mot de passe',
@@ -167,9 +167,17 @@ export const consoleFr: ConsoleTranslation = {
   authenticator: {
     heading: 'Configurez l’application d’authentification',
     intro: 'Utilisez Google Authenticator, Microsoft Authenticator ou 1Password.',
-    key: 'Ou saisissez la clé : <b>{{key}}</b>',
+    openApp: 'Ouvrir dans l’application d’authentification',
     qrLabel: 'Code QR pour l’application d’authentification',
-    codeLabel: 'Après le scan',
+    showQr: 'Afficher le code QR pour un autre appareil',
+    hideQr: 'Masquer le code QR',
+    keyLabel: 'Ou saisissez la clé dans l’application',
+    copy: 'Copier',
+    copyKey: 'Copier la clé',
+    copied: 'Clé copiée',
+    copyFailed: 'Impossible de copier. Touchez la clé pour la sélectionner et copiez-la.',
+    keyType: 'Si l’application demande le type de clé, choisissez celle <b>basée sur l’heure</b>.',
+    codeLabel: 'Code affiché dans l’application',
     codePlaceholder: 'Code à 6 chiffres',
     submit: 'Activer',
     smsHeading: 'Enregistrez votre téléphone',
@@ -402,7 +410,8 @@ export const consoleFr: ConsoleTranslation = {
     invitesOpen_one: '{{count}} ouverte',
     invitesOpen_other: '{{count}} ouvertes',
     invitesNone: 'aucune ouverte',
-    statsPeopleLine: '{{active}} actives · {{onboarding}} au premier accès',
+    statsPeopleLine_one: '{{count}} active · {{onboarding}} au premier accès',
+    statsPeopleLine_other: '{{count}} actives · {{onboarding}} au premier accès',
   },
   people: {
     title: 'Personnes',

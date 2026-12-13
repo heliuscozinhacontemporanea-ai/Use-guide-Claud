@@ -123,6 +123,7 @@ describe('Auditoria (AU1, AU2, PC5)', () => {
     renderTool(['audit.read.own']);
     await click(await screen.findByRole('button', { name: /Aprovou Atendimento 2/ }));
     const entry = await screen.findByLabelText('Entrada da Auditoria');
+    expect(within(entry).getByText('Elisa T. · Responsável do produto')).toBeInTheDocument();
     expect(within(entry).getByText('Aprovou concessão')).toBeInTheDocument();
     expect(
       within(entry).getByText('concessão #gran… · Lia S. → Atendimento 2')
@@ -140,5 +141,6 @@ describe('Auditoria (AU1, AU2, PC5)', () => {
     const table = await screen.findByRole('table', { name: 'Auditoria' });
     expect(within(table).getByText('Lia S. → Atendimento 2')).toBeInTheDocument();
     expect(within(table).getByText('Chrome · macOS')).toBeInTheDocument();
+    expect(within(table).getAllByText('Responsável').length).toBeGreaterThan(0);
   });
 });

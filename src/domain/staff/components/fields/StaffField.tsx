@@ -55,7 +55,7 @@ export function StaffField({
             'min-h-12 text-body',
             Icon && 'pl-11',
             trailing && 'pr-12',
-            error && 'border-danger'
+            error && 'border-danger focus-visible:ring-danger/40'
           )}
         />
         {trailing}

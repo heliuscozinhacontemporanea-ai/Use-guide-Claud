@@ -116,6 +116,7 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
       auditReasonText(auditEntryView({ action: 'staff.invite.create', reason: 'newMember' }), t)
     ).toBe('Pessoa nova');
     expect(auditActorRole(auditEntryView(), t)).toBe('Responsável');
+    expect(auditActorRole(auditEntryView(), t, 'full')).toBe('Responsável do produto');
     expect(
       auditActorRole(
         auditEntryView({

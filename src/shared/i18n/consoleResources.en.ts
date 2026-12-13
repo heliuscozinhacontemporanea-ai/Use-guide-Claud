@@ -137,7 +137,7 @@ export const consoleEn: ConsoleTranslation = {
   action: {
     confirmed: {
       heading: 'Email confirmed',
-      body: 'You can now set up the authenticator app. If the first access screen is open in another tab, tap <b>{{button}}</b> there, or continue here.',
+      body: 'You can now set up the authenticator app. If the first access is open on another device, tap <b>{{button}}</b> on it, or continue here.',
     },
     newPassword: {
       heading: 'Create a new password',
@@ -165,9 +165,17 @@ export const consoleEn: ConsoleTranslation = {
   authenticator: {
     heading: 'Set up the authenticator app',
     intro: 'Use Google Authenticator, Microsoft Authenticator or 1Password.',
-    key: 'Or enter the key: <b>{{key}}</b>',
+    openApp: 'Open in authenticator app',
     qrLabel: 'QR code for the authenticator app',
-    codeLabel: 'After scanning',
+    showQr: 'Show QR code for another device',
+    hideQr: 'Hide QR code',
+    keyLabel: 'Or enter the key in the app',
+    copy: 'Copy',
+    copyKey: 'Copy the key',
+    copied: 'Key copied',
+    copyFailed: 'Couldn’t copy. Tap the key to select it and copy.',
+    keyType: 'If the app asks for the key type, choose <b>Time based</b>.',
+    codeLabel: 'Code shown in the app',
     codePlaceholder: '6-digit code',
     submit: 'Turn on',
     smsHeading: 'Add your phone',
@@ -397,7 +405,8 @@ export const consoleEn: ConsoleTranslation = {
     invitesOpen_one: '{{count}} open',
     invitesOpen_other: '{{count}} open',
     invitesNone: 'none open',
-    statsPeopleLine: '{{active}} active · {{onboarding}} in first access',
+    statsPeopleLine_one: '{{count}} active · {{onboarding}} in first access',
+    statsPeopleLine_other: '{{count}} active · {{onboarding}} in first access',
   },
   people: {
     title: 'People',
