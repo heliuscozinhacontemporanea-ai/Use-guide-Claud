@@ -53,7 +53,7 @@ O painel abre em `/admin` (lazy, P11) com 9 abas: Relatórios, Parceiros, Verifi
 
 1. **O console decide e governa. A configuração armazena. O serviço executa** (o princípio da referência). Nenhuma tela do console calcula dinheiro nem grava direto no banco: ela chama os mesmos UseCases do app, que já validam tudo.
 2. **Tudo que alguém precisa olhar vira caso.** Cada caso tem tipo, fila, prazo, dono, histórico e decisão com motivo. Reclamação, contestação, falha de reembolso, verificação, denúncia, pedido de titular e pedido de acesso seguem o mesmo ciclo.
-3. **Papel é o que a pessoa pode fazer. Grupo é quem recebe o papel.** Os papéis são definidos no código, com permissões fechadas. O console só concede: dá um papel a um grupo, com escopo (filas, idiomas, destinos) e validade.
+3. **Papel é o que a pessoa pode fazer. Grupo é quem recebe o papel.** Os papéis são definidos no código, com permissões fechadas. O console só concede: dá um papel a um grupo, com escopo (filas, idiomas, destinos). A concessão não tem validade; a revisão trimestral confirma ou tira (D45).
 4. **Menor privilégio e quatro olhos.** Cada pessoa vê só as ferramentas do seu papel. Dinheiro acima da alçada, papéis, configuração e suspensões precisam de uma segunda pessoa, e ninguém aprova o que ele mesmo propôs.
 5. **Tudo fica na Auditoria.** Fica registrada cada ação, com quem, o quê, o alvo, o motivo e a hora, e também cada abertura de ficha com dado pessoal.
 6. **Dado pessoal mascarado por padrão.** Revelar um campo é exceção, de um papel só, com motivo e tempo curto. CPF e CNPJ nunca aparecem inteiros.
@@ -101,7 +101,7 @@ Cada ferramenta tem o nome da função que cumpre, como fazem o Stripe, o Zendes
 |---|---|---|
 | **Pessoa da equipe** | Conta própria da equipe, separada de qualquer conta de comprador ou parceiro (regra 7), com segunda etapa obrigatória (regra 5) | Equipe · EQ2, EQ3 |
 | **Organização** | O Use Guide ou um fornecedor contratado (atendimento terceirizado, tradução). Tem um teto de papéis definido em contrato | EQ13 |
-| **Grupo** | Um papel, um escopo, um dono e uma validade. Quem entra no grupo recebe o papel | EQ4, EQ5 |
+| **Grupo** | Um papel, um escopo e um dono. Quem entra no grupo recebe o papel | EQ4, EQ5 |
 | **Papel** | Conjunto fechado de permissões, definido no código (seção 4.3). O console não cria papel, só concede | EQ6, EQ7 |
 | **Escopo** | Até onde o papel vale: filas, idiomas, destinos e organização | EQ5, EQ8 |
 | **Alçada** | O valor máximo que o papel decide sozinho (seção 4.6) | CF3 |
@@ -124,33 +124,33 @@ A camada 4 não fica "acima" da 3 para os casos: ela é transversal. Um caso de 
 
 ### 4.3. Catálogo de papéis
 
-Validade é o tempo até a concessão vencer. A revisão trimestral (seção 6.1, passo 6) renova ou remove.
+A concessão não tem validade (D45, 2026-12-13): a revisão trimestral (seção 6.1, passo 6) confirma ou tira cada uma. Só o acesso temporário (cobertura, teste, fornecedor) tem data de fim, escolhida na entrada.
 
-| Papel | Camada | O que faz | Ferramentas | Alçada | Passa adiante para | Concede → aprova | Validade | Exige |
-|---|---|---|---|---|---|---|---|---|
-| **Atendimento 1** | 1 | Casos de compra e contato: ingresso não chegou, cobrança, cancelamento, transferência e reclamação. Responde na conversa do caso, pede informação e decide reembolso | Início, Casos, Busca (com caso), Procedimentos, Comunicação (usar), Qualidade (a própria) | reembolso até R$ 500 | Atendimento 2, Analista de confiança, Analista financeiro | dono do grupo → sem segunda aprovação (o Administrador de acesso é avisado) | 180 dias | treinamento do papel |
-| **Moderação** | 1 | Denúncias: mantém ou remove a resposta denunciada, com motivo | Início, Casos, Confiança (Denúncias), Busca (com caso), Procedimentos | — | Líder de confiança, Jurídico | dono do grupo → sem segunda aprovação | 180 dias | treinamento do papel |
-| **Editor de catálogo** | 1 | Cria e edita anúncios, eventos, dicas e destinos do Use Guide | Início, Catálogo, Busca (catálogo), Procedimentos | — | Líder de catálogo | dono do grupo → sem segunda aprovação | 180 dias | treinamento do papel |
-| **Atendimento 2** | 2 | Casos difíceis e de valor maior, "Prestador não veio", reabertos | as do Atendimento 1 | reembolso até R$ 2.000 | Líder de atendimento, Analista de confiança, Analista financeiro, Jurídico | dono do grupo → Administrador de acesso | 180 dias | treinamento do papel |
-| **Analista de confiança** | 2 | Sinais, verificações, "Assumir anúncio", lista de observação, bloquear comprador por fraude confirmada e propor suspensão | Início, Casos, Confiança, Busca, Procedimentos | — | Líder de confiança, Jurídico, Privacidade | dono do grupo → Administrador de acesso | 180 dias | treinamento do papel |
-| **Analista financeiro** | 2 | Repasses (consulta), dívidas, reembolso que falhou, contestações (pacote de provas) e conciliação | Início, Financeiro, Casos, Busca, Procedimentos | perdoar dívida até R$ 200 | Aprovador financeiro | dono do grupo → Responsável | 90 dias | treinamento do papel |
-| **Parcerias** | 2 | Casos de parceiro (dúvidas do painel, Stripe), força maior, cadastros parados e avisos a um parceiro | Início, Casos, Parceiros, Busca, Comunicação (um parceiro), Procedimentos | cancelar multa por força maior até R$ 2.000 | Líder de parcerias, Analista de confiança, Analista financeiro | dono do grupo → Administrador de acesso | 180 dias | treinamento do papel |
-| **Líder de atendimento** | 3 | Dono dos grupos de atendimento: atribui casos, aprova reembolso, concede Atendimento 1 e pede Atendimento 2 | as do Atendimento 2, Turnos, Qualidade, Relatórios (atendimento), Equipe (os próprios grupos), Auditoria (a área) | até R$ 5.000 | Aprovador financeiro, Responsável | Administrador de acesso → Responsável | 180 dias | treinamento de líder |
-| **Líder de confiança** | 3 | Aprova suspensão com vendas futuras, decide denúncias que subiram e desbloqueios, e é dono dos grupos de confiança e moderação | Confiança, Casos, Busca, Qualidade, Equipe (os próprios grupos), Auditoria (a área) | — | Jurídico, Privacidade, Responsável | Administrador de acesso → Responsável | 180 dias | treinamento de líder |
-| **Aprovador financeiro** | 3 | Aprova reembolso, perdão de dívida e cancelamento de multa acima das alçadas. Junto com o Responsável, aprova mudança de preço de plano | Financeiro, Casos (aprovações), Busca, Parceiros (planos), Auditoria (a área) | sem teto; segunda pessoa a partir de R$ 20.000 | Responsável | Administrador de acesso → Responsável | 90 dias | treinamento do papel |
-| **Líder de parcerias** | 3 | Aprova força maior acima da alçada, é dono dos grupos de parcerias e propõe mudança de plano | Parceiros, Casos, Busca, Qualidade, Equipe (os próprios grupos), Auditoria (a área) | cancelar multa até R$ 5.000 | Aprovador financeiro, Responsável | Administrador de acesso → Responsável | 180 dias | treinamento de líder |
-| **Líder de catálogo** | 3 | Aprova destaques, destinos novos e mudanças em massa no catálogo | Catálogo, Relatórios (catálogo), Equipe (os próprios grupos) | — | Responsável | Administrador de acesso → Responsável | 180 dias | treinamento de líder |
-| **Líder de comunicação** | 3 | Aprova avisos para vários parceiros ou para todos e respostas prontas novas | Comunicação, Equipe (os próprios grupos) | — | Responsável | Administrador de acesso → Responsável | 180 dias | treinamento de líder |
-| **Administrador de acesso** | 4 | Aprova pedidos de papel, convida, desliga, organiza a revisão trimestral e confirma o acesso de emergência. Nunca concede a si | Equipe, Auditoria (acesso) | — | Responsável | Responsável → segunda pessoa (outro Administrador de acesso ou o Responsável) | 90 dias | treinamento do papel |
-| **Privacidade (encarregado, DPO)** | 4 | Pedidos de titulares, incidentes com dado pessoal, revelar dado (regra 6), leituras fora do padrão e aprovação de exportação com dado pessoal | Privacidade, Busca (revelar), Auditoria (leituras), Relatórios (aprovar exportação) | — | Jurídico, Responsável | Responsável → segunda pessoa | 90 dias | LGPD avançado |
-| **Jurídico** | 4 | Pedidos de autoridade (base legal), casos com Procon, processo ou imprensa | Privacidade (autoridades), Casos (casos encaminhados), Busca (com caso) | — | Responsável | Responsável → segunda pessoa | 90 dias | treinamento do papel |
-| **Auditor** | 4 | Lê a Auditoria inteira e exporta. Lê casos e decisões, sem decidir nada | Auditoria, Casos (leitura), Configurações (leitura), Equipe (leitura) | — | Responsável | Responsável → segunda pessoa | 90 dias | treinamento do papel |
-| **Dados** | 4 | Relatórios e exportações sem dado pessoal. Com dado pessoal, só com a aprovação da Privacidade | Relatórios | — | Privacidade | Responsável → segunda pessoa | 90 dias | LGPD avançado |
-| **Operação técnica** | 4 | Saúde do sistema, reprocessar webhook, rodar job sem dinheiro e incidentes | Sistema, Auditoria (técnico) | — | Privacidade (se houver dado pessoal), Responsável | Responsável → segunda pessoa | 90 dias | treinamento do papel |
-| **Qualidade** | 4 | Revisa a amostra de casos e escreve e atualiza os procedimentos (o líder da área aprova a nova versão) | Qualidade, Procedimentos (editar), Casos (leitura) | — | líder da área | Administrador de acesso → Responsável | 180 dias | treinamento do papel |
-| **Planejamento** | 4 | Turnos e regras de distribuição (a mudança passa por Configurações) | Turnos, Relatórios (filas) | — | líder da área | Administrador de acesso → Responsável | 180 dias | treinamento do papel |
-| **Comunicação** | 4 | Escreve avisos e respostas prontas (o Líder de comunicação aprova os amplos) | Comunicação | — | Líder de comunicação | dono do grupo → Administrador de acesso | 180 dias | treinamento do papel |
-| **Responsável do produto** | — | Tudo. É o único papel fora do console: claim `admin`, dada por script auditado (regra 1) | todas | sem teto | — | script operacional | — | segunda etapa |
+| Papel | Camada | O que faz | Ferramentas | Alçada | Passa adiante para | Concede → aprova | Exige |
+|---|---|---|---|---|---|---|---|
+| **Atendimento 1** | 1 | Casos de compra e contato: ingresso não chegou, cobrança, cancelamento, transferência e reclamação. Responde na conversa do caso, pede informação e decide reembolso | Início, Casos, Busca (com caso), Procedimentos, Comunicação (usar), Qualidade (a própria) | reembolso até R$ 500 | Atendimento 2, Analista de confiança, Analista financeiro | dono do grupo → sem segunda aprovação (o Administrador de acesso é avisado) | treinamento do papel |
+| **Moderação** | 1 | Denúncias: mantém ou remove a resposta denunciada, com motivo | Início, Casos, Confiança (Denúncias), Busca (com caso), Procedimentos | — | Líder de confiança, Jurídico | dono do grupo → sem segunda aprovação | treinamento do papel |
+| **Editor de catálogo** | 1 | Cria e edita anúncios, eventos, dicas e destinos do Use Guide | Início, Catálogo, Busca (catálogo), Procedimentos | — | Líder de catálogo | dono do grupo → sem segunda aprovação | treinamento do papel |
+| **Atendimento 2** | 2 | Casos difíceis e de valor maior, "Prestador não veio", reabertos | as do Atendimento 1 | reembolso até R$ 2.000 | Líder de atendimento, Analista de confiança, Analista financeiro, Jurídico | dono do grupo → Administrador de acesso | treinamento do papel |
+| **Analista de confiança** | 2 | Sinais, verificações, "Assumir anúncio", lista de observação, bloquear comprador por fraude confirmada e propor suspensão | Início, Casos, Confiança, Busca, Procedimentos | — | Líder de confiança, Jurídico, Privacidade | dono do grupo → Administrador de acesso | treinamento do papel |
+| **Analista financeiro** | 2 | Repasses (consulta), dívidas, reembolso que falhou, contestações (pacote de provas) e conciliação | Início, Financeiro, Casos, Busca, Procedimentos | perdoar dívida até R$ 200 | Aprovador financeiro | dono do grupo → Responsável | treinamento do papel |
+| **Parcerias** | 2 | Casos de parceiro (dúvidas do painel, Stripe), força maior, cadastros parados e avisos a um parceiro | Início, Casos, Parceiros, Busca, Comunicação (um parceiro), Procedimentos | cancelar multa por força maior até R$ 2.000 | Líder de parcerias, Analista de confiança, Analista financeiro | dono do grupo → Administrador de acesso | treinamento do papel |
+| **Líder de atendimento** | 3 | Dono dos grupos de atendimento: atribui casos, aprova reembolso, concede Atendimento 1 e pede Atendimento 2 | as do Atendimento 2, Turnos, Qualidade, Relatórios (atendimento), Equipe (os próprios grupos), Auditoria (a área) | até R$ 5.000 | Aprovador financeiro, Responsável | Administrador de acesso → Responsável | treinamento de líder |
+| **Líder de confiança** | 3 | Aprova suspensão com vendas futuras, decide denúncias que subiram e desbloqueios, e é dono dos grupos de confiança e moderação | Confiança, Casos, Busca, Qualidade, Equipe (os próprios grupos), Auditoria (a área) | — | Jurídico, Privacidade, Responsável | Administrador de acesso → Responsável | treinamento de líder |
+| **Aprovador financeiro** | 3 | Aprova reembolso, perdão de dívida e cancelamento de multa acima das alçadas. Junto com o Responsável, aprova mudança de preço de plano | Financeiro, Casos (aprovações), Busca, Parceiros (planos), Auditoria (a área) | sem teto; segunda pessoa a partir de R$ 20.000 | Responsável | Administrador de acesso → Responsável | treinamento do papel |
+| **Líder de parcerias** | 3 | Aprova força maior acima da alçada, é dono dos grupos de parcerias e propõe mudança de plano | Parceiros, Casos, Busca, Qualidade, Equipe (os próprios grupos), Auditoria (a área) | cancelar multa até R$ 5.000 | Aprovador financeiro, Responsável | Administrador de acesso → Responsável | treinamento de líder |
+| **Líder de catálogo** | 3 | Aprova destaques, destinos novos e mudanças em massa no catálogo | Catálogo, Relatórios (catálogo), Equipe (os próprios grupos) | — | Responsável | Administrador de acesso → Responsável | treinamento de líder |
+| **Líder de comunicação** | 3 | Aprova avisos para vários parceiros ou para todos e respostas prontas novas | Comunicação, Equipe (os próprios grupos) | — | Responsável | Administrador de acesso → Responsável | treinamento de líder |
+| **Administrador de acesso** | 4 | Aprova pedidos de papel, convida, desliga, organiza a revisão trimestral e confirma o acesso de emergência. Nunca concede a si | Equipe, Auditoria (acesso) | — | Responsável | Responsável → segunda pessoa (outro Administrador de acesso ou o Responsável) | treinamento do papel |
+| **Privacidade (encarregado, DPO)** | 4 | Pedidos de titulares, incidentes com dado pessoal, revelar dado (regra 6), leituras fora do padrão e aprovação de exportação com dado pessoal | Privacidade, Busca (revelar), Auditoria (leituras), Relatórios (aprovar exportação) | — | Jurídico, Responsável | Responsável → segunda pessoa | LGPD avançado |
+| **Jurídico** | 4 | Pedidos de autoridade (base legal), casos com Procon, processo ou imprensa | Privacidade (autoridades), Casos (casos encaminhados), Busca (com caso) | — | Responsável | Responsável → segunda pessoa | treinamento do papel |
+| **Auditor** | 4 | Lê a Auditoria inteira e exporta. Lê casos e decisões, sem decidir nada | Auditoria, Casos (leitura), Configurações (leitura), Equipe (leitura) | — | Responsável | Responsável → segunda pessoa | treinamento do papel |
+| **Dados** | 4 | Relatórios e exportações sem dado pessoal. Com dado pessoal, só com a aprovação da Privacidade | Relatórios | — | Privacidade | Responsável → segunda pessoa | LGPD avançado |
+| **Operação técnica** | 4 | Saúde do sistema, reprocessar webhook, rodar job sem dinheiro e incidentes | Sistema, Auditoria (técnico) | — | Privacidade (se houver dado pessoal), Responsável | Responsável → segunda pessoa | treinamento do papel |
+| **Qualidade** | 4 | Revisa a amostra de casos e escreve e atualiza os procedimentos (o líder da área aprova a nova versão) | Qualidade, Procedimentos (editar), Casos (leitura) | — | líder da área | Administrador de acesso → Responsável | treinamento do papel |
+| **Planejamento** | 4 | Turnos e regras de distribuição (a mudança passa por Configurações) | Turnos, Relatórios (filas) | — | líder da área | Administrador de acesso → Responsável | treinamento do papel |
+| **Comunicação** | 4 | Escreve avisos e respostas prontas (o Líder de comunicação aprova os amplos) | Comunicação | — | Líder de comunicação | dono do grupo → Administrador de acesso | treinamento do papel |
+| **Responsável do produto** | — | Tudo. É o único papel fora do console: claim `admin`, dada por script auditado (regra 1) | todas | sem teto | — | script operacional | segunda etapa |
 
 Todo papel exige ainda o termo de confidencialidade, o treinamento de LGPD para a equipe (anual) e a segunda etapa ativa (EN3, EN4).
 
@@ -325,8 +325,8 @@ Como funciona:
 2. **Primeiro acesso** (EN1 a EN4): a pessoa cria a senha, ativa a segunda etapa com app autenticador (TOTP, sem SMS), aceita o termo de confidencialidade e faz o treinamento de LGPD e o do papel. Também declara as contas e os negócios dela. Só depois disso as filas abrem.
 3. **Papel pelo grupo** (EQ5): entrar no grupo dá o papel, com o escopo do grupo. Camada 1 é concedida pelo dono do grupo; da camada 2 em diante, com aprovação (seção 4.3).
 4. **Uso diário:** status, turno (Turnos) e os casos. Cada ação fica na Auditoria.
-5. **Mudança de papel** (EQ8, EQ9): quem quer mais acesso pede para si, ou o dono do grupo pede por alguém, com papel, escopo, prazo e motivo. O pedido vai para quem aprova aquele papel. Quem muda de grupo perde na hora os papéis do grupo anterior, sem esperar a revisão.
-6. **Revisão trimestral** (EQ11): cada dono de grupo confirma ou remove cada pessoa. O que não for revisado até o fim da campanha vence sozinho. Concessão sem uso há 30 dias aparece destacada.
+5. **Mudança de papel** (EQ8, EQ9): quem quer mais acesso pede para si, ou o dono do grupo pede por alguém, com papel, escopo, motivo e, se for acesso temporário, a data de fim. O pedido vai para quem aprova aquele papel. Quem muda de grupo perde na hora os papéis do grupo anterior, sem esperar a revisão.
+6. **Revisão trimestral** (EQ11): cada dono de grupo confirma ou remove cada pessoa. O que não for revisado até o fim da campanha termina sozinho. Concessão sem uso há 30 dias aparece destacada. Como a concessão não tem validade (D45), a revisão é o único controle periódico: uma versão mínima entra antes do convite à equipe.
 7. **Desligamento** (EQ3b): na hora. A pessoa sai de todos os aparelhos (`revokeRefreshTokens`), perde os papéis, e os casos dela voltam à fila. O histórico fica na Auditoria. Fim de contrato de fornecedor desliga todas as pessoas daquela organização na data.
 8. **Emergência** (EQ12): uma pessoa pede um papel por 1 h, com motivo, e uma segunda pessoa confirma. Não renova. Tudo o que for feito com ele fica destacado na Auditoria e vai para o Responsável.
 
@@ -339,7 +339,7 @@ Como funciona:
 
 ### 6.3. O que a pessoa vê de si
 
-Em "Minha conta" (EN6): status, turno, papéis com validade, contas declaradas, sessões (com "encerrar"), idioma e tema. Na Qualidade (QU3), a própria nota. Na Auditoria, as próprias ações.
+Em "Minha conta" (EN6): status, turno, papéis (com a data de fim, se temporários), contas declaradas, sessões (com "encerrar"), idioma e tema. Na Qualidade (QU3), a própria nota. Na Auditoria, as próprias ações.
 
 ### 6.4. De 1 a 5.000 pessoas
 
@@ -368,7 +368,7 @@ Prancha: `painel-admin/pranchas/01-entrada.png`
 | [EN3](painel-admin/telas/en3-autenticador.png) | Primeiro acesso: ativa a segunda etapa (TOTP, sem SMS) |
 | [EN4](painel-admin/telas/en4-antes.png) | Primeiro acesso: termo, LGPD, treinamento do papel e declaração de conflito de interesse |
 | [EN5](painel-admin/telas/en5-sem-acesso.png) | Ferramenta fora do papel: explica e leva ao pedido de acesso (EQ8) |
-| [EN6](painel-admin/telas/en6-conta.png) | Minha conta: status, turno, papéis com validade, contas declaradas e sessões |
+| [EN6](painel-admin/telas/en6-conta.png) | Minha conta: status, turno, papéis (data de fim só nos temporários), contas declaradas e sessões |
 
 ### 7.2. Início (6)
 
@@ -599,13 +599,13 @@ Prancha: `painel-admin/pranchas/19-equipe.png`
 |---|---|
 | [EQ1](painel-admin/telas/eq1-equipe.png) | Equipe: quem é da equipe, em que grupo, com que papel, e os pedidos de acesso |
 | [EQ2](painel-admin/telas/eq2-pessoas.png) | Pessoas da equipe, por organização |
-| [EQ3](painel-admin/telas/eq3-pessoa.png) | Pessoa da equipe: papéis com escopo e validade, segunda etapa, treinamentos e desligamento |
+| [EQ3](painel-admin/telas/eq3-pessoa.png) | Pessoa da equipe: papéis com escopo (data de fim só nos temporários), segunda etapa, treinamentos e desligamento |
 | [EQ3b](painel-admin/telas/eq3b-desligar.png) | Desligar: revoga sessões (revokeRefreshTokens) e papéis no mesmo instante |
 | [EQ4](painel-admin/telas/eq4-grupos.png) | Grupos: cada grupo tem um papel, um escopo e um dono |
-| [EQ5](painel-admin/telas/eq5-grupo.png) | Grupo: papel, escopo (filas, idiomas, destinos), validade e quem pode pôr pessoas (delegação) |
+| [EQ5](painel-admin/telas/eq5-grupo.png) | Grupo: papel, escopo (filas, idiomas, destinos) e quem pode pôr pessoas (delegação) |
 | [EQ6](painel-admin/telas/eq6-papeis.png) | Papéis por camada; o catálogo completo está na proposta (seção 4) |
 | [EQ7](painel-admin/telas/eq7-papel.png) | Papel: o que pode, alçada, para quem passa adiante, quem concede, quem aprova e por quanto tempo |
-| [EQ8](painel-admin/telas/eq8-pedir.png) | Pedir acesso (para si ou para alguém do grupo): papel, escopo, validade e motivo |
+| [EQ8](painel-admin/telas/eq8-pedir.png) | Pedir acesso (para si ou para alguém do grupo): papel, escopo, motivo e data de fim, se for temporário |
 | [EQ9](painel-admin/telas/eq9-pedidos.png) | Pedidos de acesso para aprovar; emergência no topo |
 | [EQ10](painel-admin/telas/eq10-convidar.png) | Convidar: conta da equipe nasce pelo convite, nunca a partir de uma conta de comprador |
 | [EQ11](painel-admin/telas/eq11-revisao.png) | Revisão de acessos trimestral: o dono do grupo mantém ou remove; sem revisão, expira |
@@ -663,7 +663,7 @@ O domínio `admin` de hoje fica só com os planos de assinatura (`getSubscriptio
 
 | Coleção | O que guarda | Classe (§7.6) |
 |---|---|---|
-| `staffMembers/{uid}` | organização, nome de exibição (primeiro nome e inicial), e-mail de trabalho, status, segunda etapa, treinamentos, contas declaradas (ids), concessões efetivas (papéis, escopos, alçadas e validade, mantidas pelo `staff`) | Confidencial (e-mail) e Interna |
+| `staffMembers/{uid}` | organização, nome de exibição (primeiro nome e inicial), e-mail de trabalho, status, segunda etapa, treinamentos, contas declaradas (ids), concessões efetivas (papéis, escopos, alçadas e a data de fim dos temporários, mantidas pelo `staff`) | Confidencial (e-mail) e Interna |
 | `staffOrgs`, `staffGroups`, `staffGrants`, `staffAccessRequests`, `staffAccessReviews`, `staffBreakGlass` | o modelo da seção 4 | Interna |
 | `staffInbox/{uid}` | só contagens (casos meus, aprovações, encaminhados) e a hora da última mudança. **Leitura pelo próprio** (rule + teste) | Interna, sem PII |
 | `cases/{caseId}` | tipo, origem (`domain`, `refType`, `refId`), fila, estado, prazo em UTC, valor em `MoneyMinor`, idioma, destino, quem atende, uids bloqueados por conflito. Sem nome, e-mail ou texto do cliente | Interna |
@@ -730,7 +730,7 @@ Cada fase é um ou mais PRs, com prints antes do código onde a tela muda. O con
 | **3 · Atendimento** | Busca com fichas e registro de leitura (regra 3), "Pedir ajuda" e conversa no app, "Registrar contato", respostas prontas e Procedimentos | Busca, Comunicação, Procedimentos, AP1 a AP3 |
 | **4 · Confiança, catálogo e parceiros** | Confiança (sinais, observação, suspender, bloquear), Catálogo e Parceiros no lugar das abas antigas. O `/admin` sai | Confiança, Catálogo, Parceiros |
 | **5 · Operação da equipe** | Turnos, Qualidade, Relatórios e Sistema, com teste de carga | Turnos, Qualidade, Relatórios, Sistema |
-| **6 · Governança** | Configurações (configuração versionada), Privacidade, organizações, revisão trimestral e emergência | Configurações, Privacidade, EQ8 a EQ13 |
+| **6 · Governança** | Configurações (configuração versionada), Privacidade, organizações, revisão trimestral completa e emergência (a versão mínima da revisão vem antes do convite à equipe, D45) | Configurações, Privacidade, EQ8 a EQ13 |
 | **7 · Só se aprovados** | Chaves de funções (ponto 11), revelar dado (regra 6), e-mail e WhatsApp integrados (ponto 19) | — |
 
 ## 10. Regras: o que continua e o que muda
@@ -894,7 +894,7 @@ A pesquisa olhou documentação pública, blogs de engenharia, relatórios de ó
 | **Zendesk** | O papel define o que a pessoa pode fazer, e o grupo define para onde o trabalho vai. Há agentes "leves", que só leem e comentam. Também há papéis personalizados, distribuição por habilidade (idioma, local), políticas de prazo (SLA) e respostas prontas (macros). | Papel separado de grupo (seção 4.1), "só lê" (L na seção 4.5), prazo por tipo de caso (seção 5.1) e respostas prontas (CM3). | A distribuição é por fila (tipo, idioma e destino) e não por habilidade. É mais simples para começar. Se o número de filas crescer demais, o idioma e o destino podem virar habilidades, sem mudar os papéis. |
 | **Salesforce** (Service Cloud) | O Omni-Channel distribui por fila ou por habilidade: cada item segue um dos dois modelos. O status do agente (disponível, ocupado) é concedido por conjunto de permissões. | Status Disponível, Pausa e Fora decide quem recebe caso (seção 5.3). | Igual ao modelo por fila. |
 | **Google** (Workspace e Cloud) | Papéis prontos e personalizados, limitados por unidade da organização, com o super admin acima de todos. No Google Cloud, o Access Transparency registra cada acesso da equipe do Google aos dados do cliente, com um código de justificativa. O Access Approval pede que o cliente aprove o acesso antes. | Escopo por fila, idioma, destino e organização (seção 4.1), motivo de lista fechada ao abrir ficha (regra 3) e o Responsável como super admin, só por script (regra 1). | O titular não vê nem aprova o acesso da equipe. Ver é o ponto 22; aprovar antes não cabe num atendimento com prazo. |
-| **Shopify** | Conta de equipe e conta de colaborador (agência): o colaborador pede acesso com um código, a loja escolhe as permissões e o acesso pode expirar. | Fornecedor como organização, com teto de papéis (seção 6.2) e validade em toda concessão (seção 4.3). | Quem aprova é o Use Guide, não o parceiro: a equipe atende o caso, não administra a loja do parceiro. |
+| **Shopify** | Conta de equipe e conta de colaborador (agência): o colaborador pede acesso com um código, a loja escolhe as permissões e o acesso pode expirar. | Fornecedor como organização, com teto de papéis (seção 6.2) e data de fim no acesso de fornecedor (D45). | Quem aprova é o Use Guide, não o parceiro: a equipe atende o caso, não administra a loja do parceiro. |
 | **Meta** (moderação) | A maior parte dos revisores vem de empresas contratadas (Accenture, Cognizant). O conteúdo vai para a equipe com o idioma e o assunto certos e sobe para especialistas internos quando precisa. Conteúdo de alto impacto tem segunda revisão, e os fornecedores passam por auditoria. Em 2026, a Meta anunciou que vai usar menos fornecedores e mais IA. | Camadas (seção 4.2), fornecedor como organização (seção 6.2) e amostra na Qualidade (seção 5.7). | A escala é muito menor, e não há IA (§15.3). |
 | **Normas e boas práticas** (NIST SP 800-53, AWS) | Separação de funções (AC-5), menor privilégio com revisão periódica e registro das funções privilegiadas (AC-6), e ciclo de vida das contas (AC-2). No acesso de emergência da AWS: identidade própria, segunda etapa forte, tempo limitado, alerta e registro. A prática de mercado é revisar a cada 3 meses o acesso privilegiado e a cada 6 ou 12 meses o restante. | Quatro olhos e separação entre acesso e dinheiro (seções 5.5 e 5.6), revisão trimestral (EQ11), validade de 90 dias nos papéis sensíveis e de 180 nos outros (seção 4.3), e emergência de 1 h (EQ12). | Igual. O ponto mais fraco do mercado é quem muda de função e acumula acesso, e esta versão corrige isso (seção 12.3, item 3). |
 

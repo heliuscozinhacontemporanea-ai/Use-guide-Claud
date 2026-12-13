@@ -877,7 +877,7 @@ DESIGN.md: a linha do `FilterPills` entrou na tabela do §7 (autorizada em 2026-
 
 Pedidos do responsável em 2026-12-07: reformular o painel admin a partir da referência do console interno de um marketplace grande de hospedagem, com todas as telas possíveis, pensado para uma equipe de 1 a 5.000 pessoas em que cada grupo recebe o seu papel, com camadas e um jeito claro de passar o trabalho adiante; depois, os nomes reais das ferramentas e a comparação com as grandes plataformas. Proposta na versão 3, em `propostas/painel-admin.md`, com 128 telas e 20 pranchas em `propostas/painel-admin/`. Aprovada com a resposta "Aprovado o recomendado dos 22 pontos, aprovado as alterações de regras".
 
-**O console:** "Console da equipe", em site próprio, com 17 ferramentas com o nome da função, traduzidas nos 3 idiomas (Início, Casos, Busca, Financeiro, Confiança, Catálogo, Parceiros, Comunicação, Procedimentos, Qualidade, Turnos, Relatórios, Sistema, Configurações, Equipe, Auditoria e Privacidade); 22 papéis em 4 camadas, concedidos a grupos com escopo e validade; filas de casos com prazo, passar adiante, aprovação por uma segunda pessoa e Auditoria com motivo e registro de leitura.
+**O console:** "Console da equipe", em site próprio, com 17 ferramentas com o nome da função, traduzidas nos 3 idiomas (Início, Casos, Busca, Financeiro, Confiança, Catálogo, Parceiros, Comunicação, Procedimentos, Qualidade, Turnos, Relatórios, Sistema, Configurações, Equipe, Auditoria e Privacidade); 22 papéis em 4 camadas, concedidos a grupos com escopo e validade (validade trocada pela revisão trimestral na D45); filas de casos com prazo, passar adiante, aprovação por uma segunda pessoa e Auditoria com motivo e registro de leitura.
 
 **Pontos (todos na opção recomendada):**
 
@@ -936,7 +936,7 @@ A fase 0 vai em três partes: **0a** servidor (`staff`, `audit`, `requireStaff`,
 4. **Senha:** de 12 a 128 caracteres, sem regra de composição, como já configurado no locatário.
 5. **"De onde" na Auditoria** (opção B): cada entrada guarda o IP inteiro, o código da sessão (derivado da entrada, sem o token) e o aparelho (navegador e sistema, sem versão), pelo mesmo prazo da entrada (5 anos para decisões e acessos, 1 ano para leituras). O IP é dado Confidencial (§7.6): no console aparece mascarado, e só o papel Privacidade o revela, com motivo, quando essa ferramenta existir (fase 6). Exportar a Auditoria com IP é exportação com dado pessoal (§7.11).
 6. **Servidor na 0b:** o campo "de onde" na entrada da Auditoria; a ficha da pessoa mostra quantas contas ela declarou (a lista só a própria pessoa vê).
-7. **Treinamento do papel:** montado a partir da definição do papel no código (o que pode, para quem passa adiante, quem concede e aprova, validade) mais uma parte comum a todos os papéis; as frases de cada permissão servem também ao EQ7.
+7. **Treinamento do papel:** montado a partir da definição do papel no código (o que pode, para quem passa adiante, quem concede e aprova; a validade saiu na D45) mais uma parte comum a todos os papéis; as frases de cada permissão servem também ao EQ7.
 
 **Textos do primeiro acesso** (termo de confidencialidade e LGPD para a equipe, versão 1, nos 3 idiomas) aprovados como estão em `textos-0b.md`; recomendada a revisão jurídica antes da liberação (mudar só sobe a versão).
 
@@ -955,3 +955,15 @@ A fase 0 vai em três partes: **0a** servidor (`staff`, `audit`, `requireStaff`,
 **Custos da 0c** (páginas oficiais em 2026-12-12): nenhum serviço pago nem fornecedor novo; a mais, até US$ 0,06 por mês (o segredo `STAFF_INVITE_TOKEN_KEY`). O App Check do console soma cerca de 3.500 avaliações por mês com 10 pessoas à cota grátis de 10.000 da organização (acima dela, US$ 8 fixos).
 
 **Incidente de 2026-12-12 (sem dado pessoal):** na conferência 1.1 da 0c, a saída enviada no chat trazia a chave do hash das senhas do locatário da equipe (`hashConfig`), porque o roteiro dizia que ela não tinha segredo. O locatário não tinha contas. Correção: o comando passa a tirar o `hashConfig`, e o locatário é recriado com chave nova, com a herança dos e-mails e a proteção contra enumeração já ligadas, e o antigo é apagado, com confirmação do responsável (AGENTS §7.8, regras 3 e 4; detalhes em `propostas/console-0c.md`, resultado da etapa 1). O responsável conferiu que a chave de hash do projeto (contas do app) é outra e aprovou recriar e apagar (2026-12-12). Locatário novo: `Equipe-dte8x`, com a configuração conferida (e a herança dos e-mails e a proteção contra enumeração ligadas).
+
+## D45 — Concessão sem validade, com revisão trimestral (aprovada em 2026-12-13)
+
+O responsável perguntou se a validade do papel é necessária ou se é trabalho dobrado. A análise mostrou quatro prazos para o mesmo acesso: a validade do papel (90 ou 180 dias), a do grupo (30, 90 ou 180), a revisão trimestral (fase 6) e o treinamento (365 dias). A validade e a revisão fazem o mesmo controle (alguém confirma o acesso, ou ele acaba). A validade por pessoa ainda causava vencimento em massa no meio do turno, para quem entrou na mesma semana, e renovação uma a uma, que o código nem permitia antes de vencer. Aprovada com a resposta "Aprovo tirar a validade e ficar com a revisão trimestral".
+
+1. **A concessão não tem data de fim por padrão.** Saem a validade de cada papel (proposta §4.3) e a do grupo.
+2. **A revisão trimestral (EQ11) é o controle periódico:** o dono de cada grupo confirma ou tira cada pessoa, e a concessão não confirmada até o fim da revisão termina sozinha. Concessão sem uso há 30 dias aparece destacada quando o uso for medido (casos, fase 1).
+3. **Acesso temporário tem data de fim,** escolhida na entrada (convite ou proposta): cobertura de temporada, teste, fornecedor. O acesso de emergência (1 h, fase 6) continua.
+4. **A revisão sai da fase 6:** uma versão mínima entra antes do convite à equipe, porque sem validade ela é o único controle periódico. Os detalhes (calendário, duração, avisos e quem revisa quando o dono falta) vão no protótipo, para aprovação com os prints.
+5. **Continuam:** treinamento do papel e LGPD com 365 dias, termo por versão, desligamento na hora e aprovação de outra pessoa na entrada da camada 2 em diante.
+
+**AGENTS.md, 2026-12-13** (autorizado pelo responsável): no §7.10, "Papéis da equipe", o trecho "O console da equipe concede papéis a grupos, com escopo e validade, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11)." passa a "O console da equipe concede papéis a grupos, com escopo, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11). A cada 3 meses, o dono de cada grupo revisa as concessões, e a que não for confirmada termina. Acesso temporário tem data de fim."
