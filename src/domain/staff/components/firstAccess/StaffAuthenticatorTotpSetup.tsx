@@ -77,7 +77,7 @@ export function StaffAuthenticatorTotpSetup({
           onClick={() => void copy()}
           className="mx-0 shrink-0"
         >
-          <Copy size={18} aria-hidden="true" />
+          <Copy size={20} aria-hidden="true" />
           {t('authenticator.copy')}
         </TextButton>
       </div>
@@ -94,7 +94,7 @@ export function StaffAuthenticatorTotpSetup({
           onClick={() => setQrOpen((open) => !open)}
           className="mt-2 text-left"
         >
-          <QrCode size={18} aria-hidden="true" className="shrink-0" />
+          <QrCode size={20} aria-hidden="true" className="shrink-0" />
           {t(qrOpen ? 'authenticator.hideQr' : 'authenticator.showQr')}
         </TextButton>
       )}
