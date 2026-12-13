@@ -258,7 +258,16 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
 * Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento). Depende do passo 10 da etapa 3.
 
-**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Faltam a 7.2 (prints de Início, Equipe e Auditoria, com "Conta do Responsável criada") e a 7.3 (convite de teste).
+**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Falta a 7.3 (convite de teste), depois do merge do PR #50, para os prints do primeiro acesso já saírem com a tela nova do app autenticador.
+
+**7.2, resultado (2026-12-13, prints do celular do responsável):**
+
+* Início, Equipe, Pessoas, a ficha do Responsável e a Auditoria abrem em `console.useguide.com.br`.
+* A Auditoria tem, na ordem, "Conta do Responsável criada" (a `staff.owner.bootstrap`), "Aceitou o termo" (versão 1), "Concluiu a LGPD" (versão 1), "Atualizou as contas declaradas" e "Concluiu o primeiro acesso".
+* A entrada do script mostra "De onde" e "requestId" vazios, porque o script não passa por requisição. "Guardado até" mostra dez. de 2031 (5 anos, AGENTS §7.5).
+* A ficha mostra a situação "ativa", o termo versão 1, a LGPD válida até dez. de 2027 e o papel "Responsável do produto".
+* Dois textos corrigidos no PR #50: "1 ativas" na Equipe virou "1 ativa" (faltava o singular, também em francês), e a entrada da Auditoria passou a mostrar "Responsável do produto", como no desenho aprovado (AU2), no lugar de "Responsável".
+* Os ícones de filtro encostados uns nos outros na Auditoria são o desenho da D43, não defeito.
 
 **Conferido pelo agente logo depois do deploy (2026-12-12, sem login):**
 
