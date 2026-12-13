@@ -248,6 +248,8 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * Opção C: chamado aberto no suporte do Firebase para tirar a trava. Aguarda o retorno.
 * Opção B (pôr a página padrão do Firebase entre os sites da chave `…C4Pg`): não foi aplicada. Até o suporte responder, os links de senha e de confirmação do app continuam caindo na página padrão, que falha.
 
+**6.2, resultado (2026-12-13):** primeiro acesso concluído, com o link trocado à mão (opção A): senha nova, app autenticador ativado e "Antes de começar" com termo, LGPD e contas. O treinamento não apareceu, como esperado: a linha de treinamento só existe para papel concedido a grupo, e o Responsável não tem papel. O responsável não lembra se a CV3 (confirmar o e-mail) apareceu. Por isso continua sem resposta se a senha nova pelo link confirma o e-mail. Os prints do primeiro acesso não foram tirados; as mesmas telas voltam no convite de teste.
+
 ### Etapa 7 — Conferência final (agente e você)
 
 * O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
@@ -255,6 +257,8 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * `/api/console` recusa quem não está logado e quem não tem App Check.
 * Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
 * Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento). Depende do passo 10 da etapa 3.
+
+**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Faltam a 7.2 (prints de Início, Equipe e Auditoria, com "Conta do Responsável criada") e a 7.3 (convite de teste).
 
 **Conferido pelo agente logo depois do deploy (2026-12-12, sem login):**
 
