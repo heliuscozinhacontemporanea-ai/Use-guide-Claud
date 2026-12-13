@@ -4,7 +4,6 @@ import { StaffActorService } from './staffActorService';
 
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const AT = '2026-12-01T12:00:00.000Z';
-const LATER = '2027-06-01T00:00:00.000Z';
 const NOW_S = NOW.getTime() / 1000;
 
 describe('StaffActorService', () => {
@@ -23,7 +22,7 @@ describe('StaffActorService', () => {
 
   beforeEach(() => {
     store = new InMemoryStaffStore();
-    seedStaffScenario(store, AT, LATER);
+    seedStaffScenario(store, AT);
     service = new StaffActorService(store, () => NOW);
   });
 

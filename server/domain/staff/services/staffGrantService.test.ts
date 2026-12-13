@@ -5,7 +5,6 @@ import { StaffGrantService } from './staffGrantService';
 
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const AT = '2026-12-01T12:00:00.000Z';
-const LATER = '2027-06-01T00:00:00.000Z';
 
 function actorOf(store: InMemoryStaffStore, uid: string, recentSecondFactor = false): StaffActor {
   const member = store.members.get(uid) as StaffMember;
@@ -19,7 +18,7 @@ describe('StaffGrantService', () => {
 
   beforeEach(() => {
     store = new InMemoryStaffStore();
-    seedStaffScenario(store, AT, LATER);
+    seedStaffScenario(store, AT);
     clock = NOW;
     service = new StaffGrantService(store, () => clock);
   });
@@ -32,7 +31,8 @@ describe('StaffGrantService', () => {
     });
     expect(grant.status).toBe('active');
     expect(grant.approvalMode).toBe('none');
-    expect(grant.expiresAt).toBe('2027-06-05T12:00:00.000Z');
+    // Sem data de fim: a revisão trimestral confirma ou tira (D45).
+    expect(grant.endsAt).toBeNull();
     expect(store.members.get('agent')?.grants.map((g) => g.roleId)).toEqual(['support1']);
   });
 
@@ -49,8 +49,7 @@ describe('StaffGrantService', () => {
     const decision = await service.decide(actorOf(store, 'admin1'), grant.id, true);
     expect(decision.selfApproved).toBe(false);
     expect(decision.grant).toMatchObject({ status: 'active', approvalMode: 'secondPerson' });
-    // O grupo vale 60 dias, menos que os 180 do papel.
-    expect(decision.grant.expiresAt).toBe('2027-02-05T12:00:00.000Z');
+    expect(decision.grant.endsAt).toBeNull();
     expect(store.members.get('agent')?.grants.map((g) => g.roleId)).toEqual(['support2']);
   });
 
@@ -163,7 +162,9 @@ describe('StaffGrantService', () => {
           roleId: 'support1',
           groupId: 'g-s1',
           scope: { queues: [], locales: [], destinations: [] },
-          expiresAt: LATER,
+          since: AT,
+          endsAt: null,
+          reviewedAt: null,
         },
       ],
     });
@@ -225,7 +226,7 @@ describe('StaffGrantService', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
-  it('o filtro usa a situação de agora: ativa que passou da validade sai de "ativas"', async () => {
+  it('o filtro usa a situação de agora: ativa que perdeu a revisão sai de "ativas"', async () => {
     const grant = await service.propose(actorOf(store, 'lead1'), {
       uid: 'agent',
       groupId: 'g-s1',
@@ -233,9 +234,146 @@ describe('StaffGrantService', () => {
     });
     const admin = actorOf(store, 'admin1');
     expect((await service.list(admin, { status: 'active' })).map((g) => g.id)).toEqual([grant.id]);
+    // Revisão de março de 2027 sem "Manter": terminou às 23h59 de 14/3 (Brasília).
     clock = new Date('2027-07-01T00:00:00.000Z');
     expect(await service.list(admin, { status: 'active' })).toEqual([]);
     expect((await service.list(admin, { status: 'expired' })).map((g) => g.id)).toEqual([grant.id]);
     expect((await service.list(admin, { uid: 'agent' }))[0]?.status).toBe('expired');
+  });
+
+  describe('acesso temporário e prorrogação (D45)', () => {
+    it('"Até" termina às 23h59 de Brasília do dia, de amanhã até 180 dias', async () => {
+      const actor = actorOf(store, 'lead1');
+      const grant = await service.propose(actor, {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+        endsOn: '2026-12-20',
+      });
+      expect(grant.endsAt).toBe('2026-12-21T02:59:59.999Z');
+      expect(store.members.get('agent')?.grants[0]?.endsAt).toBe('2026-12-21T02:59:59.999Z');
+      for (const endsOn of ['2026-12-07', '2027-06-06', '2026-02-30', '20-12-2026']) {
+        await expect(
+          service.propose(actor, { uid: 'agent', groupId: 'g-s2', reason: 'coverage', endsOn })
+        ).rejects.toMatchObject({ code: 'END_DATE_INVALID' });
+      }
+      await expect(
+        service.propose(actor, {
+          uid: 'agent',
+          groupId: 'g-s2',
+          reason: 'coverage',
+          endsOn: '2027-06-05',
+        })
+      ).resolves.toMatchObject({ status: 'pending', endsAt: '2027-06-06T02:59:59.999Z' });
+    });
+
+    it('a temporária termina sozinha no fim do dia escolhido', async () => {
+      await service.propose(actorOf(store, 'lead1'), {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+        endsOn: '2026-12-20',
+      });
+      const admin = actorOf(store, 'admin1');
+      clock = new Date('2026-12-21T02:59:59.999Z');
+      expect(await service.list(admin, { status: 'active' })).toHaveLength(1);
+      clock = new Date('2026-12-21T03:00:00.000Z');
+      expect(await service.list(admin, { status: 'active' })).toEqual([]);
+    });
+
+    it('prorrogar na camada 1 troca a concessão na hora e encerra a anterior', async () => {
+      const actor = actorOf(store, 'lead1');
+      const first = await service.propose(actor, {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+        endsOn: '2026-12-20',
+      });
+      await expect(
+        service.propose(actor, {
+          uid: 'agent',
+          groupId: 'g-s1',
+          reason: 'coverage',
+          endsOn: '2026-12-20',
+        })
+      ).rejects.toMatchObject({ code: 'END_DATE_INVALID' });
+
+      const extension = await service.propose(actor, {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+        endsOn: '2027-01-31',
+      });
+      expect(extension).toMatchObject({ status: 'active', replacesGrantId: first.id });
+      expect(store.grants.get(first.id)).toMatchObject({ status: 'revoked', endedBy: 'lead1' });
+      expect(store.members.get('agent')?.grants).toEqual([
+        expect.objectContaining({ grantId: extension.id, endsAt: '2027-02-01T02:59:59.999Z' }),
+      ]);
+
+      // Sem data de fim também é prorrogar; depois disso, não há o que prorrogar.
+      const permanent = await service.propose(actor, {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+      });
+      expect(permanent).toMatchObject({ endsAt: null, replacesGrantId: extension.id });
+      await expect(
+        service.propose(actor, {
+          uid: 'agent',
+          groupId: 'g-s1',
+          reason: 'coverage',
+          endsOn: '2027-03-01',
+        })
+      ).rejects.toMatchObject({ code: 'GRANT_ALREADY_ACTIVE' });
+    });
+
+    it('prorrogar na camada 2 mantém a anterior até a aprovação', async () => {
+      const first = await service.propose(actorOf(store, 'lead1'), {
+        uid: 'agent',
+        groupId: 'g-s2',
+        reason: 'coverage',
+        endsOn: '2026-12-20',
+      });
+      await service.decide(actorOf(store, 'admin1'), first.id, true);
+      const extension = await service.propose(actorOf(store, 'lead1'), {
+        uid: 'agent',
+        groupId: 'g-s2',
+        reason: 'coverage',
+        endsOn: '2027-01-31',
+      });
+      expect(extension).toMatchObject({ status: 'pending', replacesGrantId: first.id });
+      expect(store.grants.get(first.id)?.status).toBe('active');
+      await expect(
+        service.propose(actorOf(store, 'lead1'), {
+          uid: 'agent',
+          groupId: 'g-s2',
+          reason: 'coverage',
+          endsOn: '2027-02-28',
+        })
+      ).rejects.toMatchObject({ code: 'GRANT_ALREADY_PENDING' });
+
+      await service.decide(actorOf(store, 'admin1'), extension.id, true);
+      expect(store.grants.get(first.id)).toMatchObject({ status: 'revoked', endedBy: 'admin1' });
+      expect(store.members.get('agent')?.grants.map((g) => g.grantId)).toEqual([extension.id]);
+    });
+
+    it('a temporária que já terminou não é prorrogada: a proposta é nova', async () => {
+      const first = await service.propose(actorOf(store, 'lead1'), {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+        endsOn: '2026-12-20',
+      });
+      clock = new Date('2026-12-22T12:00:00.000Z');
+      const again = await service.propose(actorOf(store, 'lead1'), {
+        uid: 'agent',
+        groupId: 'g-s1',
+        reason: 'coverage',
+      });
+      expect(again.replacesGrantId).toBeNull();
+      // O fim da anterior fica para o job gravar.
+      expect(store.grants.get(first.id)?.status).toBe('active');
+      expect(store.members.get('agent')?.grants.map((g) => g.grantId)).toEqual([again.id]);
+    });
   });
 });

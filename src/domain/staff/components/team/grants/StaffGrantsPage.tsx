@@ -14,7 +14,7 @@ import { useStaffDecisionQueue } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe, StaffGrantView } from '../../../types/staffConsole';
 import { formatStaffDeadline } from '../../../utils/formatStaffDeadline';
 import { staffCan } from '../../../utils/staffCan';
-import { formatStaffDate } from '../../../utils/staffDates';
+import { formatStaffShortDate } from '../../../utils/staffDates';
 import { StaffNote } from '../../layout/StaffNote';
 import { StaffPage } from '../../layout/StaffPage';
 import { type StaffGrantsTab, staffConsolePages } from '../staffConsolePages';
@@ -115,7 +115,23 @@ function ForYou({ me }: { me: ConsoleMe }) {
 
 function Listed({ me, tab }: { me: ConsoleMe; tab: 'active' | 'ended' }) {
   const { t, i18n } = useTranslation();
+  const locale = i18n.language;
   const nameOf = useStaffNames(me);
+  // Desde quando vale; o temporário mostra até quando (D45).
+  const activeLine = (grant: StaffGrantView) => {
+    const role = t(`roleNames.${grant.roleId}`);
+    return grant.endsAt
+      ? t('grants.activeLineTemporary', { role, date: formatStaffShortDate(grant.endsAt, locale) })
+      : t('grants.activeLine', {
+          role,
+          date: formatStaffShortDate(grant.decidedAt ?? grant.proposedAt, locale),
+        });
+  };
+  const endedLine = (grant: StaffGrantView) =>
+    t('grants.endedLine', {
+      role: t(`roleNames.${grant.roleId}`),
+      status: t(`grants.endedStatus.${grant.status}`, { defaultValue: grant.status }),
+    });
   const list = useAsyncData(`grants:${tab}`, () =>
     tab === 'active' ? listStaffGrantsUseCase({ status: 'active' }) : listEndedGrants()
   );
@@ -133,17 +149,7 @@ function Listed({ me, tab }: { me: ConsoleMe; tab: 'active' | 'ended' }) {
     <ListCard label={t('grants.title')}>
       {list.data.map((grant) => {
         const name = nameOf(grant.uid);
-        const role = t(`roleNames.${grant.roleId}`);
-        const sub =
-          grant.status === 'active' && grant.expiresAt
-            ? t('grants.activeLine', {
-                role,
-                date: formatStaffDate(grant.expiresAt, i18n.language),
-              })
-            : t('grants.endedLine', {
-                role,
-                status: t(`grants.endedStatus.${grant.status}`, { defaultValue: grant.status }),
-              });
+        const sub = grant.status === 'active' ? activeLine(grant) : endedLine(grant);
         return (
           <CardRow
             key={grant.id}

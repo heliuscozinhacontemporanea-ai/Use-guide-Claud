@@ -11,6 +11,11 @@ export {
   STAFF_DECLARED_ACCOUNTS_MAX,
   type StaffOnboardingStep,
 } from './services/staffMemberService';
+export type {
+  ClosedStaffGrant,
+  StaffReviewItem,
+  StaffReviewView,
+} from './services/staffReviewService';
 export {
   type StaffTargetLabel,
   type StaffTargetRef,
@@ -22,10 +27,12 @@ export {
   GRANT_APPROVAL_REASONS,
   GRANT_PROPOSAL_REASONS,
   GRANT_REJECTION_REASONS,
+  GRANT_REVIEW_REASONS,
   GRANT_REVOCATION_REASONS,
   type GrantApprovalReason,
   type GrantProposalReason,
   type GrantRejectionReason,
+  type GrantReviewReason,
   type GrantRevocationReason,
   INVITE_REVOCATION_REASONS,
   type InviteRevocationReason,
@@ -43,6 +50,7 @@ export {
   STAFF_DISPLAY_NAME_MAX,
   STAFF_DISPLAY_NAME_PATTERN,
   STAFF_ONBOARDING_VERSIONS,
+  STAFF_SYSTEM_UID,
   type StaffActor,
   type StaffGrant,
   type StaffGrantStatus,
@@ -52,9 +60,11 @@ export {
   type StaffMember,
   type StaffMemberStatus,
   type StaffScope,
+  USE_GUIDE_ORG_ID,
 } from './types/staffTypes';
 export { acceptStaffInviteUseCase } from './usecases/acceptStaffInviteUseCase';
 export { bootstrapStaffOwnerUseCase } from './usecases/bootstrapStaffOwnerUseCase';
+export { closeEndedStaffGrantsUseCase } from './usecases/closeEndedStaffGrantsUseCase';
 export { completeStaffOnboardingStepUseCase } from './usecases/completeStaffOnboardingStepUseCase';
 export { createStaffGroupUseCase } from './usecases/createStaffGroupUseCase';
 export { createStaffInviteUseCase } from './usecases/createStaffInviteUseCase';
@@ -64,11 +74,13 @@ export { getStaffGroupUseCase } from './usecases/getStaffGroupUseCase';
 export { getStaffMemberNamesUseCase } from './usecases/getStaffMemberNamesUseCase';
 export { getStaffMemberUseCase } from './usecases/getStaffMemberUseCase';
 export { getStaffTargetLabelsUseCase } from './usecases/getStaffTargetLabelsUseCase';
+export { keepStaffGrantUseCase } from './usecases/keepStaffGrantUseCase';
 export { listOwnStaffGroupsUseCase } from './usecases/listOwnStaffGroupsUseCase';
 export { listStaffGrantsUseCase } from './usecases/listStaffGrantsUseCase';
 export { listStaffGroupsUseCase } from './usecases/listStaffGroupsUseCase';
 export { listStaffInvitesUseCase } from './usecases/listStaffInvitesUseCase';
 export { listStaffMembersUseCase } from './usecases/listStaffMembersUseCase';
+export { listStaffReviewUseCase } from './usecases/listStaffReviewUseCase';
 export { listStaffRolesUseCase } from './usecases/listStaffRolesUseCase';
 export { offboardStaffMemberUseCase } from './usecases/offboardStaffMemberUseCase';
 export { proposeStaffGrantUseCase } from './usecases/proposeStaffGrantUseCase';
@@ -83,3 +95,4 @@ export {
   onboardingStatusOf,
   type StaffOnboardingStatus,
 } from './utils/staffAccess';
+export { isGrantCurrent as isStaffGrantCurrent } from './utils/staffReview';

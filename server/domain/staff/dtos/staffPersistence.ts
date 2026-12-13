@@ -55,7 +55,9 @@ function effectiveGrant(value: unknown): EffectiveGrant | null {
     roleId: data.roleId,
     groupId: text(data.groupId),
     scope: scopeFromDoc(data.scope),
-    expiresAt: text(data.expiresAt),
+    since: text(data.since),
+    endsAt: textOrNull(data.endsAt),
+    reviewedAt: textOrNull(data.reviewedAt),
   };
 }
 
@@ -113,7 +115,6 @@ export function groupFromDoc(id: string, data: Doc): StaffGroup {
     scope: scopeFromDoc(data.scope),
     ownerUid: text(data.ownerUid),
     orgId: text(data.orgId),
-    validityDays: typeof data.validityDays === 'number' ? data.validityDays : 0,
     createdBy: text(data.createdBy),
     createdAt: text(data.createdAt),
     updatedAt: text(data.updatedAt),
@@ -150,7 +151,10 @@ export function grantFromDoc(id: string, data: Doc): StaffGrant {
             'secondPerson'
           ),
     approvalDeadline: textOrNull(data.approvalDeadline),
-    expiresAt: textOrNull(data.expiresAt),
+    endsAt: textOrNull(data.endsAt),
+    reviewedAt: textOrNull(data.reviewedAt),
+    reviewedBy: textOrNull(data.reviewedBy),
+    replacesGrantId: textOrNull(data.replacesGrantId),
     endedBy: textOrNull(data.endedBy),
     endedAt: textOrNull(data.endedAt),
   };
@@ -169,6 +173,7 @@ export function inviteFromDoc(id: string, data: Doc): StaffInvite {
     orgId: text(data.orgId),
     groupId: text(data.groupId),
     roleId: roleId(data.roleId),
+    endsAt: textOrNull(data.endsAt),
     status: oneOf<StaffInviteStatus>(data.status, ['pending', 'accepted', 'revoked'], 'revoked'),
     invitedBy: text(data.invitedBy),
     createdAt: text(data.createdAt),

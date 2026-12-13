@@ -20,6 +20,7 @@ import type {
   StaffMemberStatus,
   StaffMemberView,
   StaffPage,
+  StaffReviewView,
   StaffRoleView,
 } from '../types/staffConsole';
 
@@ -127,5 +128,13 @@ export class HttpStaffConsoleApi implements StaffConsoleApiPort {
 
   revokeGrant(id: string, decision: StaffDecision<GrantRevocationReason>): Promise<StaffGrantView> {
     return staffApiRequest(at('/grants', id, '/revoke'), jsonBody('POST', decision));
+  }
+
+  getReview(): Promise<StaffReviewView> {
+    return staffApiRequest('/review');
+  }
+
+  keepGrant(grantId: string): Promise<StaffGrantView> {
+    return staffApiRequest(at('/review', grantId, '/keep'), { method: 'POST' });
   }
 }

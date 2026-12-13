@@ -133,7 +133,9 @@ describe('Equipe (EQ1–EQ10c)', () => {
             roleId: 'support1',
             groupId: 'group-0',
             scope: { queues: [], locales: ['pt-BR'], destinations: [] },
-            expiresAt: '2027-06-06T12:00:00.000Z',
+            since: '2026-12-08T12:00:00.000Z',
+            endsAt: null,
+            reviewedAt: null,
             trainedAt: '2026-12-08T12:00:00.000Z',
           },
         ],
@@ -288,7 +290,7 @@ describe('Equipe (EQ1–EQ10c)', () => {
     expect(JSON.stringify(window.history.state)).not.toContain('token');
   });
 
-  it('EQ5b: grupo novo com papel, idiomas, dono e validade; abre a página do grupo', async () => {
+  it('EQ5b: grupo novo com papel, idiomas e dono, sem validade; abre a página do grupo', async () => {
     renderTeam(me);
     await click(await button(/^Grupos/));
     await click(await button('Novo grupo'));
@@ -296,7 +298,6 @@ describe('Equipe (EQ1–EQ10c)', () => {
     fireEvent.change(screen.getByLabelText('Papel'), { target: { value: 'support1' } });
     await click(screen.getByRole('checkbox', { name: 'en' }));
     await click(screen.getByRole('checkbox', { name: 'fr' }));
-    await click(screen.getByRole('radio', { name: '90 dias' }));
     await click(screen.getByRole('button', { name: 'Criar grupo' }));
     await waitFor(() =>
       expect(fakes.api.writes).toEqual([
@@ -307,13 +308,204 @@ describe('Equipe (EQ1–EQ10c)', () => {
             roleId: 'support1',
             scope: { queues: [], locales: ['pt-BR'], destinations: [] },
             ownerUid: me.member.uid,
-            validityDays: 90,
           },
         },
       ])
     );
     await waitFor(() =>
       expect(staffConsolePages.getPages().at(-1)).toEqual({ view: 'group', groupId: 'group-new-1' })
+    );
+  });
+});
+
+describe('acesso temporário e revisão trimestral (D45)', () => {
+  let me: ConsoleMe;
+  // 10 de dezembro de 2026, 10:00 em Brasília: a revisão de dezembro está aberta até o dia 14.
+  const NOW = new Date('2026-12-10T13:00:00.000Z');
+  const reviewItem = (grantId: string, uid: string, displayName: string, kept = false) => ({
+    grantId,
+    uid,
+    displayName,
+    groupId: 'group-0',
+    groupName: 'Atendimento pt-BR',
+    roleId: 'support1' as const,
+    since: '2026-09-02T12:00:00.000Z',
+    endsAt: null,
+    kept,
+    trainingCurrent: true,
+  });
+
+  beforeAll(async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    await consoleI18nReady;
+    await consoleI18n.changeLanguage('pt-BR');
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    fakes.session = new Session();
+    fakes.api = new Api();
+    fakes.toasts.length = 0;
+    me = accessAdmin();
+    fakes.api.me = me;
+    fakes.api.roles = [
+      staffRoleView('support1'),
+      { ...staffRoleView('accessAdmin'), permissions: ACCESS_ADMIN },
+    ];
+    fakes.api.groups = [staffGroupView({ ownerUid: me.member.uid })];
+    fakes.api.members = [
+      { ...me.member },
+      staffMemberView({ uid: 'staff-rui', displayName: 'Rui P.' }),
+    ];
+    fakes.api.review = {
+      cycle: {
+        id: '2026-12',
+        opensAt: '2026-12-01T03:00:00.000Z',
+        closesAt: '2026-12-15T02:59:59.999Z',
+      },
+      nextOpensAt: '2027-03-01T03:00:00.000Z',
+      items: [
+        reviewItem('grant-rui', 'staff-rui', 'Rui P.'),
+        reviewItem('grant-lia', 'staff-lia', 'Lia S.'),
+        reviewItem('grant-bia', 'staff-bia', 'Bia M.', true),
+      ],
+    };
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    await act(async () => {
+      await staffConsolePages.closeAll();
+    });
+    window.history.replaceState(null, '');
+  });
+
+  it('EQ1: a linha da revisão diz quantas faltam e quando termina', async () => {
+    renderTeam(me);
+    expect(
+      await screen.findByText('dezembro · faltam 2 de 3 · termina em 4 dias')
+    ).toBeInTheDocument();
+  });
+
+  it('EQ1: fora da revisão, diz quando abre a próxima', async () => {
+    fakes.api.review = { cycle: null, nextOpensAt: '2027-03-01T03:00:00.000Z', items: [] };
+    renderTeam(me);
+    expect(await screen.findByText('abre em 1º de março')).toBeInTheDocument();
+  });
+
+  it('EQ11: manter é um toque, avisa o leitor de tela e conta como feita', async () => {
+    const names = () =>
+      screen.getAllByText(/^(Rui P\.|Lia S\.|Bia M\.)$/).map((element) => element.textContent);
+    renderTeam(me);
+    await click(await button(/^Revisão de acessos/));
+    expect(await screen.findByText('1 de 3 feitas · faltam 2')).toBeInTheDocument();
+    expect(names()).toEqual(['Rui P.', 'Lia S.', 'Bia M.']);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+    await click(screen.getByRole('button', { name: 'Manter Atendimento 1 de Rui P.' }));
+    await waitFor(() =>
+      expect(fakes.api.writes).toEqual([{ method: 'keepGrant', id: 'grant-rui', body: null }])
+    );
+    expect(await screen.findByText('2 de 3 feitas · falta 1')).toBeInTheDocument();
+    expect(screen.getByText('Mantida: Rui P. · Atendimento 1')).toBeInTheDocument();
+    // Quem foi mantido fica no lugar: a próxima pessoa não sobe para baixo do dedo.
+    expect(names()).toEqual(['Rui P.', 'Lia S.', 'Bia M.']);
+    expect(
+      screen.queryByRole('button', { name: 'Manter Atendimento 1 de Rui P.' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('EQ11 → EQ11b: tirar pede o motivo de encerrar papel e tira a pessoa da revisão', async () => {
+    fakes.api.grants = [staffGrantView({ id: 'grant-lia', uid: 'staff-lia', status: 'active' })];
+    renderTeam(me);
+    await click(await button(/^Revisão de acessos/));
+    await click(await button('Tirar Atendimento 1 de Lia S.'));
+    expect(await screen.findByText('Tirar Atendimento 1 de Lia S.?')).toBeInTheDocument();
+    await click(screen.getByRole('button', { name: 'Tirar agora' }));
+    expect(await screen.findByText('Preencha este campo.')).toBeInTheDocument();
+    expect(fakes.api.writes).toEqual([]);
+
+    await click(screen.getByRole('radio', { name: 'Mudou de papel' }));
+    await click(screen.getByRole('button', { name: 'Tirar agora' }));
+    await waitFor(() =>
+      expect(fakes.api.writes).toEqual([
+        { method: 'revokeGrant', id: 'grant-lia', body: { reason: 'roleChange' } },
+      ])
+    );
+    expect(fakes.toasts).toEqual(['Papel tirado.']);
+    await waitFor(() => expect(staffConsolePages.getPages()).toEqual([{ view: 'review' }]));
+    expect(await screen.findByText('1 de 2 feitas · falta 1')).toBeInTheDocument();
+  });
+
+  it('EQ11: fora da revisão, diz quando abre a próxima', async () => {
+    fakes.api.review = { cycle: null, nextOpensAt: '2027-03-01T03:00:00.000Z', items: [] };
+    renderTeam(me);
+    await click(await button(/^Revisão de acessos/));
+    expect(await screen.findByText('Nenhuma revisão aberta')).toBeInTheDocument();
+    expect(
+      screen.getByText('A próxima abre em 1º de março e fica aberta por 14 dias.')
+    ).toBeInTheDocument();
+  });
+
+  it('EQ10: convite temporário pede o dia de fim, de amanhã até 180 dias', async () => {
+    renderTeam(me);
+    await click(await button(/^Pessoas/));
+    await click(await button('Convidar pessoa'));
+    fireEvent.change(await screen.findByLabelText('E-mail de trabalho'), {
+      target: { value: 'ana@atende.com.br' },
+    });
+    await click(screen.getByRole('radio', { name: /Atendimento pt-BR/ }));
+    expect(screen.getByText('O dono do grupo revisa a cada 3 meses.')).toBeInTheDocument();
+    await click(screen.getByRole('button', { name: 'Temporário' }));
+    const until = screen.getByLabelText('Até');
+    expect(until).toHaveAttribute('min', '2026-12-11');
+    expect(until).toHaveAttribute('max', '2027-06-08');
+
+    await click(screen.getByRole('button', { name: 'Criar convite' }));
+    expect(await screen.findByText('Preencha este campo.')).toBeInTheDocument();
+    fireEvent.change(until, { target: { value: '2026-12-10' } });
+    await click(screen.getByRole('button', { name: 'Criar convite' }));
+    expect(await screen.findByText('Escolha um dia de amanhã até 180 dias.')).toBeInTheDocument();
+    expect(fakes.api.writes).toEqual([]);
+
+    fireEvent.change(until, { target: { value: '2027-01-31' } });
+    await click(screen.getByRole('button', { name: 'Criar convite' }));
+    await waitFor(() =>
+      expect(fakes.api.writes).toEqual([
+        {
+          method: 'createInvite',
+          body: { workEmail: 'ana@atende.com.br', groupId: 'group-0', endsOn: '2027-01-31' },
+        },
+      ])
+    );
+  });
+
+  it('EQ3b: proposta temporária manda o dia de fim; voltar a sem data de fim tira o dia', async () => {
+    renderTeam(me);
+    await click(await button(/^Pessoas/));
+    await click(await button(/Rui P\./));
+    await click(await button('Propor papel'));
+    await click(await screen.findByRole('radio', { name: /Atendimento pt-BR/ }));
+    await click(screen.getByRole('radio', { name: 'Cobertura da equipe' }));
+    await click(screen.getByRole('button', { name: 'Temporário' }));
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2027-01-31' } });
+    await click(screen.getByRole('button', { name: 'Sem data de fim' }));
+    expect(screen.queryByLabelText('Até')).not.toBeInTheDocument();
+    await click(screen.getByRole('button', { name: 'Temporário' }));
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2027-02-15' } });
+    await click(screen.getByRole('button', { name: 'Enviar proposta' }));
+    await waitFor(() =>
+      expect(fakes.api.writes).toEqual([
+        {
+          method: 'proposeGrant',
+          body: {
+            uid: 'staff-rui',
+            groupId: 'group-0',
+            reason: 'coverage',
+            endsOn: '2027-02-15',
+          },
+        },
+      ])
     );
   });
 });

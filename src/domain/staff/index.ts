@@ -21,6 +21,6 @@ export {
   type StaffSessionState,
   useStaffSession,
 } from './context/StaffSessionContext';
-export { useStaffDecisionQueue } from './hooks/useStaffTeamData';
+export { useStaffTeamBadge } from './hooks/useStaffTeamData';
 export { type ConsoleMe, STAFF_INVITE_PATH } from './types/staffConsole';
 export type { StaffAccount, StaffSignInIntent } from './types/staffSession';

@@ -167,6 +167,8 @@ export interface ConsoleTranslation {
     tomorrow: string;
     inMinutes: string;
     inHours: string;
+    inDays_one: string;
+    inDays_other: string;
   };
   brand: { name: string; product: string; team: string; myAccount: string; tools: string };
   unavailable: { title: string; body: string };
@@ -179,6 +181,7 @@ export interface ConsoleTranslation {
     name: string;
     groupName: string;
     noteMax: string;
+    endsOn: string;
   };
   leave: { title: string; body: string; bodyNoPassword: string; confirm: string };
   tools: Record<'inicio' | 'equipe' | 'auditoria', { name: string; description: string }>;
@@ -384,7 +387,11 @@ export interface ConsoleTranslation {
     emptyBody: string;
     access: string;
     accessRole: string;
+    accessRoleUntil: string;
     trainingsLine: string;
+    review: string;
+    reviewLine_one: string;
+    reviewLine_other: string;
   };
   team: {
     people: string;
@@ -401,6 +408,11 @@ export interface ConsoleTranslation {
     invitesNone: string;
     statsPeopleLine_one: string;
     statsPeopleLine_other: string;
+    review: string;
+    reviewOpen_one: string;
+    reviewOpen_other: string;
+    reviewDone: string;
+    reviewNext: string;
   };
   people: {
     title: string;
@@ -416,7 +428,10 @@ export interface ConsoleTranslation {
     | 'person'
     | 'status'
     | 'since'
-    | 'expires'
+    | 'end'
+    | 'review'
+    | 'reviewPending'
+    | 'reviewKept'
     | 'terms'
     | 'version'
     | 'lgpd'
@@ -436,6 +451,7 @@ export interface ConsoleTranslation {
     declared: string;
     roles: string;
     roleLine: string;
+    roleLineTemporary: string;
     end: string;
     endLabel: string;
     pendingLine: string;
@@ -475,9 +491,11 @@ export interface ConsoleTranslation {
     role: string;
     locales: string;
     destinations: string;
-    validity: string;
+    review: string;
+    reviewValue: string;
     people: string;
-    personUntil: string;
+    personSince: string;
+    personTemporary: string;
     personOnboarding: string;
     invite: string;
     inviteToGroup: string;
@@ -496,8 +514,6 @@ export interface ConsoleTranslation {
     owner: string;
     ownerPlaceholder: string;
     ownerHint: string;
-    validity: string;
-    validityHint: string;
     submitCreate: string;
     submitEdit: string;
     created: string;
@@ -511,10 +527,9 @@ export interface ConsoleTranslation {
     forwards: string;
     proposer: string;
     approver: string;
-    validity: string;
+    review: string;
+    reviewValue: string;
     requires: string;
-    days_one: string;
-    days_other: string;
   };
   roleNames: Record<ConsoleRoleId, string>;
   ownerRole: string;
@@ -536,6 +551,7 @@ export interface ConsoleTranslation {
     pendingLine: string;
     expiresIn: string;
     activeLine: string;
+    activeLineTemporary: string;
     endedLine: string;
     endedStatus: Record<'rejected' | 'revoked' | 'expired', string>;
     note: string;
@@ -547,8 +563,9 @@ export interface ConsoleTranslation {
     role: string;
     group: string;
     scope: string;
-    validity: string;
-    validityValue: string;
+    access: string;
+    accessPermanent: string;
+    accessTemporary: string;
     proposedBy: string;
     proposedValue: string;
     reason: string;
@@ -593,6 +610,59 @@ export interface ConsoleTranslation {
     done: string;
   };
   revokeInvite: { heading: string; body: string; submit: string; done: string };
+  /** Acesso sem data de fim ou temporário, no convite e na proposta (EQ10, EQ8; D45). */
+  access: {
+    label: string;
+    permanent: string;
+    temporary: string;
+    permanentHint: string;
+    until: string;
+    untilHint: string;
+  };
+  /** Revisão trimestral de acessos (EQ11, PC; D45). */
+  review: {
+    title: string;
+    period: string;
+    progress_one: string;
+    progress_other: string;
+    progressDone: string;
+    rule: string;
+    groupLabel: string;
+    left_one: string;
+    left_other: string;
+    since: string;
+    temporary: string;
+    trainingDone: string;
+    trainingMissing: string;
+    kept: string;
+    keptAnnounce: string;
+    keep: string;
+    keepLabel: string;
+    remove: string;
+    removeLabel: string;
+    closedTitle: string;
+    closedBody: string;
+    emptyTitle: string;
+    emptyBody: string;
+    doneStat: string;
+    doneValue: string;
+    whenToday: string;
+    onDate: string;
+    table: Record<
+      | 'person'
+      | 'group'
+      | 'role'
+      | 'since'
+      | 'end'
+      | 'training'
+      | 'review'
+      | 'trainingOk'
+      | 'trainingMissing',
+      string
+    >;
+  };
+  /** Tirar na revisão (EQ11b): os motivos de "Encerrar papel", em página (DESIGN.md §8). */
+  reviewRemove: { heading: string; body: string; submit: string; done: string };
   audit: {
     scopeLabel: string;
     own: string;
@@ -619,7 +689,12 @@ export interface ConsoleTranslation {
   };
   auditTable: Record<'when' | 'who' | 'role' | 'what' | 'target' | 'reason' | 'from', string>;
   auditActions: Record<string, string>;
-  auditGrantActions: Record<'propose' | 'approve' | 'reject' | 'activate' | 'revoke', string>;
+  auditGrantActions: Record<
+    'propose' | 'approve' | 'reject' | 'activate' | 'revoke' | 'keep' | 'lapse',
+    string
+  >;
+  /** Quem agiu quando a ação é do próprio sistema (fim de acesso não revisado). */
+  auditSystem: { name: string; role: string };
   auditTargets: {
     forPerson: string;
     group: string;
@@ -645,6 +720,7 @@ export interface ConsoleTranslation {
       string
     >;
     inviteRevocation: Record<'wrongEmail' | 'notNeeded' | 'security' | 'other', string>;
+    review: Record<'stillNeeded' | 'notReviewed', string>;
   };
   errors: Record<string, string>;
 }
@@ -680,6 +756,7 @@ export const consolePtBR: ConsoleTranslation = {
     name: 'Só letras, como "Lia S.", até 40 caracteres.',
     groupName: 'De 2 a 60 caracteres.',
     noteMax: 'Até 500 caracteres.',
+    endsOn: 'Escolha um dia de amanhã até 180 dias.',
   },
   leave: {
     title: 'Sair do console?',
@@ -695,6 +772,8 @@ export const consolePtBR: ConsoleTranslation = {
     tomorrow: 'amanhã',
     inMinutes: 'em {{count}} min',
     inHours: 'em {{count}} h',
+    inDays_one: 'em {{count}} dia',
+    inDays_other: 'em {{count}} dias',
   },
   brand: {
     name: 'Console',
@@ -960,9 +1039,10 @@ export const consolePtBR: ConsoleTranslation = {
     forwards: 'Para quem passa adiante',
     forwardsNone: 'Ninguém: as decisões do papel param em você.',
     how: 'Como o papel chega a você',
-    howDirect: '{{proposer}} concede; vale {{days}} dias; o treinamento vale 12 meses.',
+    howDirect:
+      '{{proposer}} concede; o dono do grupo revisa a cada 3 meses; o treinamento vale 12 meses.',
     howApproval:
-      '{{proposer}} propõe e {{approver}} aprova; vale {{days}} dias; o treinamento vale 12 meses.',
+      '{{proposer}} propõe e {{approver}} aprova; o dono do grupo revisa a cada 3 meses; o treinamento vale 12 meses.',
     common: 'Igual para todos os papéis',
     commonItems: [
       'Toda decisão pede um motivo da lista; a nota é opcional e fica na Auditoria.',
@@ -982,7 +1062,7 @@ export const consolePtBR: ConsoleTranslation = {
     title: 'Minha conta',
     roles: 'Meus papéis',
     rolesNone: 'nenhum papel ainda',
-    roleUntil: '{{role}} · até {{date}}',
+    roleUntil: '{{role}} até {{date}}',
     trainings: 'Termo e treinamentos',
     trainingsUntil: 'em dia até {{date}}',
     trainingsMissing: 'falta fazer',
@@ -1034,8 +1114,12 @@ export const consolePtBR: ConsoleTranslation = {
     emptyTitle: 'Nada para você agora',
     emptyBody: 'Quando houver algo do seu papel, aparece aqui.',
     access: 'Seu acesso',
-    accessRole: 'Grupo {{group}} · até {{date}}',
+    accessRole: 'Grupo {{group}}',
+    accessRoleUntil: 'Grupo {{group}} · até {{date}}',
     trainingsLine: 'em dia até {{date}}',
+    review: 'Revisão de acessos',
+    reviewLine_one: 'falta {{count}} de {{total}} · <warn>termina {{when}}</warn>',
+    reviewLine_other: 'faltam {{count}} de {{total}} · <warn>termina {{when}}</warn>',
   },
   team: {
     people: 'Pessoas',
@@ -1052,6 +1136,11 @@ export const consolePtBR: ConsoleTranslation = {
     invitesNone: 'nenhum aberto',
     statsPeopleLine_one: '{{count}} ativa · {{onboarding}} no primeiro acesso',
     statsPeopleLine_other: '{{count}} ativas · {{onboarding}} no primeiro acesso',
+    review: 'Revisão de acessos',
+    reviewOpen_one: '{{month}} · falta {{count}} de {{total}} · termina {{when}}',
+    reviewOpen_other: '{{month}} · faltam {{count}} de {{total}} · termina {{when}}',
+    reviewDone: '{{month}} · tudo revisado',
+    reviewNext: 'abre em 1º de {{month}}',
   },
   people: {
     title: 'Pessoas',
@@ -1067,7 +1156,10 @@ export const consolePtBR: ConsoleTranslation = {
     person: 'Pessoa',
     status: 'Situação',
     since: 'Desde',
-    expires: 'Vence',
+    end: 'Fim',
+    review: 'Revisão',
+    reviewPending: 'pendente',
+    reviewKept: 'mantida {{date}}',
     terms: 'Termo',
     version: 'v{{version}}',
     lgpd: 'LGPD',
@@ -1085,7 +1177,8 @@ export const consolePtBR: ConsoleTranslation = {
     lgpdValue: 'até {{date}}',
     declared: 'Contas declaradas',
     roles: 'Papéis',
-    roleLine: 'Grupo {{group}} · {{scope}} · até {{date}}',
+    roleLine: 'Grupo {{group}} · desde {{date}}',
+    roleLineTemporary: 'Grupo {{group}} · temporário até {{date}}',
     end: 'Encerrar',
     endLabel: 'Encerrar {{role}}',
     pendingLine: 'proposto por {{name}} · aguardando aprovação',
@@ -1135,9 +1228,11 @@ export const consolePtBR: ConsoleTranslation = {
     role: 'Papel',
     locales: 'Idiomas',
     destinations: 'Destinos',
-    validity: 'Validade',
+    review: 'Revisão',
+    reviewValue: 'a cada 3 meses, pelo dono',
     people: 'Pessoas · {{count}}',
-    personUntil: 'até {{date}}',
+    personSince: 'desde {{date}}',
+    personTemporary: 'desde {{since}} · temporário até {{date}}',
     personOnboarding: 'no primeiro acesso',
     invite: 'Convidar',
     inviteToGroup: 'Convidar para o grupo',
@@ -1155,9 +1250,7 @@ export const consolePtBR: ConsoleTranslation = {
     allDestinations: 'Todos',
     owner: 'Dono do grupo',
     ownerPlaceholder: 'Escolha quem cuida',
-    ownerHint: 'Quem cuida do grupo: propõe papéis e convida pessoas.',
-    validity: 'Validade de cada concessão',
-    validityHint: 'Nunca maior que a do papel.',
+    ownerHint: 'Quem cuida do grupo: põe pessoas, convida e faz a revisão a cada 3 meses.',
     submitCreate: 'Criar grupo',
     submitEdit: 'Salvar',
     created: 'Grupo criado.',
@@ -1189,10 +1282,9 @@ export const consolePtBR: ConsoleTranslation = {
     forwards: 'Passa adiante para',
     proposer: 'Quem concede',
     approver: 'Aprovação',
-    validity: 'Validade',
+    review: 'Revisão',
+    reviewValue: 'a cada 3 meses, pelo dono do grupo',
     requires: 'Exige',
-    days_one: '{{count}} dia',
-    days_other: '{{count}} dias',
   },
   roleNames: {
     support1: 'Atendimento 1',
@@ -1330,7 +1422,8 @@ export const consolePtBR: ConsoleTranslation = {
     ended: 'Encerradas',
     pendingLine: '{{role}} · proposto por {{name}}',
     expiresIn: 'vence {{when}}',
-    activeLine: '{{role}} · até {{date}}',
+    activeLine: '{{role}} · desde {{date}}',
+    activeLineTemporary: '{{role}} · temporário até {{date}}',
     endedLine: '{{role}} · {{status}}',
     endedStatus: { rejected: 'recusada', revoked: 'encerrada', expired: 'vencida' },
     note: 'Ninguém aprova a própria proposta nem papel acima do seu. A proposta não muda depois de enviada e vale 24 h; vencida, volta para quem propôs.',
@@ -1342,8 +1435,9 @@ export const consolePtBR: ConsoleTranslation = {
     role: 'Papel',
     group: 'Grupo',
     scope: 'Escopo',
-    validity: 'Validade',
-    validityValue: '{{count}} dias depois de aprovar',
+    access: 'Acesso',
+    accessPermanent: 'sem data de fim · revisão a cada 3 meses',
+    accessTemporary: 'temporário · até {{date}}, 23h59',
     proposedBy: 'Proposto por',
     proposedValue: '{{name}} · {{when}}',
     reason: 'Motivo',
@@ -1397,6 +1491,60 @@ export const consolePtBR: ConsoleTranslation = {
     submit: 'Cancelar convite',
     done: 'Convite cancelado.',
   },
+  access: {
+    label: 'Acesso',
+    permanent: 'Sem data de fim',
+    temporary: 'Temporário',
+    permanentHint: 'O dono do grupo revisa a cada 3 meses.',
+    until: 'Até',
+    untilHint: 'Termina às 23h59 (Brasília) desse dia. No máximo 180 dias.',
+  },
+  review: {
+    title: 'Revisão de acessos',
+    period: '{{month}} · termina {{day}}, 23h59',
+    progress_one: '{{done}} de {{total}} feitas · falta {{count}}',
+    progress_other: '{{done}} de {{total}} feitas · faltam {{count}}',
+    progressDone: 'Tudo revisado: {{total}} de {{total}}',
+    rule: 'O que não for revisado até {{day}}, 23h59 (Brasília), termina sozinho. Quem entrou há menos de 30 dias fica para a próxima revisão.',
+    groupLabel: '{{group}} · {{role}}',
+    left_one: 'falta {{count}}',
+    left_other: 'faltam {{count}}',
+    since: 'desde {{date}}',
+    temporary: 'temporário até {{date}}',
+    trainingDone: 'treinamento em dia',
+    trainingMissing: 'treinamento não feito',
+    kept: 'mantida',
+    keptAnnounce: 'Mantida: {{name}} · {{role}}',
+    keep: 'Manter',
+    keepLabel: 'Manter {{role}} de {{name}}',
+    remove: 'Tirar',
+    removeLabel: 'Tirar {{role}} de {{name}}',
+    closedTitle: 'Nenhuma revisão aberta',
+    closedBody: 'A próxima abre em 1º de {{month}} e fica aberta por 14 dias.',
+    emptyTitle: 'Ninguém para revisar',
+    emptyBody: 'Nos seus grupos, ninguém entra nesta revisão.',
+    doneStat: 'Feitas',
+    doneValue: '{{done}} de {{total}}',
+    whenToday: 'hoje',
+    onDate: 'em {{date}}',
+    table: {
+      person: 'Pessoa',
+      group: 'Grupo',
+      role: 'Papel',
+      since: 'Desde',
+      end: 'Fim',
+      training: 'Treinamento',
+      review: 'Revisão',
+      trainingOk: 'em dia',
+      trainingMissing: 'falta',
+    },
+  },
+  reviewRemove: {
+    heading: 'Tirar {{role}} de {{name}}?',
+    body: '{{name}} perde o papel na hora e sai do grupo {{group}}. Os outros papéis continuam.',
+    submit: 'Tirar agora',
+    done: 'Papel tirado.',
+  },
   audit: {
     scopeLabel: 'Quais entradas',
     own: 'Minhas',
@@ -1439,6 +1587,8 @@ export const consolePtBR: ConsoleTranslation = {
     'staff.grant.reject': 'Recusou concessão',
     'staff.grant.activate': 'Concedeu papel',
     'staff.grant.revoke': 'Encerrou papel',
+    'staff.grant.keep': 'Manteve concessão',
+    'staff.grant.lapse': 'Concessão terminou sozinha',
     'staff.group.create': 'Criou grupo',
     'staff.group.update': 'Editou grupo',
     'staff.group.owner': 'Trocou o dono do grupo',
@@ -1458,7 +1608,10 @@ export const consolePtBR: ConsoleTranslation = {
     reject: 'Recusou {{role}}',
     activate: 'Concedeu {{role}}',
     revoke: 'Encerrou {{role}}',
+    keep: 'Manteve {{role}}',
+    lapse: '{{role}} terminou sozinho',
   },
+  auditSystem: { name: 'Use Guide', role: 'automático' },
   auditTargets: {
     forPerson: 'para {{name}}',
     group: 'grupo {{name}}',
@@ -1520,6 +1673,7 @@ export const consolePtBR: ConsoleTranslation = {
       security: 'Segurança',
       other: 'Outro',
     },
+    review: { stillNeeded: 'Ainda precisa', notReviewed: 'Não revisado até o fim' },
   },
   errors: {
     INVITE_ALREADY_PENDING: 'Já existe um convite aberto para este e-mail.',
@@ -1542,7 +1696,10 @@ export const consolePtBR: ConsoleTranslation = {
     INVITE_INVALID: 'Este convite não vale mais. Peça um convite novo a quem convidou você.',
     STAFF_ALREADY_EXISTS: 'Já existe uma conta da equipe com este e-mail.',
     TOO_MANY_ACCOUNTS: 'Até 20 contas.',
-    VALIDITY_TOO_LONG: 'A validade passa da validade do papel.',
+    END_DATE_INVALID: 'Escolha um dia de amanhã até 180 dias.',
+    SELF_REVIEW: 'Ninguém revisa o próprio acesso.',
+    REVIEW_CLOSED: 'A revisão já terminou. Atualize a página.',
+    NOT_IN_REVIEW: 'Esta concessão não está nesta revisão.',
     MFA_REQUIRED: 'Entre com o código do app autenticador.',
     ONBOARDING_INCOMPLETE: 'Termine o primeiro acesso antes.',
     UNAUTHENTICATED: 'Sua sessão terminou. Entre de novo.',

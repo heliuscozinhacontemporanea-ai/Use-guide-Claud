@@ -21,7 +21,7 @@ export const ConsoleSelfController = {
   me: handleStaff('me', 200, async (actor) => {
     const me = await getConsoleMeApplicationUseCase(actor);
     return {
-      member: memberView(me.member),
+      member: memberView(me.member, new Date()),
       permissions: me.permissions,
       firstAccessComplete: me.firstAccessComplete,
       onboardingDone: me.onboardingDone,
@@ -36,13 +36,14 @@ export const ConsoleSelfController = {
       await completeStaffOnboardingStepApplicationUseCase(
         actor,
         parse(onboardingStepSchema, req.body)
-      )
+      ),
+      new Date()
     )
   ),
 
   declare: handleStaff('declare', 200, async (actor, req) => {
     const { usernames } = parse(declarationsSchema, req.body);
-    return memberView(await declareStaffAccountsApplicationUseCase(actor, usernames));
+    return memberView(await declareStaffAccountsApplicationUseCase(actor, usernames), new Date());
   }),
 
   revokeSessions: handleStaff('revokeSessions', 204, (actor) =>

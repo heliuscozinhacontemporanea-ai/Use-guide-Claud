@@ -50,7 +50,12 @@ export interface StaffMemberView {
     roleId: StaffRoleId;
     groupId: string;
     scope: StaffScopeView;
-    expiresAt: string;
+    /** Quando passou a valer. */
+    since: string;
+    /** Fim do acesso temporário; `null` = sem data de fim (D45). */
+    endsAt: string | null;
+    /** Última vez que alguém manteve na revisão. */
+    reviewedAt: string | null;
     trainedAt: string | null;
   }>;
   onboarding: {
@@ -75,7 +80,6 @@ export interface StaffGroupView {
   scope: StaffScopeView;
   ownerUid: string;
   orgId: string;
-  validityDays: number;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -117,9 +121,6 @@ export const STAFF_INVITE_PATH = '/convite';
 /** Destinos que um grupo pode cobrir (escopo); espelho de `DESTINATIONS` do servidor, por teste. */
 export const STAFF_DESTINATIONS = ['jericoacoara', 'prea', 'barrinha-de-baixo'] as const;
 
-/** Validades de concessão que um grupo oferece (EQ5b); nunca acima da do papel. */
-export const STAFF_GROUP_VALIDITY_DAYS = [30, 90, 180] as const;
-
 /** LGPD e treinamento de cada papel valem 365 dias; o termo só muda de versão (espelho do servidor). */
 export const STAFF_TRAINING_VALIDITY_DAYS = 365;
 
@@ -132,7 +133,6 @@ export interface StaffRoleView {
   permissions: string[];
   proposer: StaffGrantProposer;
   approver: StaffGrantApprover | null;
-  validityDays: number;
   training: 'role' | 'leader' | 'lgpdAdvanced';
   forwardsTo: Array<StaffRoleId | 'owner'>;
 }
@@ -151,6 +151,8 @@ export interface StaffInviteView {
   workEmail: string | null;
   groupId: string;
   roleId: StaffRoleId;
+  /** Acesso temporário escolhido no convite. */
+  endsAt: string | null;
   status: StaffInviteStatus;
   invitedBy: string;
   createdAt: string;
@@ -175,7 +177,12 @@ export interface StaffGrantView {
   approvalMode: 'secondPerson' | 'selfStepUp' | null;
   /** Prazo de 24 h da proposta; vencida, volta para quem propôs. */
   approvalDeadline: string | null;
-  expiresAt: string | null;
+  /** Fim do acesso temporário (23h59 de Brasília do dia escolhido); `null` = sem data de fim. */
+  endsAt: string | null;
+  reviewedAt: string | null;
+  /** Concessão temporária que esta prorroga. */
+  replacesGrantId: string | null;
+  /** `null` com `endedAt`: terminou sozinha (revisão não feita ou "Até" passado). */
   endedBy: string | null;
   endedAt: string | null;
   /** Quem pergunta pode aprovar ou recusar esta proposta agora. */
@@ -190,7 +197,6 @@ export interface StaffGroupInput {
   roleId: StaffRoleId;
   scope: StaffScopeView;
   ownerUid: string;
-  validityDays: number;
 }
 
 export type StaffGroupPatch = Partial<Omit<StaffGroupInput, 'roleId'>>;
@@ -229,6 +235,8 @@ export const OFFBOARDING_REASONS = [
   'other',
 ] as const;
 export const INVITE_REVOCATION_REASONS = ['wrongEmail', 'notNeeded', 'security', 'other'] as const;
+/** Motivos que a revisão trimestral grava: "Manter" e o fim sozinho (D45). */
+export const GRANT_REVIEW_REASONS = ['stillNeeded', 'notReviewed'] as const;
 
 /** Motivo da lista e nota opcional, que fica só na Auditoria. */
 export interface StaffDecision<R extends string> {
@@ -242,6 +250,7 @@ export type GrantApprovalReason = (typeof GRANT_APPROVAL_REASONS)[number];
 export type GrantRevocationReason = (typeof GRANT_REVOCATION_REASONS)[number];
 export type OffboardingReason = (typeof OFFBOARDING_REASONS)[number];
 export type InviteRevocationReason = (typeof INVITE_REVOCATION_REASONS)[number];
+export type GrantReviewReason = (typeof GRANT_REVIEW_REASONS)[number];
 
 export type GrantDecisionInput =
   | ({ approve: true } & StaffDecision<GrantApprovalReason>)
@@ -250,12 +259,37 @@ export type GrantDecisionInput =
 export type GrantProposalInput = {
   uid: string;
   groupId: string;
+  /** Último dia do acesso temporário ("AAAA-MM-DD", Brasília); sem ele, não tem data de fim. */
+  endsOn?: string;
 } & StaffDecision<GrantProposalReason>;
 
 export interface StaffInviteInput {
   workEmail: string;
   groupId: string;
+  endsOn?: string;
   note?: string;
+}
+
+/** Uma pessoa num grupo, na revisão trimestral (EQ11). */
+export interface StaffReviewItemView {
+  grantId: string;
+  uid: string;
+  displayName: string | null;
+  groupId: string;
+  groupName: string;
+  roleId: StaffRoleId;
+  since: string;
+  endsAt: string | null;
+  /** Alguém já manteve nesta revisão. */
+  kept: boolean;
+  trainingCurrent: boolean;
+}
+
+/** Revisão de acessos: a aberta (ou `null`), a próxima abertura e quem a pessoa revisa. */
+export interface StaffReviewView {
+  cycle: { id: string; opensAt: string; closesAt: string } | null;
+  nextOpensAt: string;
+  items: StaffReviewItemView[];
 }
 
 /** O token aparece só aqui, uma vez: o servidor guarda só o HMAC (EQ10b). */

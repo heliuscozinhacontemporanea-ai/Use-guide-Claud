@@ -1,5 +1,5 @@
 import { StaffError } from '../errors/staffError';
-import type { StaffPage, StaffStorePort } from '../ports/staffStorePort';
+import type { GrantWrite, StaffPage, StaffStorePort } from '../ports/staffStorePort';
 import type { StaffRoleId } from '../types/staffRoles';
 import {
   STAFF_ONBOARDING_VERSIONS,
@@ -43,6 +43,11 @@ export class InMemoryStaffStore implements StaffStorePort {
   async listActiveMembersWithRole(roleId: string, limit: number) {
     return [...this.members.values()]
       .filter((m) => m.status === 'active' && m.grants.some((g) => g.roleId === roleId))
+      .slice(0, limit);
+  }
+  async listMembersInGroups(groupIds: readonly string[], limit: number) {
+    return [...this.members.values()]
+      .filter((m) => m.status === 'active' && m.grants.some((g) => groupIds.includes(g.groupId)))
       .slice(0, limit);
   }
   async listActiveOwners(limit: number) {
@@ -176,25 +181,51 @@ export class InMemoryStaffStore implements StaffStorePort {
       )
       .slice(0, query.limit);
   }
-  async createGrant(grant: StaffGrant, mutateMember: (member: StaffMember) => StaffMember) {
+  /** Mesma ordem e cursor por valor do Firestore: a página não pula nada quando uma concessão sai. */
+  async listActiveGrants(query: { limit: number; cursor?: string }) {
+    const key = (grant: StaffGrant) => `${grant.proposedAt}|${grant.id}`;
+    const active = [...this.grants.values()]
+      .filter((grant) => grant.status === 'active')
+      .filter((grant) => !query.cursor || key(grant) < query.cursor)
+      .sort((a, b) => key(b).localeCompare(key(a)));
+    const items = active.slice(0, query.limit);
+    const last = items[items.length - 1];
+    return { items, nextCursor: active.length > query.limit && last ? key(last) : null };
+  }
+  async createGrant(
+    grant: StaffGrant,
+    mutate: (
+      member: StaffMember,
+      replaced: StaffGrant | null
+    ) => GrantWrite<{ member: StaffMember }>
+  ) {
     const member = this.members.get(grant.uid);
     if (!member) throw new StaffError('NOT_FOUND', 'Pessoa não encontrada.');
-    const next = mutateMember(member);
+    const result = mutate(member, this.replacedOf(grant));
     this.grants.set(grant.id, grant);
-    this.members.set(member.uid, next);
-    return next;
+    this.members.set(member.uid, result.member);
+    if (result.replaced) this.grants.set(result.replaced.id, result.replaced);
+    return result.member;
   }
   async updateGrant(
     id: string,
-    mutate: (grant: StaffGrant, member: StaffMember) => { grant: StaffGrant; member: StaffMember }
+    mutate: (
+      grant: StaffGrant,
+      member: StaffMember,
+      replaced: StaffGrant | null
+    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>
   ) {
     const grant = this.grants.get(id);
     const member = grant ? this.members.get(grant.uid) : undefined;
     if (!grant || !member) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
-    const result = mutate(grant, member);
+    const result = mutate(grant, member, this.replacedOf(grant));
     this.grants.set(id, result.grant);
     this.members.set(member.uid, result.member);
-    return result;
+    if (result.replaced) this.grants.set(result.replaced.id, result.replaced);
+    return { grant: result.grant, member: result.member };
+  }
+  private replacedOf(grant: StaffGrant): StaffGrant | null {
+    return grant.replacesGrantId ? (this.grants.get(grant.replacesGrantId) ?? null) : null;
   }
 }
 
@@ -204,7 +235,8 @@ export function readyStaffMember(
   at: string,
   options: {
     isOwner?: boolean;
-    roles?: Array<{ roleId: StaffRoleId; groupId: string; expiresAt: string }>;
+    /** Sem `endsAt`, o papel não tem data de fim; vale desde `at`. */
+    roles?: Array<{ roleId: StaffRoleId; groupId: string; endsAt?: string | null }>;
   } = {}
 ): StaffMember {
   const done = (version: number) => ({ at, version });
@@ -230,7 +262,9 @@ export function readyStaffMember(
       roleId: role.roleId,
       groupId: role.groupId,
       scope: { queues: [], locales: [], destinations: [] },
-      expiresAt: role.expiresAt,
+      since: at,
+      endsAt: role.endsAt ?? null,
+      reviewedAt: null,
     })),
     invitedBy: null,
     createdAt: at,
@@ -245,8 +279,8 @@ const NO_SCOPE = { queues: [], locales: [], destinations: [] };
  * Equipe de teste: o Responsável, um Administrador de acesso, um Líder de atendimento dono dos grupos
  * de atendimento e uma pessoa sem papel. Grupos de vários papéis para as regras de concessão.
  */
-export function seedStaffScenario(store: InMemoryStaffStore, at: string, expiresAt: string): void {
-  const group = (id: string, roleId: StaffRoleId, ownerUid: string, validityDays: number) =>
+export function seedStaffScenario(store: InMemoryStaffStore, at: string): void {
+  const group = (id: string, roleId: StaffRoleId, ownerUid: string) =>
     store.groups.set(id, {
       id,
       name: id,
@@ -254,29 +288,28 @@ export function seedStaffScenario(store: InMemoryStaffStore, at: string, expires
       scope: NO_SCOPE,
       ownerUid,
       orgId: 'useguide',
-      validityDays,
       createdBy: 'owner',
       createdAt: at,
       updatedAt: at,
     });
-  group('g-access', 'accessAdmin', 'owner', 90);
-  group('g-lead', 'supportLead', 'admin1', 180);
-  group('g-s1', 'support1', 'lead1', 180);
-  group('g-s2', 'support2', 'lead1', 60);
-  group('g-fin', 'financeAnalyst', 'lead1', 180);
-  group('g-fap', 'financeApprover', 'admin1', 90);
-  group('g-aud', 'auditor', 'owner', 90);
+  group('g-access', 'accessAdmin', 'owner');
+  group('g-lead', 'supportLead', 'admin1');
+  group('g-s1', 'support1', 'lead1');
+  group('g-s2', 'support2', 'lead1');
+  group('g-fin', 'financeAnalyst', 'lead1');
+  group('g-fap', 'financeApprover', 'admin1');
+  group('g-aud', 'auditor', 'owner');
 
   const member = (m: StaffMember) => store.members.set(m.uid, m);
   member(readyStaffMember('owner', at, { isOwner: true }));
   member(
     readyStaffMember('admin1', at, {
-      roles: [{ roleId: 'accessAdmin', groupId: 'g-access', expiresAt }],
+      roles: [{ roleId: 'accessAdmin', groupId: 'g-access' }],
     })
   );
   member(
     readyStaffMember('lead1', at, {
-      roles: [{ roleId: 'supportLead', groupId: 'g-lead', expiresAt }],
+      roles: [{ roleId: 'supportLead', groupId: 'g-lead' }],
     })
   );
   member(readyStaffMember('agent', at));

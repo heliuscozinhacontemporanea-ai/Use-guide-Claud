@@ -4,12 +4,15 @@ import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ListCard } from '../../../../ui/components/ListRows';
 import type { ConsoleMe } from '../../types/staffConsole';
 import {
-  formatStaffDate,
   formatStaffMonth,
+  formatStaffShortDate,
   staffTrainingsValidUntil,
 } from '../../utils/staffDates';
 
-/** "Seu acesso" (IN0b, EN6): cada papel com grupo e validade, e até quando os treinamentos valem. */
+/**
+ * "Seu acesso" (IN0b, EN6): cada papel com o grupo, o fim só no acesso temporário (D45), e até quando
+ * os treinamentos valem.
+ */
 export function StaffAccessCard({ me, onOpen }: { me: ConsoleMe; onOpen?: () => void }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -29,10 +32,14 @@ export function StaffAccessCard({ me, onOpen }: { me: ConsoleMe; onOpen?: () => 
           key={grant.grantId}
           leading={<CardRowIcon icon={KeyRound} />}
           title={t(`roleNames.${grant.roleId}`)}
-          sub={t('home.accessRole', {
-            group: groupName(grant.groupId),
-            date: formatStaffDate(grant.expiresAt, locale),
-          })}
+          sub={
+            grant.endsAt
+              ? t('home.accessRoleUntil', {
+                  group: groupName(grant.groupId),
+                  date: formatStaffShortDate(grant.endsAt, locale),
+                })
+              : t('home.accessRole', { group: groupName(grant.groupId) })
+          }
           onClick={onOpen}
         />
       ))}

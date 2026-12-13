@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   audit: [] as AuditEntry[],
   claims: new Map<string, StaffSessionClaims>(),
   tenantMissing: false,
+  reviewNow: null as Date | null,
 }));
 
 vi.mock('../../../domain/staff/factory', async () => {
@@ -22,6 +23,7 @@ vi.mock('../../../domain/staff/factory', async () => {
   const { StaffGroupService } = await import('../../../domain/staff/services/staffGroupService');
   const { StaffInviteService } = await import('../../../domain/staff/services/staffInviteService');
   const { StaffMemberService } = await import('../../../domain/staff/services/staffMemberService');
+  const { StaffReviewService } = await import('../../../domain/staff/services/staffReviewService');
   const { StaffTargetLabelService } = await import(
     '../../../domain/staff/services/staffTargetLabelService'
   );
@@ -36,6 +38,8 @@ vi.mock('../../../domain/staff/factory', async () => {
     getStaffGroupService: () => new StaffGroupService(state.store),
     getStaffMemberService: () => new StaffMemberService(state.store, state.identity),
     getStaffTargetLabelService: () => new StaffTargetLabelService(state.store),
+    getStaffReviewService: () =>
+      new StaffReviewService(state.store, () => state.reviewNow ?? new Date()),
   };
 });
 
@@ -73,8 +77,13 @@ import {
   seedStaffScenario,
 } from '../../../domain/staff/adapters/inMemoryStaffStore';
 import { StaffAccountExistsError } from '../../../domain/staff/ports/staffIdentityPort';
+import type { StaffMember } from '../../../domain/staff/types/staffTypes';
+import { draftGrant } from '../../../domain/staff/utils/staffGrantDraft';
+import { withEffectiveGrant } from '../../../domain/staff/utils/staffMemberDraft';
+import { addDaysToDayKey, nextReviewCycle } from '../../../domain/staff/utils/staffReview';
 import { StaffTenantNotConfiguredError } from '../../../infrastructure/firebase/staffTenant';
 import { runWithLogContext } from '../../../infrastructure/logging/structuredLog';
+import { PLATFORM_TIME_ZONE, zonedDayKey } from '../../../shared/kernel/timeZones';
 import { consoleRouter } from './consoleRoutes';
 import { resetStaffTokenVerifier, setStaffTokenVerifier } from './requireStaff';
 
@@ -172,16 +181,13 @@ afterAll(async () => {
 beforeEach(() => {
   store = new InMemoryStaffStore();
   const now = Date.now();
-  seedStaffScenario(
-    store,
-    new Date(now - DAY).toISOString(),
-    new Date(now + 150 * DAY).toISOString()
-  );
+  seedStaffScenario(store, new Date(now - DAY).toISOString());
   state.store = store;
   state.identity = new FakeIdentity();
   state.audit = [];
   state.claims.clear();
   state.tenantMissing = false;
+  state.reviewNow = null;
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
@@ -611,5 +617,86 @@ describe('concessões e Auditoria', () => {
       expect.stringContaining('staff.invite.create'),
       'Error'
     );
+  });
+});
+
+describe('revisão trimestral e acesso temporário (D45)', () => {
+  // Dentro da próxima revisão, seja qual for o dia em que o teste roda.
+  const cycle = nextReviewCycle(new Date());
+  const since = new Date(Date.parse(cycle.opensAt) - 40 * DAY).toISOString();
+
+  function giveGrant(uid: string, groupId: string) {
+    const group = store.groups.get(groupId);
+    if (!group) throw new Error(groupId);
+    const grant = {
+      ...draftGrant({
+        id: `gr-${uid}-${groupId}`,
+        uid,
+        group,
+        proposedBy: group.ownerUid,
+        reason: 'newMember',
+        endsAt: null,
+        now: new Date(since),
+      }),
+      status: 'active' as const,
+      decidedAt: since,
+    };
+    store.grants.set(grant.id, grant);
+    store.members.set(uid, withEffectiveGrant(store.members.get(uid) as StaffMember, grant, group));
+  }
+
+  beforeEach(() => {
+    state.reviewNow = new Date(Date.parse(cycle.opensAt) + 9 * DAY);
+    giveGrant('agent', 'g-s1');
+    giveGrant('agent', 'g-access');
+  });
+
+  it('o dono do grupo vê quem revisa; sem group.manage, 403', async () => {
+    const review = await call('GET', '/review', session('lead1'));
+    expect(review.status).toBe(200);
+    expect(review.body.data.cycle).toEqual(cycle);
+    expect(review.body.data.items).toEqual([
+      expect.objectContaining({ grantId: 'gr-agent-g-s1', uid: 'agent', kept: false, since }),
+    ]);
+    expect((await call('GET', '/review', session('agent'))).status).toBe(403);
+  });
+
+  it('"Manter" grava, vai para a Auditoria uma vez e não abre grupo de outro dono', async () => {
+    const kept = await call('POST', '/review/gr-agent-g-s1/keep', session('lead1'));
+    expect(kept.status).toBe(200);
+    expect(kept.body.data).toMatchObject({ id: 'gr-agent-g-s1', status: 'active' });
+    expect(kept.body.data.reviewedAt).toBe(state.reviewNow?.toISOString());
+    expect((await call('POST', '/review/gr-agent-g-s1/keep', session('lead1'))).status).toBe(200);
+    const audit = state.audit.filter((entry) => entry.action === 'staff.grant.keep');
+    expect(audit).toEqual([
+      expect.objectContaining({
+        reason: 'stillNeeded',
+        target: { type: 'staffGrant', id: 'gr-agent-g-s1' },
+      }),
+    ]);
+
+    const other = await call('POST', '/review/gr-agent-g-access/keep', session('lead1'));
+    expect(other.status).toBe(403);
+    expect(other.body.error.code).toBe('FORBIDDEN');
+  });
+
+  it('acesso temporário: "Até" no dia de Brasília; fora do intervalo, 422 END_DATE_INVALID', async () => {
+    const today = zonedDayKey(new Date().toISOString(), PLATFORM_TIME_ZONE);
+    const ok = await call('POST', '/grants', session('lead1'), {
+      uid: 'agent',
+      groupId: 'g-s2',
+      reason: 'coverage',
+      endsOn: addDaysToDayKey(today, 30),
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.data.endsAt).toMatch(/T02:59:59\.999Z$/);
+    const late = await call('POST', '/grants', session('lead1'), {
+      uid: 'agent',
+      groupId: 'g-fin',
+      reason: 'coverage',
+      endsOn: addDaysToDayKey(today, 181),
+    });
+    expect(late.status).toBe(422);
+    expect(late.body.error.code).toBe('END_DATE_INVALID');
   });
 });

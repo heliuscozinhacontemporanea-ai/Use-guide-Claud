@@ -11,7 +11,7 @@ import {
   memberToDoc,
 } from '../dtos/staffPersistence';
 import { StaffError } from '../errors/staffError';
-import type { StaffPage, StaffStorePort } from '../ports/staffStorePort';
+import type { GrantWrite, StaffPage, StaffStorePort } from '../ports/staffStorePort';
 import type {
   StaffGrant,
   StaffGrantStatus,
@@ -27,6 +27,8 @@ const GROUPS = 'staffGroups';
 const GRANTS = 'staffGrants';
 const INVITES = 'staffInvites';
 const GET_ALL_CHUNK = 100;
+/** `array-contains-any` aceita até 30 valores por consulta. */
+const ARRAY_ANY_CHUNK = 30;
 
 const col = (name: string) => adminDb.collection(name);
 
@@ -83,6 +85,12 @@ async function memberInTx(tx: Transaction, uid: string): Promise<StaffMember> {
   return memberFromDoc(uid, snap.data() ?? {});
 }
 
+async function replacedInTx(tx: Transaction, id: string | null): Promise<StaffGrant | null> {
+  if (!id) return null;
+  const snap = await tx.get(col(GRANTS).doc(id));
+  return snap.exists ? grantFromDoc(id, snap.data() ?? {}) : null;
+}
+
 /** Persistência da equipe no Firestore (Admin SDK); as coleções são só do servidor (rules `if false`). */
 export class FirestoreStaffStore implements StaffStorePort {
   newId(kind: 'invite' | 'group' | 'grant'): string {
@@ -131,6 +139,18 @@ export class FirestoreStaffStore implements StaffStorePort {
       .limit(limit)
       .get();
     return snap.docs.map((doc) => memberFromDoc(doc.id, doc.data()));
+  }
+
+  async listMembersInGroups(groupIds: readonly string[], limit: number): Promise<StaffMember[]> {
+    const found = new Map<string, StaffMember>();
+    for (let i = 0; i < groupIds.length && found.size < limit; i += ARRAY_ANY_CHUNK) {
+      const snap = await col(MEMBERS)
+        .where('groupIds', 'array-contains-any', groupIds.slice(i, i + ARRAY_ANY_CHUNK))
+        .limit(limit)
+        .get();
+      for (const doc of snap.docs) found.set(doc.id, memberFromDoc(doc.id, doc.data()));
+    }
+    return [...found.values()].filter((member) => member.status === 'active').slice(0, limit);
   }
 
   async upsertMember(
@@ -310,31 +330,61 @@ export class FirestoreStaffStore implements StaffStorePort {
     return snap.docs.map((doc) => grantFromDoc(doc.id, doc.data()));
   }
 
+  async listActiveGrants(query: {
+    limit: number;
+    cursor?: string;
+  }): Promise<StaffPage<StaffGrant>> {
+    let q: Query = col(GRANTS)
+      .where('status', '==', 'active')
+      .orderBy('proposedAt', 'desc')
+      .orderBy(FieldPath.documentId(), 'desc');
+    if (query.cursor) q = q.startAfter(...decodeCursor(query.cursor));
+    const snap = await q.limit(query.limit + 1).get();
+    const items = snap.docs.slice(0, query.limit).map((doc) => grantFromDoc(doc.id, doc.data()));
+    const last = items[items.length - 1];
+    return {
+      items,
+      nextCursor:
+        snap.docs.length > query.limit && last ? encodeCursor([last.proposedAt, last.id]) : null,
+    };
+  }
+
   createGrant(
     grant: StaffGrant,
-    mutateMember: (member: StaffMember) => StaffMember
+    mutate: (
+      member: StaffMember,
+      replaced: StaffGrant | null
+    ) => GrantWrite<{ member: StaffMember }>
   ): Promise<StaffMember> {
     return adminDb.runTransaction(async (tx) => {
-      const next = mutateMember(await memberInTx(tx, grant.uid));
+      const replaced = await replacedInTx(tx, grant.replacesGrantId);
+      const result = mutate(await memberInTx(tx, grant.uid), replaced);
       tx.create(col(GRANTS).doc(grant.id), grantToDoc(grant));
-      tx.set(col(MEMBERS).doc(grant.uid), memberToDoc(next));
-      return next;
+      tx.set(col(MEMBERS).doc(grant.uid), memberToDoc(result.member));
+      if (result.replaced) tx.set(col(GRANTS).doc(result.replaced.id), grantToDoc(result.replaced));
+      return result.member;
     });
   }
 
   updateGrant(
     id: string,
-    mutate: (grant: StaffGrant, member: StaffMember) => { grant: StaffGrant; member: StaffMember }
+    mutate: (
+      grant: StaffGrant,
+      member: StaffMember,
+      replaced: StaffGrant | null
+    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>
   ): Promise<{ grant: StaffGrant; member: StaffMember }> {
     return adminDb.runTransaction(async (tx) => {
       const ref = col(GRANTS).doc(id);
       const snap = await tx.get(ref);
       if (!snap.exists) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
       const current = grantFromDoc(id, snap.data() ?? {});
-      const result = mutate(current, await memberInTx(tx, current.uid));
+      const replaced = await replacedInTx(tx, current.replacesGrantId);
+      const result = mutate(current, await memberInTx(tx, current.uid), replaced);
       tx.set(ref, grantToDoc(result.grant));
       tx.set(col(MEMBERS).doc(current.uid), memberToDoc(result.member));
-      return result;
+      if (result.replaced) tx.set(col(GRANTS).doc(result.replaced.id), grantToDoc(result.replaced));
+      return { grant: result.grant, member: result.member };
     });
   }
 }

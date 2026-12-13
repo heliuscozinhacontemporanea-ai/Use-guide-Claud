@@ -18,6 +18,8 @@ import { StaffInvitesPage } from './invites/StaffInvitesPage';
 import { StaffRevokeInvitePage } from './invites/StaffRevokeInvitePage';
 import { StaffPeoplePage } from './people/StaffPeoplePage';
 import { StaffPersonPage } from './people/StaffPersonPage';
+import { StaffReviewPage } from './review/StaffReviewPage';
+import { StaffReviewRemovePage } from './review/StaffReviewRemovePage';
 import { StaffRolePage } from './roles/StaffRolePage';
 import { StaffRolesPage } from './roles/StaffRolesPage';
 import {
@@ -79,6 +81,18 @@ export function StaffConsolePageView({
       );
     case 'revokeInvite':
       return <StaffRevokeInvitePage me={me} inviteId={page.inviteId} />;
+    case 'review':
+      return <StaffReviewPage me={me} />;
+    case 'reviewRemove':
+      return (
+        <StaffReviewRemovePage
+          me={me}
+          grantId={page.grantId}
+          roleId={page.roleId}
+          name={page.name}
+          group={page.group}
+        />
+      );
     case 'account':
       return <StaffAccountPage me={me} />;
     case 'accountRoles':

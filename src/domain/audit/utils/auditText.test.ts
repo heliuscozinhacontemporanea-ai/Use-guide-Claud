@@ -1,7 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { STAFF_SYSTEM_UID } from '../../../../server/domain/staff/types/staffTypes';
 import { consoleI18n, consoleI18nReady } from '../../../shared/i18n/consoleI18n';
 import type { Translate } from '../../../shared/i18n/translate';
 import { auditEntryView } from '../adapters/inMemoryAuditApi';
+import { AUDIT_SYSTEM_UID } from '../types/auditEntry';
 import {
   auditActionName,
   auditActionTitle,
@@ -125,6 +127,27 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
         t
       )
     ).toBe('Atendimento 1 · Administrador de acesso');
+  });
+
+  it('revisão de acessos: manter e o fim automático, com o Use Guide como autor (D45)', () => {
+    const kept = auditEntryView({ action: 'staff.grant.keep', reason: 'stillNeeded' });
+    expect(auditActionTitle(kept, t)).toBe('Manteve Atendimento 2');
+    expect(auditReasonText(kept, t)).toBe('Ainda precisa');
+    const lapsed = auditEntryView({
+      action: 'staff.grant.lapse',
+      reason: 'notReviewed',
+      actor: { uid: AUDIT_SYSTEM_UID, name: null, isOwner: false, roleIds: [] },
+      origin: null,
+    });
+    expect(auditActionTitle(lapsed, t)).toBe('Atendimento 2 terminou sozinho');
+    expect(auditReasonText(lapsed, t)).toBe('Não revisado até o fim');
+    expect(auditActorName(lapsed, t)).toBe('Use Guide');
+    expect(auditActorRole(lapsed, t)).toBe('automático');
+    expect(auditTargetLine(lapsed, t)).toBe('para Lia S.');
+  });
+
+  it('o autor automático é o mesmo do servidor', () => {
+    expect(AUDIT_SYSTEM_UID).toBe(STAFF_SYSTEM_UID);
   });
 
   it('de onde: sessão curta, aparelho e IP já mascarado', () => {

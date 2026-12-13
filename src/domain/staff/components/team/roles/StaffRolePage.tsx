@@ -62,11 +62,7 @@ function RoleDetail({ role }: { role: StaffRoleView }) {
                 label: t('role.approver'),
                 value: t(`roleParties.${role.approver ?? 'none'}`),
               },
-              {
-                key: 'validity',
-                label: t('role.validity'),
-                value: t('role.days', { count: role.validityDays }),
-              },
+              { key: 'review', label: t('role.review'), value: t('role.reviewValue') },
               {
                 key: 'requires',
                 label: t('role.requires'),

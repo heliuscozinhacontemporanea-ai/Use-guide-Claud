@@ -3,6 +3,9 @@ import type { ConsoleAuditArea } from '../../../shared/i18n/consoleResources';
 /** Áreas da Auditoria; a lista e a ordem das pílulas (AU1) ficam com os textos do console. */
 export type AuditArea = ConsoleAuditArea;
 
+/** Quem age quando ninguém da equipe agiu: o fim de um acesso não revisado (D45). */
+export const AUDIT_SYSTEM_UID = 'system';
+
 /** Minhas (toda pessoa), da área dos meus papéis (`audit.read.area`) ou todas (`audit.read.all`). */
 export type AuditScope = 'own' | 'area' | 'all';
 

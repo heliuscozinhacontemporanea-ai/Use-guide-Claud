@@ -1,26 +1,48 @@
-import { ClipboardCheck, KeyRound, Link, User, UsersRound } from 'lucide-react';
+import { ClipboardCheck, KeyRound, Link, ListChecks, User, UsersRound } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Translate } from '../../../../shared/i18n/translate';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { StatTile } from '../../../../ui/components/StatTile';
 import { useStaffRoles } from '../../hooks/useStaffRoles';
 import {
+  staffReviewPending,
   useStaffDecisionQueue,
   useStaffDirectory,
   useStaffGroups,
   useStaffOpenInvites,
+  useStaffReview,
 } from '../../hooks/useStaffTeamData';
-import type { ConsoleMe } from '../../types/staffConsole';
+import type { ConsoleMe, StaffReviewView } from '../../types/staffConsole';
 import { staffCan } from '../../utils/staffCan';
+import { formatReviewMonthShort, reviewCounts, reviewEndsWhen } from '../../utils/staffReviewText';
 import { StaffCountBadge } from './StaffCountBadge';
 import { staffConsolePages } from './staffConsolePages';
 import { prefetchStaffConsolePages } from './useStaffConsoleStack';
 
-/** EQ1: pessoas, grupos, papéis, concessões e convites (organizações e revisão na fase 6). */
+/** "março · faltam 5 de 9 · termina em 2 dias", ou "abre em 1º de junho" fora da revisão (EQ1). */
+function reviewLine(view: StaffReviewView, t: Translate, locale: string): string {
+  if (!view.cycle) {
+    return t('team.reviewNext', { month: formatReviewMonthShort(view.nextOpensAt, locale) });
+  }
+  const month = formatReviewMonthShort(view.cycle.opensAt, locale);
+  const { total, left } = reviewCounts(view.items);
+  if (left === 0) return t('team.reviewDone', { month });
+  return t('team.reviewOpen', {
+    month,
+    count: left,
+    total,
+    when: reviewEndsWhen(view.cycle.closesAt, t, locale).text,
+  });
+}
+
+/** EQ1: pessoas, grupos, papéis, concessões, convites e a revisão de acessos (organizações na fase 6). */
 export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const people = useStaffDirectory(me).data;
+  const review = useStaffReview(me).data;
+  const reviewLeft = staffReviewPending(review).length;
   const groups = useStaffGroups(me).data;
   const queue = useStaffDecisionQueue(me).data;
   const invites = useStaffOpenInvites(me).data;
@@ -90,6 +112,15 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
                   : undefined
               }
               onClick={() => staffConsolePages.push({ view: 'invites' })}
+            />
+          )}
+          {staffCan(me, 'group.manage') && (
+            <CardRow
+              leading={<CardRowIcon icon={ListChecks} />}
+              title={t('team.review')}
+              sub={review ? reviewLine(review, t, i18n.language) : undefined}
+              aside={<StaffCountBadge count={reviewLeft} />}
+              onClick={() => staffConsolePages.push({ view: 'review' })}
             />
           )}
         </ListCard>

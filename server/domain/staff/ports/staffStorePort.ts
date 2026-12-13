@@ -30,6 +30,8 @@ export interface StaffStorePort {
   }): Promise<StaffPage<StaffMember>>;
   /** Pessoas ativas com uma concessão do papel (vencida ou não; quem chama filtra). */
   listActiveMembersWithRole(roleId: string, limit: number): Promise<StaffMember[]>;
+  /** Pessoas ativas com concessão em algum dos grupos (revisão do dono do grupo, D45). */
+  listMembersInGroups(groupIds: readonly string[], limit: number): Promise<StaffMember[]>;
   listActiveOwners(limit: number): Promise<StaffMember[]>;
   updateMember(uid: string, mutate: (member: StaffMember) => StaffMember): Promise<StaffMember>;
   /** Grava a pessoa nova ou muda a que já existe, na mesma transação (script do Responsável). */
@@ -78,14 +80,32 @@ export interface StaffStorePort {
     uid?: string;
     groupId?: string;
   }): Promise<StaffGrant[]>;
-  /** Cria a concessão e muda a pessoa dela na mesma transação. */
+  /** Concessões gravadas como ativas, para o job do fim da revisão (D45). */
+  listActiveGrants(query: { limit: number; cursor?: string }): Promise<StaffPage<StaffGrant>>;
+  /**
+   * Cria a concessão e muda a pessoa dela na mesma transação. `replaced` é a concessão de
+   * `grant.replacesGrantId` (prorrogação), lida na transação; devolvida, é gravada junto.
+   */
   createGrant(
     grant: StaffGrant,
-    mutateMember: (member: StaffMember) => StaffMember
+    mutate: (
+      member: StaffMember,
+      replaced: StaffGrant | null
+    ) => GrantWrite<{ member: StaffMember }>
   ): Promise<StaffMember>;
-  /** Muda a concessão e a pessoa dela juntas (aprovar, recusar, revogar). */
+  /**
+   * Muda a concessão e a pessoa dela juntas (aprovar, recusar, revogar, manter, terminar). `replaced`
+   * é a concessão que esta prorroga, lida e gravada na mesma transação.
+   */
   updateGrant(
     id: string,
-    mutate: (grant: StaffGrant, member: StaffMember) => { grant: StaffGrant; member: StaffMember }
+    mutate: (
+      grant: StaffGrant,
+      member: StaffMember,
+      replaced: StaffGrant | null
+    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>
   ): Promise<{ grant: StaffGrant; member: StaffMember }>;
 }
+
+/** O que a mudança grava, com a concessão prorrogada quando ela também muda. */
+export type GrantWrite<T> = T & { replaced?: StaffGrant | null };

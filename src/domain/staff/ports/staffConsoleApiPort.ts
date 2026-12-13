@@ -18,6 +18,7 @@ import type {
   StaffMemberStatus,
   StaffMemberView,
   StaffPage,
+  StaffReviewView,
   StaffRoleView,
 } from '../types/staffConsole';
 
@@ -55,4 +56,9 @@ export interface StaffConsoleApiPort {
   proposeGrant(input: GrantProposalInput): Promise<StaffGrantView>;
   decideGrant(id: string, decision: GrantDecisionInput): Promise<StaffGrantView>;
   revokeGrant(id: string, decision: StaffDecision<GrantRevocationReason>): Promise<StaffGrantView>;
+
+  /** Revisão de acessos (D45): a aberta, a próxima e as pessoas dos grupos que a pessoa revisa. */
+  getReview(): Promise<StaffReviewView>;
+  /** "Manter" numa revisão aberta; tirar é `revokeGrant`. */
+  keepGrant(grantId: string): Promise<StaffGrantView>;
 }

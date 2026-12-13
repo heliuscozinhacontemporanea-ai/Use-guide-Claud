@@ -5,6 +5,7 @@ import {
   declarationsSchema,
   grantDecisionSchema,
   grantListQuerySchema,
+  grantProposeSchema,
   groupCreateSchema,
   groupUpdateSchema,
   inviteCreateSchema,
@@ -50,6 +51,14 @@ describe('inviteCreateSchema', () => {
     ).toBe(false);
     expect(inviteCreateSchema.safeParse({ workEmail: 'lia', groupId: 'g-s1' }).success).toBe(false);
   });
+
+  it('acesso temporário: o último dia como AAAA-MM-DD; o intervalo é do serviço', () => {
+    const base = { workEmail: 'lia@atende.com.br', groupId: 'g-s1' };
+    expect(inviteCreateSchema.safeParse({ ...base, endsOn: '2027-01-31' }).success).toBe(true);
+    for (const endsOn of ['31/01/2027', '2027-01-31T23:59', '', 20270131]) {
+      expect(inviteCreateSchema.safeParse({ ...base, endsOn }).success).toBe(false);
+    }
+  });
 });
 
 describe('onboardingStepSchema', () => {
@@ -86,16 +95,10 @@ describe('declarationsSchema', () => {
 describe('grupos', () => {
   const scope = { queues: ['reembolsos'], locales: ['pt-BR'], destinations: [] };
 
-  it('cria com validade até 180 dias e escopo fechado', () => {
-    const group = {
-      name: 'Atendimento 1',
-      roleId: 'support1',
-      scope,
-      ownerUid: 'lead1',
-      validityDays: 180,
-    };
+  it('cria sem validade e com escopo fechado', () => {
+    const group = { name: 'Atendimento 1', roleId: 'support1', scope, ownerUid: 'lead1' };
     expect(groupCreateSchema.safeParse(group).success).toBe(true);
-    expect(groupCreateSchema.safeParse({ ...group, validityDays: 181 }).success).toBe(false);
+    expect(groupCreateSchema.safeParse({ ...group, validityDays: 90 }).success).toBe(false);
     expect(
       groupCreateSchema.safeParse({ ...group, scope: { ...scope, locales: ['de'] } }).success
     ).toBe(false);
@@ -108,6 +111,24 @@ describe('grupos', () => {
     expect(groupUpdateSchema.safeParse({ name: 'Novo nome' }).success).toBe(true);
     expect(groupUpdateSchema.safeParse({}).success).toBe(false);
     expect(groupUpdateSchema.safeParse({ roleId: 'auditor' }).success).toBe(false);
+  });
+});
+
+describe('proposta de concessão', () => {
+  it('pessoa, grupo, motivo e, no acesso temporário, o último dia', () => {
+    const base = { uid: 'agent', groupId: 'g-s1', reason: 'coverage' };
+    expect(grantProposeSchema.safeParse(base).success).toBe(true);
+    expect(grantProposeSchema.safeParse({ ...base, endsOn: '2027-01-31' }).success).toBe(true);
+    expect(grantProposeSchema.safeParse({ ...base, endsOn: '31/01/2027' }).success).toBe(false);
+    // Fim calculado, papel e situação nunca vêm do corpo.
+    for (const extra of [
+      { endsAt: '2027-02-01T02:59:59.999Z' },
+      { roleId: 'auditor' },
+      { status: 'active' },
+      { replacesGrantId: 'gr-1' },
+    ]) {
+      expect(grantProposeSchema.safeParse({ ...base, ...extra }).success).toBe(false);
+    }
   });
 });
 

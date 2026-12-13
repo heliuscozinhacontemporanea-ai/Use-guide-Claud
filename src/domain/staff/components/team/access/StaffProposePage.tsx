@@ -11,12 +11,17 @@ import { BUTTON_PRIMARY } from '../../../../../ui/styles/controls';
 import { proposeStaffGrantUseCase } from '../../../application/usecases/proposeStaffGrantUseCase';
 import { useStaffNames } from '../../../hooks/useStaffNames';
 import { refreshStaffTeam, useStaffGroups } from '../../../hooks/useStaffTeamData';
-import { type StaffProposalForm, staffProposalSchema } from '../../../schemas/staffTeamSchemas';
+import {
+  type StaffProposalForm,
+  staffEndsOn,
+  staffProposalSchema,
+} from '../../../schemas/staffTeamSchemas';
 import {
   type ConsoleMe,
   GRANT_PROPOSAL_REASONS,
   type GrantProposalReason,
 } from '../../../types/staffConsole';
+import { StaffAccessFields } from '../../fields/StaffAccessFields';
 import { StaffChoiceChips } from '../../fields/StaffChoiceChips';
 import { StaffFormError } from '../../fields/StaffFormError';
 import { StaffNoteField } from '../../fields/StaffNoteField';
@@ -38,10 +43,11 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
   const [error, setError] = useState<string | null>(null);
   const form = useForm<StaffProposalForm>({
     resolver: zodResolver(staffProposalSchema(GRANT_PROPOSAL_REASONS)),
-    defaultValues: { groupId: '', reason: null, note: '' },
+    defaultValues: { groupId: '', reason: null, note: '', access: 'permanent', endsOn: '' },
   });
   const group = useController({ control: form.control, name: 'groupId' });
   const reason = useController({ control: form.control, name: 'reason' });
+  const access = useController({ control: form.control, name: 'access' });
   const { errors } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
@@ -52,6 +58,7 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
         uid,
         groupId: values.groupId,
         reason: values.reason as GrantProposalReason,
+        ...staffEndsOn(values),
         ...(note ? { note } : {}),
       });
       toast.success(t(grant.status === 'active' ? 'propose.sentActive' : 'propose.sentPending'));
@@ -104,6 +111,13 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
           selected={reason.field.value ? [reason.field.value] : []}
           onToggle={(value) => reason.field.onChange(value)}
           error={errors.reason?.message}
+        />
+        <StaffAccessFields
+          id={formId}
+          access={access.field.value}
+          onAccessChange={access.field.onChange}
+          endsOn={form.register('endsOn')}
+          endsOnError={errors.endsOn?.message}
         />
         <StaffNoteField registration={form.register('note')} error={errors.note?.message} />
         <StaffFormError code={error} />

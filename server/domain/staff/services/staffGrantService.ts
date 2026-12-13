@@ -1,7 +1,13 @@
 import { StaffError } from '../errors/staffError';
 import type { StaffStorePort } from '../ports/staffStorePort';
-import type { StaffActor, StaffGrant, StaffGrantStatus, StaffMember } from '../types/staffTypes';
 import { STAFF_ROLES } from '../types/staffRoles';
+import type {
+  StaffActor,
+  StaffGrant,
+  StaffGrantStatus,
+  StaffGroup,
+  StaffMember,
+} from '../types/staffTypes';
 import {
   canApproveRole,
   canManageGroup,
@@ -14,8 +20,10 @@ import {
   endedGrant,
   grantStatusAt,
   rejectedGrant,
+  reviewableOf,
 } from '../utils/staffGrantDraft';
 import { withEffectiveGrant, withoutGrant } from '../utils/staffMemberDraft';
+import { isGrantCurrent, temporaryEndsAt } from '../utils/staffReview';
 import { type StaffClock, systemClock } from './staffClock';
 
 const GRANT_LIST_MAX = 100;
@@ -34,12 +42,20 @@ export class StaffGrantService {
     private readonly now: StaffClock = systemClock
   ) {}
 
-  /** Põe uma pessoa num grupo. Camada 1 vale na hora; as outras esperam quem aprova. */
+  /**
+   * Põe uma pessoa num grupo. Camada 1 vale na hora; as outras esperam quem aprova. `endsOn` é o último
+   * dia do acesso temporário; sobre uma concessão temporária ativa do mesmo grupo, a proposta é a
+   * prorrogação dela (D45).
+   */
   async propose(
     actor: StaffActor,
-    input: { uid: string; groupId: string; reason: string }
+    input: { uid: string; groupId: string; reason: string; endsOn?: string }
   ): Promise<StaffGrant> {
     const now = this.now();
+    const endsAt = input.endsOn === undefined ? null : temporaryEndsAt(input.endsOn, now);
+    if (input.endsOn !== undefined && endsAt === null) {
+      throw new StaffError('END_DATE_INVALID', 'Escolha um dia de amanhã até 180 dias.');
+    }
     // Ninguém concede papel a si mesmo; pedir para si é a fase 6 (EQ8).
     if (input.uid === actor.member.uid) {
       throw new StaffError('SELF_APPROVAL', 'Ninguém concede papel a si mesmo.');
@@ -57,11 +73,15 @@ export class StaffGrantService {
     const open = (await this.store.listGrants({ uid: input.uid, limit: GRANT_LIST_MAX })).filter(
       (grant) => ['active', 'pending'].includes(grantStatusAt(grant, now))
     );
-    if (open.some((grant) => grant.groupId === group.id && grant.status === 'active')) {
+    if (open.some((grant) => grant.groupId === group.id && grant.status === 'pending')) {
+      throw new StaffError('GRANT_ALREADY_PENDING', 'Já existe uma proposta para este grupo.');
+    }
+    const extended = open.find((grant) => grant.groupId === group.id);
+    if (extended?.endsAt === null) {
       throw new StaffError('GRANT_ALREADY_ACTIVE', 'A pessoa já está neste grupo.');
     }
-    if (open.some((grant) => grant.groupId === group.id)) {
-      throw new StaffError('GRANT_ALREADY_PENDING', 'Já existe uma proposta para este grupo.');
+    if (extended?.endsAt && endsAt !== null && endsAt <= extended.endsAt) {
+      throw new StaffError('END_DATE_INVALID', 'A prorrogação termina depois do acesso atual.');
     }
     const pendingRoles = open
       .filter((grant) => grant.status === 'pending')
@@ -73,11 +93,13 @@ export class StaffGrantService {
       group,
       proposedBy: actor.member.uid,
       reason: input.reason,
+      endsAt,
+      replacesGrantId: extended?.id ?? null,
       now,
     });
-    await this.store.createGrant(grant, (member) => {
+    await this.store.createGrant(grant, (member, replaced) => {
       assertCanReceive(member, group.roleId, now, pendingRoles);
-      return withEffectiveGrant(member, grant, group);
+      return activated(grant, member, replaced, group, actor.member.uid, now);
     });
     return grant;
   }
@@ -110,7 +132,7 @@ export class StaffGrantService {
     const group = await this.store.getGroup(grant.groupId);
     if (!group) throw new StaffError('INVALID_STATE', 'O grupo da proposta não existe mais.');
 
-    const result = await this.store.updateGrant(grantId, (current, member) => {
+    const result = await this.store.updateGrant(grantId, (current, member, replaced) => {
       if (current.status !== 'pending') {
         throw new StaffError('GRANT_NOT_PENDING', 'A proposta já foi decidida.');
       }
@@ -120,8 +142,11 @@ export class StaffGrantService {
       if (!approve) return { grant: rejectedGrant(current, actor.member.uid, now), member };
       assertCanReceive(member, current.roleId, now);
       const mode = selfApproved ? 'selfStepUp' : 'secondPerson';
-      const approved = approvedGrant(current, group, actor.member.uid, mode, now);
-      return { grant: approved, member: withEffectiveGrant(member, approved, group) };
+      const approved = approvedGrant(current, actor.member.uid, mode, now);
+      return {
+        grant: approved,
+        ...activated(approved, member, replaced, group, actor.member.uid, now),
+      };
     });
     return { grant: result.grant, selfApproved };
   }
@@ -158,9 +183,9 @@ export class StaffGrantService {
       throw new StaffError('FORBIDDEN', 'Sem permissão para ver os papéis da equipe.');
     }
     const now = this.now();
-    // "Vencida" não é gravada (sem job): vem das ativas e pendentes que passaram do prazo.
+    // "Vencida" também vem das ativas e pendentes que passaram do prazo antes do job gravar o fim.
     const stored: Array<StaffGrantStatus | undefined> =
-      query.status === 'expired' ? ['active', 'pending'] : [query.status];
+      query.status === 'expired' ? ['active', 'pending', 'expired'] : [query.status];
     const pages = await Promise.all(
       stored.map((status) => this.store.listGrants({ ...query, status, limit: GRANT_LIST_MAX }))
     );
@@ -193,6 +218,30 @@ export class StaffGrantService {
       return canApproveRole(member, grant.roleId, now);
     });
   }
+}
+
+/**
+ * Concessão que passa a valer: copiada na pessoa e, se prorroga uma temporária que ainda vale, essa
+ * termina na mesma transação. A que já terminou fica para o job do fim da revisão gravar.
+ */
+function activated(
+  grant: StaffGrant,
+  member: StaffMember,
+  replaced: StaffGrant | null,
+  group: StaffGroup,
+  by: string,
+  now: Date
+): { member: StaffMember; replaced: StaffGrant | null } {
+  if (grant.status !== 'active') return { member, replaced: null };
+  const sameAccess =
+    replaced?.status === 'active' &&
+    replaced.uid === grant.uid &&
+    replaced.groupId === grant.groupId &&
+    isGrantCurrent(reviewableOf(replaced), now);
+  return {
+    member: withEffectiveGrant(member, grant, group),
+    replaced: sameAccess && replaced ? endedGrant(replaced, by, now) : null,
+  };
 }
 
 function assertCanReceive(

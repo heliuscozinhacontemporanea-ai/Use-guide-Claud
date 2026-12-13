@@ -12,7 +12,7 @@ import { useStaffNames } from '../../../hooks/useStaffNames';
 import { useStaffDirectory, useStaffGroups } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe, StaffGroupView } from '../../../types/staffConsole';
 import { staffCan } from '../../../utils/staffCan';
-import { formatStaffDate } from '../../../utils/staffDates';
+import { formatStaffShortDate } from '../../../utils/staffDates';
 import { staffDestinationsText, staffLocalesText, staffMemberName } from '../../../utils/staffText';
 import { StaffPage } from '../../layout/StaffPage';
 import { StaffSection } from '../../layout/StaffSection';
@@ -20,7 +20,7 @@ import { StaffPeopleTable } from '../people/StaffPeopleTable';
 import { staffConsolePages } from '../staffConsolePages';
 import { groupMembers, ownerRoleName } from './staffGroupFacts';
 
-/** EQ5 (PC4 no computador): papel, escopo, validade e pessoas; convidar direto para o grupo. */
+/** EQ5 (PC4 no computador): papel, escopo, revisão e pessoas; convidar direto para o grupo. */
 export function StaffGroupPage({ me, groupId }: { me: ConsoleMe; groupId: string }) {
   const { t } = useTranslation();
   const groups = useStaffGroups(me);
@@ -77,11 +77,7 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
               ? staffDestinationsText(group.scope, t, locale)
               : t('group.all'),
         },
-        {
-          key: 'validity',
-          label: t('group.validity'),
-          value: t('role.days', { count: group.validityDays }),
-        },
+        { key: 'review', label: t('group.review'), value: t('group.reviewValue') },
       ]}
     />
   );
@@ -98,7 +94,13 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
     }
     if (people.length === 0) return <ListEmpty message={t('group.empty')} />;
     if (wide)
-      return <StaffPeopleTable members={people} onOpen={(member) => openPerson(member.uid)} />;
+      return (
+        <StaffPeopleTable
+          members={people}
+          groupId={group.id}
+          onOpen={(member) => openPerson(member.uid)}
+        />
+      );
     return (
       <ListCard label={t('group.people', { count: people.length })}>
         {people.map((member) => {
@@ -112,7 +114,12 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
               sub={
                 member.status === 'onboarding' || !grant
                   ? t('group.personOnboarding')
-                  : t('group.personUntil', { date: formatStaffDate(grant.expiresAt, locale) })
+                  : grant.endsAt
+                    ? t('group.personTemporary', {
+                        since: formatStaffShortDate(grant.since, locale),
+                        date: formatStaffShortDate(grant.endsAt, locale),
+                      })
+                    : t('group.personSince', { date: formatStaffShortDate(grant.since, locale) })
               }
               onClick={() => openPerson(member.uid)}
             />

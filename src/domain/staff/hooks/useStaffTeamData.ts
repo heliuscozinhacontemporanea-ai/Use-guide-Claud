@@ -3,6 +3,7 @@ import {
   type SharedResourceState,
   useSharedResource,
 } from '../../../shared/hooks/sharedResource';
+import { getStaffReviewUseCase } from '../application/usecases/getStaffReviewUseCase';
 import { listStaffDirectoryUseCase } from '../application/usecases/listStaffDirectoryUseCase';
 import { listStaffGrantsUseCase } from '../application/usecases/listStaffGrantsUseCase';
 import { listStaffGroupsUseCase } from '../application/usecases/listStaffGroupsUseCase';
@@ -13,6 +14,8 @@ import type {
   StaffGroupView,
   StaffInviteView,
   StaffMemberView,
+  StaffReviewItemView,
+  StaffReviewView,
 } from '../types/staffConsole';
 import { staffCan } from '../utils/staffCan';
 
@@ -22,6 +25,7 @@ const directory = createSharedResource(listStaffDirectoryUseCase);
 const groups = createSharedResource(listStaffGroupsUseCase);
 const invites = createSharedResource(() => listStaffInvitesUseCase('pending'));
 const pendingGrants = createSharedResource(() => listStaffGrantsUseCase({ status: 'pending' }));
+const review = createSharedResource(getStaffReviewUseCase);
 
 // Mesmas regras de leitura do servidor: sem a permissão, a tela nem pede.
 const READS = {
@@ -29,6 +33,7 @@ const READS = {
   groups: { resource: groups, permissions: ['staff.read', 'group.manage'] },
   invites: { resource: invites, permissions: ['staff.invite', 'group.manage'] },
   grants: { resource: pendingGrants, permissions: ['staff.read', 'grant.approve'] },
+  review: { resource: review, permissions: ['group.manage'] },
 } as const;
 
 export type StaffTeamPart = keyof typeof READS;
@@ -68,7 +73,24 @@ export function useStaffDecisionQueue(me: ConsoleMe): SharedResourceState<StaffG
   return { ...pending, data: pending.data?.filter((grant) => grant.canDecide) ?? null };
 }
 
-/** Relê o que uma escrita mudou (desligar, propor, decidir, convidar, criar grupo). */
+/** Revisão de acessos (D45): a aberta ou a próxima, e quem a pessoa revisa nos grupos dela. */
+export function useStaffReview(me: ConsoleMe): SharedResourceState<StaffReviewView> {
+  return useSharedResource(review, keyOf(me, 'review'));
+}
+
+/** Quem ainda espera "Manter" ou "Tirar" na revisão aberta; vazia fora dela. */
+export function staffReviewPending(view: StaffReviewView | null): StaffReviewItemView[] {
+  if (!view?.cycle) return [];
+  return view.items.filter((item) => !item.kept);
+}
+
+/** Selo da Equipe (IN0, trilho): propostas para decidir e revisões pendentes. */
+export function useStaffTeamBadge(me: ConsoleMe): number {
+  const queue = useStaffDecisionQueue(me).data?.length ?? 0;
+  return queue + staffReviewPending(useStaffReview(me).data).length;
+}
+
+/** Relê o que uma escrita mudou (desligar, propor, decidir, convidar, criar grupo, revisar). */
 export function refreshStaffTeam(me: ConsoleMe, parts: StaffTeamPart[]): Promise<void> {
   const reads = parts.flatMap((part) => {
     const key = keyOf(me, part);

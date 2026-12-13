@@ -1,6 +1,6 @@
 import { StaffError } from '../errors/staffError';
 import type { StaffStorePort } from '../ports/staffStorePort';
-import { STAFF_ROLES, type StaffRoleId } from '../types/staffRoles';
+import type { StaffRoleId } from '../types/staffRoles';
 import type { StaffActor, StaffGroup, StaffMember, StaffScope } from '../types/staffTypes';
 import { USE_GUIDE_ORG_ID } from '../types/staffTypes';
 import { canManageGroup, managesAllGroups } from '../utils/grantPolicy';
@@ -14,12 +14,14 @@ export interface StaffGroupInput {
   roleId: StaffRoleId;
   scope: StaffScope;
   ownerUid: string;
-  validityDays: number;
 }
 
 export type StaffGroupPatch = Partial<Omit<StaffGroupInput, 'roleId'>>;
 
-/** Grupos (EQ4, EQ5): um papel, um escopo, um dono e uma validade. O papel não muda depois. */
+/**
+ * Grupos (EQ4, EQ5): um papel, um escopo e um dono, que faz a revisão a cada 3 meses (D45). O papel não
+ * muda depois.
+ */
 export class StaffGroupService {
   constructor(
     private readonly store: StaffStorePort,
@@ -32,7 +34,6 @@ export class StaffGroupService {
     if (!managesAllGroups(actor.member, now)) {
       throw new StaffError('FORBIDDEN', 'Sem permissão para criar grupos.');
     }
-    assertValidity(input.roleId, input.validityDays);
     await this.assertOwner(input.ownerUid, now);
     const at = now.toISOString();
     const group: StaffGroup = {
@@ -42,7 +43,6 @@ export class StaffGroupService {
       scope: input.scope,
       ownerUid: input.ownerUid,
       orgId: USE_GUIDE_ORG_ID,
-      validityDays: input.validityDays,
       createdBy: actor.member.uid,
       createdAt: at,
       updatedAt: at,
@@ -52,8 +52,8 @@ export class StaffGroupService {
   }
 
   /**
-   * O dono muda nome, escopo e validade; trocar o dono é do Administrador de acesso. O escopo novo
-   * vale na hora para quem está no grupo; a validade nova, para as próximas concessões.
+   * O dono muda nome e escopo; trocar o dono é do Administrador de acesso. O escopo novo vale na hora
+   * para quem está no grupo.
    */
   async update(actor: StaffActor, groupId: string, patch: StaffGroupPatch): Promise<StaffGroup> {
     const now = this.now();
@@ -67,7 +67,6 @@ export class StaffGroupService {
       }
       await this.assertOwner(patch.ownerUid, now);
     }
-    if (patch.validityDays !== undefined) assertValidity(group.roleId, patch.validityDays);
     return this.store.updateGroup(
       groupId,
       (current) => ({
@@ -75,7 +74,6 @@ export class StaffGroupService {
         ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
         ...(patch.scope !== undefined ? { scope: patch.scope } : {}),
         ...(patch.ownerUid !== undefined ? { ownerUid: patch.ownerUid } : {}),
-        ...(patch.validityDays !== undefined ? { validityDays: patch.validityDays } : {}),
         updatedAt: now.toISOString(),
       }),
       (member, updated) => ({
@@ -126,11 +124,5 @@ export class StaffGroupService {
         'O dono do grupo precisa ser líder ou cuidar do acesso.'
       );
     }
-  }
-}
-
-function assertValidity(roleId: StaffRoleId, validityDays: number): void {
-  if (validityDays > STAFF_ROLES[roleId].validityDays) {
-    throw new StaffError('VALIDITY_TOO_LONG', 'A validade passa do prazo máximo do papel.');
   }
 }

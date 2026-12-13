@@ -9,8 +9,13 @@ import { ListError, ListLoading } from '../../../../../ui/components/ListState';
 import { BUTTON_PRIMARY } from '../../../../../ui/styles/controls';
 import { createStaffInviteUseCase } from '../../../application/usecases/createStaffInviteUseCase';
 import { refreshStaffTeam, useStaffGroups } from '../../../hooks/useStaffTeamData';
-import { type StaffInviteForm, staffInviteFormSchema } from '../../../schemas/staffTeamSchemas';
+import {
+  type StaffInviteForm,
+  staffEndsOn,
+  staffInviteFormSchema,
+} from '../../../schemas/staffTeamSchemas';
 import { type ConsoleMe, STAFF_INVITE_PATH } from '../../../types/staffConsole';
+import { StaffAccessFields } from '../../fields/StaffAccessFields';
 import { StaffField } from '../../fields/StaffField';
 import { StaffFormError } from '../../fields/StaffFormError';
 import { StaffNoteField } from '../../fields/StaffNoteField';
@@ -18,6 +23,8 @@ import { StaffNote } from '../../layout/StaffNote';
 import { StaffPage } from '../../layout/StaffPage';
 import { StaffGroupChoice } from '../access/StaffGroupChoice';
 import { staffConsolePages } from '../staffConsolePages';
+
+const inviteSchema = staffInviteFormSchema();
 
 /**
  * EQ10: sem e-mail automático (escolha da fase 0): o convite gera um link, mostrado uma vez na página
@@ -29,10 +36,17 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
   const groups = useStaffGroups(me);
   const [error, setError] = useState<string | null>(null);
   const form = useForm<StaffInviteForm>({
-    resolver: zodResolver(staffInviteFormSchema),
-    defaultValues: { workEmail: '', groupId: groupId ?? '', note: '' },
+    resolver: zodResolver(inviteSchema),
+    defaultValues: {
+      workEmail: '',
+      groupId: groupId ?? '',
+      note: '',
+      access: 'permanent',
+      endsOn: '',
+    },
   });
   const group = useController({ control: form.control, name: 'groupId' });
+  const access = useController({ control: form.control, name: 'access' });
   const { errors } = form.formState;
   const available = groups.data ?? [];
 
@@ -43,6 +57,7 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
       const issued = await createStaffInviteUseCase({
         workEmail: values.workEmail,
         groupId: values.groupId,
+        ...staffEndsOn(values),
         ...(note ? { note } : {}),
       });
       void refreshStaffTeam(me, ['invites']);
@@ -91,6 +106,13 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
           onChange={group.field.onChange}
           description={(option) => t(`roleNames.${option.roleId}`)}
           error={errors.groupId?.message}
+        />
+        <StaffAccessFields
+          id={formId}
+          access={access.field.value}
+          onAccessChange={access.field.onChange}
+          endsOn={form.register('endsOn')}
+          endsOnError={errors.endsOn?.message}
         />
         <StaffNoteField
           label={t('inviteForm.note')}

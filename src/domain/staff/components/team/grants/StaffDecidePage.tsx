@@ -28,6 +28,7 @@ import {
   type StaffGrantView,
 } from '../../../types/staffConsole';
 import { formatStaffWhen } from '../../../utils/formatStaffWhen';
+import { formatStaffDate } from '../../../utils/staffDates';
 import { staffScopeText } from '../../../utils/staffText';
 import { StaffChoiceChips } from '../../fields/StaffChoiceChips';
 import { StaffFormError } from '../../fields/StaffFormError';
@@ -122,11 +123,11 @@ function Decide({ me, grant }: { me: ConsoleMe; grant: StaffGrantView }) {
           value: group ? staffScopeText(group.scope, t, locale) : t('common.none'),
         },
         {
-          key: 'validity',
-          label: t('decide.validity'),
-          value: group
-            ? t('decide.validityValue', { count: group.validityDays })
-            : t('common.none'),
+          key: 'access',
+          label: t('decide.access'),
+          value: grant.endsAt
+            ? t('decide.accessTemporary', { date: formatStaffDate(grant.endsAt, locale) })
+            : t('decide.accessPermanent'),
         },
         {
           key: 'proposedBy',

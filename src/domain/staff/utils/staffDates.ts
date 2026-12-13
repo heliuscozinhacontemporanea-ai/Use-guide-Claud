@@ -20,6 +20,11 @@ export function formatStaffMonth(iso: string, locale: string): string {
   return formatBusinessDate(iso, locale, { month: 'short', year: 'numeric' });
 }
 
+/** "junho": o mês em que a próxima revisão de acessos abre (D45). */
+export function formatStaffMonthName(iso: string, locale: string): string {
+  return formatBusinessDate(iso, locale, { month: 'long' });
+}
+
 /**
  * Até quando o termo e os treinamentos estão em dia (EN6, IN0b): o primeiro que vence entre a LGPD e
  * os treinamentos dos papéis. `null` quando falta algum.

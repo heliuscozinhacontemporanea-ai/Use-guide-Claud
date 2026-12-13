@@ -27,18 +27,19 @@ export const ConsoleTeamController = {
 
   members: handleStaff('members', 200, async (actor, req) => {
     const page = await listStaffMembersUseCase(actor, parse(memberListQuerySchema, req.query));
-    return { items: page.items.map(memberView), nextCursor: page.nextCursor };
+    const now = new Date();
+    return { items: page.items.map((item) => memberView(item, now)), nextCursor: page.nextCursor };
   }),
 
   member: handleStaff('member', 200, async (actor, req) => {
     const { uid } = parse(uidParamsSchema, req.params);
-    return memberView(await getStaffMemberUseCase(actor, uid));
+    return memberView(await getStaffMemberUseCase(actor, uid), new Date());
   }),
 
   offboard: handleStaff('offboard', 200, async (actor, req) => {
     const { uid } = parse(uidParamsSchema, req.params);
     const body = parse(offboardSchema, req.body);
-    return memberView(await offboardStaffMemberApplicationUseCase(actor, uid, body));
+    return memberView(await offboardStaffMemberApplicationUseCase(actor, uid, body), new Date());
   }),
 
   invites: handleStaff('invites', 200, async (actor, req) => {

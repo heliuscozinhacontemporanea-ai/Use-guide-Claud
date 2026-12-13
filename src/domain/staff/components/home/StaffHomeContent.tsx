@@ -1,20 +1,24 @@
-import { ClipboardCheck, Hourglass, Link } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { ClipboardCheck, Hourglass, Link, ListChecks } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { ListError, ListLoading } from '../../../../ui/components/ListState';
 import { StatTile } from '../../../../ui/components/StatTile';
+import { StatusText } from '../../../../ui/components/StatusText';
 import { useStaffNames } from '../../hooks/useStaffNames';
 import {
   useStaffDecisionQueue,
   useStaffDirectory,
   useStaffGroups,
   useStaffOpenInvites,
+  useStaffReview,
 } from '../../hooks/useStaffTeamData';
-import type { ConsoleMe } from '../../types/staffConsole';
+import type { ConsoleMe, StaffReviewView } from '../../types/staffConsole';
 import { formatStaffDeadline } from '../../utils/formatStaffDeadline';
 import { staffCan } from '../../utils/staffCan';
+import { reviewCounts, reviewEndsWhen } from '../../utils/staffReviewText';
 import { joinStaffList } from '../../utils/staffText';
 import { StaffSection } from '../layout/StaffSection';
 import { StaffCountBadge } from '../team/StaffCountBadge';
@@ -28,8 +32,8 @@ const GROUP_NAMES_MAX = 3;
 
 /**
  * Início da fase 0 (IN0, IN0b; PC0 em duas colunas no computador): o que pede a pessoa agora
- * (aprovações, convites e primeiro acesso) e o tamanho da equipe; quem não vê a equipe vê o próprio
- * acesso.
+ * (revisão de acessos, aprovações, convites e primeiro acesso) e o tamanho da equipe; quem não vê a
+ * equipe vê o próprio acesso.
  */
 export function StaffHomeContent({
   me,
@@ -67,6 +71,7 @@ function ForYou({ me }: { me: ConsoleMe }) {
   const directory = useStaffDirectory(me);
   const queue = useStaffDecisionQueue(me);
   const invites = useStaffOpenInvites(me);
+  const review = useStaffReview(me).data;
   const failed = directory.error ?? queue.error ?? invites.error;
   if (failed) {
     return (
@@ -91,10 +96,14 @@ function ForYou({ me }: { me: ConsoleMe }) {
   const onboarding = (directory.data ?? []).filter((member) => member.status === 'onboarding');
   const [firstInvite] = open;
   const [onlyOnboarding] = onboarding;
-  if (grants.length === 0 && !firstInvite && onboarding.length === 0) return <StaffHomeEmpty />;
+  const reviewOpen = Boolean(review?.cycle && reviewCounts(review.items).left > 0);
+  if (!reviewOpen && grants.length === 0 && !firstInvite && onboarding.length === 0) {
+    return <StaffHomeEmpty />;
+  }
 
   return (
     <ListCard label={t('home.forYou')}>
+      {review && reviewOpen && <ReviewRow review={review} />}
       {grants.length > 0 && (
         <CardRow
           leading={<CardRowIcon icon={ClipboardCheck} />}
@@ -128,6 +137,39 @@ function ForYou({ me }: { me: ConsoleMe }) {
         />
       )}
     </ListCard>
+  );
+}
+
+/** O prazo destacado; o `<Trans>` põe o texto dentro. */
+function UrgentText({ children }: { children?: ReactNode }) {
+  return <StatusText tone="warn">{children}</StatusText>;
+}
+
+/**
+ * "Revisão de acessos · faltam 5 de 9 · termina em 2 dias" enquanto a revisão está aberta e falta
+ * alguém; nos 3 últimos dias, o prazo fica destacado (IN0, D45).
+ */
+function ReviewRow({ review }: { review: StaffReviewView }) {
+  const { t, i18n } = useTranslation();
+  if (!review.cycle) return null;
+  const { total, left } = reviewCounts(review.items);
+  if (left === 0) return null;
+  const when = reviewEndsWhen(review.cycle.closesAt, t, i18n.language);
+  return (
+    <CardRow
+      leading={<CardRowIcon icon={ListChecks} />}
+      title={t('home.review')}
+      sub={
+        <Trans
+          i18nKey="home.reviewLine"
+          count={left}
+          values={{ count: left, total, when: when.text }}
+          components={{ warn: when.urgent ? <UrgentText /> : <span /> }}
+        />
+      }
+      aside={<StaffCountBadge count={left} />}
+      onClick={() => openStaffConsolePage({ view: 'review' })}
+    />
   );
 }
 

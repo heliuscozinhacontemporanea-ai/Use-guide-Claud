@@ -45,7 +45,6 @@ export interface StaffRoleDefinition {
   permissions: readonly StaffPermission[];
   proposer: StaffGrantProposer;
   approver: StaffGrantApprover | null;
-  validityDays: number;
   training: StaffTraining;
   /** Para quem o trabalho sobe; `owner` é o Responsável do produto. */
   forwardsTo: readonly (StaffRoleId | 'owner')[];
@@ -124,7 +123,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   support1: role('support1', 1, SUPPORT_1, {
     proposer: 'groupOwner',
     approver: null,
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['support2', 'trustAnalyst', 'financeAnalyst'],
     auditAreas: [],
@@ -136,7 +134,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'groupOwner',
       approver: null,
-      validityDays: 180,
       training: 'role',
       forwardsTo: ['trustLead', 'legal'],
       auditAreas: [],
@@ -145,7 +142,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   catalogEditor: role('catalogEditor', 1, ['catalog.edit', 'catalog.publish'], {
     proposer: 'groupOwner',
     approver: null,
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['catalogLead'],
     auditAreas: [],
@@ -153,7 +149,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   support2: role('support2', 2, [...SUPPORT_1, 'case.reopen'], {
     proposer: 'groupOwner',
     approver: 'accessAdmin',
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['supportLead', 'trustAnalyst', 'financeAnalyst', 'legal'],
     auditAreas: [],
@@ -161,7 +156,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   trustAnalyst: role('trustAnalyst', 2, TRUST_ANALYST, {
     proposer: 'groupOwner',
     approver: 'accessAdmin',
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['trustLead', 'legal', 'privacy'],
     auditAreas: [],
@@ -185,7 +179,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'groupOwner',
       approver: 'owner',
-      validityDays: 90,
       training: 'role',
       forwardsTo: ['financeApprover'],
       auditAreas: [],
@@ -194,7 +187,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   partnerships: role('partnerships', 2, PARTNERSHIPS, {
     proposer: 'groupOwner',
     approver: 'accessAdmin',
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['partnershipsLead', 'trustAnalyst', 'financeAnalyst'],
     auditAreas: [],
@@ -206,7 +198,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'leader',
       forwardsTo: ['financeApprover', 'owner'],
       auditAreas: ['support'],
@@ -226,7 +217,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'leader',
       forwardsTo: ['legal', 'privacy', 'owner'],
       auditAreas: ['trust'],
@@ -255,7 +245,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 90,
       training: 'role',
       forwardsTo: ['owner'],
       auditAreas: ['finance'],
@@ -268,7 +257,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'leader',
       forwardsTo: ['financeApprover', 'owner'],
       auditAreas: ['partners'],
@@ -290,7 +278,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'leader',
       forwardsTo: ['owner'],
       auditAreas: ['catalog'],
@@ -303,7 +290,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'leader',
       forwardsTo: ['owner'],
       auditAreas: ['communication'],
@@ -327,7 +313,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'owner',
       approver: 'accessAdminOrOwner',
-      validityDays: 90,
       training: 'role',
       forwardsTo: ['owner'],
       auditAreas: ['access'],
@@ -351,7 +336,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'owner',
       approver: 'accessAdminOrOwner',
-      validityDays: 90,
       training: 'lgpdAdvanced',
       forwardsTo: ['legal', 'owner'],
       auditAreas: [],
@@ -372,7 +356,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'owner',
       approver: 'accessAdminOrOwner',
-      validityDays: 90,
       training: 'role',
       forwardsTo: ['owner'],
       auditAreas: [],
@@ -399,7 +382,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'owner',
       approver: 'accessAdminOrOwner',
-      validityDays: 90,
       training: 'role',
       forwardsTo: ['owner'],
       auditAreas: [],
@@ -408,7 +390,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   data: role('data', 4, ['reports.read', 'reports.export'], {
     proposer: 'owner',
     approver: 'accessAdminOrOwner',
-    validityDays: 90,
     training: 'lgpdAdvanced',
     forwardsTo: ['privacy'],
     auditAreas: [],
@@ -420,7 +401,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'owner',
       approver: 'accessAdminOrOwner',
-      validityDays: 90,
       training: 'role',
       forwardsTo: ['privacy', 'owner'],
       auditAreas: ['ops'],
@@ -433,7 +413,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'role',
       forwardsTo: ['supportLead', 'trustLead', 'partnershipsLead'],
       auditAreas: [],
@@ -446,7 +425,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     {
       proposer: 'accessAdmin',
       approver: 'owner',
-      validityDays: 180,
       training: 'role',
       forwardsTo: ['supportLead', 'trustLead', 'partnershipsLead'],
       auditAreas: [],
@@ -455,7 +433,6 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   communications: role('communications', 4, ['notice.write', 'macro.write'], {
     proposer: 'groupOwner',
     approver: 'accessAdmin',
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['communicationsLead'],
     auditAreas: [],
