@@ -37,6 +37,12 @@ const { StaffTeamRoot } = await import('./StaffTeamRoot');
 const { useStaffConsoleStack } = await import('./useStaffConsoleStack');
 const { staffConsolePages } = await import('./staffConsolePages');
 
+// Páginas sob demanda: carregadas antes, como faz o pré-carregamento do console, para o teste não
+// depender de quanto a máquina demora para preparar o módulo na primeira vez.
+beforeAll(async () => {
+  await import('./StaffConsolePageView');
+});
+
 const ACCESS_ADMIN = [
   'staff.read',
   'staff.invite',
