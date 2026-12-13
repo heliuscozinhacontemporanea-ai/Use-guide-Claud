@@ -44,6 +44,7 @@ describe('HttpStaffConsoleApi (Equipe)', () => {
     ],
     ['listGrants por pessoa', () => api.listGrants({ uid: 'u1' }), '/grants?uid=u1'],
     ['listGrants por grupo', () => api.listGrants({ groupId: 'g1' }), '/grants?groupId=g1'],
+    ['getReview', () => api.getReview(), '/review'],
   ])('%s lê o caminho certo', async (_name, call, path) => {
     await call();
     expect(sent()).toEqual({ path, method: 'GET', body: null });
@@ -73,7 +74,6 @@ describe('HttpStaffConsoleApi (Equipe)', () => {
           roleId: 'support1',
           scope: { queues: [], locales: ['pt-BR'], destinations: [] },
           ownerUid: 'u1',
-          validityDays: 90,
         }),
       [
         '/groups',
@@ -83,19 +83,24 @@ describe('HttpStaffConsoleApi (Equipe)', () => {
           roleId: 'support1',
           scope: { queues: [], locales: ['pt-BR'], destinations: [] },
           ownerUid: 'u1',
-          validityDays: 90,
         },
       ],
     ],
     [
       'updateGroup',
-      () => api.updateGroup('g1', { validityDays: 30 }),
-      ['/groups/g1', 'PATCH', { validityDays: 30 }],
+      () => api.updateGroup('g1', { name: 'Compras en e fr' }),
+      ['/groups/g1', 'PATCH', { name: 'Compras en e fr' }],
     ],
     [
       'proposeGrant',
       () => api.proposeGrant({ uid: 'u1', groupId: 'g1', reason: 'coverage' }),
       ['/grants', 'POST', { uid: 'u1', groupId: 'g1', reason: 'coverage' }],
+    ],
+    [
+      'proposeGrant temporário',
+      () =>
+        api.proposeGrant({ uid: 'u1', groupId: 'g1', reason: 'coverage', endsOn: '2027-03-31' }),
+      ['/grants', 'POST', { uid: 'u1', groupId: 'g1', reason: 'coverage', endsOn: '2027-03-31' }],
     ],
     [
       'decideGrant',
@@ -107,6 +112,7 @@ describe('HttpStaffConsoleApi (Equipe)', () => {
       () => api.revokeGrant('gr1', { reason: 'security' }),
       ['/grants/gr1/revoke', 'POST', { reason: 'security' }],
     ],
+    ['keepGrant', () => api.keepGrant('gr/1'), ['/review/gr%2F1/keep', 'POST', null]],
   ] as const)(
     '%s grava com o método e o corpo certos',
     async (_name, call, [path, method, body]) => {

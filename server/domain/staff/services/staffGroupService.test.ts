@@ -5,7 +5,6 @@ import { StaffGroupService } from './staffGroupService';
 
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const AT = '2026-12-01T12:00:00.000Z';
-const LATER = '2027-06-01T00:00:00.000Z';
 const SCOPE = { queues: ['compras'], locales: ['pt-BR'], destinations: [] };
 
 function actorOf(store: InMemoryStaffStore, uid: string): StaffActor {
@@ -19,7 +18,7 @@ describe('StaffGroupService', () => {
 
   beforeEach(() => {
     store = new InMemoryStaffStore();
-    seedStaffScenario(store, AT, LATER);
+    seedStaffScenario(store, AT);
     service = new StaffGroupService(store, () => NOW);
   });
 
@@ -28,7 +27,6 @@ describe('StaffGroupService', () => {
     roleId: 'support1' as const,
     scope: SCOPE,
     ownerUid: 'lead1',
-    validityDays: 180,
   };
 
   it('o Administrador de acesso cria o grupo com um líder como dono', async () => {
@@ -39,11 +37,8 @@ describe('StaffGroupService', () => {
     });
   });
 
-  it('validade acima da do papel e dono sem papel de líder são recusados', async () => {
+  it('dono sem papel de líder é recusado', async () => {
     const actor = actorOf(store, 'admin1');
-    await expect(service.create(actor, { ...input, validityDays: 181 })).rejects.toMatchObject({
-      code: 'VALIDITY_TOO_LONG',
-    });
     await expect(service.create(actor, { ...input, ownerUid: 'agent' })).rejects.toMatchObject({
       code: 'GROUP_OWNER_INVALID',
     });
@@ -59,7 +54,9 @@ describe('StaffGroupService', () => {
           roleId: 'support1',
           groupId: 'g-s1',
           scope: { queues: [], locales: [], destinations: [] },
-          expiresAt: LATER,
+          since: AT,
+          endsAt: null,
+          reviewedAt: null,
         },
       ],
     });

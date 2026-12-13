@@ -1,5 +1,6 @@
 import { createStaffGroupApplicationUseCase } from '../../../application/usecases/console/createStaffGroupApplicationUseCase';
 import { decideStaffGrantApplicationUseCase } from '../../../application/usecases/console/decideStaffGrantApplicationUseCase';
+import { keepStaffGrantApplicationUseCase } from '../../../application/usecases/console/keepStaffGrantApplicationUseCase';
 import { proposeStaffGrantApplicationUseCase } from '../../../application/usecases/console/proposeStaffGrantApplicationUseCase';
 import { revokeStaffGrantApplicationUseCase } from '../../../application/usecases/console/revokeStaffGrantApplicationUseCase';
 import { updateStaffGroupApplicationUseCase } from '../../../application/usecases/console/updateStaffGroupApplicationUseCase';
@@ -7,9 +8,10 @@ import {
   getStaffGroupUseCase,
   listStaffGrantsUseCase,
   listStaffGroupsUseCase,
+  listStaffReviewUseCase,
 } from '../../../domain/staff';
 import { handleStaff, parse } from './consoleHttp';
-import { grantView, groupView } from './consoleViews';
+import { grantView, groupView, reviewView } from './consoleViews';
 import {
   grantDecisionSchema,
   grantListQuerySchema,
@@ -20,7 +22,7 @@ import {
   idParamsSchema,
 } from './schemas/consoleSchemas';
 
-/** Grupos e concessões de papel (EQ4, EQ5, EQ9). */
+/** Grupos, concessões de papel e revisão trimestral (EQ4, EQ5, EQ9, EQ11). */
 export const ConsoleAccessController = {
   groups: handleStaff('groups', 200, async (actor) =>
     (await listStaffGroupsUseCase(actor)).map(groupView)
@@ -59,5 +61,14 @@ export const ConsoleAccessController = {
     const { id } = parse(idParamsSchema, req.params);
     const body = parse(grantRevokeSchema, req.body);
     return grantView(await revokeStaffGrantApplicationUseCase(actor, id, body));
+  }),
+
+  review: handleStaff('review', 200, async (actor) =>
+    reviewView(await listStaffReviewUseCase(actor))
+  ),
+
+  keep: handleStaff('keep', 200, async (actor, req) => {
+    const { id } = parse(idParamsSchema, req.params);
+    return grantView(await keepStaffGrantApplicationUseCase(actor, id));
   }),
 };

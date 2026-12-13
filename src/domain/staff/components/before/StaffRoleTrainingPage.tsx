@@ -37,7 +37,6 @@ function RoleTrainingContent({ role }: { role: StaffRoleView }) {
   const values = {
     proposer: t(`proposers.${role.proposer}`),
     approver: role.approver ? t(`approvers.${role.approver}`) : '',
-    days: role.validityDays,
   };
   return (
     <>

@@ -2,12 +2,12 @@ import type { Translate } from '../../../shared/i18n/translate';
 import { formatBusinessDate, formatBusinessDay } from '../../../shared/utils/businessDateTime';
 import { isDeviceInOtherZone } from '../../../shared/utils/placeTime';
 import { PLATFORM_TIME_ZONE, zonedDayKey } from '../../../shared/utils/timeZones';
-import type { AuditEntryView } from '../types/auditEntry';
+import { AUDIT_SYSTEM_UID, type AuditEntryView } from '../types/auditEntry';
 
 const DAY_MS = 86_400_000;
 // O servidor grava a versão no código da ação (`staff.onboarding.lgpdTraining.v1`).
 const ONBOARDING = /^(staff\.onboarding\.[a-zA-Z]+)\.v(\d+)$/;
-const GRANT = /^staff\.grant\.(propose|approve|reject|activate|revoke)$/;
+const GRANT = /^staff\.grant\.(propose|approve|reject|activate|revoke|keep|lapse)$/;
 
 /** Lista de motivos de cada ação (§7.10 A09); a mesma chave pode existir em mais de uma lista. */
 const REASON_GROUP: Record<string, string> = {
@@ -18,6 +18,8 @@ const REASON_GROUP: Record<string, string> = {
   'staff.grant.approve': 'approval',
   'staff.grant.reject': 'rejection',
   'staff.grant.revoke': 'revocation',
+  'staff.grant.keep': 'review',
+  'staff.grant.lapse': 'review',
   'staff.member.offboard': 'offboarding',
   'staff.invite.revoke': 'inviteRevocation',
 };
@@ -98,8 +100,11 @@ export function auditTargetId(entry: AuditEntryView, t: Translate): string {
   });
 }
 
-/** Nome de quem agiu; `null` é quem saiu da equipe. */
+const bySystem = (entry: AuditEntryView) => entry.actor.uid === AUDIT_SYSTEM_UID;
+
+/** Nome de quem agiu; `null` é quem saiu da equipe, e o Use Guide é o fim automático (D45). */
 export function auditActorName(entry: AuditEntryView, t: Translate): string {
+  if (bySystem(entry)) return t('auditSystem.name');
   return unknownPerson(entry.actor.name, t);
 }
 
@@ -112,6 +117,7 @@ export function auditActorRole(
   t: Translate,
   ownerName: 'short' | 'full' = 'short'
 ): string {
+  if (bySystem(entry)) return t('auditSystem.role');
   if (entry.actor.isOwner) return t(ownerName === 'full' ? 'ownerRole' : 'ownerRoleShort');
   return entry.actor.roleIds.map((id) => roleName(id, t)).join(t('common.listSeparator'));
 }

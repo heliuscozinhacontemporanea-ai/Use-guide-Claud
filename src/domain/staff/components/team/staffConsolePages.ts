@@ -5,7 +5,7 @@ export type StaffGrantsTab = 'forYou' | 'active' | 'ended';
 export type StaffInvitesTab = 'pending' | 'accepted' | 'revoked';
 
 /**
- * Páginas do console por cima da ferramenta: a Equipe (EQ2–EQ10c) e Minha conta (EN6), no histórico;
+ * Páginas do console por cima da ferramenta: a Equipe (EQ2–EQ11b) e Minha conta (EN6), no histórico;
  * o voltar do sistema fecha a de cima. O link do convite criado fica só na memória da página, nunca no
  * histórico nem na URL.
  */
@@ -33,6 +33,14 @@ export type StaffConsolePage =
   | { view: 'invite'; groupId?: string }
   | { view: 'inviteCreated'; email: string; expiresAt: string; link: string }
   | { view: 'revokeInvite'; inviteId: string }
+  | { view: 'review' }
+  | {
+      view: 'reviewRemove';
+      grantId: string;
+      roleId: StaffRoleId;
+      name: string;
+      group: string;
+    }
   | { view: 'account' }
   | { view: 'accountRoles' }
   | { view: 'accountTrainings' }

@@ -1,15 +1,20 @@
 import type { ConsoleAuditEntryView } from '../../../application/usecases/console/listConsoleAuditApplicationUseCase';
-import type {
-  StaffGrant,
-  StaffGroup,
-  StaffInvite,
-  StaffMember,
-  StaffRoleDefinition,
-  StaffTargetLabel,
+import {
+  isStaffGrantCurrent,
+  type StaffGrant,
+  type StaffGroup,
+  type StaffInvite,
+  type StaffMember,
+  type StaffReviewView,
+  type StaffRoleDefinition,
+  type StaffTargetLabel,
 } from '../../../domain/staff';
 
-/** Respostas por lista de campos (§7.9 regra 4): o documento interno nunca sai inteiro. */
-export function memberView(member: StaffMember) {
+/**
+ * Respostas por lista de campos (§7.9 regra 4): o documento interno nunca sai inteiro. O papel que
+ * deixou de valer (revisão não feita ou "Até" passado) sai da lista antes do job gravar o fim.
+ */
+export function memberView(member: StaffMember, now: Date) {
   const { onboarding } = member;
   return {
     uid: member.uid,
@@ -18,14 +23,18 @@ export function memberView(member: StaffMember) {
     status: member.status,
     isOwner: member.isOwner,
     orgId: member.orgId,
-    grants: member.grants.map((grant) => ({
-      grantId: grant.grantId,
-      roleId: grant.roleId,
-      groupId: grant.groupId,
-      scope: grant.scope,
-      expiresAt: grant.expiresAt,
-      trainedAt: onboarding.roleTrainings[grant.roleId]?.at ?? null,
-    })),
+    grants: member.grants
+      .filter((grant) => isStaffGrantCurrent(grant, now))
+      .map((grant) => ({
+        grantId: grant.grantId,
+        roleId: grant.roleId,
+        groupId: grant.groupId,
+        scope: grant.scope,
+        since: grant.since,
+        endsAt: grant.endsAt,
+        reviewedAt: grant.reviewedAt,
+        trainedAt: onboarding.roleTrainings[grant.roleId]?.at ?? null,
+      })),
     onboarding: {
       confidentialityAcceptedAt: onboarding.confidentiality?.at ?? null,
       confidentialityVersion: onboarding.confidentiality?.version ?? null,
@@ -56,6 +65,7 @@ export function inviteView(invite: StaffInvite, now: Date) {
     workEmail: invite.workEmail,
     groupId: invite.groupId,
     roleId: invite.roleId,
+    endsAt: invite.endsAt,
     status: expired ? 'expired' : invite.status,
     invitedBy: invite.invitedBy,
     createdAt: invite.createdAt,
@@ -72,7 +82,6 @@ export function groupView(group: StaffGroup) {
     scope: group.scope,
     ownerUid: group.ownerUid,
     orgId: group.orgId,
-    validityDays: group.validityDays,
     createdBy: group.createdBy,
     createdAt: group.createdAt,
     updatedAt: group.updatedAt,
@@ -93,7 +102,9 @@ export function grantView(grant: StaffGrant & { canDecide?: boolean }) {
     decidedAt: grant.decidedAt,
     approvalMode: grant.approvalMode,
     approvalDeadline: grant.approvalDeadline,
-    expiresAt: grant.expiresAt,
+    endsAt: grant.endsAt,
+    reviewedAt: grant.reviewedAt,
+    replacesGrantId: grant.replacesGrantId,
     endedBy: grant.endedBy,
     endedAt: grant.endedAt,
     ...(grant.canDecide !== undefined ? { canDecide: grant.canDecide } : {}),
@@ -107,9 +118,30 @@ export function roleView(role: StaffRoleDefinition) {
     permissions: [...role.permissions],
     proposer: role.proposer,
     approver: role.approver,
-    validityDays: role.validityDays,
     training: role.training,
     forwardsTo: [...role.forwardsTo],
+  };
+}
+
+/** Revisão trimestral (EQ11): a revisão aberta, a próxima e quem a pessoa revisa. */
+export function reviewView(review: StaffReviewView) {
+  return {
+    cycle: review.cycle
+      ? { id: review.cycle.id, opensAt: review.cycle.opensAt, closesAt: review.cycle.closesAt }
+      : null,
+    nextOpensAt: review.nextOpensAt,
+    items: review.items.map((item) => ({
+      grantId: item.grantId,
+      uid: item.uid,
+      displayName: item.displayName,
+      groupId: item.groupId,
+      groupName: item.groupName,
+      roleId: item.roleId,
+      since: item.since,
+      endsAt: item.endsAt,
+      kept: item.kept,
+      trainingCurrent: item.trainingCurrent,
+    })),
   };
 }
 

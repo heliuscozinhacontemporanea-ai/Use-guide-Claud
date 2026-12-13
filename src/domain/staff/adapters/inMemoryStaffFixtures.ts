@@ -10,8 +10,6 @@ import type {
 
 /** Dados de teste da API do console (AGENTS.md §2.2 item 7): só os testes importam este arquivo. */
 export const STAFF_FIXTURE_AT = '2026-12-08T12:00:00.000Z';
-const LATER = '2027-06-06T12:00:00.000Z';
-
 export function staffMemberView(overrides: Partial<StaffMemberView> = {}): StaffMemberView {
   return {
     uid: 'staff-lia',
@@ -46,7 +44,6 @@ export function staffGroupView(overrides: Partial<StaffGroupView> = {}): StaffGr
     scope: { queues: [], locales: ['pt-BR'], destinations: [] },
     ownerUid: 'staff-owner',
     orgId: 'useguide',
-    validityDays: 180,
     createdBy: 'staff-owner',
     createdAt: STAFF_FIXTURE_AT,
     updatedAt: STAFF_FIXTURE_AT,
@@ -68,7 +65,9 @@ export function staffGrantView(overrides: Partial<StaffGrantView> = {}): StaffGr
     decidedAt: null,
     approvalMode: null,
     approvalDeadline: '2026-12-09T12:00:00.000Z',
-    expiresAt: null,
+    endsAt: null,
+    reviewedAt: null,
+    replacesGrantId: null,
     endedBy: null,
     endedAt: null,
     ...overrides,
@@ -81,6 +80,7 @@ export function staffInviteView(overrides: Partial<StaffInviteView> = {}): Staff
     workEmail: 'rui@atende.com.br',
     groupId: 'group-0',
     roleId: 'support1',
+    endsAt: null,
     status: 'pending',
     invitedBy: 'staff-owner',
     createdAt: STAFF_FIXTURE_AT,
@@ -100,7 +100,9 @@ export function staffConsoleMe(roleIds: StaffRoleId[] = ['support1']): ConsoleMe
         roleId,
         groupId: `group-${index}`,
         scope: { queues: [], locales: ['pt-BR'], destinations: [] },
-        expiresAt: LATER,
+        since: STAFF_FIXTURE_AT,
+        endsAt: null,
+        reviewedAt: null,
         trainedAt: null,
       })),
       onboarding: {
@@ -138,7 +140,6 @@ export function staffRoleView(id: StaffRoleId = 'support1'): StaffRoleView {
     permissions: ['case.read', 'case.reply'],
     proposer: 'groupOwner',
     approver: null,
-    validityDays: 180,
     training: 'role',
     forwardsTo: ['support2', 'owner'],
   };

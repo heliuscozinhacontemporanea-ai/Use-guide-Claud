@@ -21,6 +21,11 @@ const slug = z
   .trim()
   .regex(/^[a-z0-9-]{1,64}$/);
 const version = z.number().int().positive();
+/** Último dia do acesso temporário, no calendário de Brasília; o serviço confere o intervalo (D45). */
+const endsOn = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .optional();
 
 export const acceptInviteSchema = z
   .object({
@@ -64,7 +69,7 @@ export const memberListQuerySchema = z
 export const offboardSchema = z.object({ reason: z.enum(OFFBOARDING_REASONS), note }).strict();
 
 export const inviteCreateSchema = z
-  .object({ workEmail: z.string().trim().email().max(254), groupId: id, note })
+  .object({ workEmail: z.string().trim().email().max(254), groupId: id, endsOn, note })
   .strict();
 
 export const inviteListQuerySchema = z
@@ -84,7 +89,6 @@ const scopeSchema = z
   .strict();
 
 const groupName = z.string().trim().min(2).max(60);
-const validityDays = z.number().int().min(1).max(180);
 
 export const groupCreateSchema = z
   .object({
@@ -92,7 +96,6 @@ export const groupCreateSchema = z
     roleId: z.enum(STAFF_ROLE_IDS),
     scope: scopeSchema,
     ownerUid: id,
-    validityDays,
   })
   .strict();
 
@@ -101,13 +104,12 @@ export const groupUpdateSchema = z
     name: groupName.optional(),
     scope: scopeSchema.optional(),
     ownerUid: id.optional(),
-    validityDays: validityDays.optional(),
   })
   .strict()
   .refine((patch) => Object.keys(patch).length > 0);
 
 export const grantProposeSchema = z
-  .object({ uid: id, groupId: id, reason: z.enum(GRANT_PROPOSAL_REASONS), note })
+  .object({ uid: id, groupId: id, reason: z.enum(GRANT_PROPOSAL_REASONS), endsOn, note })
   .strict();
 
 export const grantDecisionSchema = z.discriminatedUnion('approve', [

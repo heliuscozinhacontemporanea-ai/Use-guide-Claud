@@ -2,18 +2,21 @@ import { KeyRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListCard } from '../../../../ui/components/ListRows';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { formatStaffDate } from '../../utils/staffDates';
+import { formatStaffShortDate } from '../../utils/staffDates';
 import { staffScopeText } from '../../utils/staffText';
 import { StaffInfoRow } from '../layout/StaffInfoRow';
 import { StaffNavRow } from '../layout/StaffNavRow';
 import { StaffPage } from '../layout/StaffPage';
 import { openStaffConsolePage } from '../team/staffConsolePages';
 
-/** EN6 › Meus papéis: cada papel com o grupo, o escopo e a validade; tocar mostra o que ele pode (EQ7). */
+/**
+ * EN6 › Meus papéis: cada papel com o grupo e o escopo, e o fim quando o acesso é temporário (D45);
+ * tocar mostra o que ele pode (EQ7).
+ */
 export function StaffAccountRolesPage({ me }: { me: ConsoleMe }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
-  const grants = [...me.member.grants].sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+  const grants = me.member.grants;
   return (
     <StaffPage>
       <ListCard label={t('account.roles')}>
@@ -29,10 +32,12 @@ export function StaffAccountRolesPage({ me }: { me: ConsoleMe }) {
               icon={KeyRound}
               title={t(`roleNames.${grant.roleId}`)}
               sub={[
-                t('home.accessRole', {
-                  group: group?.name ?? t('common.none'),
-                  date: formatStaffDate(grant.expiresAt, locale),
-                }),
+                grant.endsAt
+                  ? t('home.accessRoleUntil', {
+                      group: group?.name ?? t('common.none'),
+                      date: formatStaffShortDate(grant.endsAt, locale),
+                    })
+                  : t('home.accessRole', { group: group?.name ?? t('common.none') }),
                 staffScopeText(grant.scope, t, locale),
               ].join(t('common.listSeparator'))}
               pending={grant.trainedAt ? undefined : t('before.missing')}

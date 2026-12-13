@@ -55,6 +55,9 @@ function pageTitle(page: StaffConsolePage, t: (key: string) => string): string {
       return t('inviteCreated.title');
     case 'revokeInvite':
       return t('invites.cancel');
+    case 'review':
+    case 'reviewRemove':
+      return t('review.title');
     case 'account':
       return t('account.title');
     case 'accountRoles':

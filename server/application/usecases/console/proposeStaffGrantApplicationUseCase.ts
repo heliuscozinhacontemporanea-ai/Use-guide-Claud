@@ -9,7 +9,13 @@ import { recordConsoleAudit } from './consoleAudit';
 /** Proposta de papel (EQ5); camada 1 vale na hora e a Auditoria registra as duas coisas. */
 export async function proposeStaffGrantApplicationUseCase(
   actor: StaffActor,
-  input: { uid: string; groupId: string; reason: GrantProposalReason; note?: string }
+  input: {
+    uid: string;
+    groupId: string;
+    reason: GrantProposalReason;
+    endsOn?: string;
+    note?: string;
+  }
 ): Promise<StaffGrant> {
   const grant = await proposeStaffGrantUseCase(actor, input);
   await recordConsoleAudit({

@@ -12,6 +12,7 @@ import {
   type StaffCompletion,
   type StaffMember,
 } from '../types/staffTypes';
+import { isGrantCurrent } from './staffReview';
 
 const DAY_MS = 86_400_000;
 
@@ -76,12 +77,13 @@ export function isRoleTrainingCurrent(
   );
 }
 
-/** Concessões que valem agora: dentro da validade e com o treinamento do papel em dia. */
+/**
+ * Concessões que valem agora: sem passar do fim do temporário, sem perder a revisão trimestral (D45) e
+ * com o treinamento do papel em dia.
+ */
 export function effectiveGrants(member: StaffMember, now: Date): EffectiveGrant[] {
   return member.grants.filter(
-    (grant) =>
-      Date.parse(grant.expiresAt) > now.getTime() &&
-      isRoleTrainingCurrent(member, grant.roleId, now)
+    (grant) => isGrantCurrent(grant, now) && isRoleTrainingCurrent(member, grant.roleId, now)
   );
 }
 

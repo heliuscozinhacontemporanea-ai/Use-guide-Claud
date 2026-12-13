@@ -16,8 +16,8 @@ import { revokeOwnStaffSessionsUseCase } from '../../application/usecases/revoke
 import { useStaffSession } from '../../context/StaffSessionContext';
 import type { ConsoleMe } from '../../types/staffConsole';
 import {
-  formatStaffDate,
   formatStaffMonth,
+  formatStaffShortDate,
   staffTrainingsValidUntil,
 } from '../../utils/staffDates';
 import { staffMemberName } from '../../utils/staffText';
@@ -25,15 +25,17 @@ import { StaffNavRow } from '../layout/StaffNavRow';
 import { StaffPage } from '../layout/StaffPage';
 import { openStaffConsolePage, staffConsolePages } from '../team/staffConsolePages';
 
-/** "Atendimento 1 · até 6 de jun. de 2027"; com mais papéis, o que vence primeiro. */
+/** "Atendimento 1 · Atendimento 2 até 31 de mar.": só o acesso temporário mostra o fim (D45). */
 function rolesLine(me: ConsoleMe, t: Translate, locale: string): string {
   if (me.member.isOwner) return t('ownerRole');
-  const [first] = [...me.member.grants].sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
-  if (!first) return t('account.rolesNone');
-  return t('account.roleUntil', {
-    role: t(`roleNames.${first.roleId}`),
-    date: formatStaffDate(first.expiresAt, locale),
-  });
+  if (me.member.grants.length === 0) return t('account.rolesNone');
+  return me.member.grants
+    .map((grant) => {
+      const role = t(`roleNames.${grant.roleId}`);
+      if (!grant.endsAt) return role;
+      return t('account.roleUntil', { role, date: formatStaffShortDate(grant.endsAt, locale) });
+    })
+    .join(t('common.listSeparator'));
 }
 
 /**

@@ -21,8 +21,8 @@ import {
 } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe, StaffMemberView } from '../../../types/staffConsole';
 import { staffCan } from '../../../utils/staffCan';
-import { formatStaffDate, formatStaffMonth } from '../../../utils/staffDates';
-import { staffMemberName, staffScopeText } from '../../../utils/staffText';
+import { formatStaffDate, formatStaffMonth, formatStaffShortDate } from '../../../utils/staffDates';
+import { staffMemberName } from '../../../utils/staffText';
 import { StaffPage } from '../../layout/StaffPage';
 import { StaffSection } from '../../layout/StaffSection';
 import { staffConsolePages } from '../staffConsolePages';
@@ -202,11 +202,17 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
                   key={grant.grantId}
                   leading={<CardRowIcon icon={KeyRound} />}
                   title={role}
-                  sub={t('person.roleLine', {
-                    group,
-                    scope: staffScopeText(grant.scope, t, locale),
-                    date: formatStaffDate(grant.expiresAt, locale),
-                  })}
+                  sub={
+                    grant.endsAt
+                      ? t('person.roleLineTemporary', {
+                          group,
+                          date: formatStaffShortDate(grant.endsAt, locale),
+                        })
+                      : t('person.roleLine', {
+                          group,
+                          date: formatStaffShortDate(grant.since, locale),
+                        })
+                  }
                   aside={
                     canEnd && (
                       <TextButton

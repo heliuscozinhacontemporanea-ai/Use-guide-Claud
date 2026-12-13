@@ -1,6 +1,9 @@
 import type { StaffPermission } from './staffPermissions';
 import type { StaffRoleId } from './staffRoles';
 
+/** Quem age nas ações automáticas do console (fim da revisão), na Auditoria. */
+export const STAFF_SYSTEM_UID = 'system';
+
 /** Organização padrão: o próprio Use Guide. Fornecedores entram como organizações na fase 6 (ponto 18). */
 export const USE_GUIDE_ORG_ID = 'useguide';
 
@@ -24,7 +27,7 @@ export type StaffMemberStatus = 'onboarding' | 'active' | 'offboarded';
 export const STAFF_ONBOARDING_VERSIONS = {
   confidentiality: 1,
   lgpdTraining: 1,
-  roleTraining: 1,
+  roleTraining: 2,
 } as const;
 
 /** Treinamentos valem 12 meses (proposta seção 4.3 e EN4). */
@@ -44,13 +47,21 @@ export interface StaffOnboarding {
   declarationsAt: string | null;
 }
 
-/** Concessão efetiva, copiada no documento da pessoa para o `requireStaff` ler uma vez só. */
+/**
+ * Concessão efetiva, copiada no documento da pessoa para o `requireStaff` ler uma vez só. As datas
+ * bastam para saber se ela ainda vale: o fim do acesso temporário e a revisão trimestral (D45).
+ */
 export interface EffectiveGrant {
   grantId: string;
   roleId: StaffRoleId;
   groupId: string;
   scope: StaffScope;
-  expiresAt: string;
+  /** Quando passou a valer. */
+  since: string;
+  /** Fim do acesso temporário; `null` = sem data de fim. */
+  endsAt: string | null;
+  /** Última vez que alguém manteve a concessão na revisão. */
+  reviewedAt: string | null;
 }
 
 /**
@@ -83,8 +94,6 @@ export interface StaffGroup {
   scope: StaffScope;
   ownerUid: string;
   orgId: string;
-  /** Validade de cada concessão do grupo, em dias; nunca maior que a do papel. */
-  validityDays: number;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -93,7 +102,10 @@ export interface StaffGroup {
 export type StaffGrantStatus = 'pending' | 'active' | 'rejected' | 'revoked' | 'expired';
 export type StaffApprovalMode = 'none' | 'secondPerson' | 'selfStepUp';
 
-/** Concessão (`staffGrants/{id}`): uma pessoa num grupo, com quem propôs, quem aprovou e até quando. */
+/**
+ * Concessão (`staffGrants/{id}`): uma pessoa num grupo, com quem propôs e quem aprovou. Sem data de fim
+ * por padrão; a revisão trimestral confirma ou tira (D45).
+ */
 export interface StaffGrant {
   id: string;
   uid: string;
@@ -108,7 +120,13 @@ export interface StaffGrant {
   approvalMode: StaffApprovalMode | null;
   /** Prazo para aprovar a proposta (24 h); vencido, a proposta volta para quem propôs. */
   approvalDeadline: string | null;
-  expiresAt: string | null;
+  /** Fim do acesso temporário (23h59 de Brasília do dia escolhido); `null` = sem data de fim. */
+  endsAt: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  /** Concessão temporária que esta prorroga: termina quando esta passa a valer. */
+  replacesGrantId: string | null;
+  /** `null` com `endedAt`: terminou sozinha (revisão não feita). */
   endedBy: string | null;
   endedAt: string | null;
 }
@@ -128,6 +146,8 @@ export interface StaffInvite {
   orgId: string;
   groupId: string;
   roleId: StaffRoleId;
+  /** Acesso temporário escolhido no convite; o convite vence antes, se for o caso. */
+  endsAt: string | null;
   status: StaffInviteStatus;
   invitedBy: string;
   createdAt: string;

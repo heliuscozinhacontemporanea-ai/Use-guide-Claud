@@ -51,6 +51,7 @@ import {
 import { InternalBookingsController } from './server/interfaces/http/bookings/internalBookingsController';
 import clientErrorRouter from './server/interfaces/http/clientErrors/clientErrorRoutes';
 import { consoleRouter } from './server/interfaces/http/console/consoleRoutes';
+import { InternalConsoleController } from './server/interfaces/http/console/internalConsoleController';
 import { courtesyRouter } from './server/interfaces/http/courtesies/courtesyRoutes';
 import { gateStaffRouter } from './server/interfaces/http/gateStaff/gateStaffRoutes';
 import listingStatsRouter from './server/interfaces/http/insights/listingStatsRoutes';
@@ -163,6 +164,11 @@ async function startServer() {
     '/internal/partners/check-expiring-plans',
     verifyInternalJobKey,
     InternalPartnersController.checkExpiringPlans
+  );
+  app.post(
+    '/internal/console/review-close',
+    verifyInternalJobKey,
+    InternalConsoleController.closeReviews
   );
 
   // 3. App Check para rotas /api/*

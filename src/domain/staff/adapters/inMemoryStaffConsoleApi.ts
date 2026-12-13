@@ -19,6 +19,7 @@ import type {
   StaffMemberStatus,
   StaffMemberView,
   StaffPage,
+  StaffReviewView,
   StaffRoleView,
 } from '../types/staffConsole';
 import { StaffSessionError } from '../types/staffSession';
@@ -45,6 +46,11 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
   groups: StaffGroupView[] = [];
   grants: StaffGrantView[] = [];
   invites: StaffInviteView[] = [];
+  review: StaffReviewView = {
+    cycle: null,
+    nextOpensAt: '2027-03-01T03:00:00.000Z',
+    items: [],
+  };
   readonly steps: OnboardingStep[] = [];
   readonly acceptedInvites: Array<{ token: string; displayName: string }> = [];
   readonly writes: Array<{ method: Method; id?: string; body: unknown }> = [];
@@ -146,6 +152,7 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
       groupId: group.id,
       roleId: group.roleId,
       invitedBy: this.me.member.uid,
+      endsAt: input.endsOn ? `${input.endsOn}T23:59:59.999-03:00` : null,
     });
     this.invites.push(invite);
     return { invite: structuredClone(invite), token: `token-${invite.id}` };
@@ -206,6 +213,7 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
       roleId: group.roleId,
       reason: input.reason,
       proposedBy: this.me.member.uid,
+      endsAt: input.endsOn ? `${input.endsOn}T23:59:59.999-03:00` : null,
       canDecide: false,
     });
     this.grants.push(grant);
@@ -233,7 +241,33 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
     const grant = this.find(this.grants, (item) => item.id === id);
     this.writes.push({ method: 'revokeGrant', id, body: decision });
     Object.assign(grant, { status: 'revoked', endedBy: this.me.member.uid, endedAt: AT });
+    this.review.items = this.review.items.filter((item) => item.grantId !== id);
     return structuredClone(grant);
+  }
+
+  async getReview(): Promise<StaffReviewView> {
+    this.fail('getReview');
+    return structuredClone(this.review);
+  }
+
+  async keepGrant(grantId: string): Promise<StaffGrantView> {
+    this.fail('keepGrant');
+    const item = this.find(this.review.items, (entry) => entry.grantId === grantId);
+    this.writes.push({ method: 'keepGrant', id: grantId, body: null });
+    item.kept = true;
+    const grant = this.grants.find((entry) => entry.id === grantId);
+    if (grant) grant.reviewedAt = AT;
+    return structuredClone(
+      grant ??
+        staffGrantView({
+          id: grantId,
+          uid: item.uid,
+          groupId: item.groupId,
+          roleId: item.roleId,
+          status: 'active',
+          reviewedAt: AT,
+        })
+    );
   }
 
   /** O console abre com o termo, a LGPD e as contas em dia (os treinamentos liberam cada papel). */

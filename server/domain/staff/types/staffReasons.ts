@@ -32,6 +32,11 @@ export const OFFBOARDING_REASONS = [
   'other',
 ] as const;
 export const INVITE_REVOCATION_REASONS = ['wrongEmail', 'notNeeded', 'security', 'other'] as const;
+/**
+ * Revisão trimestral (D45): "Manter" é um toque, com o motivo fixo `stillNeeded`; o fim sozinho, no
+ * fim da revisão, grava `notReviewed`. "Tirar" usa os motivos de revogação.
+ */
+export const GRANT_REVIEW_REASONS = ['stillNeeded', 'notReviewed'] as const;
 
 export type GrantProposalReason = (typeof GRANT_PROPOSAL_REASONS)[number];
 export type GrantRejectionReason = (typeof GRANT_REJECTION_REASONS)[number];
@@ -39,3 +44,4 @@ export type GrantApprovalReason = (typeof GRANT_APPROVAL_REASONS)[number];
 export type GrantRevocationReason = (typeof GRANT_REVOCATION_REASONS)[number];
 export type OffboardingReason = (typeof OFFBOARDING_REASONS)[number];
 export type InviteRevocationReason = (typeof INVITE_REVOCATION_REASONS)[number];
+export type GrantReviewReason = (typeof GRANT_REVIEW_REASONS)[number];

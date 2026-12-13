@@ -60,7 +60,7 @@ describe('StaffOwnerService', () => {
   });
 
   it('pessoa da equipe que já existe vira Responsável', async () => {
-    seedStaffScenario(store, NOW.toISOString(), '2027-06-01T00:00:00.000Z');
+    seedStaffScenario(store, NOW.toISOString());
     store.members.set('uid-1', { ...(store.members.get('agent') ?? ({} as never)), uid: 'uid-1' });
     const member = await service.bootstrap({
       workEmail: 'agent@useguide.com.br',
@@ -70,7 +70,7 @@ describe('StaffOwnerService', () => {
   });
 
   it('recusa quem saiu da equipe e entrada fora do padrão, sem tocar na conta', async () => {
-    seedStaffScenario(store, NOW.toISOString(), '2027-06-01T00:00:00.000Z');
+    seedStaffScenario(store, NOW.toISOString());
     const agent = store.members.get('agent');
     if (!agent) throw new Error('seed');
     store.members.set('agent', { ...agent, status: 'offboarded' });

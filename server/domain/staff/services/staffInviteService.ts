@@ -14,6 +14,7 @@ import { canManageGroup, canProposeForGroup } from '../utils/grantPolicy';
 import { isStaffMemberReady } from '../utils/staffAccess';
 import { draftGrant } from '../utils/staffGrantDraft';
 import { newStaffMember, normalizeWorkEmail, withEffectiveGrant } from '../utils/staffMemberDraft';
+import { temporaryEndsAt } from '../utils/staffReview';
 import { type StaffClock, systemClock } from './staffClock';
 
 /** O link do convite vale 72 h (EQ10). */
@@ -44,12 +45,19 @@ export class StaffInviteService {
     private readonly now: StaffClock = systemClock
   ) {}
 
-  /** O dono do grupo ou o Administrador de acesso convida, para um grupo que pode conceder. */
+  /**
+   * O dono do grupo ou o Administrador de acesso convida, para um grupo que pode conceder. Com
+   * `endsOn`, o acesso é temporário até 23h59 (Brasília) desse dia (D45).
+   */
   async create(
     actor: StaffActor,
-    input: { workEmail: string; groupId: string }
+    input: { workEmail: string; groupId: string; endsOn?: string }
   ): Promise<IssuedStaffInvite> {
     const now = this.now();
+    const endsAt = input.endsOn === undefined ? null : temporaryEndsAt(input.endsOn, now);
+    if (input.endsOn !== undefined && endsAt === null) {
+      throw new StaffError('END_DATE_INVALID', 'Escolha um dia de amanhã até 180 dias.');
+    }
     const group = await this.store.getGroup(input.groupId);
     if (!group) throw new StaffError('NOT_FOUND', 'Grupo não encontrado.');
     const allowed =
@@ -70,7 +78,11 @@ export class StaffInviteService {
     }
 
     const { token, tokenHash } = this.tokens.issue();
-    const expiresAt = now.getTime() + STAFF_INVITE_HOURS * 3_600_000;
+    // O convite de acesso temporário vence junto com o acesso, se ele acabar antes das 72 h.
+    const expiresAt = Math.min(
+      now.getTime() + STAFF_INVITE_HOURS * 3_600_000,
+      endsAt ? Date.parse(endsAt) : Number.POSITIVE_INFINITY
+    );
     const invite: StaffInvite = {
       id: this.store.newId('invite'),
       tokenHash,
@@ -78,6 +90,7 @@ export class StaffInviteService {
       orgId: USE_GUIDE_ORG_ID,
       groupId: group.id,
       roleId: group.roleId,
+      endsAt,
       status: 'pending',
       invitedBy: actor.member.uid,
       createdAt: now.toISOString(),
@@ -156,6 +169,7 @@ export class StaffInviteService {
       group,
       proposedBy: invite.invitedBy,
       reason: 'newMember',
+      endsAt: invite.endsAt,
       now,
     });
     const member = withEffectiveGrant(

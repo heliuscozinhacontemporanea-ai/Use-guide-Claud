@@ -7,7 +7,6 @@ import { StaffInviteService } from './staffInviteService';
 
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const AT = '2026-12-01T12:00:00.000Z';
-const LATER = '2027-06-01T00:00:00.000Z';
 
 class FakeIdentity implements StaffIdentityPort {
   created: string[] = [];
@@ -52,7 +51,7 @@ describe('StaffInviteService', () => {
 
   beforeEach(() => {
     store = new InMemoryStaffStore();
-    seedStaffScenario(store, AT, LATER);
+    seedStaffScenario(store, AT);
     identity = new FakeIdentity();
     clock = NOW;
     service = new StaffInviteService(store, identity, tokens, () => clock);
@@ -119,6 +118,31 @@ describe('StaffInviteService', () => {
     await expect(service.accept({ token: 'tok-1', displayName: 'Lia' })).rejects.toMatchObject({
       code: 'INVITE_INVALID',
     });
+  });
+
+  it('convite de acesso temporário: o papel termina no dia escolhido e o convite não passa dele', async () => {
+    await expect(
+      service.create(actorOf(store, 'lead1'), {
+        workEmail: 'c@x.com',
+        groupId: 'g-s1',
+        endsOn: '2026-12-07',
+      })
+    ).rejects.toMatchObject({ code: 'END_DATE_INVALID' });
+    const issued = await service.create(actorOf(store, 'lead1'), {
+      workEmail: 'c@x.com',
+      groupId: 'g-s1',
+      endsOn: '2026-12-08',
+    });
+    // Acaba às 23h59 de 8/12 em Brasília, antes das 72 h do convite.
+    expect(issued.invite).toMatchObject({
+      endsAt: '2026-12-09T02:59:59.999Z',
+      expiresAt: '2026-12-09T02:59:59.999Z',
+    });
+    const accepted = await service.accept({ token: 'tok-1', displayName: 'Caio' });
+    expect(accepted.grant.endsAt).toBe('2026-12-09T02:59:59.999Z');
+    expect(store.members.get(accepted.member.uid)?.grants[0]?.endsAt).toBe(
+      '2026-12-09T02:59:59.999Z'
+    );
   });
 
   it('papel da camada 2 nasce como proposta para quem aprova', async () => {

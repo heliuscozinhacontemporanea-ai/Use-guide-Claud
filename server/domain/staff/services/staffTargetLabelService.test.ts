@@ -19,7 +19,10 @@ const grant = (id: string, uid: string): StaffGrant => ({
   decidedAt: null,
   approvalMode: null,
   approvalDeadline: LATER,
-  expiresAt: null,
+  endsAt: null,
+  reviewedAt: null,
+  reviewedBy: null,
+  replacesGrantId: null,
   endedBy: null,
   endedAt: null,
 });
@@ -31,6 +34,7 @@ const invite = (id: string, groupId: string): StaffInvite => ({
   orgId: 'useguide',
   groupId,
   roleId: 'support1',
+  endsAt: null,
   status: 'pending',
   invitedBy: 'lead1',
   createdAt: AT,
@@ -46,7 +50,7 @@ describe('StaffTargetLabelService', () => {
 
   beforeEach(() => {
     store = new InMemoryStaffStore();
-    seedStaffScenario(store, AT, LATER);
+    seedStaffScenario(store, AT);
     store.grants.set('gr1', grant('gr1', 'agent'));
     store.invites.set('in1', invite('in1', 'g-s1'));
     service = new StaffTargetLabelService(store);

@@ -8,7 +8,7 @@ import {
   StaffHomeContent,
   StaffNoAccessContent,
   useStaffConsoleStack,
-  useStaffDecisionQueue,
+  useStaffTeamBadge,
 } from '../../domain/staff';
 import { LG_MEDIA_QUERY, useMediaQuery } from '../../ui/hooks/useMediaQuery';
 import { PushStack } from '../../ui/layouts/stack/PushStack';
@@ -40,8 +40,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     openBefore: () => void closePages().then(() => navigate(CONSOLE_PATHS.before)),
   });
   const auditStack = useAuditConsoleStack();
-  const queue = useStaffDecisionQueue(me).data;
-  const badges = { equipe: queue?.length ?? 0 };
+  const badges = { equipe: useStaffTeamBadge(me) };
   const name = me.member.displayName ?? me.member.workEmail ?? '';
   const tool = consoleToolOf(location.pathname);
 

@@ -1,10 +1,11 @@
 import { type AuditFlag, recordAuditEntryUseCase } from '../../../domain/audit';
-import type { StaffMember } from '../../../domain/staff';
+import { STAFF_SYSTEM_UID, type StaffMember, USE_GUIDE_ORG_ID } from '../../../domain/staff';
 import { currentRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
 
 export interface ConsoleAuditInput {
-  actor: StaffMember;
+  /** `system`: ação automática do console, como o fim da revisão (D45). */
+  actor: StaffMember | typeof STAFF_SYSTEM_UID;
   /** Código estável, ex.: `staff.grant.approve`. */
   action: string;
   target: { type: 'staffMember' | 'staffInvite' | 'staffGroup' | 'staffGrant'; id: string };
@@ -19,17 +20,20 @@ export interface ConsoleAuditInput {
  * Error Reporting.
  */
 export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void> {
-  const { actor } = input;
+  const actor =
+    input.actor === STAFF_SYSTEM_UID
+      ? { uid: STAFF_SYSTEM_UID, isOwner: false, roleIds: [], orgId: USE_GUIDE_ORG_ID }
+      : {
+          uid: input.actor.uid,
+          isOwner: input.actor.isOwner,
+          roleIds: [...new Set(input.actor.grants.map((grant) => grant.roleId))],
+          orgId: input.actor.orgId,
+        };
   const requestId = currentLogContext()?.requestId;
   const origin = currentRequestOrigin();
   try {
     await recordAuditEntryUseCase({
-      actor: {
-        uid: actor.uid,
-        isOwner: actor.isOwner,
-        roleIds: [...new Set(actor.grants.map((grant) => grant.roleId))],
-        orgId: actor.orgId,
-      },
+      actor,
       action: input.action,
       area: 'access',
       target: input.target,

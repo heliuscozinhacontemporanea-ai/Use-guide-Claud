@@ -8,7 +8,7 @@ import { recordConsoleAudit } from './consoleAudit';
 /** Convite para um grupo (EQ10), registrado na Auditoria. */
 export async function inviteStaffMemberApplicationUseCase(
   actor: StaffActor,
-  input: { workEmail: string; groupId: string; note?: string }
+  input: { workEmail: string; groupId: string; endsOn?: string; note?: string }
 ): Promise<IssuedStaffInvite> {
   const issued = await createStaffInviteUseCase(actor, input);
   await recordConsoleAudit({

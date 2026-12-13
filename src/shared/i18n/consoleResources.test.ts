@@ -51,6 +51,16 @@ describe('textos do console', () => {
     expect(placeholders(resource).sort()).toEqual(placeholders(consolePtBR).sort());
   });
 
+  it('fr: hora com espaço inseparável ("23 h 59" não quebra no meio da linha)', () => {
+    const texts = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : value && typeof value === 'object'
+          ? Object.values(value).flatMap(texts)
+          : [];
+    expect(texts(consoleFr).filter((text) => /\d h\b/.test(text))).toEqual([]);
+  });
+
   it('papéis, permissões e áreas são os do servidor', () => {
     expect([...CONSOLE_ROLE_IDS]).toEqual([...STAFF_ROLE_IDS]);
     expect([...CONSOLE_PERMISSIONS].sort()).toEqual([...STAFF_PERMISSIONS].sort());
@@ -77,7 +87,10 @@ describe('erros do servidor', () => {
     GRANT_ALREADY_PENDING: true,
     VERSION_OUTDATED: true,
     APPROVAL_EXPIRED: true,
-    VALIDITY_TOO_LONG: true,
+    END_DATE_INVALID: true,
+    SELF_REVIEW: true,
+    REVIEW_CLOSED: true,
+    NOT_IN_REVIEW: true,
     GROUP_OWNER_INVALID: true,
     TOO_MANY_ACCOUNTS: true,
     INVALID_CURSOR: true,

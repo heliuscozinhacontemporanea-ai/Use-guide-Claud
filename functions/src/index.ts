@@ -1,5 +1,6 @@
 export { announceTermsUpdates } from './announceTermsUpdates';
 export { checkExpiringPlans } from './checkExpiringPlans';
+export { closeStaffReviews } from './closeStaffReviews';
 export { completeBookings } from './completeBookings';
 export { dispatchNotifications } from './dispatchNotifications';
 export { expireBookings } from './expireBookings';

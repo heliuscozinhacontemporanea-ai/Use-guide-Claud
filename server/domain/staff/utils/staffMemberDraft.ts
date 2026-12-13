@@ -32,7 +32,7 @@ export function withEffectiveGrant(
   grant: StaffGrant,
   group: StaffGroup
 ): StaffMember {
-  if (grant.status !== 'active' || !grant.expiresAt) return member;
+  if (grant.status !== 'active' || !grant.decidedAt) return member;
   const others = member.grants.filter((current) => current.groupId !== grant.groupId);
   return {
     ...member,
@@ -43,9 +43,21 @@ export function withEffectiveGrant(
         roleId: grant.roleId,
         groupId: grant.groupId,
         scope: group.scope,
-        expiresAt: grant.expiresAt,
+        since: grant.decidedAt,
+        endsAt: grant.endsAt,
+        reviewedAt: grant.reviewedAt,
       },
     ],
+  };
+}
+
+/** Leva a data da revisão para a cópia da concessão no documento da pessoa. */
+export function withReviewedGrant(member: StaffMember, grant: StaffGrant): StaffMember {
+  return {
+    ...member,
+    grants: member.grants.map((current) =>
+      current.grantId === grant.id ? { ...current, reviewedAt: grant.reviewedAt } : current
+    ),
   };
 }
 

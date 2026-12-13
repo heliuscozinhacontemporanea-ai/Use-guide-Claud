@@ -125,6 +125,7 @@ jobs:
           NOTIFICATIONS_DAILY_DIGEST_JOB_URL=$BASE/internal/notifications/daily-digest
           NOTIFICATIONS_REMINDERS_JOB_URL=$BASE/internal/notifications/reminders
           TERMS_ANNOUNCEMENTS_JOB_URL=$BASE/internal/notifications/terms-announcements
+          STAFF_REVIEW_CLOSE_JOB_URL=$BASE/internal/console/review-close
           EOF
           npx firebase deploy --only functions --project "${{ vars.GCP_PROJECT_ID }}" --non-interactive
 

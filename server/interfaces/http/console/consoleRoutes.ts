@@ -87,4 +87,13 @@ consoleRouter.post(
 );
 consoleRouter.post('/grants/:id/revoke', requireStaff('ready'), ConsoleAccessController.revoke);
 
+// Revisão trimestral (D45): o dono do grupo, o Administrador de acesso e o Responsável.
+consoleRouter.get('/review', requireStaff('group.manage'), ConsoleAccessController.review);
+consoleRouter.post(
+  '/review/:id/keep',
+  requireStaff('group.manage'),
+  rateLimitByStaff('console-review', 300, HOUR),
+  ConsoleAccessController.keep
+);
+
 consoleRouter.get('/audit', requireStaff('audit.read.own'), ConsoleTeamController.audit);

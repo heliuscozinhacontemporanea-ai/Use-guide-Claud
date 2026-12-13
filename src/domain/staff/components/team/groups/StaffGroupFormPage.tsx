@@ -21,7 +21,6 @@ import { type StaffGroupForm, staffGroupFormSchema } from '../../../schemas/staf
 import {
   type ConsoleMe,
   STAFF_DESTINATIONS,
-  STAFF_GROUP_VALIDITY_DAYS,
   type StaffGroupView,
   type StaffMemberView,
   type StaffRoleId,
@@ -104,7 +103,6 @@ function GroupForm({
               (STAFF_DESTINATIONS as readonly string[]).includes(slug)
           ),
           ownerUid: group.ownerUid,
-          validityDays: group.validityDays,
         }
       : {
           name: '',
@@ -112,21 +110,10 @@ function GroupForm({
           locales: [...SUPPORTED_LOCALES],
           destinations: [],
           ownerUid: owners.some((member) => member.uid === me.member.uid) ? me.member.uid : '',
-          validityDays: 180,
         },
   });
   const locales = useController({ control: form.control, name: 'locales' });
   const destinations = useController({ control: form.control, name: 'destinations' });
-  const validity = useController({ control: form.control, name: 'validityDays' });
-  const roleId = form.watch('roleId');
-  const role = roles.find((item) => item.id === roleId);
-  // A concessão vence no menor prazo entre o do grupo e o do papel: o formulário só oferece os que cabem.
-  const validities = [
-    ...new Set<number>([
-      ...STAFF_GROUP_VALIDITY_DAYS.filter((days) => !role || days <= role.validityDays),
-      ...(group ? [group.validityDays] : []),
-    ]),
-  ].sort((a, b) => a - b);
   const { errors } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
@@ -142,7 +129,6 @@ function GroupForm({
           name: values.name,
           scope,
           ownerUid: values.ownerUid,
-          validityDays: values.validityDays,
         });
         toast.success(t('groupForm.saved'));
         await refreshStaffTeam(me, ['groups']);
@@ -154,7 +140,6 @@ function GroupForm({
         roleId: values.roleId as StaffRoleId,
         scope,
         ownerUid: values.ownerUid,
-        validityDays: values.validityDays,
       });
       toast.success(t('groupForm.created'));
       await refreshStaffTeam(me, ['groups']);
@@ -212,15 +197,7 @@ function GroupForm({
           id={`${formId}-role`}
           roles={roles}
           fixedRoleId={group?.roleId ?? null}
-          registration={form.register('roleId', {
-            onChange: (event: { target: { value: string } }) => {
-              const max = roles.find((item) => item.id === event.target.value)?.validityDays;
-              if (max && form.getValues('validityDays') > max) {
-                const fits = STAFF_GROUP_VALIDITY_DAYS.filter((days) => days <= max);
-                form.setValue('validityDays', fits[fits.length - 1] ?? max);
-              }
-            },
-          })}
+          registration={form.register('roleId')}
           error={errors.roleId?.message}
         />
         <StaffChoiceChips
@@ -259,17 +236,6 @@ function GroupForm({
             </option>
           ))}
         </StaffSelectField>
-        <StaffChoiceChips
-          legend={t('groupForm.validity')}
-          options={validities.map((days) => ({
-            value: String(days),
-            label: t('role.days', { count: days }),
-          }))}
-          selected={[String(validity.field.value)]}
-          onToggle={(value) => validity.field.onChange(Number(value))}
-          hint={t('groupForm.validityHint')}
-          error={errors.validityDays?.message}
-        />
         <StaffFormError code={error} />
       </form>
     </StaffPage>

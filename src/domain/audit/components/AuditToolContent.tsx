@@ -164,7 +164,7 @@ function AuditList({
         return (
           <CardRow
             key={entry.id}
-            leading={<LetterAvatar name={entry.actor.name} />}
+            leading={<LetterAvatar name={auditActorName(entry, t)} />}
             title={auditActionTitle(entry, t)}
             sub={[auditActorName(entry, t), target].filter(Boolean).join(t('common.listSeparator'))}
             aside={

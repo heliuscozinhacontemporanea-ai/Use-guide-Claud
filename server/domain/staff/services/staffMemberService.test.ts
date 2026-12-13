@@ -6,7 +6,6 @@ import { StaffMemberService } from './staffMemberService';
 
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const AT = '2026-12-01T12:00:00.000Z';
-const LATER = '2027-06-01T00:00:00.000Z';
 
 function actorOf(store: InMemoryStaffStore, uid: string): StaffActor {
   const member = store.members.get(uid) as StaffMember;
@@ -20,7 +19,7 @@ describe('StaffMemberService', () => {
 
   beforeEach(() => {
     store = new InMemoryStaffStore();
-    seedStaffScenario(store, AT, LATER);
+    seedStaffScenario(store, AT);
     calls = [];
     const identity: StaffIdentityPort = {
       createAccount: async () => 'x',
@@ -64,7 +63,10 @@ describe('StaffMemberService', () => {
       decidedAt: AT,
       approvalMode: 'none',
       approvalDeadline: null,
-      expiresAt: LATER,
+      endsAt: null,
+      reviewedAt: null,
+      reviewedBy: null,
+      replacesGrantId: null,
       endedBy: null,
       endedAt: null,
     });

@@ -152,6 +152,51 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     expect(screen.getByText('Rui P. → Atendimento 1')).toBeInTheDocument();
   });
 
+  it('IN0: revisão aberta vem primeiro em Para você, com o prazo destacado, e soma no selo', async () => {
+    // 13 de dezembro de 2026, 10:00 em Brasília: a revisão termina amanhã, dia 14.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-13T13:00:00.000Z'));
+    fakes.api.me = insideMe(['staff.read', 'group.manage', 'grant.approve', 'audit.read.own']);
+    fakes.api.members = [staffMemberView({ uid: 'staff-rui', displayName: 'Rui P.' })];
+    fakes.api.grants = [staffGrantView({ uid: 'staff-rui', canDecide: true })];
+    const item = {
+      groupId: 'group-0',
+      groupName: 'Atendimento pt-BR',
+      roleId: 'support1' as const,
+      since: '2026-09-02T12:00:00.000Z',
+      endsAt: null,
+      trainingCurrent: true,
+    };
+    fakes.api.review = {
+      cycle: {
+        id: '2026-12',
+        opensAt: '2026-12-01T03:00:00.000Z',
+        closesAt: '2026-12-15T02:59:59.999Z',
+      },
+      nextOpensAt: '2027-03-01T03:00:00.000Z',
+      items: [
+        { ...item, grantId: 'grant-rui', uid: 'staff-rui', displayName: 'Rui P.', kept: false },
+        { ...item, grantId: 'grant-lia', uid: 'staff-lia', displayName: 'Lia S.', kept: false },
+        { ...item, grantId: 'grant-bia', uid: 'staff-bia', displayName: 'Bia M.', kept: true },
+      ],
+    };
+    try {
+      await renderAt('/');
+      const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+      expect(await within(tools).findByRole('button', { name: 'Equipe (3)' })).toBeInTheDocument();
+      const forYou = await screen.findByRole('list', { name: 'Para você' });
+      const [first] = within(forYou).getAllByRole('button');
+      if (!first) throw new Error('Para você sem linhas');
+      expect(first).toHaveTextContent('Revisão de acessos');
+      expect(first).toHaveTextContent('faltam 2 de 3 · termina amanhã');
+      expect(within(first).getByText('termina amanhã').closest('.text-warn')).not.toBeNull();
+      await click(first);
+      await waitFor(() => expect(staffConsolePages.getPages()).toEqual([{ view: 'review' }]));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('celular: a ferramenta entra por cima do Início, e o < volta', async () => {
     fakes.api.me = insideMe(['staff.read', 'audit.read.own']);
     await renderAt('/');
