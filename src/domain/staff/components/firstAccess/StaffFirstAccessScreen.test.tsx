@@ -162,7 +162,7 @@ describe('Primeiro acesso (CV2, CV3, EN3)', () => {
       expect(await screen.findByText('Configure o app autenticador')).toBeInTheDocument();
       expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
       expect(screen.getByRole('img', { name: 'Código QR para o app autenticador' })).toBeVisible();
-      fireEvent.change(screen.getByLabelText('Depois de escanear'), {
+      fireEvent.change(screen.getByLabelText('Código que o app mostra'), {
         target: { value: '123456' },
       });
       await click('Ativar');
@@ -194,7 +194,7 @@ describe('Primeiro acesso (CV2, CV3, EN3)', () => {
       fakes.session.failNext('finishAuthenticator', 'CODE_EXPIRED');
       const start = vi.spyOn(fakes.session, 'startAuthenticator');
       renderFirstAccess(invited({ hasPassword: true, emailVerified: true }));
-      fireEvent.change(await screen.findByLabelText('Depois de escanear'), {
+      fireEvent.change(await screen.findByLabelText('Código que o app mostra'), {
         target: { value: '123456' },
       });
       await click('Ativar');

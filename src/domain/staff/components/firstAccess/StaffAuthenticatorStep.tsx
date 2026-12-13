@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRound, Smartphone } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { cn } from '../../../../shared/utils/cn';
 import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
@@ -24,15 +24,10 @@ import type { AuthenticatorSetup } from '../../types/staffSession';
 import { StaffField } from '../fields/StaffField';
 import { StaffFormError } from '../fields/StaffFormError';
 import { StaffPage } from '../layout/StaffPage';
-import { StaffAuthenticatorQrCode } from './StaffAuthenticatorQrCode';
+import { StaffAuthenticatorTotpSetup } from './StaffAuthenticatorTotpSetup';
 import { StaffStepCaption } from './StaffStepCaption';
 
 const FORM_ID = 'staff-authenticator-form';
-
-/** "JBSWY3DPEHPK3PXP" → "JBSW Y3DP EHPK 3PXP", como os apps mostram a chave. */
-function groupKey(key: string): string {
-  return key.match(/.{1,4}/g)?.join(' ') ?? key;
-}
 
 type SetupState =
   | { status: 'loading' }
@@ -155,16 +150,7 @@ export function StaffAuthenticatorStep() {
       )}
 
       {setup?.method === 'totp' && (
-        <>
-          <StaffAuthenticatorQrCode value={setup.qrCodeUrl} label={t('authenticator.qrLabel')} />
-          <p className="text-center text-caption text-ink-muted break-words">
-            <Trans
-              i18nKey="authenticator.key"
-              values={{ key: groupKey(setup.secretKey) }}
-              components={{ b: <strong className="font-semibold text-ink select-all" /> }}
-            />
-          </p>
-        </>
+        <StaffAuthenticatorTotpSetup qrCodeUrl={setup.qrCodeUrl} secretKey={setup.secretKey} />
       )}
 
       {sms && (
