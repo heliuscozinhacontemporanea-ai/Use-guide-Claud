@@ -283,6 +283,17 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 3. O responsável tirou `use-guide-377157973786.us-east1.run.app` dos domínios autorizados.
 4. B100: o plano foi pedido e está em `conta-cloud-run-b100.md`.
 
+**Decisão de 2026-12-13: cadastro do app autenticador (EN3)**
+
+No primeiro acesso, o responsável estava no celular e só conseguiu levar a chave ao Google Authenticator digitando à mão. O app perguntou o tipo de chave, e a tela não dizia qual escolher. O protótipo com as mudanças abaixo foi aprovado como está e entrou no PR #50, junto com o texto da CA1:
+
+1. Em celular e tablet (toque como forma principal), o botão "Abrir no app autenticador" leva o endereço `otpauth://`, o mesmo do QR, direto ao app. O QR fica atrás de "Mostrar QR Code para outro aparelho". No computador, o QR continua aberto e o botão não aparece.
+2. A chave fica numa caixa própria, com "Copiar". O responsável aprovou sabendo que a chave vai para a área de transferência.
+3. A dica embaixo da chave diz "Se o app perguntar o tipo de chave, escolha Baseada no horário.". Em francês, o texto descreve a opção sem citar o nome do botão, porque o rótulo exato do app não foi confirmado.
+4. O campo passa de "Depois de escanear" para "Código que o app mostra".
+5. Em todo campo do console com erro, o contorno de seleção fica vermelho.
+6. O link não abre o menu do toque longo (P24), que no iPhone mostraria o endereço com a chave.
+
 ## Fontes
 
 * [Identity Platform — preços](https://cloud.google.com/identity-platform/pricing)
