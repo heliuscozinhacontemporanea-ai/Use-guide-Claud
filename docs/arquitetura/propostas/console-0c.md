@@ -230,6 +230,18 @@ Causa, conferida por leitura da configuração:
 
 Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, faltava aplicar. Depois, pedir um link novo no console e conferir que ele abre em `useguide.com.br/conta/acao` com `tenantId=Equipe-dte8x` e repassa para o console.
 
+**6.2, conferências seguintes (2026-12-13):**
+
+* **O link do e-mail antigo traz `tenantId=Equipe-dte8x` e `lang=pt-BR`.** O repasse do app para o console funciona: o código publicado em `useguide.com.br` tem `https://console.useguide.com.br` no trecho da página de ação.
+* **O Firebase recusou trocar o URL de ação, pelo console e pela API, com `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`.**
+  * Outros projetos relatam a mesma trava no assunto e no URL de ação dos modelos. Ela não sai com domínio verificado.
+  * Os relatos indicam que só o suporte do Firebase a libera.
+  * Não há documentação oficial sobre ela.
+* **Causa provável do "expirou ou já foi usado": a chave do navegador `…C4Pg` (a `VITE_FIREBASE_API_KEY`) recusa o endereço da página padrão do Firebase.**
+  * Teste do agente com `identitytoolkit`: o pedido vindo de `gen-lang-client-0788355965.firebaseapp.com` recebe 403. Os pedidos de `useguide.com.br` e `console.useguide.com.br` recebem 200.
+  * A página padrão usa a chave que vem no link. Então ela falha para **qualquer** conta, inclusive as do app: hoje, ninguém no app consegue trocar a senha nem confirmar o e-mail pelo link.
+* **A chave do Google Maps `…Q1qA` (`VITE_GOOGLE_MAPS_API_KEY`), publicada no código do app, aceita chamadas do Identity Toolkit vindas de qualquer site.** Ela está sem restrição de API e sem restrição de sites (débito B102).
+
 ### Etapa 7 — Conferência final (agente e você)
 
 * O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
