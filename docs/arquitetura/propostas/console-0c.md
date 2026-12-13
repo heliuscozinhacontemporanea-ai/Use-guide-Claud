@@ -258,7 +258,7 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
 * Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento). Depende do passo 10 da etapa 3.
 
-**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Falta a 7.3 (convite de teste), depois do merge do PR #50, para os prints do primeiro acesso já saírem com a tela nova do app autenticador.
+**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Falta a 7.3 (convite de teste). O PR #50 (texto da CA1, tela nova do app autenticador e os dois textos da 7.2) foi publicado em 2026-12-13 (merge `4adaf0d`, ci e deploy verdes; os textos novos conferidos no bundle publicado do console), então os prints do primeiro acesso da 7.3 já saem com a tela nova.
 
 **7.2, resultado (2026-12-13, prints do celular do responsável):**
 
