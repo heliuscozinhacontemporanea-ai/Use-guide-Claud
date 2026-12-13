@@ -399,7 +399,8 @@ export interface ConsoleTranslation {
     invitesOpen_one: string;
     invitesOpen_other: string;
     invitesNone: string;
-    statsPeopleLine: string;
+    statsPeopleLine_one: string;
+    statsPeopleLine_other: string;
   };
   people: {
     title: string;
@@ -1049,7 +1050,8 @@ export const consolePtBR: ConsoleTranslation = {
     invitesOpen_one: '{{count}} aberto',
     invitesOpen_other: '{{count}} abertos',
     invitesNone: 'nenhum aberto',
-    statsPeopleLine: '{{active}} ativas · {{onboarding}} no primeiro acesso',
+    statsPeopleLine_one: '{{count}} ativa · {{onboarding}} no primeiro acesso',
+    statsPeopleLine_other: '{{count}} ativas · {{onboarding}} no primeiro acesso',
   },
   people: {
     title: 'Pessoas',

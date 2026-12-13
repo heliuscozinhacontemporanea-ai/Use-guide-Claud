@@ -405,7 +405,8 @@ export const consoleEn: ConsoleTranslation = {
     invitesOpen_one: '{{count}} open',
     invitesOpen_other: '{{count}} open',
     invitesNone: 'none open',
-    statsPeopleLine: '{{active}} active · {{onboarding}} in first access',
+    statsPeopleLine_one: '{{count}} active · {{onboarding}} in first access',
+    statsPeopleLine_other: '{{count}} active · {{onboarding}} in first access',
   },
   people: {
     title: 'People',

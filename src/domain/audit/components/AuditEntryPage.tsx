@@ -21,7 +21,7 @@ import {
 export function AuditEntryPage({ entry }: { entry: AuditEntryView }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
-  const role = auditActorRole(entry, t);
+  const role = auditActorRole(entry, t, 'full');
   const target = auditTargetFull(entry, t);
   const separator = t('common.listSeparator');
   return (

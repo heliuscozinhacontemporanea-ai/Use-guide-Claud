@@ -103,9 +103,16 @@ export function auditActorName(entry: AuditEntryView, t: Translate): string {
   return unknownPerson(entry.actor.name, t);
 }
 
-/** Papéis de quem agiu na hora da ação. */
-export function auditActorRole(entry: AuditEntryView, t: Translate): string {
-  if (entry.actor.isOwner) return t('ownerRoleShort');
+/**
+ * Papéis de quem agiu na hora da ação. O Responsável aparece com o nome curto na coluna da tabela e
+ * com o nome inteiro na entrada (AU2).
+ */
+export function auditActorRole(
+  entry: AuditEntryView,
+  t: Translate,
+  ownerName: 'short' | 'full' = 'short'
+): string {
+  if (entry.actor.isOwner) return t(ownerName === 'full' ? 'ownerRole' : 'ownerRoleShort');
   return entry.actor.roleIds.map((id) => roleName(id, t)).join(t('common.listSeparator'));
 }
 

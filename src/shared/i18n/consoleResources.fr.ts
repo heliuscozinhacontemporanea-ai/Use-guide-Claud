@@ -410,7 +410,8 @@ export const consoleFr: ConsoleTranslation = {
     invitesOpen_one: '{{count}} ouverte',
     invitesOpen_other: '{{count}} ouvertes',
     invitesNone: 'aucune ouverte',
-    statsPeopleLine: '{{active}} actives · {{onboarding}} au premier accès',
+    statsPeopleLine_one: '{{count}} active · {{onboarding}} au premier accès',
+    statsPeopleLine_other: '{{count}} actives · {{onboarding}} au premier accès',
   },
   people: {
     title: 'Personnes',

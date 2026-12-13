@@ -41,7 +41,7 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
         <StatTile
           label={t('team.people')}
           value={people ? active + onboarding : loading}
-          hint={people ? t('team.statsPeopleLine', { active, onboarding }) : undefined}
+          hint={people ? t('team.statsPeopleLine', { count: active, onboarding }) : undefined}
         />
         <StatTile label={t('team.groups')} value={groups ? groups.length : loading} />
       </div>
