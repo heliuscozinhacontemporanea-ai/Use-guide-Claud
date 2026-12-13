@@ -242,6 +242,12 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
   * A página padrão usa a chave que vem no link. Então ela falha para **qualquer** conta, inclusive as do app: hoje, ninguém no app consegue trocar a senha nem confirmar o e-mail pelo link.
 * **A chave do Google Maps `…Q1qA` (`VITE_GOOGLE_MAPS_API_KEY`), publicada no código do app, aceita chamadas do Identity Toolkit vindas de qualquer site.** Ela está sem restrição de API e sem restrição de sites (débito B102).
 
+**Decisão (2026-12-13):**
+
+* Opção A: no primeiro acesso, o responsável trocou à mão o começo do link pelo endereço do console, e a página de ação do console tratou o link.
+* Opção C: chamado aberto no suporte do Firebase para tirar a trava. Aguarda o retorno.
+* Opção B (pôr a página padrão do Firebase entre os sites da chave `…C4Pg`): não foi aplicada. Até o suporte responder, os links de senha e de confirmação do app continuam caindo na página padrão, que falha.
+
 ### Etapa 7 — Conferência final (agente e você)
 
 * O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
