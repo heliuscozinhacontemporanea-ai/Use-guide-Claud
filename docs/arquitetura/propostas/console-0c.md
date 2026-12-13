@@ -216,6 +216,8 @@ FIREBASE_STORAGE_BUCKET=gen-lang-client-0788355965.firebasestorage.app \
 
 O banco e o bucket são os mesmos do Cloud Run (`gcloud run services describe use-guide --region us-east1 --project "$PROJECT" --format=export`). O `GOOGLE_CLOUD_QUOTA_PROJECT` é necessário porque, no Cloud Shell, o script roda com a conta do responsável, e a API do Identity Platform recusa conta pessoal sem projeto de cota (o Admin SDK lê essa variável). O script não imprime o e-mail. Depois, em `https://console.useguide.com.br`: "Esqueci a senha", nova senha, entrar, app autenticador (com a CV3 antes, se o e-mail não ficar confirmado) e Antes de começar. O link do e-mail pode abrir em `useguide.com.br/conta/acao`; a página repassa para o console.
 
+**Resultado (2026-12-13):** o script terminou com "Responsável pronto", situação `onboarding`. A conta do Responsável existe no `Equipe-dte8x`; falta o primeiro acesso.
+
 ### Etapa 7 — Conferência final (agente e você)
 
 * O console abre em `https://console.useguide.com.br` com certificado válido e com a CSP do console.
