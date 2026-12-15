@@ -248,6 +248,13 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * Opção C: chamado aberto no suporte do Firebase para tirar a trava. Aguarda o retorno.
 * Opção B (pôr a página padrão do Firebase entre os sites da chave `…C4Pg`): não foi aplicada. Até o suporte responder, os links de senha e de confirmação do app continuam caindo na página padrão, que falha.
 
+**6.2, retorno do suporte (2026-12-15):** o suporte do Firebase respondeu ao responsável que o endereço de ação personalizado `https://useguide.com.br/conta/acao` está liberado e funcionando. Falta o teste real, sem ir até o fim:
+
+* no app, "Esqueci a senha" com uma conta do app: o link do e-mail começa com `https://useguide.com.br/conta/acao` e abre a página de nova senha;
+* no console, "Esqueci a senha": o link começa com o mesmo endereço, com `tenantId=Equipe-dte8x`, e passa para `console.useguide.com.br/conta/acao`.
+
+Com o teste certo, a opção C fica resolvida e a opção B deixa de ser necessária.
+
 **6.2, resultado (2026-12-13):** primeiro acesso concluído, com o link trocado à mão (opção A): senha nova, app autenticador ativado e "Antes de começar" com termo, LGPD e contas. O treinamento não apareceu, como esperado: a linha de treinamento só existe para papel concedido a grupo, e o Responsável não tem papel. O responsável não lembra se a CV3 (confirmar o e-mail) apareceu. Por isso continua sem resposta se a senha nova pelo link confirma o e-mail. Os prints do primeiro acesso não foram tirados; as mesmas telas voltam no convite de teste.
 
 ### Etapa 7 — Conferência final (agente e você)
@@ -274,7 +281,7 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * O convite foi aceito em "Entrar na equipe", com o nome na equipe. A conta nasceu do link, então a assinatura do token de entrada funciona (passo 10 da etapa 3).
 * Primeiro acesso completo:
   * Passo 2 de 3: confirmar o e-mail (CV3), com "Reenviar link" contando o tempo. No convite a CV3 aparece sempre, como previsto, porque o link do convite não prova o e-mail.
-  * O link de confirmação abriu a CA1 do console, com o texto novo.
+  * O link de confirmação, com o começo trocado à mão pelo endereço do console (opção A da 6.2), abriu a CA1 do console, com o texto novo.
   * Passo 3 de 3: a tela nova do app autenticador (EN3).
   * "Antes de começar": termo, LGPD e contas.
 * O Início da pessoa abriu com "nenhum papel ainda", enquanto a proposta do papel esperava aprovação, e com "Termo e treinamentos em dia até dez. de 2027".
@@ -290,11 +297,11 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
   * Era o código de antes da D45. A aba do console no Safari estava aberta desde antes da publicação e continuou com os arquivos antigos, lendo os dados novos, já sem validade.
   * O código publicado não tem mais essa linha.
   * Hoje o console só recarrega sozinho quando falta um arquivo. Uma aba aberta continua na versão antiga até a pessoa recarregar.
-  * Vai ao responsável como proposta: aviso de versão nova no console.
+  * Aprovado pelo responsável em 2026-12-15 como a D47 (aviso de versão nova no console).
 
 **Fase 0c concluída em 2026-12-14**, com a 7.3. Ficam abertos, fora da 0c:
 
-* o chamado no suporte do Firebase sobre os links de e-mail do app (6.2);
+* o chamado no suporte do Firebase sobre os links de e-mail do app (6.2): respondido em 2026-12-15, falta o teste real;
 * B100, B101 e B102.
 
 **Conferido pelo agente logo depois do deploy (2026-12-12, sem login):**

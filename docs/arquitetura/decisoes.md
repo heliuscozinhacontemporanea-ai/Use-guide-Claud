@@ -980,3 +980,27 @@ O responsável perguntou se a validade do papel é necessária ou se é trabalho
 8. **Treinamento:** o texto do treinamento do papel deixa de citar validade, e a versão do treinamento sobe.
 
 **AGENTS.md, 2026-12-13** (autorizado pelo responsável): no §7.10, "Papéis da equipe", o trecho "O console da equipe concede papéis a grupos, com escopo e validade, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11)." passa a "O console da equipe concede papéis a grupos, com escopo, e toda concessão da camada 2 em diante passa pela aprovação de outra pessoa (§7.11). A cada 3 meses, o dono de cada grupo revisa as concessões, e a que não for confirmada termina. Acesso temporário tem data de fim."
+
+## D46 — Quem cuida do grupo quando o dono sai (aprovada em 2026-12-15)
+
+Problema 2 da lista de problemas do fluxo de trabalho, levantada pelo responsável: desligar quem é dono de grupo deixa o grupo com um dono que não existe mais, e ninguém põe pessoas nem faz a revisão dele até alguém perceber. O mesmo acontece quando o papel que permite cuidar de grupos termina. Aprovada a opção A, com a resposta "aprovo opção A".
+
+1. **Desligar quem cuida de grupos:** a página de desligar lista os grupos da pessoa e pede, para cada um, quem passa a cuidar. Sem todas as escolhas, não desliga.
+2. **Quem aparece na escolha:** pessoas ativas que podem cuidar de grupo agora (papel de líder, Administrador de acesso ou o Responsável), menos quem sai. Quem está desligando sempre aparece. Nada vem escolhido.
+3. **Tudo junto:** as trocas de dono e o desligamento acontecem juntos no servidor. Se a pessoa passou a cuidar de outro grupo enquanto se escolhia, nada é feito: o console avisa e recarrega a lista, com as escolhas já feitas.
+4. **Auditoria:** uma entrada "Trocou o dono do grupo" por grupo, com o motivo do desligamento, mais a do desligamento. A entrada diz quem passou a cuidar e traz a marca "no desligamento".
+5. **Encerrar papel (EQ3c) e Tirar na revisão (EQ11b)** pedem o mesmo quando o papel que sai é o que permite cuidar de grupos e a pessoa não tem outro que permita. As marcas são "ao encerrar papel" e "ao tirar na revisão". Nessas três telas, quem desliga, encerra ou tira escolhe o novo dono; fora delas, trocar o dono continua só com o Administrador de acesso e o Responsável.
+6. **Fim sozinho** (revisão não feita, acesso temporário que termina, treinamento do papel vencido): o grupo aparece "sem quem cuida" na página dele, na lista de grupos e em "Para você" do Administrador de acesso e do Responsável, com "Escolher quem cuida". Até a escolha, só eles põem pessoas e revisam o grupo. Na revisão, a linha de quem cuida de grupos mostra "cuida de 2 grupos", e a ficha da pessoa mostra "Cuida dos grupos".
+
+Sem campo novo no banco: o grupo continua com um dono, e "sem quem cuida" é calculado na leitura. Mudam os pedidos do console para desligar, encerrar papel e tirar na revisão (levam as escolhas). Prints antes do código: `propostas/painel-admin/prototipo/mock-d46.html` e `propostas/painel-admin/pranchas-d46/` (aguardam aprovação).
+
+## D47 — Aviso de versão nova no console (aprovada em 2026-12-15)
+
+Achado da etapa 7.3 da fase 0c: uma aba do console aberta antes de uma publicação continuou com o código antigo, lendo os dados novos (a tela "Aprovar concessão" mostrou a linha "Validade", que a D45 tirou). Hoje o console só recarrega sozinho quando falta um arquivo. Aprovado com a resposta "aprovado".
+
+1. O console confere se há versão nova quando a aba volta a ficar visível e a cada 10 minutos enquanto está aberta.
+2. Havendo, entra embaixo uma faixa "Versão nova do console · Atualize quando terminar o que está fazendo." com o botão "Atualizar". A faixa fica no fluxo da tela e não cobre nada: o botão da página sobe acima dela. No computador, fica embaixo da área da ferramenta.
+3. Não recarrega sozinho nem some, para não perder o que está pela metade. "Atualizar" recarrega com o HTML novo.
+4. Sem mudança no `firebase.json`.
+
+Prints antes do código, nas mesmas pranchas da D46 (`pranchas-d46/04-versao-nova-e-frances.png` e `05-computador.png`).
