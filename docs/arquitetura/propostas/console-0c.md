@@ -1,6 +1,6 @@
 # Console da equipe — fase 0c: publicação
 
-> Levantamento de 2026-12-12 (D44, fase 0c). **As três decisões da seção 5 foram aprovadas em 2026-12-12, nas opções recomendadas** (registradas na D44).
+> Levantamento de 2026-12-12 (D44, fase 0c). **As três decisões da seção 5 foram aprovadas em 2026-12-12, nas opções recomendadas** (registradas na D44). **Fase concluída em 2026-12-14** (etapa 7.3).
 
 A 0c põe no ar o que a 0a e a 0b fizeram: segundo site do Hosting, domínio `console.useguide.com.br`, domínio autorizado, App Check e a conta do Responsável (D44).
 
@@ -258,7 +258,7 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * Primeiro acesso completo; Início, Equipe e Auditoria abrem, com a entrada `staff.owner.bootstrap`. Anotar se a senha nova pelo link confirmou o e-mail (sem CV3) ou não.
 * Convite de teste para um segundo e-mail seu, aceito e desligado em seguida (testa convite, Auditoria e desligamento). Depende do passo 10 da etapa 3.
 
-**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Falta a 7.3 (convite de teste). O PR #50 (texto da CA1, tela nova do app autenticador e os dois textos da 7.2) foi publicado em 2026-12-13 (merge `4adaf0d`, ci e deploy verdes; os textos novos conferidos no bundle publicado do console), então os prints do primeiro acesso da 7.3 já saem com a tela nova.
+**Situação (2026-12-13):** a 7.1 está feita: sem login e sem App Check, o `/api/console` responde 401, conferido abaixo. A recusa de conta do app no console está coberta pelos testes automáticos. Falta a 7.3 (convite de teste). O PR #50 (texto da CA1, tela nova do app autenticador e os dois textos da 7.2) foi publicado em 2026-12-13 (merge `4adaf0d`, ci e deploy verdes; os textos novos conferidos no bundle publicado do console), então os prints do primeiro acesso da 7.3 já saem com a tela nova. A 7.3 foi feita em 2026-12-14 (resultado abaixo).
 
 **7.2, resultado (2026-12-13, prints do celular do responsável):**
 
@@ -268,6 +268,34 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 * A ficha mostra a situação "ativa", o termo versão 1, a LGPD válida até dez. de 2027 e o papel "Responsável do produto".
 * Dois textos corrigidos no PR #50: "1 ativas" na Equipe virou "1 ativa" (faltava o singular, também em francês), e a entrada da Auditoria passou a mostrar "Responsável do produto", como no desenho aprovado (AU2), no lugar de "Responsável".
 * Os ícones de filtro encostados uns nos outros na Auditoria são o desenho da D43, não defeito.
+
+**7.3, resultado (2026-12-14, prints do celular do responsável):** convite de teste para um segundo e-mail do responsável, com o papel Administrador de acesso num grupo de teste, feito depois da D45 (PR #51).
+
+* O convite foi aceito em "Entrar na equipe", com o nome na equipe. A conta nasceu do link, então a assinatura do token de entrada funciona (passo 10 da etapa 3).
+* Primeiro acesso completo:
+  * Passo 2 de 3: confirmar o e-mail (CV3), com "Reenviar link" contando o tempo. No convite a CV3 aparece sempre, como previsto, porque o link do convite não prova o e-mail.
+  * O link de confirmação abriu a CA1 do console, com o texto novo.
+  * Passo 3 de 3: a tela nova do app autenticador (EN3).
+  * "Antes de começar": termo, LGPD e contas.
+* O Início da pessoa abriu com "nenhum papel ainda", enquanto a proposta do papel esperava aprovação, e com "Termo e treinamentos em dia até dez. de 2027".
+* A proposta do papel (camada 4) foi para o Responsável aprovar (EQ9b).
+* A pessoa foi desligada com o motivo "Fim do contrato". A entrada da Auditoria mostra:
+  * quem desligou;
+  * o alvo como "pessoa que saiu da equipe", com nome e e-mail apagados;
+  * "De onde" com o IP mascarado;
+  * guardado até dez. de 2031.
+* Continua sem resposta se a senha nova pelo link confirmou o e-mail do Responsável (6.2). Não muda o uso: sem a confirmação, o console mostraria a CV3.
+* **Achado: versão antiga numa aba aberta.**
+  * A tela "Aprovar concessão" mostrou a linha "Validade · dias depois de aprovar", que saiu na D45.
+  * Era o código de antes da D45. A aba do console no Safari estava aberta desde antes da publicação e continuou com os arquivos antigos, lendo os dados novos, já sem validade.
+  * O código publicado não tem mais essa linha.
+  * Hoje o console só recarrega sozinho quando falta um arquivo. Uma aba aberta continua na versão antiga até a pessoa recarregar.
+  * Vai ao responsável como proposta: aviso de versão nova no console.
+
+**Fase 0c concluída em 2026-12-14**, com a 7.3. Ficam abertos, fora da 0c:
+
+* o chamado no suporte do Firebase sobre os links de e-mail do app (6.2);
+* B100, B101 e B102.
 
 **Conferido pelo agente logo depois do deploy (2026-12-12, sem login):**
 
