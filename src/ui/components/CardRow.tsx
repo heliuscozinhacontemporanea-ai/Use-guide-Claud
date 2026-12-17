@@ -2,13 +2,24 @@ import { ChevronRight, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../../shared/utils/cn';
 
-/** Ícone da linha num quadrado de 36 px; `done` deixa verde (passo feito, EN4). */
-export function CardRowIcon({ icon: Icon, done = false }: { icon: LucideIcon; done?: boolean }) {
+/**
+ * Ícone da linha num quadrado de 36 px; `done` deixa verde (passo feito, EN4) e `warn`, âmbar (o que pede
+ * atenção, como um grupo sem quem cuida).
+ */
+export function CardRowIcon({
+  icon: Icon,
+  done = false,
+  warn = false,
+}: {
+  icon: LucideIcon;
+  done?: boolean;
+  warn?: boolean;
+}) {
   return (
     <span
       className={cn(
         'flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-app',
-        done ? 'text-success' : 'text-ink-muted'
+        done ? 'text-success' : warn ? 'text-warn' : 'text-ink-muted'
       )}
     >
       <Icon size={18} aria-hidden="true" />

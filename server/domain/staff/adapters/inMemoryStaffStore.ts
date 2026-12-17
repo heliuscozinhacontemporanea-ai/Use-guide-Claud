@@ -1,5 +1,10 @@
 import { StaffError } from '../errors/staffError';
-import type { GrantWrite, StaffPage, StaffStorePort } from '../ports/staffStorePort';
+import type {
+  GrantWrite,
+  GroupHandoverWrite,
+  StaffPage,
+  StaffStorePort,
+} from '../ports/staffStorePort';
 import type { StaffRoleId } from '../types/staffRoles';
 import {
   STAFF_ONBOARDING_VERSIONS,
@@ -69,17 +74,23 @@ export class InMemoryStaffStore implements StaffStorePort {
     this.members.set(uid, next);
     return next;
   }
+  /** Como a transação do Firestore: calcula tudo antes de gravar; um erro não deixa nada pela metade. */
   async offboardMember(
     uid: string,
     mutate: (member: StaffMember) => StaffMember,
-    endGrant: (grant: StaffGrant) => StaffGrant
+    endGrant: (grant: StaffGrant) => StaffGrant,
+    handover: GroupHandoverWrite
   ) {
-    const next = await this.updateMember(uid, mutate);
-    for (const grant of this.grants.values()) {
-      if (grant.uid === uid && (grant.status === 'active' || grant.status === 'pending')) {
-        this.grants.set(grant.id, endGrant(grant));
-      }
-    }
+    const current = this.members.get(uid);
+    if (!current) throw new StaffError('NOT_FOUND', 'Pessoa não encontrada.');
+    const next = mutate(current);
+    const ended = [...this.grants.values()]
+      .filter((grant) => grant.uid === uid && ['active', 'pending'].includes(grant.status))
+      .map(endGrant);
+    const groups = this.handedOver(handover);
+    this.members.set(uid, next);
+    for (const grant of ended) this.grants.set(grant.id, grant);
+    for (const group of groups) this.groups.set(group.id, group);
     return next;
   }
 
@@ -213,19 +224,27 @@ export class InMemoryStaffStore implements StaffStorePort {
       grant: StaffGrant,
       member: StaffMember,
       replaced: StaffGrant | null
-    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>
+    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>,
+    handover?: GroupHandoverWrite
   ) {
     const grant = this.grants.get(id);
     const member = grant ? this.members.get(grant.uid) : undefined;
     if (!grant || !member) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
     const result = mutate(grant, member, this.replacedOf(grant));
+    const groups = handover ? this.handedOver(handover) : [];
     this.grants.set(id, result.grant);
     this.members.set(member.uid, result.member);
     if (result.replaced) this.grants.set(result.replaced.id, result.replaced);
+    for (const group of groups) this.groups.set(group.id, group);
     return { grant: result.grant, member: result.member };
   }
   private replacedOf(grant: StaffGrant): StaffGrant | null {
     return grant.replacesGrantId ? (this.grants.get(grant.replacesGrantId) ?? null) : null;
+  }
+  private handedOver(handover: GroupHandoverWrite): StaffGroup[] {
+    const owned = [...this.groups.values()].filter((group) => group.ownerUid === handover.fromUid);
+    const candidates = handover.candidateUids.flatMap((uid) => this.members.get(uid) ?? []);
+    return handover.apply(owned, candidates);
   }
 }
 

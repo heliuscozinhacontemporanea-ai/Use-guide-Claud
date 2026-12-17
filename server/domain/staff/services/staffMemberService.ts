@@ -8,6 +8,12 @@ import {
   type StaffMember,
   type StaffMemberStatus,
 } from '../types/staffTypes';
+import {
+  GROUP_HANDOVER_MAX,
+  type GroupHandedOver,
+  type GroupOwnerChoices,
+  handOverGroups,
+} from '../utils/groupOwnership';
 import { isFirstAccessComplete } from '../utils/staffAccess';
 import { endedGrant } from '../utils/staffGrantDraft';
 import { type StaffClock, systemClock } from './staffClock';
@@ -20,6 +26,12 @@ export type StaffOnboardingStep =
   | { step: 'confidentiality'; version: number }
   | { step: 'lgpdTraining'; version: number }
   | { step: 'roleTraining'; version: number; roleId: StaffRoleId };
+
+/** Quem saiu e os grupos que mudaram de dono junto (D46). */
+export interface StaffOffboarding {
+  member: StaffMember;
+  handedOver: GroupHandedOver[];
+}
 
 /** Pessoas da equipe (EQ2, EQ3), o primeiro acesso (EN4) e o desligamento (EQ3b). */
 export class StaffMemberService {
@@ -97,10 +109,14 @@ export class StaffMemberService {
   }
 
   /**
-   * Desliga na hora (EQ3b): encerra as sessões, tira os papéis e apaga a conta da equipe. Fica só o uid,
-   * que a Auditoria usa. O Responsável só sai por script.
+   * Desliga na hora (EQ3b): encerra as sessões, tira os papéis, passa os grupos dela para quem foi escolhido
+   * e apaga a conta da equipe. Fica só o uid, que a Auditoria usa. O Responsável só sai por script.
    */
-  async offboard(actor: StaffActor, uid: string): Promise<StaffMember> {
+  async offboard(
+    actor: StaffActor,
+    uid: string,
+    choices: GroupOwnerChoices = {}
+  ): Promise<StaffOffboarding> {
     if (!actor.permissions.has('staff.offboard')) {
       throw new StaffError('FORBIDDEN', 'Sem permissão para desligar.');
     }
@@ -112,7 +128,16 @@ export class StaffMemberService {
       throw new StaffError('INVALID_STATE', 'A pessoa já foi desligada.');
     }
     const now = this.now();
+    const candidateUids = [...new Set(Object.values(choices))];
+    // Confere antes de encerrar as sessões; a transação confere de novo (D46 regra 3).
+    const [owned, candidates] = await Promise.all([
+      this.store.listGroups({ ownerUid: uid, limit: GROUP_HANDOVER_MAX + 1 }),
+      candidateUids.length > 0 ? this.store.getMembers(candidateUids) : [],
+    ]);
+    const handover = { owned, choices, candidates, fromUid: uid, needed: true, now };
+    handOverGroups(handover);
     await this.identity.revokeSessions(uid);
+    let handedOver: GroupHandedOver[] = [];
     const member = await this.store.offboardMember(
       uid,
       (current) => ({
@@ -124,10 +149,19 @@ export class StaffMemberService {
         declaredAccountUids: [],
         offboardedAt: now.toISOString(),
       }),
-      (grant) => endedGrant(grant, actor.member.uid, now)
+      (grant) => endedGrant(grant, actor.member.uid, now),
+      {
+        fromUid: uid,
+        candidateUids,
+        apply: (current, people) => {
+          const groups = handOverGroups({ ...handover, owned: current, candidates: people });
+          handedOver = groups.map((group) => ({ groupId: group.id, ownerUid: group.ownerUid }));
+          return groups;
+        },
+      }
     );
     await this.identity.deleteAccount(uid);
-    return member;
+    return { member, handedOver };
   }
 
   /** "Encerrar sessões" em Minha conta (EN6): sai de todos os aparelhos. */

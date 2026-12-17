@@ -83,7 +83,43 @@ export interface StaffGroupView {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  /** "Sem quem cuida", calculado pelo servidor na lista e na página do grupo (D46); `null` = tem. */
+  ownerGap?: StaffOwnerGapView | null;
 }
+
+/** Por que o dono gravado não pode mais cuidar do grupo (D46 regra 6). */
+export interface StaffOwnerGapView {
+  cause:
+    | 'temporaryEnded'
+    | 'notReviewed'
+    | 'roleTraining'
+    | 'roleEnded'
+    | 'firstAccess'
+    | 'offboarded'
+    | 'other';
+  roleId: StaffRoleId | null;
+  at: string | null;
+}
+
+/** De quem são os grupos a passar: quem sai, quem perde o papel ou nenhum (escolher quem cuida). */
+export type StaffHandoverSubject = { uid: string } | { grantId: string } | Record<string, never>;
+
+/** Quem pode passar a cuidar: o papel que permite ou o Responsável (`roleId` nulo). */
+export interface StaffOwnerCandidateView {
+  uid: string;
+  displayName: string | null;
+  roleId: StaffRoleId | null;
+  isOwner: boolean;
+}
+
+/** A escolha do novo dono (EQ3b, EQ3c, EQ11b, EQ5b), decidida pelo servidor com as mesmas regras. */
+export interface StaffHandoverView {
+  groups: Array<{ id: string; name: string; roleId: StaffRoleId; people: number }>;
+  candidates: StaffOwnerCandidateView[];
+}
+
+/** Quem passa a cuidar de cada grupo: id do grupo → uid. */
+export type StaffGroupOwnerChoices = Record<string, string>;
 
 export interface OnboardingVersions {
   confidentiality: number;
@@ -244,6 +280,11 @@ export interface StaffDecision<R extends string> {
   note?: string;
 }
 
+/** Desligar ou tirar o papel leva o novo dono de cada grupo da pessoa (D46). */
+export type StaffHandoverDecision<R extends string> = StaffDecision<R> & {
+  newOwners: StaffGroupOwnerChoices;
+};
+
 export type GrantProposalReason = (typeof GRANT_PROPOSAL_REASONS)[number];
 export type GrantRejectionReason = (typeof GRANT_REJECTION_REASONS)[number];
 export type GrantApprovalReason = (typeof GRANT_APPROVAL_REASONS)[number];
@@ -283,6 +324,8 @@ export interface StaffReviewItemView {
   /** Alguém já manteve nesta revisão. */
   kept: boolean;
   trainingCurrent: boolean;
+  /** Grupos de que a pessoa cuida graças a este papel; tirar pede o novo dono (D46). */
+  ownedGroups: number;
 }
 
 /** Revisão de acessos: a aberta (ou `null`), a próxima abertura e quem a pessoa revisa. */

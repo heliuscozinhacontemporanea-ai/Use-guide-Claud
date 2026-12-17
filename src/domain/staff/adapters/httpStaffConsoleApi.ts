@@ -14,6 +14,9 @@ import type {
   StaffGroupInput,
   StaffGroupPatch,
   StaffGroupView,
+  StaffHandoverDecision,
+  StaffHandoverSubject,
+  StaffHandoverView,
   StaffInviteInput,
   StaffInviteView,
   StaffIssuedInvite,
@@ -78,7 +81,7 @@ export class HttpStaffConsoleApi implements StaffConsoleApiPort {
 
   offboardMember(
     uid: string,
-    decision: StaffDecision<OffboardingReason>
+    decision: StaffHandoverDecision<OffboardingReason>
   ): Promise<StaffMemberView> {
     return staffApiRequest(at('/members', uid, '/offboard'), jsonBody('POST', decision));
   }
@@ -114,6 +117,10 @@ export class HttpStaffConsoleApi implements StaffConsoleApiPort {
     return staffApiRequest(at('/groups', id), jsonBody('PATCH', patch));
   }
 
+  getGroupOwners(subject: StaffHandoverSubject): Promise<StaffHandoverView> {
+    return staffApiRequest(withQuery('/group-owners', subject));
+  }
+
   listGrants(filter: StaffGrantFilter): Promise<StaffGrantView[]> {
     return staffApiRequest(withQuery('/grants', filter));
   }
@@ -126,7 +133,10 @@ export class HttpStaffConsoleApi implements StaffConsoleApiPort {
     return staffApiRequest(at('/grants', id, '/decision'), jsonBody('POST', decision));
   }
 
-  revokeGrant(id: string, decision: StaffDecision<GrantRevocationReason>): Promise<StaffGrantView> {
+  revokeGrant(
+    id: string,
+    decision: StaffHandoverDecision<GrantRevocationReason> & { inReview?: boolean }
+  ): Promise<StaffGrantView> {
     return staffApiRequest(at('/grants', id, '/revoke'), jsonBody('POST', decision));
   }
 

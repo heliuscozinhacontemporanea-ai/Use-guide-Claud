@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ReactNode, useId, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
@@ -24,7 +24,8 @@ export function StaffDecisionIntro({ heading, body }: { heading: string; body?: 
 
 /**
  * Decisão de acesso com motivo da lista fechada e nota opcional, que fica só na Auditoria
- * (§7.10 A09). Página cheia, porque tem campo com teclado (DESIGN.md §8).
+ * (§7.10 A09). Página cheia, porque tem campo com teclado (DESIGN.md §8). `section` entra antes do
+ * motivo (quem passa a cuidar dos grupos, D46), com a própria conferência em `beforeSubmit`.
  */
 export function StaffDecisionPage<const R extends readonly [string, ...string[]]>({
   reasons,
@@ -32,6 +33,9 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
   submitLabel,
   tone = 'primary',
   intro,
+  section,
+  beforeSubmit,
+  blocked = false,
   onSubmit,
 }: {
   reasons: R;
@@ -40,6 +44,11 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
   submitLabel: string;
   tone?: 'primary' | 'danger';
   intro: ReactNode;
+  section?: ReactNode;
+  /** Confere o que está fora do formulário; `false` não envia, e os erros dos dois aparecem juntos. */
+  beforeSubmit?: () => boolean;
+  /** Enquanto algo que a decisão precisa ainda carrega. */
+  blocked?: boolean;
   onSubmit: (decision: StaffDecision<R[number]>) => Promise<void>;
 }) {
   const { t } = useTranslation();
@@ -51,7 +60,7 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
   });
   const reason = useController({ control: form.control, name: 'reason' });
 
-  const submit = form.handleSubmit(async (values) => {
+  const send = async (values: StaffDecisionForm) => {
     if (!values.reason) return;
     setError(null);
     try {
@@ -60,7 +69,11 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
     } catch (failure) {
       setError(stableErrorCode(failure));
     }
-  });
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    const ready = beforeSubmit ? beforeSubmit() : true;
+    return form.handleSubmit((values) => (ready ? send(values) : undefined))(event);
+  };
   const sending = form.formState.isSubmitting;
 
   return (
@@ -69,7 +82,7 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
         <button
           type="submit"
           form={formId}
-          disabled={sending}
+          disabled={sending || blocked}
           className={cn(
             tone === 'danger' ? BUTTON_DANGER : BUTTON_PRIMARY,
             'w-full min-h-[52px] text-base'
@@ -80,6 +93,7 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
       }
     >
       {intro}
+      {section}
       <form id={formId} noValidate onSubmit={submit}>
         <StaffChoiceChips
           legend={t('common.reason')}

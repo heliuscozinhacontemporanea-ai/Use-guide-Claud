@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CONSOLE_VERSION_FILE } from '../../../src/console/version/consoleVersionFile';
 
 interface HostingHeaderRule {
   source?: string;
@@ -63,6 +64,15 @@ describe('site do console no Hosting (D44, AGENTS.md §7.9)', () => {
       { source: '/api/**', run: { serviceId: 'use-guide', region: 'us-east1' } },
       { source: '**', destination: '/console.html' },
     ]);
+  });
+
+  it('o arquivo da versão (D47) fica fora do cache de um ano dos arquivos com nome de versão', () => {
+    const file = `/${CONSOLE_VERSION_FILE}`;
+    const longCache = consoleSite.headers.filter((rule) => rule.source === '/assets/**');
+    expect(longCache).toHaveLength(1);
+    expect(file.startsWith('/assets/')).toBe(false);
+    // Nem o HTML (`no-cache`): o console lê o arquivo com `no-store` e um `t` novo a cada vez.
+    expect(new RegExp(htmlRule?.regex ?? '$^').test(file)).toBe(false);
   });
 
   it('roda só os scripts do próprio console.html, sem unsafe-inline nem eval', () => {

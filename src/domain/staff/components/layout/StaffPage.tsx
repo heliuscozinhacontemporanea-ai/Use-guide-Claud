@@ -62,7 +62,7 @@ function StaffActionBar({ children, inset }: { children: ReactNode; inset: numbe
       className="sticky bottom-0 z-10 bg-gradient-to-t from-app from-75% to-transparent"
       style={inset ? { transform: `translateY(-${inset}px)` } : undefined}
     >
-      <div className="w-full max-w-md mx-auto px-4 md:px-6 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] flex flex-col gap-2">
+      <div className="w-full max-w-md mx-auto px-4 md:px-6 pt-3 pb-[calc(var(--page-safe-bottom,env(safe-area-inset-bottom,0px))+1rem)] flex flex-col gap-2">
         {children}
       </div>
     </div>

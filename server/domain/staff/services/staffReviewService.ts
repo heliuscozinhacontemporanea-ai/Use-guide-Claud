@@ -3,6 +3,7 @@ import type { StaffStorePort } from '../ports/staffStorePort';
 import type { StaffRoleId } from '../types/staffRoles';
 import type { StaffActor, StaffGrant, StaffGroup, StaffMember } from '../types/staffTypes';
 import { canManageGroup, managesAllGroups } from '../utils/grantPolicy';
+import { endsGroupOwnership } from '../utils/groupOwnership';
 import { isRoleTrainingCurrent } from '../utils/staffAccess';
 import { keptGrant, lapsedGrant, reviewableOf } from '../utils/staffGrantDraft';
 import { withoutGrant, withReviewedGrant } from '../utils/staffMemberDraft';
@@ -12,7 +13,7 @@ import {
   isReviewedIn,
   nextReviewCycle,
   openReviewCycle,
-  reviewLapseAt,
+  reviewableEndOf,
   type StaffReviewCycle,
 } from '../utils/staffReview';
 import { type StaffClock, systemClock } from './staffClock';
@@ -36,6 +37,8 @@ export interface StaffReviewItem {
   /** Alguém já manteve nesta revisão. */
   kept: boolean;
   trainingCurrent: boolean;
+  /** Grupos de que a pessoa cuida graças a este papel; tirar pede o novo dono (D46). */
+  ownedGroups: number;
 }
 
 export interface StaffReviewView {
@@ -68,12 +71,21 @@ export class StaffReviewService {
     const groups = await this.managedGroups(actor, now);
     if (groups.size === 0) return { cycle, nextOpensAt, items: [] };
     const members = await this.membersOf(actor, [...groups.keys()], now);
+    const owners = members.filter(
+      (member) =>
+        member.uid !== actor.member.uid &&
+        member.grants.some(
+          (grant) => isGrantCurrent(grant, now) && endsGroupOwnership(member, grant, now)
+        )
+    );
+    const owned = await this.ownedCounts(owners.map((member) => member.uid));
     const items = members
       .filter((member) => member.uid !== actor.member.uid)
       .flatMap((member) =>
         member.grants.flatMap((grant): StaffReviewItem[] => {
           const group = groups.get(grant.groupId);
           if (!group || !isGrantCurrent(grant, now) || !isInReviewCycle(grant, cycle)) return [];
+          const ownsThroughThis = endsGroupOwnership(member, grant, now);
           return [
             {
               grantId: grant.grantId,
@@ -86,6 +98,7 @@ export class StaffReviewService {
               endsAt: grant.endsAt,
               kept: isReviewedIn(grant, cycle),
               trainingCurrent: isRoleTrainingCurrent(member, grant.roleId, now),
+              ownedGroups: ownsThroughThis ? (owned.get(member.uid) ?? 0) : 0,
             },
           ];
         })
@@ -146,10 +159,11 @@ export class StaffReviewService {
     do {
       const page = await this.store.listActiveGrants({ limit: GRANT_PAGE, cursor });
       for (const grant of page.items) {
-        if (endOf(grant, now) === null) continue;
+        if (reviewableEndOf(reviewableOf(grant), now) === null) continue;
         let ended: ClosedStaffGrant | null = null;
         await this.store.updateGrant(grant.id, (current, member) => {
-          const end = current.status === 'active' ? endOf(current, now) : null;
+          const end =
+            current.status === 'active' ? reviewableEndOf(reviewableOf(current), now) : null;
           if (!end) return { grant: current, member };
           ended = { grant: lapsedGrant(current, end.at), cause: end.cause };
           return { grant: ended.grant, member: withoutGrant(member, current.id) };
@@ -159,6 +173,17 @@ export class StaffReviewService {
       cursor = page.nextCursor ?? undefined;
     } while (cursor);
     return closed;
+  }
+
+  /** Quantos grupos cada pessoa cuida, para a linha da revisão (D46). */
+  private async ownedCounts(uids: string[]): Promise<Map<string, number>> {
+    const counts = await Promise.all(
+      uids.map(async (uid) => {
+        const groups = await this.store.listGroups({ ownerUid: uid, limit: GROUP_SCAN });
+        return [uid, groups.length] as const;
+      })
+    );
+    return new Map(counts);
   }
 
   private async managedGroups(actor: StaffActor, now: Date): Promise<Map<string, StaffGroup>> {
@@ -191,17 +216,4 @@ export class StaffReviewService {
     } while (cursor && members.length < MEMBER_SCAN);
     return members;
   }
-}
-
-/** Quando e por que a concessão gravada como ativa deixou de valer; `null` se ainda vale. */
-function endOf(
-  grant: StaffGrant,
-  now: Date
-): { at: string; cause: ClosedStaffGrant['cause'] } | null {
-  const lapseAt = reviewLapseAt(reviewableOf(grant), now);
-  const temporaryEnded = grant.endsAt !== null && Date.parse(grant.endsAt) < now.getTime();
-  if (temporaryEnded && grant.endsAt && (!lapseAt || grant.endsAt < lapseAt)) {
-    return { at: grant.endsAt, cause: 'temporaryEnded' };
-  }
-  return lapseAt ? { at: lapseAt, cause: 'notReviewed' } : null;
 }

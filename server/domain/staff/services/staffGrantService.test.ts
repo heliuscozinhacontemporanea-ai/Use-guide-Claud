@@ -200,11 +200,77 @@ describe('StaffGrantService', () => {
       groupId: 'g-s1',
       reason: 'newMember',
     });
-    const ended = await service.revoke(actorOf(store, 'lead1'), grant.id);
+    const { grant: ended, handedOver } = await service.revoke(actorOf(store, 'lead1'), grant.id);
     expect(ended).toMatchObject({ status: 'revoked', endedBy: 'lead1' });
+    expect(handedOver).toEqual([]);
     expect(store.members.get('agent')?.grants).toEqual([]);
     await expect(service.revoke(actorOf(store, 'agent'), grant.id)).rejects.toMatchObject({
       code: 'FORBIDDEN',
+    });
+  });
+
+  describe('tirar o papel de quem cuida de grupos (D46)', () => {
+    const LEAD_GRANT = 'seed-lead1-g-lead';
+    const ALL = { 'g-s1': 'admin1', 'g-s2': 'owner', 'g-fin': 'admin1' };
+    beforeEach(() => {
+      store.grants.set(LEAD_GRANT, {
+        id: LEAD_GRANT,
+        uid: 'lead1',
+        groupId: 'g-lead',
+        roleId: 'supportLead',
+        status: 'active',
+        proposedBy: 'admin1',
+        proposedAt: AT,
+        reason: 'newMember',
+        decidedBy: 'owner',
+        decidedAt: AT,
+        approvalMode: 'secondPerson',
+        approvalDeadline: null,
+        endsAt: null,
+        reviewedAt: null,
+        reviewedBy: null,
+        replacesGrantId: null,
+        endedBy: null,
+        endedAt: null,
+      });
+    });
+
+    it('passa os grupos para quem foi escolhido, junto com o fim do papel', async () => {
+      const result = await service.revoke(actorOf(store, 'admin1'), LEAD_GRANT, ALL);
+      expect(result.grant).toMatchObject({ status: 'revoked', endedBy: 'admin1' });
+      expect(result.handedOver).toHaveLength(3);
+      expect(store.groups.get('g-s2')?.ownerUid).toBe('owner');
+      expect(store.members.get('lead1')?.grants).toEqual([]);
+    });
+
+    it('sem escolhas ou com dono inválido, nada muda', async () => {
+      const admin = actorOf(store, 'admin1');
+      await expect(service.revoke(admin, LEAD_GRANT)).rejects.toMatchObject({
+        code: 'OWNED_GROUPS_CHANGED',
+      });
+      await expect(
+        service.revoke(admin, LEAD_GRANT, { ...ALL, 'g-s1': 'agent' })
+      ).rejects.toMatchObject({ code: 'GROUP_OWNER_INVALID' });
+      await expect(
+        service.revoke(admin, LEAD_GRANT, { ...ALL, 'g-s1': 'lead1' })
+      ).rejects.toMatchObject({ code: 'GROUP_OWNER_INVALID' });
+      expect(store.grants.get(LEAD_GRANT)?.status).toBe('active');
+      expect(store.groups.get('g-s1')?.ownerUid).toBe('lead1');
+      expect(store.members.get('lead1')?.grants).toHaveLength(1);
+    });
+
+    it('com outro papel que deixa cuidar, ou papel que não deixa, não pede dono novo', async () => {
+      const lead = store.members.get('lead1') as StaffMember;
+      store.members.set('lead1', {
+        ...lead,
+        grants: [...lead.grants, { ...lead.grants[0], grantId: 'other', groupId: 'g-x' }],
+      } as StaffMember);
+      await expect(service.revoke(actorOf(store, 'admin1'), LEAD_GRANT, ALL)).rejects.toMatchObject(
+        { code: 'OWNED_GROUPS_CHANGED' }
+      );
+      const result = await service.revoke(actorOf(store, 'admin1'), LEAD_GRANT);
+      expect(result.handedOver).toEqual([]);
+      expect(store.groups.get('g-s1')?.ownerUid).toBe('lead1');
     });
   });
 

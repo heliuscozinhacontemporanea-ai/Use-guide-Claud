@@ -96,6 +96,7 @@ describe('StaffReviewService', () => {
         endsAt: null,
         kept: false,
         trainingCurrent: true,
+        ownedGroups: 0,
       },
     ]);
   });
@@ -110,6 +111,9 @@ describe('StaffReviewService', () => {
     const lead = view.items.find((item) => item.uid === 'lead1');
     // Sem o treinamento do papel, a pessoa aparece marcada na lista.
     expect(lead?.trainingCurrent).toBe(false);
+    // Tirar o papel de líder pede o dono novo dos 3 grupos dele (D46).
+    expect(lead?.ownedGroups).toBe(3);
+    expect(view.items.find((item) => item.uid === 'agent')?.ownedGroups).toBe(0);
   });
 
   it('fora dos 14 dias não há lista, só a próxima abertura', async () => {

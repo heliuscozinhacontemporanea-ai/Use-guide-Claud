@@ -109,6 +109,22 @@ export function reviewLapseAt(grant: ReviewableGrant, now: Date): string | null 
   return null;
 }
 
+/**
+ * Quando e por que a concessão deixou de valer: `temporaryEnded` quando passou do "Até" antes de perder
+ * uma revisão, `notReviewed` quando perdeu a revisão; `null` se ainda vale.
+ */
+export function reviewableEndOf(
+  grant: ReviewableGrant,
+  now: Date
+): { at: string; cause: 'notReviewed' | 'temporaryEnded' } | null {
+  const lapseAt = reviewLapseAt(grant, now);
+  const temporaryEnded = grant.endsAt !== null && Date.parse(grant.endsAt) < now.getTime();
+  if (temporaryEnded && grant.endsAt && (!lapseAt || grant.endsAt < lapseAt)) {
+    return { at: grant.endsAt, cause: 'temporaryEnded' };
+  }
+  return lapseAt ? { at: lapseAt, cause: 'notReviewed' } : null;
+}
+
 /** Vale agora: não passou do fim do acesso temporário nem perdeu uma revisão. */
 export function isGrantCurrent(grant: ReviewableGrant, now: Date): boolean {
   if (grant.endsAt !== null && Date.parse(grant.endsAt) < now.getTime()) return false;

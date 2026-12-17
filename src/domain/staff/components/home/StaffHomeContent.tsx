@@ -1,4 +1,4 @@
-import { ClipboardCheck, Hourglass, Link, ListChecks } from 'lucide-react';
+import { ClipboardCheck, Hourglass, Link, ListChecks, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
@@ -12,15 +12,17 @@ import {
   useStaffDecisionQueue,
   useStaffDirectory,
   useStaffGroups,
+  useStaffGroupsWithoutOwner,
   useStaffOpenInvites,
   useStaffReview,
 } from '../../hooks/useStaffTeamData';
-import type { ConsoleMe, StaffReviewView } from '../../types/staffConsole';
+import type { ConsoleMe, StaffGroupView, StaffReviewView } from '../../types/staffConsole';
 import { formatStaffDeadline } from '../../utils/formatStaffDeadline';
 import { staffCan } from '../../utils/staffCan';
 import { reviewCounts, reviewEndsWhen } from '../../utils/staffReviewText';
 import { joinStaffList } from '../../utils/staffText';
 import { StaffSection } from '../layout/StaffSection';
+import { groupsWithoutOwner } from '../team/groups/staffGroupFacts';
 import { StaffCountBadge } from '../team/StaffCountBadge';
 import { openStaffConsolePage } from '../team/staffConsolePages';
 import { StaffAccessCard } from './StaffAccessCard';
@@ -31,9 +33,9 @@ import { grantsLine, onboardingLine } from './staffHomeLines';
 const GROUP_NAMES_MAX = 3;
 
 /**
- * Início da fase 0 (IN0, IN0b; PC0 em duas colunas no computador): o que pede a pessoa agora
- * (revisão de acessos, aprovações, convites e primeiro acesso) e o tamanho da equipe; quem não vê a
- * equipe vê o próprio acesso.
+ * Início da fase 0 (IN0, IN0b; PC0 em duas colunas no computador): o que pede a pessoa agora (grupo sem
+ * quem cuida, revisão de acessos, aprovações, convites e primeiro acesso) e o tamanho da equipe; quem
+ * não vê a equipe vê o próprio acesso.
  */
 export function StaffHomeContent({
   me,
@@ -72,6 +74,7 @@ function ForYou({ me }: { me: ConsoleMe }) {
   const queue = useStaffDecisionQueue(me);
   const invites = useStaffOpenInvites(me);
   const review = useStaffReview(me).data;
+  const ownerless = useStaffGroupsWithoutOwner(me);
   const failed = directory.error ?? queue.error ?? invites.error;
   if (failed) {
     return (
@@ -97,12 +100,19 @@ function ForYou({ me }: { me: ConsoleMe }) {
   const [firstInvite] = open;
   const [onlyOnboarding] = onboarding;
   const reviewOpen = Boolean(review?.cycle && reviewCounts(review.items).left > 0);
-  if (!reviewOpen && grants.length === 0 && !firstInvite && onboarding.length === 0) {
+  if (
+    ownerless.length === 0 &&
+    !reviewOpen &&
+    grants.length === 0 &&
+    !firstInvite &&
+    onboarding.length === 0
+  ) {
     return <StaffHomeEmpty />;
   }
 
   return (
     <ListCard label={t('home.forYou')}>
+      {ownerless.length > 0 && <OwnerlessRow groups={ownerless} />}
       {review && reviewOpen && <ReviewRow review={review} />}
       {grants.length > 0 && (
         <CardRow
@@ -137,6 +147,32 @@ function ForYou({ me }: { me: ConsoleMe }) {
         />
       )}
     </ListCard>
+  );
+}
+
+/** "Grupo sem quem cuida · Compras en e fr · escolher quem cuida" (IN0; D46 regra 6). */
+function OwnerlessRow({ groups }: { groups: StaffGroupView[] }) {
+  const { t, i18n } = useTranslation();
+  const [only] = groups;
+  return (
+    <CardRow
+      leading={<CardRowIcon icon={TriangleAlert} warn />}
+      title={
+        groups.length === 1 ? t('home.noOwnerOne') : t('home.noOwnerMany', { count: groups.length })
+      }
+      sub={t('home.noOwnerLine', {
+        groups: joinStaffList(
+          groups.map((group) => group.name),
+          i18n.language
+        ),
+      })}
+      aside={<StaffCountBadge count={groups.length} />}
+      onClick={() =>
+        groups.length === 1 && only
+          ? openStaffConsolePage({ view: 'group', groupId: only.id })
+          : openStaffConsolePage({ view: 'groups' })
+      }
+    />
   );
 }
 
@@ -178,7 +214,9 @@ function TeamTiles({ me }: { me: ConsoleMe }) {
   const people = useStaffDirectory(me).data;
   const groups = useStaffGroups(me).data;
   const active = people?.filter((member) => member.status === 'active').length ?? 0;
-  // O ladrilho diz que papéis os grupos dão ("Atendimento 1 e Atendimento 2"), não o nome de cada grupo.
+  const ownerless = groupsWithoutOwner(groups);
+  // O ladrilho diz que papéis os grupos dão ("Atendimento 1 e Atendimento 2"), não o nome de cada grupo;
+  // com grupo sem quem cuida, diz quantos (D46).
   const names = [...new Set(groups?.map((group) => t(`roleNames.${group.roleId}`)) ?? [])];
   return (
     <div className="grid grid-cols-2 gap-2">
@@ -191,9 +229,11 @@ function TeamTiles({ me }: { me: ConsoleMe }) {
         label={t('home.groups')}
         value={groups ? groups.length : '…'}
         hint={
-          names.length > 0 && names.length <= GROUP_NAMES_MAX
-            ? joinStaffList(names, i18n.language)
-            : undefined
+          ownerless > 0
+            ? t('team.groupsNoOwner', { count: ownerless })
+            : names.length > 0 && names.length <= GROUP_NAMES_MAX
+              ? joinStaffList(names, i18n.language)
+              : undefined
         }
       />
     </div>

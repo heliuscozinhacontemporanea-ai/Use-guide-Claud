@@ -366,6 +366,12 @@ export interface ConsoleTranslation {
     versionOn: string;
     until: string;
   };
+  /** Faixa da versão nova do console (D47). */
+  versionBar: {
+    title: string;
+    body: string;
+    update: string;
+  };
   home: {
     forYou: string;
     grantsToApprove: string;
@@ -392,6 +398,10 @@ export interface ConsoleTranslation {
     review: string;
     reviewLine_one: string;
     reviewLine_other: string;
+    noOwnerOne: string;
+    noOwnerMany_one: string;
+    noOwnerMany_other: string;
+    noOwnerLine: string;
   };
   team: {
     people: string;
@@ -413,6 +423,8 @@ export interface ConsoleTranslation {
     reviewOpen_other: string;
     reviewDone: string;
     reviewNext: string;
+    groupsNoOwner_one: string;
+    groupsNoOwner_other: string;
   };
   people: {
     title: string;
@@ -460,11 +472,34 @@ export interface ConsoleTranslation {
     offboard: string;
     missing: string;
     noRoles: string;
+    ownedGroups: string;
   };
   scope: { allLocales: string; allDestinations: string };
   statuses: Record<'onboarding' | 'active' | 'offboarded', string>;
   offboard: { heading: string; body: string; submit: string; done: string };
   endRole: { heading: string; body: string; submit: string; done: string };
+  /** Quem passa a cuidar dos grupos de quem sai ou perde o papel (EQ3b, EQ3c, EQ11b; D46). */
+  handover: {
+    title: string;
+    offboardBody: string;
+    roleBody: string;
+    groupLine_zero: string;
+    groupLine_one: string;
+    groupLine_other: string;
+    isNew: string;
+    label: string;
+    labelFor: string;
+    placeholder: string;
+    candidate: string;
+    you: string;
+    missing: string;
+    addedOffboard_one: string;
+    addedOffboard_other: string;
+    addedRevoke_one: string;
+    addedRevoke_other: string;
+    changedOffboard: string;
+    changedRevoke: string;
+  };
   propose: {
     title: string;
     group: string;
@@ -476,8 +511,10 @@ export interface ConsoleTranslation {
   };
   groups: {
     title: string;
+    people_zero: string;
     people_one: string;
     people_other: string;
+    noOwner: string;
     waiting: string;
     owner: string;
     create: string;
@@ -501,6 +538,20 @@ export interface ConsoleTranslation {
     inviteToGroup: string;
     edit: string;
     empty: string;
+    chooseOwner: string;
+    /** Por que ninguém cuida do grupo (D46 regra 6); `gapRule` diz quem cuida até alguém escolher. */
+    gap: Record<
+      | 'temporaryEnded'
+      | 'notReviewed'
+      | 'roleTraining'
+      | 'roleEnded'
+      | 'firstAccess'
+      | 'offboarded'
+      | 'other',
+      string
+    >;
+    gapRule: string;
+    gapRuleViewer: string;
   };
   groupForm: {
     createTitle: string;
@@ -634,6 +685,8 @@ export interface ConsoleTranslation {
     temporary: string;
     trainingDone: string;
     trainingMissing: string;
+    ownedGroups_one: string;
+    ownedGroups_other: string;
     kept: string;
     keptAnnounce: string;
     keep: string;
@@ -685,7 +738,10 @@ export interface ConsoleTranslation {
     requestId: string;
     keptUntil: string;
     marks: string;
-    flags: Record<'noSecondPerson' | 'stepUp', string>;
+    flags: Record<
+      'noSecondPerson' | 'stepUp' | 'onOffboard' | 'onRoleEnd' | 'onReviewRemove',
+      string
+    >;
   };
   auditTable: Record<'when' | 'who' | 'role' | 'what' | 'target' | 'reason' | 'from', string>;
   auditActions: Record<string, string>;
@@ -701,6 +757,7 @@ export interface ConsoleTranslation {
     version: string;
     personRole: string;
     withId: string;
+    groupOwner: string;
   };
   auditTargetTypes: Record<'staffMember' | 'staffGrant' | 'staffGroup' | 'staffInvite', string>;
   auditAreas: Record<ConsoleAuditArea, string>;
@@ -1089,6 +1146,11 @@ export const consolePtBR: ConsoleTranslation = {
     versionOn: 'versão {{version}} · {{date}}',
     until: 'até {{date}}',
   },
+  versionBar: {
+    title: 'Versão nova do console',
+    body: 'Atualize quando terminar o que está fazendo.',
+    update: 'Atualizar',
+  },
   home: {
     forYou: 'Para você',
     grantsToApprove: 'Concessões para aprovar',
@@ -1120,6 +1182,10 @@ export const consolePtBR: ConsoleTranslation = {
     review: 'Revisão de acessos',
     reviewLine_one: 'falta {{count}} de {{total}} · <warn>termina {{when}}</warn>',
     reviewLine_other: 'faltam {{count}} de {{total}} · <warn>termina {{when}}</warn>',
+    noOwnerOne: 'Grupo sem quem cuida',
+    noOwnerMany_one: '{{count}} grupo sem quem cuida',
+    noOwnerMany_other: '{{count}} grupos sem quem cuida',
+    noOwnerLine: '{{groups}} · escolher quem cuida',
   },
   team: {
     people: 'Pessoas',
@@ -1141,6 +1207,8 @@ export const consolePtBR: ConsoleTranslation = {
     reviewOpen_other: '{{month}} · faltam {{count}} de {{total}} · termina {{when}}',
     reviewDone: '{{month}} · tudo revisado',
     reviewNext: 'abre em 1º de {{month}}',
+    groupsNoOwner_one: '{{count}} sem quem cuida',
+    groupsNoOwner_other: '{{count}} sem quem cuida',
   },
   people: {
     title: 'Pessoas',
@@ -1187,6 +1255,7 @@ export const consolePtBR: ConsoleTranslation = {
     offboard: 'Desligar',
     missing: 'falta',
     noRoles: 'Nenhum papel.',
+    ownedGroups: 'Cuida dos grupos',
   },
   scope: { allLocales: 'todos os idiomas', allDestinations: 'todos os destinos' },
   statuses: { onboarding: 'primeiro acesso', active: 'ativa', offboarded: 'desligada' },
@@ -1202,6 +1271,34 @@ export const consolePtBR: ConsoleTranslation = {
     submit: 'Encerrar papel',
     done: 'Papel encerrado.',
   },
+  handover: {
+    title: 'Grupos que {{name}} cuida · {{count}}',
+    offboardBody: 'Cada grupo precisa de alguém que cuide: escolha antes de desligar.',
+    roleBody:
+      'Sem este papel, {{name}} não pode mais cuidar de grupos: escolha quem passa a cuidar.',
+    groupLine_zero: '{{role}} · nenhuma pessoa',
+    groupLine_one: '{{role}} · {{count}} pessoa',
+    groupLine_other: '{{role}} · {{count}} pessoas',
+    isNew: 'novo',
+    label: 'Quem passa a cuidar',
+    labelFor: 'Quem passa a cuidar de {{group}}',
+    placeholder: 'Escolha quem cuida',
+    candidate: '{{name}} · {{role}}',
+    you: '{{name}} (você)',
+    missing: 'Escolha quem passa a cuidar deste grupo.',
+    addedOffboard_one:
+      '{{name}} passou a cuidar de mais um grupo enquanto você escolhia: {{groups}}. Escolha quem cuida dele também. Nada foi desligado.',
+    addedOffboard_other:
+      '{{name}} passou a cuidar de mais {{count}} grupos enquanto você escolhia: {{groups}}. Escolha quem cuida deles também. Nada foi desligado.',
+    addedRevoke_one:
+      '{{name}} passou a cuidar de mais um grupo enquanto você escolhia: {{groups}}. Escolha quem cuida dele também. O papel continua.',
+    addedRevoke_other:
+      '{{name}} passou a cuidar de mais {{count}} grupos enquanto você escolhia: {{groups}}. Escolha quem cuida deles também. O papel continua.',
+    changedOffboard:
+      'Os grupos de {{name}} mudaram enquanto você escolhia. Confira as escolhas. Nada foi desligado.',
+    changedRevoke:
+      'Os grupos de {{name}} mudaram enquanto você escolhia. Confira as escolhas. O papel continua.',
+  },
   propose: {
     title: 'Propor papel',
     group: 'Grupo',
@@ -1213,10 +1310,12 @@ export const consolePtBR: ConsoleTranslation = {
   },
   groups: {
     title: 'Grupos',
+    people_zero: 'nenhuma pessoa',
     people_one: '{{count}} pessoa',
     people_other: '{{count}} pessoas',
     waiting: '{{count}} aguardando',
     owner: 'dono {{name}}',
+    noOwner: 'sem quem cuida',
     create: 'Novo grupo',
     empty: 'Nenhum grupo ainda.',
   },
@@ -1238,6 +1337,24 @@ export const consolePtBR: ConsoleTranslation = {
     inviteToGroup: 'Convidar para o grupo',
     edit: 'Editar',
     empty: 'Ninguém neste grupo ainda.',
+    chooseOwner: 'Escolher quem cuida',
+    gap: {
+      temporaryEnded:
+        'O acesso temporário de {{name}} como {{role}} terminou em {{date}}, e ninguém cuida deste grupo.',
+      notReviewed:
+        'O papel {{role}} de {{name}} terminou em {{date}} sem ser revisado, e ninguém cuida deste grupo.',
+      roleTraining:
+        'O treinamento de {{name}} como {{role}} não foi feito, e ninguém cuida deste grupo.',
+      roleEnded:
+        'O papel {{role}} de {{name}} foi encerrado em {{date}}, e ninguém cuida deste grupo.',
+      firstAccess: '{{name}} ainda está no primeiro acesso, e ninguém cuida deste grupo.',
+      offboarded: 'Quem cuidava deste grupo saiu da equipe, e ninguém cuida dele.',
+      other: '{{name}} não pode mais cuidar de grupos, e ninguém cuida deste.',
+    },
+    gapRule:
+      'Até você escolher, só o Administrador de acesso e o Responsável põem pessoas e fazem a revisão.',
+    gapRuleViewer:
+      'Até o Administrador de acesso escolher, só ele e o Responsável põem pessoas e fazem a revisão.',
   },
   groupForm: {
     createTitle: 'Novo grupo',
@@ -1513,6 +1630,8 @@ export const consolePtBR: ConsoleTranslation = {
     temporary: 'temporário até {{date}}',
     trainingDone: 'treinamento em dia',
     trainingMissing: 'treinamento não feito',
+    ownedGroups_one: 'cuida de {{count}} grupo',
+    ownedGroups_other: 'cuida de {{count}} grupos',
     kept: 'mantida',
     keptAnnounce: 'Mantida: {{name}} · {{role}}',
     keep: 'Manter',
@@ -1567,7 +1686,13 @@ export const consolePtBR: ConsoleTranslation = {
     requestId: 'requestId',
     keptUntil: 'Guardado até',
     marks: 'Marcas',
-    flags: { noSecondPerson: 'sem segunda pessoa', stepUp: 'código pedido de novo' },
+    flags: {
+      noSecondPerson: 'sem segunda pessoa',
+      stepUp: 'código pedido de novo',
+      onOffboard: 'no desligamento',
+      onRoleEnd: 'ao encerrar papel',
+      onReviewRemove: 'ao tirar na revisão',
+    },
   },
   auditTable: {
     when: 'Quando',
@@ -1618,6 +1743,7 @@ export const consolePtBR: ConsoleTranslation = {
     version: 'versão {{version}}',
     personRole: '{{name}} → {{role}}',
     withId: '{{type}} #{{id}}',
+    groupOwner: 'grupo {{group}} · para {{name}}',
   },
   auditTargetTypes: {
     staffMember: 'pessoa',
@@ -1680,6 +1806,7 @@ export const consolePtBR: ConsoleTranslation = {
     SEPARATION_OF_DUTIES: 'Este papel não pode ser somado a outro que a pessoa já tem.',
     VERSION_OUTDATED: 'O texto mudou de versão. Atualize a página e leia de novo.',
     GROUP_OWNER_INVALID: 'O dono do grupo precisa ser líder ou cuidar do acesso.',
+    OWNED_GROUPS_CHANGED: 'Os grupos da pessoa mudaram enquanto você escolhia. Escolha de novo.',
     AUDIT_INVALID_CURSOR: 'A lista mudou. Atualize a página.',
     FORBIDDEN: 'Seu papel não permite esta ação.',
     NOT_FOUND: 'Não encontramos. Pode ter mudado; atualize a página.',

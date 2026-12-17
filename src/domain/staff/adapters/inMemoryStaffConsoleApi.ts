@@ -11,8 +11,12 @@ import type {
   StaffGrantFilter,
   StaffGrantView,
   StaffGroupInput,
+  StaffGroupOwnerChoices,
   StaffGroupPatch,
   StaffGroupView,
+  StaffHandoverDecision,
+  StaffHandoverSubject,
+  StaffHandoverView,
   StaffInviteInput,
   StaffInviteView,
   StaffIssuedInvite,
@@ -51,6 +55,9 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
     nextOpensAt: '2027-03-01T03:00:00.000Z',
     items: [],
   };
+  /** O que `getGroupOwners` devolve; `handoverRequests` guarda cada pedido. */
+  handover: StaffHandoverView = { groups: [], candidates: [] };
+  readonly handoverRequests: StaffHandoverSubject[] = [];
   readonly steps: OnboardingStep[] = [];
   readonly acceptedInvites: Array<{ token: string; displayName: string }> = [];
   readonly writes: Array<{ method: Method; id?: string; body: unknown }> = [];
@@ -125,11 +132,12 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
 
   async offboardMember(
     uid: string,
-    decision: StaffDecision<OffboardingReason>
+    decision: StaffHandoverDecision<OffboardingReason>
   ): Promise<StaffMemberView> {
     this.fail('offboardMember');
     const member = this.find(this.members, (item) => item.uid === uid);
     this.writes.push({ method: 'offboardMember', id: uid, body: decision });
+    this.handOver(decision.newOwners);
     Object.assign(member, { status: 'offboarded', grants: [], offboardedAt: AT });
     return structuredClone(member);
   }
@@ -191,8 +199,16 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
     this.fail('updateGroup');
     const group = this.find(this.groups, (item) => item.id === id);
     this.writes.push({ method: 'updateGroup', id, body: patch });
-    Object.assign(group, patch, { updatedAt: AT });
+    // Como o servidor, que calcula a falta de dono na leitura: o dono novo pode cuidar (D46).
+    const handedOver = patch.ownerUid !== undefined && patch.ownerUid !== group.ownerUid;
+    Object.assign(group, patch, handedOver ? { ownerGap: null } : {}, { updatedAt: AT });
     return structuredClone(group);
+  }
+
+  async getGroupOwners(subject: StaffHandoverSubject): Promise<StaffHandoverView> {
+    this.fail('getGroupOwners');
+    this.handoverRequests.push(subject);
+    return structuredClone(this.handover);
   }
 
   async listGrants(filter: StaffGrantFilter): Promise<StaffGrantView[]> {
@@ -235,11 +251,12 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
 
   async revokeGrant(
     id: string,
-    decision: StaffDecision<GrantRevocationReason>
+    decision: StaffHandoverDecision<GrantRevocationReason> & { inReview?: boolean }
   ): Promise<StaffGrantView> {
     this.fail('revokeGrant');
     const grant = this.find(this.grants, (item) => item.id === id);
     this.writes.push({ method: 'revokeGrant', id, body: decision });
+    this.handOver(decision.newOwners);
     Object.assign(grant, { status: 'revoked', endedBy: this.me.member.uid, endedAt: AT });
     this.review.items = this.review.items.filter((item) => item.grantId !== id);
     return structuredClone(grant);
@@ -276,6 +293,13 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
     this.me.firstAccessComplete = done.confidentiality && done.lgpdTraining && done.declarations;
     if (this.me.firstAccessComplete) this.me.member.status = 'active';
     return structuredClone(this.me.member);
+  }
+
+  private handOver(choices: StaffGroupOwnerChoices): void {
+    for (const [groupId, ownerUid] of Object.entries(choices)) {
+      const group = this.groups.find((item) => item.id === groupId);
+      if (group) Object.assign(group, { ownerUid, ownerGap: null, updatedAt: AT });
+    }
   }
 
   private find<T>(items: T[], match: (item: T) => boolean): T {

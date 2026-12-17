@@ -17,7 +17,7 @@ import type {
   StaffReviewItemView,
   StaffReviewView,
 } from '../types/staffConsole';
-import { staffCan } from '../utils/staffCan';
+import { staffCan, staffManagesAllGroups } from '../utils/staffCan';
 
 // Uma leitura de cada para o Início, a Equipe e os selos abertos juntos, guardada por pessoa (a chave
 // é o uid de quem está no console).
@@ -84,10 +84,18 @@ export function staffReviewPending(view: StaffReviewView | null): StaffReviewIte
   return view.items.filter((item) => !item.kept);
 }
 
-/** Selo da Equipe (IN0, trilho): propostas para decidir e revisões pendentes. */
+/** Grupos sem quem cuida que a pessoa pode resolver (Administrador de acesso e Responsável; D46). */
+export function useStaffGroupsWithoutOwner(me: ConsoleMe): StaffGroupView[] {
+  const groups = useStaffGroups(me).data;
+  if (!staffManagesAllGroups(me)) return [];
+  return groups?.filter((group) => group.ownerGap) ?? [];
+}
+
+/** Selo da Equipe (IN0, trilho): propostas para decidir, revisões pendentes e grupos sem quem cuida. */
 export function useStaffTeamBadge(me: ConsoleMe): number {
   const queue = useStaffDecisionQueue(me).data?.length ?? 0;
-  return queue + staffReviewPending(useStaffReview(me).data).length;
+  const ownerless = useStaffGroupsWithoutOwner(me).length;
+  return queue + staffReviewPending(useStaffReview(me).data).length + ownerless;
 }
 
 /** Relê o que uma escrita mudou (desligar, propor, decidir, convidar, criar grupo, revisar). */

@@ -21,6 +21,9 @@ vi.mock('../../../domain/staff/factory', async () => {
   const { StaffActorService } = await import('../../../domain/staff/services/staffActorService');
   const { StaffGrantService } = await import('../../../domain/staff/services/staffGrantService');
   const { StaffGroupService } = await import('../../../domain/staff/services/staffGroupService');
+  const { StaffHandoverService } = await import(
+    '../../../domain/staff/services/staffHandoverService'
+  );
   const { StaffInviteService } = await import('../../../domain/staff/services/staffInviteService');
   const { StaffMemberService } = await import('../../../domain/staff/services/staffMemberService');
   const { StaffReviewService } = await import('../../../domain/staff/services/staffReviewService');
@@ -36,6 +39,7 @@ vi.mock('../../../domain/staff/factory', async () => {
     getStaffInviteService: () => new StaffInviteService(state.store, state.identity, tokens),
     getStaffGrantService: () => new StaffGrantService(state.store),
     getStaffGroupService: () => new StaffGroupService(state.store),
+    getStaffHandoverService: () => new StaffHandoverService(state.store),
     getStaffMemberService: () => new StaffMemberService(state.store, state.identity),
     getStaffTargetLabelService: () => new StaffTargetLabelService(state.store),
     getStaffReviewService: () =>
@@ -698,5 +702,143 @@ describe('revisão trimestral e acesso temporário (D45)', () => {
     });
     expect(late.status).toBe(422);
     expect(late.body.error.code).toBe('END_DATE_INVALID');
+  });
+});
+
+describe('quem cuida do grupo quando o dono sai (D46)', () => {
+  const ALL = { 'g-s1': 'admin1', 'g-s2': 'owner', 'g-fin': 'admin1' };
+  const leadGrant = () => {
+    const group = store.groups.get('g-lead');
+    if (!group) throw new Error('g-lead');
+    const at = new Date(Date.now() - DAY);
+    const grant = {
+      ...draftGrant({
+        id: 'seed-lead1-g-lead',
+        uid: 'lead1',
+        group,
+        proposedBy: 'admin1',
+        reason: 'newMember',
+        endsAt: null,
+        now: at,
+      }),
+      status: 'active' as const,
+      decidedBy: 'owner',
+      decidedAt: at.toISOString(),
+    };
+    store.grants.set(grant.id, grant);
+    return grant;
+  };
+
+  it('a escolha mostra os grupos e quem pode cuidar, sem e-mail', async () => {
+    const out = await call('GET', '/group-owners?uid=lead1', session('admin1'));
+    expect(out.status).toBe(200);
+    expect(out.body.data.groups.map((group: { id: string }) => group.id).sort()).toEqual([
+      'g-fin',
+      'g-s1',
+      'g-s2',
+    ]);
+    expect(out.body.data.candidates).toEqual(
+      expect.arrayContaining([
+        { uid: 'admin1', displayName: 'admin1 X.', roleId: 'accessAdmin', isOwner: false },
+        { uid: 'owner', displayName: 'owner X.', roleId: null, isOwner: true },
+      ])
+    );
+    expect(JSON.stringify(out.body)).not.toContain('@');
+  });
+
+  it('a escolha só para quem pode desligar ou tirar o papel (IDOR)', async () => {
+    leadGrant();
+    const lead = session('lead1');
+    expect((await call('GET', '/group-owners?uid=agent', lead)).status).toBe(403);
+    expect((await call('GET', '/group-owners?grantId=seed-lead1-g-lead', lead)).status).toBe(403);
+    expect((await call('GET', '/group-owners', lead)).status).toBe(403);
+    expect((await call('GET', '/group-owners?uid=a&grantId=b', lead)).status).toBe(400);
+    expect((await call('GET', '/group-owners?uid=a%2Fb', session('admin1'))).status).toBe(400);
+  });
+
+  it('desligar sem as escolhas: 409 e nada muda; com elas, tudo junto e na Auditoria', async () => {
+    const admin = session('admin1');
+    const missing = await call('POST', '/members/lead1/offboard', admin, {
+      reason: 'contractEnded',
+    });
+    expect(missing.status).toBe(409);
+    expect(missing.body.error.code).toBe('OWNED_GROUPS_CHANGED');
+    expect(store.members.get('lead1')?.status).toBe('active');
+
+    const bad = await call('POST', '/members/lead1/offboard', admin, {
+      reason: 'contractEnded',
+      newOwners: { ...ALL, 'g-s1': 'agent' },
+    });
+    expect(bad.status).toBe(422);
+    expect(bad.body.error.code).toBe('GROUP_OWNER_INVALID');
+
+    const done = await call('POST', '/members/lead1/offboard', admin, {
+      reason: 'contractEnded',
+      note: 'fim do contrato',
+      newOwners: ALL,
+    });
+    expect(done.status).toBe(200);
+    expect(store.groups.get('g-s2')?.ownerUid).toBe('owner');
+    const owners = state.audit.filter((entry) => entry.action === 'staff.group.owner');
+    expect(owners.map((entry) => entry.target.id).sort()).toEqual([
+      'g-fin:admin1',
+      'g-s1:admin1',
+      'g-s2:owner',
+    ]);
+    for (const entry of owners) {
+      expect(entry).toMatchObject({ reason: 'contractEnded', flags: ['onOffboard'] });
+      expect(entry.note).toBeUndefined();
+    }
+    expect(state.audit.at(-1)).toMatchObject({ action: 'staff.member.offboard' });
+
+    const audit = await call('GET', '/audit?scope=all', session('owner', { owner: true }));
+    const entry = audit.body.data.entries.find(
+      (item: { target: { id: string } }) => item.target.id === 'g-s2:owner'
+    );
+    expect(entry.target).toEqual({
+      type: 'staffGroup',
+      id: 'g-s2:owner',
+      groupName: 'g-s2',
+      personUid: 'owner',
+      personName: 'owner X.',
+    });
+    expect(entry.flags).toEqual(['onOffboard']);
+  });
+
+  it('tirar na revisão marca a troca com "ao tirar na revisão"', async () => {
+    leadGrant();
+    const out = await call('POST', '/grants/seed-lead1-g-lead/revoke', session('admin1'), {
+      reason: 'roleChange',
+      newOwners: ALL,
+      inReview: true,
+    });
+    expect(out.status).toBe(200);
+    const flags = state.audit
+      .filter((entry) => entry.action === 'staff.group.owner')
+      .map((entry) => entry.flags);
+    expect(flags).toEqual([['onReviewRemove'], ['onReviewRemove'], ['onReviewRemove']]);
+  });
+
+  it('o grupo diz quando ninguém pode cuidar dele', async () => {
+    const admin = session('admin1');
+    expect((await call('GET', '/groups/g-s1', admin)).body.data.ownerGap).toBeNull();
+    const lead = store.members.get('lead1') as StaffMember;
+    store.members.set('lead1', { ...lead, onboarding: { ...lead.onboarding, roleTrainings: {} } });
+    const list = await call('GET', '/groups', admin);
+    const group = list.body.data.find((item: { id: string }) => item.id === 'g-s1');
+    expect(group.ownerGap).toEqual({ cause: 'roleTraining', roleId: 'supportLead', at: null });
+  });
+
+  it('trocar o dono no formulário registra a troca, e não uma edição', async () => {
+    const group = store.groups.get('g-s1');
+    const out = await call('PATCH', '/groups/g-s1', session('admin1'), {
+      name: group?.name,
+      scope: group?.scope,
+      ownerUid: 'admin1',
+    });
+    expect(out.status).toBe(200);
+    expect(state.audit.map((entry) => [entry.action, entry.target.id])).toEqual([
+      ['staff.group.owner', 'g-s1:admin1'],
+    ]);
   });
 });

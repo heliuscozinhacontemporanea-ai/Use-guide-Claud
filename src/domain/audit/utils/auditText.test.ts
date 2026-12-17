@@ -13,6 +13,7 @@ import {
   auditOriginText,
   auditReasonText,
   auditShortTime,
+  auditTargetEntry,
   auditTargetFull,
   auditTargetId,
   auditTargetLine,
@@ -40,6 +41,7 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
     expect(auditTargetLine(entry, t)).toBe('para Lia S.');
     expect(auditTargetFull(entry, t)).toBe('Lia S. → Atendimento 2');
     expect(auditTargetId(entry, t)).toBe('concessão #gran…');
+    expect(auditTargetEntry(entry, t)).toBe('concessão #gran… · Lia S. → Atendimento 2');
   });
 
   it('primeiro acesso: a versão sai do código da ação; o próprio nome não se repete', () => {
@@ -85,7 +87,9 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
       target: { type: 'staffMember', id: 'staff-rui', personUid: 'staff-rui', personName: null },
     });
     expect(auditActorName(gone, t)).toBe('pessoa que saiu da equipe');
-    expect(auditTargetLine(gone, t)).toBe('para pessoa que saiu da equipe');
+    // A pessoa é quem foi desligada, não quem recebe algo: "Desligou · Elisa T.", sem "para".
+    expect(auditTargetLine(gone, t)).toBe('pessoa que saiu da equipe');
+    expect(auditTargetEntry(gone, t)).toBe('pessoa #staf… · pessoa que saiu da equipe');
   });
 
   it('papel concedido a quem agiu (aceitar o convite): o nome não se repete; homônimo, sim', () => {
@@ -144,6 +148,85 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
     expect(auditActorName(lapsed, t)).toBe('Use Guide');
     expect(auditActorRole(lapsed, t)).toBe('automático');
     expect(auditTargetLine(lapsed, t)).toBe('para Lia S.');
+  });
+
+  describe('troca de dono do grupo (D46)', () => {
+    const owner = (overrides: Partial<Parameters<typeof auditEntryView>[0]> = {}) =>
+      auditEntryView({
+        action: 'staff.group.owner',
+        actor: { uid: 'staff-ana', name: 'Ana A.', isOwner: false, roleIds: ['accessAdmin'] },
+        target: {
+          type: 'staffGroup',
+          id: 'group-1:staff-rui',
+          groupName: 'Compras pt-BR',
+          personUid: 'staff-rui',
+          personName: 'Rui P.',
+        },
+        reason: 'contractEnded',
+        flags: ['onOffboard'],
+        ...overrides,
+      });
+
+    it('a linha diz o grupo e quem passou a cuidar', () => {
+      expect(auditActionTitle(owner(), t)).toBe('Trocou o dono do grupo');
+      expect(auditTargetLine(owner(), t)).toBe('grupo Compras pt-BR · para Rui P.');
+      expect(auditTargetFull(owner(), t)).toBe('grupo Compras pt-BR · para Rui P.');
+    });
+
+    it('na entrada, o alvo não repete "grupo" com o id (AU2)', () => {
+      expect(auditTargetEntry(owner(), t)).toBe('grupo Compras pt-BR · para Rui P.');
+      const edit = owner({
+        action: 'staff.group.update',
+        target: { type: 'staffGroup', id: 'group-1', groupName: 'Compras pt-BR' },
+        reason: null,
+        flags: [],
+      });
+      expect(auditTargetEntry(edit, t)).toBe('grupo Compras pt-BR');
+    });
+
+    it('quem passou a cuidar aparece mesmo quando foi quem agiu', () => {
+      const self = owner({
+        target: {
+          type: 'staffGroup',
+          id: 'group-2:staff-ana',
+          groupName: 'Cobertura',
+          personUid: 'staff-ana',
+          personName: 'Ana A.',
+        },
+      });
+      expect(auditTargetLine(self, t)).toBe('grupo Cobertura · para Ana A.');
+    });
+
+    it('o motivo vem da lista da decisão que levou à troca, pela marca', () => {
+      expect(auditReasonText(owner(), t)).toBe('Fim do contrato');
+      expect(auditReasonText(owner({ reason: 'roleChange', flags: ['onRoleEnd'] }), t)).toBe(
+        'Mudou de papel'
+      );
+      expect(
+        auditReasonText(owner({ reason: 'noLongerNeeded', flags: ['onReviewRemove'] }), t)
+      ).toBe('Não precisa mais');
+      expect(auditReasonText(owner({ reason: null, flags: [] }), t)).toBe('—');
+    });
+
+    it('as marcas têm texto nos três idiomas', () => {
+      for (const locale of ['pt-BR', 'en', 'fr']) {
+        const fixed = consoleI18n.getFixedT(locale);
+        for (const flag of ['onOffboard', 'onRoleEnd', 'onReviewRemove']) {
+          const key = `auditEntry.flags.${flag}`;
+          expect(fixed(key), `${locale} ${flag}`).not.toBe(key);
+        }
+      }
+      expect(t('auditEntry.flags.onOffboard')).toBe('no desligamento');
+    });
+
+    it('sem a pessoa no alvo, mostra só o grupo', () => {
+      const edit = owner({
+        target: { type: 'staffGroup', id: 'group-1', groupName: 'Compras pt-BR' },
+        reason: null,
+        flags: [],
+      });
+      expect(auditTargetLine(edit, t)).toBe('grupo Compras pt-BR');
+    });
   });
 
   it('o autor automático é o mesmo do servidor', () => {

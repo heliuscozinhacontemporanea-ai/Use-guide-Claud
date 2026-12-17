@@ -15,12 +15,17 @@ const fakes = vi.hoisted(() => ({
   api: null as unknown as InMemoryStaffConsoleApi,
   audit: null as unknown as InMemoryAuditApi,
   toasts: [] as string[],
+  reload: vi.fn(),
 }));
 vi.mock('../../domain/staff/factory', () => ({
   getStaffSession: () => fakes.session,
   getStaffConsoleApi: () => fakes.api,
 }));
 vi.mock('../../domain/audit/factory', () => ({ getAuditApi: () => fakes.audit }));
+vi.mock('../../ui/lazy/loadChunk', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../ui/lazy/loadChunk')>()),
+  reloadWithFreshHtml: () => fakes.reload(),
+}));
 vi.mock('sonner', () => ({
   toast: {
     success: (text: string) => fakes.toasts.push(text),
@@ -166,6 +171,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
       since: '2026-09-02T12:00:00.000Z',
       endsAt: null,
       trainingCurrent: true,
+      ownedGroups: 0,
     };
     fakes.api.review = {
       cycle: {
@@ -194,6 +200,87 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
       await waitFor(() => expect(staffConsolePages.getPages()).toEqual([{ view: 'review' }]));
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('IN0: grupo sem quem cuida vem primeiro em Para você, soma no selo e abre o grupo (D46)', async () => {
+    fakes.api.me = insideMe([
+      'staff.read',
+      'group.manage',
+      'grant.approve',
+      'org.manage',
+      'audit.read.own',
+    ]);
+    fakes.api.members = [staffMemberView({ uid: 'staff-rui', displayName: 'Rui P.' })];
+    fakes.api.grants = [staffGrantView({ uid: 'staff-rui', canDecide: true })];
+    fakes.api.groups = [
+      staffGroupView(),
+      staffGroupView({
+        id: 'group-1',
+        name: 'Compras en e fr',
+        ownerGap: { cause: 'offboarded', roleId: null, at: null },
+      }),
+    ];
+    await renderAt('/');
+    const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(await within(tools).findByRole('button', { name: 'Equipe (2)' })).toBeInTheDocument();
+    const forYou = await screen.findByRole('list', { name: 'Para você' });
+    const [first] = within(forYou).getAllByRole('button');
+    if (!first) throw new Error('Para você sem linhas');
+    expect(first).toHaveTextContent('Grupo sem quem cuida');
+    expect(first).toHaveTextContent('Compras en e fr · escolher quem cuida');
+    expect(first.querySelector('svg')?.closest('.text-warn')).not.toBeNull();
+    await click(first);
+    await waitFor(() =>
+      expect(staffConsolePages.getPages()).toEqual([{ view: 'group', groupId: 'group-1' }])
+    );
+  });
+
+  it('IN0: sem org.manage, grupo sem quem cuida não aparece (só quem escolhe o dono vê)', async () => {
+    fakes.api.me = insideMe(['staff.read', 'group.manage', 'grant.approve', 'audit.read.own']);
+    fakes.api.members = [staffMemberView({ uid: 'staff-rui', displayName: 'Rui P.' })];
+    fakes.api.grants = [staffGrantView({ uid: 'staff-rui', canDecide: true })];
+    fakes.api.groups = [
+      staffGroupView({ ownerGap: { cause: 'offboarded', roleId: null, at: null } }),
+    ];
+    await renderAt('/');
+    expect(await screen.findByText('Concessões para aprovar')).toBeInTheDocument();
+    expect(screen.queryByText('Grupo sem quem cuida')).not.toBeInTheDocument();
+  });
+
+  it('D47: versão nova entra embaixo, fora das páginas, e Atualizar recarrega com o HTML novo', async () => {
+    fakes.api.me = insideMe(['staff.read', 'audit.read.own']);
+    fakes.reload.mockClear();
+    const entry = document.createElement('script');
+    entry.type = 'module';
+    entry.src = '/assets/console-old.js';
+    document.head.append(entry);
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{"entry":"/assets/console-new.js"}'));
+    try {
+      await renderAt('/');
+      expect(screen.queryByText('Versão nova do console')).not.toBeInTheDocument();
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      const title = await screen.findByText('Versão nova do console');
+      expect(screen.getByText('Atualize quando terminar o que está fazendo.')).toBeInTheDocument();
+      const region = title.closest('[role="status"]');
+      if (!(region instanceof HTMLElement)) throw new Error('faixa fora da região de aviso');
+      // A pilha vem antes e encolhe; a área segura do aparelho passa para a faixa.
+      const column = region.parentElement;
+      expect(column?.style.getPropertyValue('--page-safe-bottom')).toBe('0px');
+      expect(region.previousElementSibling).toContainElement(
+        screen.getByRole('navigation', { name: 'Ferramentas' })
+      );
+      expect(fakes.reload).not.toHaveBeenCalled();
+      await click(within(region).getByRole('button', { name: 'Atualizar' }));
+      expect(fakes.reload).toHaveBeenCalledTimes(1);
+      expect(String(fetchSpy.mock.calls[0]?.[0])).toMatch(/^\/console-version\.json\?t=/);
+    } finally {
+      entry.remove();
+      fetchSpy.mockRestore();
     }
   });
 

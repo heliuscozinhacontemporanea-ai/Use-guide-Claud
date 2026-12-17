@@ -136,6 +136,45 @@ describe('Auditoria (AU1, AU2, PC5)', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('AU2 da troca de dono (D46): o grupo não se repete no alvo e as marcas vêm depois da nota', async () => {
+    fakes.audit.pages = [
+      {
+        entries: [
+          auditEntryView({
+            action: 'staff.group.owner',
+            target: {
+              type: 'staffGroup',
+              id: 'group-1:staff-rui',
+              groupName: 'Compras pt-BR',
+              personUid: 'staff-rui',
+              personName: 'Rui P.',
+            },
+            reason: 'contractEnded',
+            flags: ['onOffboard'],
+          }),
+        ],
+        nextCursor: null,
+      },
+    ];
+    renderTool(['audit.read.own']);
+    await click(await screen.findByRole('button', { name: /Trocou o dono do grupo/ }));
+    const entry = await screen.findByLabelText('Entrada da Auditoria');
+    expect(within(entry).getByText('grupo Compras pt-BR · para Rui P.')).toBeInTheDocument();
+    const labels = within(entry)
+      .getAllByRole('term')
+      .map((term) => term.textContent);
+    expect(labels.slice(0, 7)).toEqual([
+      'Quem',
+      'O quê',
+      'Alvo',
+      'Motivo',
+      'Nota',
+      'Marcas',
+      'Quando',
+    ]);
+    expect(within(entry).getByText('no desligamento')).toBeInTheDocument();
+  });
+
   it('PC5: no computador, a mesma lista em tabela', async () => {
     renderTool(['audit.read.own'], true);
     const table = await screen.findByRole('table', { name: 'Auditoria' });

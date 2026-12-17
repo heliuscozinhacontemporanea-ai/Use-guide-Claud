@@ -17,7 +17,7 @@ export function PushStack({
   entries: StackEntry[];
   backLabel: string;
   onBack: () => void;
-  /** Recuo da pilha na tela (ex.: o trilho do console no computador, `lg:left-[76px]`). */
+  /** Posição da pilha na tela (ex.: no console, numa coluna com a faixa da versão nova embaixo). */
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);

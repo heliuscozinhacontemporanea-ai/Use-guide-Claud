@@ -15,6 +15,12 @@ import {
   conflictingRole,
 } from '../utils/grantPolicy';
 import {
+  endsGroupOwnership,
+  type GroupHandedOver,
+  type GroupOwnerChoices,
+  handOverGroups,
+} from '../utils/groupOwnership';
+import {
   approvedGrant,
   draftGrant,
   endedGrant,
@@ -33,6 +39,12 @@ export interface GrantDecision {
   grant: StaffGrant;
   /** Aprovou sem segunda pessoa porque não havia outra que aprova o papel (§7.11). */
   selfApproved: boolean;
+}
+
+/** Concessão que terminou e os grupos que mudaram de dono junto (D46). */
+export interface GrantRevocation {
+  grant: StaffGrant;
+  handedOver: GroupHandedOver[];
 }
 
 /** Concessões de papel: propor, aprovar ou recusar e revogar (regra 8, §7.11). */
@@ -151,8 +163,15 @@ export class StaffGrantService {
     return { grant: result.grant, selfApproved };
   }
 
-  /** Tira a pessoa do grupo (ou cancela a proposta): perde o papel na hora. */
-  async revoke(actor: StaffActor, grantId: string): Promise<StaffGrant> {
+  /**
+   * Tira a pessoa do grupo (ou cancela a proposta): perde o papel na hora. Se era o papel que a deixava
+   * cuidar de grupos, os grupos dela passam para quem foi escolhido, na mesma transação (D46 regra 5).
+   */
+  async revoke(
+    actor: StaffActor,
+    grantId: string,
+    choices: GroupOwnerChoices = {}
+  ): Promise<GrantRevocation> {
     const now = this.now();
     const grant = await this.store.getGrant(grantId);
     if (!grant) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
@@ -161,16 +180,44 @@ export class StaffGrantService {
       group !== null &&
       (canManageGroup(actor.member, group, now) || canProposeForGroup(actor.member, group, now));
     if (!allowed) throw new StaffError('FORBIDDEN', 'Sem permissão para tirar este papel.');
-    const result = await this.store.updateGrant(grantId, (current, member) => {
-      if (current.status !== 'active' && current.status !== 'pending') {
-        throw new StaffError('INVALID_STATE', 'A concessão já terminou.');
+    const candidateUids = [...new Set(Object.values(choices))];
+    let needed = false;
+    let handedOver: GroupHandedOver[] = [];
+    const result = await this.store.updateGrant(
+      grantId,
+      (current, member) => {
+        if (current.status !== 'active' && current.status !== 'pending') {
+          throw new StaffError('INVALID_STATE', 'A concessão já terminou.');
+        }
+        needed =
+          current.status === 'active' &&
+          endsGroupOwnership(member, { grantId: current.id, roleId: current.roleId }, now);
+        return {
+          grant: endedGrant(current, actor.member.uid, now),
+          member: withoutGrant(member, current.id),
+        };
+      },
+      {
+        fromUid: grant.uid,
+        candidateUids,
+        apply: (owned, candidates) => {
+          const groups = handOverGroups({
+            owned,
+            choices,
+            candidates,
+            fromUid: grant.uid,
+            needed,
+            now,
+          });
+          handedOver = groups.map((changed) => ({
+            groupId: changed.id,
+            ownerUid: changed.ownerUid,
+          }));
+          return groups;
+        },
       }
-      return {
-        grant: endedGrant(current, actor.member.uid, now),
-        member: withoutGrant(member, current.id),
-      };
-    });
-    return result.grant;
+    );
+    return { grant: result.grant, handedOver };
   }
 
   /** Fila de propostas (EQ1) e papéis de uma pessoa ou de um grupo (EQ3, EQ5). */
