@@ -992,7 +992,7 @@ Problema 2 da lista de problemas do fluxo de trabalho, levantada pelo responsáv
 5. **Encerrar papel (EQ3c) e Tirar na revisão (EQ11b)** pedem o mesmo quando o papel que sai é o que permite cuidar de grupos e a pessoa não tem outro que permita. As marcas são "ao encerrar papel" e "ao tirar na revisão". Nessas três telas, quem desliga, encerra ou tira escolhe o novo dono; fora delas, trocar o dono continua só com o Administrador de acesso e o Responsável.
 6. **Fim sozinho** (revisão não feita, acesso temporário que termina, treinamento do papel vencido): o grupo aparece "sem quem cuida" na página dele, na lista de grupos e em "Para você" do Administrador de acesso e do Responsável, com "Escolher quem cuida". Até a escolha, só eles põem pessoas e revisam o grupo. Na revisão, a linha de quem cuida de grupos mostra "cuida de 2 grupos", e a ficha da pessoa mostra "Cuida dos grupos".
 
-Sem campo novo no banco: o grupo continua com um dono, e "sem quem cuida" é calculado na leitura. Mudam os pedidos do console para desligar, encerrar papel e tirar na revisão (levam as escolhas). Prints antes do código: `propostas/painel-admin/prototipo/mock-d46.html` e `propostas/painel-admin/pranchas-d46/` (aguardam aprovação).
+Sem campo novo no banco: o grupo continua com um dono, e "sem quem cuida" é calculado na leitura. Mudam os pedidos do console para desligar, encerrar papel e tirar na revisão (levam as escolhas). Prints aprovados em 2026-12-17 ("Aprovado."), com as 21 telas e os três detalhes acrescentados ao protótipo: nas telas de desligar, encerrar papel e tirar na revisão, quem faz a ação escolhe o novo dono; enquanto o grupo está sem quem cuida, só o Administrador de acesso e o Responsável põem pessoas e revisam; a ficha ganha "Cuida dos grupos". Protótipo em `propostas/painel-admin/prototipo/mock-d46.html`; pranchas em `propostas/painel-admin/pranchas-d46/`.
 
 ## D47 — Aviso de versão nova no console (aprovada em 2026-12-15)
 
@@ -1003,4 +1003,4 @@ Achado da etapa 7.3 da fase 0c: uma aba do console aberta antes de uma publicaç
 3. Não recarrega sozinho nem some, para não perder o que está pela metade. "Atualizar" recarrega com o HTML novo.
 4. Sem mudança no `firebase.json`.
 
-Prints antes do código, nas mesmas pranchas da D46 (`pranchas-d46/04-versao-nova-e-frances.png` e `05-computador.png`).
+Prints aprovados em 2026-12-17, nas mesmas pranchas da D46 (`pranchas-d46/04-versao-nova-e-frances.png` e `05-computador.png`).
