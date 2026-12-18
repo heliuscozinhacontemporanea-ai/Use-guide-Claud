@@ -86,6 +86,19 @@ describe('StaffTargetLabelService', () => {
     expect(JSON.stringify(label)).not.toContain('@');
   });
 
+  it('troca de dono: o grupo e quem passou a cuidar (D46)', async () => {
+    expect(await labelOf('staffGroup', 'g-s1:agent')).toEqual({
+      groupName: 'g-s1',
+      personUid: 'agent',
+      personName: 'agent X.',
+    });
+    expect(await labelOf('staffGroup', 'apagado:saiu')).toEqual({
+      groupName: null,
+      personUid: 'saiu',
+      personName: null,
+    });
+  });
+
   it('quem saiu da equipe e o que já foi apagado ficam null', async () => {
     expect(await labelOf('staffMember', 'saiu')).toEqual({ personUid: 'saiu', personName: null });
     expect(await labelOf('staffGrant', 'apagada')).toEqual({ personName: null });

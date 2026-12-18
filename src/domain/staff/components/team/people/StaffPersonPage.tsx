@@ -22,7 +22,7 @@ import {
 import type { ConsoleMe, StaffMemberView } from '../../../types/staffConsole';
 import { staffCan } from '../../../utils/staffCan';
 import { formatStaffDate, formatStaffMonth, formatStaffShortDate } from '../../../utils/staffDates';
-import { staffMemberName } from '../../../utils/staffText';
+import { joinStaffList, staffMemberName } from '../../../utils/staffText';
 import { StaffPage } from '../../layout/StaffPage';
 import { StaffSection } from '../../layout/StaffSection';
 import { staffConsolePages } from '../staffConsolePages';
@@ -47,7 +47,10 @@ function useMember(me: ConsoleMe, uid: string) {
   };
 }
 
-/** EQ3: situação, termo, treinamentos, contas declaradas e papéis; propor papel e desligar. */
+/**
+ * EQ3: situação, termo, treinamentos, contas declaradas, grupos de que cuida (D46) e papéis; propor papel
+ * e desligar.
+ */
 export function StaffPersonPage({ me, uid }: { me: ConsoleMe; uid: string }) {
   const { t } = useTranslation();
   const { member, loading, error, retry } = useMember(me, uid);
@@ -90,6 +93,8 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
   const self = member.uid === me.member.uid;
   const inTeam = member.status !== 'offboarded';
   const lgpdUntil = memberLgpdUntil(member);
+  // Grupo sem quem cuida (`ownerGap`) não conta: a pessoa não pode mais cuidar dele.
+  const owned = groups.filter((group) => group.ownerUid === member.uid && !group.ownerGap);
   const { onboarding } = member;
 
   const canPropose = inTeam && !self && !member.isOwner && staffCan(me, 'grant.request');
@@ -182,6 +187,18 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
               label: t('person.declared'),
               value: String(member.declaredAccounts),
             },
+            ...(owned.length > 0
+              ? [
+                  {
+                    key: 'ownedGroups',
+                    label: t('person.ownedGroups'),
+                    value: joinStaffList(
+                      owned.map((group) => group.name),
+                      locale
+                    ),
+                  },
+                ]
+              : []),
           ]}
         />
       </div>

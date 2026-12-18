@@ -3,6 +3,8 @@ import {
   isStaffGrantCurrent,
   type StaffGrant,
   type StaffGroup,
+  type StaffGroupEntry,
+  type StaffHandoverOptions,
   type StaffInvite,
   type StaffMember,
   type StaffReviewView,
@@ -74,7 +76,8 @@ export function inviteView(invite: StaffInvite, now: Date) {
   };
 }
 
-export function groupView(group: StaffGroup) {
+/** Com `ownerGap` quando a leitura calculou o "sem quem cuida" (EQ4, EQ5; D46). */
+export function groupView(group: StaffGroup | StaffGroupEntry) {
   return {
     id: group.id,
     name: group.name,
@@ -85,6 +88,31 @@ export function groupView(group: StaffGroup) {
     createdBy: group.createdBy,
     createdAt: group.createdAt,
     updatedAt: group.updatedAt,
+    ...('ownerGap' in group
+      ? {
+          ownerGap: group.ownerGap
+            ? { cause: group.ownerGap.cause, roleId: group.ownerGap.roleId, at: group.ownerGap.at }
+            : null,
+        }
+      : {}),
+  };
+}
+
+/** A escolha do novo dono (EQ3b, EQ3c, EQ11b, EQ5b): os grupos e quem pode passar a cuidar. */
+export function handoverView(options: StaffHandoverOptions) {
+  return {
+    groups: options.groups.map(({ group, people }) => ({
+      id: group.id,
+      name: group.name,
+      roleId: group.roleId,
+      people,
+    })),
+    candidates: options.candidates.map((candidate) => ({
+      uid: candidate.uid,
+      displayName: candidate.displayName,
+      roleId: candidate.roleId,
+      isOwner: candidate.isOwner,
+    })),
   };
 }
 
@@ -141,6 +169,7 @@ export function reviewView(review: StaffReviewView) {
       endsAt: item.endsAt,
       kept: item.kept,
       trainingCurrent: item.trainingCurrent,
+      ownedGroups: item.ownedGroups,
     })),
   };
 }

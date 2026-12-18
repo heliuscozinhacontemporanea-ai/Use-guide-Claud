@@ -10,8 +10,7 @@ import {
   auditFullTime,
   auditOriginText,
   auditReasonText,
-  auditTargetFull,
-  auditTargetId,
+  auditTargetEntry,
 } from '../utils/auditText';
 
 /**
@@ -22,7 +21,6 @@ export function AuditEntryPage({ entry }: { entry: AuditEntryView }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const role = auditActorRole(entry, t, 'full');
-  const target = auditTargetFull(entry, t);
   const separator = t('common.listSeparator');
   return (
     <div
@@ -41,10 +39,21 @@ export function AuditEntryPage({ entry }: { entry: AuditEntryView }) {
           {
             key: 'target',
             label: t('auditEntry.target'),
-            value: [auditTargetId(entry, t), target].filter(Boolean).join(separator),
+            value: auditTargetEntry(entry, t),
           },
           { key: 'reason', label: t('auditEntry.reason'), value: auditReasonText(entry, t) },
           { key: 'note', label: t('auditEntry.note'), value: entry.note ?? t('common.none') },
+          ...(entry.flags.length > 0
+            ? [
+                {
+                  key: 'marks',
+                  label: t('auditEntry.marks'),
+                  value: entry.flags
+                    .map((flag) => t(`auditEntry.flags.${flag}`, { defaultValue: flag }))
+                    .join(separator),
+                },
+              ]
+            : []),
           { key: 'when', label: t('auditEntry.when'), value: auditFullTime(entry.at, t, locale) },
           { key: 'from', label: t('auditEntry.from'), value: auditOriginText(entry, t) },
           {
@@ -57,17 +66,6 @@ export function AuditEntryPage({ entry }: { entry: AuditEntryView }) {
             label: t('auditEntry.keptUntil'),
             value: formatBusinessDate(entry.expireAt, locale, { month: 'short', year: 'numeric' }),
           },
-          ...(entry.flags.length > 0
-            ? [
-                {
-                  key: 'marks',
-                  label: t('auditEntry.marks'),
-                  value: entry.flags
-                    .map((flag) => t(`auditEntry.flags.${flag}`, { defaultValue: flag }))
-                    .join(separator),
-                },
-              ]
-            : []),
         ]}
       />
     </div>

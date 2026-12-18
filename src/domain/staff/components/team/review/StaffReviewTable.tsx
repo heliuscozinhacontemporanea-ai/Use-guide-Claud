@@ -19,7 +19,17 @@ export function StaffReviewTable({
     {
       key: 'person',
       header: t('review.table.person'),
-      cell: (item) => actions.nameOf(item),
+      cell: (item) =>
+        item.ownedGroups > 0 && !item.kept ? (
+          <>
+            <span className="block">{actions.nameOf(item)}</span>
+            <span className="block text-caption text-ink-muted">
+              {t('review.ownedGroups', { count: item.ownedGroups })}
+            </span>
+          </>
+        ) : (
+          actions.nameOf(item)
+        ),
       nowrap: true,
     },
     { key: 'group', header: t('review.table.group'), cell: (item) => item.groupName },

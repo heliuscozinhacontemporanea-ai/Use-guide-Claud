@@ -5,6 +5,7 @@ import type { Translate } from '../../../../shared/i18n/translate';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { StatTile } from '../../../../ui/components/StatTile';
+import { StatusText } from '../../../../ui/components/StatusText';
 import { useStaffRoles } from '../../hooks/useStaffRoles';
 import {
   staffReviewPending,
@@ -17,6 +18,7 @@ import {
 import type { ConsoleMe, StaffReviewView } from '../../types/staffConsole';
 import { staffCan } from '../../utils/staffCan';
 import { formatReviewMonthShort, reviewCounts, reviewEndsWhen } from '../../utils/staffReviewText';
+import { groupsWithoutOwner } from './groups/staffGroupFacts';
 import { StaffCountBadge } from './StaffCountBadge';
 import { staffConsolePages } from './staffConsolePages';
 import { prefetchStaffConsolePages } from './useStaffConsoleStack';
@@ -37,7 +39,10 @@ function reviewLine(view: StaffReviewView, t: Translate, locale: string): string
   });
 }
 
-/** EQ1: pessoas, grupos, papéis, concessões, convites e a revisão de acessos (organizações na fase 6). */
+/**
+ * EQ1: pessoas, grupos (com os que estão sem quem cuida, D46), papéis, concessões, convites e a revisão de
+ * acessos (organizações na fase 6).
+ */
 export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
   const { t, i18n } = useTranslation();
   const people = useStaffDirectory(me).data;
@@ -51,6 +56,7 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
   const onboarding = people?.filter((member) => member.status === 'onboarding').length ?? 0;
   const open = invites?.filter((invite) => invite.status === 'pending').length ?? 0;
   const forYou = queue?.length ?? 0;
+  const ownerless = groupsWithoutOwner(groups);
   const canSeeInvites = staffCan(me, 'staff.invite', 'group.manage');
   const loading = '…';
 
@@ -65,7 +71,11 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
           value={people ? active + onboarding : loading}
           hint={people ? t('team.statsPeopleLine', { count: active, onboarding }) : undefined}
         />
-        <StatTile label={t('team.groups')} value={groups ? groups.length : loading} />
+        <StatTile
+          label={t('team.groups')}
+          value={groups ? groups.length : loading}
+          hint={ownerless > 0 ? t('team.groupsNoOwner', { count: ownerless }) : undefined}
+        />
       </div>
       <div className="mt-4">
         <ListCard label={t('tools.equipe.name')}>
@@ -78,7 +88,21 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
           <CardRow
             leading={<CardRowIcon icon={UsersRound} />}
             title={t('team.groups')}
-            sub={groups ? String(groups.length) : undefined}
+            sub={
+              groups ? (
+                ownerless > 0 ? (
+                  <>
+                    {groups.length}
+                    {t('common.listSeparator')}
+                    <StatusText tone="warn">
+                      {t('team.groupsNoOwner', { count: ownerless })}
+                    </StatusText>
+                  </>
+                ) : (
+                  String(groups.length)
+                )
+              ) : undefined
+            }
             onClick={() => staffConsolePages.push({ view: 'groups' })}
           />
           <CardRow

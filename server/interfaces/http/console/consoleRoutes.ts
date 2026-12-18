@@ -65,6 +65,8 @@ consoleRouter.post(
 );
 
 consoleRouter.get('/groups', requireStaff('ready'), ConsoleAccessController.groups);
+// Quem pode passar a cuidar dos grupos de quem sai ou perde o papel (D46); o serviço confere quem pede.
+consoleRouter.get('/group-owners', requireStaff('ready'), ConsoleAccessController.groupOwners);
 consoleRouter.post('/groups', requireStaff('group.manage'), ConsoleAccessController.createGroup);
 consoleRouter.get('/groups/:id', requireStaff('ready'), ConsoleAccessController.group);
 consoleRouter.patch(

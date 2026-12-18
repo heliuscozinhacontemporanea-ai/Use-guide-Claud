@@ -1,4 +1,4 @@
-import { Pencil, UserPlus } from 'lucide-react';
+import { Pencil, TriangleAlert, UserCheck, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../../shared/utils/cn';
 import { CardRow } from '../../../../../ui/components/CardRow';
@@ -6,21 +6,26 @@ import { KeyValueList } from '../../../../../ui/components/KeyValueList';
 import { LetterAvatar } from '../../../../../ui/components/LetterAvatar';
 import { ListCard } from '../../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../../ui/components/ListState';
+import { StatusText } from '../../../../../ui/components/StatusText';
 import { LG_MEDIA_QUERY, useMediaQuery } from '../../../../../ui/hooks/useMediaQuery';
-import { BUTTON_SECONDARY } from '../../../../../ui/styles/controls';
+import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../../ui/styles/controls';
 import { useStaffNames } from '../../../hooks/useStaffNames';
 import { useStaffDirectory, useStaffGroups } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe, StaffGroupView } from '../../../types/staffConsole';
-import { staffCan } from '../../../utils/staffCan';
+import { staffCan, staffManagesAllGroups } from '../../../utils/staffCan';
 import { formatStaffShortDate } from '../../../utils/staffDates';
 import { staffDestinationsText, staffLocalesText, staffMemberName } from '../../../utils/staffText';
+import { StaffNote } from '../../layout/StaffNote';
 import { StaffPage } from '../../layout/StaffPage';
 import { StaffSection } from '../../layout/StaffSection';
 import { StaffPeopleTable } from '../people/StaffPeopleTable';
 import { staffConsolePages } from '../staffConsolePages';
-import { groupMembers, ownerRoleName } from './staffGroupFacts';
+import { groupMembers, ownerGapText, ownerRoleName } from './staffGroupFacts';
 
-/** EQ5 (PC4 no computador): papel, escopo, revisão e pessoas; convidar direto para o grupo. */
+/**
+ * EQ5 (PC4 no computador): papel, escopo, revisão e pessoas; convidar direto para o grupo. Sem quem cuide
+ * (D46), diz por quê e leva a escolher.
+ */
 export function StaffGroupPage({ me, groupId }: { me: ConsoleMe; groupId: string }) {
   const { t } = useTranslation();
   const groups = useStaffGroups(me);
@@ -53,6 +58,9 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
   const ownerRole = ownerRoleName(owner, t);
   const canInvite = staffCan(me, 'staff.invite', 'group.manage');
   const canEdit = staffCan(me, 'group.manage');
+  const managesAll = staffManagesAllGroups(me);
+  const gap = group.ownerGap ?? null;
+  const canChoose = gap !== null && managesAll && canEdit;
   const openPerson = (uid: string) => staffConsolePages.push({ view: 'person', uid });
 
   const facts = (
@@ -129,9 +137,23 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
     );
   };
 
+  const chooseOwner = canChoose && (
+    <button
+      type="button"
+      onClick={() => staffConsolePages.push({ view: 'groupForm', groupId: group.id })}
+      className={cn(
+        BUTTON_PRIMARY,
+        'w-full min-h-[52px] text-base inline-flex items-center justify-center gap-2'
+      )}
+    >
+      <UserCheck size={18} aria-hidden="true" />
+      {t('group.chooseOwner')}
+    </button>
+  );
+
   // No computador as ações ficam embaixo do papel do grupo, à esquerda (PC4); no celular, fixas embaixo.
-  const actions = (canInvite || canEdit) && (
-    <div className={cn('grid gap-2', wide ? 'mt-3' : 'grid-cols-2')}>
+  const buttons = (canInvite || canEdit) && (
+    <div className={cn('grid gap-2', !wide && 'grid-cols-2')}>
       {canInvite && (
         <button
           type="button"
@@ -162,15 +184,35 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
       )}
     </div>
   );
+  const actions = (chooseOwner || buttons) && (
+    <div className={cn(wide ? 'mt-3 space-y-3' : 'space-y-2')}>
+      {chooseOwner}
+      {buttons}
+    </div>
+  );
 
   return (
     <StaffPage wide footer={wide ? undefined : actions}>
       <h2 className="font-display text-heading font-bold text-ink break-words">{group.name}</h2>
-      <p className="mt-0.5 text-caption text-ink-muted break-words">
-        {ownerRole
-          ? t('group.owner', { name: nameOf(group.ownerUid), role: ownerRole })
-          : t('groups.owner', { name: nameOf(group.ownerUid) })}
-      </p>
+      {gap ? (
+        <>
+          <p className="mt-1">
+            <StatusText tone="warn">{t('groups.noOwner')}</StatusText>
+          </p>
+          <div className="mt-3">
+            <StaffNote tone="warn" icon={TriangleAlert}>
+              {ownerGapText(gap, nameOf(group.ownerUid), t, locale)}{' '}
+              {t(canChoose ? 'group.gapRule' : 'group.gapRuleViewer')}
+            </StaffNote>
+          </div>
+        </>
+      ) : (
+        <p className="mt-0.5 text-caption text-ink-muted break-words">
+          {ownerRole
+            ? t('group.owner', { name: nameOf(group.ownerUid), role: ownerRole })
+            : t('groups.owner', { name: nameOf(group.ownerUid) })}
+        </p>
+      )}
       <div className="lg:mt-2 lg:grid lg:grid-cols-[340px_1fr] lg:gap-8">
         <StaffSection title={t('group.roleSection')} className="lg:mt-4">
           {facts}

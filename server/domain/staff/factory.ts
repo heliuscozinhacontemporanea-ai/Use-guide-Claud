@@ -5,6 +5,7 @@ import type { StaffStorePort } from './ports/staffStorePort';
 import { StaffActorService } from './services/staffActorService';
 import { StaffGrantService } from './services/staffGrantService';
 import { StaffGroupService } from './services/staffGroupService';
+import { StaffHandoverService } from './services/staffHandoverService';
 import { StaffInviteService } from './services/staffInviteService';
 import { StaffMemberService } from './services/staffMemberService';
 import { StaffOwnerService } from './services/staffOwnerService';
@@ -21,6 +22,7 @@ let members: StaffMemberService | null = null;
 let owners: StaffOwnerService | null = null;
 let targetLabels: StaffTargetLabelService | null = null;
 let reviews: StaffReviewService | null = null;
+let handovers: StaffHandoverService | null = null;
 
 /** Composição interna (lazy): nada abre conexão nem lê segredo na importação (§2.2). */
 function staffStore(): StaffStorePort {
@@ -71,4 +73,9 @@ export function getStaffTargetLabelService(): StaffTargetLabelService {
 export function getStaffReviewService(): StaffReviewService {
   reviews ??= new StaffReviewService(staffStore());
   return reviews;
+}
+
+export function getStaffHandoverService(): StaffHandoverService {
+  handovers ??= new StaffHandoverService(staffStore());
+  return handovers;
 }

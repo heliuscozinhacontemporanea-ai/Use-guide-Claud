@@ -1,5 +1,10 @@
 import { type AuditFlag, recordAuditEntryUseCase } from '../../../domain/audit';
-import { STAFF_SYSTEM_UID, type StaffMember, USE_GUIDE_ORG_ID } from '../../../domain/staff';
+import {
+  type GroupHandedOver,
+  STAFF_SYSTEM_UID,
+  type StaffMember,
+  USE_GUIDE_ORG_ID,
+} from '../../../domain/staff';
 import { currentRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
 
@@ -50,5 +55,34 @@ export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void
       `Auditoria não gravada: ${input.action}`,
       error instanceof Error ? error.name : 'unknown'
     );
+  }
+}
+
+/**
+ * Alvo da troca de dono: `grupo:uid`, para a Auditoria dizer quem passou a cuidar mesmo depois de outra
+ * troca (D46 regra 4), como o treinamento guarda `uid:papel`.
+ */
+export function groupOwnerTarget(groupId: string, ownerUid: string) {
+  return { type: 'staffGroup' as const, id: `${groupId}:${ownerUid}` };
+}
+
+/**
+ * Uma entrada "Trocou o dono do grupo" por grupo passado junto do desligamento ou do fim do papel, com o
+ * motivo da decisão e a marca da tela (D46 regra 4). Gravadas antes da entrada da decisão.
+ */
+export async function recordGroupHandover(input: {
+  actor: StaffMember;
+  handedOver: readonly GroupHandedOver[];
+  reason: string;
+  flag: AuditFlag;
+}): Promise<void> {
+  for (const change of input.handedOver) {
+    await recordConsoleAudit({
+      actor: input.actor,
+      action: 'staff.group.owner',
+      target: groupOwnerTarget(change.groupId, change.ownerUid),
+      reason: input.reason,
+      flags: [input.flag],
+    });
   }
 }

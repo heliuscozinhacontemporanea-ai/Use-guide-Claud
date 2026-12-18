@@ -6,11 +6,12 @@ const TONE = {
   neutral: 'border-line bg-surface text-ink-muted',
   info: 'border-info-line bg-info-soft text-info',
   warn: 'border-warn-line bg-warn-soft text-warn',
+  danger: 'border-danger-line bg-danger-soft text-danger',
 } as const;
 
 /**
  * Quadro de aviso do console: `info` para o que protege a conta, `warn` para o que não se desfaz (o
- * link do convite aparece uma vez só).
+ * link do convite aparece uma vez só), `danger` para o que impediu a ação (os grupos mudaram, D46).
  */
 export function StaffNote({
   icon: Icon,

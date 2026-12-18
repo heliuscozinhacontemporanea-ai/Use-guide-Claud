@@ -20,7 +20,17 @@ export type AuditArea = (typeof AUDIT_AREAS)[number];
 /** Decisões, acessos e configuração ficam 5 anos; leituras de ficha, 1 ano (regra 12 da D44). */
 export type AuditRetention = 'decision' | 'read';
 
-export const AUDIT_FLAGS = ['noSecondPerson', 'stepUp'] as const;
+/**
+ * Marcas da entrada: sem segunda pessoa, com nova segunda etapa e, na troca de dono do grupo, a tela em
+ * que ela aconteceu junto de outra decisão (D46).
+ */
+export const AUDIT_FLAGS = [
+  'noSecondPerson',
+  'stepUp',
+  'onOffboard',
+  'onRoleEnd',
+  'onReviewRemove',
+] as const;
 export type AuditFlag = (typeof AUDIT_FLAGS)[number];
 
 export interface AuditActor {

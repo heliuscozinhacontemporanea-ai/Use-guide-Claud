@@ -12,6 +12,9 @@ import type {
   StaffGroupInput,
   StaffGroupPatch,
   StaffGroupView,
+  StaffHandoverDecision,
+  StaffHandoverSubject,
+  StaffHandoverView,
   StaffInviteInput,
   StaffInviteView,
   StaffIssuedInvite,
@@ -38,7 +41,10 @@ export interface StaffConsoleApiPort {
     limit?: number;
   }): Promise<StaffPage<StaffMemberView>>;
   getMember(uid: string): Promise<StaffMemberView>;
-  offboardMember(uid: string, decision: StaffDecision<OffboardingReason>): Promise<StaffMemberView>;
+  offboardMember(
+    uid: string,
+    decision: StaffHandoverDecision<OffboardingReason>
+  ): Promise<StaffMemberView>;
 
   listInvites(status: 'pending' | 'accepted' | 'revoked'): Promise<StaffInviteView[]>;
   createInvite(input: StaffInviteInput): Promise<StaffIssuedInvite>;
@@ -51,11 +57,17 @@ export interface StaffConsoleApiPort {
   getGroup(id: string): Promise<StaffGroupView>;
   createGroup(input: StaffGroupInput): Promise<StaffGroupView>;
   updateGroup(id: string, patch: StaffGroupPatch): Promise<StaffGroupView>;
+  /** Grupos que precisam de dono novo e quem pode passar a cuidar (D46). */
+  getGroupOwners(subject: StaffHandoverSubject): Promise<StaffHandoverView>;
 
   listGrants(filter: StaffGrantFilter): Promise<StaffGrantView[]>;
   proposeGrant(input: GrantProposalInput): Promise<StaffGrantView>;
   decideGrant(id: string, decision: GrantDecisionInput): Promise<StaffGrantView>;
-  revokeGrant(id: string, decision: StaffDecision<GrantRevocationReason>): Promise<StaffGrantView>;
+  /** `inReview`: a tela é "Tirar" da revisão (só muda a marca na Auditoria). */
+  revokeGrant(
+    id: string,
+    decision: StaffHandoverDecision<GrantRevocationReason> & { inReview?: boolean }
+  ): Promise<StaffGrantView>;
 
   /** Revisão de acessos (D45): a aberta, a próxima e as pessoas dos grupos que a pessoa revisa. */
   getReview(): Promise<StaffReviewView>;

@@ -6,10 +6,14 @@ import {
   grantDecisionSchema,
   grantListQuerySchema,
   grantProposeSchema,
+  grantRevokeSchema,
   groupCreateSchema,
+  groupOwnersQuerySchema,
   groupUpdateSchema,
   inviteCreateSchema,
+  offboardSchema,
   onboardingStepSchema,
+  uidParamsSchema,
 } from './consoleSchemas';
 
 const TOKEN = 'A'.repeat(43);
@@ -177,5 +181,54 @@ describe('auditQuerySchema', () => {
       auditQuerySchema.safeParse({ scope: 'all', actorUid: 'x', area: 'access' }).success
     ).toBe(false);
     expect(auditQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
+  });
+});
+
+describe('quem passa a cuidar dos grupos (D46)', () => {
+  it('sem escolhas, vem vazio; com elas, grupo → pessoa', () => {
+    expect(offboardSchema.parse({ reason: 'leftCompany' }).newOwners).toEqual({});
+    expect(
+      offboardSchema.parse({ reason: 'leftCompany', newOwners: { 'g-1': 'u1' } }).newOwners
+    ).toEqual({ 'g-1': 'u1' });
+  });
+
+  it.each([
+    { reason: 'leftCompany', newOwners: { 'g-1': 42 } },
+    { reason: 'leftCompany', newOwners: { 'a/b': 'u1' } },
+    { reason: 'leftCompany', newOwners: { 'g-1': '../x' } },
+    { reason: 'leftCompany', newOwners: ['u1'] },
+    { reason: 'leftCompany', newOwners: {}, isOwner: true },
+  ])('recusa escolha malformada ou campo a mais: %j', (body) => {
+    expect(offboardSchema.safeParse(body).success).toBe(false);
+  });
+
+  it('no máximo 100 grupos numa troca', () => {
+    const many = Object.fromEntries(Array.from({ length: 101 }, (_, i) => [`g${i}`, 'u1']));
+    expect(offboardSchema.safeParse({ reason: 'other', newOwners: many }).success).toBe(false);
+  });
+
+  it('tirar o papel: escolhas e a marca da revisão, que precisa ser booleana', () => {
+    expect(
+      grantRevokeSchema.parse({ reason: 'roleChange', newOwners: { g: 'u' }, inReview: true })
+    ).toMatchObject({ inReview: true, newOwners: { g: 'u' } });
+    expect(grantRevokeSchema.safeParse({ reason: 'roleChange', inReview: 'sim' }).success).toBe(
+      false
+    );
+  });
+
+  it('a escolha é de quem sai ou de quem perde o papel, nunca dos dois', () => {
+    expect(groupOwnersQuerySchema.safeParse({}).success).toBe(true);
+    expect(groupOwnersQuerySchema.safeParse({ uid: 'u1' }).success).toBe(true);
+    expect(groupOwnersQuerySchema.safeParse({ uid: 'u1', grantId: 'g1' }).success).toBe(false);
+    expect(groupOwnersQuerySchema.safeParse({ groupId: 'g1' }).success).toBe(false);
+  });
+});
+
+describe('ids', () => {
+  it('só letras, números, _, - e :; a barra viraria caminho de outro documento', () => {
+    expect(uidParamsSchema.safeParse({ uid: 'AbC_1-2' }).success).toBe(true);
+    expect(uidParamsSchema.safeParse({ uid: 'a/b' }).success).toBe(false);
+    expect(uidParamsSchema.safeParse({ uid: '' }).success).toBe(false);
+    expect(uidParamsSchema.safeParse({ uid: 'x'.repeat(129) }).success).toBe(false);
   });
 });

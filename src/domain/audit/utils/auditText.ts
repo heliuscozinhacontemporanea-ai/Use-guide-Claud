@@ -24,6 +24,19 @@ const REASON_GROUP: Record<string, string> = {
   'staff.invite.revoke': 'inviteRevocation',
 };
 
+/**
+ * A troca de dono junto do desligamento ou do fim do papel leva o motivo dessa decisão, com a marca de
+ * onde veio (D46); trocar pelo Editar grupo não tem motivo.
+ */
+const GROUP_OWNER = 'staff.group.owner';
+function groupOwnerReasons(entry: AuditEntryView): string | undefined {
+  if (entry.flags.includes('onOffboard')) return 'offboarding';
+  if (entry.flags.includes('onRoleEnd') || entry.flags.includes('onReviewRemove')) {
+    return 'revocation';
+  }
+  return undefined;
+}
+
 const unknownPerson = (name: string | null | undefined, t: Translate) =>
   name ?? t('common.unknownPerson');
 
@@ -70,12 +83,31 @@ function groupTarget(entry: AuditEntryView, t: Translate): string | null {
   return t('auditTargets.group', { name: entry.target.groupName ?? t('common.none') });
 }
 
-/** "para Fábio L.", "grupo Compras pt-BR", "versão 1": o alvo na linha da lista (AU1). */
+/** "grupo Cobertura · para Ana A.": quem passou a cuidar, mesmo quando foi quem agiu (D46). */
+function groupOwnerTarget(entry: AuditEntryView, t: Translate): string | null {
+  const { target } = entry;
+  if (entry.action !== GROUP_OWNER || !('personName' in target)) return null;
+  return t('auditTargets.groupOwner', {
+    group: target.groupName ?? t('common.none'),
+    name: unknownPerson(target.personName, t),
+  });
+}
+
+/**
+ * "para Fábio L.", "grupo Compras pt-BR", "versão 1": o alvo na linha da lista (AU1). Quando o alvo é a
+ * própria pessoa ("Desligou · Elisa T."), o nome vem sem "para".
+ */
 export function auditTargetLine(entry: AuditEntryView, t: Translate): string {
   const onboarding = onboardingTarget(entry, t);
   if (onboarding) return onboarding;
+  const owner = groupOwnerTarget(entry, t);
+  if (owner) return owner;
   const person = otherPerson(entry, t);
-  if (person) return t('auditTargets.forPerson', { name: person });
+  if (person) {
+    return entry.target.type === 'staffMember'
+      ? person
+      : t('auditTargets.forPerson', { name: person });
+  }
   return groupTarget(entry, t) ?? '';
 }
 
@@ -83,6 +115,8 @@ export function auditTargetLine(entry: AuditEntryView, t: Translate): string {
 export function auditTargetFull(entry: AuditEntryView, t: Translate): string {
   const onboarding = onboardingTarget(entry, t);
   if (onboarding) return onboarding;
+  const owner = groupOwnerTarget(entry, t);
+  if (owner) return owner;
   const person = otherPerson(entry, t);
   if (entry.target.type === 'staffGrant' && entry.target.roleId) {
     const role = roleName(entry.target.roleId, t);
@@ -98,6 +132,16 @@ export function auditTargetId(entry: AuditEntryView, t: Translate): string {
     type: t(`auditTargetTypes.${type}`, { defaultValue: type }),
     id: id.length > 6 ? `${id.slice(0, 4)}…` : id,
   });
+}
+
+/**
+ * O alvo na entrada (AU2): "concessão #g7Kx… · Fábio L."; o grupo já se diz no texto, sem repetir
+ * "grupo" ("grupo Compras pt-BR · para Rui P.").
+ */
+export function auditTargetEntry(entry: AuditEntryView, t: Translate): string {
+  const full = auditTargetFull(entry, t);
+  if (entry.target.type === 'staffGroup' && full) return full;
+  return [auditTargetId(entry, t), full].filter(Boolean).join(t('common.listSeparator'));
 }
 
 const bySystem = (entry: AuditEntryView) => entry.actor.uid === AUDIT_SYSTEM_UID;
@@ -125,7 +169,8 @@ export function auditActorRole(
 /** Motivo pela lista da ação; sem motivo, o traço. */
 export function auditReasonText(entry: AuditEntryView, t: Translate): string {
   if (!entry.reason) return t('common.none');
-  const group = REASON_GROUP[entry.action];
+  const group =
+    entry.action === GROUP_OWNER ? groupOwnerReasons(entry) : REASON_GROUP[entry.action];
   return group
     ? t(`reasons.${group}.${entry.reason}`, { defaultValue: entry.reason })
     : entry.reason;

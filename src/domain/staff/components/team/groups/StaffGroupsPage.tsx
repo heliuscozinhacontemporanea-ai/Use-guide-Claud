@@ -4,6 +4,7 @@ import { cn } from '../../../../../shared/utils/cn';
 import { CardRow, CardRowIcon } from '../../../../../ui/components/CardRow';
 import { ListCard } from '../../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../../ui/components/ListState';
+import { StatusText } from '../../../../../ui/components/StatusText';
 import { BUTTON_SECONDARY } from '../../../../../ui/styles/controls';
 import { useStaffNames } from '../../../hooks/useStaffNames';
 import {
@@ -12,12 +13,15 @@ import {
   useStaffPendingGrants,
 } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe } from '../../../types/staffConsole';
-import { staffCan } from '../../../utils/staffCan';
+import { staffManagesAllGroups } from '../../../utils/staffCan';
 import { StaffPage } from '../../layout/StaffPage';
 import { staffConsolePages } from '../staffConsolePages';
-import { groupMembers, groupWaiting } from './staffGroupFacts';
+import { groupMembers, groupsNoOwnerFirst, groupWaiting } from './staffGroupFacts';
 
-/** EQ4: cada grupo tem um papel, um escopo e um dono. */
+/**
+ * EQ4: cada grupo tem um papel, um escopo e um dono. O grupo sem quem cuida vem primeiro, com o aviso no
+ * lugar do dono (D46). Criar grupo é do Administrador de acesso e do Responsável.
+ */
 export function StaffGroupsPage({ me }: { me: ConsoleMe }) {
   const { t } = useTranslation();
   const groups = useStaffGroups(me);
@@ -36,18 +40,26 @@ export function StaffGroupsPage({ me }: { me: ConsoleMe }) {
         />
       );
     }
-    const items = groups.data ?? [];
+    const items = groupsNoOwnerFirst(groups.data ?? []);
     if (items.length === 0) return <ListEmpty message={t('groups.empty')} />;
     return (
       <ListCard label={t('groups.title')}>
         {items.map((group) => {
           const waiting = groupWaiting(group, pending);
-          const sub = [
+          const facts = [
             t('groups.people', { count: groupMembers(group, members).length }),
             ...(waiting > 0 ? [t('groups.waiting', { count: waiting })] : []),
             t(`roleNames.${group.roleId}`),
-            t('groups.owner', { name: nameOf(group.ownerUid) }),
-          ].join(separator);
+          ];
+          const sub = group.ownerGap ? (
+            <>
+              {facts.join(separator)}
+              {separator}
+              <StatusText tone="warn">{t('groups.noOwner')}</StatusText>
+            </>
+          ) : (
+            [...facts, t('groups.owner', { name: nameOf(group.ownerUid) })].join(separator)
+          );
           return (
             <CardRow
               key={group.id}
@@ -66,7 +78,7 @@ export function StaffGroupsPage({ me }: { me: ConsoleMe }) {
     <StaffPage
       wide
       footer={
-        staffCan(me, 'group.manage') && (
+        staffManagesAllGroups(me) && (
           <button
             type="button"
             onClick={() => staffConsolePages.push({ view: 'groupForm' })}

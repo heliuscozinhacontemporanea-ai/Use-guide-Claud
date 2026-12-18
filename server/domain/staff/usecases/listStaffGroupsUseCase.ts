@@ -1,6 +1,8 @@
 import { getStaffGroupService } from '../factory';
-import type { StaffActor, StaffGroup } from '../types/staffTypes';
+import type { StaffGroupEntry } from '../services/staffGroupService';
+import type { StaffActor } from '../types/staffTypes';
 
-export function listStaffGroupsUseCase(actor: StaffActor): Promise<StaffGroup[]> {
+/** Grupos que a pessoa vê, com o "sem quem cuida" calculado (EQ4, D46). */
+export function listStaffGroupsUseCase(actor: StaffActor): Promise<StaffGroupEntry[]> {
   return getStaffGroupService().list(actor);
 }

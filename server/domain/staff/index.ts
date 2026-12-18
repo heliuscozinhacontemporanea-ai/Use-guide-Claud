@@ -1,7 +1,17 @@
 export { StaffError, type StaffErrorCode } from './errors/staffError';
 export type { StaffPage } from './ports/staffStorePort';
-export type { GrantDecision } from './services/staffGrantService';
-export type { StaffGroupInput, StaffGroupPatch } from './services/staffGroupService';
+export type { GrantDecision, GrantRevocation } from './services/staffGrantService';
+export type {
+  StaffGroupEntry,
+  StaffGroupInput,
+  StaffGroupPatch,
+  StaffGroupUpdate,
+} from './services/staffGroupService';
+export type {
+  StaffHandoverOptions,
+  StaffHandoverSubject,
+  StaffOwnerCandidate,
+} from './services/staffHandoverService';
 export {
   type AcceptedStaffInvite,
   type IssuedStaffInvite,
@@ -9,6 +19,7 @@ export {
 } from './services/staffInviteService';
 export {
   STAFF_DECLARED_ACCOUNTS_MAX,
+  type StaffOffboarding,
   type StaffOnboardingStep,
 } from './services/staffMemberService';
 export type {
@@ -71,6 +82,7 @@ export { createStaffInviteUseCase } from './usecases/createStaffInviteUseCase';
 export { decideStaffGrantUseCase } from './usecases/decideStaffGrantUseCase';
 export { declareStaffAccountsUseCase } from './usecases/declareStaffAccountsUseCase';
 export { getStaffGroupUseCase } from './usecases/getStaffGroupUseCase';
+export { getStaffHandoverOptionsUseCase } from './usecases/getStaffHandoverOptionsUseCase';
 export { getStaffMemberNamesUseCase } from './usecases/getStaffMemberNamesUseCase';
 export { getStaffMemberUseCase } from './usecases/getStaffMemberUseCase';
 export { getStaffTargetLabelsUseCase } from './usecases/getStaffTargetLabelsUseCase';
@@ -89,6 +101,12 @@ export { revokeOwnStaffSessionsUseCase } from './usecases/revokeOwnStaffSessions
 export { revokeStaffGrantUseCase } from './usecases/revokeStaffGrantUseCase';
 export { revokeStaffInviteUseCase } from './usecases/revokeStaffInviteUseCase';
 export { updateStaffGroupUseCase } from './usecases/updateStaffGroupUseCase';
+export type { StaffOwnerGap, StaffOwnerGapCause } from './utils/groupOwnerGap';
+export {
+  GROUP_HANDOVER_MAX,
+  type GroupHandedOver,
+  type GroupOwnerChoices,
+} from './utils/groupOwnership';
 export {
   auditAreasOf as staffAuditAreasOf,
   isFirstAccessComplete,

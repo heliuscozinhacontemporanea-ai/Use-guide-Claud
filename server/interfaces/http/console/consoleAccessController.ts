@@ -6,23 +6,25 @@ import { revokeStaffGrantApplicationUseCase } from '../../../application/usecase
 import { updateStaffGroupApplicationUseCase } from '../../../application/usecases/console/updateStaffGroupApplicationUseCase';
 import {
   getStaffGroupUseCase,
+  getStaffHandoverOptionsUseCase,
   listStaffGrantsUseCase,
   listStaffGroupsUseCase,
   listStaffReviewUseCase,
 } from '../../../domain/staff';
 import { handleStaff, parse } from './consoleHttp';
-import { grantView, groupView, reviewView } from './consoleViews';
+import { grantView, groupView, handoverView, reviewView } from './consoleViews';
 import {
   grantDecisionSchema,
   grantListQuerySchema,
   grantProposeSchema,
   grantRevokeSchema,
   groupCreateSchema,
+  groupOwnersQuerySchema,
   groupUpdateSchema,
   idParamsSchema,
 } from './schemas/consoleSchemas';
 
-/** Grupos, concessões de papel e revisão trimestral (EQ4, EQ5, EQ9, EQ11). */
+/** Grupos, quem cuida deles, concessões de papel e revisão trimestral (EQ4, EQ5, EQ9, EQ11). */
 export const ConsoleAccessController = {
   groups: handleStaff('groups', 200, async (actor) =>
     (await listStaffGroupsUseCase(actor)).map(groupView)
@@ -31,6 +33,16 @@ export const ConsoleAccessController = {
   group: handleStaff('group', 200, async (actor, req) => {
     const { id } = parse(idParamsSchema, req.params);
     return groupView(await getStaffGroupUseCase(actor, id));
+  }),
+
+  groupOwners: handleStaff('groupOwners', 200, async (actor, req) => {
+    const { uid, grantId } = parse(groupOwnersQuerySchema, req.query);
+    const subject = uid
+      ? { kind: 'offboard' as const, uid }
+      : grantId
+        ? { kind: 'revoke' as const, grantId }
+        : { kind: 'owner' as const };
+    return handoverView(await getStaffHandoverOptionsUseCase(actor, subject));
   }),
 
   createGroup: handleStaff('createGroup', 201, async (actor, req) =>

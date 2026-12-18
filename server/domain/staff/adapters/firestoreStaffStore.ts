@@ -11,7 +11,12 @@ import {
   memberToDoc,
 } from '../dtos/staffPersistence';
 import { StaffError } from '../errors/staffError';
-import type { GrantWrite, StaffPage, StaffStorePort } from '../ports/staffStorePort';
+import type {
+  GrantWrite,
+  GroupHandoverWrite,
+  StaffPage,
+  StaffStorePort,
+} from '../ports/staffStorePort';
 import type {
   StaffGrant,
   StaffGrantStatus,
@@ -21,6 +26,8 @@ import type {
   StaffMember,
   StaffMemberStatus,
 } from '../types/staffTypes';
+import { prepareGroupHandover } from './firestoreGroupHandover';
+import { decodeCursor, encodeCursor } from './firestoreStaffCursor';
 
 const MEMBERS = 'staffMembers';
 const GROUPS = 'staffGroups';
@@ -46,23 +53,6 @@ async function getAllDocs<T>(
     }
   }
   return found;
-}
-
-function encodeCursor(parts: string[]): string {
-  return Buffer.from(JSON.stringify(parts)).toString('base64url');
-}
-
-function decodeCursor(cursor: string): [string, string] {
-  try {
-    const parts: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
-    if (Array.isArray(parts) && parts.length === 2) {
-      const [at, id] = parts;
-      if (typeof at === 'string' && typeof id === 'string') return [at, id];
-    }
-  } catch {
-    // cai no erro abaixo
-  }
-  throw new StaffError('INVALID_CURSOR', 'Cursor inválido.');
 }
 
 // `purgeAt` vai como Timestamp: a política de TTL do Firestore só apaga por campo de data
@@ -186,14 +176,17 @@ export class FirestoreStaffStore implements StaffStorePort {
   offboardMember(
     uid: string,
     mutate: (member: StaffMember) => StaffMember,
-    endGrant: (grant: StaffGrant) => StaffGrant
+    endGrant: (grant: StaffGrant) => StaffGrant,
+    handover: GroupHandoverWrite
   ): Promise<StaffMember> {
     return adminDb.runTransaction(async (tx) => {
       const member = await memberInTx(tx, uid);
       const open = await tx.get(
         col(GRANTS).where('uid', '==', uid).where('status', 'in', ['active', 'pending'])
       );
+      const handOver = await prepareGroupHandover(tx, handover);
       const next = mutate(member);
+      handOver();
       for (const doc of open.docs) {
         tx.set(doc.ref, grantToDoc(endGrant(grantFromDoc(doc.id, doc.data()))));
       }
@@ -372,7 +365,8 @@ export class FirestoreStaffStore implements StaffStorePort {
       grant: StaffGrant,
       member: StaffMember,
       replaced: StaffGrant | null
-    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>
+    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>,
+    handover?: GroupHandoverWrite
   ): Promise<{ grant: StaffGrant; member: StaffMember }> {
     return adminDb.runTransaction(async (tx) => {
       const ref = col(GRANTS).doc(id);
@@ -380,7 +374,10 @@ export class FirestoreStaffStore implements StaffStorePort {
       if (!snap.exists) throw new StaffError('NOT_FOUND', 'Concessão não encontrada.');
       const current = grantFromDoc(id, snap.data() ?? {});
       const replaced = await replacedInTx(tx, current.replacesGrantId);
-      const result = mutate(current, await memberInTx(tx, current.uid), replaced);
+      const member = await memberInTx(tx, current.uid);
+      const handOver = await prepareGroupHandover(tx, handover);
+      const result = mutate(current, member, replaced);
+      handOver();
       tx.set(ref, grantToDoc(result.grant));
       tx.set(col(MEMBERS).doc(current.uid), memberToDoc(result.member));
       if (result.replaced) tx.set(col(GRANTS).doc(result.replaced.id), grantToDoc(result.replaced));

@@ -367,6 +367,11 @@ export const consoleEn: ConsoleTranslation = {
     versionOn: 'version {{version}} · {{date}}',
     until: 'until {{date}}',
   },
+  versionBar: {
+    title: 'New console version',
+    body: 'Update when you finish what you’re doing.',
+    update: 'Update',
+  },
   home: {
     forYou: 'For you',
     grantsToApprove: 'Grants to approve',
@@ -398,6 +403,10 @@ export const consoleEn: ConsoleTranslation = {
     review: 'Access review',
     reviewLine_one: '{{count}} of {{total}} left · <warn>ends {{when}}</warn>',
     reviewLine_other: '{{count}} of {{total}} left · <warn>ends {{when}}</warn>',
+    noOwnerOne: 'Group with no one in charge',
+    noOwnerMany_one: '{{count}} group with no one in charge',
+    noOwnerMany_other: '{{count}} groups with no one in charge',
+    noOwnerLine: '{{groups}} · choose who looks after it',
   },
   team: {
     people: 'People',
@@ -419,6 +428,8 @@ export const consoleEn: ConsoleTranslation = {
     reviewOpen_other: '{{month}} · {{count}} of {{total}} left · ends {{when}}',
     reviewDone: '{{month}} · all reviewed',
     reviewNext: 'opens on {{month}} 1',
+    groupsNoOwner_one: '{{count}} with no one in charge',
+    groupsNoOwner_other: '{{count}} with no one in charge',
   },
   people: {
     title: 'People',
@@ -465,6 +476,7 @@ export const consoleEn: ConsoleTranslation = {
     offboard: 'Offboard',
     missing: 'to do',
     noRoles: 'No roles.',
+    ownedGroups: 'Looks after groups',
   },
   scope: { allLocales: 'all languages', allDestinations: 'all destinations' },
   statuses: { onboarding: 'first access', active: 'active', offboarded: 'offboarded' },
@@ -480,6 +492,33 @@ export const consoleEn: ConsoleTranslation = {
     submit: 'End role',
     done: 'Role ended.',
   },
+  handover: {
+    title: 'Groups {{name}} looks after · {{count}}',
+    offboardBody: 'Each group needs someone to look after it: choose before offboarding.',
+    roleBody: 'Without this role, {{name}} can no longer look after groups: choose who takes over.',
+    groupLine_zero: '{{role}} · nobody',
+    groupLine_one: '{{role}} · {{count}} person',
+    groupLine_other: '{{role}} · {{count}} people',
+    isNew: 'new',
+    label: 'Who takes over',
+    labelFor: 'Who takes over {{group}}',
+    placeholder: 'Choose who looks after it',
+    candidate: '{{name}} · {{role}}',
+    you: '{{name}} (you)',
+    missing: 'Choose who takes over this group.',
+    addedOffboard_one:
+      '{{name}} started looking after one more group while you were choosing: {{groups}}. Choose who takes it over too. Nobody was offboarded.',
+    addedOffboard_other:
+      '{{name}} started looking after {{count}} more groups while you were choosing: {{groups}}. Choose who takes them over too. Nobody was offboarded.',
+    addedRevoke_one:
+      '{{name}} started looking after one more group while you were choosing: {{groups}}. Choose who takes it over too. The role is still active.',
+    addedRevoke_other:
+      '{{name}} started looking after {{count}} more groups while you were choosing: {{groups}}. Choose who takes them over too. The role is still active.',
+    changedOffboard:
+      '{{name}}’s groups changed while you were choosing. Check your choices. Nobody was offboarded.',
+    changedRevoke:
+      '{{name}}’s groups changed while you were choosing. Check your choices. The role is still active.',
+  },
   propose: {
     title: 'Propose role',
     group: 'Group',
@@ -491,10 +530,12 @@ export const consoleEn: ConsoleTranslation = {
   },
   groups: {
     title: 'Groups',
+    people_zero: 'nobody',
     people_one: '{{count}} person',
     people_other: '{{count}} people',
     waiting: '{{count}} pending',
     owner: 'owner {{name}}',
+    noOwner: 'no one in charge',
     create: 'New group',
     empty: 'No groups yet.',
   },
@@ -516,6 +557,24 @@ export const consoleEn: ConsoleTranslation = {
     inviteToGroup: 'Invite to the group',
     edit: 'Edit',
     empty: 'Nobody in this group yet.',
+    chooseOwner: 'Choose who looks after it',
+    gap: {
+      temporaryEnded:
+        '{{name}}’s temporary access as {{role}} ended on {{date}}, and no one is looking after this group.',
+      notReviewed:
+        '{{name}}’s {{role}} role ended on {{date}} without a review, and no one is looking after this group.',
+      roleTraining:
+        '{{name}}’s {{role}} training was not done, and no one is looking after this group.',
+      roleEnded:
+        '{{name}}’s {{role}} role was ended on {{date}}, and no one is looking after this group.',
+      firstAccess: '{{name}} is still in first access, and no one is looking after this group.',
+      offboarded: 'Whoever looked after this group left the team, and no one is looking after it.',
+      other: '{{name}} can no longer look after groups, and no one is looking after this one.',
+    },
+    gapRule:
+      'Until you choose, only the Access administrator and the Product Owner add people and do the review.',
+    gapRuleViewer:
+      'Until the Access administrator chooses, only they and the Product Owner add people and do the review.',
   },
   groupForm: {
     createTitle: 'New group',
@@ -791,6 +850,8 @@ export const consoleEn: ConsoleTranslation = {
     temporary: 'temporary until {{date}}',
     trainingDone: 'training up to date',
     trainingMissing: 'training not done',
+    ownedGroups_one: 'looks after {{count}} group',
+    ownedGroups_other: 'looks after {{count}} groups',
     kept: 'kept',
     keptAnnounce: 'Kept: {{name}} · {{role}}',
     keep: 'Keep',
@@ -845,7 +906,13 @@ export const consoleEn: ConsoleTranslation = {
     requestId: 'requestId',
     keptUntil: 'Kept until',
     marks: 'Marks',
-    flags: { noSecondPerson: 'no second person', stepUp: 'code asked again' },
+    flags: {
+      noSecondPerson: 'no second person',
+      stepUp: 'code asked again',
+      onOffboard: 'on offboarding',
+      onRoleEnd: 'on ending a role',
+      onReviewRemove: 'on removal in review',
+    },
   },
   auditTable: {
     when: 'When',
@@ -896,6 +963,7 @@ export const consoleEn: ConsoleTranslation = {
     version: 'version {{version}}',
     personRole: '{{name}} → {{role}}',
     withId: '{{type}} #{{id}}',
+    groupOwner: 'group {{group}} · to {{name}}',
   },
   auditTargetTypes: {
     staffMember: 'person',
@@ -958,6 +1026,7 @@ export const consoleEn: ConsoleTranslation = {
     SEPARATION_OF_DUTIES: 'This role cannot be combined with another role the person already has.',
     VERSION_OUTDATED: 'The text has a new version. Refresh the page and read it again.',
     GROUP_OWNER_INVALID: 'The group owner must be a lead or manage access.',
+    OWNED_GROUPS_CHANGED: 'This person’s groups changed while you were choosing. Choose again.',
     AUDIT_INVALID_CURSOR: 'The list changed. Refresh the page.',
     FORBIDDEN: 'Your role doesn’t allow this action.',
     NOT_FOUND: 'We couldn’t find it. It may have changed; refresh the page.',

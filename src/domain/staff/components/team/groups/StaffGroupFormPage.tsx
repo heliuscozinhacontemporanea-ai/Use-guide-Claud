@@ -4,13 +4,17 @@ import { useId, useState } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAsyncData } from '../../../../../shared/hooks/useAsyncData';
 import { SUPPORTED_LOCALES } from '../../../../../shared/i18n/locale';
 import { cn } from '../../../../../shared/utils/cn';
 import { stableErrorCode } from '../../../../../shared/utils/stableErrorCode';
+import { KeyValueList } from '../../../../../ui/components/KeyValueList';
 import { ListError, ListLoading } from '../../../../../ui/components/ListState';
 import { BUTTON_PRIMARY } from '../../../../../ui/styles/controls';
 import { createStaffGroupUseCase } from '../../../application/usecases/createStaffGroupUseCase';
+import { getStaffGroupOwnersUseCase } from '../../../application/usecases/getStaffGroupOwnersUseCase';
 import { updateStaffGroupUseCase } from '../../../application/usecases/updateStaffGroupUseCase';
+import { useStaffNames } from '../../../hooks/useStaffNames';
 import { useStaffRoles } from '../../../hooks/useStaffRoles';
 import {
   refreshStaffTeam,
@@ -22,11 +26,11 @@ import {
   type ConsoleMe,
   STAFF_DESTINATIONS,
   type StaffGroupView,
-  type StaffMemberView,
   type StaffRoleId,
   type StaffRoleView,
 } from '../../../types/staffConsole';
-import { staffMemberName } from '../../../utils/staffText';
+import { staffManagesAllGroups } from '../../../utils/staffCan';
+import { type StaffOwnerOption, staffOwnerOptions } from '../../../utils/staffOwnerOptions';
 import { StaffChoiceChips } from '../../fields/StaffChoiceChips';
 import { StaffField } from '../../fields/StaffField';
 import { StaffFormError } from '../../fields/StaffFormError';
@@ -37,26 +41,29 @@ import { StaffGroupRoleField } from './StaffGroupRoleField';
 
 const ALL_DESTINATIONS = 'all';
 
-/** Quem pode cuidar de um grupo: o Responsável ou quem tem papel com `group.manage` (líderes, acesso). */
-function canOwnGroups(member: StaffMemberView, roles: readonly StaffRoleView[]): boolean {
-  if (member.status !== 'active') return false;
-  if (member.isOwner) return true;
-  return member.grants.some((grant) =>
-    roles.find((role) => role.id === grant.roleId)?.permissions.includes('group.manage')
-  );
-}
-
-/** EQ5b: grupo novo ou editado. O papel não muda depois de criado; as filas entram na fase 1. */
+/**
+ * EQ5b: grupo novo ou editado. O papel não muda depois de criado; as filas entram na fase 1. Quem pode
+ * cuidar vem do servidor, com as mesmas regras da troca de dono (D46); quem não troca o dono (o líder no
+ * próprio grupo) só vê quem cuida. Grupo sem quem cuida abre com o dono vazio ("Escolher quem cuida").
+ */
 export function StaffGroupFormPage({ me, groupId }: { me: ConsoleMe; groupId?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const roles = useStaffRoles();
   const directory = useStaffDirectory(me);
   const groups = useStaffGroups(me);
+  const managesAll = staffManagesAllGroups(me);
+  const owners = useAsyncData(managesAll ? 'group-owners' : null, () =>
+    getStaffGroupOwnersUseCase({})
+  );
   const group = groupId ? groups.data?.find((item) => item.id === groupId) : undefined;
-  const failure = roles.error ?? directory.error ?? (groupId && !group ? groups.error : null);
+  const failure =
+    roles.error ?? directory.error ?? owners.error ?? (groupId && !group ? groups.error : null);
 
-  if (roles.data && directory.data && (!groupId || group)) {
-    return <GroupForm me={me} roles={roles.data} members={directory.data} group={group ?? null} />;
+  if (roles.data && directory.data && (!managesAll || owners.data) && (!groupId || group)) {
+    const options = owners.data
+      ? staffOwnerOptions(owners.data.candidates, me.member.uid, t, i18n.language)
+      : null;
+    return <GroupForm me={me} roles={roles.data} options={options} group={group ?? null} />;
   }
   return (
     <StaffPage>
@@ -67,6 +74,7 @@ export function StaffGroupFormPage({ me, groupId }: { me: ConsoleMe; groupId?: s
             roles.retry();
             directory.retry();
             groups.retry();
+            owners.reload();
           }}
         />
       ) : (
@@ -79,18 +87,19 @@ export function StaffGroupFormPage({ me, groupId }: { me: ConsoleMe; groupId?: s
 function GroupForm({
   me,
   roles,
-  members,
+  options,
   group,
 }: {
   me: ConsoleMe;
   roles: StaffRoleView[];
-  members: StaffMemberView[];
+  /** Quem pode passar a cuidar; `null` quando a pessoa não troca o dono. */
+  options: StaffOwnerOption[] | null;
   group: StaffGroupView | null;
 }) {
   const { t } = useTranslation();
   const formId = useId();
+  const nameOf = useStaffNames(me);
   const [error, setError] = useState<string | null>(null);
-  const owners = members.filter((member) => canOwnGroups(member, roles));
   const form = useForm<StaffGroupForm>({
     resolver: zodResolver(staffGroupFormSchema),
     defaultValues: group
@@ -102,14 +111,14 @@ function GroupForm({
             (slug): slug is (typeof STAFF_DESTINATIONS)[number] =>
               (STAFF_DESTINATIONS as readonly string[]).includes(slug)
           ),
-          ownerUid: group.ownerUid,
+          ownerUid: group.ownerGap ? '' : group.ownerUid,
         }
       : {
           name: '',
           roleId: '',
           locales: [...SUPPORTED_LOCALES],
           destinations: [],
-          ownerUid: owners.some((member) => member.uid === me.member.uid) ? me.member.uid : '',
+          ownerUid: options?.some((option) => option.uid === me.member.uid) ? me.member.uid : '',
         },
   });
   const locales = useController({ control: form.control, name: 'locales' });
@@ -220,22 +229,35 @@ function GroupForm({
           }
           onToggle={toggleDestination}
         />
-        <StaffSelectField
-          id={`${formId}-owner`}
-          label={t('groupForm.owner')}
-          hint={t('groupForm.ownerHint')}
-          registration={form.register('ownerUid')}
-          error={errors.ownerUid?.message}
-        >
-          <option value="" disabled>
-            {t('groupForm.ownerPlaceholder')}
-          </option>
-          {owners.map((member) => (
-            <option key={member.uid} value={member.uid}>
-              {staffMemberName(member, t)}
+        {options ? (
+          <StaffSelectField
+            id={`${formId}-owner`}
+            label={t('groupForm.owner')}
+            hint={t('groupForm.ownerHint')}
+            registration={form.register('ownerUid')}
+            error={errors.ownerUid?.message}
+          >
+            <option value="" disabled>
+              {t('groupForm.ownerPlaceholder')}
             </option>
-          ))}
-        </StaffSelectField>
+            {options.map((option) => (
+              <option key={option.uid} value={option.uid}>
+                {option.label}
+              </option>
+            ))}
+          </StaffSelectField>
+        ) : (
+          group && (
+            <div className="mt-4">
+              <KeyValueList
+                label={t('groupForm.owner')}
+                items={[
+                  { key: 'owner', label: t('groupForm.owner'), value: nameOf(group.ownerUid) },
+                ]}
+              />
+            </div>
+          )
+        )}
         <StaffFormError code={error} />
       </form>
     </StaffPage>

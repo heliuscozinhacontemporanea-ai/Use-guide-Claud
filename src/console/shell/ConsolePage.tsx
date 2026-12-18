@@ -8,7 +8,7 @@ import { NAV_BAR_HEIGHT } from '../../ui/layouts/stack/StackNavBar';
 export function ConsolePage({ children, navBar }: { children: ReactNode; navBar: boolean }) {
   return (
     <div className="min-h-full" style={{ paddingTop: navBar ? NAV_BAR_HEIGHT + 8 : 0 }}>
-      <div className="w-full max-w-md mx-auto px-4 md:px-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+      <div className="w-full max-w-md mx-auto px-4 md:px-6 pb-[calc(var(--page-safe-bottom,env(safe-area-inset-bottom,0px))+1.5rem)]">
         {children}
       </div>
     </div>

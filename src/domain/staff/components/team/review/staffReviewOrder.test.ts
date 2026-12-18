@@ -13,6 +13,7 @@ const item = (grantId: string, groupId: string, kept = false): StaffReviewItemVi
   endsAt: null,
   kept,
   trainingCurrent: true,
+  ownedGroups: 0,
 });
 
 describe('ordem da revisão (EQ11)', () => {

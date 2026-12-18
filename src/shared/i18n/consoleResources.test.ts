@@ -92,6 +92,7 @@ describe('erros do servidor', () => {
     REVIEW_CLOSED: true,
     NOT_IN_REVIEW: true,
     GROUP_OWNER_INVALID: true,
+    OWNED_GROUPS_CHANGED: true,
     TOO_MANY_ACCOUNTS: true,
     INVALID_CURSOR: true,
     INVALID_INPUT: true,

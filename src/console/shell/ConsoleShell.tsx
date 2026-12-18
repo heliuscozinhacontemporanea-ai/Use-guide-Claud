@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense, useMemo } from 'react';
+import { type CSSProperties, type ReactNode, Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuditConsoleStack } from '../../domain/audit';
@@ -16,18 +16,24 @@ import type { StackEntry } from '../../ui/layouts/stack/stackTypes';
 import { ScreenFallback } from '../../ui/lazy/DelayedFallback';
 import { CONSOLE_PATHS } from '../consolePaths';
 import { AuditToolContent, StaffTeamRoot } from '../lazy/consoleScreens';
+import { useNewConsoleVersion } from '../version/useNewConsoleVersion';
 import { ConsoleHomeHeader, ConsoleToolHeader, ConsoleTopBar } from './ConsoleHeaders';
 import { ConsolePage } from './ConsolePage';
 import { ConsoleRail } from './ConsoleRail';
 import { ConsoleTiles } from './ConsoleTiles';
 import { ConsoleToday } from './ConsoleToday';
+import { ConsoleVersionBar } from './ConsoleVersionBar';
 import { CONSOLE_TOOLS, type ConsoleTool, canOpenTool, consoleToolOf } from './consoleTools';
+
+/** Com a faixa da versão nova embaixo, a área segura do aparelho é dela, não do pé da página. */
+const BAR_TAKES_SAFE_AREA = { '--page-safe-bottom': '0px' } as CSSProperties;
 
 /**
  * O console por dentro (IN0, EQ1, AU1; PC0, PC4, PC5 no computador). No celular, o Início é a base e
  * cada ferramenta entra por cima, com o `<`; no computador, o trilho fica parado à esquerda e a
  * ferramenta ocupa o resto. As páginas (Equipe, Minha conta, entrada da Auditoria) entram por cima nos
- * dois, pelo histórico. Ferramenta fora do papel mostra o EN5.
+ * dois, pelo histórico. Ferramenta fora do papel mostra o EN5. A faixa da versão nova (D47) fica
+ * embaixo da pilha, fora dela: as páginas encolhem e o botão de cada uma sobe acima da faixa.
  */
 export function ConsoleShell({ me }: { me: ConsoleMe }) {
   const { t } = useTranslation();
@@ -41,6 +47,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
   });
   const auditStack = useAuditConsoleStack();
   const badges = { equipe: useStaffTeamBadge(me) };
+  const outdated = useNewConsoleVersion();
   const name = me.member.displayName ?? me.member.workEmail ?? '';
   const tool = consoleToolOf(location.pathname);
 
@@ -157,12 +164,18 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
   return (
     <>
       {wide && <ConsoleRail tools={tools} active={tool.id} badges={badges} onOpen={openTool} />}
-      <PushStack
-        entries={entries}
-        backLabel={t('settings.back')}
-        onBack={back}
-        className="lg:left-[76px]"
-      />
+      <div
+        className="fixed inset-0 flex flex-col lg:left-[76px]"
+        style={outdated ? BAR_TAKES_SAFE_AREA : undefined}
+      >
+        <PushStack
+          entries={entries}
+          backLabel={t('settings.back')}
+          onBack={back}
+          className="relative flex-1 min-h-0"
+        />
+        <ConsoleVersionBar visible={outdated} />
+      </div>
     </>
   );
 }

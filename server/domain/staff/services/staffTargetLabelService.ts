@@ -38,12 +38,25 @@ export class StaffTargetLabelService {
       const [uid = id, roleId] = id.split(':');
       return { id, uid, roleId: asRoleId(roleId) };
     });
+    // A troca de dono guarda `grupo:uid`, para a Auditoria dizer quem passou a cuidar (D46).
+    const groupRefs = ids('staffGroup').map((id) => {
+      const [groupId = id, ownerUid] = id.split(':');
+      return { id, groupId, ownerUid };
+    });
     const [grants, invites] = await Promise.all([
       this.store.getGrants(ids('staffGrant')),
       this.store.getInvites(ids('staffInvite')),
     ]);
-    const uids = [...new Set([...memberRefs.map((ref) => ref.uid), ...grants.map((g) => g.uid)])];
-    const groupIds = [...new Set([...ids('staffGroup'), ...invites.map((i) => i.groupId)])];
+    const uids = [
+      ...new Set([
+        ...memberRefs.map((ref) => ref.uid),
+        ...grants.map((g) => g.uid),
+        ...groupRefs.flatMap((ref) => ref.ownerUid ?? []),
+      ]),
+    ];
+    const groupIds = [
+      ...new Set([...groupRefs.map((ref) => ref.groupId), ...invites.map((i) => i.groupId)]),
+    ];
     const [members, groups] = await Promise.all([
       uids.length ? this.store.getMembers(uids) : [],
       groupIds.length ? this.store.getGroups(groupIds) : [],
@@ -68,8 +81,11 @@ export class StaffTargetLabelService {
           : { personName: null }
       );
     }
-    for (const id of ids('staffGroup')) {
-      labels.set(staffTargetKey({ type: 'staffGroup', id }), { groupName: groupOf(id) });
+    for (const ref of groupRefs) {
+      labels.set(staffTargetKey({ type: 'staffGroup', id: ref.id }), {
+        groupName: groupOf(ref.groupId),
+        ...(ref.ownerUid ? { personUid: ref.ownerUid, personName: nameOf(ref.ownerUid) } : {}),
+      });
     }
     for (const id of ids('staffInvite')) {
       const invite = invites.find((i) => i.id === id);

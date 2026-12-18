@@ -5,6 +5,7 @@ import {
   GRANT_PROPOSAL_REASONS,
   GRANT_REJECTION_REASONS,
   GRANT_REVOCATION_REASONS,
+  GROUP_HANDOVER_MAX,
   INVITE_REVOCATION_REASONS,
   OFFBOARDING_REASONS,
   STAFF_DECLARED_ACCOUNTS_MAX,
@@ -14,7 +15,17 @@ import {
 } from '../../../../domain/staff';
 import { SUPPORTED_LOCALES } from '../../../../shared/kernel/locale';
 
-const id = z.string().trim().min(1).max(128);
+// Ids do Firestore e uids do Identity Platform. A barra viraria caminho de outro documento; o `:` é do
+// alvo composto da Auditoria (`uid:papel`, `grupo:uid`).
+const id = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9_:-]{1,128}$/);
+/** Quem passa a cuidar de cada grupo de quem sai ou perde o papel (D46): id do grupo → uid. */
+const newOwners = z
+  .record(id, id)
+  .refine((choices) => Object.keys(choices).length <= GROUP_HANDOVER_MAX)
+  .default({});
 const note = z.string().trim().max(500).optional();
 const slug = z
   .string()
@@ -66,7 +77,15 @@ export const memberListQuerySchema = z
   })
   .strict();
 
-export const offboardSchema = z.object({ reason: z.enum(OFFBOARDING_REASONS), note }).strict();
+export const offboardSchema = z
+  .object({ reason: z.enum(OFFBOARDING_REASONS), note, newOwners })
+  .strict();
+
+/** De quem são os grupos a passar: quem sai, quem perde o papel ou nenhum (escolher quem cuida). */
+export const groupOwnersQuerySchema = z
+  .object({ uid: id.optional(), grantId: id.optional() })
+  .strict()
+  .refine((query) => !(query.uid && query.grantId));
 
 export const inviteCreateSchema = z
   .object({ workEmail: z.string().trim().email().max(254), groupId: id, endsOn, note })
@@ -117,8 +136,14 @@ export const grantDecisionSchema = z.discriminatedUnion('approve', [
   z.object({ approve: z.literal(false), reason: z.enum(GRANT_REJECTION_REASONS), note }).strict(),
 ]);
 
+/** `inReview`: a tela foi "Tirar" da revisão; só muda a marca da troca de dono na Auditoria. */
 export const grantRevokeSchema = z
-  .object({ reason: z.enum(GRANT_REVOCATION_REASONS), note })
+  .object({
+    reason: z.enum(GRANT_REVOCATION_REASONS),
+    note,
+    newOwners,
+    inReview: z.boolean().optional(),
+  })
   .strict();
 
 /** Um filtro por vez: cada um tem o próprio índice (firestore.indexes.json). */

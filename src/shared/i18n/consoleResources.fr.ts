@@ -372,6 +372,11 @@ export const consoleFr: ConsoleTranslation = {
     versionOn: 'version {{version}} · {{date}}',
     until: 'jusqu’au {{date}}',
   },
+  versionBar: {
+    title: 'Nouvelle version de la console',
+    body: 'Mettez à jour quand vous aurez fini ce que vous faites.',
+    update: 'Mettre à jour',
+  },
   home: {
     forYou: 'Pour vous',
     grantsToApprove: 'Attributions à approuver',
@@ -403,6 +408,10 @@ export const consoleFr: ConsoleTranslation = {
     review: 'Revue des accès',
     reviewLine_one: 'il en reste {{count}} sur {{total}} · <warn>se termine {{when}}</warn>',
     reviewLine_other: 'il en reste {{count}} sur {{total}} · <warn>se termine {{when}}</warn>',
+    noOwnerOne: 'Groupe sans responsable',
+    noOwnerMany_one: '{{count}} groupe sans responsable',
+    noOwnerMany_other: '{{count}} groupes sans responsable',
+    noOwnerLine: '{{groups}} · choisir qui s’en occupe',
   },
   team: {
     people: 'Personnes',
@@ -424,6 +433,8 @@ export const consoleFr: ConsoleTranslation = {
     reviewOpen_other: '{{month}} · il en reste {{count}} sur {{total}} · se termine {{when}}',
     reviewDone: '{{month}} · tout est revu',
     reviewNext: 'ouvre le 1er {{month}}',
+    groupsNoOwner_one: '{{count}} sans responsable',
+    groupsNoOwner_other: '{{count}} sans responsable',
   },
   people: {
     title: 'Personnes',
@@ -470,6 +481,7 @@ export const consoleFr: ConsoleTranslation = {
     offboard: 'Désactiver',
     missing: 'à faire',
     noRoles: 'Aucun rôle.',
+    ownedGroups: 'S’occupe des groupes',
   },
   scope: { allLocales: 'toutes les langues', allDestinations: 'toutes les destinations' },
   statuses: { onboarding: 'premier accès', active: 'active', offboarded: 'désactivée' },
@@ -485,6 +497,35 @@ export const consoleFr: ConsoleTranslation = {
     submit: 'Mettre fin au rôle',
     done: 'Rôle terminé.',
   },
+  handover: {
+    title: 'Groupes dont {{name}} s’occupe · {{count}}',
+    offboardBody:
+      'Chaque groupe a besoin de quelqu’un qui s’en occupe : choisissez avant de désactiver.',
+    roleBody:
+      'Sans ce rôle, {{name}} ne peut plus s’occuper de groupes : choisissez qui s’en occupe désormais.',
+    groupLine_zero: '{{role}} · aucune personne',
+    groupLine_one: '{{role}} · {{count}} personne',
+    groupLine_other: '{{role}} · {{count}} personnes',
+    isNew: 'nouveau',
+    label: 'Qui s’en occupe désormais',
+    labelFor: 'Qui s’en occupe désormais : {{group}}',
+    placeholder: 'Choisir qui s’en occupe',
+    candidate: '{{name}} · {{role}}',
+    you: '{{name}} (vous)',
+    missing: 'Choisissez qui s’occupe désormais de ce groupe.',
+    addedOffboard_one:
+      '{{name}} s’occupe d’un groupe de plus depuis que vous avez commencé à choisir : {{groups}}. Choisissez aussi qui s’en occupe. Personne n’a été désactivé.',
+    addedOffboard_other:
+      '{{name}} s’occupe de {{count}} groupes de plus depuis que vous avez commencé à choisir : {{groups}}. Choisissez aussi qui s’en occupe. Personne n’a été désactivé.',
+    addedRevoke_one:
+      '{{name}} s’occupe d’un groupe de plus depuis que vous avez commencé à choisir : {{groups}}. Choisissez aussi qui s’en occupe. Le rôle reste actif.',
+    addedRevoke_other:
+      '{{name}} s’occupe de {{count}} groupes de plus depuis que vous avez commencé à choisir : {{groups}}. Choisissez aussi qui s’en occupe. Le rôle reste actif.',
+    changedOffboard:
+      'Les groupes de {{name}} ont changé pendant que vous choisissiez. Vérifiez vos choix. Personne n’a été désactivé.',
+    changedRevoke:
+      'Les groupes de {{name}} ont changé pendant que vous choisissiez. Vérifiez vos choix. Le rôle reste actif.',
+  },
   propose: {
     title: 'Proposer un rôle',
     group: 'Groupe',
@@ -496,10 +537,12 @@ export const consoleFr: ConsoleTranslation = {
   },
   groups: {
     title: 'Groupes',
+    people_zero: 'aucune personne',
     people_one: '{{count}} personne',
     people_other: '{{count}} personnes',
     waiting: '{{count}} en attente',
     owner: 'responsable {{name}}',
+    noOwner: 'sans responsable',
     create: 'Nouveau groupe',
     empty: 'Aucun groupe pour l’instant.',
   },
@@ -521,6 +564,25 @@ export const consoleFr: ConsoleTranslation = {
     inviteToGroup: 'Inviter dans le groupe',
     edit: 'Modifier',
     empty: 'Personne dans ce groupe pour l’instant.',
+    chooseOwner: 'Choisir qui s’en occupe',
+    gap: {
+      temporaryEnded:
+        'L’accès temporaire de {{name}} comme {{role}} a pris fin le {{date}}, et personne ne s’occupe de ce groupe.',
+      notReviewed:
+        'Le rôle {{role}} de {{name}} a pris fin le {{date}} sans être revu, et personne ne s’occupe de ce groupe.',
+      roleTraining:
+        'La formation de {{name}} comme {{role}} n’a pas été faite, et personne ne s’occupe de ce groupe.',
+      roleEnded:
+        'Il a été mis fin au rôle {{role}} de {{name}} le {{date}}, et personne ne s’occupe de ce groupe.',
+      firstAccess: '{{name}} est encore au premier accès, et personne ne s’occupe de ce groupe.',
+      offboarded:
+        'La personne qui s’occupait de ce groupe a quitté l’équipe, et personne ne s’en occupe.',
+      other: '{{name}} ne peut plus s’occuper de groupes, et personne ne s’occupe de celui-ci.',
+    },
+    gapRule:
+      'Tant que vous n’avez pas choisi, seuls l’Administrateur des accès et le Responsable du produit ajoutent des personnes et font la revue.',
+    gapRuleViewer:
+      'Tant que l’Administrateur des accès n’a pas choisi, seuls lui et le Responsable du produit ajoutent des personnes et font la revue.',
   },
   groupForm: {
     createTitle: 'Nouveau groupe',
@@ -797,6 +859,8 @@ export const consoleFr: ConsoleTranslation = {
     temporary: 'temporaire jusqu’au {{date}}',
     trainingDone: 'formation à jour',
     trainingMissing: 'formation pas faite',
+    ownedGroups_one: 's’occupe de {{count}} groupe',
+    ownedGroups_other: 's’occupe de {{count}} groupes',
     kept: 'gardé',
     keptAnnounce: 'Gardé : {{name}} · {{role}}',
     keep: 'Garder',
@@ -851,7 +915,13 @@ export const consoleFr: ConsoleTranslation = {
     requestId: 'requestId',
     keptUntil: 'Conservé jusqu’en',
     marks: 'Marques',
-    flags: { noSecondPerson: 'sans deuxième personne', stepUp: 'code redemandé' },
+    flags: {
+      noSecondPerson: 'sans deuxième personne',
+      stepUp: 'code redemandé',
+      onOffboard: 'lors de la désactivation',
+      onRoleEnd: 'à la fin d’un rôle',
+      onReviewRemove: 'au retrait lors de la revue',
+    },
   },
   auditTable: {
     when: 'Quand',
@@ -902,6 +972,7 @@ export const consoleFr: ConsoleTranslation = {
     version: 'version {{version}}',
     personRole: '{{name}} → {{role}}',
     withId: '{{type}} #{{id}}',
+    groupOwner: 'groupe {{group}} · pour {{name}}',
   },
   auditTargetTypes: {
     staffMember: 'personne',
@@ -964,6 +1035,8 @@ export const consoleFr: ConsoleTranslation = {
     SEPARATION_OF_DUTIES: 'Ce rôle ne peut pas s’ajouter à un autre rôle que la personne a déjà.',
     VERSION_OUTDATED: 'Le texte a changé de version. Actualisez la page et relisez-le.',
     GROUP_OWNER_INVALID: 'Le responsable du groupe doit être chef d’équipe ou gérer les accès.',
+    OWNED_GROUPS_CHANGED:
+      'Les groupes de la personne ont changé pendant que vous choisissiez. Choisissez à nouveau.',
     AUDIT_INVALID_CURSOR: 'La liste a changé. Actualisez la page.',
     FORBIDDEN: 'Votre rôle ne permet pas cette action.',
     NOT_FOUND: 'Introuvable. Cela a peut-être changé ; actualisez la page.',

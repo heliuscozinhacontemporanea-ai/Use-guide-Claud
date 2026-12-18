@@ -39,11 +39,15 @@ export interface StaffStorePort {
     created: StaffMember,
     mutate: (member: StaffMember) => StaffMember
   ): Promise<StaffMember>;
-  /** Desliga a pessoa e encerra as concessões abertas dela (ativas e propostas) na mesma transação. */
+  /**
+   * Desliga a pessoa e encerra as concessões abertas dela (ativas e propostas) na mesma transação, com a
+   * troca de dono dos grupos dela (D46).
+   */
   offboardMember(
     uid: string,
     mutate: (member: StaffMember) => StaffMember,
-    endGrant: (grant: StaffGrant) => StaffGrant
+    endGrant: (grant: StaffGrant) => StaffGrant,
+    handover: GroupHandoverWrite
   ): Promise<StaffMember>;
 
   createInvite(invite: StaffInvite): Promise<void>;
@@ -95,7 +99,8 @@ export interface StaffStorePort {
   ): Promise<StaffMember>;
   /**
    * Muda a concessão e a pessoa dela juntas (aprovar, recusar, revogar, manter, terminar). `replaced`
-   * é a concessão que esta prorroga, lida e gravada na mesma transação.
+   * é a concessão que esta prorroga, lida e gravada na mesma transação. Com `handover`, a troca de dono
+   * dos grupos da pessoa vai junto (tirar o papel, D46).
    */
   updateGrant(
     id: string,
@@ -103,8 +108,20 @@ export interface StaffStorePort {
       grant: StaffGrant,
       member: StaffMember,
       replaced: StaffGrant | null
-    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>
+    ) => GrantWrite<{ grant: StaffGrant; member: StaffMember }>,
+    handover?: GroupHandoverWrite
   ): Promise<{ grant: StaffGrant; member: StaffMember }>;
+}
+
+/**
+ * Troca de dono dos grupos de quem deixa de poder cuidar deles (D46). Na transação, o armazenamento lê os
+ * grupos de `fromUid` e as pessoas de `candidateUids` antes de gravar qualquer coisa; `apply` roda depois
+ * do `mutate` e devolve os grupos com o dono novo, gravados junto. Se lançar, nada é gravado.
+ */
+export interface GroupHandoverWrite {
+  fromUid: string;
+  candidateUids: readonly string[];
+  apply(owned: StaffGroup[], candidates: StaffMember[]): StaffGroup[];
 }
 
 /** O que a mudança grava, com a concessão prorrogada quando ela também muda. */
