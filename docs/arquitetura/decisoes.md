@@ -994,6 +994,8 @@ Problema 2 da lista de problemas do fluxo de trabalho, levantada pelo responsáv
 
 Sem campo novo no banco: o grupo continua com um dono, e "sem quem cuida" é calculado na leitura. Mudam os pedidos do console para desligar, encerrar papel e tirar na revisão (levam as escolhas). Prints aprovados em 2026-12-17 ("Aprovado."), com as 21 telas e os três detalhes acrescentados ao protótipo: nas telas de desligar, encerrar papel e tirar na revisão, quem faz a ação escolhe o novo dono; enquanto o grupo está sem quem cuida, só o Administrador de acesso e o Responsável põem pessoas e revisam; a ficha ganha "Cuida dos grupos". Protótipo em `propostas/painel-admin/prototipo/mock-d46.html`; pranchas em `propostas/painel-admin/pranchas-d46/`.
 
+**Implementação (PR #52, publicado em 2026-12-18, merge `5b8cccb`, "aprovado, pode publicar"):** rota `GET /api/console/group-owners`; desligar, encerrar papel e tirar levam `newOwners` (grupo → quem passa a cuidar) e respondem `409 OWNED_GROUPS_CHANGED` quando a pessoa passou a cuidar de outro grupo no meio do caminho; "sem quem cuida" é calculado na leitura (`groupOwnerGap`), sem índice novo. Ajustes vistos nos prints reais, iguais ao protótipo: "Desligou" sem "para", Alvo da entrada sem "grupo #…", Marcas depois da Nota; a lista de escolha mostra a opção inteira em mais de uma linha (P17). Pranchas reais em `docs/design/painel-d46/`. No mesmo PR, o `vite` subiu de 8.3.6 para 8.3.8 (alerta crítico GHSA-p4f5-76q4-ffq7 no `npm audit`).
+
 ## D47 — Aviso de versão nova no console (aprovada em 2026-12-15)
 
 Achado da etapa 7.3 da fase 0c: uma aba do console aberta antes de uma publicação continuou com o código antigo, lendo os dados novos (a tela "Aprovar concessão" mostrou a linha "Validade", que a D45 tirou). Hoje o console só recarrega sozinho quando falta um arquivo. Aprovado com a resposta "aprovado".
@@ -1004,3 +1006,6 @@ Achado da etapa 7.3 da fase 0c: uma aba do console aberta antes de uma publicaç
 4. Sem mudança no `firebase.json`.
 
 Prints aprovados em 2026-12-17, nas mesmas pranchas da D46 (`pranchas-d46/04-versao-nova-e-frances.png` e `05-computador.png`).
+
+**Implementação (PR #52, mesmo merge):** o build do console grava `console-version.json` com o nome do arquivo de entrada publicado; a casca compara com o `<script>` da página carregada (sem cache, ao voltar para a aba e a cada 10 min) e para de conferir quando acha versão nova. Conferido em produção em 2026-12-18: o arquivo e a página apontam para a mesma entrada.
+
