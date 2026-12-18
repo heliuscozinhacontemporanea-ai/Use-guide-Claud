@@ -958,6 +958,8 @@ A fase 0 vai em três partes: **0a** servidor (`staff`, `audit`, `requireStaff`,
 
 **Fase 0c concluída em 2026-12-14:** o convite de teste (etapa 7.3) foi aceito, fez o primeiro acesso inteiro (CV3, CA1, app autenticador e Antes de começar), teve a proposta do papel aprovada pelo Responsável e foi desligado, com a entrada na Auditoria. Achado: uma aba do console aberta antes de uma publicação continua com o código antigo até ser recarregada (proposta ao responsável). Resultado em `propostas/console-0c.md`, etapa 7.
 
+**Fase 0 fechada em 2026-12-18** (aprovado pelo responsável): 0a (PR #47), 0b (PR #48) e 0c (concluída em 2026-12-14), com a revisão trimestral mínima da D45 (PR #51) e as D46 e D47 (PR #52). Ficam fora da fase 0, na fila (item 13 e seguintes): os problemas 3 a 8 da lista de problemas do fluxo de trabalho, o teste real do link de e-mail (`propostas/console-0c.md`, 6.2), o B100, o B101 e o B102, e o resto do B74 (o painel `/admin` antigo entra só com senha até a fase 4).
+
 ## D45 — Concessão sem validade, com revisão trimestral (aprovada em 2026-12-13)
 
 O responsável perguntou se a validade do papel é necessária ou se é trabalho dobrado. A análise mostrou quatro prazos para o mesmo acesso: a validade do papel (90 ou 180 dias), a do grupo (30, 90 ou 180), a revisão trimestral (fase 6) e o treinamento (365 dias). A validade e a revisão fazem o mesmo controle (alguém confirma o acesso, ou ele acaba). A validade por pessoa ainda causava vencimento em massa no meio do turno, para quem entrou na mesma semana, e renovação uma a uma, que o código nem permitia antes de vencer. Aprovada com a resposta "Aprovo tirar a validade e ficar com a revisão trimestral".
