@@ -43,6 +43,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx tsc --noEmit -p .
+          # De novo, agora com o SDK das Functions instalado (B103); o Vitest vem da raiz.
+          ../node_modules/.bin/vitest run
       # §7.4: nenhuma vulnerabilidade alta ou crítica para o merge.
       - run: npm audit --audit-level=high
       - name: npm audit (functions)
