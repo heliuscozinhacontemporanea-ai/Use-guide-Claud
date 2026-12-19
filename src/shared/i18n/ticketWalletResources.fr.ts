@@ -9,6 +9,7 @@ export const ticketWalletFr: TicketWalletTranslation = {
   emptyUpcoming: 'Aucun billet à venir. Les billets que vous achetez apparaissent ici.',
   emptyPast: 'Aucun billet pour les événements passés.',
   session: 'Date et heure : {{date}}',
+  holderLine: '{{name}} · <email/>',
   code: {
     label: 'Code {{code}}',
     hint: 'Montrez le QR code à l’entrée. Si la lecture échoue, donnez le code.',

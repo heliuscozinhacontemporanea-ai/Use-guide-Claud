@@ -115,6 +115,14 @@ export const en: TranslationResource = {
     confirm: 'Confirm',
     close: 'Close',
     notificationsArea: 'Notifications',
+    phone: {
+      countryCode: 'Country code',
+      chooseCountry: 'Choose the country',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Phone',
+      required: 'Enter your phone or WhatsApp.',
+      invalid: 'Check the area code and phone number.',
+    },
     seal: {
       label: 'See what the Use Guide Verified badge means',
       title: 'Use Guide Verified',

@@ -41,8 +41,6 @@ export { usePartnerPanelActions } from './hooks/usePartnerPanelActions';
 export { usePartnerProfile } from './hooks/usePartnerProfile';
 export type { PartnerPort } from './ports/partnerPort';
 export {
-  type PartnerSubmissionInput,
-  partnerSubmissionSchema,
   type UpdatePartnerStatusInput,
   updatePartnerStatusSchema,
 } from './schemas/partnerSchema';

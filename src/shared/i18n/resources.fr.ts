@@ -115,6 +115,14 @@ export const fr: TranslationResource = {
     confirm: 'Confirmer',
     close: 'Fermer',
     notificationsArea: 'Notifications',
+    phone: {
+      countryCode: 'Indicatif du pays',
+      chooseCountry: 'Choisir le pays',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Téléphone',
+      required: 'Indiquez votre téléphone ou WhatsApp.',
+      invalid: 'Vérifiez l’indicatif et le numéro de téléphone.',
+    },
     seal: {
       label: 'Voir ce que signifie le badge Use Guide Vérifié',
       title: 'Use Guide Vérifié',

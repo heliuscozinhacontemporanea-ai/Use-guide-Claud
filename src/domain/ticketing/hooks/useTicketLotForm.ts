@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { businessDateTimeToIso } from '../../../shared/utils/businessDateTime';
 import { createTicketTypeUseCase } from '../application/usecases/createTicketTypeUseCase';
 import { deleteOrArchiveTicketTypeUseCase } from '../application/usecases/deleteOrArchiveTicketTypeUseCase';
@@ -20,7 +21,7 @@ export function useTicketLotForm({
   reloadLots: () => Promise<void> | void;
   setFeedback: (feedback: ManagerFeedback | null) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newKind, setNewKind] = useState<'paid' | 'free'>('paid');
@@ -74,7 +75,7 @@ export function useTicketLotForm({
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: err instanceof Error && err.message ? err.message : t('ticketLots.createError'),
+        message: apiErrorText(err, t('ticketLots.createError'), i18n.language),
       });
     } finally {
       setCreatingLot(false);
@@ -92,7 +93,7 @@ export function useTicketLotForm({
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: err instanceof Error && err.message ? err.message : t('ticketLots.removeError'),
+        message: apiErrorText(err, t('ticketLots.removeError'), i18n.language),
       });
     }
   };
@@ -109,7 +110,7 @@ export function useTicketLotForm({
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: err instanceof Error && err.message ? err.message : t('ticketLots.updateError'),
+        message: apiErrorText(err, t('ticketLots.updateError'), i18n.language),
       });
     }
   };

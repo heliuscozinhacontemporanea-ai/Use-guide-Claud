@@ -92,6 +92,20 @@ export interface AdminPanelTranslation {
     ownerUseGuide: string;
     ownerPartner: string;
   };
+  /** Aba "Parceiros" (B32): português igual ao da tela; en e fr novos. */
+  partners: {
+    title: string;
+    subtitle: string;
+    ownerLine: string;
+    listings_one: string;
+    listings_other: string;
+    statusActive: string;
+    statusSuspended: string;
+    reactivate: string;
+    suspend: string;
+    delete: string;
+    empty: string;
+  };
   stats: {
     users: string;
     items: string;
@@ -107,6 +121,19 @@ export interface AdminPanelTranslation {
 }
 
 export const adminPanelPtBR: AdminPanelTranslation = {
+  partners: {
+    title: 'Gestão de Parceiros',
+    subtitle: 'Controle de acessos e estabelecimentos',
+    ownerLine: '{{name}} · {{email}}',
+    listings_one: '{{count}} cadastro',
+    listings_other: '{{count}} cadastros',
+    statusActive: 'Cadastro Ativo',
+    statusSuspended: 'Suspenso',
+    reactivate: 'Reativar',
+    suspend: 'Suspender',
+    delete: 'Excluir parceiro {{name}}',
+    empty: 'Nenhum parceiro cadastrado',
+  },
   stats: {
     users: 'Usuários',
     items: 'Anúncios no guia',

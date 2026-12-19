@@ -32,6 +32,8 @@ export const ticketLotsFr: TicketLotsTranslation = {
   remove: 'Supprimer le lot {{name}}',
   empty: 'Cette date n’a pas encore de lots.',
   loading: 'Chargement des lots…',
+  occurrenceChip_one: '{{date}} · jusqu’à {{count}} personne',
+  occurrenceChip_other: '{{date}} · jusqu’à {{count}} personnes',
   created: 'Lot créé.',
   createError: 'Impossible de créer le lot.',
   archived: 'Lot archivé : il a déjà des ventes.',

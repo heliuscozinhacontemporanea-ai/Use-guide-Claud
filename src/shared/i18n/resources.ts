@@ -130,6 +130,16 @@ export interface TranslationResource {
     retry: string;
     /** Título do estado sem internet (DESIGN.md §8). */
     offline: string;
+    /** Campo de telefone com DDI (`PhoneInputField`). */
+    phone: {
+      countryCode: string;
+      chooseCountry: string;
+      /** Item da lista de países: nome no idioma ativo e o DDI. */
+      countryOption: string;
+      placeholder: string;
+      required: string;
+      invalid: string;
+    };
     /** Selo "Use Guide Verificado" explicado ao toque (D11). */
     seal: {
       label: string;
@@ -407,6 +417,14 @@ const ptBR: TranslationResource = {
     confirm: 'Confirmar',
     close: 'Fechar',
     notificationsArea: 'Avisos',
+    phone: {
+      countryCode: 'Código do país',
+      chooseCountry: 'Escolher o país',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Telefone',
+      required: 'Informe o telefone ou WhatsApp.',
+      invalid: 'Confira o DDD e o número do telefone.',
+    },
     seal: {
       label: 'Ver o que significa o selo Use Guide Verificado',
       title: 'Use Guide Verificado',

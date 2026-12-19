@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { listEventOccurrencesUseCase } from '../application/usecases/listEventOccurrencesUseCase';
 import type { EventOccurrence } from '../types/event';
 
@@ -21,7 +22,7 @@ export function useEventOccurrences(eventListingId: string | undefined | null) {
       setOccurrences(list);
     } catch (err) {
       console.error('[useEventOccurrences.reload]', err);
-      setError('Não foi possível carregar as datas do evento agora.');
+      setError(stableErrorCode(err));
     } finally {
       setLoading(false);
     }

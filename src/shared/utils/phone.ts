@@ -26,12 +26,29 @@ export function splitE164(e164: string | undefined): { ddi: string; nationalNumb
   return { ddi, nationalNumber: e164.slice(ddi.length) };
 }
 
-/** Número sem o DDI, com a máscara brasileira (88) 99999-0000; de outros países, só os dígitos. */
+/** Quantos dígitos o número pode ter sem o DDI: 11 no Brasil; nos outros, o que cabe no E.164 (15 com o DDI). */
+export function nationalDigitsLimit(ddi: string): number {
+  if (ddi === DEFAULT_DDI) return 11;
+  return Math.max(1, 15 - ddi.replace(/\D/g, '').length);
+}
+
+/**
+ * Número sem o DDI, com a máscara brasileira (88) 99999-0000 aplicada aos poucos, para servir
+ * também à digitação; de outros países (ou com dígitos demais para o Brasil), só os dígitos.
+ */
 export function formatNationalNumber(ddi: string, nationalNumber: string): string {
   const digits = nationalNumber.replace(/\D/g, '');
-  if (ddi !== DEFAULT_DDI || digits.length < 10) return digits;
+  if (ddi !== DEFAULT_DDI || digits.length <= 2 || digits.length > 11) return digits;
+  const area = `(${digits.slice(0, 2)})`;
+  if (digits.length <= 6) return `${area} ${digits.slice(2)}`;
   const split = digits.length > 10 ? 7 : 6;
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, split)}-${digits.slice(split)}`;
+  return `${area} ${digits.slice(2, split)}-${digits.slice(split)}`;
+}
+
+/** Número brasileiro com menos dígitos que um celular (DDD + 9 dígitos); de outros países, sem regra. */
+export function isIncompleteNationalNumber(ddi: string, nationalNumber: string): boolean {
+  const digits = nationalNumber.replace(/\D/g, '');
+  return ddi === DEFAULT_DDI && digits.length > 0 && digits.length < 11;
 }
 
 /** E.164 → texto para exibir (AGENTS.md §12.4): DDI e o número com a máscara do país. */

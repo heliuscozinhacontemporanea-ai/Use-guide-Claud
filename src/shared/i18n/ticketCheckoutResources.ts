@@ -36,6 +36,7 @@ export interface TicketCheckoutTranslation {
     buyerRequired: string;
     createFailed: string;
     awaitingStripe: string;
+    orderStatusFailed: string;
     promo: {
       PROMO_INVALID: string;
       PROMO_NOT_STARTED: string;
@@ -115,6 +116,7 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     buyerRequired: 'Preencha o nome e o e-mail do comprador.',
     createFailed: 'Não foi possível reservar os ingressos. Tente de novo.',
     awaitingStripe: 'Pagamento enviado. Aguardando a confirmação.',
+    orderStatusFailed: 'Não foi possível verificar o status do pedido.',
     promo: {
       PROMO_INVALID: 'Cupom inválido para este evento.',
       PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',

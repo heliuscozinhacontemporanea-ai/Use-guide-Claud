@@ -18,6 +18,8 @@ export interface TicketWalletTranslation {
   emptyUpcoming: string;
   emptyPast: string;
   session: string;
+  /** Titular e e-mail; `<email/>` é o e-mail que só quebra antes do "@". */
+  holderLine: string;
   code: { label: string; hint: string; warning: string; notYet: string };
   order: string;
   ticketCount_one: string;
@@ -44,6 +46,7 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
   emptyUpcoming: 'Nenhum ingresso por vir. Os ingressos que você comprar aparecem aqui.',
   emptyPast: 'Nenhum ingresso de eventos passados.',
   session: 'Data e hora: {{date}}',
+  holderLine: '{{name}} · <email/>',
   code: {
     label: 'Código {{code}}',
     hint: 'Mostre o QR Code na entrada. Se a leitura falhar, informe o código.',

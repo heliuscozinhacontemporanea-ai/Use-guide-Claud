@@ -7,6 +7,8 @@ import {
   Ticket as TicketIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { GlassCard } from '../../../ui/components/GlassCard';
 import { confirmTicketOrderPaymentReturnUseCase } from '../application/usecases/confirmTicketOrderPaymentReturnUseCase';
 import { getTicketOrderUseCase } from '../application/usecases/getTicketOrderUseCase';
@@ -25,6 +27,7 @@ export function CheckoutResultView({
   onNavigateToWallet,
   onBackHome,
 }: CheckoutResultViewProps) {
+  const { t, i18n } = useTranslation();
   const [order, setOrder] = useState<TicketOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +50,7 @@ export function CheckoutResultView({
         }
       } catch (err: unknown) {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : 'Não foi possível verificar o status do pedido.'
-          );
+          setError(apiErrorText(err, t('ticketCheckout.errors.orderStatusFailed'), i18n.language));
         }
       } finally {
         if (active) {
@@ -62,13 +63,13 @@ export function CheckoutResultView({
       void reconcileAndLoad();
     } else {
       setLoading(false);
-      setError('Pedido não identificado.');
+      setError(t('pages.checkoutResultMissing'));
     }
 
     return () => {
       active = false;
     };
-  }, [orderId, paymentIntentId]);
+  }, [i18n.language, orderId, paymentIntentId, t]);
 
   return (
     <div className="min-h-screen bg-[#020508] text-white flex items-center justify-center p-4">

@@ -1,8 +1,8 @@
 /**
  * Contato e dados de pagamento escritos em texto livre (C2/B37, aprovado em 2026-11-09): telefone,
  * e-mail, link, @ de rede social e chave Pix (CPF, CNPJ, e-mail, telefone ou chave aleatória). Nos
- * anúncios que vendem pelo app, o contato acontece depois da compra, pelo pedido.
- * Cópia em `src/shared/utils/contactInText.ts`, conferida por teste de paridade.
+ * anúncios que vendem pelo app, o contato acontece depois da compra, pelo pedido. Só o servidor
+ * confere (regra 4 do C2/B37); a tela mostra o erro que ele devolve.
  */
 const EMAIL = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
 const URL =

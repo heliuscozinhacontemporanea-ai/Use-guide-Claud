@@ -1,6 +1,19 @@
 import type { AdminPanelTranslation } from './adminPanelResources';
 
 export const adminPanelFr: AdminPanelTranslation = {
+  partners: {
+    title: 'Gestion des partenaires',
+    subtitle: 'Accès et établissements',
+    ownerLine: '{{name}} · {{email}}',
+    listings_one: '{{count}} annonce',
+    listings_other: '{{count}} annonces',
+    statusActive: 'Actif',
+    statusSuspended: 'Suspendu',
+    reactivate: 'Réactiver',
+    suspend: 'Suspendre',
+    delete: 'Supprimer le partenaire {{name}}',
+    empty: 'Aucun partenaire inscrit',
+  },
   stats: {
     users: 'Utilisateurs',
     items: 'Annonces du guide',

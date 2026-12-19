@@ -9,6 +9,7 @@ export const ticketWalletEn: TicketWalletTranslation = {
   emptyUpcoming: 'No upcoming tickets. Tickets you buy show up here.',
   emptyPast: 'No tickets for past events.',
   session: 'Date and time: {{date}}',
+  holderLine: '{{name}} · <email/>',
   code: {
     label: 'Code {{code}}',
     hint: 'Show the QR code at the entrance. If it cannot be read, tell them the code.',

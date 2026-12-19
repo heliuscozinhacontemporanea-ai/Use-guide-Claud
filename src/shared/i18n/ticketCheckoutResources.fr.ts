@@ -46,6 +46,7 @@ export const ticketCheckoutFr: TicketCheckoutTranslation = {
     buyerRequired: 'Renseignez le nom et l’e-mail de l’acheteur.',
     createFailed: 'Impossible de réserver les billets. Réessayez.',
     awaitingStripe: 'Paiement envoyé. En attente de confirmation.',
+    orderStatusFailed: 'Impossible de vérifier le statut de la commande.',
     promo: {
       PROMO_INVALID: 'Code promo invalide pour cet événement.',
       PROMO_NOT_STARTED: 'Ce code promo n’est pas encore valable.',

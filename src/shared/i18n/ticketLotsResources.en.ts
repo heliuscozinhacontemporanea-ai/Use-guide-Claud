@@ -32,6 +32,8 @@ export const ticketLotsEn: TicketLotsTranslation = {
   remove: 'Remove tier {{name}}',
   empty: 'This date has no tiers yet.',
   loading: 'Loading tiers…',
+  occurrenceChip_one: '{{date}} · up to {{count}} person',
+  occurrenceChip_other: '{{date}} · up to {{count}} people',
   created: 'Tier created.',
   createError: 'Could not create the tier.',
   archived: 'Tier archived: it already has sales.',

@@ -3,6 +3,7 @@ import { AlertTriangle, ChevronRight, Eye, EyeOff, Lock } from 'lucide-react';
 import { type Dispatch, type SetStateAction, useEffect, useId, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { EmailText } from '../../../ui/components/EmailText';
 import { PhoneInputField, type PhoneInputFieldRef } from '../../../ui/components/PhoneInputField';
 import { TextButton } from '../../../ui/components/TextButton';
 import { BUTTON_DANGER, BUTTON_PRIMARY, INPUT } from '../../../ui/styles/controls';
@@ -104,7 +105,7 @@ export function AccountView({
   return (
     <div className="flex flex-col gap-8">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-3">
           <div>
             <label htmlFor={`${ids}-first`} className={LABEL}>
               {t('account.firstName')}
@@ -165,10 +166,10 @@ export function AccountView({
                 onPhoneChange={(next) => changePhone(ddi, next)}
                 onDdiChange={(next) => changePhone(next, phoneOnly)}
                 required
+                error={errors.phone?.message}
               />
             )}
           />
-          {errors.phone?.message && <p className={FIELD_ERROR}>{t(errors.phone.message)}</p>}
         </div>
 
         <button type="submit" disabled={isLoading} className={`${BUTTON_PRIMARY} w-full min-h-12`}>
@@ -179,8 +180,8 @@ export function AccountView({
       <div className="flex flex-col gap-3">
         <div>
           <p className={LABEL}>{t('account.email')}</p>
-          <p className="min-h-11 px-3 flex items-center rounded-control bg-surface border border-line text-control text-ink-muted break-all">
-            {user?.email}
+          <p className="min-h-11 px-3 flex items-center rounded-control bg-surface border border-line text-control text-ink-muted break-words">
+            {user?.email && <EmailText email={user.email} />}
           </p>
         </div>
         {hasPassword && (
