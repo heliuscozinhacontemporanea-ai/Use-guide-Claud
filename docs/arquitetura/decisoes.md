@@ -1011,3 +1011,19 @@ Prints aprovados em 2026-12-17, nas mesmas pranchas da D46 (`pranchas-d46/04-ver
 
 **Implementação (PR #52, mesmo merge):** o build do console grava `console-version.json` com o nome do arquivo de entrada publicado; a casca compara com o `<script>` da página carregada (sem cache, ao voltar para a aba e a cada 10 min) e para de conferir quando acha versão nova. Conferido em produção em 2026-12-18: o arquivo e a página apontam para a mesma entrada.
 
+
+## D48 — Chaves do navegador restritas ao que o app usa (aplicada em 2026-12-19)
+
+Achado do B102: a chave do Maps aceitava 30 APIs do projeto, e a do login aceitava 25, entre elas Firebase AI Logic (Gemini pelo Firebase, com custo), Cloud SQL Admin e App Hosting. A restrição de site só vale dentro do navegador, e fora dele é fácil de imitar. O responsável aplicou no Google Cloud console a opção recomendada pelo agente e confirmou com "Pronto, deixei só as 7".
+
+1. **Chave "Login"** (`VITE_FIREBASE_API_KEY`, termina em `C4Pg`): sites `https://useguide.com.br/*` e `https://console.useguide.com.br/*`; 7 APIs: Identity Toolkit, Token Service, Cloud Firestore, Cloud Datastore, Firebase App Check, Firebase Installations e FCM Registration. A Cloud Datastore fica por cautela, porque o Firebase a lista junto do Firestore e ela não funciona só com a chave.
+2. **Chave "Mapas"** (`VITE_GOOGLE_MAPS_API_KEY`, termina em `Q1qA`): site `https://useguide.com.br/*`; só a Maps JavaScript API. Fica guardada para o mapa "Por perto" (fila, v3-A2). A variável volta ao build quando o mapa for construído.
+3. O desenvolvimento local usa outras chaves (AGENTS.md §7.8 regra 1). Nenhuma das duas leva `localhost`.
+4. **Ao levar outro serviço do Firebase para o navegador** (Storage, Remote Config, Analytics, AI Logic etc.), a API dele precisa entrar na chave Login no mesmo PR, com a autorização do responsável (§15). Sem isso, o serviço falha só em produção, com 403. O Analytics, por exemplo, precisa da Firebase Management API. Pela regra da página do Firebase, o Gemini nunca entra nesta chave: precisa de chave própria, fora do código.
+
+**Conferência do agente (2026-12-19), com as chaves tiradas do site publicado:**
+* Login: Identity Toolkit, Token Service, App Check e Installations aceitam a chave de useguide.com.br e de console.useguide.com.br e recusam (403) outro site e sem site. A Firebase Management, que saiu, passou a 403.
+* Mapas: as mesmas quatro APIs dão 403 de qualquer site, inclusive de useguide.com.br.
+* Firestore e FCM Registration recusam pedidos sem efeito antes de olhar a chave, então valem os prints e o uso real: o responsável abre o app e o console e entra uma vez.
+
+Fonte: https://firebase.google.com/docs/projects/api-keys
