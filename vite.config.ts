@@ -46,8 +46,9 @@ export default defineConfig(() => {
           start_url: '/',
           scope: '/',
           display: 'standalone',
-          background_color: '#000000',
-          theme_color: '#000000',
+          // Fundo do app (`--ug-app`), para não trocar de cor ao abrir o app instalado (DESIGN.md P16).
+          background_color: '#0d0e10',
+          theme_color: '#0d0e10',
           lang: 'pt-BR',
           icons: [
             {
@@ -156,11 +157,8 @@ export default defineConfig(() => {
         VITE_FIREBASE_APP_ID: '1:000000000000:web:test',
         VITE_FIREBASE_FIRESTORE_DATABASE_ID: '(default)',
       },
-      include: [
-        'src/**/*.test.{ts,tsx}',
-        'server/**/*.test.{ts,tsx}',
-        'functions/**/*.test.{ts,tsx}',
-      ],
+      // As Functions têm configuração própria (functions/vitest.config.ts), chamada pelo `npm test`.
+      include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.{ts,tsx}'],
     },
   };
 });

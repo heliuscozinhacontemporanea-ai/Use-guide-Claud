@@ -3,10 +3,9 @@ import { BookingDomainError } from '../../../domain/bookings';
 import { ListingVerificationError } from '../../../domain/partners';
 import { PaymentDomainError } from '../../../domain/payment';
 import { PromotionsDomainError } from '../../../domain/promotions';
+import { sendError } from '../../../infrastructure/http/sendError';
 
-export function sendError(res: Response, status: number, code: string, message: string): Response {
-  return res.status(status).json({ error: { code, message } });
-}
+export { sendError };
 
 /** Erros tipados mantêm status e código; o resto vira 500 sem detalhe interno (AGENTS.md §10.2). */
 export function handleBookingError(res: Response, operation: string, error: unknown): Response {
@@ -21,7 +20,7 @@ export function handleBookingError(res: Response, operation: string, error: unkn
   if (error instanceof PromotionsDomainError) {
     return sendError(res, 422, error.code, error.message);
   }
-  console.error(`[bookings.${operation}]`, {
+  console.error({ domain: 'bookings', operation }, 'falhou', {
     message: error instanceof Error ? error.message : 'Erro desconhecido',
   });
   return sendError(res, 500, 'INTERNAL_ERROR', 'Não foi possível concluir a operação.');

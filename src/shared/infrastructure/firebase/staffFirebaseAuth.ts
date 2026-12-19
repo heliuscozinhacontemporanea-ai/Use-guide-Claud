@@ -8,7 +8,7 @@ import {
   initializeAuth,
 } from 'firebase/auth';
 import { EMULATOR_HOST, EMULATOR_PORTS, useEmulators } from './emulators';
-import { firebaseApp } from './firebaseApp';
+import { getFirebaseApp } from './firebaseApp';
 
 /** Build do console sem o locatário da equipe: o console não abre (fase 0c configura o site). */
 export class StaffTenantMissingError extends Error {
@@ -38,7 +38,7 @@ export function getStaffAuth(): Auth {
   if (staffAuth) return staffAuth;
   const tenantId = import.meta.env.VITE_STAFF_AUTH_TENANT_ID?.trim();
   if (!tenantId) throw new StaffTenantMissingError();
-  const auth = initializeAuth(initializeApp(firebaseApp.options, 'staff'), {
+  const auth = initializeAuth(initializeApp(getFirebaseApp().options, 'staff'), {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
   });
   auth.tenantId = tenantId;

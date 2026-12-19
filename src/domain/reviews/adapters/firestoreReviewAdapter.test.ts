@@ -2,9 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FirestoreReviewAdapter } from './firestoreReviewAdapter';
 
 const mocks = vi.hoisted(() => ({
-  auth: {
-    currentUser: null as any,
-  },
   database: {
     getDocumentUseCase: vi.fn(),
     queryDocumentsUseCase: vi.fn(),
@@ -12,10 +9,6 @@ const mocks = vi.hoisted(() => ({
     subscribeToCollectionUseCase: vi.fn(),
   },
   firebaseApiFetch: vi.fn(),
-}));
-
-vi.mock('../../../shared/infrastructure/firebase/firebaseAuth', () => ({
-  auth: mocks.auth,
 }));
 
 vi.mock('../../../shared/infrastructure/firebase/firebaseApiFetch', () => ({

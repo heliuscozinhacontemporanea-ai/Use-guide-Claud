@@ -330,7 +330,7 @@ Metas no p75 do celular: **LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1**. Rotas e
 * **P13 — Estrutura antes dos dados.** O topo, a barra inferior e o skeleton aparecem antes de o login ser confirmado ou de o primeiro snapshot chegar. Rotas públicas nunca esperam o login.
 * **P14 — Resposta otimista só no que é seguro.** Favoritar, marcar como lida e trocar filtro mudam na tela na hora e desfazem se o servidor recusar. Nunca em dinheiro, estoque, check-in, cancelamento ou reembolso: ali vale o servidor, com o botão em "carregando".
 * **P15 — Skeleton só quando demora.** Mostrar o skeleton depois de ~150 ms (o que chega antes não pisca) e com a forma do conteúdo real. Spinner só dentro de botão.
-* **P16 — Ícone e cores do app instalado iguais ao tema.** ⚠️ O manifesto PWA usa `theme_color` e `background_color` `#000000`, mas o fundo do app é `#0d0e10`: na abertura do app instalado há uma troca de cor visível. Alinhar com `#0d0e10`.
+* **P16 — Ícone e cores do app instalado iguais ao tema.** O manifesto PWA usa `theme_color` e `background_color` `#0d0e10`, o fundo do app, para não haver troca de cor ao abrir o app instalado. ⚠️ A tela de carregamento do `index.html` ainda é `#000000` nos dois temas (B105).
 
 ### 10.3. Comportamento de app nativo no navegador
 
@@ -440,7 +440,7 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 | B48 — fontes, tamanhos de texto, raios e ícones fora da escala | P2, P3, P5, P6 |
 | B49 — controles do mapa, `glassmorphism-vibrant` e variáveis que sobram (o `Skeleton` foi resolvido em 2026-11-30) | P8 |
 | B50 — entrada de página copiada em 3 arquivos; leitor da portaria anima `top` | P9, P10 |
-| B51 — manifesto do app instalado com `#000000` | P16 |
+| B105 — tela de carregamento do `index.html` com `#000000` nos dois temas | P16 |
 | B53 — teclado sem tratamento; menu do sistema no toque longo | P21, P24 |
 | B54 — sem convite de instalação (no iPhone o push não chega sem instalar) | P22 |
 

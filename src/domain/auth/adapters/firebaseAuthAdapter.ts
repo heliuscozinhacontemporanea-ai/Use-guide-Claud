@@ -1,4 +1,5 @@
 import {
+  type Auth,
   applyActionCode,
   confirmPasswordReset,
   EmailAuthProvider,
@@ -15,7 +16,10 @@ import {
   verifyPasswordResetCode,
 } from 'firebase/auth';
 import { SITE_URL } from '../../../shared/constants/siteUrl';
-import { auth, googleProvider } from '../../../shared/infrastructure/firebase/firebaseAuth';
+import {
+  getFirebaseAuth,
+  googleProvider,
+} from '../../../shared/infrastructure/firebase/firebaseAuth';
 import { AuthIdentity, UserRole, UserSession } from '../types/auth';
 import { AuthPort } from '../types/authPort';
 
@@ -39,11 +43,15 @@ function authErrorCode(error: unknown): string | undefined {
 }
 
 export class FirebaseAuthAdapter implements AuthPort {
+  private get auth(): Auth {
+    return getFirebaseAuth();
+  }
+
   async registerWithEmail(email: string, password: string): Promise<UserSession> {
     try {
       const normalizedEmail = email.toLowerCase().trim();
       const userCredential = await fbCreateUserWithEmailAndPassword(
-        auth,
+        this.auth,
         normalizedEmail,
         password
       );
@@ -67,7 +75,11 @@ export class FirebaseAuthAdapter implements AuthPort {
   async loginWithEmail(email: string, password: string): Promise<UserSession> {
     try {
       const normalizedEmail = email.toLowerCase().trim();
-      const userCredential = await fbSignInWithEmailAndPassword(auth, normalizedEmail, password);
+      const userCredential = await fbSignInWithEmailAndPassword(
+        this.auth,
+        normalizedEmail,
+        password
+      );
       const { user } = userCredential;
 
       let role = UserRole.USER;
@@ -106,7 +118,7 @@ export class FirebaseAuthAdapter implements AuthPort {
 
   async loginWithSocialGoogle(): Promise<UserSession> {
     try {
-      const userCredential = await fbSignInWithPopup(auth, googleProvider);
+      const userCredential = await fbSignInWithPopup(this.auth, googleProvider);
       const { user } = userCredential;
 
       let role = UserRole.USER;
@@ -139,7 +151,7 @@ export class FirebaseAuthAdapter implements AuthPort {
 
   async logout(): Promise<void> {
     try {
-      await fbSignOut(auth);
+      await fbSignOut(this.auth);
     } catch (error) {
       console.error('[FirebaseAuthAdapter] logout error:', error);
       throw error;
@@ -148,7 +160,7 @@ export class FirebaseAuthAdapter implements AuthPort {
 
   async resetPassword(email: string): Promise<void> {
     try {
-      await fbSendPasswordResetEmail(auth, email, { url: continueUrl() });
+      await fbSendPasswordResetEmail(this.auth, email, { url: continueUrl() });
     } catch (error) {
       console.error('[FirebaseAuthAdapter] resetPassword error:', error);
       throw error;
@@ -156,9 +168,9 @@ export class FirebaseAuthAdapter implements AuthPort {
   }
 
   async sendEmailVerification(locale: string): Promise<void> {
-    const user = auth.currentUser;
+    const user = this.auth.currentUser;
     if (!user) throw new Error('NOT_AUTHENTICATED');
-    auth.languageCode = locale;
+    this.auth.languageCode = locale;
     try {
       await fbSendEmailVerification(user, { url: continueUrl() });
     } catch (error: unknown) {
@@ -169,7 +181,7 @@ export class FirebaseAuthAdapter implements AuthPort {
   }
 
   async refreshEmailVerified(): Promise<boolean> {
-    const user = auth.currentUser;
+    const user = this.auth.currentUser;
     if (!user) return false;
     await user.reload();
     // O backend lê `email_verified` do ID token: sem renovar, ele continuaria vendo false.
@@ -178,13 +190,13 @@ export class FirebaseAuthAdapter implements AuthPort {
   }
 
   async applyEmailVerificationCode(code: string): Promise<void> {
-    await applyActionCode(auth, code);
-    if (auth.currentUser) await this.refreshEmailVerified();
+    await applyActionCode(this.auth, code);
+    if (this.auth.currentUser) await this.refreshEmailVerified();
   }
 
   async verifyResetCode(code: string): Promise<string> {
     try {
-      return await verifyPasswordResetCode(auth, code);
+      return await verifyPasswordResetCode(this.auth, code);
     } catch (error) {
       console.error('[FirebaseAuthAdapter] verifyResetCode error:', error);
       throw error;
@@ -193,7 +205,7 @@ export class FirebaseAuthAdapter implements AuthPort {
 
   async confirmReset(code: string, newPass: string): Promise<void> {
     try {
-      await confirmPasswordReset(auth, code, newPass);
+      await confirmPasswordReset(this.auth, code, newPass);
     } catch (error) {
       console.error('[FirebaseAuthAdapter] confirmReset error:', error);
       throw error;
@@ -201,7 +213,7 @@ export class FirebaseAuthAdapter implements AuthPort {
   }
 
   subscribeToAuthState(callback: (session: UserSession | null) => void): () => void {
-    return onAuthStateChanged(auth, async (firebaseUser) => {
+    return onAuthStateChanged(this.auth, async (firebaseUser) => {
       if (firebaseUser) {
         let role = UserRole.USER;
         try {
@@ -228,31 +240,31 @@ export class FirebaseAuthAdapter implements AuthPort {
   }
 
   async reauthenticate(email: string, currentPassword: string): Promise<void> {
-    if (!auth.currentUser) throw new Error('Nenhum usuário autenticado.');
+    if (!this.auth.currentUser) throw new Error('Nenhum usuário autenticado.');
     const credential = EmailAuthProvider.credential(email, currentPassword);
-    await reauthenticateWithCredential(auth.currentUser, credential);
+    await reauthenticateWithCredential(this.auth.currentUser, credential);
   }
 
   async reauthenticateWithGoogle(): Promise<void> {
-    if (!auth.currentUser) throw new Error('Nenhum usuário autenticado.');
-    await reauthenticateWithPopup(auth.currentUser, googleProvider);
+    if (!this.auth.currentUser) throw new Error('Nenhum usuário autenticado.');
+    await reauthenticateWithPopup(this.auth.currentUser, googleProvider);
   }
 
   hasPasswordSignIn(): boolean {
     return (
-      auth.currentUser?.providerData.some(
+      this.auth.currentUser?.providerData.some(
         (provider) => provider.providerId === EmailAuthProvider.PROVIDER_ID
       ) ?? false
     );
   }
 
   async changePassword(newPassword: string): Promise<void> {
-    if (!auth.currentUser) throw new Error('Nenhum usuário autenticado.');
-    await updatePassword(auth.currentUser, newPassword);
+    if (!this.auth.currentUser) throw new Error('Nenhum usuário autenticado.');
+    await updatePassword(this.auth.currentUser, newPassword);
   }
 
   getCurrentUser(): AuthIdentity | null {
-    const user = auth.currentUser;
+    const user = this.auth.currentUser;
     if (!user) return null;
     return {
       uid: user.uid,
@@ -265,7 +277,7 @@ export class FirebaseAuthAdapter implements AuthPort {
   }
 
   async getIdToken(forceRefresh = false): Promise<string | null> {
-    if (!auth.currentUser) return null;
-    return auth.currentUser.getIdToken(forceRefresh);
+    if (!this.auth.currentUser) return null;
+    return this.auth.currentUser.getIdToken(forceRefresh);
   }
 }

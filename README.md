@@ -64,8 +64,8 @@ O sistema é estruturado seguindo rigorosamente os padrões de **Ports & Adapter
 A lista completa, com o que cada variável faz, está em `.env.example`. No desenvolvimento local, copie-o para um `.env` (fora do git) e use só chaves de teste. Em produção, os segredos ficam no Secret Manager e os valores públicos do navegador (`VITE_*`) nas variáveis do repositório no GitHub. Exemplo:
 
 ```env
-# Chave pública do mapa (navegador)
-VITE_GOOGLE_MAPS_API_KEY="chave_publica_frontend"
+# Chave publicável do Stripe (navegador; no desenvolvimento local, só a de teste)
+VITE_STRIPE_PUBLISHABLE_KEY="pk_test_..."
 
 # URL da Aplicação
 APP_URL="http://localhost:3000"

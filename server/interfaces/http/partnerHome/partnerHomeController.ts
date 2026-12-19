@@ -6,8 +6,8 @@ import { getPartnerEventSalesApplicationUseCase } from '../../../application/use
 import { getPartnerHomeApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerHomeApplicationUseCase';
 import { getPartnerReportsApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerReportsApplicationUseCase';
 import { getPartnerSegmentsApplicationUseCase } from '../../../application/usecases/partnerHome/getPartnerSegmentsApplicationUseCase';
-import { listPartnerSessionEntriesApplicationUseCase } from '../../../application/usecases/partnerHome/listPartnerSessionEntriesApplicationUseCase';
 import { listPartnerEventOrdersApplicationUseCase } from '../../../application/usecases/partnerHome/listPartnerEventOrdersApplicationUseCase';
+import { listPartnerSessionEntriesApplicationUseCase } from '../../../application/usecases/partnerHome/listPartnerSessionEntriesApplicationUseCase';
 import {
   PartnerDomainError,
   recordPartnerPanelTourUseCase,
@@ -15,7 +15,7 @@ import {
 } from '../../../domain/partners';
 import { TicketingDomainError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
-import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
+import { sendError } from '../../../infrastructure/http/sendError';
 import {
   PanelTourActionSchema,
   PartnerAgendaQuerySchema,
@@ -25,11 +25,6 @@ import {
   PartnerSessionParamsSchema,
   SavePartnerHomeCardsSchema,
 } from './schemas/partnerHomeSchemas';
-
-function sendError(res: Response, status: number, code: string, message: string): Response {
-  const requestId = currentLogContext()?.requestId;
-  return res.status(status).json({ error: { code, message, ...(requestId ? { requestId } : {}) } });
-}
 
 export class PartnerHomeController {
   static async get(req: AuthenticatedRequest, res: Response): Promise<Response> {
