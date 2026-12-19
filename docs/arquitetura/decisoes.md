@@ -1025,5 +1025,6 @@ Achado do B102: a chave do Maps aceitava 30 APIs do projeto, e a do login aceita
 * Login: Identity Toolkit, Token Service, App Check e Installations aceitam a chave de useguide.com.br e de console.useguide.com.br e recusam (403) outro site e sem site. A Firebase Management, que saiu, passou a 403.
 * Mapas: as mesmas quatro APIs dão 403 de qualquer site, inclusive de useguide.com.br.
 * Firestore e FCM Registration recusam pedidos sem efeito antes de olhar a chave, então valem os prints e o uso real: o responsável abre o app e o console e entra uma vez.
+* Uso real, confirmado pelo responsável em 2026-12-19 depois da mudança: a Explorar carrega (Firestore) e o console abre normalmente. O FCM Registration só é usado quando alguém liga as notificações. A API está nos prints, e a Installations, que vem antes dela, aceita a chave.
 
 Fonte: https://firebase.google.com/docs/projects/api-keys
