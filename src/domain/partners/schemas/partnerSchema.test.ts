@@ -179,8 +179,8 @@ describe('Partner Validation Schemas (Frontend)', () => {
         firstName: 'Carlos',
         lastName: 'Ferreira',
         email: 'carlos@hotel.com',
-        password: 'Password123',
-        confirmPassword: 'Password123',
+        password: 'Password123!',
+        confirmPassword: 'Password123!',
       });
       expect(result.success).toBe(true);
     });
@@ -197,10 +197,33 @@ describe('Partner Validation Schemas (Frontend)', () => {
         firstName: 'Carlos',
         lastName: 'Ferreira',
         email: 'carlos@hotel.com',
-        password: 'Password123',
-        confirmPassword: 'Password123',
+        password: 'Password123!',
+        confirmPassword: 'Password123!',
       });
       expect(result.success).toBe(false);
+    });
+
+    it('senha nova segue a regra única: sem símbolo ou com mais de 100 caracteres falha (C1)', () => {
+      const schema = step5SchemaContext({ currentUser: null });
+      const base = {
+        termsAccepted: true,
+        images: [{ file: new File([], 'test.jpg'), id: '1', preview: 'blob:test' }],
+        category: 'hotel',
+        firstName: 'Carlos',
+        lastName: 'Ferreira',
+        email: 'carlos@hotel.com',
+      };
+      for (const password of ['Password123', `Aa1!${'a'.repeat(97)}`]) {
+        const result = schema.safeParse({ ...base, password, confirmPassword: password });
+        expect(result.success).toBe(false);
+        expect(result.error?.issues.map((issue) => issue.message)).toContain(
+          'partnerSignup.errors.passwordWeak'
+        );
+      }
+      const long = `Aa1!${'a'.repeat(96)}`;
+      expect(schema.safeParse({ ...base, password: long, confirmPassword: long }).success).toBe(
+        true
+      );
     });
 
     it('deve permitir cadastro sem senha se houver sessão de usuário existente (currentUser)', () => {

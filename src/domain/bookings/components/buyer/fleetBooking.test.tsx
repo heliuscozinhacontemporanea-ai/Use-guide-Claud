@@ -216,8 +216,8 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
 
   it('mostra os preços da oferta e o dia de hoje na hora do lugar', async () => {
     renderPanel();
-    expect(await screen.findByText(/08:00 · 4 h — R\$\s300,00 por veículo/)).toBeTruthy();
-    expect(screen.getByText(/Por hora, mínimo 2 h — R\$\s80,00/)).toBeTruthy();
+    expect(await screen.findByText(/08:00 · 4 h · R\$\s300,00 por veículo/)).toBeTruthy();
+    expect(screen.getByText(/Por hora, mínimo 2 h · R\$\s80,00/)).toBeTruthy();
     expect(screen.getByText('até 2 pessoas · retirada na loja · exige CNH')).toBeTruthy();
     await waitFor(() =>
       expect(getPublicFleetDayUseCase).toHaveBeenCalledWith('quad', '2026-11-21')

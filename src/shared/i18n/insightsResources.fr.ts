@@ -2,7 +2,7 @@ import type { InsightsTranslation } from './insightsResources';
 
 export const insightsFr: InsightsTranslation = {
   reports: {
-    empty: 'Aucun enregistrement trouvé pour les rapports',
+    empty: 'Pas encore de données pour ce rapport.',
     pickTitle: 'Sélectionnez un élément ou un événement pour voir son rapport',
     typeItem: 'Élément',
     typeEvent: 'Événement',
@@ -10,7 +10,7 @@ export const insightsFr: InsightsTranslation = {
     seeAll: 'Tout voir',
     seeAllLabel: 'Voir tous les éléments et événements',
     title: 'Rapport de statistiques',
-    loading: 'Chargement du rapport...',
+    loading: 'Chargement du rapport…',
     loadError: 'Impossible de charger le rapport de cet élément.',
     planRequiredTitle: "Statistiques de l'offre Use Guide Vérifié",
     planRequired:
@@ -40,13 +40,13 @@ export const insightsFr: InsightsTranslation = {
     showAll: 'Tout voir',
     showLess: 'Voir moins',
     rating: '{{rating}} sur 5 étoiles',
-    replyPlaceholder: 'Écrivez votre réponse...',
+    replyPlaceholder: 'Écrivez votre réponse…',
     replyLabel: "Réponse à l'avis de {{name}}",
     send: 'Envoyer la réponse',
     cancel: 'Annuler',
     reply: "Répondre à l'avis",
     none: 'Aucun avis en attente',
-    replyError: "Impossible d'envoyer la réponse.",
+    replyError: 'Impossible d’envoyer la réponse. Réessayez.',
   },
   monthVisits: {
     label: 'Visites du mois',

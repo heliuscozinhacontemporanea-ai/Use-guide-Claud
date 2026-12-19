@@ -89,7 +89,7 @@ export function EventTicketingPurchasePanel({
         className="p-4 rounded-2xl bg-danger-soft border border-danger-line text-danger text-xs flex items-center gap-2"
       >
         <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
-        {loadError}
+        {t('ticketCheckout.loadError')}
       </p>
     );
   }

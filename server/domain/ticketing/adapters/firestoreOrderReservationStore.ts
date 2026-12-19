@@ -62,7 +62,7 @@ export class FirestoreOrderReservationStore {
 
       const requestedTotalQty = input.items.reduce((acc, item) => acc + item.quantity, 0);
       if (globalCommitted + requestedTotalQty > input.occurrenceCapacity) {
-        throw new InventoryConflictError('Capacidade máxima da sessão atingida.');
+        throw new InventoryConflictError('Não há mais lugares nesta data.');
       }
 
       for (const item of input.items) {

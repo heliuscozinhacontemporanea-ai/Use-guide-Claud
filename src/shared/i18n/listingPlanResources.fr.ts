@@ -72,13 +72,13 @@ export const listingPlanFr: ListingPlanTranslation = {
     noPlan: 'Sans offre',
   },
   errors: {
-    VALIDATION_ERROR: 'Données invalides. Vérifiez et réessayez.',
+    VALIDATION_ERROR: 'Une information est incorrecte. Vérifiez et réessayez.',
     FORBIDDEN: "Cet établissement n'appartient pas à votre compte.",
     NOT_FOUND: 'Établissement introuvable.',
     LISTING_PENDING_VERIFICATION: "L'équipe doit vérifier l'établissement avant l'offre.",
     TRIAL_ALREADY_USED: "L'essai gratuit a déjà été utilisé sur ce compte.",
     PLAN_ALREADY_ACTIVE: 'Cet établissement a déjà une offre active.',
-    PARTNER_SUSPENDED: 'Votre compte est suspendu.',
+    PARTNER_SUSPENDED: 'Votre compte est suspendu. Contactez l’Assistance, dans Paramètres.',
     INTERNAL_ERROR: 'Impossible de terminer pour le moment. Réessayez dans un instant.',
   },
 };

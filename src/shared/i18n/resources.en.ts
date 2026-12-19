@@ -140,7 +140,7 @@ export const en: TranslationResource = {
     changeProfilePhoto: 'Change profile photo',
     uploadingPhoto: 'Uploading the photo…',
     userFallback: 'User',
-    signInOrRegister: 'Sign in or sign up',
+    signInOrRegister: 'Sign in or create an account',
     partnerInvite: 'Have a business? <invite>Create your account to list it</invite>',
     emailPassword: 'Email and password',
     orUse: 'or',
@@ -148,10 +148,9 @@ export const en: TranslationResource = {
     managementPanel: 'Management panel',
     myPanel: 'My panel',
     authErrors: {
-      popupBlocked: 'The browser blocked the sign-in window. Allow pop-ups and try again.',
-      unauthorizedDomain:
-        'This address is not authorized for sign-in. Reload the page and try again.',
-      generic: 'Could not sign in with Google.',
+      popupBlocked: 'Your browser blocked the Google window. Allow pop-ups to continue.',
+      unauthorizedDomain: "This address isn't allowed to sign in. Try the official app.",
+      generic: 'Could not sign in with Google. Try again or sign in with email and password.',
     },
   },
   navigation: {
@@ -172,47 +171,46 @@ export const en: TranslationResource = {
   },
   errors: {
     appCheck: {
-      APP_CHECK_REQUIRED:
-        'The server refused access because this device was not validated by App Check. Reload the page; if it continues, App Check needs to be configured.',
-      APP_CHECK_INVALID: 'App Check validation failed. Reload the page and try again.',
+      APP_CHECK_REQUIRED: "We couldn't verify this device. Reload the page and try again.",
+      APP_CHECK_INVALID: "We couldn't verify this device. Reload the page and try again.",
     },
     media: {
       IMAGE_TOO_LARGE: 'The image is larger than 6 MB. Choose a smaller image.',
       INVALID_IMAGE: 'Unsupported format. Upload a JPEG, PNG or WebP image.',
-      UPLOAD_FAILED: 'The image could not be uploaded. Please try again.',
-      STORAGE_UNAVAILABLE: 'Storage is unavailable right now. Please try again shortly.',
+      UPLOAD_FAILED: 'The image could not be uploaded. Try again.',
+      STORAGE_UNAVAILABLE: 'Could not upload the image right now. Try again shortly.',
     },
     payment: {
       SUBSCRIPTION_ALREADY_ACTIVE: 'You already have an active subscription.',
       SUBSCRIPTION_NOT_FOUND: 'No active subscription found.',
       PLAN_INACTIVE: 'This plan is not available right now.',
-      VALIDATION_ERROR: 'Invalid data. Please review and try again.',
+      VALIDATION_ERROR: 'Some information is incorrect. Check it and try again.',
       FORBIDDEN: 'Complete your partner registration before subscribing.',
-      BILLING_UNAVAILABLE: 'Payments are unavailable right now. Please try again shortly.',
-      PAYMENT_FAILED: 'The payment was not approved.',
+      BILLING_UNAVAILABLE: 'Payments are unavailable right now. Try again shortly.',
+      PAYMENT_FAILED:
+        'The payment was not approved. Check the details or use another payment method.',
       NOT_FOUND: 'Business not found.',
       LISTING_PENDING_VERIFICATION: 'The team must verify the business before a plan.',
       PLAN_ALREADY_ACTIVE: 'This business already has an active plan.',
-      PARTNER_SUSPENDED: 'Your account is suspended.',
+      PARTNER_SUSPENDED: 'Your account is suspended. Contact Support, in Settings.',
       SUBSCRIPTION_PAST_DUE: 'Update your payment method before changing the period.',
     },
   },
   payment: {
     checkout: {
-      title: 'Secure checkout',
-      close: 'Close checkout',
+      title: 'Secure payment',
+      close: 'Close payment',
       totalLabel: 'Total',
       retry: 'Try again',
-      preparing: 'Preparing Stripe secure checkout…',
+      preparing: 'Preparing the payment…',
       processingTitle: 'Payment processing',
-      processingDescription:
-        'We are waiting for Stripe to confirm the payment before activating your plan.',
+      processingDescription: 'Waiting for the payment to be confirmed to activate your plan.',
       secureFooter: 'Payment processed by Stripe. Card details never go through Use Guide.',
       methodLegend: 'Payment method',
-      methodSubscription: 'Card — automatic renewal',
+      methodSubscription: 'Card, with automatic renewal',
       methodSubscriptionHint:
         'Recurring card charge. Cancel anytime; the plan stays active until the end of the paid period.',
-      methodOneTime: 'One-time payment — Pix or card',
+      methodOneTime: 'One-time payment, by Pix or card',
       methodOneTimeHint: 'No automatic renewal. To keep the badge, pay again when the period ends.',
       continue: 'Continue',
       subscribeButton: 'Subscribe for {{amount}} {{period}}',
@@ -220,9 +218,9 @@ export const en: TranslationResource = {
       trialNotice:
         'Your current period is already paid. Save your card now; the first charge happens when that period ends.',
       activatingTitle: 'Confirming your subscription',
-      activatingDescription: 'Stripe is confirming the payment. This takes a few seconds.',
+      activatingDescription: 'Confirming the payment. This takes a few seconds.',
       activationDelayed:
-        'Confirmation is taking longer than usual. Your plan will be activated as soon as Stripe confirms; you can close this window.',
+        'Confirmation is taking longer than usual. Your plan is activated as soon as the payment is confirmed; you can close this window.',
       successTitle: 'Subscription active',
       successDescription: 'Your {{plan}} plan is active and renews automatically.',
     },
@@ -257,7 +255,6 @@ export const en: TranslationResource = {
       cancelRenewal: 'Cancel renewal',
       resumeRenewal: 'Resume renewal',
       confirmCancel: 'Cancel automatic renewal? The plan stays active until {{date}}.',
-      actionFailed: 'The action could not be completed. Please try again.',
       loadFailed: 'The subscription could not be loaded.',
       retry: 'Try again',
       changePeriod: 'Change period',
@@ -356,10 +353,11 @@ export const en: TranslationResource = {
     backHome: 'Back to home',
     checkoutResultMissing: 'We could not find the order for this payment.',
     planPaymentTitle: 'Plan payment processing',
-    planPaymentDescription: 'As soon as Stripe confirms, the badge appears in your partner area.',
+    planPaymentDescription:
+      'As soon as the payment is confirmed, the badge appears in your partner area.',
     debtPaymentTitle: 'Debt payment processing',
     debtPaymentDescription:
-      'As soon as Stripe confirms, the debt shows as paid under Payouts and sales resume.',
+      'As soon as the payment is confirmed, the debt shows as paid under Payouts and sales resume.',
     openPartnerArea: 'Open partner area',
     partnerAreaTitle: 'Partner area',
     partnerLoginRequired: 'Sign in to your partner account to open the dashboard.',
@@ -398,8 +396,7 @@ export const en: TranslationResource = {
     add: 'Save to favorites',
     remove: 'Remove from favorites',
     emptyTitle: 'No saved favorites',
-    emptyDescription:
-      "You haven't saved anything yet. Explore the guide and tap the heart to keep what you like.",
+    emptyDescription: 'Tap the heart on a listing to keep what you like here.',
     removeItem: 'Remove {{name}} from favorites',
   },
 };

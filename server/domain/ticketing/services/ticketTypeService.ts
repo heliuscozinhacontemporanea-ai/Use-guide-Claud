@@ -54,7 +54,11 @@ export class TicketTypeService {
       ticketServiceFeeMinor = resolvePlatformFeeConfig().ticketServiceFeeMinor;
     } catch (error) {
       if (!(error instanceof PlatformFeeConfigError)) throw error;
-      console.error('[ticketing] taxas da plataforma não configuradas', { message: error.message });
+      console.error(
+        { domain: 'ticketing', operation: 'ticketTypes.refreshCardSummary' },
+        'taxas da plataforma não configuradas',
+        { message: error.message }
+      );
     }
     const cardSummary =
       ticketServiceFeeMinor === null
@@ -78,10 +82,11 @@ export class TicketTypeService {
     try {
       await this.refreshListingPricingSummary(eventListingId);
     } catch (error) {
-      console.error('[ticketing] resumo do cartão não atualizado', {
-        eventListingId,
-        message: error instanceof Error ? error.message : String(error),
-      });
+      console.error(
+        { domain: 'ticketing', operation: 'ticketTypes.refreshCardSummary' },
+        'resumo do cartão não atualizado',
+        { eventListingId, name: error instanceof Error ? error.name : 'UnknownError' }
+      );
     }
   }
 
@@ -202,7 +207,7 @@ export class TicketTypeService {
       if (patch.quantity > occurrence.capacity) {
         throw new TicketingDomainError(
           'UNPROCESSABLE_ENTITY',
-          `A quantidade do lote não pode ultrapassar a capacidade da sessão (${occurrence.capacity}).`
+          `A quantidade do lote não pode passar da capacidade da data (${occurrence.capacity}).`
         );
       }
     }

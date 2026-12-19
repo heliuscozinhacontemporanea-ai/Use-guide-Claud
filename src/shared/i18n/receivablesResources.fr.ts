@@ -67,7 +67,7 @@ export const receivablesFr: ReceivablesTranslation = {
   },
   payDialog: {
     title: 'Payer la dette',
-    description: 'Carte ou Pix. La dette est réglée dès que Stripe confirme le paiement.',
+    description: 'Carte ou Pix. La dette est réglée dès que le paiement est confirmé.',
     loading: 'Préparation du paiement…',
     submit: 'Payer {{amount}}',
     sent: 'Paiement envoyé. La dette est réglée dès que Stripe confirme.',

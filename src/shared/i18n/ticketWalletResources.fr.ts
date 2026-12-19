@@ -6,9 +6,9 @@ export const ticketWalletFr: TicketWalletTranslation = {
   loadError: 'Impossible de charger vos billets.',
   loading: 'Chargement de vos billets…',
   tabs: { upcoming: 'À venir ({{count}})', past: 'Passés ({{count}})' },
-  emptyUpcoming: 'Aucun billet pour les prochains événements.',
+  emptyUpcoming: 'Aucun billet à venir. Les billets que vous achetez apparaissent ici.',
   emptyPast: 'Aucun billet pour les événements passés.',
-  session: 'Séance : {{date}}',
+  session: 'Date et heure : {{date}}',
   code: {
     label: 'Code {{code}}',
     hint: 'Montrez le QR code à l’entrée. Si la lecture échoue, donnez le code.',
@@ -45,14 +45,14 @@ export const ticketWalletFr: TicketWalletTranslation = {
   resume: { title: 'Finaliser le paiement de la commande n° {{id}}', close: 'Fermer' },
   feedback: {
     qrSwapped: 'QR code remplacé. L’ancien et l’ancien code ne sont plus valables.',
-    refundRequested: 'Remboursement demandé. Vous le recevrez par le même moyen de paiement.',
+    refundRequested: 'Billet rendu. Le remboursement revient sur le même moyen de paiement.',
     alreadyPaid: 'Votre paiement était déjà confirmé. Billets mis à jour.',
-    paid: 'Paiement confirmé et billets émis !',
+    paid: 'Paiement confirmé et billets émis.',
   },
   errors: {
     qr: 'Impossible de générer le QR code.',
     qrSwap: 'Impossible de remplacer le QR code.',
-    refund: 'Impossible de demander le remboursement.',
+    refund: 'Impossible de rendre le billet. Réessayez.',
     resume: 'Impossible de reprendre le paiement de cette commande.',
   },
 };

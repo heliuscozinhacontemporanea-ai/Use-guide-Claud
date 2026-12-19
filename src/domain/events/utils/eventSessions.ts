@@ -40,20 +40,29 @@ export function planEventSessionChanges(
   };
 }
 
-/** Mensagem do primeiro problema encontrado, ou `null` se as sessões estão válidas. */
-export function validateEventSessions(sessions: EventSessionDraft[]): string | null {
-  if (sessions.length === 0) return 'Adicione ao menos uma sessão ao evento.';
+export type EventSessionsIssue =
+  | { key: 'eventSessions.validation.none' }
+  | {
+      key:
+        | 'eventSessions.validation.missingTimes'
+        | 'eventSessions.validation.endBeforeStart'
+        | 'eventSessions.validation.capacity';
+      n: number;
+    };
+
+/** Chave de tradução do primeiro problema encontrado (com o número da data), ou `null` se as datas estão válidas. */
+export function validateEventSessions(sessions: EventSessionDraft[]): EventSessionsIssue | null {
+  if (sessions.length === 0) return { key: 'eventSessions.validation.none' };
   for (const [index, session] of sessions.entries()) {
+    const n = index + 1;
     const start = new Date(session.startsAt).getTime();
     const end = new Date(session.endsAt).getTime();
     if (Number.isNaN(start) || Number.isNaN(end)) {
-      return `Informe início e término da sessão ${index + 1}.`;
+      return { key: 'eventSessions.validation.missingTimes', n };
     }
-    if (end <= start) {
-      return `O término da sessão ${index + 1} deve ser depois do início.`;
-    }
+    if (end <= start) return { key: 'eventSessions.validation.endBeforeStart', n };
     if (!Number.isInteger(session.capacity) || session.capacity < 1) {
-      return `A capacidade da sessão ${index + 1} deve ser de pelo menos 1 pessoa.`;
+      return { key: 'eventSessions.validation.capacity', n };
     }
   }
   return null;

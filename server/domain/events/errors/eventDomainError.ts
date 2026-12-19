@@ -1,9 +1,5 @@
 export type EventDomainErrorCode =
-  | 'INVALID_ARGUMENT'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'UNPROCESSABLE_ENTITY';
+  'INVALID_ARGUMENT' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT' | 'UNPROCESSABLE_ENTITY';
 
 export class EventDomainError extends Error {
   constructor(
@@ -39,7 +35,7 @@ export class EventOwnershipError extends EventDomainError {
 /** Evento com vendas não é excluído pelo parceiro: as sessões são canceladas uma a uma (D27). */
 export class EventHasSalesError extends EventDomainError {
   readonly reason = 'EVENT_HAS_SALES';
-  constructor(message = 'Este evento tem vendas. Para cancelar, use cada sessão.') {
+  constructor(message = 'Este evento tem vendas. Para cancelar, use a folha de cada data.') {
     super('CONFLICT', message);
     this.name = 'EventHasSalesError';
   }
@@ -51,9 +47,7 @@ export class EventHasSalesError extends EventDomainError {
  */
 export class OccurrenceHasSalesError extends EventDomainError {
   readonly reason = 'SESSION_HAS_SALES';
-  constructor(
-    message = 'Esta sessão tem vendas ou cortesias. Cancele ou adie pela folha da sessão.'
-  ) {
+  constructor(message = 'Esta data tem vendas ou cortesias. Cancele ou adie pela folha da data.') {
     super('CONFLICT', message);
     this.name = 'OccurrenceHasSalesError';
   }
@@ -62,7 +56,7 @@ export class OccurrenceHasSalesError extends EventDomainError {
 /** Sessão com vendas não muda de data pela edição: o adiamento avisa os compradores (D27). */
 export class OccurrenceDateLockedError extends EventDomainError {
   readonly reason = 'SESSION_DATE_LOCKED';
-  constructor(message = 'Sessão com vendas: para mudar a data, adie pela folha da sessão.') {
+  constructor(message = 'Data com vendas: para mudar, use Adiar data, na folha dela.') {
     super('UNPROCESSABLE_ENTITY', message);
     this.name = 'OccurrenceDateLockedError';
   }

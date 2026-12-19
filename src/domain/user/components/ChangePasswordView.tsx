@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../shared/utils/cn';
 import { BUTTON_PRIMARY, INPUT } from '../../../ui/styles/controls';
-import { checkPasswordRequirements } from '../../auth';
+import { checkPasswordRequirements, hasValidPasswordLength } from '../../auth';
 import { type UpdatePasswordFormData, updatePasswordSchema } from '../schemas/userSchema';
 import type { PasswordData, ShowPasswordsData } from '../types/user';
 
@@ -58,7 +58,8 @@ export function ChangePasswordView({
     { key: 'upper', ok: checks.hasUppercase },
     { key: 'lower', ok: checks.hasLowercase },
     { key: 'number', ok: checks.hasNumber },
-    { key: 'length', ok: checks.hasMinLength && newPassword.length <= 20 },
+    { key: 'special', ok: checks.hasSpecial },
+    { key: 'length', ok: hasValidPasswordLength(newPassword) },
   ] as const;
 
   useEffect(() => {

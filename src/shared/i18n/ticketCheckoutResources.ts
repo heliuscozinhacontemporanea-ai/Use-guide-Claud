@@ -3,6 +3,7 @@ export interface TicketCheckoutTranslation {
   title: string;
   limit: string;
   loading: string;
+  loadError: string;
   free: string;
   unavailable: string;
   decrease: string;
@@ -70,13 +71,14 @@ export interface TicketCheckoutTranslation {
 
 export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   title: 'Ingressos e inscrições',
-  limit: 'Até {{count}} por pessoa nesta sessão',
+  limit: 'Até {{count}} por pessoa nesta data',
   loading: 'Carregando ingressos…',
+  loadError: 'Não foi possível carregar os ingressos desta data. Recarregue a página.',
   free: 'Gratuito',
   unavailable: 'Indisponível',
   decrease: 'Diminuir quantidade de {{name}}',
   increase: 'Aumentar quantidade de {{name}}',
-  sessionsLabel: 'Sessões do evento',
+  sessionsLabel: 'Datas do evento',
   status: {
     soldOut: 'Esgotado',
     notStarted: 'Vendas em breve',
@@ -91,11 +93,11 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   },
   holders: {
     title: 'Titulares dos ingressos ({{count}})',
-    label: 'Titular {{number}} — {{ticket}}',
+    label: 'Titular {{number}} · {{ticket}}',
     name: 'Nome do titular',
     email: 'E-mail do titular',
   },
-  promoCode: 'Cupom promocional (opcional)',
+  promoCode: 'Cupom de desconto (opcional)',
   policy: {
     title: 'Política {{name}}',
     appliedTitle: 'Política deste pedido ({{name}})',
@@ -105,14 +107,14 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   registerFree: 'Inscrever-se gratuitamente',
   reserve: 'Reservar e pagar',
   errors: {
-    expired: 'Sua reserva expirou. Selecione os ingressos novamente.',
+    expired: 'O tempo para pagar acabou. Escolha os ingressos de novo.',
     loginRequired: 'Entre na sua conta Use Guide para reservar ou comprar ingressos.',
     emailNotVerified: 'Confirme seu e-mail para comprar ingressos.',
-    selectSession: 'Selecione uma sessão do evento.',
+    selectSession: 'Selecione uma data do evento.',
     selectTicket: 'Selecione ao menos 1 ingresso.',
     buyerRequired: 'Preencha o nome e o e-mail do comprador.',
-    createFailed: 'Não foi possível criar o pedido de ingressos.',
-    awaitingStripe: 'Pagamento enviado. Aguardando a confirmação final do Stripe.',
+    createFailed: 'Não foi possível reservar os ingressos. Tente de novo.',
+    awaitingStripe: 'Pagamento enviado. Aguardando a confirmação.',
     promo: {
       PROMO_INVALID: 'Cupom inválido para este evento.',
       PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',
@@ -122,19 +124,19 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     },
   },
   issued: {
-    freeTitle: 'Inscrição confirmada!',
-    paidTitle: 'Ingressos emitidos!',
-    order: 'Pedido #{{id}} • {{event}}',
+    freeTitle: 'Inscrição confirmada',
+    paidTitle: 'Ingressos emitidos',
+    order: 'Pedido #{{id}} · {{event}}',
     qrAlt: 'QR Code do ingresso {{id}}',
     defaultType: 'Ingresso',
-    ticketId: 'ID: {{id}} • QR v{{version}}',
+    ticketId: 'Ingresso #{{id}} · QR {{version}}',
     buyMore: 'Comprar mais ingressos',
   },
   payment: {
     reservation: 'Reserva #{{id}}',
     total: 'Total: {{amount}}',
-    expired: 'Reserva expirada',
-    remaining: 'Tempo restante: {{time}}',
+    expired: 'O tempo para pagar acabou',
+    remaining: 'Ingressos reservados por {{time}}',
     subtotal: 'Subtotal',
     discount: 'Desconto',
     finalTotal: 'Total',
@@ -142,6 +144,6 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     pay: 'Pagar {{amount}}',
     newReservation: 'Nova reserva',
     loadingStripe: 'Carregando o pagamento…',
-    secure: 'Pagamento seguro pelo Stripe (cartão e Pix)',
+    secure: 'Pagamento seguro pelo Stripe',
   },
 };

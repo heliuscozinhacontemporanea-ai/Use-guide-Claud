@@ -41,9 +41,9 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
   loadError: 'Não foi possível carregar seus ingressos.',
   loading: 'Carregando seus ingressos…',
   tabs: { upcoming: 'Próximos ({{count}})', past: 'Anteriores ({{count}})' },
-  emptyUpcoming: 'Nenhum ingresso para os próximos eventos.',
+  emptyUpcoming: 'Nenhum ingresso por vir. Os ingressos que você comprar aparecem aqui.',
   emptyPast: 'Nenhum ingresso de eventos passados.',
-  session: 'Sessão: {{date}}',
+  session: 'Data e hora: {{date}}',
   code: {
     label: 'Código {{code}}',
     hint: 'Mostre o QR Code na entrada. Se a leitura falhar, informe o código.',
@@ -71,7 +71,7 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
     issued: 'Emitido',
     checked_in: 'Utilizado',
     transferred: 'Transferido',
-    refund_pending: 'Reembolso em processamento',
+    refund_pending: 'Reembolso em andamento',
     refunded: 'Reembolsado',
     canceled: 'Cancelado',
     invalidated: 'Inválido',
@@ -80,14 +80,14 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
   resume: { title: 'Concluir pagamento do pedido #{{id}}', close: 'Fechar' },
   feedback: {
     qrSwapped: 'QR Code trocado. O anterior e o código antigo não valem mais.',
-    refundRequested: 'Reembolso solicitado. Você recebe pelo mesmo meio de pagamento.',
+    refundRequested: 'Ingresso devolvido. O reembolso volta para o mesmo meio de pagamento.',
     alreadyPaid: 'Seu pagamento já estava confirmado. Ingressos atualizados.',
-    paid: 'Pagamento confirmado e ingressos emitidos!',
+    paid: 'Pagamento confirmado e ingressos emitidos.',
   },
   errors: {
     qr: 'Não foi possível gerar o QR Code.',
     qrSwap: 'Não foi possível trocar o QR Code.',
-    refund: 'Não foi possível pedir o reembolso.',
+    refund: 'Não foi possível devolver o ingresso. Tente de novo.',
     resume: 'Não foi possível retomar o pagamento deste pedido.',
   },
 };

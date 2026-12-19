@@ -79,7 +79,7 @@ export interface PartnerSignupTranslation {
     showPassword: string;
     hidePassword: string;
     passwordMismatch: string;
-    rules: { length: string; upper: string; lower: string; number: string };
+    rules: { length: string; upper: string; lower: string; number: string; special: string };
     terms: string;
     termsHint: string;
   };
@@ -183,16 +183,17 @@ export const partnerSignupPtBR: PartnerSignupTranslation = {
     lastName: 'Sobrenome',
     email: 'E-mail',
     password: 'Senha',
-    passwordHint: '8 a 20 caracteres, com maiúscula, minúscula e número.',
+    passwordHint: '8 a 100 caracteres, com maiúscula, minúscula, número e símbolo.',
     confirmPassword: 'Confirme a senha',
     showPassword: 'Mostrar senha',
     hidePassword: 'Esconder senha',
     passwordMismatch: 'As senhas não são iguais.',
     rules: {
-      length: '8 a 20 caracteres',
+      length: '8 a 100 caracteres',
       upper: 'Letra maiúscula',
       lower: 'Letra minúscula',
       number: 'Número',
+      special: 'Símbolo',
     },
     terms: 'Li e aceito os Termos do parceiro.',
     termsHint: 'Confirmo que as informações são verdadeiras.',

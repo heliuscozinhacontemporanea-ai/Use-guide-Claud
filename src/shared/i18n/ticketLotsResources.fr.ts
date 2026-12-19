@@ -30,7 +30,7 @@ export const ticketLotsFr: TicketLotsTranslation = {
   pause: 'Mettre en pause',
   resume: 'Réactiver',
   remove: 'Supprimer le lot {{name}}',
-  empty: 'Cette séance n’a pas encore de lots.',
+  empty: 'Cette date n’a pas encore de lots.',
   loading: 'Chargement des lots…',
   created: 'Lot créé.',
   createError: 'Impossible de créer le lot.',

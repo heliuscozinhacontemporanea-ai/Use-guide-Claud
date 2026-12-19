@@ -33,7 +33,7 @@ describe('modo portaria (D21)', () => {
     fireEvent.paste(boxes[0] as HTMLElement, {
       clipboardData: { getData: () => 'INGR:K7M4QXAB' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Liberar entrada' }));
     await waitFor(() => expect(onCode).toHaveBeenCalledWith('K7M4QXAB'));
     expect(await screen.findByText('Entrada recusada')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Inserir código' })).toHaveLength(2);

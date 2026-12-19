@@ -79,7 +79,7 @@ export const promoterFr: PromoterTranslation = {
     rule: "Seules les ventes faites via votre lien et non remboursées comptent. Vos propres achats ne comptent pas. Le paiement est convenu avec l'organisateur, après l'événement.",
     accept: 'Accepter et obtenir mon lien',
     decline: 'Refuser',
-    accepted: "C'est fait ! Votre lien est dans la liste.",
+    accepted: 'Votre lien est dans la liste.',
     declined: 'Invitation refusée.',
   },
   errors: {

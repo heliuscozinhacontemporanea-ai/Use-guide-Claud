@@ -79,7 +79,7 @@ export const promoterEn: PromoterTranslation = {
     rule: "Only sales made through your link and not refunded count. Your own purchases don't count. Payment is arranged with the organizer after the event.",
     accept: 'Accept and get my link',
     decline: 'Decline',
-    accepted: 'Done! Your link is on the list.',
+    accepted: 'Your link is on the list.',
     declined: 'Invitation declined.',
   },
   errors: {

@@ -129,7 +129,7 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
   });
 
-  it('mostra vendido, a receber, sessões e pedidos; a sessão abre a folha', async () => {
+  it('mostra vendido, a receber, datas e pedidos; a data abre a folha', async () => {
     const onOpenSession = vi.fn();
     render(
       <PartnerEventPage
@@ -143,7 +143,7 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     expect(await screen.findByText(/^R\$\s12\.800$/)).toBeTruthy();
     expect(screen.getByText('128 ingressos')).toBeTruthy();
     expect(screen.getByText(/^R\$\s11\.520$/)).toBeTruthy();
-    expect(screen.getByText('Publicado · 2 sessões')).toBeTruthy();
+    expect(screen.getByText('Publicado · 2 datas')).toBeTruthy();
     expect(await screen.findByText('Pediu reembolso')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Dom\., 20 de dez\./ }));
     expect(onOpenSession).toHaveBeenCalledWith(
@@ -300,7 +300,7 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     );
     for (const row of [
       'Informações',
-      'Datas e sessões',
+      'Datas e horários',
       'Local',
       'Ingressos e lotes',
       'Regras de venda',
@@ -309,7 +309,7 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     ]) {
       expect(screen.getByRole('button', { name: new RegExp(row) })).toBeTruthy();
     }
-    expect(screen.getByText('2 sessões')).toBeTruthy();
+    expect(screen.getByText('2 datas')).toBeTruthy();
     expect(screen.getByText('2 fotos')).toBeTruthy();
     expect(screen.getByText('WhatsApp, Instagram')).toBeTruthy();
     expect(screen.queryByText(/Vendas|Portaria|Check-in/)).toBeNull();
@@ -332,7 +332,7 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
         onConfirmDelete={vi.fn()}
       />
     );
-    expect(screen.queryByRole('button', { name: /Datas e sessões/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Datas e horários/ })).toBeNull();
     expect(screen.queryByText('Região do evento')).toBeNull();
   });
 

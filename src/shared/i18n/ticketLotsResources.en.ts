@@ -30,7 +30,7 @@ export const ticketLotsEn: TicketLotsTranslation = {
   pause: 'Pause',
   resume: 'Resume',
   remove: 'Remove tier {{name}}',
-  empty: 'This session has no tiers yet.',
+  empty: 'This date has no tiers yet.',
   loading: 'Loading tiers…',
   created: 'Tier created.',
   createError: 'Could not create the tier.',

@@ -20,11 +20,7 @@ export interface CourtesyRecipient extends CourtesyGuest {
 }
 
 export type CourtesyRowStatus =
-  | 'checked_in'
-  | 'in_wallet'
-  | 'link_pending'
-  | 'link_expired'
-  | 'canceled';
+  'checked_in' | 'in_wallet' | 'link_pending' | 'link_expired' | 'canceled';
 
 export interface CourtesyRow {
   id: string;
@@ -230,7 +226,7 @@ export class CourtesyService {
 
   private assertOpen(occurrence: { status: string; startsAt: string }, untilIso: string): void {
     if (occurrence.status !== 'scheduled' || new Date(untilIso).getTime() <= this.now()) {
-      throw new CourtesyError('COURTESY_SESSION_CLOSED', 'Esta sessão não aceita mais cortesias.');
+      throw new CourtesyError('COURTESY_SESSION_CLOSED', 'Esta data não aceita mais cortesias.');
     }
   }
 

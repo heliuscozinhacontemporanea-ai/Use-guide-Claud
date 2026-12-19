@@ -38,7 +38,7 @@ export function requireStaff(requirement: StaffStage | StaffPermission) {
       if (error instanceof StaffTenantNotConfiguredError) {
         return sendError(res, 503, 'STAFF_UNAVAILABLE', 'Console da equipe indisponível.');
       }
-      return sendError(res, 401, 'UNAUTHENTICATED', 'Sessão inválida ou encerrada.');
+      return sendError(res, 401, 'UNAUTHENTICATED', 'Entre de novo para continuar.');
     }
     setRequestSession(staffSessionCode(claims.uid, claims.authTime));
     try {

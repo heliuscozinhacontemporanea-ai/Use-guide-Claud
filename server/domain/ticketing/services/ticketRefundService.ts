@@ -24,7 +24,7 @@ interface RefundAmount {
 
 function buyerSelfServiceRefund(order: TicketOrder, startsAt: string | undefined): RefundAmount {
   if (!startsAt) {
-    throw new RefundNotAllowedError('Sessão do evento não encontrada para calcular o reembolso.');
+    throw new RefundNotAllowedError('Data do evento não encontrada para calcular o reembolso.');
   }
   const refund = calculateBuyerRefund({
     family: 'event',

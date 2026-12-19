@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -116,7 +116,8 @@ describe('Entrada da equipe (EN1, EN2, EN1b)', () => {
     });
     expect(await screen.findByText('Código incorreto. Confira e tente de novo.')).toBeVisible();
     expect((screen.getByLabelText('Número 1 de 6') as HTMLInputElement).value).toBe('');
-    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeDisabled();
+    const sheet = screen.getByRole('dialog', { name: 'Código do app autenticador' });
+    expect(within(sheet).getByRole('button', { name: 'Entrar' })).toBeDisabled();
   });
 
   it('"Perdi o acesso ao app" explica o convite novo (EN2b)', async () => {

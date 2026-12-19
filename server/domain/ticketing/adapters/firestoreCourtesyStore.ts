@@ -111,7 +111,7 @@ export class FirestoreCourtesyStore implements CourtesyStorePort {
         if (doc.id === typeId) courtesySold = sold;
       }
       if (committed + 1 > input.occurrenceCapacity) {
-        throw new CourtesyError('COURTESY_SOLD_OUT', 'Não há mais lugares nesta sessão.');
+        throw new CourtesyError('COURTESY_SOLD_OUT', 'Não há mais lugares nesta data.');
       }
 
       const typeRef = adminDb.collection('ticketTypes').doc(typeId);

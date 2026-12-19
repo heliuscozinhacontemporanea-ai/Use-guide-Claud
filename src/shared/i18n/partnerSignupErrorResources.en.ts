@@ -30,7 +30,8 @@ export const partnerSignupErrorsEn: PartnerSignupErrorsTranslation = {
   photosRequired: 'Add at least one photo.',
   firstNameRequired: 'Enter your name.',
   emailInvalid: 'Enter a valid email.',
-  passwordWeak: 'The password needs 8 to 20 characters, with uppercase, lowercase and a number.',
+  passwordWeak:
+    'The password needs 8 to 100 characters, with uppercase, lowercase, a number and a symbol.',
   passwordMismatch: "The passwords don't match.",
   termsRequired: 'Accept the terms to continue.',
 };

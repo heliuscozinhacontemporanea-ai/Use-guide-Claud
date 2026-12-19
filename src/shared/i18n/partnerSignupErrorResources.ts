@@ -63,7 +63,8 @@ export const partnerSignupErrorsPtBR: PartnerSignupErrorsTranslation = {
   photosRequired: 'Adicione ao menos uma foto.',
   firstNameRequired: 'Informe seu nome.',
   emailInvalid: 'Informe um e-mail válido.',
-  passwordWeak: 'A senha precisa de 8 a 20 caracteres, com maiúscula, minúscula e número.',
+  passwordWeak:
+    'A senha precisa de 8 a 100 caracteres, com maiúscula, minúscula, número e símbolo.',
   passwordMismatch: 'As senhas não coincidem.',
   termsRequired: 'Aceite os termos para continuar.',
 };

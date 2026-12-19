@@ -31,7 +31,7 @@ export const partnerSignupErrorsFr: PartnerSignupErrorsTranslation = {
   firstNameRequired: 'Indiquez votre prénom.',
   emailInvalid: 'Indiquez un e-mail valide.',
   passwordWeak:
-    'Le mot de passe doit avoir de 8 à 20 caractères, avec majuscule, minuscule et chiffre.',
+    'Le mot de passe doit avoir de 8 à 100 caractères, avec majuscule, minuscule, chiffre et symbole.',
   passwordMismatch: 'Les mots de passe ne correspondent pas.',
   termsRequired: 'Acceptez les conditions pour continuer.',
 };

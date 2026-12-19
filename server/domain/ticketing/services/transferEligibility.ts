@@ -43,7 +43,7 @@ export async function loadTransferContext(
     if (occurrence.status !== 'scheduled') {
       throw new TicketingDomainError(
         'UNPROCESSABLE_ENTITY',
-        'Não é possível transferir ingressos de uma sessão encerrada ou cancelada.'
+        'Não é possível transferir ingressos de uma data encerrada ou cancelada.'
       );
     }
     const cutoffHours =

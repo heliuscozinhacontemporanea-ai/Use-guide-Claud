@@ -168,7 +168,7 @@ export class CheckInService {
         if (verified.occ !== params.occurrenceId) {
           throw new TicketingDomainError(
             'UNPROCESSABLE_ENTITY',
-            'Este ingresso pertence a outra sessão/ocorrência do evento.'
+            'Este ingresso é de outra data do evento.'
           );
         }
         const ticket = await this.port.getTicketById(verified.tid);
@@ -247,7 +247,7 @@ export class CheckInService {
     if (nowMs < opensAtMs || nowMs > closesAtMs) {
       throw new TicketingDomainError(
         'UNPROCESSABLE_ENTITY',
-        'O check-in por código desta sessão não está aberto agora.'
+        'A entrada por código desta data não está aberta agora.'
       );
     }
     const since = new Date(nowMs - TICKET_CODE_FAILURE_WINDOW_MS).toISOString();

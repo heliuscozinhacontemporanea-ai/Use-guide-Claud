@@ -198,14 +198,14 @@ export class TicketingReportService {
 
     const occurrence = await getEventOccurrenceByIdUseCase(params.occurrenceId);
     if (!occurrence) {
-      throw new TicketNotEligibleForReviewError('Sessão do evento não encontrada.');
+      throw new TicketNotEligibleForReviewError('Data do evento não encontrada.');
     }
 
     const isCompleted =
       occurrence.status === 'completed' || new Date(occurrence.endsAt).getTime() <= Date.now();
     if (!isCompleted) {
       throw new TicketNotEligibleForReviewError(
-        'A avaliação só pode ser enviada após o encerramento da sessão.'
+        'A avaliação só pode ser enviada depois que o evento termina.'
       );
     }
 

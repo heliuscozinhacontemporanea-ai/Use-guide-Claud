@@ -14,7 +14,8 @@ describe('aviso de recusa do App Check', () => {
     await noticeAppCheckFailure(json(401, refused));
     await noticeAppCheckFailure(json(401, refused));
     expect(showToast).toHaveBeenCalledTimes(1);
-    expect(showToast.mock.calls[0]?.[0]).toMatch(/App Check/);
+    const { i18n } = await import('../../i18n');
+    expect(showToast.mock.calls[0]?.[0]).toBe(i18n.t('errors.appCheck.APP_CHECK_REQUIRED'));
     expect(showToast.mock.calls[0]?.[1]).toBe('error');
   });
 

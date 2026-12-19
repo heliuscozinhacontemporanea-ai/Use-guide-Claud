@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { checkPasswordRequirements } from '../../auth';
+import { meetsPasswordPolicy } from '../../auth';
 import { SUPPORTED_LOCALES } from '../../../shared/i18n';
 
 // Mensagens são chaves de tradução; o formulário mostra `t(error.message)` (AGENTS.md §12.5).
@@ -25,13 +25,7 @@ export const preferredLocaleSchema = z.enum(SUPPORTED_LOCALES);
 export const updatePasswordSchema = z
   .object({
     current: z.string().min(1, 'account.validation.currentRequired'),
-    new: z
-      .string()
-      .min(8, 'account.validation.newRules')
-      .max(20, 'account.validation.newRules')
-      .refine((val) => checkPasswordRequirements(val).hasUppercase, 'account.validation.newRules')
-      .refine((val) => checkPasswordRequirements(val).hasLowercase, 'account.validation.newRules')
-      .refine((val) => checkPasswordRequirements(val).hasNumber, 'account.validation.newRules'),
+    new: z.string().refine(meetsPasswordPolicy, 'account.validation.newRules'),
     confirm: z.string().min(1, 'account.validation.confirmRequired'),
   })
   .refine((data) => data.new === data.confirm, {

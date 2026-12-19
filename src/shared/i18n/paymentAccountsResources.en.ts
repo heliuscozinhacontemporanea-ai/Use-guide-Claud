@@ -8,7 +8,7 @@ export const paymentAccountsEn: PaymentAccountsTranslation = {
   empty: 'No verified CNPJ yet. Verify a listing with a CNPJ to receive payments.',
   refresh: 'Refresh payout accounts',
   retry: 'Try again',
-  missingKey: 'Payments are unavailable right now: the Stripe publishable key is not set.',
+  missingKey: 'Payments are unavailable right now. Try again later.',
   page: {
     title: 'Payout accounts',
     intro:

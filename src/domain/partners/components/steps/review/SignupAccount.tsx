@@ -2,6 +2,7 @@ import { Check, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../../shared/utils/cn';
+import { checkPasswordRequirements, hasValidPasswordLength } from '../../../../auth';
 import { RequiredMark, SignupError } from '../../sections/SignupFieldParts';
 import { SIGNUP_ERROR, SIGNUP_HINT, SIGNUP_INPUT, SIGNUP_LABEL } from '../../sections/signupStyles';
 
@@ -20,11 +21,13 @@ export function SignupAccount({
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const password = values.password ?? '';
+  const checks = checkPasswordRequirements(password);
   const rules = [
-    { key: 'length', met: password.length >= 8 && password.length <= 20 },
-    { key: 'upper', met: /[A-Z]/.test(password) },
-    { key: 'lower', met: /[a-z]/.test(password) },
-    { key: 'number', met: /\d/.test(password) },
+    { key: 'length', met: hasValidPasswordLength(password) },
+    { key: 'upper', met: checks.hasUppercase },
+    { key: 'lower', met: checks.hasLowercase },
+    { key: 'number', met: checks.hasNumber },
+    { key: 'special', met: checks.hasSpecial },
   ] as const;
   const field = (name: AccountField, type: string, autoComplete: string) => (
     <div>
@@ -50,7 +53,7 @@ export function SignupAccount({
             aria-label={t(
               visible ? 'partnerSignup.step5.hidePassword' : 'partnerSignup.step5.showPassword'
             )}
-            className="press absolute right-0 top-0 w-12 h-12 flex items-center justify-center text-ink/60 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none rounded-xl"
+            className="press absolute right-0 top-0 w-12 h-12 flex items-center justify-center text-ink-muted focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none rounded-control"
           >
             {visible ? (
               <EyeOff size={18} aria-hidden="true" />
@@ -66,7 +69,7 @@ export function SignupAccount({
   const passwordType = visible ? 'text' : 'password';
   return (
     <section aria-labelledby="signup-account-title" className="space-y-4">
-      <h3 id="signup-account-title" className="px-1 text-[17px] font-semibold text-ink">
+      <h3 id="signup-account-title" className="px-1 text-title font-semibold text-ink">
         {t('partnerSignup.step5.account')}
       </h3>
       <div className="grid grid-cols-2 gap-3">
@@ -80,11 +83,11 @@ export function SignupAccount({
           <li
             key={rule.key}
             className={cn(
-              'flex items-center gap-1.5 text-[13px]',
-              rule.met ? 'text-success' : 'text-ink/60'
+              'flex items-center gap-1.5 text-meta',
+              rule.met ? 'text-success' : 'text-ink-muted'
             )}
           >
-            <Check size={14} aria-hidden="true" className={rule.met ? '' : 'opacity-40'} />
+            <Check size={16} aria-hidden="true" className={rule.met ? '' : 'opacity-40'} />
             {t(`partnerSignup.step5.rules.${rule.key}`)}
           </li>
         ))}

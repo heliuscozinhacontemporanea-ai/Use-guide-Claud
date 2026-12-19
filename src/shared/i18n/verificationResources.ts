@@ -128,8 +128,8 @@ export const verificationPtBR: VerificationTranslation = {
     introProducer:
       'O Use Guide confere o perfil de produtor antes de liberar o selo e a venda de ingressos. O número do documento fica cifrado e só aparece mascarado.',
     close: 'Fechar',
-    loading: 'Carregando a verificação...',
-    retry: 'Tentar novamente',
+    loading: 'Carregando a verificação…',
+    retry: 'Tentar de novo',
   },
   panel: {
     pending: 'Recebemos os documentos. Acompanhe aqui o resultado da análise.',
@@ -159,7 +159,7 @@ export const verificationPtBR: VerificationTranslation = {
     cadastur: 'Cadastur (opcional)',
     cadasturHint: 'Número do registro no Ministério do Turismo, se tiver.',
     submit: 'Enviar para verificação',
-    submitting: 'Enviando...',
+    submitting: 'Enviando…',
     sent: 'Verificação enviada.',
     linkedText:
       'O perfil de produtor usa o documento de um dos seus estabelecimentos e segue a verificação dele.',
@@ -229,7 +229,7 @@ export const verificationPtBR: VerificationTranslation = {
     CRYPTO_UNAVAILABLE: 'A verificação está indisponível no momento. Tente mais tarde.',
     INVALID_DOCUMENT_FILE: 'Arquivo não aceito. Envie JPEG, PNG, WebP ou PDF.',
     IMAGE_TOO_LARGE: 'O arquivo passa de 6 MB. Escolha um arquivo menor.',
-    STORAGE_UNAVAILABLE: 'O armazenamento está indisponível. Tente novamente em instantes.',
-    INTERNAL_ERROR: 'Não foi possível concluir a verificação. Tente novamente.',
+    STORAGE_UNAVAILABLE: 'Não foi possível enviar o documento agora. Tente de novo em instantes.',
+    INTERNAL_ERROR: 'Não foi possível concluir a verificação. Tente de novo.',
   },
 };

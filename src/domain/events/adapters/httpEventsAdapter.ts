@@ -101,7 +101,7 @@ export class HttpEventsAdapter implements EventsPort {
       },
       { requireAuth: true, requireAppCheck: true }
     );
-    await parseJsonOrThrow(response, 'Erro ao cancelar a sessão.');
+    await parseJsonOrThrow(response, 'Não foi possível cancelar a data.');
   }
 
   async postponePartnerEventOccurrence(
@@ -118,7 +118,7 @@ export class HttpEventsAdapter implements EventsPort {
       },
       { requireAuth: true, requireAppCheck: true }
     );
-    await parseJsonOrThrow(response, 'Erro ao adiar a sessão.');
+    await parseJsonOrThrow(response, 'Não foi possível adiar a data.');
   }
 
   async deletePartnerEventOccurrence(eventListingId: string, occurrenceId: string): Promise<void> {

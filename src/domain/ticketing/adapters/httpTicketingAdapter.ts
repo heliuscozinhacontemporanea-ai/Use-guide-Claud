@@ -68,7 +68,7 @@ export class HttpTicketingAdapter implements TicketingPort {
     );
     return parseJsonOrThrow<PublicTicketTypeProjection[]>(
       res,
-      'Não foi possível carregar os ingressos desta sessão.'
+      'Não foi possível carregar os ingressos desta data.'
     );
   }
 

@@ -152,7 +152,7 @@ export class OfflineCheckInService {
   }> {
     const session = await this.port.getOfflineCheckInSessionById(params.sessionId);
     if (!session) {
-      throw new TicketingDomainError('NOT_FOUND', 'Sessão de check-in offline não encontrada.');
+      throw new TicketingDomainError('NOT_FOUND', 'Lista sem internet não encontrada.');
     }
 
     const gate = await resolveGateSync(actor, session.occurrenceId);
@@ -175,7 +175,7 @@ export class OfflineCheckInService {
     if (session.status !== 'active') {
       throw new TicketingDomainError(
         'UNPROCESSABLE_ENTITY',
-        `Sessão offline não está ativa (status: ${session.status}).`
+        'A lista sem internet não está mais ativa.'
       );
     }
 
@@ -230,7 +230,7 @@ export class OfflineCheckInService {
   }> {
     const session = await this.port.getOfflineCheckInSessionById(params.sessionId);
     if (!session) {
-      throw new TicketingDomainError('NOT_FOUND', 'Sessão de check-in offline não encontrada.');
+      throw new TicketingDomainError('NOT_FOUND', 'Lista sem internet não encontrada.');
     }
     await assertCanOperateGate(actor, session.occurrenceId);
     const serverTime = new Date().toISOString();

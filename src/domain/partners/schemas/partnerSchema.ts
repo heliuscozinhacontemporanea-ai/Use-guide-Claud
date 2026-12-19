@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { findContactsInText } from '../../../shared/utils/contactInText';
 import { isBrState } from '../../../shared/utils/timeZones';
-import type { UserSession } from '../../auth';
+import { meetsPasswordPolicy, type UserSession } from '../../auth';
 import { listingSellsThroughApp } from '../utils/listingSells';
 
 // Categoria do primeiro cadastro na inscrição; `producer` cria o perfil de produtor de eventos.
@@ -299,12 +299,7 @@ export const step5SchemaContext = (options: { currentUser?: UserSession | null }
             message: 'partnerSignup.errors.emailInvalid',
           });
         }
-        const pass = data.password || '';
-        const hasLength = pass.length >= 8 && pass.length <= 20;
-        const hasUpper = /[A-Z]/.test(pass);
-        const hasLower = /[a-z]/.test(pass);
-        const hasNum = /\d/.test(pass);
-        if (!hasLength || !hasUpper || !hasLower || !hasNum) {
+        if (!meetsPasswordPolicy(data.password || '')) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['password'],

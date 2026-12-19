@@ -68,18 +68,18 @@ export const ticketSessionsPtBR: TicketSessionsTranslation = {
     entered: 'Entraram',
     enteredOf: '{{entered}} de {{total}}',
     openGate: 'Abrir portaria',
-    postpone: 'Adiar sessão',
-    cancel: 'Cancelar sessão',
+    postpone: 'Adiar data',
+    cancel: 'Cancelar data',
     gateTitle: 'Portaria',
     openGateMode: 'Abrir modo portaria',
     offlineHint:
       'Sem internet, a portaria continua conferindo os QR Codes e envia as entradas quando a conexão voltar.',
-    error: 'Não foi possível carregar a sessão.',
+    error: 'Não foi possível carregar a data.',
   },
-  postpone: 'Adiar sessão',
-  cancel: 'Cancelar sessão',
-  statusPostponed: 'Sessão adiada',
-  statusCanceled: 'Sessão cancelada',
+  postpone: 'Adiar data',
+  cancel: 'Cancelar data',
+  statusPostponed: 'Data adiada',
+  statusCanceled: 'Data cancelada',
   accountNotice:
     'Venda de ingressos pagos indisponível: conclua a configuração financeira do CNPJ do estabelecimento deste evento. Inscrições gratuitas funcionam normalmente.',
   entries: {
@@ -96,25 +96,25 @@ export const ticketSessionsPtBR: TicketSessionsTranslation = {
     method: { qr: 'QR', code: 'Código' },
   },
   postponeDialog: {
-    title: 'Adiar sessão',
+    title: 'Adiar data',
     description:
       'Os ingressos valem na nova data, sem multa para você. Cada comprador é avisado e tem 7 dias para pedir reembolso integral, com a taxa de serviço.',
     newStart: 'Nova data e hora de início',
-    durationKept: 'A duração da sessão continua a mesma.',
+    durationKept: 'A duração continua a mesma.',
     reason: 'Motivo',
     reasonHint: 'Aparece no aviso aos compradores. De 3 a 300 caracteres.',
-    submit: 'Adiar sessão',
+    submit: 'Adiar data',
     invalid: 'Informe uma data futura e o motivo.',
-    done_one: 'Sessão adiada. {{count}} pedido vale na nova data.',
-    done_other: 'Sessão adiada. {{count}} pedidos valem na nova data.',
+    done_one: 'Data adiada. {{count}} pedido vale na nova data.',
+    done_other: 'Data adiada. {{count}} pedidos valem na nova data.',
   },
   cancelDialog: {
-    title: 'Cancelar sessão',
-    noSales: 'Esta sessão não tem ingressos pagos. Cancelar encerra as vendas dela.',
+    title: 'Cancelar data',
+    noSales: 'Esta data não tem ingressos pagos. Cancelar encerra as vendas dela.',
     withSales_one:
-      'Esta sessão tem {{count}} pedido pago. Ele será reembolsado por inteiro, com a taxa de serviço.',
+      'Esta data tem {{count}} pedido pago. Ele será reembolsado por inteiro, com a taxa de serviço.',
     withSales_other:
-      'Esta sessão tem {{count}} pedidos pagos. Todos serão reembolsados por inteiro, com a taxa de serviço.',
+      'Esta data tem {{count}} pedidos pagos. Todos serão reembolsados por inteiro, com a taxa de serviço.',
     penalty:
       'Seu CNPJ paga multa de 20% do valor vendido, com 24 h para pagar em Recebimentos › Dívidas. Depois disso, a multa é descontada dos repasses e as vendas do CNPJ ficam pausadas.',
     forceMajeure:
@@ -122,10 +122,10 @@ export const ticketSessionsPtBR: TicketSessionsTranslation = {
     reason: 'Motivo do cancelamento',
     reasonHint: 'Aparece no aviso aos compradores. De 3 a 300 caracteres.',
     postponeInstead: 'Adiar em vez de cancelar',
-    confirm: 'Cancelar sessão',
+    confirm: 'Cancelar data',
     back: 'Voltar',
     invalid: 'Informe o motivo do cancelamento.',
-    done: 'Sessão cancelada. Os reembolsos foram iniciados.',
+    done: 'Data cancelada. Os reembolsos foram iniciados.',
   },
   failed: 'Não foi possível concluir agora. Tente de novo.',
 };

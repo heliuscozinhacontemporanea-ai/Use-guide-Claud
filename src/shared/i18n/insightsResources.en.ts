@@ -2,7 +2,7 @@ import type { InsightsTranslation } from './insightsResources';
 
 export const insightsEn: InsightsTranslation = {
   reports: {
-    empty: 'No records found for reports',
+    empty: 'No data for this report yet.',
     pickTitle: 'Select an item or event to see its report',
     typeItem: 'Item',
     typeEvent: 'Event',
@@ -10,7 +10,7 @@ export const insightsEn: InsightsTranslation = {
     seeAll: 'See all',
     seeAllLabel: 'See all items and events',
     title: 'Insights report',
-    loading: 'Loading the report...',
+    loading: 'Loading the report…',
     loadError: 'We could not load the report for this item.',
     planRequiredTitle: 'Use Guide Verified plan metrics',
     planRequired:
@@ -40,13 +40,13 @@ export const insightsEn: InsightsTranslation = {
     showAll: 'See all',
     showLess: 'Show less',
     rating: '{{rating}} out of 5 stars',
-    replyPlaceholder: 'Write your reply...',
+    replyPlaceholder: 'Write your reply…',
     replyLabel: 'Reply to the review by {{name}}',
     send: 'Send reply',
     cancel: 'Cancel',
     reply: 'Reply to review',
     none: 'No pending reviews',
-    replyError: 'Could not send the reply.',
+    replyError: 'Could not send the reply. Try again.',
   },
   monthVisits: {
     label: 'Visits this month',
