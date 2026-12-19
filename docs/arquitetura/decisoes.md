@@ -1028,3 +1028,26 @@ Achado do B102: a chave do Maps aceitava 30 APIs do projeto, e a do login aceita
 * Uso real, confirmado pelo responsável em 2026-12-19 depois da mudança: a Explorar carrega (Firestore) e o console abre normalmente. O FCM Registration só é usado quando alguém liga as notificações. A API está nos prints, e a Installations, que vem antes dela, aceita a chave.
 
 Fonte: https://firebase.google.com/docs/projects/api-keys
+
+## D49 — Textos da interface: 7 regras, uma regra de senha e "data" no lugar de "sessão" (aprovada em 2026-12-19)
+
+Revisão dos textos em pt-BR (etapa 1 do frontend-design, filtrada pelo DESIGN.md, que vale sobre o skill). O responsável aprovou os 75 textos propostos, as 7 regras e as decisões C1 a C5. Aplicado em pt-BR, en e fr no mesmo PR.
+
+**Regras (valem para todo texto novo):**
+1. **R1:** "de novo", nunca "novamente" ("Tentar de novo").
+2. **R2:** reticências com o caractere "…", nunca "...".
+3. **R3:** "·" entre dados; vírgula dentro de uma frase. Sem "•" nem " — " como separador.
+4. **R4:** sem exclamação em confirmação. A exclamação fica só nas saudações das mensagens prontas de WhatsApp ("Olá!").
+5. **R5:** "Stripe" só onde dá confiança ou é real para quem lê (o rodapé "Pagamento processado pelo Stripe…", "Pagamento seguro pelo Stripe" e as telas de conta de recebimento do parceiro). Nos textos de espera e de confirmação, "pagamento confirmado".
+6. **R6:** erro diz o que houve e o que fazer (DESIGN.md §13). Quando já há botão de tentar de novo ao lado, o texto não repete.
+7. **R7:** a mesma ação tem o mesmo nome do botão ao aviso final.
+
+**Decisões:**
+* **C1 (opção A):** uma regra de senha em todo o app (Criar conta, Nova senha, Alterar senha e cadastro de parceiro): de 8 a 100 caracteres, com maiúscula, minúscula, número e símbolo. A fonte única é `src/domain/auth/utils/passwordRequirements.ts`. Os schemas de senha do servidor, que não eram usados e tinham uma quarta regra, foram apagados: o backend nunca recebe senha (AGENTS.md §7.7).
+* **C2 (opção B):** a "sessão" de um evento passa a se chamar "data" ("Datas do evento", "Adiar data", "Cancelar data", "Data e hora"). O DESIGN.md não muda. Os textos legais versionados (termos do parceiro e termos da equipe) mantêm a palavra até a próxima versão deles. A "sessão" de login virou "acesso" na Auditoria. Os nomes no código (`EventSession`, `occurrence`) não mudam.
+* **C3 (opção A):** compra cancelada pelo dono aparece como "Cancelado pelo estabelecimento" (vale para ingressos, passeios e entradas).
+* **C4:** o aviso do pagamento de ingressos virou "Pagamento seguro pelo Stripe", sem prometer Pix: o Pix só é oferecido para serviço em até 80 dias (D14), e as formas disponíveis aparecem logo abaixo.
+* **C5:** chaves sem uso apagadas depois de conferido o uso, inclusive por chave dinâmica: `bookings.partner.emptyOffers`, `bookings.partner.actionFailed` e `payment.subscription.actionFailed`.
+
+Ajuste feito na implementação: por causa da C2, o item 50 (`listingDetail.verifiedReviewsText`) ficou "Só quem entrou com ingresso pode avaliar, depois que o evento termina."
+
