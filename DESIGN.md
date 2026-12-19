@@ -310,7 +310,7 @@ Regras ✅:
 
 Metas no p75 do celular: **LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1**. Rotas e modais pesados (mapa, gráficos, checkout Stripe) DEVEM carregar sob demanda (`React.lazy`).
 
-⚠️ O arquivo inicial tem 531 KB comprimidos (antes 993 KB); as telas, o menu, o mapa, o gráfico e os idiomas en/fr já são baixados sob demanda. O que sobra é quase todo Firestore, React e Motion (B46).
+⚠️ A abertura do app baixa 572 KB comprimidos (antes 993 KB), em 39 arquivos; as telas, o menu, o mapa, o gráfico e os idiomas en/fr já são baixados sob demanda. O que sobra é quase todo Firestore, React e Motion, em arquivos de biblioteca próprios (397 KB) que ficam no cache entre um deploy e outro (B46).
 
 ### 10.2. Regras novas
 
@@ -435,7 +435,7 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 |---|---|
 | B25 — tema claro por sobrescritas `!important` (430 usos de `text-white`) | 2.1 |
 | B31, B32 — abas de ingressos e do admin com cores fixas | 2.1 |
-| B46 — arquivo inicial de 531 KB comprimidos (parcial); faltam `zod`, P7 e P13 | P7, P11, P12, P13, P15 |
+| B46 — abertura do app com 572 KB comprimidos (parcial); faltam `zod`, P7 e P13 | P7, P11, P12, P13, P15 |
 | B47 — texto secundário reprova AA no tema claro | P1 |
 | B48 — fontes, tamanhos de texto, raios e ícones fora da escala | P2, P3, P5, P6 |
 | B49 — controles do mapa, `glassmorphism-vibrant` e variáveis que sobram (o `Skeleton` foi resolvido em 2026-11-30) | P8 |
