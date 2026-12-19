@@ -36,12 +36,13 @@ describe('PageLayout', () => {
   it('esmaece ao entrar numa página nova', () => {
     render(tabPage);
     const frame = screen.getByTestId('probe').parentElement as HTMLElement;
-    expect(frame.style.opacity).toBe('0');
+    // O motion 15 escreve 0,001 no lugar de 0 ao montar; na tela é o mesmo que invisível.
+    expect(Number(frame.style.opacity)).toBeLessThan(0.01);
   });
 
   it('na troca de aba pela barra e no voltar arrastando, entra já à vista (DESIGN.md §9.1, P18)', () => {
     render(<InstantPageSwapContext.Provider value>{tabPage}</InstantPageSwapContext.Provider>);
     const frame = screen.getByTestId('probe').parentElement as HTMLElement;
-    expect(frame.style.opacity).not.toBe('0');
+    expect(Number(frame.style.opacity || '1')).toBe(1);
   });
 });
