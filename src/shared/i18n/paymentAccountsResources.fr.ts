@@ -9,8 +9,7 @@ export const paymentAccountsFr: PaymentAccountsTranslation = {
     "Aucun CNPJ vérifié pour l'instant. Faites vérifier un établissement avec un CNPJ pour recevoir des paiements.",
   refresh: 'Actualiser les comptes de versement',
   retry: 'Réessayer',
-  missingKey:
-    "Paiements indisponibles pour le moment : la clé publique Stripe n'est pas configurée.",
+  missingKey: 'Les paiements sont indisponibles pour le moment. Réessayez plus tard.',
   page: {
     title: 'Comptes de versement',
     intro:

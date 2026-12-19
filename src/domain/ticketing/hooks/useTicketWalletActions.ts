@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { createTicketOrderPaymentIntentUseCase } from '../application/usecases/createTicketOrderPaymentIntentUseCase';
 import type { Ticket, TicketOrder, TicketQrPass } from '../types/ticketing';
 import type { useUserTicketsAndOrders } from './useUserTickets';
@@ -28,7 +29,7 @@ export interface ResumingOrder {
 
 /** Ações da carteira: QR assinado, transferência, reembolso e retomada do pagamento. */
 export function useTicketWalletActions(wallet: WalletData) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<WalletFeedback | null>(null);
   const [qrPreview, setQrPreview] = useState<TicketQrPreview | null>(null);
@@ -41,7 +42,7 @@ export function useTicketWalletActions(wallet: WalletData) {
     try {
       await action();
     } catch (err) {
-      setFeedback({ type: 'error', message: err instanceof Error ? err.message : t(fallbackKey) });
+      setFeedback({ type: 'error', message: apiErrorText(err, t(fallbackKey), i18n.language) });
     } finally {
       setBusy(false);
     }

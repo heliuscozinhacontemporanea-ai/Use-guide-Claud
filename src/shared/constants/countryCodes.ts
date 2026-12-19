@@ -1,18 +1,21 @@
-/** DDIs oferecidos no campo de telefone. */
+/**
+ * DDIs oferecidos no campo de telefone. `regions` são códigos ISO 3166-1: o nome do país sai
+ * no idioma ativo por `Intl.DisplayNames` (AGENTS.md §12.3), sem nome escrito no código.
+ */
 export const COUNTRY_CODES = [
-  { code: '+55', name: 'Brasil' },
-  { code: '+1', name: 'EUA/Canadá' },
-  { code: '+351', name: 'Portugal' },
-  { code: '+34', name: 'Espanha' },
-  { code: '+33', name: 'França' },
-  { code: '+44', name: 'Reino Unido' },
-  { code: '+49', name: 'Alemanha' },
-  { code: '+39', name: 'Itália' },
-  { code: '+54', name: 'Argentina' },
-  { code: '+598', name: 'Uruguai' },
-  { code: '+56', name: 'Chile' },
-  { code: '+57', name: 'Colômbia' },
-  { code: '+52', name: 'México' },
-  { code: '+81', name: 'Japão' },
-  { code: '+86', name: 'China' },
+  { code: '+55', regions: ['BR'] },
+  { code: '+1', regions: ['US', 'CA'] },
+  { code: '+351', regions: ['PT'] },
+  { code: '+34', regions: ['ES'] },
+  { code: '+33', regions: ['FR'] },
+  { code: '+44', regions: ['GB'] },
+  { code: '+49', regions: ['DE'] },
+  { code: '+39', regions: ['IT'] },
+  { code: '+54', regions: ['AR'] },
+  { code: '+598', regions: ['UY'] },
+  { code: '+56', regions: ['CL'] },
+  { code: '+57', regions: ['CO'] },
+  { code: '+52', regions: ['MX'] },
+  { code: '+81', regions: ['JP'] },
+  { code: '+86', regions: ['CN'] },
 ] as const;

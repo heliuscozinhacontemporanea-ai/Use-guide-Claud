@@ -92,7 +92,7 @@ export const purchasesPtBR: PurchasesTranslation = {
     refunded: 'Reembolsado',
     refundedAmount: 'Reembolsado {{amount}}',
     notCompleted: 'Pagamento não concluído',
-    canceledByPartner: 'Cancelado pelo organizador',
+    canceledByPartner: 'Cancelado pelo estabelecimento',
   },
   pay: 'Pagar',
   receipt: {
@@ -135,5 +135,5 @@ export const purchasesPtBR: PurchasesTranslation = {
   feedback: {
     canceled: 'Compra cancelada. O reembolso volta para o mesmo meio de pagamento.',
   },
-  errors: { cancel: 'Não foi possível cancelar a compra.' },
+  errors: { cancel: 'Não foi possível cancelar a compra. Tente de novo.' },
 };

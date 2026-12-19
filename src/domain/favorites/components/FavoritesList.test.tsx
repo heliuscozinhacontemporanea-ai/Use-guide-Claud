@@ -74,7 +74,7 @@ describe('FavoritesList', () => {
     ];
 
     render(<FavoritesList />);
-    const removeBtn = screen.getByRole('button', { name: 'Remover Item Teste dos favoritos' });
+    const removeBtn = screen.getByRole('button', { name: 'Tirar Item Teste dos favoritos' });
     fireEvent.click(removeBtn);
     expect(favoritesState.removeFavoriteItem).toHaveBeenCalledWith('item-123');
   });

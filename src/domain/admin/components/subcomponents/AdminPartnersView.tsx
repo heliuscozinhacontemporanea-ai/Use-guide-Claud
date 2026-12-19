@@ -1,13 +1,26 @@
-import { Users, CheckCircle, Clock, Trash2, RefreshCw, Ban } from 'lucide-react';
+import { Ban, CheckCircle, Clock, RefreshCw, Trash2, Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
-import { AdminPartnerSummary } from '../../types/admin';
+import type { AdminPartnerSummary } from '../../types/admin';
 
 const STATUS_BADGE: Record<
   AdminPartnerSummary['status'],
-  { label: string; className: string; icon: typeof Clock }
+  {
+    labelKey: 'adminPanel.partners.statusActive' | 'adminPanel.partners.statusSuspended';
+    className: string;
+    icon: typeof Clock;
+  }
 > = {
-  active: { label: 'Cadastro Ativo', className: 'text-success', icon: CheckCircle },
-  suspended: { label: 'Suspenso', className: 'text-danger', icon: Ban },
+  active: {
+    labelKey: 'adminPanel.partners.statusActive',
+    className: 'text-success',
+    icon: CheckCircle,
+  },
+  suspended: {
+    labelKey: 'adminPanel.partners.statusSuspended',
+    className: 'text-danger',
+    icon: Ban,
+  },
 };
 
 const ROW_BUTTON =
@@ -26,6 +39,7 @@ export function AdminPartnersView({
   onToggleStatus,
   onDeletePartner,
 }: AdminPartnersViewProps) {
+  const { t } = useTranslation();
   if (isLoading) {
     return (
       <div className="py-24 text-center">
@@ -37,9 +51,11 @@ export function AdminPartnersView({
   return (
     <div className="space-y-6" id="partners-view-container">
       <div className="pb-2">
-        <h2 className="text-2xl font-display font-extrabold tracking-tight">Gestão de Parceiros</h2>
+        <h2 className="text-2xl font-display font-extrabold tracking-tight">
+          {t('adminPanel.partners.title')}
+        </h2>
         <p className="text-[10px] text-white/50 uppercase font-black tracking-[0.2em] mt-1">
-          Controle de acessos e estabelecimentos
+          {t('adminPanel.partners.subtitle')}
         </p>
       </div>
 
@@ -59,13 +75,14 @@ export function AdminPartnersView({
                   {partner.businessName}
                 </h4>
                 <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest">
-                  {partner.firstName} {partner.lastName} • {partner.email}
+                  {t('adminPanel.partners.ownerLine', {
+                    name: [partner.firstName, partner.lastName].filter(Boolean).join(' '),
+                    email: partner.email,
+                  })}
                 </p>
                 <div className="flex flex-wrap items-center gap-3 mt-2">
                   <span className="px-2 py-0.5 rounded-md bg-white/5 text-[8px] font-black uppercase text-white/50 border border-white/10">
-                    {partner.listingsCount === 1
-                      ? '1 cadastro'
-                      : `${partner.listingsCount} cadastros`}
+                    {t('adminPanel.partners.listings', { count: partner.listingsCount })}
                   </span>
                   {(() => {
                     const badge = STATUS_BADGE[partner.status];
@@ -74,7 +91,7 @@ export function AdminPartnersView({
                       <div className={cn('flex items-center gap-1', badge.className)}>
                         <StatusIcon size={10} aria-hidden="true" />
                         <span className="text-[8px] font-black uppercase italic">
-                          {badge.label}
+                          {t(badge.labelKey)}
                         </span>
                       </div>
                     );
@@ -95,13 +112,15 @@ export function AdminPartnersView({
                 )}
                 id={`btn-status-${partner.id}`}
               >
-                {partner.status === 'suspended' ? 'Reativar' : 'Suspender'}
+                {partner.status === 'suspended'
+                  ? t('adminPanel.partners.reactivate')
+                  : t('adminPanel.partners.suspend')}
               </button>
 
               <button
                 type="button"
                 onClick={() => onDeletePartner(partner)}
-                aria-label={`Excluir parceiro ${partner.businessName}`}
+                aria-label={t('adminPanel.partners.delete', { name: partner.businessName })}
                 className="w-11 h-11 flex items-center justify-center rounded-xl bg-danger-soft text-danger hover:bg-rose-500 hover:text-on-fill transition-all shadow-lg shadow-rose-500/10 focus-visible:ring-2 focus-visible:ring-teal-400/50"
                 id={`btn-delete-${partner.id}`}
               >
@@ -113,7 +132,7 @@ export function AdminPartnersView({
         {partners.length === 0 && (
           <div className="py-24 text-center border-2 border-dashed border-white/5 rounded-[3rem]">
             <p className="text-[10px] text-white/50 font-black uppercase tracking-widest">
-              Nenhum parceiro cadastrado
+              {t('adminPanel.partners.empty')}
             </p>
           </div>
         )}

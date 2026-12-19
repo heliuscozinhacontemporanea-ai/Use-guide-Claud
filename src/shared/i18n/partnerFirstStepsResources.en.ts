@@ -41,6 +41,6 @@ export const partnerFirstStepsEn: PartnerFirstStepsTranslation = {
   event: {
     title: 'Create your first event',
     done: 'First event created',
-    hint: 'With sessions and ticket batches.',
+    hint: 'With dates and ticket batches.',
   },
 };

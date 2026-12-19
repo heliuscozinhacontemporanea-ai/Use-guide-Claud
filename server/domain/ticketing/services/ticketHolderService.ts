@@ -150,7 +150,7 @@ export class TicketHolderService {
   ): Promise<EventWaitlistEntry> {
     const occurrence = await getEventOccurrenceByIdUseCase(input.occurrenceId);
     if (!occurrence) {
-      throw new TicketingDomainError('NOT_FOUND', 'Sessão do evento não encontrada.');
+      throw new TicketingDomainError('NOT_FOUND', 'Data do evento não encontrada.');
     }
     return this.port.createWaitlistEntry({
       occurrenceId: input.occurrenceId,

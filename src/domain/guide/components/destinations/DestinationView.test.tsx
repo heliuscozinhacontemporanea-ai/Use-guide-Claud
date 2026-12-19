@@ -152,7 +152,7 @@ describe('DestinationView (D37 item 6)', () => {
     catalog = { items: [], loading: false, error: 'explore.loadError', availability: 'error' };
     renderPage('prea');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(retry).toHaveBeenCalledOnce();
     expect(screen.queryByText(/Nenhuma/)).toBeNull();
   });

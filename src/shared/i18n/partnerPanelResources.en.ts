@@ -99,7 +99,7 @@ export const partnerPanelEn: PartnerPanelTranslation = {
     move: 'Move {{name}}. Use the up and down arrows',
     saveError: 'The home screen could not be saved.',
     size: { small: 'Small', large: 'Large' },
-    today: { title: 'Today', description: "Today's time slots and sessions" },
+    today: { title: 'Today', description: "Today's time slots and events" },
     sales_today: {
       title: 'Sales today',
       description: 'Total sold today',
@@ -115,7 +115,7 @@ export const partnerPanelEn: PartnerPanelTranslation = {
     },
     next_event: {
       title: 'Next event',
-      description: 'Tickets sold for the next session',
+      description: 'Tickets sold for the next date',
       sold: '{{sold}} of {{capacity}} sold',
     },
     reviews: {

@@ -130,6 +130,16 @@ export interface TranslationResource {
     retry: string;
     /** Título do estado sem internet (DESIGN.md §8). */
     offline: string;
+    /** Campo de telefone com DDI (`PhoneInputField`). */
+    phone: {
+      countryCode: string;
+      chooseCountry: string;
+      /** Item da lista de países: nome no idioma ativo e o DDI. */
+      countryOption: string;
+      placeholder: string;
+      required: string;
+      invalid: string;
+    };
     /** Selo "Use Guide Verificado" explicado ao toque (D11). */
     seal: {
       label: string;
@@ -262,7 +272,6 @@ export interface TranslationResource {
       cancelRenewal: string;
       resumeRenewal: string;
       confirmCancel: string;
-      actionFailed: string;
       loadFailed: string;
       retry: string;
       changePeriod: string;
@@ -403,11 +412,19 @@ const ptBR: TranslationResource = {
     language: 'Idioma',
     loading: 'Carregando…',
     cancel: 'Cancelar',
-    retry: 'Tentar novamente',
+    retry: 'Tentar de novo',
     offline: 'Sem internet',
     confirm: 'Confirmar',
     close: 'Fechar',
     notificationsArea: 'Avisos',
+    phone: {
+      countryCode: 'Código do país',
+      chooseCountry: 'Escolher o país',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Telefone',
+      required: 'Informe o telefone ou WhatsApp.',
+      invalid: 'Confira o DDD e o número do telefone.',
+    },
     seal: {
       label: 'Ver o que significa o selo Use Guide Verificado',
       title: 'Use Guide Verificado',
@@ -434,7 +451,7 @@ const ptBR: TranslationResource = {
     changeProfilePhoto: 'Alterar foto de perfil',
     uploadingPhoto: 'Enviando a foto…',
     userFallback: 'Usuário',
-    signInOrRegister: 'Entrar ou cadastrar',
+    signInOrRegister: 'Entrar ou criar conta',
     partnerInvite: 'Tem um negócio? <invite>Crie sua conta para anunciar</invite>',
     emailPassword: 'E-mail e senha',
     orUse: 'ou',
@@ -442,10 +459,9 @@ const ptBR: TranslationResource = {
     managementPanel: 'Painel de gestão',
     myPanel: 'Meu painel',
     authErrors: {
-      popupBlocked: 'O navegador bloqueou a janela de login. Libere pop-ups e tente de novo.',
-      unauthorizedDomain:
-        'Este endereço não está autorizado para login. Recarregue a página e tente de novo.',
-      generic: 'Não foi possível entrar com o Google.',
+      popupBlocked: 'O navegador bloqueou a janela do Google. Permita janelas para continuar.',
+      unauthorizedDomain: 'Este endereço não está liberado para entrar. Tente pelo app oficial.',
+      generic: 'Não foi possível entrar com o Google. Tente de novo ou entre com e-mail e senha.',
     },
   },
   navigation: {
@@ -467,48 +483,49 @@ const ptBR: TranslationResource = {
   errors: {
     appCheck: {
       APP_CHECK_REQUIRED:
-        'O servidor recusou o acesso porque este aparelho não foi validado pelo App Check. Recarregue a página; se continuar, o App Check precisa ser configurado.',
-      APP_CHECK_INVALID: 'A validação do App Check falhou. Recarregue a página e tente de novo.',
+        'Não foi possível confirmar este aparelho. Recarregue a página e tente de novo.',
+      APP_CHECK_INVALID:
+        'Não foi possível confirmar este aparelho. Recarregue a página e tente de novo.',
     },
     media: {
       IMAGE_TOO_LARGE: 'A imagem passa de 6 MB. Escolha uma imagem menor.',
       INVALID_IMAGE: 'Formato não suportado. Envie uma imagem JPEG, PNG ou WebP.',
-      UPLOAD_FAILED: 'Não foi possível enviar a imagem. Tente novamente.',
-      STORAGE_UNAVAILABLE:
-        'O armazenamento está indisponível no momento. Tente novamente em instantes.',
+      UPLOAD_FAILED: 'Não foi possível enviar a imagem. Tente de novo.',
+      STORAGE_UNAVAILABLE: 'Não foi possível enviar a imagem agora. Tente de novo em instantes.',
     },
     payment: {
       SUBSCRIPTION_ALREADY_ACTIVE: 'Você já tem uma assinatura ativa.',
       SUBSCRIPTION_NOT_FOUND: 'Nenhuma assinatura ativa encontrada.',
       PLAN_INACTIVE: 'Este plano não está disponível no momento.',
-      VALIDATION_ERROR: 'Dados inválidos. Revise e tente novamente.',
+      VALIDATION_ERROR: 'Algum dado está incorreto. Confira e tente de novo.',
       FORBIDDEN: 'Conclua seu cadastro de parceiro antes de assinar.',
-      BILLING_UNAVAILABLE: 'Pagamentos indisponíveis no momento. Tente novamente em instantes.',
-      PAYMENT_FAILED: 'O pagamento não foi aprovado.',
+      BILLING_UNAVAILABLE: 'Pagamentos indisponíveis no momento. Tente de novo em instantes.',
+      PAYMENT_FAILED:
+        'O pagamento não foi aprovado. Confira os dados ou use outra forma de pagamento.',
       NOT_FOUND: 'Estabelecimento não encontrado.',
       LISTING_PENDING_VERIFICATION:
         'O estabelecimento precisa ser verificado pela equipe antes do plano.',
       PLAN_ALREADY_ACTIVE: 'Este estabelecimento já tem um plano em vigor.',
-      PARTNER_SUSPENDED: 'Sua conta está suspensa.',
+      PARTNER_SUSPENDED: 'Sua conta está suspensa. Fale com o Suporte, em Configurações.',
       SUBSCRIPTION_PAST_DUE: 'Atualize a forma de pagamento antes de trocar o período.',
     },
   },
   payment: {
     checkout: {
-      title: 'Checkout seguro',
-      close: 'Fechar checkout',
+      title: 'Pagamento seguro',
+      close: 'Fechar pagamento',
       totalLabel: 'Total',
-      retry: 'Tentar novamente',
-      preparing: 'Preparando o ambiente seguro do Stripe…',
+      retry: 'Tentar de novo',
+      preparing: 'Preparando o pagamento…',
       processingTitle: 'Pagamento em processamento',
-      processingDescription: 'Estamos aguardando a confirmação do Stripe para liberar seu plano.',
+      processingDescription: 'Aguardando a confirmação do pagamento para ativar seu plano.',
       secureFooter:
         'Pagamento processado pelo Stripe. Os dados do cartão não passam pelo Use Guide.',
       methodLegend: 'Forma de pagamento',
-      methodSubscription: 'Cartão — renovação automática',
+      methodSubscription: 'Cartão, com renovação automática',
       methodSubscriptionHint:
         'Cobrança recorrente no cartão. Cancele quando quiser; o plano vale até o fim do período pago.',
-      methodOneTime: 'Pagamento único — Pix ou cartão',
+      methodOneTime: 'Pagamento único, por Pix ou cartão',
       methodOneTimeHint:
         'Sem renovação automática. Para continuar com o selo, pague de novo ao fim do período.',
       continue: 'Continuar',
@@ -517,9 +534,9 @@ const ptBR: TranslationResource = {
       trialNotice:
         'Seu período atual já está pago. Salve o cartão agora; a primeira cobrança acontece quando esse período terminar.',
       activatingTitle: 'Confirmando sua assinatura',
-      activatingDescription: 'O Stripe está confirmando o pagamento. Isso leva alguns segundos.',
+      activatingDescription: 'Confirmando o pagamento. Isso leva alguns segundos.',
       activationDelayed:
-        'A confirmação está demorando mais que o normal. Seu plano será ativado assim que o Stripe confirmar; você pode fechar esta janela.',
+        'A confirmação está demorando mais que o normal. Seu plano é ativado assim que o pagamento for confirmado; você pode fechar esta janela.',
       successTitle: 'Assinatura ativa',
       successDescription: 'Seu plano {{plan}} está ativo e renova automaticamente.',
     },
@@ -555,9 +572,8 @@ const ptBR: TranslationResource = {
       cancelRenewal: 'Cancelar renovação',
       resumeRenewal: 'Retomar renovação',
       confirmCancel: 'Cancelar a renovação automática? O plano continua ativo até {{date}}.',
-      actionFailed: 'Não foi possível concluir a ação. Tente novamente.',
       loadFailed: 'Não foi possível carregar a assinatura.',
-      retry: 'Tentar novamente',
+      retry: 'Tentar de novo',
       changePeriod: 'Trocar período',
       changeTitle: 'Novo período a partir da próxima renovação',
       changeHint:
@@ -658,10 +674,11 @@ const ptBR: TranslationResource = {
     backHome: 'Voltar ao início',
     checkoutResultMissing: 'Não encontramos o pedido deste pagamento.',
     planPaymentTitle: 'Pagamento do plano em processamento',
-    planPaymentDescription: 'Assim que o Stripe confirmar, o selo aparece na sua área de parceiro.',
+    planPaymentDescription:
+      'Assim que o pagamento for confirmado, o selo aparece na sua área de parceiro.',
     debtPaymentTitle: 'Pagamento da dívida em processamento',
     debtPaymentDescription:
-      'Assim que o Stripe confirmar, a dívida aparece como paga em Recebimentos e as vendas voltam.',
+      'Assim que o pagamento for confirmado, a dívida aparece como paga em Recebimentos e as vendas voltam.',
     openPartnerArea: 'Abrir área do parceiro',
     partnerAreaTitle: 'Área do parceiro',
     partnerLoginRequired: 'Entre na sua conta de parceiro para abrir o painel.',
@@ -700,9 +717,8 @@ const ptBR: TranslationResource = {
     add: 'Salvar nos favoritos',
     remove: 'Tirar dos favoritos',
     emptyTitle: 'Nenhum favorito salvo',
-    emptyDescription:
-      'Você ainda não favoritou nenhum item. Explore o guia e toque no coração para guardar o que gostou.',
-    removeItem: 'Remover {{name}} dos favoritos',
+    emptyDescription: 'Toque no coração de um anúncio para guardar aqui o que você gostou.',
+    removeItem: 'Tirar {{name}} dos favoritos',
   },
 };
 

@@ -6,9 +6,10 @@ export const ticketWalletEn: TicketWalletTranslation = {
   loadError: "Couldn't load your tickets.",
   loading: 'Loading your tickets…',
   tabs: { upcoming: 'Upcoming ({{count}})', past: 'Past ({{count}})' },
-  emptyUpcoming: 'No tickets for upcoming events.',
+  emptyUpcoming: 'No upcoming tickets. Tickets you buy show up here.',
   emptyPast: 'No tickets for past events.',
-  session: 'Session: {{date}}',
+  session: 'Date and time: {{date}}',
+  holderLine: '{{name}} · <email/>',
   code: {
     label: 'Code {{code}}',
     hint: 'Show the QR code at the entrance. If it cannot be read, tell them the code.',
@@ -44,14 +45,14 @@ export const ticketWalletEn: TicketWalletTranslation = {
   resume: { title: 'Complete payment for order #{{id}}', close: 'Close' },
   feedback: {
     qrSwapped: 'QR code replaced. The previous one and the old code no longer work.',
-    refundRequested: 'Refund requested. You will receive it through the same payment method.',
+    refundRequested: 'Ticket given back. The refund goes back to the same payment method.',
     alreadyPaid: 'Your payment was already confirmed. Tickets updated.',
-    paid: 'Payment confirmed and tickets issued!',
+    paid: 'Payment confirmed and tickets issued.',
   },
   errors: {
     qr: 'Could not generate the QR code.',
     qrSwap: 'Could not replace the QR code.',
-    refund: 'Could not request the refund.',
+    refund: 'Could not give back the ticket. Try again.',
     resume: 'Could not resume payment for this order.',
   },
 };

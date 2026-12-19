@@ -16,7 +16,7 @@ import { processTicketRefundApplicationUseCase } from './processTicketRefundAppl
 export async function cancelEventOccurrenceAndRefundApplicationUseCase(
   actor: TicketingActorContext,
   occurrenceId: string,
-  reason = 'Sessão cancelada pela organização.'
+  reason = 'Data cancelada pela organização.'
 ): Promise<{
   occurrence: EventOccurrence;
   refundsInitiated: Refund[];

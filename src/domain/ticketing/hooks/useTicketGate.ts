@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import type { GateCheckInResult } from '../types/ticketing';
 import { verifyAndConsumeOfflineQrToken } from '../utils/offlineTicketVerifier';
 
@@ -12,7 +13,7 @@ export interface GateResult {
 
 type GateInput = { qrToken: string } | { code: string };
 
-// `fetch` sem rede rejeita com TypeError; erro do servidor chega como Error com a mensagem.
+// `fetch` sem rede rejeita com TypeError; erro do servidor chega como `ApiRequestError` com o código.
 function isNetworkFailure(error: unknown): boolean {
   return !navigator.onLine || error instanceof TypeError;
 }
@@ -30,7 +31,7 @@ export function useTicketGate({
   performCheckIn: (occurrenceId: string, input: GateInput) => Promise<GateCheckInResult>;
   onOfflineRecorded: () => Promise<void> | void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<GateResult | null>(null);
 
@@ -71,11 +72,11 @@ export function useTicketGate({
         if (isNetworkFailure(error)) return offline(input);
         return {
           tone: 'danger',
-          message: error instanceof Error && error.message ? error.message : t('ticketGate.failed'),
+          message: apiErrorText(error, t('ticketGate.failed'), i18n.language),
         };
       }
     },
-    [occurrenceId, offline, performCheckIn, t]
+    [i18n.language, occurrenceId, offline, performCheckIn, t]
   );
 
   const submit = useCallback(

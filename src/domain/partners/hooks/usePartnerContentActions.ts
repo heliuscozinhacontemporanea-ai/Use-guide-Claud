@@ -106,10 +106,9 @@ export function usePartnerContentActions({
         return false;
       }
       const sessions = isEditing.sessions ?? [];
-      // TODO: B69 — a validação das sessões (domínio events) ainda devolve a frase em português.
-      const sessionsError = validateEventSessions(sessions);
-      if (sessionsError) {
-        showToast(sessionsError, 'error');
+      const sessionsIssue = validateEventSessions(sessions);
+      if (sessionsIssue) {
+        showToast(t(sessionsIssue.key, { n: 'n' in sessionsIssue ? sessionsIssue.n : 0 }), 'error');
         return false;
       }
       const { date, endDate } = eventDateRangeFromSessions(sessions);

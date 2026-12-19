@@ -94,7 +94,6 @@ export interface BookingsTranslation {
     listingOffersCount_one: string;
     listingOffersCount_other: string;
     listingOffersNone: string;
-    emptyOffers: string;
     loading: string;
     loadError: string;
     retry: string;
@@ -106,7 +105,6 @@ export interface BookingsTranslation {
     viewBookings: string;
     coupons: string;
     confirmArchive: string;
-    actionFailed: string;
     stripeRequired: string;
     publishNeedsStripe: string;
     stripeRequiredSome: string;
@@ -321,7 +319,7 @@ export const bookingsPtBR: BookingsTranslation = {
     panelTitle: 'Reservar',
     loading: 'Carregando disponibilidade…',
     loadError: 'Não foi possível carregar a disponibilidade.',
-    retry: 'Tentar novamente',
+    retry: 'Tentar de novo',
     duration: 'Duração: {{minutes}} min',
     choose: 'Escolha',
     today: 'Hoje',
@@ -338,7 +336,7 @@ export const bookingsPtBR: BookingsTranslation = {
     tabsLabel: 'Reservas',
     upcomingTab: 'Próximas ({{count}})',
     pastTab: 'Anteriores ({{count}})',
-    emptyUpcoming: 'Nenhuma reserva por vir.',
+    emptyUpcoming: 'Nenhuma reserva por vir. As reservas que você fizer aparecem aqui.',
     emptyPast: 'Nenhuma reserva anterior.',
     refundedAmount: 'Reembolsado {{amount}}',
     chooseSlot: 'Escolha o horário',
@@ -401,10 +399,9 @@ export const bookingsPtBR: BookingsTranslation = {
     listingOffersCount_one: '{{count}} oferta à venda',
     listingOffersCount_other: '{{count}} ofertas à venda',
     listingOffersNone: 'Nenhuma oferta à venda ainda',
-    emptyOffers: 'Nenhuma oferta para este item.',
     loading: 'Carregando ofertas…',
     loadError: 'Não foi possível carregar as ofertas.',
-    retry: 'Tentar novamente',
+    retry: 'Tentar de novo',
     publish: 'Publicar',
     pause: 'Pausar',
     archive: 'Arquivar',
@@ -413,7 +410,6 @@ export const bookingsPtBR: BookingsTranslation = {
     viewBookings: 'Reservas',
     coupons: 'Cupons',
     confirmArchive: 'Arquivar esta oferta? Ela sai do site e não pode ser reaberta.',
-    actionFailed: 'Não foi possível concluir a ação.',
     stripeRequired: 'Para vender reservas, conclua a configuração financeira da sua conta.',
     publishNeedsStripe:
       'Conclua a configuração financeira do CNPJ deste estabelecimento para publicar.',
@@ -579,10 +575,10 @@ export const bookingsPtBR: BookingsTranslation = {
     disputed: 'Em disputa',
   },
   errors: {
-    VALIDATION_ERROR: 'Dados inválidos. Revise e tente novamente.',
+    VALIDATION_ERROR: 'Algum dado está incorreto. Confira e tente de novo.',
     FORBIDDEN: 'Você não tem permissão para esta ação.',
     EMAIL_NOT_VERIFIED: 'Confirme seu e-mail antes de reservar.',
-    NOT_FOUND: 'Não encontrado.',
+    NOT_FOUND: 'Não encontramos esta reserva ou horário. Pode ter sido cancelado.',
     SLOT_UNAVAILABLE: 'Este horário não está mais disponível.',
     INSUFFICIENT_CAPACITY: 'Não há vagas suficientes neste horário.',
     INVALID_TRANSITION: 'Esta mudança não é permitida agora.',
@@ -609,7 +605,7 @@ export const bookingsPtBR: BookingsTranslation = {
       'O contato fica disponível só com a reserva confirmada, até o fim do serviço.',
     CONTACT_IN_TEXT:
       'Tire telefone, e-mail, links, @ e chave Pix do texto. O contato com o cliente acontece depois da compra, pelo pedido.',
-    INTERNAL_ERROR: 'Algo deu errado. Tente novamente em instantes.',
+    INTERNAL_ERROR: 'Não foi possível concluir agora. Tente de novo em instantes.',
     PROMO_INVALID: 'Cupom inválido para esta oferta.',
     PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',
     PROMO_EXPIRED: 'Este cupom já encerrou.',

@@ -31,3 +31,4 @@ export {
   planEventSessionChanges,
   validateEventSessions,
 } from './utils/eventSessions';
+export type { EventSessionsIssue } from './utils/eventSessions';

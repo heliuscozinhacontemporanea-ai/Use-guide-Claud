@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { checkInTicketUseCase } from '../application/usecases/checkInTicketUseCase';
 import { getEventSalesAnalyticsUseCase } from '../application/usecases/getEventSalesAnalyticsUseCase';
 import { listEventCheckInsUseCase } from '../application/usecases/listEventCheckInsUseCase';
@@ -41,11 +42,7 @@ export function usePartnerEventSales(
       setRefunds(loadedRefunds);
     } catch (err) {
       console.error('[usePartnerEventSales]', err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível carregar os relatórios de vendas do evento.'
-      );
+      setError(stableErrorCode(err));
     } finally {
       setLoading(false);
     }

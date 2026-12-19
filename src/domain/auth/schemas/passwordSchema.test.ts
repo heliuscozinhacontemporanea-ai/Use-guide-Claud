@@ -19,6 +19,15 @@ describe('passwordSchema', () => {
     }
   });
 
+  it('rejects passwords longer than 100 characters', () => {
+    expect(passwordSchema.safeParse(`Aa1!${'a'.repeat(96)}`).success).toBe(true);
+    const result = passwordSchema.safeParse(`Aa1!${'a'.repeat(97)}`);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('auth.validation.passwordMax');
+    }
+  });
+
   it('rejects passwords without uppercase letters', () => {
     const result = passwordSchema.safeParse('weakpass1!');
     expect(result.success).toBe(false);

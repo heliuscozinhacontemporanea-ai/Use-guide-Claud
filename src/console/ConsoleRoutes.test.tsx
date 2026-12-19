@@ -151,7 +151,7 @@ describe('Rotas do console por fase da sessão (D44)', () => {
     expect(path()).toBe('/');
   });
 
-  it('sem internet ao carregar a pessoa: "Sem internet" e "Tentar novamente" relê', async () => {
+  it('sem internet ao carregar a pessoa: "Sem internet" e "Tentar de novo" relê', async () => {
     fakes.session.account = signedInStaffAccount();
     fakes.api.failNext('getMe', 'NETWORK');
     renderAt('/');
@@ -160,7 +160,7 @@ describe('Rotas do console por fase da sessão (D44)', () => {
       screen.getByText('Sem internet. Confira a conexão e tente de novo.')
     ).toBeInTheDocument();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     });
     expect(await screen.findByText('Antes de começar')).toBeInTheDocument();
   });

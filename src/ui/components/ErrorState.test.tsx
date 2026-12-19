@@ -22,7 +22,7 @@ describe('ErrorState', () => {
     const alert = screen.getByRole('alert');
     expect(alert).toHaveClass('rounded-card');
     expect(alert.className).not.toMatch(/rounded-\[|white\/|amber|teal/);
-    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toHaveAttribute(
       'type',
       'button'
     );

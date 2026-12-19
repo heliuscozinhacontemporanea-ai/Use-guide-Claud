@@ -1,14 +1,6 @@
 // Anúncio em tela cheia (aprovado em 2026-11-10): seções que variam por categoria.
 export type ListingCategoryId =
-  | 'restaurant'
-  | 'sight'
-  | 'tour'
-  | 'transfer'
-  | 'rental'
-  | 'hotel'
-  | 'tips'
-  | 'producer'
-  | 'event';
+  'restaurant' | 'sight' | 'tour' | 'transfer' | 'rental' | 'hotel' | 'tips' | 'producer' | 'event';
 
 export interface ListingDetailTranslation {
   whatsapp: string;
@@ -56,8 +48,7 @@ export const listingDetailPtBR: ListingDetailTranslation = {
   eventDate: 'Data',
   included: 'O que está incluído',
   verifiedReviewsTitle: 'Avaliações verificadas',
-  verifiedReviewsText:
-    'Só quem teve ingresso e fez check-in pode avaliar a sessão, depois que ela termina.',
+  verifiedReviewsText: 'Só quem entrou com ingresso pode avaliar, depois que o evento termina.',
   openNow: 'Aberto agora',
   closedNow: 'Fechado agora',
   closedToday: 'Fechado hoje',
@@ -95,5 +86,5 @@ export const listingDetailPtBR: ListingDetailTranslation = {
     event: 'evento',
   },
   photoAlt: '{{name}}, foto {{index}} de {{count}}',
-  entry: { free: 'Entrada gratuita', tickets: 'Ingressos' },
+  entry: { free: 'Entrada grátis', tickets: 'Ingressos' },
 };

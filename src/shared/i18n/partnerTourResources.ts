@@ -83,7 +83,7 @@ export const partnerTourPtBR: PartnerTourTranslation = {
     },
     'agenda-day': {
       title: 'O dia',
-      text: 'Toque num horário ou numa sessão para ver quem vem, o código e a portaria.',
+      text: 'Toque num horário ou num evento para ver quem vem, o código e a portaria.',
     },
     'catalog-kinds': {
       title: 'Seus anúncios',

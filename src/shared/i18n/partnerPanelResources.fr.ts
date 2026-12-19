@@ -100,7 +100,7 @@ export const partnerPanelFr: PartnerPanelTranslation = {
     move: 'Déplacer {{name}}. Utilisez les flèches haut et bas',
     saveError: 'Impossible d’enregistrer l’accueil.',
     size: { small: 'Petite', large: 'Grande' },
-    today: { title: 'Aujourd’hui', description: 'Créneaux et séances du jour' },
+    today: { title: 'Aujourd’hui', description: 'Créneaux et événements du jour' },
     sales_today: {
       title: 'Ventes du jour',
       description: 'Total vendu aujourd’hui',
@@ -116,7 +116,7 @@ export const partnerPanelFr: PartnerPanelTranslation = {
     },
     next_event: {
       title: 'Prochain événement',
-      description: 'Billets vendus pour la prochaine séance',
+      description: 'Billets vendus pour la prochaine date',
       sold: '{{sold}} sur {{capacity}} vendus',
     },
     reviews: {

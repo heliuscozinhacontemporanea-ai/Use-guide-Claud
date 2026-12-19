@@ -22,7 +22,7 @@ export const gateStaffEn: GateStaffTranslation = {
   sheet: {
     title: 'Invite to the gate',
     where: 'Where',
-    eventHint: 'Event · all sessions',
+    eventHint: 'Event · all dates',
     placeHint: 'Attraction · all entry times',
     who: 'Who',
     searchPlaceholder: 'Username',
@@ -66,7 +66,7 @@ export const gateStaffEn: GateStaffTranslation = {
     inviteFrom: '{{business}} invited you to check people in at {{event}}.',
     inviteGeneric: 'You were invited to check people in at {{event}}.',
     inviteScan: 'You will scan the QR code or enter the ticket code.',
-    inviteWhen: 'The gate opens before each session or time slot, here in the app, under Gate.',
+    inviteWhen: 'The gate opens before each event or time slot, here in the app, under Gate.',
     inviteLog: 'Every entry you check in is logged with your @.',
     sessions_one: '{{first}}',
     sessions_other: '{{first}} and {{count}} more',

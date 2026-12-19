@@ -46,7 +46,7 @@ export const partnerTourFr: PartnerTourTranslation = {
     },
     'agenda-day': {
       title: 'La journée',
-      text: 'Touchez un créneau ou une séance pour voir qui vient, le code et l’accueil.',
+      text: 'Touchez un créneau ou un événement pour voir qui vient, le code et l’accueil.',
     },
     'catalog-kinds': {
       title: 'Vos annonces',

@@ -39,10 +39,10 @@ export const authFr: AuthTranslation = {
     google: 'Continuer avec Google',
     googleLogo: 'Google',
     noAccount: 'Pas encore de compte ?',
-    signUp: 'S’inscrire',
+    signUp: 'Créer un compte',
   },
   register: {
-    submit: 'S’inscrire',
+    submit: 'Créer un compte',
     hasAccount: 'Vous avez déjà un compte ?',
     login: 'Se connecter',
   },
@@ -50,7 +50,7 @@ export const authFr: AuthTranslation = {
     title: 'Récupérer le mot de passe',
     back: 'Retour à la connexion',
     submit: 'Envoyer le lien',
-    sentTitle: 'Instructions envoyées',
+    sentTitle: 'Lien envoyé',
     sentText:
       'Si cet e-mail a un compte, vous recevrez un lien pour réinitialiser le mot de passe. Vérifiez votre boîte de réception et vos spams.',
     backToLogin: 'Retour à la connexion',
@@ -61,7 +61,7 @@ export const authFr: AuthTranslation = {
     requestNew: 'Demander un nouveau lien',
     backHome: 'Retour à l’accueil',
     successTitle: 'Mot de passe réinitialisé',
-    successText: 'Votre mot de passe a été réinitialisé.',
+    successText: 'Connectez-vous avec le nouveau mot de passe.',
     redirect_one: 'Retour à la connexion dans {{count}} seconde…',
     redirect_other: 'Retour à la connexion dans {{count}} secondes…',
     loginNow: 'Se connecter maintenant',
@@ -72,7 +72,7 @@ export const authFr: AuthTranslation = {
     upper: 'Une majuscule',
     lower: 'Une minuscule',
     number: 'Un chiffre',
-    special: 'Un caractère spécial',
+    special: 'Un symbole',
     length: 'Au moins 8 caractères',
   },
   validation: {
@@ -91,26 +91,28 @@ export const authFr: AuthTranslation = {
     passwordUpper: 'Le mot de passe doit avoir une majuscule.',
     passwordLower: 'Le mot de passe doit avoir une minuscule.',
     passwordNumber: 'Le mot de passe doit avoir un chiffre.',
-    passwordSpecial: 'Le mot de passe doit avoir un caractère spécial.',
+    passwordSpecial: 'Le mot de passe doit avoir un symbole.',
   },
   errors: {
     wrongCredentials: 'E-mail ou mot de passe incorrect.',
     emailInUse: 'Cet e-mail a déjà un compte.',
-    weakPassword: 'Ce mot de passe est trop faible.',
+    weakPassword:
+      'Le mot de passe doit avoir de 8 à 100 caractères, avec majuscule, minuscule, chiffre et symbole.',
     invalidEmail: 'Vérifiez le format de l’e-mail.',
     tooManyRequests: 'Trop de tentatives d’affilée. Patientez un instant.',
     popupBlocked:
       'Le navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pour continuer.',
-    accountExists: 'Cet e-mail a déjà un compte avec un autre moyen de connexion.',
+    accountExists:
+      'Cet e-mail a déjà un compte avec un autre moyen de connexion. Utilisez celui choisi à l’inscription.',
     unauthorizedDomain:
       'Cette adresse n’est pas autorisée à se connecter. Essayez l’app officielle.',
     network: 'Pas de connexion. Vérifiez internet et réessayez.',
     recentLogin: 'Par sécurité, reconnectez-vous pour continuer.',
     generic: 'Impossible de vous connecter pour le moment. Réessayez.',
     recoveryFailed: 'Impossible d’envoyer l’e-mail de récupération. Réessayez.',
-    invalidLink: 'Lien de récupération invalide.',
+    invalidLink: 'Ce lien ne fonctionne pas. Demandez-en un nouveau.',
     expiredLink: 'Ce lien a expiré ou a déjà été utilisé.',
-    missingCode: 'Lien de récupération incomplet.',
+    missingCode: 'Ce lien est incomplet. Rouvrez-le depuis l’e-mail ou demandez-en un nouveau.',
     saveFailed: 'Impossible d’enregistrer le nouveau mot de passe. Réessayez.',
   },
 };

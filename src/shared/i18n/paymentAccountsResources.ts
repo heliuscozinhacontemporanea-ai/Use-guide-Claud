@@ -50,8 +50,7 @@ export const paymentAccountsPtBR: PaymentAccountsTranslation = {
     'Nenhum CNPJ verificado ainda. Verifique um estabelecimento com CNPJ para receber pagamentos.',
   refresh: 'Atualizar contas de recebimento',
   retry: 'Tentar de novo',
-  missingKey:
-    'Pagamentos indisponíveis no momento: a chave pública do Stripe não está configurada.',
+  missingKey: 'Os pagamentos estão indisponíveis no momento. Tente de novo mais tarde.',
   page: {
     title: 'Contas de recebimento',
     intro:

@@ -60,20 +60,22 @@ export const ticketGatePtBR: TicketGateTranslation = {
   cameraDenied: 'Sem acesso à câmera. Digite o código que aparece abaixo do QR.',
   codeLabel: 'Código do ingresso',
   character: 'Caractere {{n}} de {{total}}',
-  submit: 'Confirmar check-in',
+  submit: 'Liberar entrada',
   success: 'Entrada liberada: {{name}} · {{type}}.',
   holderFallback: 'Ingresso válido',
-  failed: 'Não foi possível validar o ingresso.',
+  failed: 'Não foi possível validar o ingresso. Tente de novo.',
   codeNeedsInternet: 'Sem internet o código não vale. Leia o QR Code.',
   offlineSaved:
     'QR válido, conferido sem internet. A entrada será enviada quando a conexão voltar.',
   offline: {
-    notPrepared: 'Sem internet e sem sessão preparada: prepare o check-in sem internet antes.',
-    sessionExpired: 'A sessão sem internet venceu. Conecte-se e prepare de novo.',
+    notPrepared:
+      'Sem internet e sem a lista no aparelho. Quando tiver sinal, toque em Preparar sem internet.',
+    sessionExpired:
+      'A lista guardada no aparelho venceu. Quando tiver sinal, toque em Atualizar lista.',
     format: 'Este QR não é um ingresso do Use Guide.',
     signature: 'QR adulterado ou falso.',
     expired: 'Este QR venceu.',
-    otherSession: 'Este ingresso é de outra sessão do evento.',
+    otherSession: 'Este ingresso é de outra data do evento.',
     notInManifest: 'Ingresso já usado ou cancelado.',
     revoked: 'Este QR foi substituído (ingresso transferido).',
     used: 'Este ingresso já entrou por este aparelho.',

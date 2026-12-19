@@ -31,6 +31,9 @@ export interface TicketLotsTranslation {
   remove: string;
   empty: string;
   loading: string;
+  /** Botão de cada data no gerenciador: data e hora e a capacidade. */
+  occurrenceChip_one: string;
+  occurrenceChip_other: string;
   created: string;
   createError: string;
   archived: string;
@@ -79,8 +82,10 @@ export const ticketLotsPtBR: TicketLotsTranslation = {
   pause: 'Pausar',
   resume: 'Reativar',
   remove: 'Remover o lote {{name}}',
-  empty: 'Esta sessão ainda não tem lotes.',
+  empty: 'Esta data ainda não tem lotes.',
   loading: 'Carregando os lotes…',
+  occurrenceChip_one: '{{date}} · até {{count}} pessoa',
+  occurrenceChip_other: '{{date}} · até {{count}} pessoas',
   created: 'Lote criado.',
   createError: 'Não foi possível criar o lote.',
   archived: 'Lote arquivado: ele já tem vendas.',

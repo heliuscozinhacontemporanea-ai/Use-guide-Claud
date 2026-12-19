@@ -269,7 +269,7 @@ export const partnerPanelPtBR: PartnerPanelTranslation = {
     move: 'Mover {{name}}. Use as setas para cima e para baixo',
     saveError: 'Não foi possível salvar o início.',
     size: { small: 'Pequeno', large: 'Grande' },
-    today: { title: 'Hoje', description: 'Horários e sessões de hoje' },
+    today: { title: 'Hoje', description: 'Horários e eventos de hoje' },
     sales_today: {
       title: 'Vendas de hoje',
       description: 'Total vendido hoje',
@@ -285,7 +285,7 @@ export const partnerPanelPtBR: PartnerPanelTranslation = {
     },
     next_event: {
       title: 'Próximo evento',
-      description: 'Ingressos vendidos da próxima sessão',
+      description: 'Ingressos vendidos da próxima data',
       sold: '{{sold}} de {{capacity}} vendidos',
     },
     reviews: {

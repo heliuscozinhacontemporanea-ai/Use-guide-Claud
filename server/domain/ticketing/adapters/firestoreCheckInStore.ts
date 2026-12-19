@@ -42,7 +42,7 @@ export class FirestoreCheckInStore {
       if (ticket.occurrenceId !== params.occurrenceId) {
         throw new TicketingDomainError(
           'UNPROCESSABLE_ENTITY',
-          'Este ingresso pertence a outra sessão/ocorrência do evento.'
+          'Este ingresso é de outra data do evento.'
         );
       }
 

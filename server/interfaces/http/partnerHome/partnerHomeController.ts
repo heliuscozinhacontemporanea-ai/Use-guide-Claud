@@ -207,7 +207,7 @@ export class PartnerHomeController {
   static async listSessionEntries(req: AuthenticatedRequest, res: Response): Promise<Response> {
     if (!req.user?.uid) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
     const params = PartnerSessionParamsSchema.safeParse(req.params);
-    if (!params.success) return sendError(res, 400, 'VALIDATION_ERROR', 'Sessão inválida.');
+    if (!params.success) return sendError(res, 400, 'VALIDATION_ERROR', 'Data inválida.');
     try {
       const data = await listPartnerSessionEntriesApplicationUseCase(
         req.user.uid,

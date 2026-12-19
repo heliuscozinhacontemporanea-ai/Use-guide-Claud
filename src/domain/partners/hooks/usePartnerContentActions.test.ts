@@ -89,14 +89,14 @@ describe('usePartnerContentActions', () => {
     expect(m.toast).toHaveBeenCalledWith('Adicione ao menos uma foto.', 'error');
   });
 
-  it('sessões ainda carregando: não grava', async () => {
+  it('datas ainda carregando: não grava', async () => {
     const { result } = setup();
     await act(async () => {
       await result.current.handleSaveEvent({ ...loaded, sessionsLoadState: 'loading' });
     });
     expect(m.update).not.toHaveBeenCalled();
     expect(m.toast).toHaveBeenCalledWith(
-      'Aguarde as sessões do evento carregarem para salvar.',
+      'Aguarde as datas do evento carregarem para salvar.',
       'error'
     );
   });
@@ -119,12 +119,12 @@ describe('usePartnerContentActions', () => {
     );
   });
 
-  it('sessão vendida removida ou com data mudada: a mensagem diz o que fazer', async () => {
+  it('data vendida removida ou com horário mudado: a mensagem diz o que fazer', async () => {
     m.update.mockResolvedValue(undefined);
     const { result } = setup();
     for (const [code, text] of [
       ['SESSION_HAS_SALES', /não foi excluída/],
-      ['SESSION_DATE_LOCKED', /Use Adiar na folha da sessão/],
+      ['SESSION_DATE_LOCKED', /Use Adiar data, na folha dela/],
       ['CAPACITY_BELOW_SOLD', /abaixo dos ingressos vendidos/],
     ] as const) {
       m.sessions.mockRejectedValueOnce(new Error(code));

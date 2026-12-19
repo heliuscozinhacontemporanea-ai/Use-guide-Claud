@@ -46,7 +46,7 @@ export const partnerTourEn: PartnerTourTranslation = {
     },
     'agenda-day': {
       title: 'The day',
-      text: 'Tap a time slot or a session to see who is coming, the code and the gate.',
+      text: 'Tap a time slot or an event to see who is coming, the code and the gate.',
     },
     'catalog-kinds': {
       title: 'Your listings',

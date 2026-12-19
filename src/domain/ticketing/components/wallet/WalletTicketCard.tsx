@@ -1,10 +1,11 @@
 import { QrCode, Send, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import { PLATFORM_TIME_ZONE } from '../../../../shared/utils/timeZones';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
+import { EmailText } from '../../../../ui/components/EmailText';
 import { GlassCard } from '../../../../ui/components/GlassCard';
 import { TextButton } from '../../../../ui/components/TextButton';
 import type { TicketQrPreview } from '../../hooks/useTicketWalletActions';
@@ -57,8 +58,12 @@ export function WalletTicketCard({
           <h4 className="text-sm font-bold text-ink break-words">
             {ticket.eventSnapshot?.title || ticket.holderName}
           </h4>
-          <p className="text-xs text-ink/70 break-all">
-            {ticket.holderName} • {ticket.holderEmail}
+          <p className="text-xs text-ink/70 break-words">
+            <Trans
+              i18nKey="ticketWallet.holderLine"
+              values={{ name: ticket.holderName }}
+              components={{ email: <EmailText email={ticket.holderEmail} /> }}
+            />
           </p>
           {startsAt && (
             <p className="text-xs text-ink/70 mt-0.5">

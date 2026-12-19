@@ -38,22 +38,22 @@ describe('SessionActions (D14, D16)', () => {
         onChanged={onChanged}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar sessão' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar data' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/4 pedidos pagos/)).toBeTruthy();
     expect(within(dialog).getByText(/multa de 20% do valor vendido/)).toBeTruthy();
     expect(within(dialog).getByRole('button', { name: 'Adiar em vez de cancelar' })).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar sessão' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar data' }));
     expect(await within(dialog).findByText('Informe o motivo do cancelamento.')).toBeTruthy();
     expect(m.cancel).not.toHaveBeenCalled();
     fireEvent.change(within(dialog).getByLabelText('Motivo do cancelamento'), {
       target: { value: 'Interdição da praia' },
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar sessão' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar data' }));
     await waitFor(() =>
       expect(m.cancel).toHaveBeenCalledWith('ev-1', 'occ-1', 'Interdição da praia')
     );
-    expect(onChanged).toHaveBeenCalledWith('Sessão cancelada. Os reembolsos foram iniciados.');
+    expect(onChanged).toHaveBeenCalledWith('Data cancelada. Os reembolsos foram iniciados.');
   });
 
   it('adiar mantém a duração e converte a hora de Fortaleza', async () => {
@@ -66,13 +66,13 @@ describe('SessionActions (D14, D16)', () => {
         onChanged={vi.fn()}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Adiar sessão' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adiar data' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('Nova data e hora de início'), {
       target: { value: '2099-12-27T19:00' },
     });
     fireEvent.change(within(dialog).getByLabelText('Motivo'), { target: { value: 'Chuva forte' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Adiar sessão' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Adiar data' }));
     await waitFor(() =>
       expect(m.postpone).toHaveBeenCalledWith('ev-1', 'occ-1', {
         startsAt: '2099-12-27T22:00:00.000Z',
@@ -82,7 +82,7 @@ describe('SessionActions (D14, D16)', () => {
     );
   });
 
-  it('sessão adiada não mostra as ações, só o status', () => {
+  it('data adiada não mostra as ações, só o status', () => {
     render(
       <SessionActions
         eventListingId="ev-1"
@@ -91,7 +91,7 @@ describe('SessionActions (D14, D16)', () => {
         onChanged={vi.fn()}
       />
     );
-    expect(screen.getByText('Sessão adiada')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Cancelar sessão' })).toBeNull();
+    expect(screen.getByText('Data adiada')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancelar data' })).toBeNull();
   });
 });

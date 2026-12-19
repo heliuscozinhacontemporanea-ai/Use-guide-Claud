@@ -115,6 +115,14 @@ export const fr: TranslationResource = {
     confirm: 'Confirmer',
     close: 'Fermer',
     notificationsArea: 'Notifications',
+    phone: {
+      countryCode: 'Indicatif du pays',
+      chooseCountry: 'Choisir le pays',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Téléphone',
+      required: 'Indiquez votre téléphone ou WhatsApp.',
+      invalid: 'Vérifiez l’indicatif et le numéro de téléphone.',
+    },
     seal: {
       label: 'Voir ce que signifie le badge Use Guide Vérifié',
       title: 'Use Guide Vérifié',
@@ -140,7 +148,7 @@ export const fr: TranslationResource = {
     changeProfilePhoto: 'Changer la photo de profil',
     uploadingPhoto: 'Envoi de la photo…',
     userFallback: 'Utilisateur',
-    signInOrRegister: 'Se connecter ou s’inscrire',
+    signInOrRegister: 'Se connecter ou créer un compte',
     partnerInvite:
       'Vous avez un établissement ? <invite>Créez votre compte pour l’annoncer</invite>',
     emailPassword: 'E-mail et mot de passe',
@@ -150,10 +158,11 @@ export const fr: TranslationResource = {
     myPanel: 'Mon panneau',
     authErrors: {
       popupBlocked:
-        'Le navigateur a bloqué la fenêtre de connexion. Autorisez les pop-ups et réessayez.',
+        'Le navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pour continuer.',
       unauthorizedDomain:
-        'Cette adresse n’est pas autorisée pour la connexion. Rechargez la page et réessayez.',
-      generic: 'Impossible de se connecter avec Google.',
+        'Cette adresse n’est pas autorisée à se connecter. Essayez l’app officielle.',
+      generic:
+        'Impossible de se connecter avec Google. Réessayez ou connectez-vous avec e-mail et mot de passe.',
     },
   },
   navigation: {
@@ -174,30 +183,30 @@ export const fr: TranslationResource = {
   },
   errors: {
     appCheck: {
-      APP_CHECK_REQUIRED:
-        'Le serveur a refusé l’accès car cet appareil n’a pas été validé par App Check. Rechargez la page ; si cela continue, App Check doit être configuré.',
-      APP_CHECK_INVALID: 'La validation App Check a échoué. Rechargez la page et réessayez.',
+      APP_CHECK_REQUIRED: 'Impossible de vérifier cet appareil. Rechargez la page et réessayez.',
+      APP_CHECK_INVALID: 'Impossible de vérifier cet appareil. Rechargez la page et réessayez.',
     },
     media: {
       IMAGE_TOO_LARGE: "L'image dépasse 6 Mo. Choisissez une image plus légère.",
       INVALID_IMAGE: 'Format non pris en charge. Envoyez une image JPEG, PNG ou WebP.',
-      UPLOAD_FAILED: "Impossible d'envoyer l'image. Veuillez réessayer.",
+      UPLOAD_FAILED: 'Impossible d’envoyer l’image. Réessayez.',
       STORAGE_UNAVAILABLE:
-        'Le stockage est indisponible pour le moment. Réessayez dans un instant.',
+        'Impossible d’envoyer l’image pour le moment. Réessayez dans un instant.',
     },
     payment: {
       SUBSCRIPTION_ALREADY_ACTIVE: 'Vous avez déjà un abonnement actif.',
       SUBSCRIPTION_NOT_FOUND: 'Aucun abonnement actif trouvé.',
       PLAN_INACTIVE: 'Ce forfait n’est pas disponible pour le moment.',
-      VALIDATION_ERROR: 'Données invalides. Vérifiez et réessayez.',
+      VALIDATION_ERROR: 'Une information est incorrecte. Vérifiez et réessayez.',
       FORBIDDEN: 'Terminez votre inscription de partenaire avant de vous abonner.',
       BILLING_UNAVAILABLE:
         'Les paiements sont indisponibles pour le moment. Réessayez dans un instant.',
-      PAYMENT_FAILED: 'Le paiement n’a pas été approuvé.',
+      PAYMENT_FAILED:
+        'Le paiement n’a pas été approuvé. Vérifiez les informations ou utilisez un autre moyen de paiement.',
       NOT_FOUND: 'Établissement introuvable.',
       LISTING_PENDING_VERIFICATION: "L'équipe doit vérifier l'établissement avant l'offre.",
       PLAN_ALREADY_ACTIVE: 'Cet établissement a déjà une offre active.',
-      PARTNER_SUSPENDED: 'Votre compte est suspendu.',
+      PARTNER_SUSPENDED: 'Votre compte est suspendu. Contactez l’Assistance, dans Paramètres.',
       SUBSCRIPTION_PAST_DUE: 'Mettez à jour votre moyen de paiement avant de changer de période.',
     },
   },
@@ -207,16 +216,17 @@ export const fr: TranslationResource = {
       close: 'Fermer le paiement',
       totalLabel: 'Total',
       retry: 'Réessayer',
-      preparing: 'Préparation du paiement sécurisé Stripe…',
+      preparing: 'Préparation du paiement…',
       processingTitle: 'Paiement en cours',
-      processingDescription: 'Nous attendons la confirmation de Stripe pour activer votre forfait.',
+      processingDescription:
+        'En attente de la confirmation du paiement pour activer votre forfait.',
       secureFooter:
         'Paiement traité par Stripe. Les données de carte ne passent jamais par Use Guide.',
       methodLegend: 'Moyen de paiement',
-      methodSubscription: 'Carte — renouvellement automatique',
+      methodSubscription: 'Carte, avec renouvellement automatique',
       methodSubscriptionHint:
         'Prélèvement récurrent sur la carte. Résiliable à tout moment ; le forfait reste actif jusqu’à la fin de la période payée.',
-      methodOneTime: 'Paiement unique — Pix ou carte',
+      methodOneTime: 'Paiement unique, par Pix ou carte',
       methodOneTimeHint:
         'Sans renouvellement automatique. Pour garder le badge, payez à nouveau à la fin de la période.',
       continue: 'Continuer',
@@ -225,9 +235,9 @@ export const fr: TranslationResource = {
       trialNotice:
         'Votre période actuelle est déjà payée. Enregistrez votre carte maintenant ; le premier prélèvement aura lieu à la fin de cette période.',
       activatingTitle: 'Confirmation de votre abonnement',
-      activatingDescription: 'Stripe confirme le paiement. Cela prend quelques secondes.',
+      activatingDescription: 'Confirmation du paiement. Cela prend quelques secondes.',
       activationDelayed:
-        'La confirmation prend plus de temps que d’habitude. Votre forfait sera activé dès que Stripe confirmera ; vous pouvez fermer cette fenêtre.',
+        'La confirmation prend plus de temps que d’habitude. Votre forfait est activé dès que le paiement est confirmé ; vous pouvez fermer cette fenêtre.',
       successTitle: 'Abonnement actif',
       successDescription: 'Votre forfait {{plan}} est actif et se renouvelle automatiquement.',
     },
@@ -265,7 +275,6 @@ export const fr: TranslationResource = {
       resumeRenewal: 'Reprendre le renouvellement',
       confirmCancel:
         'Annuler le renouvellement automatique ? Le forfait reste actif jusqu’au {{date}}.',
-      actionFailed: 'L’action n’a pas pu aboutir. Veuillez réessayer.',
       loadFailed: 'Impossible de charger l’abonnement.',
       retry: 'Réessayer',
       changePeriod: 'Changer de période',
@@ -369,11 +378,11 @@ export const fr: TranslationResource = {
     checkoutResultMissing: 'Nous n’avons pas trouvé la commande de ce paiement.',
     planPaymentTitle: 'Paiement du forfait en cours',
     planPaymentDescription:
-      'Dès que Stripe confirme, le badge apparaît dans votre espace partenaire.',
+      'Dès que le paiement est confirmé, le badge apparaît dans votre espace partenaire.',
     openPartnerArea: 'Ouvrir l’espace partenaire',
     debtPaymentTitle: 'Paiement de la dette en cours',
     debtPaymentDescription:
-      'Dès que Stripe confirme, la dette apparaît comme payée dans Versements et les ventes reprennent.',
+      'Dès que le paiement est confirmé, la dette apparaît comme payée dans Versements et les ventes reprennent.',
     partnerAreaTitle: 'Espace partenaire',
     partnerLoginRequired:
       'Connectez-vous à votre compte partenaire pour ouvrir le tableau de bord.',
@@ -412,8 +421,7 @@ export const fr: TranslationResource = {
     add: 'Ajouter aux favoris',
     remove: 'Retirer des favoris',
     emptyTitle: 'Aucun favori enregistré',
-    emptyDescription:
-      'Vous n’avez encore rien enregistré. Explorez le guide et touchez le cœur pour garder ce qui vous plaît.',
+    emptyDescription: 'Touchez le cœur d’une annonce pour garder ici ce qui vous plaît.',
     removeItem: 'Retirer {{name}} des favoris',
   },
 };

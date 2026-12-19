@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../shared/constants/legalTerms';
+import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { openEmailVerificationPromptUseCase, useAuthContext } from '../../auth';
 import { confirmTicketOrderPaymentReturnUseCase } from '../application/usecases/confirmTicketOrderPaymentReturnUseCase';
 import { createTicketOrderPaymentIntentUseCase } from '../application/usecases/createTicketOrderPaymentIntentUseCase';
@@ -72,7 +73,7 @@ export function useTicketCheckout({
   onRequireLogin,
   onOrderCompleted,
 }: UseTicketCheckoutParams) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuthContext();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [buyerName, setBuyerName] = useState(initialBuyer.name || user?.displayName || '');
@@ -228,7 +229,7 @@ export function useTicketCheckout({
       } else if (err instanceof Error && isPromoError(err.message)) {
         setError(t(`ticketCheckout.errors.promo.${err.message}`));
       } else {
-        setError(err instanceof Error ? err.message : t('ticketCheckout.errors.createFailed'));
+        setError(apiErrorText(err, t('ticketCheckout.errors.createFailed'), i18n.language));
       }
     } finally {
       setSubmitting(false);
@@ -253,7 +254,7 @@ export function useTicketCheckout({
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('ticketCheckout.errors.awaitingStripe'));
+      setError(apiErrorText(err, t('ticketCheckout.errors.awaitingStripe'), i18n.language));
     } finally {
       setPaymentProcessing(false);
     }

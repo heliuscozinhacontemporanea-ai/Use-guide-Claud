@@ -77,7 +77,7 @@ export function RegisterForm({
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-3">
         <AuthField
           id="register-first-name"
           type="text"
@@ -111,12 +111,8 @@ export function RegisterForm({
           onPhoneChange={(val) => form.setValue('phone', val, { shouldValidate: true })}
           onDdiChange={(val) => form.setValue('countryCode', val, { shouldValidate: true })}
           required
+          error={errors.phone?.message}
         />
-        {errors.phone?.message && (
-          <p id="register-phone-error" role="alert" className="px-1 mt-1 text-caption text-danger">
-            {t(errors.phone.message)}
-          </p>
-        )}
       </div>
 
       <AuthField

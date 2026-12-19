@@ -111,7 +111,10 @@ export function PartnerEventTicketingManager({
                   : 'bg-surface border border-line text-ink/80 hover:bg-accent-soft'
               }`}
             >
-              {formatBusinessDateTime(occ.startsAt, i18n.language, tz)} • Cap: {occ.capacity}
+              {t('ticketLots.occurrenceChip', {
+                date: formatBusinessDateTime(occ.startsAt, i18n.language, tz),
+                count: occ.capacity,
+              })}
             </button>
           ))}
         </div>
