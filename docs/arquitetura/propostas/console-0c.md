@@ -255,6 +255,8 @@ Correção: pôr o URL de ação da D22 no projeto. Ela já estava aprovada, fal
 
 Com o teste certo, a opção C fica resolvida e a opção B deixa de ser necessária.
 
+**6.2, passo 0 do teste (2026-12-19):** conferido na configuração de Auth do projeto. O URL de ação (`callbackUri`) é `https://useguide.com.br/conta/acao`; o locatário `Equipe-dte8x` herda do projeto o envio de e-mail (`emailSendingConfig: true`); os domínios autorizados incluem `useguide.com.br` e `console.useguide.com.br`. Faltam os testes A (app) e B (console), com o e-mail de verdade.
+
 **6.2, resultado (2026-12-13):** primeiro acesso concluído, com o link trocado à mão (opção A): senha nova, app autenticador ativado e "Antes de começar" com termo, LGPD e contas. O treinamento não apareceu, como esperado: a linha de treinamento só existe para papel concedido a grupo, e o Responsável não tem papel. O responsável não lembra se a CV3 (confirmar o e-mail) apareceu. Por isso continua sem resposta se a senha nova pelo link confirma o e-mail. Os prints do primeiro acesso não foram tirados; as mesmas telas voltam no convite de teste.
 
 ### Etapa 7 — Conferência final (agente e você)
