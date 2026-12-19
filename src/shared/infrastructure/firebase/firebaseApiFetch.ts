@@ -1,6 +1,6 @@
 import { noticeAppCheckFailure } from './appCheckFailureNotice';
 import { getFirebaseAppCheckToken } from './firebaseAppCheck';
-import { auth } from './firebaseAuth';
+import { getFirebaseAuth } from './firebaseAuth';
 
 export interface FirebaseApiFetchOptions {
   requireAuth?: boolean;
@@ -19,7 +19,7 @@ export async function firebaseApiFetch(
   const headers = new Headers(init.headers);
 
   if (requireAuth || optionalAuth) {
-    const currentUser = auth.currentUser;
+    const currentUser = getFirebaseAuth().currentUser;
 
     if (!currentUser && requireAuth) {
       throw new Error('Usuário não autenticado');

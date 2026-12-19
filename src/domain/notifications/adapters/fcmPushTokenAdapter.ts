@@ -1,5 +1,5 @@
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging';
-import { firebaseApp } from '../../../shared/infrastructure/firebase/firebaseApp';
+import { getFirebaseApp } from '../../../shared/infrastructure/firebase/firebaseApp';
 
 /**
  * Token do push neste aparelho (FCM, D25). Usa o service worker do PWA, que trata o evento `push`
@@ -9,7 +9,7 @@ export class FcmPushTokenAdapter {
   private async messaging() {
     const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY?.trim();
     if (!vapidKey || !(await isSupported())) return null;
-    return { messaging: getMessaging(firebaseApp), vapidKey };
+    return { messaging: getMessaging(getFirebaseApp()), vapidKey };
   }
 
   async getToken(): Promise<string | null> {

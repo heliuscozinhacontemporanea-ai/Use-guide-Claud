@@ -1,28 +1,28 @@
 import {
   collection,
   doc,
+  limit as fbLimit,
+  orderBy as fbOrderBy,
+  serverTimestamp as fbServerTimestamp,
   getDoc,
   getDocFromCache,
-  query,
-  where,
-  orderBy as fbOrderBy,
-  limit as fbLimit,
   getDocs,
   getDocsFromCache,
   onSnapshot,
-  serverTimestamp as fbServerTimestamp,
-  startAfter,
   QueryConstraint,
+  query,
+  startAfter,
+  where,
 } from 'firebase/firestore';
-import { db } from '../../../shared/infrastructure/firebase/firebaseFirestore';
-import { auth } from '../../../shared/infrastructure/firebase/firebaseAuth';
+import { getFirebaseAuth } from '../../../shared/infrastructure/firebase/firebaseAuth';
+import { getFirestoreDb } from '../../../shared/infrastructure/firebase/firebaseFirestore';
 import {
-  DatabasePort,
-  DatabaseWhereClause,
-  DatabaseOrderClause,
   DatabaseCursor,
   DatabaseCursorValue,
+  DatabaseOrderClause,
   DatabasePage,
+  DatabasePort,
+  DatabaseWhereClause,
 } from '../ports/databasePort';
 
 export enum OperationType {
@@ -45,11 +45,12 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  const user = getFirebaseAuth().currentUser;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      isAnonymous: auth.currentUser?.isAnonymous,
+      userId: user?.uid,
+      isAnonymous: user?.isAnonymous,
     },
     operationType,
     path,
@@ -65,7 +66,7 @@ function buildConstraints(
 ): QueryConstraint[] {
   const constraints: QueryConstraint[] = [];
   whereClauses?.forEach((whereClause) => {
-    constraints.push(where(whereClause.field, whereClause.op as any, whereClause.value));
+    constraints.push(where(whereClause.field, whereClause.op, whereClause.value));
   });
   orderClauses?.forEach((orderClause) => {
     constraints.push(fbOrderBy(orderClause.field, orderClause.direction || 'asc'));
@@ -100,6 +101,11 @@ function normalizeCursorValue(value: unknown): DatabaseCursorValue {
   throw new Error('Valor de cursor Firestore não suportado');
 }
 
+function isOfflineError(error: unknown): boolean {
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === 'string' && message.includes('client is offline');
+}
+
 function getCursorValues(
   document: Record<string, unknown>,
   orderClauses: DatabaseOrderClause[]
@@ -108,19 +114,19 @@ function getCursorValues(
 }
 
 export class FirebaseFirestoreAdapter implements DatabasePort {
-  async getDocument<T = any>(collectionPath: string, id: string): Promise<T | null> {
+  async getDocument<T = unknown>(collectionPath: string, id: string): Promise<T | null> {
     try {
-      const snap = await getDoc(doc(db, collectionPath, id));
+      const snap = await getDoc(doc(getFirestoreDb(), collectionPath, id));
       return snap.exists()
         ? ({
             id: snap.id,
             ...snap.data(),
           } as T)
         : null;
-    } catch (error: any) {
-      if (error?.message?.includes('client is offline')) {
+    } catch (error) {
+      if (isOfflineError(error)) {
         try {
-          const cacheSnap = await getDocFromCache(doc(db, collectionPath, id));
+          const cacheSnap = await getDocFromCache(doc(getFirestoreDb(), collectionPath, id));
           return cacheSnap.exists()
             ? ({
                 id: cacheSnap.id,
@@ -135,7 +141,7 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
     }
   }
 
-  async queryDocuments<T = any>(
+  async queryDocuments<T = unknown>(
     collectionPath: string,
     whereClauses?: DatabaseWhereClause[],
     orderClauses?: DatabaseOrderClause[],
@@ -143,7 +149,7 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
   ): Promise<T[]> {
     try {
       const constraints = buildConstraints(whereClauses, orderClauses, limitCount);
-      const q = query(collection(db, collectionPath), ...constraints);
+      const q = query(collection(getFirestoreDb(), collectionPath), ...constraints);
       const snapshot = await getDocs(q);
       return snapshot.docs.map(
         (document) =>
@@ -152,11 +158,11 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
             ...document.data(),
           }) as T
       );
-    } catch (error: any) {
-      if (error?.message?.includes('client is offline')) {
+    } catch (error) {
+      if (isOfflineError(error)) {
         try {
           const constraints = buildConstraints(whereClauses, orderClauses, limitCount);
-          const q = query(collection(db, collectionPath), ...constraints);
+          const q = query(collection(getFirestoreDb(), collectionPath), ...constraints);
           const cacheSnap = await getDocsFromCache(q);
           return cacheSnap.docs.map(
             (document) =>
@@ -173,7 +179,7 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
     }
   }
 
-  async queryDocumentsPage<T = any>(
+  async queryDocumentsPage<T = unknown>(
     collectionPath: string,
     whereClauses?: DatabaseWhereClause[],
     orderClauses: DatabaseOrderClause[] = [],
@@ -190,7 +196,7 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
         constraints.push(startAfter(...cursor.values));
       }
       constraints.push(fbLimit(pageLimit + 1));
-      const q = query(collection(db, collectionPath), ...constraints);
+      const q = query(collection(getFirestoreDb(), collectionPath), ...constraints);
       const snapshot = await getDocs(q);
       const documents = snapshot.docs.slice(0, pageLimit);
       const hasMore = snapshot.docs.length > pageLimit;
@@ -217,14 +223,14 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
     }
   }
 
-  subscribeToDocument<T = any>(
+  subscribeToDocument<T = unknown>(
     collectionPath: string,
     id: string,
     onUpdate: (data: T | null) => void,
     onError?: (error: Error) => void
   ): () => void {
     return onSnapshot(
-      doc(db, collectionPath, id),
+      doc(getFirestoreDb(), collectionPath, id),
       (snapshot) => {
         onUpdate(
           snapshot.exists()
@@ -245,7 +251,7 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
     );
   }
 
-  subscribeToCollection<T = any>(
+  subscribeToCollection<T = unknown>(
     collectionPath: string,
     onUpdate: (items: T[]) => void,
     onError?: (error: Error) => void,
@@ -254,7 +260,7 @@ export class FirebaseFirestoreAdapter implements DatabasePort {
     limitCount?: number
   ): () => void {
     const constraints = buildConstraints(whereClauses, orderClauses, limitCount);
-    const q = query(collection(db, collectionPath), ...constraints);
+    const q = query(collection(getFirestoreDb(), collectionPath), ...constraints);
     return onSnapshot(
       q,
       (snapshot) => {

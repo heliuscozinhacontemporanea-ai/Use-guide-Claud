@@ -24,17 +24,17 @@ vi.mock('firebase/auth', () => ({
   applyActionCode: vi.fn(),
 }));
 
-vi.mock('../../../shared/infrastructure/firebase/firebaseAuth', () => ({
-  auth: {
+vi.mock('../../../shared/infrastructure/firebase/firebaseAuth', () => {
+  const auth = {
     currentUser: {
       uid: 'user-123',
       getIdToken: vi.fn().mockResolvedValue('id-token-xyz'),
       getIdTokenResult: vi.fn().mockResolvedValue({ claims: {} }),
       providerData: [{ providerId: 'password' }],
     },
-  },
-  googleProvider: {},
-}));
+  };
+  return { getFirebaseAuth: () => auth, googleProvider: {} };
+});
 
 describe('FirebaseAuthAdapter', () => {
   let adapter: FirebaseAuthAdapter;
