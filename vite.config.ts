@@ -11,6 +11,26 @@ const __dirname = path.dirname(__filename);
 const APP_SOURCE_DIR = `${path.resolve(__dirname, 'src')}${path.sep}`;
 const I18N_INIT_MODULE = path.resolve(__dirname, 'src/shared/i18n/config.ts');
 
+// Os arquivos de `/assets` ficam 1 ano no cache do navegador (firebase.json). Num arquivo só, cada
+// deploy faria quem volta baixar as bibliotecas de novo; separadas do código do app, elas mudam só
+// quando a versão muda.
+const LIBRARY_CHUNKS = [
+  {
+    name: 'lib-react',
+    test: /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/,
+  },
+  { name: 'lib-firebase', test: /[\\/]node_modules[\\/](@firebase|firebase|idb|tslib)[\\/]/ },
+  {
+    name: 'lib-motion',
+    test: /[\\/]node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/,
+  },
+  { name: 'lib-i18n', test: /[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/ },
+  {
+    name: 'lib-ui',
+    test: /[\\/]node_modules[\\/](@radix-ui|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|aria-hidden|zustand|clsx|tailwind-merge|sonner)[\\/]/,
+  },
+];
+
 export default defineConfig(() => {
   return {
     define: {
@@ -127,6 +147,24 @@ export default defineConfig(() => {
     ],
     build: {
       rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // `entriesAware` separa cada biblioteca pelo conjunto de telas que a usam: o que só uma tela
+            // carregada sob demanda usa não vai para a abertura do app (DESIGN.md P11). Pedaços com menos
+            // de 20 KB ficam na divisão normal do empacotador, para não virarem dezenas de arquivos mínimos.
+            groups: LIBRARY_CHUNKS.map(({ name, test }) => ({
+              name,
+              test,
+              entriesAware: true,
+              minSize: 20_000,
+            })),
+          },
+          // O nome do pedaço leva a lista das telas que o usam; no arquivo, basta o nome da biblioteca.
+          chunkFileNames: ({ name }: { name: string }) =>
+            name.startsWith('lib-')
+              ? `assets/${name.split('~')[0]}-[hash].js`
+              : 'assets/[name]-[hash].js',
+        },
         treeshake: {
           // O código do app não tem efeito colateral ao ser importado (AGENTS.md §2.2.4). Dizer isso ao
           // empacotador deixa os `index.ts` dos domínios só repassarem o que cada tela usa, e as telas
