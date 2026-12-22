@@ -1,6 +1,7 @@
 export type InteractionType = 'view' | 'whatsapp_click' | 'share' | 'favorite';
 
 export interface InteractionHistoryItem {
+  /** Dia no fuso do negócio, `AAAA-MM-DD`; a tela formata no idioma ativo. */
   date: string;
   views: number;
 }

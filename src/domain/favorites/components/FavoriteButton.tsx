@@ -13,7 +13,6 @@ import type { FavoriteItemDetails } from '../types/favorite';
 interface FavoriteButtonProps {
   itemId: string;
   collectionName: 'items' | 'events';
-  itemTypeLabel: string;
   partnerId?: string;
   itemDetails?: FavoriteItemDetails;
   /** Sobre a foto do anúncio: o ícone fica mais discreto com a rolagem. */
@@ -28,7 +27,6 @@ const HEART_BUTTON =
 export function FavoriteButton({
   itemId,
   collectionName,
-  itemTypeLabel,
   partnerId,
   itemDetails,
   scrollY,
@@ -78,7 +76,7 @@ export function FavoriteButton({
 
   const toggle = async () => {
     const saving = !isFavorited;
-    await toggleFavorite({ collectionName, itemTypeLabel, partnerId, itemDetails });
+    await toggleFavorite({ collectionName, partnerId, itemDetails });
     setJustSaved(saving);
   };
 

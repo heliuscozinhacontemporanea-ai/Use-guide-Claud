@@ -9,7 +9,6 @@ import type { FavoriteItemDetails } from '../types/favorite';
 interface CardFavoriteToggleProps {
   itemId: string;
   collectionName: 'items' | 'events';
-  itemTypeLabel: string;
   partnerId?: string;
   itemDetails?: FavoriteItemDetails;
 }
@@ -18,7 +17,6 @@ interface CardFavoriteToggleProps {
 export function CardFavoriteToggle({
   itemId,
   collectionName,
-  itemTypeLabel,
   partnerId,
   itemDetails,
 }: CardFavoriteToggleProps) {
@@ -37,7 +35,7 @@ export function CardFavoriteToggle({
           openLoginModal();
           return;
         }
-        void toggleFavorite({ collectionName, itemTypeLabel, partnerId, itemDetails });
+        void toggleFavorite({ collectionName, partnerId, itemDetails });
       }}
       className="press size-11 flex items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
     >

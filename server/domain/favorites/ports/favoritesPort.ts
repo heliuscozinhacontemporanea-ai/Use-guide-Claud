@@ -2,7 +2,6 @@ export interface FavoriteDocument {
   userId: string;
   itemId: string;
   itemCollection: 'items' | 'events';
-  itemTypeLabel?: string;
   partnerId?: string | null;
   itemDetails?: Record<string, unknown>;
   createdAt?: unknown;

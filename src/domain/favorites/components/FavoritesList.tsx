@@ -1,6 +1,7 @@
 import { Heart, MapPin, Star, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { LOCATIONS } from '../../../shared/constants/locations';
 import { Skeleton } from '../../../ui/components/Skeleton';
 import { FADE } from '../../../ui/motion/tokens';
 import { useFavorites } from '../hooks/useFavorites';
@@ -13,6 +14,11 @@ export interface FavoriteSelection {
 
 interface FavoritesListProps {
   onSelectItem?: ((item: FavoriteSelection) => void) | undefined;
+}
+
+/** O guia guarda o código do destino ("prea"); o evento, o nome do lugar, que aparece como foi escrito. */
+function placeName(location: string | undefined): string | undefined {
+  return LOCATIONS.find((place) => place.id === location)?.name ?? location;
 }
 
 /** Meus favoritos. O `<` e o título ficam na barra fixa da folha do perfil (D33). */
@@ -67,7 +73,7 @@ export function FavoritesList({ onSelectItem }: FavoritesListProps) {
           const details = fav.itemDetails;
           const name = details?.name || fav.itemId;
           const image = details?.image || '';
-          const location = details?.location;
+          const location = placeName(details?.location);
           const rating = details?.rating;
 
           return (
@@ -100,7 +106,7 @@ export function FavoritesList({ onSelectItem }: FavoritesListProps) {
                   <span className="block text-body font-semibold text-ink truncate">{name}</span>
                   <span className="mt-1 flex items-center gap-2 text-meta text-ink-muted">
                     {location && (
-                      <span className="flex items-center gap-1 min-w-0 capitalize">
+                      <span className="flex items-center gap-1 min-w-0">
                         <MapPin size={16} className="shrink-0" aria-hidden="true" />
                         <span className="truncate">{location}</span>
                       </span>

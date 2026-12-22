@@ -17,7 +17,7 @@ vi.mock('../../../shared/stores/useUIStore', () => ({
   useUI: () => ({ openLoginModal: state.openLoginModal }),
 }));
 
-const button = <FavoriteButton itemId="it-1" collectionName="items" itemTypeLabel="Passeio" />;
+const button = <FavoriteButton itemId="it-1" collectionName="items" />;
 
 describe('FavoriteButton', () => {
   beforeEach(async () => {

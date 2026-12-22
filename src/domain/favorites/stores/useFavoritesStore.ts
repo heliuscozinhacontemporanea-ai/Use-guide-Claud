@@ -19,7 +19,6 @@ export interface FavoritesStoreState {
     itemId: string,
     itemData?: {
       collectionName: 'items' | 'events';
-      itemTypeLabel?: string;
       partnerId?: string;
       itemDetails?: FavoriteItemDetails;
     }
@@ -112,7 +111,6 @@ export const useFavoritesStore = create<FavoritesStoreState>((set, get) => ({
         userId,
         itemId,
         itemCollection: itemData.collectionName,
-        itemTypeLabel: itemData.itemTypeLabel,
         partnerId: itemData.partnerId,
         createdAt: new Date().toISOString(),
         itemDetails: itemData.itemDetails,
@@ -128,7 +126,6 @@ export const useFavoritesStore = create<FavoritesStoreState>((set, get) => ({
           userId,
           itemId,
           itemData.collectionName,
-          itemData.itemTypeLabel,
           itemData.partnerId,
           itemData.itemDetails
         );

@@ -12,7 +12,6 @@ export interface FavoriteItem {
   userId: string;
   itemId: string;
   itemCollection: 'items' | 'events';
-  itemTypeLabel?: string;
   partnerId?: string;
   createdAt: string;
   itemDetails?: FavoriteItemDetails;

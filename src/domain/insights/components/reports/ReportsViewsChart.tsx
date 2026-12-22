@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { InteractionHistoryItem } from '../../types/interaction';
+import { chartDayLabel } from '../../utils/chartDayLabel';
 
 interface ReportsViewsChartProps {
   history: InteractionHistoryItem[];
@@ -24,7 +25,11 @@ function letterScale(): number {
 }
 
 export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const days = history.map((entry) => ({
+    ...entry,
+    label: chartDayLabel(entry.date, i18n.language),
+  }));
   const lastIndex = history.length - 1;
   const scale = letterScale();
 
@@ -37,10 +42,10 @@ export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
 
       <div className="h-56 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={history} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+          <BarChart data={days} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--ug-line)" vertical={false} />
             <XAxis
-              dataKey="date"
+              dataKey="label"
               axisLine={false}
               tickLine={false}
               tick={AXIS_TICK}
@@ -57,6 +62,7 @@ export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
             />
             <Tooltip
               cursor={{ fill: 'var(--ug-surface)' }}
+              separator={i18n.language === 'fr' ? '\u00a0: ' : ': '}
               wrapperStyle={{ maxWidth: '100%' }}
               contentStyle={{
                 backgroundColor: 'var(--ug-sheet)',
@@ -73,7 +79,7 @@ export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
               radius={[4, 4, 0, 0]}
               maxBarSize={40}
             >
-              {history.map((entry, index) => (
+              {days.map((entry, index) => (
                 <Cell
                   key={entry.date}
                   fill="var(--ug-accent)"
@@ -94,9 +100,9 @@ export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
           </tr>
         </thead>
         <tbody>
-          {history.map((entry) => (
+          {days.map((entry) => (
             <tr key={entry.date}>
-              <th scope="row">{entry.date}</th>
+              <th scope="row">{entry.label}</th>
               <td>{entry.views}</td>
             </tr>
           ))}
