@@ -14,6 +14,7 @@ const WIDE_PAGES = new Set<PanelPage['view']>([
   'event',
   'reports',
   'reports-profile',
+  'report',
   'accounts',
   'account',
 ]);

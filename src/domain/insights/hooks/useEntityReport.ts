@@ -16,18 +16,14 @@ interface ReportTarget {
  * Métricas e avaliações do item selecionado no relatório do parceiro. As métricas exigem o plano
  * do estabelecimento (D11); as avaliações não, por isso as duas cargas falham separadas.
  */
-export function useEntityReport(target: ReportTarget | null) {
+export function useEntityReport({ id: targetId, type: targetType }: ReportTarget) {
   const [stats, setStats] = useState<ItemStats | null>(null);
   const [statsLocked, setStatsLocked] = useState(false);
   const [reviews, setReviews] = useState<PartnerReview[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  const targetId = target?.id;
-  const targetType = target?.type;
-
   const load = useCallback(async () => {
-    if (!targetId || !targetType) return;
     setLoading(true);
     setError(false);
     setStatsLocked(false);

@@ -220,12 +220,13 @@ export function PartnerPortalComposition() {
       openAt={openAt}
       onOpenAtDone={clearOpenAt}
       subscriptionPlans={plans}
-      renderReports={({ partnerId, items, events, unansweredReviews }) => (
+      renderReports={({ items, events, unansweredReviews, itemId, onOpenItem }) => (
         <ReportsView
-          partnerId={partnerId}
           items={items}
           events={events}
           unansweredByItem={unansweredReviews}
+          itemId={itemId}
+          onOpenItem={onOpenItem}
         />
       )}
       renderCheckoutModal={({

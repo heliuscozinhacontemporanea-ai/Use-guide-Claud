@@ -303,57 +303,57 @@ export const fr: TranslationResource = {
   seo: {
     routes: {
       explore: {
-        title: 'Use Guide | Guide de Jericoacoara, Preá et Barrinha',
+        title: 'Use Guide : sorties, événements, hébergement, restaurants',
         description:
-          'Découvrez les meilleures expériences, pousadas, restaurants, excursions et le vent en temps réel à Jericoacoara, Preá et Barrinha.',
+          'Réservez des excursions, achetez des billets et trouvez où dormir et où manger, avec des avis vérifiés. Commencez par Jericoacoara, Preá et Barrinha.',
       },
       experiences: {
-        title: 'Expériences à Jericoacoara, Preá et Barrinha | Use Guide',
+        title: 'Excursions, événements et attractions | Use Guide',
         description:
           'Excursions, événements et attractions à Jericoacoara, Preá et Barrinha, avec les prix, des avis vérifiés et la réservation dans l’app.',
       },
       services: {
-        title: 'Services à Jericoacoara, Preá et Barrinha | Use Guide',
+        title: 'Hébergement, restaurants, transferts, locations | Use Guide',
         description:
           'Hébergements, restaurants, transferts et locations à Jericoacoara, Preá et Barrinha, avec des avis vérifiés.',
       },
       events: {
-        title: 'Événements & Expériences | Use Guide',
+        title: 'Événements et billets | Use Guide',
         description:
           'Fêtes, couchers de soleil, compétitions de kitesurf et événements culturels à Jericoacoara et dans la région.',
       },
       tours: {
-        title: 'Aventure & Excursions | Use Guide',
+        title: 'Excursions à réserver dans l’app | Use Guide',
         description:
           'Excursions en buggy et en quad, lagunes cristallines et itinéraires incontournables autour de Jericoacoara.',
       },
       transfers: {
-        title: 'Transferts à Jericoacoara | Use Guide',
+        title: 'Transferts : véhicules, capacité, réservation | Use Guide',
         description:
           'Transferts entre Fortaleza, Jijoca, Jericoacoara, Preá et Barrinha : véhicules, capacité et réservation.',
       },
       rentals: {
-        title: 'Locations à Jericoacoara | Use Guide',
+        title: 'Location de quads, buggys et vélos | Use Guide',
         description:
           'Location de quads, buggys, vélos et équipements à Jericoacoara et dans la région.',
       },
       stays: {
-        title: 'Meilleurs Hébergements | Use Guide',
+        title: 'Hôtels et maisons d’hôtes | Use Guide',
         description:
           'Une sélection des meilleures pousadas, hôtels boutique et resorts en bord de mer à Jeri, Preá et Barrinha.',
       },
       restaurants: {
-        title: 'Saveurs Locales & Gastronomie | Use Guide',
+        title: 'Restaurants et bars | Use Guide',
         description:
           'Les meilleurs restaurants, bars de plage, fruits de mer frais et la haute gastronomie de Jeri et Preá.',
       },
       attractions: {
-        title: 'Attractions & Sites Touristiques | Use Guide',
+        title: 'Attractions et sites touristiques | Use Guide',
         description:
           'Pedra Furada, la Dune du Coucher de Soleil, les lagunes et les cartes postales du Parc National de Jericoacoara.',
       },
       guide: {
-        title: 'Guide Pratique & Conseils | Use Guide',
+        title: 'Conseils de voyage | Use Guide',
         description:
           "Tout ce qu'il faut savoir : taxe touristique, comment venir, meilleure saison, transferts et conseils essentiels.",
       },
@@ -364,12 +364,12 @@ export const fr: TranslationResource = {
         'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
     },
     destinations: {
-      title: 'Destinations : Jericoacoara et ses environs | Use Guide',
+      title: 'Choisissez votre destination | Use Guide',
       description:
         'Choisissez une destination et découvrez ses excursions, événements, hébergements, restaurants, transferts et locations, avec des avis vérifiés et la réservation dans l’app.',
     },
     item: {
-      title: '{{name}} | Guide {{place}}',
+      title: '{{name}} | Use Guide',
       description: 'Toutes les informations sur {{name}} sur Use Guide.',
     },
     admin: {

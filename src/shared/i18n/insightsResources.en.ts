@@ -6,8 +6,6 @@ export const insightsEn: InsightsTranslation = {
     pickTitle: 'Select an item or event to see its report',
     typeEvent: 'Event',
     typeBusiness: 'Business',
-    seeAll: 'See all',
-    seeAllLabel: 'See all items and events',
     loading: 'Loading the report…',
     loadError: 'We could not load the report for this item.',
     planRequiredTitle: 'Use Guide Verified plan metrics',

@@ -34,9 +34,9 @@ const DEFAULT_IMAGE =
   'https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0788355965.firebasestorage.app/o/Marca%2F412E6CA0-01A8-48B1-B07B-BA4233C81769.png?alt=media&token=ff7e5442-a701-4854-aefc-1e36bb5fbd34';
 
 const DEFAULT_SEO: DefaultSEOMetadata = {
-  title: 'Use Guide | Guia de Jericoacoara, Preá e Barrinha',
+  title: 'Use Guide: passeios, eventos, hospedagem e restaurantes',
   description:
-    'Descubra as melhores experiências, pousadas, restaurantes, passeios e condições de vento em tempo real em Jericoacoara, Preá e Barrinha.',
+    'Reserve passeios, compre ingressos e encontre onde ficar e onde comer, com avaliações verificadas. Comece por Jericoacoara, Preá e Barrinha.',
   keywords: [
     'Jericoacoara',
     'Preá',
@@ -49,7 +49,7 @@ const DEFAULT_SEO: DefaultSEOMetadata = {
     'Passeios Ceará',
   ],
   image: DEFAULT_IMAGE,
-  imageAlt: 'Logomarca oficial Use Guide - Jericoacoara, Preá e Barrinha',
+  imageAlt: 'Logomarca do Use Guide',
   url: BASE_URL,
   type: 'website',
   robots: 'index, follow',
@@ -193,14 +193,28 @@ export function updateDocumentSEO(metadata: SEOMetadata = {}): void {
     getOrCreateLinkTag('canonical').setAttribute('href', canonical);
   }
 
-  const defaultSchema = {
-    '@context': 'https://schema.org',
-    '@type': type === 'event' ? 'Event' : type === 'place' ? 'TouristDestination' : 'WebSite',
-    name: resolvedTitle,
-    description: description,
-    url: url,
-    image: image,
-  };
+  const inLanguage = metadata.locale ?? DEFAULT_LOCALE;
+  // O Google tira do WebSite o nome mostrado acima do título: é o do site, e não o da página.
+  // Referência: https://developers.google.com/search/docs/appearance/site-names
+  const defaultSchema =
+    type === 'event' || type === 'place'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': type === 'event' ? 'Event' : 'TouristDestination',
+          name: resolvedTitle,
+          description,
+          url,
+          inLanguage,
+          image,
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'Use Guide',
+          url: BASE_URL,
+          inLanguage,
+          image: DEFAULT_IMAGE,
+        };
 
   updateStructuredData(metadata.structuredData || defaultSchema);
 }

@@ -615,57 +615,57 @@ const ptBR: TranslationResource = {
   seo: {
     routes: {
       explore: {
-        title: 'Use Guide | Guia de Jericoacoara, Preá e Barrinha',
+        title: 'Use Guide: passeios, eventos, hospedagem e restaurantes',
         description:
-          'Descubra as melhores experiências, pousadas, restaurantes, passeios e condições de vento em tempo real em Jericoacoara, Preá e Barrinha.',
+          'Reserve passeios, compre ingressos e encontre onde ficar e onde comer, com avaliações verificadas. Comece por Jericoacoara, Preá e Barrinha.',
       },
       experiences: {
-        title: 'Experiências em Jericoacoara, Preá e Barrinha | Use Guide',
+        title: 'Passeios, eventos e atrações | Use Guide',
         description:
           'Passeios, eventos e atrações em Jericoacoara, Preá e Barrinha, com preços, avaliações verificadas e reserva pelo app.',
       },
       services: {
-        title: 'Serviços em Jericoacoara, Preá e Barrinha | Use Guide',
+        title: 'Hospedagem, restaurantes, translados e aluguéis | Use Guide',
         description:
           'Hospedagem, restaurantes, translados e aluguéis em Jericoacoara, Preá e Barrinha, com avaliações verificadas.',
       },
       events: {
-        title: 'Eventos & Experiências | Use Guide',
+        title: 'Eventos e ingressos | Use Guide',
         description:
           'Fique por dentro das festas, sunsets, campeonatos de kitesurf e eventos culturais em Jericoacoara e região.',
       },
       tours: {
-        title: 'Aventura & Passeios | Use Guide',
+        title: 'Passeios com reserva pelo app | Use Guide',
         description:
           'Passeios de buggy, quadriciclo, lagoas cristalinas e roteiros imperdíveis no litoral leste e oeste de Jericoacoara.',
       },
       transfers: {
-        title: 'Translados em Jericoacoara | Use Guide',
+        title: 'Translados: veículos, capacidade e reserva | Use Guide',
         description:
           'Transfers entre Fortaleza, Jijoca, Jericoacoara, Preá e Barrinha: veículos, capacidade e reserva.',
       },
       rentals: {
-        title: 'Aluguéis em Jericoacoara | Use Guide',
+        title: 'Aluguel de quadriciclos, buggies e bicicletas | Use Guide',
         description:
           'Aluguel de quadriciclos, buggies, bicicletas e equipamentos em Jericoacoara e região.',
       },
       stays: {
-        title: 'Melhores Hospedagens & Pousadas | Use Guide',
+        title: 'Hotéis e pousadas | Use Guide',
         description:
           'Seleção curada das melhores pousadas, hotéis boutique e resorts à beira-mar em Jeri, Preá e Barrinha.',
       },
       restaurants: {
-        title: 'Sabores Locais & Gastronomia | Use Guide',
+        title: 'Restaurantes e bares | Use Guide',
         description:
           'Descubra os melhores restaurantes, bares de praia, frutos do mar frescos e alta gastronomia de Jeri e Preá.',
       },
       attractions: {
-        title: 'Atrações & Pontos Turísticos | Use Guide',
+        title: 'Atrações e pontos turísticos | Use Guide',
         description:
           'Pedra Furada, Duna do Pôr do Sol, Lagoas e os cartões-postais mais famosos do Parque Nacional de Jericoacoara.',
       },
       guide: {
-        title: 'Guia Prático & Dicas Úteis | Use Guide',
+        title: 'Dicas de viagem | Use Guide',
         description:
           'Tudo o que você precisa saber: taxa de turismo, como chegar, melhor época, traslados e dicas essenciais.',
       },
@@ -676,12 +676,12 @@ const ptBR: TranslationResource = {
         'Passeios, eventos, hospedagem, restaurantes, translados e aluguéis em {{name}}, com avaliações verificadas e reserva pelo app.',
     },
     destinations: {
-      title: 'Destinos: Jericoacoara e região | Use Guide',
+      title: 'Escolha seu destino | Use Guide',
       description:
         'Escolha o destino e veja passeios, eventos, hospedagem, restaurantes, translados e aluguéis do lugar, com avaliações verificadas e reserva pelo app.',
     },
     item: {
-      title: '{{name}} | Guia {{place}}',
+      title: '{{name}} | Use Guide',
       description: 'Confira informações completas sobre {{name}} no Use Guide.',
     },
     admin: {

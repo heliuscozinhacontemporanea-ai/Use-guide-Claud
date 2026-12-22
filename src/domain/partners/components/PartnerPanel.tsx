@@ -216,14 +216,16 @@ export function PartnerPanel({
     planVersion,
     catalogRenders: offerPages.catalogRenders,
     earningsRenders: renderEarnings ?? {},
-    reportsProfile: renderReports?.({
-      partnerId: user.uid,
-      items: itemsList,
-      events: eventsList,
-      unansweredReviews: Object.fromEntries(
-        home.establishments.map((entry) => [entry.id, entry.unansweredReviews])
-      ),
-    }),
+    renderReportsProfile: (itemId) =>
+      renderReports?.({
+        items: itemsList,
+        events: eventsList,
+        unansweredReviews: Object.fromEntries(
+          home.establishments.map((entry) => [entry.id, entry.unansweredReviews])
+        ),
+        itemId,
+        onOpenItem: nav.openReport,
+      }),
     onOpenSession: setAgendaItem,
     onEditItem: nav.openListingEditor,
     onEditEvent: (item, hasSales) =>

@@ -291,56 +291,56 @@ export const en: TranslationResource = {
   seo: {
     routes: {
       explore: {
-        title: 'Use Guide | Jericoacoara, Preá & Barrinha Travel Guide',
+        title: 'Use Guide: tours, events, stays and restaurants',
         description:
-          'Discover the best experiences, inns, restaurants, tours and real-time wind conditions in Jericoacoara, Preá and Barrinha.',
+          'Book tours, buy tickets and find where to stay and eat, with verified reviews. Start with Jericoacoara, Preá and Barrinha.',
       },
       experiences: {
-        title: 'Experiences in Jericoacoara, Preá & Barrinha | Use Guide',
+        title: 'Tours, events and attractions | Use Guide',
         description:
           'Tours, events and attractions in Jericoacoara, Preá and Barrinha, with prices, verified reviews and booking in the app.',
       },
       services: {
-        title: 'Services in Jericoacoara, Preá & Barrinha | Use Guide',
+        title: 'Stays, restaurants, transfers and rentals | Use Guide',
         description:
           'Stays, restaurants, transfers and rentals in Jericoacoara, Preá and Barrinha, with verified reviews.',
       },
       events: {
-        title: 'Events & Experiences | Use Guide',
+        title: 'Events and tickets | Use Guide',
         description:
           'Parties, sunsets, kitesurf competitions and cultural events in Jericoacoara and the region.',
       },
       tours: {
-        title: 'Adventure & Tours | Use Guide',
+        title: 'Tours you can book in the app | Use Guide',
         description:
           'Buggy and quad bike tours, crystal-clear lagoons and must-do routes around Jericoacoara.',
       },
       transfers: {
-        title: 'Transfers to Jericoacoara | Use Guide',
+        title: 'Transfers: vehicles, capacity and booking | Use Guide',
         description:
           'Transfers between Fortaleza, Jijoca, Jericoacoara, Preá and Barrinha: vehicles, capacity and booking.',
       },
       rentals: {
-        title: 'Rentals in Jericoacoara | Use Guide',
+        title: 'Quad bike, buggy and bicycle rentals | Use Guide',
         description: 'Rent ATVs, buggies, bikes and gear in Jericoacoara and the region.',
       },
       stays: {
-        title: 'Best Stays & Inns | Use Guide',
+        title: 'Hotels and guesthouses | Use Guide',
         description:
           'A curated selection of the best inns, boutique hotels and beachfront resorts in Jeri, Preá and Barrinha.',
       },
       restaurants: {
-        title: 'Local Flavors & Dining | Use Guide',
+        title: 'Restaurants and bars | Use Guide',
         description:
           'The best restaurants, beach bars, fresh seafood and fine dining in Jeri and Preá.',
       },
       attractions: {
-        title: 'Attractions & Landmarks | Use Guide',
+        title: 'Attractions and sights | Use Guide',
         description:
           'Pedra Furada, Sunset Dune, the lagoons and the most famous postcards of Jericoacoara National Park.',
       },
       guide: {
-        title: 'Practical Guide & Tips | Use Guide',
+        title: 'Travel tips | Use Guide',
         description:
           'Everything you need to know: tourism fee, how to get there, best season, transfers and essential tips.',
       },
@@ -351,12 +351,12 @@ export const en: TranslationResource = {
         'Tours, events, stays, restaurants, transfers and rentals in {{name}}, with verified reviews and booking in the app.',
     },
     destinations: {
-      title: 'Destinations: Jericoacoara and nearby | Use Guide',
+      title: 'Choose your destination | Use Guide',
       description:
         'Choose a destination and see its tours, events, stays, restaurants, transfers and rentals, with verified reviews and booking in the app.',
     },
     item: {
-      title: '{{name}} | {{place}} Guide',
+      title: '{{name}} | Use Guide',
       description: 'Everything about {{name}} on Use Guide.',
     },
     admin: { title: 'Admin panel', description: 'Use Guide content management and moderation.' },

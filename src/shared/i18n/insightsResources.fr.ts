@@ -6,8 +6,6 @@ export const insightsFr: InsightsTranslation = {
     pickTitle: 'Sélectionnez un élément ou un événement pour voir son rapport',
     typeEvent: 'Événement',
     typeBusiness: 'Établissement',
-    seeAll: 'Tout voir',
-    seeAllLabel: 'Voir tous les éléments et événements',
     loading: 'Chargement du rapport…',
     loadError: 'Impossible de charger le rapport de cet élément.',
     planRequiredTitle: 'Statistiques de la formule Use Guide Vérifié',

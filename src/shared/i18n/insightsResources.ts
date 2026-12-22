@@ -5,8 +5,6 @@ export interface InsightsTranslation {
     pickTitle: string;
     typeEvent: string;
     typeBusiness: string;
-    seeAll: string;
-    seeAllLabel: string;
     loading: string;
     loadError: string;
     planRequiredTitle: string;
@@ -60,8 +58,6 @@ export const insightsPtBR: InsightsTranslation = {
     pickTitle: 'Selecione um item ou evento para ver o relatório',
     typeEvent: 'Evento',
     typeBusiness: 'Estabelecimento',
-    seeAll: 'Ver todos',
-    seeAllLabel: 'Ver todos os itens e eventos',
     loading: 'Carregando o relatório…',
     loadError: 'Não foi possível carregar o relatório deste item.',
     planRequiredTitle: 'Métricas do plano Use Guide Verificado',
