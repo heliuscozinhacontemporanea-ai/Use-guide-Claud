@@ -16,13 +16,7 @@ import { EventPhotosSection } from './event/EventPhotosSection';
 import { EventSalesPolicySection } from './event/EventSalesPolicySection';
 
 export type EventEditorSection =
-  | 'info'
-  | 'sessions'
-  | 'location'
-  | 'tickets'
-  | 'policy'
-  | 'photos'
-  | 'contact';
+  'info' | 'sessions' | 'location' | 'tickets' | 'policy' | 'photos' | 'contact';
 type Section = EventEditorSection;
 
 interface PartnerEventEditorProps {
@@ -189,7 +183,9 @@ export function PartnerEventEditor({
               sellsTickets={!useGuide}
             />
             {!item.id && paid && !useGuide && (
-              <p className="px-1 text-[13px] text-ink/70">{t('partnerCatalog.editor.saveFirst')}</p>
+              <p className="px-1 text-meta text-ink-muted">
+                {t('partnerCatalog.editor.saveFirst')}
+              </p>
             )}
           </div>
         );
@@ -211,7 +207,7 @@ export function PartnerEventEditor({
   return (
     <div className="space-y-6 pb-8">
       {section ? (
-        <div className="space-y-6">{body(section)}</div>
+        body(section)
       ) : (
         <>
           {header}
@@ -233,7 +229,7 @@ export function PartnerEventEditor({
             )}
           {item.id &&
             (hasSales ? (
-              <p className="px-1 text-[13px] text-ink/70">
+              <p className="px-1 text-meta text-ink-muted">
                 {t('partnerCatalog.editor.deleteHasSales')}
               </p>
             ) : (

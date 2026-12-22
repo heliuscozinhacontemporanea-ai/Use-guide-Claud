@@ -11,7 +11,6 @@ export class FirestoreFavoritesAdapter implements FavoritesPort {
         userId: data.userId,
         itemId: data.itemId,
         itemCollection: data.itemCollection,
-        itemTypeLabel: data.itemTypeLabel || '',
         partnerId: data.partnerId || null,
         ...(data.itemDetails ? { itemDetails: data.itemDetails } : {}),
         createdAt: FieldValue.serverTimestamp(),

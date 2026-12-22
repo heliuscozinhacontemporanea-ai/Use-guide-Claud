@@ -131,13 +131,13 @@ describe('check-in do ingresso: QR Ed25519 e código INGR (D20, B36)', () => {
         occurrenceId: 'occ_1',
         code: deriveTicketCheckInCode('tkt_2', 1),
       })
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'CHECK_IN_CODE_WRONG' });
     await expect(
       service.checkInTicket(PARTNER, {
         occurrenceId: 'occ_1',
         code: deriveTicketCheckInCode('tkt_3', 1),
       })
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'CHECK_IN_CODE_WRONG' });
   });
 
   it('código fora da janela da sessão é recusado sem contar erro', async () => {
@@ -147,7 +147,7 @@ describe('check-in do ingresso: QR Ed25519 e código INGR (D20, B36)', () => {
         occurrenceId: 'occ_1',
         code: deriveTicketCheckInCode('tkt_1', 1),
       })
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'CHECK_IN_CODE_CLOSED' });
     expect(failures).toHaveLength(0);
   });
 
@@ -156,7 +156,7 @@ describe('check-in do ingresso: QR Ed25519 e código INGR (D20, B36)', () => {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       await expect(
         service.checkInTicket(PARTNER, { occurrenceId: 'occ_1', code: 'AAAAAAAA' })
-      ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+      ).rejects.toMatchObject({ code: 'CHECK_IN_CODE_WRONG' });
     }
     expect(failures).toHaveLength(5);
     await expect(
@@ -164,7 +164,7 @@ describe('check-in do ingresso: QR Ed25519 e código INGR (D20, B36)', () => {
         occurrenceId: 'occ_1',
         code: deriveTicketCheckInCode('tkt_1', 1),
       })
-    ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    ).rejects.toMatchObject({ code: 'CHECK_IN_CODE_LOCKED' });
   });
 
   it('outro parceiro não faz check-in por código (IDOR)', async () => {
@@ -197,6 +197,6 @@ describe('check-in do ingresso: QR Ed25519 e código INGR (D20, B36)', () => {
     expect(pass.code).toBe(deriveTicketCheckInCode('tkt_1', 2));
     await expect(
       service.checkInTicket(PARTNER, { occurrenceId: 'occ_1', code: oldCode })
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'CHECK_IN_CODE_WRONG' });
   });
 });

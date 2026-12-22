@@ -109,20 +109,6 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /^https:\/\/unpkg\.com\/leaflet@.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'leaflet-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
               urlPattern:
                 /^https:\/\/(images\.unsplash\.com|firebasestorage\.googleapis\.com)\/.*/i,
               handler: 'StaleWhileRevalidate',

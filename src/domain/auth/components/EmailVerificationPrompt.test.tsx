@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { i18n } from '../../../shared/i18n';
 import { UserRole } from '../types/auth';
 
@@ -41,6 +41,9 @@ describe('EmailVerificationPrompt', () => {
   });
 
   it('depois do cadastro mostra o e-mail e espera 60 s para enviar outro link', () => {
+    // Relógio parado: num CI lento, a tela já mostraria 59 s.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => void vi.useRealTimers());
     useEmailVerificationPromptStore.setState({ reason: 'signup', sentAt: Date.now() });
     render(<EmailVerificationPrompt />);
     expect(screen.getByText(/Enviamos um link para ana@exemplo.com/)).toBeTruthy();

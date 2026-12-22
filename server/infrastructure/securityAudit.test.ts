@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GuideDomainError } from '../domain/guide/errors/guideDomainError';
 import { GuidePort } from '../domain/guide/ports/guidePort';
-import { createItemSchema, updateItemSchema } from '../domain/guide/schemas/guideSchema';
 import { GuideService } from '../domain/guide/services/guideService';
 import { getResourceOwnerIdUseCase } from '../domain/guide/usecases/getResourceOwnerIdUseCase';
 import { InsightsAccessError } from '../domain/insights/errors/insightsErrors';
 import { InsightsRepositoryPort } from '../domain/insights/ports/insightsRepositoryPort';
 import { InsightsService } from '../domain/insights/services/insightsService';
+import {
+  createPartnerItemSchema,
+  updatePartnerItemSchema,
+} from '../interfaces/http/partnerContent/schemas/partnerContentSchema';
 import { CreatePlanPaymentIntentSchema } from '../interfaces/http/payment/schemas/planPaymentSchemas';
 import { updateUserProfileSchema } from '../domain/users/schemas/userSchema';
 
@@ -16,29 +19,35 @@ vi.mock('../domain/guide/usecases/getResourceOwnerIdUseCase', () => ({
 
 describe('Security Audit - Mass Assignment and Cross-Owner Defenses', () => {
   describe('Mass Assignment Protections', () => {
-    it('Guide Item: rejects injected ownerId, rating, isVerified, or reviewCount in createItemSchema', () => {
-      const payload = {
+    // Os schemas das rotas de anúncio (POST e PATCH /api/partner-content/items), e não uma cópia.
+    it('Guide Item: rejects injected ownerId, rating, isVerified, or reviewCount on create', () => {
+      const item = {
         name: 'Restaurante Exemplo',
         description: 'Descrição completa do local',
         category: 'restaurant',
         image: 'https://exemplo.com/foto.jpg',
         images: [],
         location: 'pipa',
-        ownerId: 'hacker-uid',
-        rating: 5,
-        isVerified: true,
-        reviewCount: 999,
       };
-
-      const result = createItemSchema.safeParse(payload);
-      expect(result.success).toBe(false);
+      expect(createPartnerItemSchema.safeParse(item).success).toBe(true);
+      for (const injected of [
+        { ownerId: 'hacker-uid' },
+        { rating: 5 },
+        { isVerified: true },
+        { reviewCount: 999 },
+      ]) {
+        expect(createPartnerItemSchema.safeParse({ ...item, ...injected }).success).toBe(false);
+      }
     });
 
-    it('Guide Item: rejects injected ownerId, isVerified, rating in updateItemSchema', () => {
-      expect(updateItemSchema.safeParse({ ownerId: 'hacker-uid' }).success).toBe(false);
-      expect(updateItemSchema.safeParse({ isVerified: true }).success).toBe(false);
-      expect(updateItemSchema.safeParse({ rating: 5 }).success).toBe(false);
-      expect(updateItemSchema.safeParse({ verifiedUntil: '2030-01-01' }).success).toBe(false);
+    it('Guide Item: rejects injected ownerId, isVerified, rating on update', () => {
+      expect(updatePartnerItemSchema.safeParse({ name: 'Novo nome' }).success).toBe(true);
+      expect(updatePartnerItemSchema.safeParse({ ownerId: 'hacker-uid' }).success).toBe(false);
+      expect(updatePartnerItemSchema.safeParse({ isVerified: true }).success).toBe(false);
+      expect(updatePartnerItemSchema.safeParse({ rating: 5 }).success).toBe(false);
+      expect(updatePartnerItemSchema.safeParse({ verifiedUntil: '2030-01-01' }).success).toBe(
+        false
+      );
     });
 
     it('User Profile: rejects injected role or admin fields in updateUserProfileSchema', () => {

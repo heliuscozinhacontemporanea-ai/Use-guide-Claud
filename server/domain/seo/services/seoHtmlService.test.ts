@@ -71,7 +71,7 @@ describe('SeoHtmlService.buildMetadata', () => {
   it('lista dos destinos: indexável, canonical por idioma e ItemList com os destinos (D37)', async () => {
     const { service } = createService();
     const metadata = await service.buildMetadata('/fr/destinations', {});
-    expect(metadata.title).toBe('Destinations : Jericoacoara et ses environs | Use Guide');
+    expect(metadata.title).toBe('Choisissez votre destination | Use Guide');
     expect(metadata.canonicalUrl).toBe('https://useguide.com.br/fr/destinations');
     expect(metadata.alternates?.map((alternate) => alternate.href)).toEqual([
       'https://useguide.com.br/destinos',
@@ -131,7 +131,7 @@ describe('SeoHtmlService.buildMetadata', () => {
     const { service } = createService();
     const meta = await service.buildMetadata('/restaurantes', { item: 'nao-existe', type: 'item' });
     expect(meta.robots).toBe('noindex, follow');
-    expect(meta.title).toBe('Sabores Locais & Gastronomia | Use Guide');
+    expect(meta.title).toBe('Restaurantes e bares | Use Guide');
   });
 
   it('não consulta o banco com ID inválido', async () => {
@@ -202,7 +202,7 @@ describe('SeoHtmlService.buildMetadata', () => {
   it('rota em inglês usa os textos em inglês', async () => {
     const { service } = createService();
     const meta = await service.buildMetadata('/en/tours', {});
-    expect(meta.title).toBe('Adventure & Tours | Use Guide');
+    expect(meta.title).toBe('Tours you can book in the app | Use Guide');
     expect(meta.canonicalUrl).toBe('https://useguide.com.br/en/tours');
   });
 

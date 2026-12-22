@@ -58,6 +58,26 @@ describe('FavoritesList', () => {
     expect(onSelectItem).toHaveBeenCalledWith({ id: 'item-123', category: 'tour' });
   });
 
+  it.each([
+    ['prea', 'Praia do Preá'],
+    ['Duna do Pôr do Sol', 'Duna do Pôr do Sol'],
+  ])('mostra o lugar "%s" como "%s", sem maiúsculas forçadas', (location, shown) => {
+    favoritesState.favorites = [
+      {
+        id: 'fav-1',
+        userId: 'u1',
+        itemId: 'item-123',
+        itemCollection: 'items',
+        createdAt: new Date().toISOString(),
+        itemDetails: { name: 'Item Teste', location },
+      },
+    ];
+
+    render(<FavoritesList />);
+
+    expect(screen.getByText(shown).closest('.capitalize')).toBeNull();
+  });
+
   it('chama removeFavoriteItem ao clicar no botão de remover', () => {
     favoritesState.favorites = [
       {
@@ -74,7 +94,7 @@ describe('FavoritesList', () => {
     ];
 
     render(<FavoritesList />);
-    const removeBtn = screen.getByRole('button', { name: 'Remover Item Teste dos favoritos' });
+    const removeBtn = screen.getByRole('button', { name: 'Tirar Item Teste dos favoritos' });
     fireEvent.click(removeBtn);
     expect(favoritesState.removeFavoriteItem).toHaveBeenCalledWith('item-123');
   });

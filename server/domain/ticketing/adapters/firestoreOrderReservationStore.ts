@@ -6,7 +6,7 @@ import {
   TicketPersistenceMapper,
   TicketTypePersistenceMapper,
 } from '../dtos/ticketingPersistenceMappers';
-import { InventoryConflictError, TicketingDomainError } from '../errors/ticketingDomainError';
+import { TicketingDomainError } from '../errors/ticketingDomainError';
 import type {
   ReserveOrderTransactionInput,
   ReserveOrderTransactionResult,
@@ -62,17 +62,23 @@ export class FirestoreOrderReservationStore {
 
       const requestedTotalQty = input.items.reduce((acc, item) => acc + item.quantity, 0);
       if (globalCommitted + requestedTotalQty > input.occurrenceCapacity) {
-        throw new InventoryConflictError('Capacidade máxima da sessão atingida.');
+        throw new TicketingDomainError(
+          'NOT_ENOUGH_TICKETS',
+          'Não há ingressos suficientes nesta data.'
+        );
       }
 
       for (const item of input.items) {
         const ticketType = typeMap.get(item.ticketTypeId);
         if (!ticketType) {
-          throw new TicketingDomainError('NOT_FOUND', 'Tipo de ingresso não encontrado.');
+          throw new TicketingDomainError('LOT_NOT_FOUND', 'Lote de ingresso não encontrado.');
         }
         const remaining = ticketType.quantity - (ticketType.soldCount + ticketType.reservedCount);
         if (remaining < item.quantity) {
-          throw new InventoryConflictError('Os últimos ingressos acabaram de esgotar.');
+          throw new TicketingDomainError(
+            'NOT_ENOUGH_TICKETS',
+            'Os últimos ingressos acabaram de esgotar.'
+          );
         }
       }
 

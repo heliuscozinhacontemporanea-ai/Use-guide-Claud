@@ -5,11 +5,7 @@ import {
   TicketPersistenceMapper,
   TicketTypePersistenceMapper,
 } from '../dtos/ticketingPersistenceMappers';
-import {
-  OrderNotFoundError,
-  RefundNotAllowedError,
-  TicketingDomainError,
-} from '../errors/ticketingDomainError';
+import { OrderNotFoundError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { Refund, RefundStatus } from '../types/ticketingTypes';
 
 /** Reembolsos. Coleções só de backend; o cliente lê pela API (§6.2). */
@@ -52,7 +48,10 @@ export class FirestoreRefundStore {
       );
 
       if (order.status === 'refunded') {
-        throw new RefundNotAllowedError('Este pedido já foi reembolsado.');
+        throw new TicketingDomainError(
+          'REFUND_ALREADY_REQUESTED',
+          'Este pedido já foi reembolsado.'
+        );
       }
 
       const ticketsSnap = await tx.get(
@@ -69,13 +68,15 @@ export class FirestoreRefundStore {
       for (const { ref, domain } of tickets) {
         if (params.ticketId && domain.id !== params.ticketId) continue;
         if (domain.status === 'checked_in') {
-          throw new RefundNotAllowedError(
-            'Ingresso já utilizado no check-in não pode ser reembolsado.'
+          throw new TicketingDomainError(
+            'REFUND_TICKET_USED',
+            'Este ingresso já foi usado e não pode ser reembolsado.'
           );
         }
         if (domain.status === 'refunded' || domain.status === 'refund_pending') {
-          throw new RefundNotAllowedError(
-            'Reembolso já solicitado ou concluído para este ingresso.'
+          throw new TicketingDomainError(
+            'REFUND_ALREADY_REQUESTED',
+            'O reembolso deste ingresso já foi pedido.'
           );
         }
         tx.update(ref, {

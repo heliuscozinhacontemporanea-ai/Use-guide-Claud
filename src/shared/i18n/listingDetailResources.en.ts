@@ -13,8 +13,7 @@ export const listingDetailEn: ListingDetailTranslation = {
   eventDate: 'Date',
   included: "What's included",
   verifiedReviewsTitle: 'Verified reviews',
-  verifiedReviewsText:
-    'Only people who had a ticket and checked in can review the session, after it ends.',
+  verifiedReviewsText: 'Only people who got in with a ticket can review, after the event ends.',
   openNow: 'Open now',
   closedNow: 'Closed now',
   closedToday: 'Closed today',

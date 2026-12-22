@@ -4,11 +4,7 @@ import {
   getEventListingByIdUseCase,
   getEventOccurrenceByIdUseCase,
 } from '../../events';
-import {
-  OrderNotFoundError,
-  RefundNotAllowedError,
-  TicketingDomainError,
-} from '../errors/ticketingDomainError';
+import { OrderNotFoundError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import { type Refund, type TicketOrder } from '../types/ticketingTypes';
 import { getAuditActorType, isActorAdmin, type TicketingActorContext } from './ticketingAccess';
@@ -24,7 +20,10 @@ interface RefundAmount {
 
 function buyerSelfServiceRefund(order: TicketOrder, startsAt: string | undefined): RefundAmount {
   if (!startsAt) {
-    throw new RefundNotAllowedError('Sessão do evento não encontrada para calcular o reembolso.');
+    throw new TicketingDomainError(
+      'REFUND_AMOUNT_UNAVAILABLE',
+      'Data do evento não encontrada para calcular o reembolso.'
+    );
   }
   const refund = calculateBuyerRefund({
     family: 'event',
@@ -38,7 +37,8 @@ function buyerSelfServiceRefund(order: TicketOrder, startsAt: string | undefined
   });
   const amountMinor = refund.refundMinor + refund.serviceFeeRefundMinor;
   if (amountMinor <= 0) {
-    throw new RefundNotAllowedError(
+    throw new TicketingDomainError(
+      'REFUND_NOT_IN_POLICY',
       'Pela política deste evento, o cancelamento agora não tem reembolso.'
     );
   }
@@ -77,14 +77,16 @@ export class TicketRefundService {
     }
 
     if (order.status !== 'paid' && order.status !== 'partially_refunded') {
-      throw new RefundNotAllowedError(
-        `Apenas pedidos pagos podem ser reembolsados (status atual: ${order.status}).`
+      throw new TicketingDomainError(
+        'REFUND_ORDER_NOT_PAID',
+        'Só um pedido pago pode ser reembolsado.'
       );
     }
 
     if (params.ticketId && !isAdmin && !isPartnerOwner) {
-      throw new RefundNotAllowedError(
-        'O reembolso autoatendimento do comprador aplica-se apenas ao pedido integral.'
+      throw new TicketingDomainError(
+        'REFUND_WHOLE_ORDER_ONLY',
+        'O reembolso vale para o pedido inteiro, não para um ingresso só.'
       );
     }
 
@@ -144,8 +146,9 @@ export class TicketRefundService {
     const orderItems = await this.port.listOrderItemsByOrderId(order.id);
     const item = orderItems.find((candidate) => candidate.ticketTypeId === ticket.ticketTypeId);
     if (!item || item.quantity <= 0) {
-      throw new RefundNotAllowedError(
-        'Não foi possível calcular a alocação financeira exata deste ingresso.'
+      throw new TicketingDomainError(
+        'REFUND_AMOUNT_UNAVAILABLE',
+        'Não foi possível calcular o valor deste ingresso.'
       );
     }
     const paidMinor =

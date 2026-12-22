@@ -71,7 +71,7 @@ vi.mock('../../domain/content', () => ({
 vi.mock('../../domain/user', () => ({
   useAccount: () => authContextState,
   useUserProfile: () => ({
-    userData: { firstName: 'Maria', lastName: 'Silva', phone: '11999999999' },
+    userData: { firstName: 'Maria', lastName: 'Silva', phone: '+5511999999999' },
     setUserData: vi.fn(),
     passwordData: { current: '', new: '', confirm: '' },
     setPasswordData: vi.fn(),

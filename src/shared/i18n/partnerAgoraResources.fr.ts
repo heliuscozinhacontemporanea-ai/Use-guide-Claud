@@ -87,7 +87,7 @@ export const partnerAgoraFr: PartnerAgoraTranslation = {
     confirmedAt: '{{name}} · confirmé à {{time}}',
     statusWithCode: 'Avec code',
     statusMissing: 'Manquant',
-    confirm: 'Confirmer',
+    confirm: 'Confirmer le code',
     noCode: 'Client sans code',
     noShow: 'Client absent',
     otherSlot: 'Code de {{title}} · {{time}}',

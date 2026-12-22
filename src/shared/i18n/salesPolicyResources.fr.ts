@@ -50,7 +50,6 @@ export const salesPolicyFr: SalesPolicyTranslation = {
       },
     },
   },
-  sectionTitle: 'Règles de vente',
   policyLegend: 'Politique d’annulation',
   lockedHint: 'Après la publication, vous ne pouvez passer qu’à une politique plus flexible.',
   withdrawal:

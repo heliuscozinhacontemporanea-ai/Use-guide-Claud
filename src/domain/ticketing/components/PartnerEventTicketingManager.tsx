@@ -1,9 +1,11 @@
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../shared/utils/businessDateTime';
 import type { PlaceTime } from '../../../shared/utils/placeTime';
-import { type EventOccurrence, useEventOccurrences } from '../../events';
+import { FilterPills } from '../../../ui/components/FilterPills';
+import { ListLoading } from '../../../ui/components/ListState';
+import { useEventOccurrences } from '../../events';
 import { usePartnerEventSales } from '../hooks/usePartnerEventSales';
 import { useTicketLotForm } from '../hooks/useTicketLotForm';
 import { useManagementTicketTypes } from '../hooks/useTicketTypes';
@@ -99,21 +101,19 @@ export function PartnerEventTicketingManager({
       {accountNotice}
 
       {occurrences.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {occurrences.map((occ: EventOccurrence) => (
-            <button
-              key={occ.id}
-              type="button"
-              onClick={() => setSelectedOccurrenceId(occ.id)}
-              className={`min-h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
-                selectedOccurrenceId === occ.id
-                  ? 'bg-teal-400 text-slate-950'
-                  : 'bg-surface border border-line text-ink/80 hover:bg-accent-soft'
-              }`}
-            >
-              {formatBusinessDateTime(occ.startsAt, i18n.language, tz)} • Cap: {occ.capacity}
-            </button>
-          ))}
+        <div className="-mx-4">
+          <FilterPills
+            label={t('ticketCheckout.sessionsLabel')}
+            options={occurrences.map((occ) => ({
+              value: occ.id,
+              label: t('ticketLots.occurrenceChip', {
+                date: formatBusinessDateTime(occ.startsAt, i18n.language, tz),
+                count: occ.capacity,
+              }),
+            }))}
+            value={selectedOccurrenceId}
+            onChange={setSelectedOccurrenceId}
+          />
         </div>
       )}
 
@@ -148,26 +148,23 @@ export function PartnerEventTicketingManager({
       {feedback && (
         <div
           role={feedback.type === 'error' ? 'alert' : 'status'}
-          className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+          className={`p-3 rounded-control border text-meta flex items-center gap-2 ${
             feedback.type === 'success'
               ? 'bg-success-soft border-success-line text-success'
               : 'bg-danger-soft border-danger-line text-danger'
           }`}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
+            <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
           ) : (
-            <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
           )}
           <span>{feedback.message}</span>
         </div>
       )}
 
       {occLoading || lotsLoading || salesLoading ? (
-        <div className="p-6 flex items-center justify-center gap-2 text-xs text-ink/70">
-          <Loader2 size={16} className="animate-spin text-teal-400" />
-          <span>{t('ticketLots.loading')}</span>
-        </div>
+        <ListLoading label={t('ticketLots.loading')} />
       ) : activeTab === 'lots' ? (
         <LotsTab
           form={lotForm}
@@ -178,7 +175,7 @@ export function PartnerEventTicketingManager({
       ) : activeTab === 'sales' ? (
         <SalesTab analytics={analytics} />
       ) : activeTab === 'attendees' ? (
-        <AttendeesTab orders={orders} />
+        <AttendeesTab orders={orders} timeZone={tz} />
       ) : activeTab === 'checkin' ? (
         <CheckInTab
           occurrenceId={selectedOccurrenceId}
@@ -192,7 +189,7 @@ export function PartnerEventTicketingManager({
           reloadSales={reloadSales}
         />
       ) : activeTab === 'refunds' ? (
-        <RefundsTab refunds={refunds} />
+        <RefundsTab refunds={refunds} timeZone={tz} />
       ) : (
         financePanel
       )}

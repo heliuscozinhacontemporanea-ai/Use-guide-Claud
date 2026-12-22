@@ -36,7 +36,6 @@ describe('HttpStaffConsoleApi (Equipe)', () => {
     ['getMember', () => api.getMember('uid/../x'), '/members/uid%2F..%2Fx'],
     ['listInvites', () => api.listInvites('accepted'), '/invites?status=accepted'],
     ['listGroups', () => api.listGroups(), '/groups'],
-    ['getGroup', () => api.getGroup('g?1'), '/groups/g%3F1'],
     [
       'listGrants por situação',
       () => api.listGrants({ status: 'pending' }),

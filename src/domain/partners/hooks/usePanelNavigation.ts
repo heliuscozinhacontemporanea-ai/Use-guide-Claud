@@ -17,6 +17,8 @@ export type PanelPage =
   | { view: 'event'; id: string; title: string }
   | { view: 'reports' }
   | { view: 'reports-profile' }
+  /** Visitas e avaliações de um estabelecimento ou evento, aberto pela lista. */
+  | { view: 'report'; id: string; title: string }
   | { view: 'accounts' }
   | { view: 'account'; key: string; title: string }
   /**
@@ -83,6 +85,11 @@ export function usePanelNavigation() {
   );
   const openReports = useCallback(() => pages.push({ view: 'reports' }), [pages]);
   const openReportsProfile = useCallback(() => pages.push({ view: 'reports-profile' }), [pages]);
+  const openReport = useCallback(
+    (item: { id: string; name: string }) =>
+      pages.push({ view: 'report', id: item.id, title: item.name }),
+    [pages]
+  );
   const openAccounts = useCallback(() => pages.push({ view: 'accounts' }), [pages]);
   const openAccount = useCallback(
     (account: { key: string; title: string }) =>
@@ -139,6 +146,7 @@ export function usePanelNavigation() {
     openEvent,
     openReports,
     openReportsProfile,
+    openReport,
     openListingStep,
     openListingEditor,
     openNewListing,

@@ -40,8 +40,7 @@ describe('Auth Validation Schemas (Frontend)', () => {
     const validRegisterData = {
       firstName: 'João',
       lastName: 'Silva',
-      phone: '(85) 99999-9999',
-      countryCode: '+55',
+      phone: '+5585999999999',
       email: 'joao@example.com',
       password: 'Password123#',
       confirmPassword: 'Password123#',
@@ -101,6 +100,24 @@ describe('Auth Validation Schemas (Frontend)', () => {
       if (!result.success) {
         expect(result.error.flatten().fieldErrors.phone).toContain('auth.validation.phoneRequired');
       }
+    });
+
+    it('nome e sobrenome param nos 50 caracteres que o servidor aceita', () => {
+      const names = (length: number) => ({
+        ...validRegisterData,
+        firstName: 'a'.repeat(length),
+        lastName: 'b'.repeat(length),
+      });
+      expect(registerSchema.safeParse(names(50)).success).toBe(true);
+      const errors = registerSchema.safeParse(names(51)).error?.flatten().fieldErrors;
+      expect(errors?.firstName).toEqual(['auth.validation.firstNameTooLong']);
+      expect(errors?.lastName).toEqual(['auth.validation.lastNameTooLong']);
+    });
+
+    it('telefone só em E.164 (B109)', () => {
+      const result = registerSchema.safeParse({ ...validRegisterData, phone: '(85) 99999-9999' });
+      expect(result.success).toBe(false);
+      expect(result.error?.flatten().fieldErrors.phone).toEqual(['common.phone.invalid']);
     });
   });
 

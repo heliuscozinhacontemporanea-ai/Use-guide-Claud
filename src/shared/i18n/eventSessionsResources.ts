@@ -1,4 +1,4 @@
-/** Textos do campo de sessões do evento (parceiro e admin). pt-BR é a fonte. */
+/** Textos do campo de datas do evento (parceiro e admin). pt-BR é a fonte. */
 export interface EventSessionsTranslation {
   loading: string;
   loadError: string;
@@ -29,17 +29,18 @@ export interface EventSessionsTranslation {
     fromNow: string;
     untilSession: string;
   };
+  validation: { none: string; missingTimes: string; endBeforeStart: string; capacity: string };
 }
 
 export const eventSessionsPtBR: EventSessionsTranslation = {
-  loading: 'Carregando as sessões do evento…',
+  loading: 'Carregando as datas do evento…',
   loadError:
-    'Não foi possível carregar as sessões deste evento. Feche e abra o editor de novo antes de salvar.',
-  title: 'Sessões do evento',
+    'Não foi possível carregar as datas deste evento. Feche e abra o editor de novo antes de salvar.',
+  title: 'Datas do evento',
   add: 'Adicionar data',
-  session: 'Sessão {{n}}',
+  session: 'Data {{n}}',
   remove: 'Remover {{session}}',
-  locked: 'Tem vendas ou cortesias: cancele ou adie pela folha da sessão, na página do evento.',
+  locked: 'Tem vendas ou cortesias: cancele ou adie pela folha da data, na página do evento.',
   startsAt: 'Início',
   endsAt: 'Término',
   capacity: 'Capacidade máxima',
@@ -50,7 +51,7 @@ export const eventSessionsPtBR: EventSessionsTranslation = {
     button: 'Datas de venda',
     buttonAria: 'Datas de venda do lote {{name}}',
     title: 'Datas de venda · {{name}}',
-    hint: 'Hora do local do evento. Sem início, o lote vende desde já; sem fim, vende até o encerramento das vendas da sessão.',
+    hint: 'Hora do local do evento. Sem início, o lote vende desde já; sem fim, vende até o encerramento das vendas da data.',
     startsAt: 'Início das vendas',
     endsAt: 'Fim das vendas',
     clear: 'Limpar',
@@ -61,6 +62,12 @@ export const eventSessionsPtBR: EventSessionsTranslation = {
     saveError: 'Não foi possível salvar as datas. Tente de novo.',
     summary: 'Vendas: {{from}} até {{to}}',
     fromNow: 'desde já',
-    untilSession: 'o fim das vendas da sessão',
+    untilSession: 'o fim das vendas da data',
+  },
+  validation: {
+    none: 'Adicione pelo menos uma data ao evento.',
+    missingTimes: 'Informe o início e o término da data {{n}}.',
+    endBeforeStart: 'O término da data {{n}} precisa ser depois do início.',
+    capacity: 'A capacidade da data {{n}} precisa ser de pelo menos 1 pessoa.',
   },
 };

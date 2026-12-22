@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GlassCard } from '../../../../ui/components/GlassCard';
 import { ListError, ListLoading } from '../../../../ui/components/ListState';
-import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { MessagePage } from '../../../../ui/components/MessagePage';
 import { getBookingUseCase } from '../../application/usecases/getBookingUseCase';
 import type { BookingStatus } from '../../types/bookings';
 import { getBookingErrorMessage } from '../../utils/bookingErrorMessage';
@@ -31,30 +31,34 @@ export function BookingResultView({
     load();
   }, [load]);
 
+  if (!status) {
+    return (
+      <div className="px-4 py-16 max-w-lg mx-auto">
+        <GlassCard className="p-6 sm:p-8 space-y-4 text-center">
+          <h1 className="text-heading font-display font-bold text-ink">
+            {t('bookings.buyer.resultTitle')}
+          </h1>
+          {error ? (
+            <ListError message={error} onRetry={load} />
+          ) : (
+            <ListLoading label={t('bookings.buyer.resultLoading')} />
+          )}
+        </GlassCard>
+      </div>
+    );
+  }
+
+  const confirmed = status === 'confirmed';
   return (
-    <div className="max-w-lg mx-auto px-4 py-16">
-      <GlassCard className="p-8 flex flex-col items-center text-center gap-4">
-        <h1 className="text-xl font-display font-black text-white">
-          {t('bookings.buyer.resultTitle')}
-        </h1>
-        {!status && !error && <ListLoading label={t('bookings.buyer.resultLoading')} />}
-        {error && <ListError message={error} onRetry={load} />}
-        {status === 'confirmed' && (
-          <>
-            <CheckCircle2 size={36} className="text-emerald-400" aria-hidden="true" />
-            <p className="text-sm text-white/80">{t('bookings.buyer.confirmedDescription')}</p>
-          </>
-        )}
-        {status && status !== 'confirmed' && (
-          <>
-            <Clock size={36} className="text-amber-300" aria-hidden="true" />
-            <p className="text-sm text-white/80">{t(`bookings.bookingStatus.${status}`)}</p>
-          </>
-        )}
-        <button type="button" onClick={onViewMyBookings} className={BUTTON_PRIMARY}>
-          {t('bookings.buyer.viewMyBookings')}
-        </button>
-      </GlassCard>
-    </div>
+    <MessagePage
+      icon={confirmed ? CheckCircle2 : Clock}
+      tone={confirmed ? 'success' : 'warn'}
+      title={t('bookings.buyer.resultTitle')}
+      description={t(
+        confirmed ? 'bookings.buyer.confirmedDescription' : `bookings.bookingStatus.${status}`
+      )}
+      actionLabel={t('bookings.buyer.viewMyBookings')}
+      onAction={onViewMyBookings}
+    />
   );
 }

@@ -21,7 +21,6 @@ export function useFavorites(itemId?: string) {
   const toggleFavorite = useCallback(
     async (itemData?: {
       collectionName: 'items' | 'events';
-      itemTypeLabel?: string;
       partnerId?: string;
       itemDetails?: FavoriteItemDetails;
     }) => {

@@ -2,9 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../shared/i18n';
 
-const m = vi.hoisted(() => ({ forecast: vi.fn(), current: vi.fn() }));
+const m = vi.hoisted(() => ({ forecast: vi.fn() }));
 vi.mock('../factory', () => ({
-  windForecastAdapter: { fetchForecast: m.forecast, fetchCurrentWind: m.current },
+  windForecastAdapter: { fetchForecast: m.forecast },
 }));
 
 import { ConditionsDetailModal } from './ConditionsDetailModal';

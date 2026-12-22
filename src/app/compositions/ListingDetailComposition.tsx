@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
 import { UserRole, useAuthContext } from '../../domain/auth';
 import type { GuideItem } from '../../domain/guide';
 import { ListingClaimRow } from '../../domain/partners';
@@ -52,7 +51,6 @@ export function ListingDetailComposition({
   growsFromCard: boolean;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
   const { user } = useAuthContext();
   const { openLoginModal } = useUI();
   const event = item.category === 'event';
@@ -72,7 +70,6 @@ export function ListingDetailComposition({
             <FavoriteButton
               itemId={item.id}
               collectionName={event ? 'events' : 'items'}
-              itemTypeLabel={t(`listingDetail.typeLabel.${item.category}`)}
               partnerId={item.partnerId}
               scrollY={scrollY}
               itemDetails={{

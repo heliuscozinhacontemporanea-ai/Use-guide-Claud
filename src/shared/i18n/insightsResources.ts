@@ -3,12 +3,8 @@ export interface InsightsTranslation {
   reports: {
     empty: string;
     pickTitle: string;
-    typeItem: string;
     typeEvent: string;
     typeBusiness: string;
-    seeAll: string;
-    seeAllLabel: string;
-    title: string;
     loading: string;
     loadError: string;
     planRequiredTitle: string;
@@ -29,6 +25,7 @@ export interface InsightsTranslation {
   chart: {
     title: string;
     subtitle: string;
+    day: string;
     series: string;
   };
   reviews: {
@@ -57,19 +54,15 @@ export interface InsightsTranslation {
 
 export const insightsPtBR: InsightsTranslation = {
   reports: {
-    empty: 'Nenhum registro encontrado para relatório',
+    empty: 'Ainda não há dados para este relatório.',
     pickTitle: 'Selecione um item ou evento para ver o relatório',
-    typeItem: 'Item',
     typeEvent: 'Evento',
     typeBusiness: 'Estabelecimento',
-    seeAll: 'Ver todos',
-    seeAllLabel: 'Ver todos os itens e eventos',
-    title: 'Relatório de insights',
-    loading: 'Carregando o relatório...',
+    loading: 'Carregando o relatório…',
     loadError: 'Não foi possível carregar o relatório deste item.',
     planRequiredTitle: 'Métricas do plano Use Guide Verificado',
     planRequired:
-      'As métricas deste cadastro fazem parte do plano do estabelecimento. Ative o plano em Meus Itens. As avaliações continuam liberadas.',
+      'As métricas deste cadastro fazem parte do plano do estabelecimento. Para ativar, abra a aba Mais e toque em Planos e selo. As avaliações continuam liberadas.',
   },
   stats: {
     views: 'Visualizações',
@@ -86,6 +79,7 @@ export const insightsPtBR: InsightsTranslation = {
   chart: {
     title: 'Fluxo de visitas',
     subtitle: 'Últimos 7 dias',
+    day: 'Dia',
     series: 'Visualizações',
   },
   reviews: {
@@ -95,13 +89,13 @@ export const insightsPtBR: InsightsTranslation = {
     showAll: 'Ver todas',
     showLess: 'Mostrar menos',
     rating: '{{rating}} de 5 estrelas',
-    replyPlaceholder: 'Escreva sua resposta...',
+    replyPlaceholder: 'Escreva sua resposta…',
     replyLabel: 'Resposta à avaliação de {{name}}',
     send: 'Enviar resposta',
     cancel: 'Cancelar',
     reply: 'Responder avaliação',
     none: 'Nenhuma avaliação pendente',
-    replyError: 'Erro ao enviar resposta.',
+    replyError: 'Não foi possível enviar a resposta. Tente de novo.',
   },
   monthVisits: {
     label: 'Visitas no mês',

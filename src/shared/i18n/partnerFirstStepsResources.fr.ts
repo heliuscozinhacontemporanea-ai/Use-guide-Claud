@@ -41,6 +41,6 @@ export const partnerFirstStepsFr: PartnerFirstStepsTranslation = {
   event: {
     title: 'Créer votre premier événement',
     done: 'Premier événement créé',
-    hint: 'Avec séances et lots de billets.',
+    hint: 'Avec dates et lots de billets.',
   },
 };

@@ -22,11 +22,13 @@ export interface PartnerPanelProps {
   profile?: PartnerProfile;
   subscriptionPlans?: SubscriptionPlan[];
   renderReports?: (props: {
-    partnerId: string;
     items: PartnerContentRecord[];
     events: PartnerContentRecord[];
     /** Avaliações sem resposta por item, do Início (contadas no servidor). */
     unansweredReviews: Record<string, number>;
+    /** Item da página aberta; `null` na lista para escolher. */
+    itemId: string | null;
+    onOpenItem: (item: { id: string; name: string }) => void;
   }) => ReactNode;
   renderCheckoutModal?: (props: {
     isOpen: boolean;

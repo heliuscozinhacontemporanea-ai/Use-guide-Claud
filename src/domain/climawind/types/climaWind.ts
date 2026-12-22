@@ -1,12 +1,3 @@
-export interface WindPoint {
-  id: string;
-  name: string;
-  lat: number;
-  lng: number;
-  speed?: number;
-  dir?: number;
-}
-
 /** Condições de agora na região ("Agora em", D37). */
 export interface ClimaWindData {
   temp: number;

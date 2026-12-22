@@ -20,10 +20,18 @@ export const accountEn: AccountTranslation = {
       upper: 'Uppercase letter',
       lower: 'Lowercase letter',
       number: 'Number',
-      length: '8 to 20 characters',
+      special: 'Symbol',
+      length: '8 to 100 characters',
     },
     submit: 'Update password',
     saving: 'Updating…',
+  },
+  crop: {
+    title: 'Adjust photo',
+    hint: 'Drag and zoom until your face fits the frame.',
+    zoom: 'Zoom',
+    cancel: 'Cancel',
+    save: 'Save photo',
   },
   delete: {
     action: 'Delete account',
@@ -40,9 +48,10 @@ export const accountEn: AccountTranslation = {
     firstNameTooLong: 'First name can have up to 50 characters.',
     lastNameRequired: 'Enter your last name.',
     lastNameTooLong: 'Last name can have up to 50 characters.',
-    phoneInvalid: 'Invalid phone number.',
+    phoneInvalid: 'Check the area code and phone number.',
     currentRequired: 'Enter your current password.',
-    newRules: 'The password needs 8 to 20 characters, with uppercase, lowercase and a number.',
+    newRules:
+      'The password needs 8 to 100 characters, with uppercase, lowercase, a number and a symbol.',
     confirmRequired: 'Confirm the new password.',
     mismatch: "The passwords don't match.",
     passwordRequired: 'Enter your password to confirm.',
@@ -60,7 +69,7 @@ export const accountEn: AccountTranslation = {
     closureBookings:
       'Your account has active bookings as a partner. Cancel the time slots in the panel schedule and try again.',
     closureSessions:
-      'Your account has upcoming event sessions with tickets or courtesy tickets. Cancel or postpone them from the session sheet in the panel and try again.',
+      'Your account has upcoming event dates with tickets or courtesy tickets. Cancel or postpone them from the date sheet in the panel and try again.',
     closureDebts:
       'Your account has an unpaid penalty. Pay it in Earnings, in the partner panel, and try again.',
     closurePayouts:

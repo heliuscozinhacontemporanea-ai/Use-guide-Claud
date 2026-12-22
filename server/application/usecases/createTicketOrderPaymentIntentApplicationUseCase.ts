@@ -38,17 +38,15 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     };
   }
 
-  if (order.status === 'expired' || order.status === 'canceled') {
-    throw new TicketingDomainError(
-      'UNPROCESSABLE_ENTITY',
-      `Este pedido não pode ser pago porque está com status "${order.status}".`
-    );
+  if (order.status === 'canceled') {
+    throw new TicketingDomainError('ORDER_CANCELED', 'Este pedido foi cancelado.');
   }
 
-  if (order.expiresAt && new Date(order.expiresAt).getTime() <= Date.now()) {
+  const reservationEnded = !!order.expiresAt && new Date(order.expiresAt).getTime() <= Date.now();
+  if (order.status === 'expired' || reservationEnded) {
     throw new TicketingDomainError(
-      'UNPROCESSABLE_ENTITY',
-      'O prazo de reserva deste pedido expirou.'
+      'ORDER_EXPIRED',
+      'O tempo para pagar terminou. Escolha os ingressos de novo.'
     );
   }
 
@@ -75,7 +73,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
 
   if (await isPartnerSuspended(partnerId)) {
     throw new TicketingDomainError(
-      'FORBIDDEN',
+      'ORGANIZER_NOT_SELLING',
       'Este organizador não está vendendo ingressos no momento.'
     );
   }
@@ -89,7 +87,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
   } catch (error) {
     if (error instanceof ListingVerificationError) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'ORGANIZER_NOT_VERIFIED',
         'Este organizador ainda não está liberado para vender ingressos.'
       );
     }

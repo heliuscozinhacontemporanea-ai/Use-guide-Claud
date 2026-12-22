@@ -1,7 +1,6 @@
 import { Check, Star } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { CATEGORIES } from '../../../shared/constants/categories';
 import { formatBusinessDateTime } from '../../../shared/utils/businessDateTime';
 import { cn } from '../../../shared/utils/cn';
 import { capitalizeFirst, optimizeImage } from '../../../shared/utils/formatters';
@@ -56,7 +55,6 @@ export function ShowcaseCard({
 }: ShowcaseCardProps) {
   const { t, i18n } = useTranslation();
   const [imageError, setImageError] = useState(false);
-  const category = CATEGORIES[item.category];
   const typeLabel = capitalizeFirst(t(`listingDetail.typeLabel.${item.category}`), i18n.language);
   const summary = item.cardSummary;
   const rated = typeof item.rating === 'number' && item.rating > 0 && (item.reviewCount ?? 0) > 0;
@@ -106,9 +104,7 @@ export function ShowcaseCard({
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className={cn('text-caption font-semibold', category.colorClass)}>
-                {typeLabel}
-              </span>
+              <span className="text-caption font-semibold text-ink-muted">{typeLabel}</span>
             </span>
           )}
         </span>

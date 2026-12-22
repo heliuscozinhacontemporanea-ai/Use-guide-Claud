@@ -45,11 +45,13 @@ describe('Entrar e criar conta com o perfil junto (B77)', () => {
     await i18n.changeLanguage('fr');
     m.registerWithEmailUseCase.mockResolvedValueOnce({ uid: 'ana' });
     const { result } = renderHook(() => useAccountEntry());
-    await act(() => result.current.signUp('ana@ex.com', 'Senha!123', 'Ana', 'Lima', '+5588999'));
+    await act(() =>
+      result.current.signUp('ana@ex.com', 'Senha!123', 'Ana', 'Lima', '+5588999990000')
+    );
     expect(m.updateCurrentUserUseCase).toHaveBeenCalledWith({
       firstName: 'Ana',
       lastName: 'Lima',
-      phone: '+5588999',
+      phone: '+5588999990000',
       acceptedUseTerms: true,
     });
     expect(m.startEmailVerificationUseCase).toHaveBeenCalledWith('fr');

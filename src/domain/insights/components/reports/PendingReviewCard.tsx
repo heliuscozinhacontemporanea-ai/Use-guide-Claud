@@ -1,8 +1,11 @@
-import { MessageSquare, Send, Star } from 'lucide-react';
+import { MessageSquare, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUI } from '../../../../shared/stores/useUIStore';
 import { cn } from '../../../../shared/utils/cn';
+import { LetterAvatar } from '../../../../ui/components/LetterAvatar';
+import { TextButton } from '../../../../ui/components/TextButton';
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
 import { respondToReviewUseCase } from '../../../reviews';
 import type { PartnerReview } from '../../types/report';
 import { formatReviewDate } from '../../utils/reviewDate';
@@ -45,77 +48,61 @@ export function PendingReviewCard({ review, onReplied }: PendingReviewCardProps)
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-white/5 border border-white/5 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+    <article className="p-4 rounded-card bg-surface border border-line space-y-3">
+      <div className="flex items-center gap-3">
+        <LetterAvatar name={review.userName} />
+        <div className="flex-1 min-w-0">
+          <p className="text-body font-semibold text-ink break-words">{review.userName}</p>
           <div
-            className="w-8 h-8 shrink-0 rounded-control bg-warn-soft flex items-center justify-center text-warn text-xs font-bold"
-            aria-hidden="true"
+            className="flex gap-0.5"
+            role="img"
+            aria-label={t('insights.reviews.rating', { rating: review.rating })}
           >
-            {review.userName?.charAt(0).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-white mb-0.5 truncate">
-              {review.userName}
-            </div>
-            <div
-              className="flex gap-0.5"
-              role="img"
-              aria-label={t('insights.reviews.rating', { rating: review.rating })}
-            >
-              {Array.from({ length: 5 }, (_, star) => (
-                <Star
-                  key={star}
-                  size={8}
-                  aria-hidden="true"
-                  className={cn(star < review.rating ? 'text-star fill-current' : 'text-white/20')}
-                />
-              ))}
-            </div>
+            {Array.from({ length: 5 }, (_, star) => (
+              <Star
+                key={star}
+                size={14}
+                aria-hidden="true"
+                className={cn(star < review.rating ? 'text-star fill-current' : 'text-ink/30')}
+              />
+            ))}
           </div>
         </div>
-        <div className="text-[9px] text-white/60 font-bold tracking-wide shrink-0">
+        <span className="shrink-0 text-meta text-ink-muted">
           {formatReviewDate(review.createdAt, i18n.language)}
-        </div>
+        </span>
       </div>
-      <p className="text-xs text-white/60 leading-relaxed italic">"{review.comment}"</p>
+      <p className="text-body text-ink break-words">{review.comment}</p>
 
       {replying ? (
         <div className="space-y-3">
           <textarea
             value={replyText}
-            onChange={(e) => setReplyText(e.target.value)}
+            onChange={(event) => setReplyText(event.target.value)}
             placeholder={t('insights.reviews.replyPlaceholder')}
             aria-label={t('insights.reviews.replyLabel', { name: review.userName })}
-            className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white h-24 resize-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className={cn(INPUT, 'h-24 py-2.5 resize-none')}
           />
           <div className="flex gap-2">
             <button
               type="button"
               onClick={send}
               disabled={sending || !replyText.trim()}
-              className="press flex-1 min-h-[44px] bg-amber-500 text-black py-2.5 rounded-xl text-[9px] font-semibold tracking-wide flex items-center justify-center gap-2 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+              className={cn(BUTTON_PRIMARY, 'flex-1 min-h-12')}
             >
-              <Send size={12} aria-hidden="true" /> {t('insights.reviews.send')}
+              {t('insights.reviews.send')}
             </button>
-            <button
-              type="button"
-              onClick={cancel}
-              className="press px-4 py-2.5 min-h-[44px] rounded-xl bg-white/5 text-[9px] font-semibold tracking-wide text-white/60 focus-visible:ring-2 focus-visible:ring-teal-400/50"
-            >
+            <button type="button" onClick={cancel} className={cn(BUTTON_SECONDARY, 'min-h-12')}>
               {t('insights.reviews.cancel')}
             </button>
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => setReplying(true)}
-          className="press text-[9px] font-bold tracking-wide text-warn hover:text-warn flex items-center gap-1.5 min-h-[44px] focus-visible:ring-2 focus-visible:ring-teal-400/50"
-        >
-          <MessageSquare size={12} aria-hidden="true" /> {t('insights.reviews.reply')}
-        </button>
+        <TextButton tone="accent" onClick={() => setReplying(true)}>
+          <MessageSquare size={16} aria-hidden="true" />
+          {t('insights.reviews.reply')}
+        </TextButton>
       )}
-    </div>
+    </article>
   );
 }

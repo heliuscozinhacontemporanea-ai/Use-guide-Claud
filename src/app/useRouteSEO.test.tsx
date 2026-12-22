@@ -26,7 +26,7 @@ describe('useRouteSEO', () => {
         isPartnersOpen: false,
       },
     });
-    expect(document.title).toContain('Buggy do Preá | Jericoacoara Guide');
+    expect(document.title).toBe('Buggy do Preá | Use Guide');
 
     rerender({
       selectedItem: null,

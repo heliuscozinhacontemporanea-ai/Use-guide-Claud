@@ -24,7 +24,7 @@ export const gateStaffFr: GateStaffTranslation = {
   sheet: {
     title: 'Inviter à l’accueil',
     where: 'Où',
-    eventHint: 'Événement · toutes les séances',
+    eventHint: 'Événement · toutes les dates',
     placeHint: 'Attraction · tous les créneaux d’entrée',
     who: 'Qui',
     searchPlaceholder: 'Nom d’utilisateur',
@@ -68,7 +68,7 @@ export const gateStaffFr: GateStaffTranslation = {
     inviteFrom: '{{business}} vous invite à valider les entrées de {{event}}.',
     inviteGeneric: 'Vous êtes invité à valider les entrées de {{event}}.',
     inviteScan: 'Vous scannerez le QR code ou saisirez le code des billets.',
-    inviteWhen: 'L’accueil ouvre avant chaque séance ou créneau, ici dans l’app, dans Accueil.',
+    inviteWhen: 'L’accueil ouvre avant chaque événement ou créneau, ici dans l’app, dans Accueil.',
     inviteLog: 'Chaque entrée que vous validez est enregistrée avec votre @.',
     sessions_one: '{{first}}',
     sessions_other: '{{first}} et {{count}} de plus',

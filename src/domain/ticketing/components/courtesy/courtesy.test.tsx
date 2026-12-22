@@ -194,7 +194,7 @@ describe('convidados (p13, p14, p15, p28)', () => {
       />
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Receber cortesia' }));
-    expect(await screen.findByText('Pronto! O ingresso está na sua carteira.')).toBeTruthy();
+    expect(await screen.findByText('O ingresso está na sua carteira.')).toBeTruthy();
     expect(m.accept).toHaveBeenCalledWith('c3', 'T'.repeat(43));
   });
 });

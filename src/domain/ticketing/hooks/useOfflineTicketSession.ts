@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createOfflineCheckInSessionUseCase } from '../application/usecases/createOfflineCheckInSessionUseCase';
 import { listOfflineCheckInChangesUseCase } from '../application/usecases/listOfflineCheckInChangesUseCase';
 import { syncOfflineCheckInsUseCase } from '../application/usecases/syncOfflineCheckInsUseCase';
@@ -10,6 +11,7 @@ import {
   type StoredOfflineManifestBundle,
   saveOfflineManifestBundle,
 } from '../utils/offlineCheckInStorage';
+import { ticketErrorText } from '../utils/ticketErrorText';
 
 export type OfflineSessionNotice =
   | { kind: 'prepared'; count: number }
@@ -24,6 +26,7 @@ export function useOfflineTicketSession(
   occurrenceId: string,
   onSynced: () => Promise<void> | void
 ) {
+  const { t, i18n } = useTranslation();
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine
   );
@@ -74,11 +77,14 @@ export function useOfflineTicketSession(
         conflicts: results.filter((item) => item.status !== 'synced').length,
       });
     } catch (error: unknown) {
-      setNotice({ kind: 'error', message: error instanceof Error ? error.message : '' });
+      setNotice({
+        kind: 'error',
+        message: ticketErrorText(error, t('ticketGate.failed'), i18n.language),
+      });
     } finally {
       setSyncing(false);
     }
-  }, [bundle, occurrenceId, onSynced, refresh]);
+  }, [bundle, i18n.language, occurrenceId, onSynced, refresh, t]);
 
   const prepare = useCallback(async () => {
     if (!occurrenceId) return;
@@ -103,11 +109,14 @@ export function useOfflineTicketSession(
       await refresh();
       setNotice({ kind: 'prepared', count: manifest.tickets.length });
     } catch (error: unknown) {
-      setNotice({ kind: 'error', message: error instanceof Error ? error.message : '' });
+      setNotice({
+        kind: 'error',
+        message: ticketErrorText(error, t('ticketGate.failed'), i18n.language),
+      });
     } finally {
       setPreparing(false);
     }
-  }, [occurrenceId, refresh]);
+  }, [i18n.language, occurrenceId, refresh, t]);
 
   useEffect(() => {
     void refresh();

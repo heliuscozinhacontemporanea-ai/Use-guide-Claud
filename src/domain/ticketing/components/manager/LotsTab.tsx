@@ -4,15 +4,20 @@ import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { PLATFORM_TIME_ZONE } from '../../../../shared/utils/timeZones';
-import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
+import {
+  BUTTON_PRIMARY,
+  BUTTON_SECONDARY,
+  FIELD_LABEL,
+  INPUT,
+} from '../../../../ui/styles/controls';
 import type { TicketLotForm } from '../../hooks/useTicketLotForm';
 import type { TicketType } from '../../types/ticketing';
 import { LotSalesWindowDialog } from './LotSalesWindowDialog';
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-[13px] font-semibold text-ink/80">
+    <div>
+      <label htmlFor={id} className={FIELD_LABEL}>
         {label}
       </label>
       {children}
@@ -42,10 +47,10 @@ export function LotsTab({
     <div className="space-y-4">
       <form
         onSubmit={form.handleCreateLot}
-        className="p-4 rounded-[20px] bg-surface border border-line space-y-3"
+        className="p-4 rounded-card bg-surface border border-line space-y-3"
       >
-        <h3 className="text-[16px] font-display font-bold text-ink">{t('ticketLots.newTitle')}</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <h3 className="text-title font-semibold text-ink">{t('ticketLots.newTitle')}</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <Field id="lot-name" label={t('ticketLots.name')}>
             <input
               id="lot-name"
@@ -168,7 +173,7 @@ export function LotsTab({
             />
           </Field>
         </div>
-        <label className="flex items-center gap-2 min-h-11 text-[14px] text-ink/80 cursor-pointer">
+        <label className="flex items-center gap-2 min-h-11 text-control text-ink-muted">
           <input
             type="checkbox"
             checked={form.newRequiresEligibility}
@@ -188,27 +193,27 @@ export function LotsTab({
       </form>
 
       {ticketTypes.length === 0 ? (
-        <p className="px-1 text-[14px] text-ink/70">{t('ticketLots.empty')}</p>
+        <p className="px-1 text-control text-ink-muted">{t('ticketLots.empty')}</p>
       ) : (
         <ul className="space-y-2">
           {ticketTypes.map((lot) => (
             <li
               key={lot.id}
-              className="p-4 rounded-[20px] bg-surface border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-4 rounded-card bg-surface border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="min-w-0 space-y-1">
                 <p className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[15px] font-bold text-ink break-words">{lot.name}</span>
-                  <span className="text-[14px] font-bold text-accent">
+                  <span className="text-body font-semibold text-ink break-words">{lot.name}</span>
+                  <span className="text-control font-semibold text-ink tabular-nums">
                     {lot.priceMinor > 0
                       ? formatMoneyMinor(lot.priceMinor, i18n.language)
                       : t('ticketLots.free')}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full border border-line text-[12px] font-semibold text-ink/80">
+                  <span className="px-2 py-0.5 rounded-full border border-line text-caption font-semibold text-ink-muted">
                     {t(`ticketLots.status.${lot.status}`)}
                   </span>
                 </p>
-                <p className="text-[13px] text-ink/70">
+                <p className="text-meta text-ink-muted">
                   {[
                     t('ticketLots.sold', { sold: lot.soldCount, quantity: lot.quantity }),
                     lot.reservedCount > 0 && t('ticketLots.reserved', { count: lot.reservedCount }),
@@ -217,7 +222,7 @@ export function LotsTab({
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
-                <p className="text-[13px] text-ink/70">
+                <p className="text-meta text-ink-muted">
                   {t('eventSessions.lotDates.summary', {
                     from: lot.salesStartsAt
                       ? dateTime(lot.salesStartsAt)
@@ -248,7 +253,7 @@ export function LotsTab({
                   type="button"
                   onClick={() => void form.handleDeleteLot(lot.id)}
                   aria-label={t('ticketLots.remove', { name: lot.name })}
-                  className="press size-11 rounded-xl bg-danger-soft border border-danger-line text-danger flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+                  className="press size-11 rounded-control bg-danger-soft border border-danger-line text-danger flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </button>

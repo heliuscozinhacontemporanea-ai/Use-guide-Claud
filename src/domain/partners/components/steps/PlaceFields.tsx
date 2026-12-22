@@ -16,12 +16,17 @@ export function RegionInput({
   label,
   hasError,
   id,
+  required = false,
+  className,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   hasError?: boolean;
   id?: string;
+  required?: boolean;
+  /** Aparência dos outros campos da tela; sem ela, a do cadastro. */
+  className?: string;
 }) {
   const { t } = useTranslation();
   const listId = useId();
@@ -36,8 +41,9 @@ export function RegionInput({
         onChange={(event) => onChange(event.target.value)}
         placeholder={t('partners.place.regionPlaceholder')}
         maxLength={100}
+        aria-required={required || undefined}
         aria-invalid={hasError}
-        className={cn(SIGNUP_INPUT, hasError && 'border-danger-line')}
+        className={cn(className ?? SIGNUP_INPUT, hasError && 'border-danger-line')}
       />
       <datalist id={listId}>
         {REGIONS.map((region) => (
@@ -122,6 +128,7 @@ export function PlaceFields({
           onChange={(value) => updateFieldValue('region', value)}
           label={t('partners.place.region')}
           hasError={Boolean(getFieldError('region'))}
+          required={regionRequired}
         />
         {error('region')}
       </div>

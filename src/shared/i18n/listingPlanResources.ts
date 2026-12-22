@@ -148,14 +148,14 @@ export const listingPlanPtBR: ListingPlanTranslation = {
     noPlan: 'Sem plano',
   },
   errors: {
-    VALIDATION_ERROR: 'Dados inválidos. Revise e tente novamente.',
+    VALIDATION_ERROR: 'Algum dado está incorreto. Confira e tente de novo.',
     FORBIDDEN: 'Este estabelecimento não é da sua conta.',
     NOT_FOUND: 'Estabelecimento não encontrado.',
     LISTING_PENDING_VERIFICATION:
       'O estabelecimento precisa ser verificado pela equipe antes do plano.',
     TRIAL_ALREADY_USED: 'O teste grátis já foi usado nesta conta.',
     PLAN_ALREADY_ACTIVE: 'Este estabelecimento já tem um plano em vigor.',
-    PARTNER_SUSPENDED: 'Sua conta está suspensa.',
-    INTERNAL_ERROR: 'Não foi possível concluir agora. Tente novamente em instantes.',
+    PARTNER_SUSPENDED: 'Sua conta está suspensa. Fale com o Suporte, em Configurações.',
+    INTERNAL_ERROR: 'Não foi possível concluir agora. Tente de novo em instantes.',
   },
 };

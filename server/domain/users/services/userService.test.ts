@@ -35,7 +35,7 @@ describe('UserService', () => {
         email: 'test@example.com',
         firstName: 'Carlos',
         lastName: 'Silva',
-        phone: '11999999999',
+        phone: '+5511999999999',
         role: 'user' as UserRole,
         preferredLocale: null,
         username: null,
@@ -55,13 +55,13 @@ describe('UserService', () => {
 
   describe('updateProfile', () => {
     it('deve atualizar o perfil via userPort', async () => {
-      const input = { firstName: 'Maria', lastName: 'Souza', phone: '11988888888' };
+      const input = { firstName: 'Maria', lastName: 'Souza', phone: '+5511988888888' };
       const updatedProfile = {
         uid: 'user-123',
         email: 'maria@example.com',
         firstName: 'Maria',
         lastName: 'Souza',
-        phone: '11988888888',
+        phone: '+5511988888888',
         role: 'user' as UserRole,
         preferredLocale: null,
         username: null,
@@ -95,7 +95,7 @@ describe('UserService', () => {
         userService.updateProfile('', {
           firstName: 'Test',
           lastName: 'Silva',
-          phone: '11999999999',
+          phone: '+5511999999999',
         })
       ).rejects.toThrow('UID do usuário é obrigatório');
     });

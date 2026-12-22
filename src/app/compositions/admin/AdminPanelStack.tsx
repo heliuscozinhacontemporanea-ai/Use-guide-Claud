@@ -86,9 +86,17 @@ export function AdminPanelStack({ root }: { root: ReactNode }) {
   const newEvent = !useAdminEvent().draft?.id;
   const entries: StackEntry[] = [
     { key: 'admin', navBar: false, bare: true, render: () => root },
-    ...pages.map((page, index) => {
+    ...pages.map((page, index): StackEntry => {
       const { title, content, action } = pageEntry(page, t, newEvent);
-      return { key: `${page.view}-${index}`, title, action, navBar: true, render: () => content };
+      const tickets = page.view === 'event-section' && page.section === 'tickets';
+      return {
+        key: `${page.view}-${index}`,
+        title,
+        action,
+        navBar: true,
+        width: tickets ? 'content' : 'form',
+        render: () => content,
+      };
     }),
   ];
   return <PushStack entries={entries} backLabel={t('settings.back')} onBack={adminPages.back} />;

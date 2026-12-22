@@ -1,37 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
-
-export const loginUserSchema = z.object({
-  email: z.string().min(1, 'E-mail é obrigatório').email('Formato de e-mail inválido'),
-  password: z.string().min(1, 'Senha é obrigatória'),
-});
-
-export const registerUserSchema = z
-  .object({
-    firstName: z.string().min(1, 'Nome é obrigatório').max(100, 'Nome muito longo'),
-    lastName: z.string().min(1, 'Sobrenome é obrigatório').max(100, 'Sobrenome muito longo'),
-    email: z.string().min(1, 'E-mail é obrigatório').email('Formato de e-mail inválido'),
-    countryCode: z.string().optional().default('+55'),
-    phone: z.string().min(1, 'Telefone/WhatsApp é obrigatório'),
-    password: z
-      .string()
-      .min(6, 'A senha deve ter pelo menos 6 caracteres')
-      .refine((val) => /[A-Z]/.test(val), 'A senha deve conter pelo menos uma letra maiúscula')
-      .refine((val) => /[0-9]/.test(val), 'A senha deve conter pelo menos um número')
-      .refine(
-        (val) => /[#-@/]/.test(val),
-        'A senha deve conter pelo menos um caractere especial (#, -, @, /)'
-      ),
-    confirmPassword: z.string().min(1, 'Confirmação de senha é obrigatória').optional(),
-  })
-  .refine((data) => !data.confirmPassword || data.password === data.confirmPassword, {
-    message: 'As senhas não coincidem',
-    path: ['confirmPassword'],
-  });
-
-export const forgotPasswordSchema = z.object({
-  email: z.string().min(1, 'E-mail é obrigatório').email('Formato de e-mail inválido'),
-});
+import { E164_MESSAGE, E164_PATTERN } from '../../../shared/kernel/phone';
 
 export const updateUserProfileSchema = z
   .object({
@@ -43,7 +12,12 @@ export const updateUserProfileSchema = z
       .string()
       .min(1, 'Sobrenome é obrigatório')
       .max(50, 'Sobrenome deve ter no máximo 50 caracteres'),
-    phone: z.string().max(20, 'Telefone inválido').optional().default(''),
+    // Vazio para quem entra só com Google e ainda não informou o telefone.
+    phone: z
+      .string()
+      .refine((phone) => phone === '' || E164_PATTERN.test(phone), E164_MESSAGE)
+      .optional()
+      .default(''),
     // Só no nascimento da conta (cadastro por e-mail ou primeiro login com Google), D35 1b. A versão e
     // a data são do servidor.
     acceptedUseTerms: z.literal(true).optional(),
@@ -69,9 +43,6 @@ export const uploadUserPhotoSchema = z
   })
   .strict();
 
-export type LoginUserInput = z.infer<typeof loginUserSchema>;
-export type RegisterUserInput = z.infer<typeof registerUserSchema>;
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type UpdateUserProfileInput = z.infer<typeof updateUserProfileSchema>;
 export type UpdateUserPreferencesInput = z.infer<typeof updateUserPreferencesSchema>;
 export type UploadUserPhotoInput = z.infer<typeof uploadUserPhotoSchema>;

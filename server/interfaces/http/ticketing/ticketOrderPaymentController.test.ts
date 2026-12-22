@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmTicketOrderPaymentClientReturnApplicationUseCase } from '../../../application/usecases/confirmTicketOrderPaymentClientReturnApplicationUseCase';
 import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../application/usecases/createTicketOrderPaymentIntentApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
-import { OrderNotFoundError, RefundNotAllowedError } from '../../../domain/ticketing';
+import { OrderNotFoundError, TicketingDomainError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { TicketOrderPaymentController } from './ticketOrderPaymentController';
 
@@ -135,7 +135,7 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
 
   it('erros do domínio saem com código estável; inesperado vira 500 sem detalhe', async () => {
     vi.mocked(processTicketRefundApplicationUseCase).mockRejectedValueOnce(
-      new RefundNotAllowedError()
+      new TicketingDomainError('REFUND_NOT_IN_POLICY', 'Sem reembolso.')
     );
     let res = response();
     await TicketOrderPaymentController.requestRefund(
@@ -143,7 +143,7 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
       res as unknown as Response
     );
     expect(res.statusCode).toBe(422);
-    expect(res.body).toMatchObject({ error: { code: 'UNPROCESSABLE_ENTITY' } });
+    expect(res.body).toMatchObject({ error: { code: 'REFUND_NOT_IN_POLICY' } });
 
     vi.mocked(createTicketOrderPaymentIntentApplicationUseCase).mockRejectedValueOnce(
       new OrderNotFoundError()

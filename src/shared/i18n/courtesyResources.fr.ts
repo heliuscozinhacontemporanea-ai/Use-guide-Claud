@@ -24,7 +24,7 @@ export const courtesyFr: CourtesyTranslation = {
   sheet: {
     title: 'Inviter',
     description: "Le billet arrive directement dans le portefeuille de l'invité, sans frais.",
-    session: 'Séance',
+    session: 'Date',
     searchLabel: '@ de la personne',
     searchPlaceholder: 'Rechercher un utilisateur',
     searching: 'Recherche…',
@@ -48,12 +48,11 @@ export const courtesyFr: CourtesyTranslation = {
   row: {
     titleGuest: 'Billet offert',
     titleLink: "Lien d'invitation",
-    session: 'Séance',
+    session: 'Date',
     invitedAt: 'Envoyé le',
     cancel: 'Annuler le billet offert',
     cancelTitle: 'Annuler le billet offert ?',
-    cancelMessage:
-      'Le billet quitte le portefeuille de la personne et la place revient à la séance.',
+    cancelMessage: 'Le billet quitte le portefeuille de la personne et la place redevient libre.',
     cancelConfirm: 'Annuler le billet offert',
     keep: 'Garder',
     canceled: 'Billet offert annulé.',
@@ -66,7 +65,7 @@ export const courtesyFr: CourtesyTranslation = {
     login: 'Se connecter ou créer un compte pour le recevoir',
     accept: 'Recevoir le billet offert',
     hint: "Le billet reste sur votre compte, dans Billets. Il est personnel : il ne peut pas être donné à quelqu'un d'autre. Cette invitation est valable jusqu'au début de l'événement.",
-    accepted: 'C’est fait ! Le billet est dans votre portefeuille.',
+    accepted: 'Le billet est dans votre portefeuille.',
     seeTickets: 'Voir les billets',
     close: 'Fermer',
   },
@@ -77,8 +76,8 @@ export const courtesyFr: CourtesyTranslation = {
     COURTESY_GUEST_HAS_PURCHASE:
       'Les personnes qui ont acheté un billet pour cet événement ne peuvent pas en recevoir un offert.',
     COURTESY_SELF: 'Vous ne pouvez pas vous inviter.',
-    COURTESY_SESSION_CLOSED: "Cette séance n'accepte plus de billets offerts.",
-    COURTESY_SOLD_OUT: "Il n'y a plus de places dans cette séance.",
+    COURTESY_SESSION_CLOSED: 'Cette date n’accepte plus de billets offerts.',
+    COURTESY_SOLD_OUT: 'Il n’y a plus de places pour cette date.',
     COURTESY_LINK_INVALID: 'Cette invitation a déjà été utilisée ou annulée.',
     COURTESY_LINK_EXPIRED: 'Cette invitation a expiré.',
     COURTESY_ALREADY_USED: 'La personne est déjà entrée avec ce billet.',

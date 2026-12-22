@@ -115,7 +115,7 @@ export const gateStaffPtBR: GateStaffTranslation = {
   sheet: {
     title: 'Convidar para a portaria',
     where: 'Onde',
-    eventHint: 'Evento · todas as sessões',
+    eventHint: 'Evento · todas as datas',
     placeHint: 'Atração · todos os horários de entrada',
     who: 'Quem',
     searchPlaceholder: 'Nome de usuário',
@@ -159,7 +159,7 @@ export const gateStaffPtBR: GateStaffTranslation = {
     inviteFrom: '{{business}} convidou você para liberar as entradas de {{event}}.',
     inviteGeneric: 'Você foi convidado para liberar as entradas de {{event}}.',
     inviteScan: 'Você vai ler o QR Code ou inserir o código dos ingressos.',
-    inviteWhen: 'A portaria abre antes de cada sessão ou horário, aqui no app, em Portaria.',
+    inviteWhen: 'A portaria abre antes de cada evento ou horário, aqui no app, em Portaria.',
     inviteLog: 'Cada entrada que você liberar fica registrada com o seu @.',
     sessions_one: '{{first}}',
     sessions_other: '{{first}} e mais {{count}}',

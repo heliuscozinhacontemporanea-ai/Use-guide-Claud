@@ -38,21 +38,21 @@ describe('EventSessionsField', () => {
     expect(onChange.mock.calls[0]?.[0]?.[0]?.startsAt).toBe('2026-11-02T00:00:00.000Z');
   });
 
-  it('só permite remover quando há mais de uma sessão', () => {
+  it('só permite remover quando há mais de uma data', () => {
     const onChange = vi.fn();
     const { rerender } = render(
       <EventSessionsField sessions={one} onChange={onChange} loadState="ready" />
     );
-    expect(screen.queryByRole('button', { name: /Remover Sessão/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Remover Data/ })).toBeNull();
     rerender(
       <EventSessionsField sessions={[...one, ...one]} onChange={onChange} loadState="ready" />
     );
-    const [firstRemove] = screen.getAllByRole('button', { name: /Remover Sessão/ });
+    const [firstRemove] = screen.getAllByRole('button', { name: /Remover Data/ });
     if (firstRemove) fireEvent.click(firstRemove);
     expect(onChange.mock.calls[0]?.[0]).toHaveLength(1);
   });
 
-  it('sessão com vendas ou cortesias fica sem lixeira e diz onde cancelar (D27)', () => {
+  it('data com vendas ou cortesias fica sem lixeira e diz onde cancelar (D27)', () => {
     const onChange = vi.fn();
     const sessions: EventSessionDraft[] = [
       { ...one[0], id: 'vendida' } as EventSessionDraft,
@@ -66,9 +66,9 @@ describe('EventSessionsField', () => {
         lockedIds={['vendida']}
       />
     );
-    expect(screen.queryByRole('button', { name: 'Remover Sessão 1' })).toBeNull();
-    expect(screen.getByText(/cancele ou adie pela folha da sessão/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Remover Sessão 2' }));
+    expect(screen.queryByRole('button', { name: 'Remover Data 1' })).toBeNull();
+    expect(screen.getByText(/cancele ou adie pela folha da data/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remover Data 2' }));
     expect(onChange.mock.calls[0]?.[0]).toEqual([sessions[0]]);
   });
 

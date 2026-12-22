@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useUI } from '../../../shared/stores/useUIStore';
 import { getImageUploadErrorMessage, uploadImageUseCase } from '../../media';
-import type { PartnerContentEditorState, PartnerContentRecord } from '../types/partnerContent';
+import type { PartnerContentEditorState } from '../types/partnerContent';
 
 export interface UsePartnerContentMediaProps {
   isEditing: PartnerContentEditorState | null;
@@ -35,11 +35,6 @@ export function usePartnerContentMedia({
       if (!files || files.length === 0 || !isEditing) return;
 
       const currentImages = isEditing.images || [];
-      if (currentImages.length >= 5) {
-        showToast('Você já atingiu o limite de 5 fotos.', 'error');
-        return;
-      }
-
       const filesArray = Array.from(files);
       const filesToUpload = filesArray.slice(0, 5 - currentImages.length);
 
@@ -67,35 +62,8 @@ export function usePartnerContentMedia({
     [isEditing, setIsEditing, activeTab, setUploadingState, showToast]
   );
 
-  const handleRemoveImage = useCallback(
-    (indexToRemove: number) => {
-      if (!isEditing || !isEditing.images) return;
-      const updatedImages = isEditing.images.filter((_, idx) => idx !== indexToRemove);
-      setIsEditing({
-        ...isEditing,
-        images: updatedImages,
-        image: updatedImages[0] || '',
-      });
-    },
-    [isEditing, setIsEditing]
-  );
-
-  const handleReorderImages = useCallback(
-    (newImages: string[]) => {
-      if (!isEditing) return;
-      setIsEditing({
-        ...isEditing,
-        images: newImages,
-        image: newImages[0] || '',
-      });
-    },
-    [isEditing, setIsEditing]
-  );
-
   return {
     isUploading: localUploading,
     handleImageUpload,
-    handleRemoveImage,
-    handleReorderImages,
   };
 }

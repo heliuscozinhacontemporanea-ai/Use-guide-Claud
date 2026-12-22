@@ -168,7 +168,7 @@ export const promoterPtBR: PromoterTranslation = {
     rule: 'Conta só venda feita pelo seu link e não reembolsada. Compra feita por você mesmo não conta. O pagamento é combinado com o organizador, depois do evento.',
     accept: 'Aceitar e pegar meu link',
     decline: 'Recusar',
-    accepted: 'Pronto! Seu link já está na lista.',
+    accepted: 'Seu link já está na lista.',
     declined: 'Convite recusado.',
   },
   errors: {

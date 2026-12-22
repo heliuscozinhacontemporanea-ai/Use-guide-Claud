@@ -5,7 +5,7 @@ import { usePayment } from '../../hooks/usePayment';
 import type { PaidPlanId } from '../../types/payment';
 import { formatPlanAmount } from '../../utils/formatPlanAmount';
 import { CheckoutError, CheckoutLoading, CheckoutPending } from './CheckoutStatusNotice';
-import { SuccessPaymentGlass } from './SuccessPaymentGlass';
+import { PlanActiveNotice } from './PlanActiveNotice';
 
 interface OneTimePlanCheckoutProps {
   itemId: string;
@@ -43,12 +43,11 @@ export function OneTimePlanCheckout({
     }
   }, [status, initializePlanPayment]);
 
-  if (status === 'succeeded' && paymentIntentId) {
+  if (status === 'succeeded') {
     return (
-      <SuccessPaymentGlass
-        itemName={itemName}
-        amountMinor={amountMinor}
-        paymentId={paymentIntentId}
+      <PlanActiveNotice
+        title={t('payment.checkout.oneTimeTitle')}
+        description={t('payment.checkout.oneTimeDescription', { plan: itemName })}
         onClose={onClose}
       />
     );

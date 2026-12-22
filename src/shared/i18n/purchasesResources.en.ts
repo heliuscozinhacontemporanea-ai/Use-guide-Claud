@@ -29,11 +29,10 @@ export const purchasesEn: PurchasesTranslation = {
     processing: 'Payment being confirmed',
     disputed: 'Under review',
     noShow: 'No-show',
-    refundPending: 'Refund in progress',
     refunded: 'Refunded',
     refundedAmount: 'Refunded {{amount}}',
     notCompleted: 'Payment not completed',
-    canceledByPartner: 'Canceled by the organizer',
+    canceledByPartner: 'Canceled by the business',
   },
   pay: 'Pay',
   receipt: {
@@ -75,5 +74,5 @@ export const purchasesEn: PurchasesTranslation = {
   feedback: {
     canceled: 'Purchase canceled. The refund goes back to the same payment method.',
   },
-  errors: { cancel: 'Could not cancel the purchase.' },
+  errors: { cancel: 'Could not cancel the purchase. Try again.' },
 };

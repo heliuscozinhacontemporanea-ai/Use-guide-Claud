@@ -83,7 +83,7 @@ describe('FirestoreUserAdapter', () => {
           email: 'test@example.com',
           firstName: 'João',
           lastName: 'Santos',
-          phone: '11999999999',
+          phone: '+5511999999999',
           role: 'user',
         }),
       });
@@ -94,7 +94,7 @@ describe('FirestoreUserAdapter', () => {
         email: 'test@example.com',
         firstName: 'João',
         lastName: 'Santos',
-        phone: '11999999999',
+        phone: '+5511999999999',
         photoURL: '',
         role: 'user',
         preferredLocale: null,
@@ -115,7 +115,7 @@ describe('FirestoreUserAdapter', () => {
           email: 'test@example.com',
           firstName: 'João',
           lastName: 'Santos',
-          phone: '11999999999',
+          phone: '+5511999999999',
           role: 'user',
           photoURL: 'https://example.com/avatar.jpg',
         }),
@@ -124,7 +124,7 @@ describe('FirestoreUserAdapter', () => {
       const result = await adapter.updateUserProfile('uid-123', {
         firstName: 'João',
         lastName: 'Santos',
-        phone: '11999999999',
+        phone: '+5511999999999',
       });
 
       expect(mockCollection).toHaveBeenCalledWith('users');

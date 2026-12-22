@@ -2,12 +2,14 @@ import { Copy, Link2, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { cancelTransferLinkUseCase } from '../../application/usecases/cancelTransferLinkUseCase';
 import { createTransferLinkUseCase } from '../../application/usecases/createTransferLinkUseCase';
 import type { Ticket } from '../../types/ticketing';
+import { ticketErrorText } from '../../utils/ticketErrorText';
 import { buildTransferLinkUrl } from '../../utils/transferLinkUrl';
 
 const KNOWN_ERRORS = ['RATE_LIMITED', 'TRANSFER_ONLY_TO_BUYER'];
@@ -42,9 +44,13 @@ export function TransferLinkPanel({
     try {
       await action();
     } catch (err: unknown) {
-      const code =
-        err instanceof Error && KNOWN_ERRORS.includes(err.message) ? err.message : 'failed';
-      setStatus({ tone: 'danger', message: t(`username.transfer.errors.${code}`) });
+      const code = stableErrorCode(err);
+      setStatus({
+        tone: 'danger',
+        message: KNOWN_ERRORS.includes(code)
+          ? t(`username.transfer.errors.${code}`)
+          : ticketErrorText(err, t('username.transfer.errors.failed'), i18n.language),
+      });
     } finally {
       setBusy(false);
     }
@@ -87,17 +93,17 @@ export function TransferLinkPanel({
   };
 
   return (
-    <div className="space-y-3 p-3 rounded-2xl bg-ink/[0.04]">
-      <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+    <div className="space-y-3 p-3 rounded-card bg-ink/[0.04]">
+      <p className="flex items-center gap-2 text-meta font-semibold text-ink">
         <Link2 size={16} aria-hidden="true" />
         {t('username.transfer.link.title')}
       </p>
       {url ? (
         <>
-          <p className="text-[13px] text-ink/70">
+          <p className="text-meta text-ink-muted">
             {t('username.transfer.link.ready', { time: expiresAt ? time(expiresAt) : '' })}
           </p>
-          <p className="text-[12px] text-ink/70 break-all select-all p-2 rounded-xl bg-surface border border-line">
+          <p className="text-caption text-ink-muted break-all select-all p-2 rounded-xl bg-surface border border-line">
             {url}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -120,12 +126,12 @@ export function TransferLinkPanel({
           </div>
         </>
       ) : expiresAt ? (
-        <p className="text-[13px] text-ink/70">
+        <p className="text-meta text-ink-muted">
           {t('username.transfer.link.pending', { time: time(expiresAt) })}
         </p>
       ) : (
         <>
-          <p className="text-[13px] text-ink/70">{t('username.transfer.link.hint')}</p>
+          <p className="text-meta text-ink-muted">{t('username.transfer.link.hint')}</p>
           <button
             type="button"
             disabled={busy}

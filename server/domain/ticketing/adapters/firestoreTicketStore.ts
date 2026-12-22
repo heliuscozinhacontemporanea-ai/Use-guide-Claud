@@ -120,8 +120,8 @@ export class FirestoreTicketStore {
 
       if (oldTicket.status !== 'issued') {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
-          'Apenas ingressos emitidos e não utilizados podem ser transferidos.'
+          'TRANSFER_TICKET_NOT_VALID',
+          'Só é possível transferir um ingresso que ainda não foi usado.'
         );
       }
 
@@ -352,13 +352,13 @@ export class FirestoreTicketStore {
       }
       if (ticket.status !== 'issued') {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
+          'TICKET_QR_UNAVAILABLE',
           'Só é possível trocar o QR Code de um ingresso que ainda não foi usado.'
         );
       }
       if (ticket.qrSwappedAt) {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
+          'QR_ALREADY_SWAPPED',
           'O QR Code deste ingresso já foi trocado uma vez.'
         );
       }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../shared/i18n';
@@ -46,6 +46,8 @@ describe('LoginModal (folha de acesso, D33)', () => {
         />
       </MemoryRouter>
     );
+  // A aba e o botão de envio do cadastro têm o mesmo nome ("Criar conta"): a aba é buscada no grupo.
+  const tabs = () => within(screen.getByRole('group', { name: t('auth.tabs.label') }));
   const submit = () => {
     const button = document.querySelector<HTMLButtonElement>('form button[type="submit"]');
     if (!button) throw new Error('sem botão de envio');
@@ -56,7 +58,7 @@ describe('LoginModal (folha de acesso, D33)', () => {
   it('abre como folha com título, as abas Entrar e Criar conta e os campos', () => {
     renderModal();
     expect(screen.getByRole('dialog', { name: t('auth.tabs.label') })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: t('auth.tabs.register') })).toBeInTheDocument();
+    expect(tabs().getByRole('button', { name: t('auth.tabs.register') })).toBeInTheDocument();
     expect(screen.getByPlaceholderText(t('auth.loginEmailPlaceholder'))).toBeInTheDocument();
     expect(screen.getByPlaceholderText(t('auth.field.current.placeholder'))).toBeInTheDocument();
   });
@@ -102,10 +104,12 @@ describe('LoginModal (folha de acesso, D33)', () => {
 
   it('a aba Criar conta troca para o cadastro', async () => {
     renderModal();
-    fireEvent.click(screen.getByRole('button', { name: t('auth.tabs.register') }));
-    expect(
-      await screen.findByRole('button', { name: t('auth.register.submit') })
-    ).toBeInTheDocument();
+    fireEvent.click(tabs().getByRole('button', { name: t('auth.tabs.register') }));
+    await waitFor(() =>
+      expect(document.querySelector('form button[type="submit"]')).toHaveTextContent(
+        t('auth.register.submit')
+      )
+    );
   });
 
   it('aviso dos Termos abaixo do Google e de "Cadastrar"; os Termos abrem e voltam sem perder o que foi digitado (D35 1b)', async () => {

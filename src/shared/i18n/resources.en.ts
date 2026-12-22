@@ -42,8 +42,10 @@ import { saleClaimsEn } from './saleClaimsResources.en';
 import { salesPolicyEn } from './salesPolicyResources.en';
 import { serviceProofEn } from './serviceProofResources.en';
 import { ticketCheckoutEn } from './ticketCheckoutResources.en';
+import { ticketErrorsEn } from './ticketErrorsResources.en';
 import { ticketGateEn } from './ticketGateResources.en';
 import { ticketLotsEn } from './ticketLotsResources.en';
+import { ticketManagerEn } from './ticketManagerResources.en';
 import { ticketSessionsEn } from './ticketSessionsResources.en';
 import { ticketWalletEn } from './ticketWalletResources.en';
 import { usernameEn } from './usernameResources.en';
@@ -81,6 +83,7 @@ export const en: TranslationResource = {
   eventSessions: eventSessionsEn,
   gateStaff: gateStaffEn,
   ticketLots: ticketLotsEn,
+  ticketManager: ticketManagerEn,
   placeTime: placeTimeEn,
   search: searchEn,
   gateMode: gateModeEn,
@@ -112,9 +115,23 @@ export const en: TranslationResource = {
     cancel: 'Cancel',
     retry: 'Try again',
     offline: 'No internet connection',
+    share: {
+      action: 'Share {{name}}',
+      message: 'See {{name}} on Use Guide',
+      copied: 'Link copied',
+      copyFailed: 'Couldn’t copy the link',
+    },
     confirm: 'Confirm',
     close: 'Close',
     notificationsArea: 'Notifications',
+    phone: {
+      countryCode: 'Country code',
+      chooseCountry: 'Choose the country',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Phone',
+      required: 'Enter your phone or WhatsApp.',
+      invalid: 'Check the area code and phone number.',
+    },
     seal: {
       label: 'See what the Use Guide Verified badge means',
       title: 'Use Guide Verified',
@@ -140,7 +157,7 @@ export const en: TranslationResource = {
     changeProfilePhoto: 'Change profile photo',
     uploadingPhoto: 'Uploading the photo…',
     userFallback: 'User',
-    signInOrRegister: 'Sign in or sign up',
+    signInOrRegister: 'Sign in or create an account',
     partnerInvite: 'Have a business? <invite>Create your account to list it</invite>',
     emailPassword: 'Email and password',
     orUse: 'or',
@@ -148,10 +165,9 @@ export const en: TranslationResource = {
     managementPanel: 'Management panel',
     myPanel: 'My panel',
     authErrors: {
-      popupBlocked: 'The browser blocked the sign-in window. Allow pop-ups and try again.',
-      unauthorizedDomain:
-        'This address is not authorized for sign-in. Reload the page and try again.',
-      generic: 'Could not sign in with Google.',
+      popupBlocked: 'Your browser blocked the Google window. Allow pop-ups to continue.',
+      unauthorizedDomain: "This address isn't allowed to sign in. Try the official app.",
+      generic: 'Could not sign in with Google. Try again or sign in with email and password.',
     },
   },
   navigation: {
@@ -171,48 +187,48 @@ export const en: TranslationResource = {
     tips: 'Tips',
   },
   errors: {
+    ticketing: ticketErrorsEn,
     appCheck: {
-      APP_CHECK_REQUIRED:
-        'The server refused access because this device was not validated by App Check. Reload the page; if it continues, App Check needs to be configured.',
-      APP_CHECK_INVALID: 'App Check validation failed. Reload the page and try again.',
+      APP_CHECK_REQUIRED: "We couldn't verify this device. Reload the page and try again.",
+      APP_CHECK_INVALID: "We couldn't verify this device. Reload the page and try again.",
     },
     media: {
       IMAGE_TOO_LARGE: 'The image is larger than 6 MB. Choose a smaller image.',
       INVALID_IMAGE: 'Unsupported format. Upload a JPEG, PNG or WebP image.',
-      UPLOAD_FAILED: 'The image could not be uploaded. Please try again.',
-      STORAGE_UNAVAILABLE: 'Storage is unavailable right now. Please try again shortly.',
+      UPLOAD_FAILED: 'The image could not be uploaded. Try again.',
+      STORAGE_UNAVAILABLE: 'Could not upload the image right now. Try again shortly.',
     },
     payment: {
       SUBSCRIPTION_ALREADY_ACTIVE: 'You already have an active subscription.',
       SUBSCRIPTION_NOT_FOUND: 'No active subscription found.',
       PLAN_INACTIVE: 'This plan is not available right now.',
-      VALIDATION_ERROR: 'Invalid data. Please review and try again.',
+      VALIDATION_ERROR: 'Some information is incorrect. Check it and try again.',
       FORBIDDEN: 'Complete your partner registration before subscribing.',
-      BILLING_UNAVAILABLE: 'Payments are unavailable right now. Please try again shortly.',
-      PAYMENT_FAILED: 'The payment was not approved.',
+      BILLING_UNAVAILABLE: 'Payments are unavailable right now. Try again shortly.',
+      PAYMENT_FAILED:
+        'The payment was not approved. Check the details or use another payment method.',
       NOT_FOUND: 'Business not found.',
       LISTING_PENDING_VERIFICATION: 'The team must verify the business before a plan.',
       PLAN_ALREADY_ACTIVE: 'This business already has an active plan.',
-      PARTNER_SUSPENDED: 'Your account is suspended.',
+      PARTNER_SUSPENDED: 'Your account is suspended. Contact Support, in Settings.',
       SUBSCRIPTION_PAST_DUE: 'Update your payment method before changing the period.',
     },
   },
   payment: {
     checkout: {
-      title: 'Secure checkout',
-      close: 'Close checkout',
+      title: 'Secure payment',
+      close: 'Close payment',
       totalLabel: 'Total',
       retry: 'Try again',
-      preparing: 'Preparing Stripe secure checkout…',
+      preparing: 'Preparing the payment…',
       processingTitle: 'Payment processing',
-      processingDescription:
-        'We are waiting for Stripe to confirm the payment before activating your plan.',
+      processingDescription: 'Waiting for the payment to be confirmed to activate your plan.',
       secureFooter: 'Payment processed by Stripe. Card details never go through Use Guide.',
       methodLegend: 'Payment method',
-      methodSubscription: 'Card — automatic renewal',
+      methodSubscription: 'Card, with automatic renewal',
       methodSubscriptionHint:
         'Recurring card charge. Cancel anytime; the plan stays active until the end of the paid period.',
-      methodOneTime: 'One-time payment — Pix or card',
+      methodOneTime: 'One-time payment, by Pix or card',
       methodOneTimeHint: 'No automatic renewal. To keep the badge, pay again when the period ends.',
       continue: 'Continue',
       subscribeButton: 'Subscribe for {{amount}} {{period}}',
@@ -220,11 +236,13 @@ export const en: TranslationResource = {
       trialNotice:
         'Your current period is already paid. Save your card now; the first charge happens when that period ends.',
       activatingTitle: 'Confirming your subscription',
-      activatingDescription: 'Stripe is confirming the payment. This takes a few seconds.',
+      activatingDescription: 'Confirming the payment. This takes a few seconds.',
       activationDelayed:
-        'Confirmation is taking longer than usual. Your plan will be activated as soon as Stripe confirms; you can close this window.',
+        'Confirmation is taking longer than usual. Your plan is activated as soon as the payment is confirmed; you can close this window.',
       successTitle: 'Subscription active',
       successDescription: 'Your {{plan}} plan is active and renews automatically.',
+      oneTimeTitle: 'Payment confirmed',
+      oneTimeDescription: 'Your {{plan}} plan is active, with no automatic renewal.',
     },
     period: {
       monthly: 'per month',
@@ -257,7 +275,6 @@ export const en: TranslationResource = {
       cancelRenewal: 'Cancel renewal',
       resumeRenewal: 'Resume renewal',
       confirmCancel: 'Cancel automatic renewal? The plan stays active until {{date}}.',
-      actionFailed: 'The action could not be completed. Please try again.',
       loadFailed: 'The subscription could not be loaded.',
       retry: 'Try again',
       changePeriod: 'Change period',
@@ -274,56 +291,56 @@ export const en: TranslationResource = {
   seo: {
     routes: {
       explore: {
-        title: 'Use Guide | Jericoacoara, Preá & Barrinha Travel Guide',
+        title: 'Use Guide: tours, events, stays and restaurants',
         description:
-          'Discover the best experiences, inns, restaurants, tours and real-time wind conditions in Jericoacoara, Preá and Barrinha.',
+          'Book tours, buy tickets and find where to stay and eat, with verified reviews. Start with Jericoacoara, Preá and Barrinha.',
       },
       experiences: {
-        title: 'Experiences in Jericoacoara, Preá & Barrinha | Use Guide',
+        title: 'Tours, events and attractions | Use Guide',
         description:
           'Tours, events and attractions in Jericoacoara, Preá and Barrinha, with prices, verified reviews and booking in the app.',
       },
       services: {
-        title: 'Services in Jericoacoara, Preá & Barrinha | Use Guide',
+        title: 'Stays, restaurants, transfers and rentals | Use Guide',
         description:
           'Stays, restaurants, transfers and rentals in Jericoacoara, Preá and Barrinha, with verified reviews.',
       },
       events: {
-        title: 'Events & Experiences | Use Guide',
+        title: 'Events and tickets | Use Guide',
         description:
           'Parties, sunsets, kitesurf competitions and cultural events in Jericoacoara and the region.',
       },
       tours: {
-        title: 'Adventure & Tours | Use Guide',
+        title: 'Tours you can book in the app | Use Guide',
         description:
           'Buggy and quad bike tours, crystal-clear lagoons and must-do routes around Jericoacoara.',
       },
       transfers: {
-        title: 'Transfers to Jericoacoara | Use Guide',
+        title: 'Transfers: vehicles, capacity and booking | Use Guide',
         description:
           'Transfers between Fortaleza, Jijoca, Jericoacoara, Preá and Barrinha: vehicles, capacity and booking.',
       },
       rentals: {
-        title: 'Rentals in Jericoacoara | Use Guide',
+        title: 'Quad bike, buggy and bicycle rentals | Use Guide',
         description: 'Rent ATVs, buggies, bikes and gear in Jericoacoara and the region.',
       },
       stays: {
-        title: 'Best Stays & Inns | Use Guide',
+        title: 'Hotels and guesthouses | Use Guide',
         description:
           'A curated selection of the best inns, boutique hotels and beachfront resorts in Jeri, Preá and Barrinha.',
       },
       restaurants: {
-        title: 'Local Flavors & Dining | Use Guide',
+        title: 'Restaurants and bars | Use Guide',
         description:
           'The best restaurants, beach bars, fresh seafood and fine dining in Jeri and Preá.',
       },
       attractions: {
-        title: 'Attractions & Landmarks | Use Guide',
+        title: 'Attractions and sights | Use Guide',
         description:
           'Pedra Furada, Sunset Dune, the lagoons and the most famous postcards of Jericoacoara National Park.',
       },
       guide: {
-        title: 'Practical Guide & Tips | Use Guide',
+        title: 'Travel tips | Use Guide',
         description:
           'Everything you need to know: tourism fee, how to get there, best season, transfers and essential tips.',
       },
@@ -334,12 +351,12 @@ export const en: TranslationResource = {
         'Tours, events, stays, restaurants, transfers and rentals in {{name}}, with verified reviews and booking in the app.',
     },
     destinations: {
-      title: 'Destinations: Jericoacoara and nearby | Use Guide',
+      title: 'Choose your destination | Use Guide',
       description:
         'Choose a destination and see its tours, events, stays, restaurants, transfers and rentals, with verified reviews and booking in the app.',
     },
     item: {
-      title: '{{name}} | {{place}} Guide',
+      title: '{{name}} | Use Guide',
       description: 'Everything about {{name}} on Use Guide.',
     },
     admin: { title: 'Admin panel', description: 'Use Guide content management and moderation.' },
@@ -356,10 +373,11 @@ export const en: TranslationResource = {
     backHome: 'Back to home',
     checkoutResultMissing: 'We could not find the order for this payment.',
     planPaymentTitle: 'Plan payment processing',
-    planPaymentDescription: 'As soon as Stripe confirms, the badge appears in your partner area.',
+    planPaymentDescription:
+      'As soon as the payment is confirmed, the badge appears in your partner area.',
     debtPaymentTitle: 'Debt payment processing',
     debtPaymentDescription:
-      'As soon as Stripe confirms, the debt shows as paid under Payouts and sales resume.',
+      'As soon as the payment is confirmed, the debt shows as paid under Payouts and sales resume.',
     openPartnerArea: 'Open partner area',
     partnerAreaTitle: 'Partner area',
     partnerLoginRequired: 'Sign in to your partner account to open the dashboard.',
@@ -369,6 +387,9 @@ export const en: TranslationResource = {
     adminOnly: 'This dashboard is only for the Use Guide team.',
     partnerProfileNotFound: 'We couldn’t find your partner registration.',
     partnerProfileLoadError: 'We couldn’t load your partner registration.',
+    crashTitle: 'Something went wrong',
+    crashDescription: 'This screen stopped working. Reload the app to continue.',
+    crashReload: 'Reload',
     partnerSuspendedTitle: 'Partner account suspended',
     partnerSuspended:
       'Your dashboard access was suspended by the Use Guide team. Contact support to find out how to reactivate it.',
@@ -397,9 +418,11 @@ export const en: TranslationResource = {
     title: 'My favorites',
     add: 'Save to favorites',
     remove: 'Remove from favorites',
+    saved: 'Saved',
+    loginPrompt: 'Sign in to save to your favorites.',
+    loginAction: 'Sign in',
     emptyTitle: 'No saved favorites',
-    emptyDescription:
-      "You haven't saved anything yet. Explore the guide and tap the heart to keep what you like.",
+    emptyDescription: 'Tap the heart on a listing to keep what you like here.',
     removeItem: 'Remove {{name}} from favorites',
   },
 };

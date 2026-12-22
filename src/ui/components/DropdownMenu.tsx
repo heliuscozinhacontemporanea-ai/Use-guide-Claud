@@ -26,7 +26,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProp
         <RadixDropdownMenu.Content
           align={align}
           sideOffset={8}
-          className="min-w-[200px] p-1.5 rounded-2xl bg-surface-solid border border-line shadow-xl animate-scale-in motion-reduce:animate-none outline-none"
+          className="min-w-[200px] max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto p-1.5 rounded-card bg-surface-solid border border-line shadow-xl animate-scale-in motion-reduce:animate-none outline-none"
           style={{ zIndex: Z_INDEX.popover }}
         >
           {items.map((item, index) => (
@@ -35,7 +35,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProp
               disabled={item.disabled ?? false}
               onSelect={item.onClick}
               className={cn(
-                'flex items-center gap-2.5 min-h-11 px-3 rounded-xl text-sm font-semibold cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                'flex items-center gap-2.5 min-h-11 px-3 rounded-control text-control font-semibold cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50',
                 item.destructive
                   ? 'text-danger hover:bg-danger-soft focus:bg-danger-soft'
                   : 'text-ink hover:bg-ink/[0.06] focus:bg-ink/[0.06]',
@@ -43,7 +43,7 @@ export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProp
               )}
             >
               {item.icon && <span className="shrink-0">{item.icon}</span>}
-              <span className="truncate">{item.label}</span>
+              <span className="min-w-0 break-words">{item.label}</span>
             </RadixDropdownMenu.Item>
           ))}
         </RadixDropdownMenu.Content>

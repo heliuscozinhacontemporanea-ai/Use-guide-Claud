@@ -233,8 +233,8 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
     expect(AUDIT_SYSTEM_UID).toBe(STAFF_SYSTEM_UID);
   });
 
-  it('de onde: sessão curta, aparelho e IP já mascarado', () => {
-    expect(auditOriginText(auditEntryView(), t)).toBe('sessão a1b… · Chrome · macOS · 201.17.*.*');
+  it('de onde: acesso curto, aparelho e IP já mascarado', () => {
+    expect(auditOriginText(auditEntryView(), t)).toBe('acesso a1b… · Chrome · macOS · 201.17.*.*');
     expect(auditOriginText(auditEntryView({ origin: null }), t)).toBe('—');
   });
 

@@ -42,8 +42,10 @@ import { saleClaimsFr } from './saleClaimsResources.fr';
 import { salesPolicyFr } from './salesPolicyResources.fr';
 import { serviceProofFr } from './serviceProofResources.fr';
 import { ticketCheckoutFr } from './ticketCheckoutResources.fr';
+import { ticketErrorsFr } from './ticketErrorsResources.fr';
 import { ticketGateFr } from './ticketGateResources.fr';
 import { ticketLotsFr } from './ticketLotsResources.fr';
+import { ticketManagerFr } from './ticketManagerResources.fr';
 import { ticketSessionsFr } from './ticketSessionsResources.fr';
 import { ticketWalletFr } from './ticketWalletResources.fr';
 import { usernameFr } from './usernameResources.fr';
@@ -81,6 +83,7 @@ export const fr: TranslationResource = {
   eventSessions: eventSessionsFr,
   gateStaff: gateStaffFr,
   ticketLots: ticketLotsFr,
+  ticketManager: ticketManagerFr,
   placeTime: placeTimeFr,
   search: searchFr,
   gateMode: gateModeFr,
@@ -112,9 +115,23 @@ export const fr: TranslationResource = {
     cancel: 'Annuler',
     retry: 'Réessayer',
     offline: 'Pas de connexion internet',
+    share: {
+      action: 'Partager {{name}}',
+      message: 'Découvrez {{name}} sur Use Guide',
+      copied: 'Lien copié',
+      copyFailed: 'Impossible de copier le lien',
+    },
     confirm: 'Confirmer',
     close: 'Fermer',
     notificationsArea: 'Notifications',
+    phone: {
+      countryCode: 'Indicatif du pays',
+      chooseCountry: 'Choisir le pays',
+      countryOption: '{{country}} ({{code}})',
+      placeholder: 'Téléphone',
+      required: 'Indiquez votre téléphone ou WhatsApp.',
+      invalid: 'Vérifiez l’indicatif et le numéro de téléphone.',
+    },
     seal: {
       label: 'Voir ce que signifie le badge Use Guide Vérifié',
       title: 'Use Guide Vérifié',
@@ -140,7 +157,7 @@ export const fr: TranslationResource = {
     changeProfilePhoto: 'Changer la photo de profil',
     uploadingPhoto: 'Envoi de la photo…',
     userFallback: 'Utilisateur',
-    signInOrRegister: 'Se connecter ou s’inscrire',
+    signInOrRegister: 'Se connecter ou créer un compte',
     partnerInvite:
       'Vous avez un établissement ? <invite>Créez votre compte pour l’annoncer</invite>',
     emailPassword: 'E-mail et mot de passe',
@@ -150,10 +167,11 @@ export const fr: TranslationResource = {
     myPanel: 'Mon panneau',
     authErrors: {
       popupBlocked:
-        'Le navigateur a bloqué la fenêtre de connexion. Autorisez les pop-ups et réessayez.',
+        'Le navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pour continuer.',
       unauthorizedDomain:
-        'Cette adresse n’est pas autorisée pour la connexion. Rechargez la page et réessayez.',
-      generic: 'Impossible de se connecter avec Google.',
+        'Cette adresse n’est pas autorisée à se connecter. Essayez l’app officielle.',
+      generic:
+        'Impossible de se connecter avec Google. Réessayez ou connectez-vous avec e-mail et mot de passe.',
     },
   },
   navigation: {
@@ -173,31 +191,32 @@ export const fr: TranslationResource = {
     tips: 'Conseils',
   },
   errors: {
+    ticketing: ticketErrorsFr,
     appCheck: {
-      APP_CHECK_REQUIRED:
-        'Le serveur a refusé l’accès car cet appareil n’a pas été validé par App Check. Rechargez la page ; si cela continue, App Check doit être configuré.',
-      APP_CHECK_INVALID: 'La validation App Check a échoué. Rechargez la page et réessayez.',
+      APP_CHECK_REQUIRED: 'Impossible de vérifier cet appareil. Rechargez la page et réessayez.',
+      APP_CHECK_INVALID: 'Impossible de vérifier cet appareil. Rechargez la page et réessayez.',
     },
     media: {
       IMAGE_TOO_LARGE: "L'image dépasse 6 Mo. Choisissez une image plus légère.",
       INVALID_IMAGE: 'Format non pris en charge. Envoyez une image JPEG, PNG ou WebP.',
-      UPLOAD_FAILED: "Impossible d'envoyer l'image. Veuillez réessayer.",
+      UPLOAD_FAILED: 'Impossible d’envoyer l’image. Réessayez.',
       STORAGE_UNAVAILABLE:
-        'Le stockage est indisponible pour le moment. Réessayez dans un instant.',
+        'Impossible d’envoyer l’image pour le moment. Réessayez dans un instant.',
     },
     payment: {
       SUBSCRIPTION_ALREADY_ACTIVE: 'Vous avez déjà un abonnement actif.',
       SUBSCRIPTION_NOT_FOUND: 'Aucun abonnement actif trouvé.',
       PLAN_INACTIVE: 'Ce forfait n’est pas disponible pour le moment.',
-      VALIDATION_ERROR: 'Données invalides. Vérifiez et réessayez.',
+      VALIDATION_ERROR: 'Une information est incorrecte. Vérifiez et réessayez.',
       FORBIDDEN: 'Terminez votre inscription de partenaire avant de vous abonner.',
       BILLING_UNAVAILABLE:
         'Les paiements sont indisponibles pour le moment. Réessayez dans un instant.',
-      PAYMENT_FAILED: 'Le paiement n’a pas été approuvé.',
+      PAYMENT_FAILED:
+        'Le paiement n’a pas été approuvé. Vérifiez les informations ou utilisez un autre moyen de paiement.',
       NOT_FOUND: 'Établissement introuvable.',
       LISTING_PENDING_VERIFICATION: "L'équipe doit vérifier l'établissement avant l'offre.",
       PLAN_ALREADY_ACTIVE: 'Cet établissement a déjà une offre active.',
-      PARTNER_SUSPENDED: 'Votre compte est suspendu.',
+      PARTNER_SUSPENDED: 'Votre compte est suspendu. Contactez l’Assistance, dans Paramètres.',
       SUBSCRIPTION_PAST_DUE: 'Mettez à jour votre moyen de paiement avant de changer de période.',
     },
   },
@@ -207,16 +226,17 @@ export const fr: TranslationResource = {
       close: 'Fermer le paiement',
       totalLabel: 'Total',
       retry: 'Réessayer',
-      preparing: 'Préparation du paiement sécurisé Stripe…',
+      preparing: 'Préparation du paiement…',
       processingTitle: 'Paiement en cours',
-      processingDescription: 'Nous attendons la confirmation de Stripe pour activer votre forfait.',
+      processingDescription:
+        'En attente de la confirmation du paiement pour activer votre forfait.',
       secureFooter:
         'Paiement traité par Stripe. Les données de carte ne passent jamais par Use Guide.',
       methodLegend: 'Moyen de paiement',
-      methodSubscription: 'Carte — renouvellement automatique',
+      methodSubscription: 'Carte, avec renouvellement automatique',
       methodSubscriptionHint:
         'Prélèvement récurrent sur la carte. Résiliable à tout moment ; le forfait reste actif jusqu’à la fin de la période payée.',
-      methodOneTime: 'Paiement unique — Pix ou carte',
+      methodOneTime: 'Paiement unique, par Pix ou carte',
       methodOneTimeHint:
         'Sans renouvellement automatique. Pour garder le badge, payez à nouveau à la fin de la période.',
       continue: 'Continuer',
@@ -225,11 +245,13 @@ export const fr: TranslationResource = {
       trialNotice:
         'Votre période actuelle est déjà payée. Enregistrez votre carte maintenant ; le premier prélèvement aura lieu à la fin de cette période.',
       activatingTitle: 'Confirmation de votre abonnement',
-      activatingDescription: 'Stripe confirme le paiement. Cela prend quelques secondes.',
+      activatingDescription: 'Confirmation du paiement. Cela prend quelques secondes.',
       activationDelayed:
-        'La confirmation prend plus de temps que d’habitude. Votre forfait sera activé dès que Stripe confirmera ; vous pouvez fermer cette fenêtre.',
+        'La confirmation prend plus de temps que d’habitude. Votre forfait est activé dès que le paiement est confirmé ; vous pouvez fermer cette fenêtre.',
       successTitle: 'Abonnement actif',
       successDescription: 'Votre forfait {{plan}} est actif et se renouvelle automatiquement.',
+      oneTimeTitle: 'Paiement confirmé',
+      oneTimeDescription: 'Votre forfait {{plan}} est actif, sans renouvellement automatique.',
     },
     period: {
       monthly: 'par mois',
@@ -265,7 +287,6 @@ export const fr: TranslationResource = {
       resumeRenewal: 'Reprendre le renouvellement',
       confirmCancel:
         'Annuler le renouvellement automatique ? Le forfait reste actif jusqu’au {{date}}.',
-      actionFailed: 'L’action n’a pas pu aboutir. Veuillez réessayer.',
       loadFailed: 'Impossible de charger l’abonnement.',
       retry: 'Réessayer',
       changePeriod: 'Changer de période',
@@ -282,57 +303,57 @@ export const fr: TranslationResource = {
   seo: {
     routes: {
       explore: {
-        title: 'Use Guide | Guide de Jericoacoara, Preá et Barrinha',
+        title: 'Use Guide : sorties, événements, hébergement, restaurants',
         description:
-          'Découvrez les meilleures expériences, pousadas, restaurants, excursions et le vent en temps réel à Jericoacoara, Preá et Barrinha.',
+          'Réservez des excursions, achetez des billets et trouvez où dormir et où manger, avec des avis vérifiés. Commencez par Jericoacoara, Preá et Barrinha.',
       },
       experiences: {
-        title: 'Expériences à Jericoacoara, Preá et Barrinha | Use Guide',
+        title: 'Excursions, événements et attractions | Use Guide',
         description:
           'Excursions, événements et attractions à Jericoacoara, Preá et Barrinha, avec les prix, des avis vérifiés et la réservation dans l’app.',
       },
       services: {
-        title: 'Services à Jericoacoara, Preá et Barrinha | Use Guide',
+        title: 'Hébergement, restaurants, transferts, locations | Use Guide',
         description:
           'Hébergements, restaurants, transferts et locations à Jericoacoara, Preá et Barrinha, avec des avis vérifiés.',
       },
       events: {
-        title: 'Événements & Expériences | Use Guide',
+        title: 'Événements et billets | Use Guide',
         description:
           'Fêtes, couchers de soleil, compétitions de kitesurf et événements culturels à Jericoacoara et dans la région.',
       },
       tours: {
-        title: 'Aventure & Excursions | Use Guide',
+        title: 'Excursions à réserver dans l’app | Use Guide',
         description:
           'Excursions en buggy et en quad, lagunes cristallines et itinéraires incontournables autour de Jericoacoara.',
       },
       transfers: {
-        title: 'Transferts à Jericoacoara | Use Guide',
+        title: 'Transferts : véhicules, capacité, réservation | Use Guide',
         description:
           'Transferts entre Fortaleza, Jijoca, Jericoacoara, Preá et Barrinha : véhicules, capacité et réservation.',
       },
       rentals: {
-        title: 'Locations à Jericoacoara | Use Guide',
+        title: 'Location de quads, buggys et vélos | Use Guide',
         description:
           'Location de quads, buggys, vélos et équipements à Jericoacoara et dans la région.',
       },
       stays: {
-        title: 'Meilleurs Hébergements | Use Guide',
+        title: 'Hôtels et maisons d’hôtes | Use Guide',
         description:
           'Une sélection des meilleures pousadas, hôtels boutique et resorts en bord de mer à Jeri, Preá et Barrinha.',
       },
       restaurants: {
-        title: 'Saveurs Locales & Gastronomie | Use Guide',
+        title: 'Restaurants et bars | Use Guide',
         description:
           'Les meilleurs restaurants, bars de plage, fruits de mer frais et la haute gastronomie de Jeri et Preá.',
       },
       attractions: {
-        title: 'Attractions & Sites Touristiques | Use Guide',
+        title: 'Attractions et sites touristiques | Use Guide',
         description:
           'Pedra Furada, la Dune du Coucher de Soleil, les lagunes et les cartes postales du Parc National de Jericoacoara.',
       },
       guide: {
-        title: 'Guide Pratique & Conseils | Use Guide',
+        title: 'Conseils de voyage | Use Guide',
         description:
           "Tout ce qu'il faut savoir : taxe touristique, comment venir, meilleure saison, transferts et conseils essentiels.",
       },
@@ -343,12 +364,12 @@ export const fr: TranslationResource = {
         'Excursions, événements, hébergements, restaurants, transferts et locations à {{name}}, avec des avis vérifiés et la réservation dans l’app.',
     },
     destinations: {
-      title: 'Destinations : Jericoacoara et ses environs | Use Guide',
+      title: 'Choisissez votre destination | Use Guide',
       description:
         'Choisissez une destination et découvrez ses excursions, événements, hébergements, restaurants, transferts et locations, avec des avis vérifiés et la réservation dans l’app.',
     },
     item: {
-      title: '{{name}} | Guide {{place}}',
+      title: '{{name}} | Use Guide',
       description: 'Toutes les informations sur {{name}} sur Use Guide.',
     },
     admin: {
@@ -369,11 +390,11 @@ export const fr: TranslationResource = {
     checkoutResultMissing: 'Nous n’avons pas trouvé la commande de ce paiement.',
     planPaymentTitle: 'Paiement du forfait en cours',
     planPaymentDescription:
-      'Dès que Stripe confirme, le badge apparaît dans votre espace partenaire.',
+      'Dès que le paiement est confirmé, le badge apparaît dans votre espace partenaire.',
     openPartnerArea: 'Ouvrir l’espace partenaire',
     debtPaymentTitle: 'Paiement de la dette en cours',
     debtPaymentDescription:
-      'Dès que Stripe confirme, la dette apparaît comme payée dans Versements et les ventes reprennent.',
+      'Dès que le paiement est confirmé, la dette apparaît comme payée dans Versements et les ventes reprennent.',
     partnerAreaTitle: 'Espace partenaire',
     partnerLoginRequired:
       'Connectez-vous à votre compte partenaire pour ouvrir le tableau de bord.',
@@ -383,6 +404,9 @@ export const fr: TranslationResource = {
     adminOnly: 'Ce tableau de bord est réservé à l’équipe Use Guide.',
     partnerProfileNotFound: 'Nous n’avons pas trouvé votre inscription de partenaire.',
     partnerProfileLoadError: 'Impossible de charger votre inscription de partenaire.',
+    crashTitle: 'Un problème est survenu',
+    crashDescription: 'Cet écran a cessé de fonctionner. Rechargez l’application pour continuer.',
+    crashReload: 'Recharger',
     partnerSuspendedTitle: 'Compte partenaire suspendu',
     partnerSuspended:
       'Votre accès au tableau de bord a été suspendu par l’équipe Use Guide. Contactez le support pour savoir comment le réactiver.',
@@ -411,9 +435,11 @@ export const fr: TranslationResource = {
     title: 'Mes favoris',
     add: 'Ajouter aux favoris',
     remove: 'Retirer des favoris',
+    saved: 'Enregistré',
+    loginPrompt: 'Connectez-vous pour enregistrer dans vos favoris.',
+    loginAction: 'Se connecter',
     emptyTitle: 'Aucun favori enregistré',
-    emptyDescription:
-      'Vous n’avez encore rien enregistré. Explorez le guide et touchez le cœur pour garder ce qui vous plaît.',
+    emptyDescription: 'Touchez le cœur d’une annonce pour garder ici ce qui vous plaît.',
     removeItem: 'Retirer {{name}} des favoris',
   },
 };

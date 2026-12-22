@@ -3,10 +3,12 @@ import { listManagementTicketTypesUseCase } from '../application/usecases/listMa
 import { listPublicTicketTypesUseCase } from '../application/usecases/listPublicTicketTypesUseCase';
 import type { PublicTicketTypeProjection, TicketType } from '../types/ticketing';
 
+// `error` só diz que a carga falhou: a tela mostra o próprio texto traduzido (AGENTS.md §12.5).
+
 export function usePublicTicketTypes(occurrenceId?: string) {
   const [ticketTypes, setTicketTypes] = useState<PublicTicketTypeProjection[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   const reload = useCallback(async () => {
     if (!occurrenceId) {
@@ -14,17 +16,13 @@ export function usePublicTicketTypes(occurrenceId?: string) {
       return;
     }
     setLoading(true);
-    setError(null);
+    setError(false);
     try {
       const list = await listPublicTicketTypesUseCase(occurrenceId);
       setTicketTypes(list);
     } catch (err) {
       console.error('[usePublicTicketTypes]', err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível carregar os ingressos desta sessão.'
-      );
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -40,7 +38,7 @@ export function usePublicTicketTypes(occurrenceId?: string) {
 export function useManagementTicketTypes(occurrenceId?: string) {
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   const reload = useCallback(async () => {
     if (!occurrenceId) {
@@ -48,17 +46,13 @@ export function useManagementTicketTypes(occurrenceId?: string) {
       return;
     }
     setLoading(true);
-    setError(null);
+    setError(false);
     try {
       const list = await listManagementTicketTypesUseCase(occurrenceId);
       setTicketTypes(list);
     } catch (err) {
       console.error('[useManagementTicketTypes]', err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível carregar os lotes de ingressos.'
-      );
+      setError(true);
     } finally {
       setLoading(false);
     }

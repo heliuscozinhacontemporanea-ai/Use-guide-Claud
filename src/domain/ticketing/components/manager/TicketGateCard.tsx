@@ -23,7 +23,7 @@ export function TicketGateCard({ gate }: { gate: ReturnType<typeof useTicketGate
   };
 
   return (
-    <section className="p-4 rounded-[20px] bg-surface border border-line space-y-5">
+    <section className="p-4 rounded-card bg-surface border border-line space-y-5">
       <div className="space-y-2">
         {/* O vídeo fica montado: a câmera liga nele assim que a permissão sai. */}
         <video
@@ -31,13 +31,13 @@ export function TicketGateCard({ gate }: { gate: ReturnType<typeof useTicketGate
           muted
           playsInline
           className={cn(
-            'w-full max-w-sm mx-auto aspect-square rounded-2xl bg-ink/10 object-cover',
+            'w-full max-w-sm mx-auto aspect-square rounded-control bg-ink/10 object-cover',
             scanner.state !== 'scanning' && 'hidden'
           )}
         />
         {scanner.state === 'scanning' ? (
           <>
-            <p className="text-[13px] text-ink/70 text-center">{t('ticketGate.scanning')}</p>
+            <p className="text-meta text-ink-muted text-center">{t('ticketGate.scanning')}</p>
             <button type="button" onClick={scanner.stop} className={`${BUTTON_SECONDARY} w-full`}>
               {t('ticketGate.stopScan')}
             </button>
@@ -54,7 +54,7 @@ export function TicketGateCard({ gate }: { gate: ReturnType<typeof useTicketGate
           </button>
         )}
         {(scanner.state === 'unsupported' || scanner.state === 'denied') && (
-          <p className="text-[13px] text-warn">
+          <p className="text-meta text-warn">
             {t(
               scanner.state === 'denied' ? 'ticketGate.cameraDenied' : 'ticketGate.scanUnsupported'
             )}

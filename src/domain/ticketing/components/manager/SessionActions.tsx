@@ -51,7 +51,7 @@ export function SessionActions({
           </button>
         </>
       ) : occurrence.status === 'postponed' || occurrence.status === 'canceled' ? (
-        <span className="px-2.5 py-1 rounded-full border border-line bg-surface text-[11px] font-bold text-ink/80">
+        <span className="px-2.5 py-1 rounded-full border border-line bg-surface text-caption font-semibold text-ink-muted">
           {t(
             occurrence.status === 'postponed'
               ? 'ticketSessions.statusPostponed'

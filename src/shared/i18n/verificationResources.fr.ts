@@ -15,7 +15,7 @@ export const verificationFr: VerificationTranslation = {
     introProducer:
       'Use Guide contrôle le profil de producteur avant d’accorder le badge et d’ouvrir la vente de billets. Le numéro du document est chiffré et n’apparaît que masqué.',
     close: 'Fermer',
-    loading: 'Chargement de la vérification...',
+    loading: 'Chargement de la vérification…',
     retry: 'Réessayer',
   },
   panel: {
@@ -47,7 +47,7 @@ export const verificationFr: VerificationTranslation = {
     cadastur: 'Cadastur (facultatif)',
     cadasturHint: 'Numéro d’enregistrement au ministère du Tourisme, si vous en avez un.',
     submit: 'Envoyer pour vérification',
-    submitting: 'Envoi...',
+    submitting: 'Envoi…',
     sent: 'Vérification envoyée.',
     linkedText:
       'Le profil de producteur utilise le document de l’un de vos établissements et suit sa vérification.',
@@ -117,7 +117,8 @@ export const verificationFr: VerificationTranslation = {
     CRYPTO_UNAVAILABLE: 'La vérification est indisponible pour le moment. Réessayez plus tard.',
     INVALID_DOCUMENT_FILE: 'Fichier refusé. Envoyez un JPEG, PNG, WebP ou PDF.',
     IMAGE_TOO_LARGE: 'Le fichier dépasse 6 Mo. Choisissez un fichier plus léger.',
-    STORAGE_UNAVAILABLE: 'Le stockage est indisponible. Réessayez dans un instant.',
+    STORAGE_UNAVAILABLE:
+      'Impossible d’envoyer le document pour le moment. Réessayez dans un instant.',
     INTERNAL_ERROR: 'Impossible de finaliser la vérification. Réessayez.',
   },
 };

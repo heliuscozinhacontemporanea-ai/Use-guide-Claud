@@ -43,15 +43,10 @@ describe('ApiWindForecastAdapter', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it('a previsão e o vento atual vão com App Check, que o servidor exige em toda a /api', async () => {
-    m.fetch.mockResolvedValue(ok({ daily: { time: [] }, current: {} }));
-    const adapter = new ApiWindForecastAdapter();
-    await adapter.fetchForecast(-2.8, -40.4);
-    await adapter.fetchCurrentWind([{ id: 'prea', name: 'Preá', lat: -2.8, lng: -40.4 }]);
-    expect(m.fetch).toHaveBeenCalledTimes(2);
-    for (const call of m.fetch.mock.calls) {
-      expect(call[2]).toEqual(expect.objectContaining({ requireAppCheck: true }));
-    }
+  it('a previsão vai com App Check, que o servidor exige em toda a /api', async () => {
+    m.fetch.mockResolvedValue(ok({ daily: { time: [] } }));
+    await new ApiWindForecastAdapter().fetchForecast(-2.8, -40.4);
+    expect(m.fetch.mock.calls[0]?.[2]).toEqual(expect.objectContaining({ requireAppCheck: true }));
   });
 
   it('aceita o dia com hora em UTC (MET Norway) e descarta o que não é data', async () => {
@@ -75,22 +70,5 @@ describe('ApiWindForecastAdapter', () => {
     await expect(new ApiWindForecastAdapter().fetchForecast(0, 0)).rejects.toThrow(
       WEATHER_UNAVAILABLE
     );
-  });
-
-  it('vento atual de vários pontos, na mesma ordem', async () => {
-    m.fetch.mockResolvedValue(
-      ok([
-        { current: { wind_speed_10m: 10.4, wind_direction_10m: 80 } },
-        { current: { wind_speed_10m: 18.6, wind_direction_10m: 100 } },
-      ])
-    );
-    const points = await new ApiWindForecastAdapter().fetchCurrentWind([
-      { id: 'a', name: 'A', lat: 1, lng: 2 },
-      { id: 'b', name: 'B', lat: 3, lng: 4 },
-    ]);
-    expect(points.map((point) => [point.id, point.speed, point.dir])).toEqual([
-      ['a', 10, 80],
-      ['b', 19, 100],
-    ]);
   });
 });

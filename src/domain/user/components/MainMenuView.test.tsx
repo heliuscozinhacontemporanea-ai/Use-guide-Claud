@@ -113,7 +113,7 @@ describe('menu lateral como perfil (D19)', () => {
 
   it('sem login: entrar por e-mail ou Google, sem os destaques', () => {
     renderMenu({ user: null });
-    expect(screen.getByRole('heading', { name: 'Entrar ou cadastrar' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Entrar ou criar conta' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Continuar com Google/ })).toBeTruthy();
     expect(screen.queryByText('destaques')).toBeNull();
   });

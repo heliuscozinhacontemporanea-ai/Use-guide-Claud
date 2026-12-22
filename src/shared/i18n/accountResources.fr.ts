@@ -20,10 +20,18 @@ export const accountFr: AccountTranslation = {
       upper: 'Une majuscule',
       lower: 'Une minuscule',
       number: 'Un chiffre',
-      length: '8 à 20 caractères',
+      special: 'Un symbole',
+      length: '8 à 100 caractères',
     },
     submit: 'Mettre à jour le mot de passe',
     saving: 'Mise à jour…',
+  },
+  crop: {
+    title: 'Ajuster la photo',
+    hint: 'Déplacez et zoomez jusqu’à ce que votre visage soit dans le cadre.',
+    zoom: 'Zoom',
+    cancel: 'Annuler',
+    save: 'Enregistrer la photo',
   },
   delete: {
     action: 'Supprimer le compte',
@@ -40,10 +48,10 @@ export const accountFr: AccountTranslation = {
     firstNameTooLong: "Le prénom peut avoir jusqu'à 50 caractères.",
     lastNameRequired: 'Indiquez votre nom.',
     lastNameTooLong: "Le nom peut avoir jusqu'à 50 caractères.",
-    phoneInvalid: 'Numéro de téléphone invalide.',
+    phoneInvalid: 'Vérifiez l’indicatif et le numéro de téléphone.',
     currentRequired: 'Indiquez votre mot de passe actuel.',
     newRules:
-      'Le mot de passe doit avoir 8 à 20 caractères, avec une majuscule, une minuscule et un chiffre.',
+      'Le mot de passe doit avoir de 8 à 100 caractères, avec majuscule, minuscule, chiffre et symbole.',
     confirmRequired: 'Confirmez le nouveau mot de passe.',
     mismatch: 'Les mots de passe ne correspondent pas.',
     passwordRequired: 'Indiquez votre mot de passe pour confirmer.',
@@ -61,7 +69,7 @@ export const accountFr: AccountTranslation = {
     closureBookings:
       'Votre compte a des réservations actives en tant que partenaire. Annulez les créneaux dans l’agenda du tableau de bord et réessayez.',
     closureSessions:
-      'Votre compte a des séances à venir avec des billets ou des invitations. Annulez-les ou reportez-les depuis la fiche de la séance et réessayez.',
+      'Votre compte a des dates à venir avec des billets ou des invitations. Annulez-les ou reportez-les depuis la fiche de la date et réessayez.',
     closureDebts:
       'Votre compte a une pénalité impayée. Réglez-la dans Gains, dans le tableau de bord partenaire, et réessayez.',
     closurePayouts:

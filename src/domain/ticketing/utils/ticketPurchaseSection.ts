@@ -1,7 +1,7 @@
 import type { PurchaseSection } from '../../../ui/components/purchases/purchaseEntry';
 import type { TicketOrder } from '../types/ticketing';
 
-const DONE = new Set<TicketOrder['status']>(['paid', 'partially_refunded', 'disputed']);
+const DONE = new Set<TicketOrder['status']>(['paid', 'partially_refunded', 'chargeback']);
 
 /** Pedido ainda pode ser pago: pendente ou recusado, dentro da reserva do estoque. */
 export function isOrderPayable(order: TicketOrder, now: Date): boolean {

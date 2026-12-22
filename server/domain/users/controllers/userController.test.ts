@@ -92,14 +92,14 @@ describe('UserController', () => {
     it('deve retornar 200 com os dados atualizados quando o body for válido', async () => {
       const req = {
         user: { uid: 'user-1' },
-        body: { firstName: 'Carlos', lastName: 'Silva', phone: '11999999999' },
+        body: { firstName: 'Carlos', lastName: 'Silva', phone: '+5511999999999' },
       } as unknown as AuthenticatedRequest;
 
       const updated = {
         uid: 'user-1',
         firstName: 'Carlos',
         lastName: 'Silva',
-        phone: '11999999999',
+        phone: '+5511999999999',
         email: 'carlos@test.com',
         role: 'user',
       };
@@ -116,7 +116,7 @@ describe('UserController', () => {
     it('deve retornar 500 com mensagem sanitizada se a atualização falhar', async () => {
       const req = {
         user: { uid: 'user-1' },
-        body: { firstName: 'Carlos', lastName: 'Silva', phone: '11999999999' },
+        body: { firstName: 'Carlos', lastName: 'Silva', phone: '+5511999999999' },
       } as unknown as AuthenticatedRequest;
 
       vi.mocked(userService.updateProfile).mockRejectedValueOnce(new Error('Write lock failure'));

@@ -15,10 +15,12 @@ export interface AccountTranslation {
     new: string;
     confirm: string;
     requirements: string;
-    rules: { upper: string; lower: string; number: string; length: string };
+    rules: { upper: string; lower: string; number: string; special: string; length: string };
     submit: string;
     saving: string;
   };
+  /** Recorte da foto de perfil. */
+  crop: { title: string; hint: string; zoom: string; cancel: string; save: string };
   delete: {
     action: string;
     title: string;
@@ -80,10 +82,18 @@ export const accountPtBR: AccountTranslation = {
       upper: 'Letra maiúscula',
       lower: 'Letra minúscula',
       number: 'Número',
-      length: '8 a 20 caracteres',
+      special: 'Símbolo',
+      length: '8 a 100 caracteres',
     },
     submit: 'Atualizar senha',
     saving: 'Atualizando…',
+  },
+  crop: {
+    title: 'Ajustar foto',
+    hint: 'Arraste e aproxime até o rosto ficar na moldura.',
+    zoom: 'Zoom',
+    cancel: 'Cancelar',
+    save: 'Salvar foto',
   },
   delete: {
     action: 'Excluir conta',
@@ -100,9 +110,9 @@ export const accountPtBR: AccountTranslation = {
     firstNameTooLong: 'O nome pode ter até 50 caracteres.',
     lastNameRequired: 'Informe o sobrenome.',
     lastNameTooLong: 'O sobrenome pode ter até 50 caracteres.',
-    phoneInvalid: 'Telefone inválido.',
+    phoneInvalid: 'Confira o DDD e o número do telefone.',
     currentRequired: 'Informe a senha atual.',
-    newRules: 'A senha precisa de 8 a 20 caracteres, com maiúscula, minúscula e número.',
+    newRules: 'A senha precisa de 8 a 100 caracteres, com maiúscula, minúscula, número e símbolo.',
     confirmRequired: 'Confirme a nova senha.',
     mismatch: 'As senhas não são iguais.',
     passwordRequired: 'Informe a senha para confirmar.',
@@ -120,7 +130,7 @@ export const accountPtBR: AccountTranslation = {
     closureBookings:
       'Sua conta tem reservas ativas como parceiro. Cancele os horários na agenda do painel e tente de novo.',
     closureSessions:
-      'Sua conta tem sessões de evento futuras com ingressos ou cortesias. Cancele ou adie pela folha da sessão, no painel, e tente de novo.',
+      'Sua conta tem datas de evento futuras com ingressos ou cortesias. Cancele ou adie pela folha da data, no painel, e tente de novo.',
     closureDebts:
       'Sua conta tem multa em aberto. Quite em Ganhos, no painel do parceiro, e tente de novo.',
     closurePayouts:

@@ -188,6 +188,12 @@ export function StackPages({
   );
 }
 
+/** `max-w-lg` e `max-w-4xl` de conteúdo, somados ao recuo dos lados. */
+const PAGE_WIDTH = {
+  form: 'mx-auto w-full max-w-[576px]',
+  content: 'mx-auto w-full max-w-[960px]',
+} as const;
+
 type PageRole = 'top' | 'under' | 'alone' | 'hidden';
 
 /**
@@ -256,7 +262,10 @@ function PageLayer({
           ) : (
             <div
               style={{ paddingTop: entry.navBar ? NAV_BAR_HEIGHT + 8 : 28 }}
-              className="min-h-full flex flex-col px-6 sm:px-8 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)]"
+              className={cn(
+                'min-h-full flex flex-col px-6 sm:px-8 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)]',
+                entry.width && PAGE_WIDTH[entry.width]
+              )}
             >
               <PageContent render={entry.render} />
             </div>

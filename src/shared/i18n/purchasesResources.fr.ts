@@ -29,11 +29,10 @@ export const purchasesFr: PurchasesTranslation = {
     processing: 'Paiement en cours de confirmation',
     disputed: 'En cours d’examen',
     noShow: 'Absent',
-    refundPending: 'Remboursement en cours',
     refunded: 'Remboursé',
     refundedAmount: 'Remboursé {{amount}}',
     notCompleted: 'Paiement non finalisé',
-    canceledByPartner: 'Annulé par l’organisateur',
+    canceledByPartner: 'Annulé par l’établissement',
   },
   pay: 'Payer',
   receipt: {
@@ -78,5 +77,5 @@ export const purchasesFr: PurchasesTranslation = {
   feedback: {
     canceled: 'Achat annulé. Le remboursement revient sur le même moyen de paiement.',
   },
-  errors: { cancel: 'Impossible d’annuler l’achat.' },
+  errors: { cancel: 'Impossible d’annuler l’achat. Réessayez.' },
 };

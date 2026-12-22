@@ -92,6 +92,75 @@ export interface AdminPanelTranslation {
     ownerUseGuide: string;
     ownerPartner: string;
   };
+  partners: {
+    loading: string;
+    suspendTitle: string;
+    suspendMessage: string;
+    reactivateTitle: string;
+    reactivateMessage: string;
+    suspended: string;
+    reactivated: string;
+    statusError: string;
+    deleteTitle: string;
+    deleteMessage: string;
+    deleteConfirm: string;
+    deleted: string;
+    deleteError: string;
+    ownerLine: string;
+    listings_one: string;
+    listings_other: string;
+    statusActive: string;
+    statusSuspended: string;
+    reactivate: string;
+    suspend: string;
+    delete: string;
+    empty: string;
+  };
+  notices: {
+    loading: string;
+    loadError: string;
+    recipient: string;
+    modes: {
+      single: string;
+      multiple: string;
+      all: string;
+    };
+    pick: string;
+    unnamed: string;
+    noPartners: string;
+    titleLabel: string;
+    messageLabel: string;
+    send: string;
+    confirmTitle: string;
+    confirmMessage_one: string;
+    confirmMessage_other: string;
+    sent: string;
+    sendError: string;
+    errors: {
+      title: string;
+      message: string;
+      partners: string;
+    };
+  };
+  plans: {
+    loading: string;
+    loadError: string;
+    missing: string;
+    active: string;
+    name: string;
+    price: string;
+    period: string;
+    description: string;
+    save: string;
+    saveLabel: string;
+    saved: string;
+    saveError: string;
+    errors: {
+      name: string;
+      price: string;
+      period: string;
+    };
+  };
   stats: {
     users: string;
     items: string;
@@ -107,6 +176,76 @@ export interface AdminPanelTranslation {
 }
 
 export const adminPanelPtBR: AdminPanelTranslation = {
+  partners: {
+    loading: 'Carregando os parceiros…',
+    suspendTitle: 'Suspender {{name}}?',
+    suspendMessage:
+      'O parceiro perde o acesso ao painel e não pode mudar anúncios, eventos e ofertas nem vender até ser reativado.',
+    reactivateTitle: 'Reativar {{name}}?',
+    reactivateMessage: 'O parceiro volta a ter acesso ao painel e pode vender de novo.',
+    suspended: 'Parceiro suspenso.',
+    reactivated: 'Parceiro reativado.',
+    statusError: 'Não foi possível mudar a situação do parceiro.',
+    deleteTitle: 'Excluir {{name}}?',
+    deleteMessage: 'O cadastro de parceiro é apagado e não pode ser recuperado.',
+    deleteConfirm: 'Excluir parceiro',
+    deleted: 'Parceiro excluído.',
+    deleteError: 'Não foi possível excluir o parceiro.',
+    ownerLine: '{{name}} · {{email}}',
+    listings_one: '{{count}} cadastro',
+    listings_other: '{{count}} cadastros',
+    statusActive: 'Ativo',
+    statusSuspended: 'Suspenso',
+    reactivate: 'Reativar',
+    suspend: 'Suspender',
+    delete: 'Excluir parceiro {{name}}',
+    empty: 'Nenhum parceiro cadastrado ainda.',
+  },
+  notices: {
+    loading: 'Carregando os parceiros…',
+    loadError: 'Não foi possível carregar a lista de parceiros.',
+    recipient: 'Quem recebe',
+    modes: {
+      single: 'Um parceiro',
+      multiple: 'Vários',
+      all: 'Todos',
+    },
+    pick: 'Escolha quem recebe',
+    unnamed: 'Sem nome',
+    noPartners: 'Nenhum parceiro cadastrado ainda.',
+    titleLabel: 'Título',
+    messageLabel: 'Mensagem',
+    send: 'Enviar aviso',
+    confirmTitle: 'Enviar para todos?',
+    confirmMessage_one: 'O aviso vai para {{count}} parceiro.',
+    confirmMessage_other: 'O aviso vai para {{count}} parceiros.',
+    sent: 'Aviso enviado.',
+    sendError: 'Não foi possível enviar o aviso. Tente de novo.',
+    errors: {
+      title: 'Escreva o título.',
+      message: 'Escreva a mensagem.',
+      partners: 'Escolha pelo menos um parceiro.',
+    },
+  },
+  plans: {
+    loading: 'Carregando os planos…',
+    loadError: 'Não foi possível carregar os planos.',
+    missing: 'Faltam planos no cadastro: {{plans}}.',
+    active: 'Plano ativo',
+    name: 'Nome',
+    price: 'Preço',
+    period: 'Período',
+    description: 'Descrição',
+    save: 'Salvar plano',
+    saveLabel: 'Salvar o plano {{name}}',
+    saved: 'Plano salvo.',
+    saveError: 'Não foi possível salvar o plano. Tente de novo.',
+    errors: {
+      name: 'Escreva o nome.',
+      price: 'Informe o preço.',
+      period: 'Informe o período.',
+    },
+  },
   stats: {
     users: 'Usuários',
     items: 'Anúncios no guia',

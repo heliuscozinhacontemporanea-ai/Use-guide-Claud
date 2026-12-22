@@ -29,8 +29,8 @@ export interface PartnerPanelPageContext extends ListingPagesContext {
   planVersion: number;
   catalogRenders: PartnerCatalogRenders;
   earningsRenders: PartnerEarningsRenders;
-  /** Visitas e avaliações (insights), montado pela composição. */
-  reportsProfile: ReactNode;
+  /** Visitas e avaliações (insights), montado pela composição: a lista (`null`) ou um item. */
+  renderReportsProfile: (itemId: string | null) => ReactNode;
   onOpenSession: (item: PartnerTodayItem) => void;
   onEditItem: (item: PartnerContentRecord) => void;
   onEditEvent: (item: PartnerContentRecord, hasSales: boolean) => void;
@@ -64,6 +64,7 @@ export function partnerPanelPageTitle(
     case 'place':
     case 'event':
     case 'account':
+    case 'report':
     case 'listing-step':
     case 'event-editor':
     case 'event-section':
@@ -126,7 +127,9 @@ export function PartnerPanelPageContent({
     case 'reports':
       return <PartnerReportsPage onOpenProfile={context.onOpenReportsProfile} />;
     case 'reports-profile':
-      return <>{context.reportsProfile}</>;
+      return <>{context.renderReportsProfile(null)}</>;
+    case 'report':
+      return <>{context.renderReportsProfile(page.id)}</>;
     case 'accounts':
       return (
         <>{context.earningsRenders.renderAccounts?.({ onOpenAccount: context.onOpenAccount })}</>

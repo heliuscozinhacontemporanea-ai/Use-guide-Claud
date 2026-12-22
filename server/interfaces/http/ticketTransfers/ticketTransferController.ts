@@ -7,37 +7,19 @@ import { acceptTicketTransferLinkApplicationUseCase } from '../../../application
 import { createTicketTransferLinkApplicationUseCase } from '../../../application/usecases/ticketing/createTicketTransferLinkApplicationUseCase';
 import { returnTicketToBuyerApplicationUseCase } from '../../../application/usecases/ticketing/returnTicketToBuyerApplicationUseCase';
 import {
+  TICKETING_STATUS_BY_CODE,
   TicketingDomainError,
   cancelTicketTransferLinkUseCase,
   previewTicketTransferLinkUseCase,
 } from '../../../domain/ticketing';
 import { UsernameError } from '../../../domain/users';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import { sendError } from '../../../infrastructure/http/sendError';
 import {
   ticketReturnSchema,
   ticketTransferSchema,
   transferLinkTokenSchema,
 } from './ticketTransferSchema';
-
-const TICKETING_STATUS: Record<TicketingDomainError['code'], number> = {
-  INVALID_ARGUMENT: 400,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  UNPROCESSABLE_ENTITY: 422,
-  TOO_MANY_REQUESTS: 429,
-  TRANSFER_ONLY_TO_BUYER: 422,
-  TRANSFER_LINK_INVALID: 404,
-  TRANSFER_LINK_EXPIRED: 410,
-  TRANSFER_LINK_OWN: 422,
-  EMAIL_NOT_VERIFIED: 403,
-  COURTESY_NOT_TRANSFERABLE: 422,
-  SERVICE_UNAVAILABLE: 503,
-};
-
-function sendError(res: Response, status: number, code: string, message: string): Response {
-  return res.status(status).json({ error: { code, message } });
-}
 
 function sendTransferError(res: Response, error: unknown, operation: string): Response {
   if (error instanceof UsernameError) {
@@ -52,9 +34,11 @@ function sendTransferError(res: Response, error: unknown, operation: string): Re
     return sendError(res, 422, error.code, error.message);
   }
   if (error instanceof TicketingDomainError) {
-    return sendError(res, TICKETING_STATUS[error.code], error.code, error.message);
+    return sendError(res, TICKETING_STATUS_BY_CODE[error.code], error.code, error.message);
   }
-  console.error(`[ticketTransfer.${operation}]`, error instanceof Error ? error.name : 'unknown');
+  console.error({ domain: 'ticketing', operation: `ticketTransfer.${operation}` }, 'falhou', {
+    name: error instanceof Error ? error.name : 'UnknownError',
+  });
   return sendError(res, 500, 'INTERNAL_ERROR', 'Não foi possível transferir o ingresso.');
 }
 

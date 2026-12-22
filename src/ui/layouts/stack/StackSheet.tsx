@@ -181,8 +181,7 @@ function SheetBody({
       className={cn(
         // `clip-path` além do `overflow-hidden`: no Safari, o canto arredondado não corta as páginas que
         // deslizam (camadas próprias, `will-change`), e a folha ficava com os cantos retos na troca.
-        'fixed inset-x-0 bottom-0 mx-auto w-full max-w-[480px] flex flex-col overflow-hidden rounded-t-sheet [clip-path:inset(0_round_var(--radius-sheet)_var(--radius-sheet)_0_0)] outline-none origin-top',
-        takeover ? 'bg-black' : 'bg-app text-ink'
+        'fixed inset-x-0 bottom-0 mx-auto w-full max-w-[480px] flex flex-col bg-app text-ink overflow-hidden rounded-t-sheet [clip-path:inset(0_round_var(--radius-sheet)_var(--radius-sheet)_0_0)] outline-none origin-top'
       )}
     >
       {takeover ?? (

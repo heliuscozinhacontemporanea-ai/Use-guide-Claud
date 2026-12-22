@@ -45,7 +45,7 @@ export const bookingsFr: BookingsTranslation = {
     tabsLabel: 'Réservations',
     upcomingTab: 'À venir ({{count}})',
     pastTab: 'Passées ({{count}})',
-    emptyUpcoming: 'Aucune réservation à venir.',
+    emptyUpcoming: 'Aucune réservation à venir. Les réservations que vous faites apparaissent ici.',
     emptyPast: 'Aucune réservation passée.',
     refundedAmount: 'Remboursé {{amount}}',
     chooseSlot: 'Choisissez un créneau',
@@ -109,7 +109,6 @@ export const bookingsFr: BookingsTranslation = {
     listingOffersCount_one: '{{count}} offre en vente',
     listingOffersCount_other: '{{count}} offres en vente',
     listingOffersNone: 'Aucune offre en vente pour l’instant',
-    emptyOffers: 'Aucune offre pour cet élément.',
     loading: 'Chargement des offres…',
     loadError: 'Impossible de charger les offres.',
     retry: 'Réessayer',
@@ -121,7 +120,6 @@ export const bookingsFr: BookingsTranslation = {
     viewBookings: 'Réservations',
     coupons: 'Codes promo',
     confirmArchive: 'Archiver cette offre ? Elle quitte le site et ne pourra pas être rouverte.',
-    actionFailed: 'L’action n’a pas pu aboutir.',
     stripeRequired:
       'Pour vendre des réservations, terminez la configuration financière de votre compte.',
     publishNeedsStripe:
@@ -289,10 +287,10 @@ export const bookingsFr: BookingsTranslation = {
     disputed: 'En litige',
   },
   errors: {
-    VALIDATION_ERROR: 'Données invalides. Vérifiez et réessayez.',
+    VALIDATION_ERROR: 'Une information est incorrecte. Vérifiez et réessayez.',
     FORBIDDEN: 'Vous n’avez pas l’autorisation pour cette action.',
     EMAIL_NOT_VERIFIED: 'Confirmez votre e-mail avant de réserver.',
-    NOT_FOUND: 'Introuvable.',
+    NOT_FOUND: 'Réservation ou créneau introuvable. Il a peut-être été annulé.',
     SLOT_UNAVAILABLE: 'Ce créneau n’est plus disponible.',
     INSUFFICIENT_CAPACITY: 'Il ne reste pas assez de places pour ce créneau.',
     INVALID_TRANSITION: 'Ce changement n’est pas autorisé pour le moment.',
@@ -319,7 +317,7 @@ export const bookingsFr: BookingsTranslation = {
       'Le contact n’est disponible que pour une réservation confirmée, jusqu’à la fin de la prestation.',
     CONTACT_IN_TEXT:
       'Retirez téléphone, e-mail, liens, @ et clé Pix du texte. Le contact avec le client se fait après l’achat, via la commande.',
-    INTERNAL_ERROR: 'Un problème est survenu. Réessayez dans un instant.',
+    INTERNAL_ERROR: 'Impossible de terminer pour le moment. Réessayez dans un instant.',
     PROMO_INVALID: 'Code promo invalide pour cette offre.',
     PROMO_NOT_STARTED: 'Ce code promo n’est pas encore valable.',
     PROMO_EXPIRED: 'Ce code promo a expiré.',

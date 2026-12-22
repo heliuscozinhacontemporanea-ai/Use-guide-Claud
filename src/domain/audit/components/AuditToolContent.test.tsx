@@ -109,13 +109,13 @@ describe('Auditoria (AU1, AU2, PC5)', () => {
     expect(screen.queryByRole('button', { name: 'Ver mais' })).not.toBeInTheDocument();
   });
 
-  it('falha ao ler: a mensagem do código e "Tentar novamente"', async () => {
+  it('falha ao ler: a mensagem do código e "Tentar de novo"', async () => {
     fakes.audit.failNext('NETWORK');
     renderTool(['audit.read.own']);
     expect(
       await screen.findByText('Sem internet. Confira a conexão e tente de novo.')
     ).toBeInTheDocument();
-    await click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    await click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText('Aprovou Atendimento 2')).toBeInTheDocument();
   });
 
@@ -130,7 +130,7 @@ describe('Auditoria (AU1, AU2, PC5)', () => {
     ).toBeInTheDocument();
     expect(within(entry).getByText('Justificado')).toBeInTheDocument();
     expect(
-      within(entry).getByText('sessão a1b… · Chrome · macOS · 201.17.*.*')
+      within(entry).getByText('acesso a1b… · Chrome · macOS · 201.17.*.*')
     ).toBeInTheDocument();
     expect(within(entry).getByText('req-0')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();

@@ -161,7 +161,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
   },
   payDialog: {
     title: 'Pagar dívida',
-    description: 'Cartão ou Pix. A dívida é quitada assim que o Stripe confirmar o pagamento.',
+    description: 'Cartão ou Pix. A dívida é quitada assim que o pagamento for confirmado.',
     loading: 'Preparando o pagamento…',
     submit: 'Pagar {{amount}}',
     sent: 'Pagamento enviado. A dívida é quitada assim que o Stripe confirmar.',

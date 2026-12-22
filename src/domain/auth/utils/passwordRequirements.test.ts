@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { checkPasswordRequirements } from './passwordRequirements';
+import {
+  checkPasswordRequirements,
+  hasValidPasswordLength,
+  meetsPasswordPolicy,
+} from './passwordRequirements';
 
 describe('checkPasswordRequirements', () => {
   it('identifies uppercase letter correctly', () => {
@@ -36,5 +40,23 @@ describe('checkPasswordRequirements', () => {
       hasSpecial: true,
       hasMinLength: true,
     });
+  });
+});
+
+describe('regra única de senha (C1)', () => {
+  it('tamanho vai de 8 a 100 caracteres', () => {
+    expect(hasValidPasswordLength('Aa1!aaa')).toBe(false);
+    expect(hasValidPasswordLength('Aa1!aaaa')).toBe(true);
+    expect(hasValidPasswordLength(`Aa1!${'a'.repeat(96)}`)).toBe(true);
+    expect(hasValidPasswordLength(`Aa1!${'a'.repeat(97)}`)).toBe(false);
+  });
+
+  it('pede maiúscula, minúscula, número e símbolo', () => {
+    expect(meetsPasswordPolicy('Senha123!')).toBe(true);
+    expect(meetsPasswordPolicy('Senha1234')).toBe(false);
+    expect(meetsPasswordPolicy('senha123!')).toBe(false);
+    expect(meetsPasswordPolicy('SENHA123!')).toBe(false);
+    expect(meetsPasswordPolicy('SenhaAbc!')).toBe(false);
+    expect(meetsPasswordPolicy(`Aa1!${'a'.repeat(97)}`)).toBe(false);
   });
 });

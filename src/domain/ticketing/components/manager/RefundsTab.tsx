@@ -1,48 +1,44 @@
-import { PLATFORM_TIME_ZONE } from '../../../../shared/utils/timeZones';
-import { formatMoneyMinorBrl, type Refund } from '../../types/ticketing';
+import { useTranslation } from 'react-i18next';
+import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
+import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { ListCard } from '../../../../ui/components/ListRows';
+import { ListEmpty } from '../../../../ui/components/ListState';
+import { StatusText, type StatusTone } from '../../../../ui/components/StatusText';
+import type { Refund, RefundStatus } from '../../types/ticketing';
 
-export function RefundsTab({ refunds }: { refunds: Refund[] }) {
+const TONE: Record<RefundStatus, StatusTone> = {
+  requested: 'warn',
+  pending_provider: 'warn',
+  approved: 'success',
+  failed: 'danger',
+  rejected: 'danger',
+};
+
+export function RefundsTab({ refunds, timeZone }: { refunds: Refund[]; timeZone?: string }) {
+  const { t, i18n } = useTranslation();
+  if (refunds.length === 0) return <ListEmpty message={t('ticketManager.refunds.empty')} />;
+
   return (
-    <div className="space-y-2">
-      {refunds.length === 0 ? (
-        <p className="text-xs text-white/50 p-4 text-center">
-          Nenhuma solicitação de reembolso registrada para este evento.
-        </p>
-      ) : (
-        refunds.map((ref) => (
-          <div
-            key={ref.id}
-            className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs"
-          >
-            <div>
-              <div className="font-bold text-white">
-                Pedido #{ref.orderId.slice(0, 8)} • {formatMoneyMinorBrl(ref.amountMinor)}
-              </div>
-              <div className="text-white/60">{ref.reason}</div>
-              <div className="text-[11px] text-white/50">
-                {new Date(ref.createdAt).toLocaleString('pt-BR', {
-                  timeZone: PLATFORM_TIME_ZONE,
-                })}
-              </div>
-            </div>
-            <span
-              className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
-                ref.status === 'succeeded'
-                  ? 'bg-emerald-500/20 text-emerald-300'
-                  : ref.status === 'failed'
-                    ? 'bg-red-500/20 text-red-300'
-                    : 'bg-amber-500/20 text-amber-300'
-              }`}
-            >
-              {ref.status === 'succeeded'
-                ? 'Reembolso concluído'
-                : ref.status === 'failed'
-                  ? 'Falha no reembolso'
-                  : 'Reembolso em processamento'}
-            </span>
+    <ListCard>
+      {refunds.map((refund) => (
+        <li key={refund.id} className="px-4 py-3.5 flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-body font-semibold text-ink">
+              {t('ticketManager.orders.ref', { id: refund.orderId.slice(0, 8) })}
+            </p>
+            <p className="text-meta text-ink-muted break-words">{refund.reason}</p>
+            <p className="text-meta text-ink-muted">
+              {formatBusinessDateTime(refund.createdAt, i18n.language, timeZone)}
+            </p>
+            <StatusText tone={TONE[refund.status]}>
+              {t(`ticketManager.refunds.status.${refund.status}`)}
+            </StatusText>
           </div>
-        ))
-      )}
-    </div>
+          <span className="shrink-0 text-body font-semibold text-ink tabular-nums">
+            {formatMoneyMinor(refund.amountMinor, i18n.language)}
+          </span>
+        </li>
+      ))}
+    </ListCard>
   );
 }

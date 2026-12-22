@@ -1,10 +1,12 @@
-import { AlertCircle, Loader2, Sparkles, Ticket as TicketIcon } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoneyMinor } from '../../../shared/utils/money';
 import type { PlaceTime } from '../../../shared/utils/placeTime';
 import { GlassCard } from '../../../ui/components/GlassCard';
+import { ListLoading } from '../../../ui/components/ListState';
 import { TermsAcceptanceField } from '../../../ui/legal/TermsAcceptanceField';
+import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
 import { useEventOccurrences } from '../../events';
 import { useEventSalesPolicy } from '../hooks/useEventSalesPolicy';
 import { useTicketCheckout } from '../hooks/useTicketCheckout';
@@ -71,25 +73,17 @@ export function EventTicketingPurchasePanel({
   const { order } = checkout;
 
   if ((loading || occurrencesLoading) && ticketTypes.length === 0) {
-    return (
-      <p
-        role="status"
-        className="p-4 rounded-2xl bg-surface border border-line flex items-center gap-3 text-ink/70 text-xs"
-      >
-        <Loader2 size={16} className="animate-spin text-teal-400" aria-hidden="true" />
-        {t('ticketCheckout.loading')}
-      </p>
-    );
+    return <ListLoading label={t('ticketCheckout.loading')} />;
   }
 
   if (loadError) {
     return (
       <p
         role="alert"
-        className="p-4 rounded-2xl bg-danger-soft border border-danger-line text-danger text-xs flex items-center gap-2"
+        className="p-4 rounded-control bg-danger-soft border border-danger-line text-danger text-meta flex items-center gap-2"
       >
         <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
-        {loadError}
+        {t('ticketCheckout.loadError')}
       </p>
     );
   }
@@ -110,11 +104,8 @@ export function EventTicketingPurchasePanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink/80">
-          <TicketIcon size={16} className="text-teal-400" aria-hidden="true" />
-          {t('ticketCheckout.title')}
-        </h4>
-        <span className="text-xs text-ink/70">
+        <h2 className="text-title font-semibold text-ink">{t('ticketCheckout.title')}</h2>
+        <span className="text-meta text-ink-muted">
           {t('ticketCheckout.limit', { count: checkout.effectiveMaxPerUser })}
         </span>
       </div>
@@ -154,10 +145,10 @@ export function EventTicketingPurchasePanel({
               />
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-line">
                 <div>
-                  <span className="text-xs text-ink/70 block">
+                  <span className="text-meta text-ink-muted block">
                     {t('ticketCheckout.ticketCount', { count: checkout.totalQuantity })}
                   </span>
-                  <span className="text-base font-black text-accent">
+                  <span className="text-title font-bold text-ink tabular-nums">
                     {checkout.isAllFree
                       ? t('ticketCheckout.free')
                       : formatMoneyMinor(checkout.estimatedSubtotalMinor, i18n.language)}
@@ -167,12 +158,10 @@ export function EventTicketingPurchasePanel({
                   type="button"
                   disabled={checkout.submitting || !checkout.termsAccepted}
                   onClick={() => void checkout.reserve()}
-                  className="px-5 min-h-11 rounded-xl bg-teal-400 hover:bg-teal-300 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                  className={`${BUTTON_PRIMARY} min-h-12 px-5 inline-flex items-center gap-2`}
                 >
-                  {checkout.submitting ? (
+                  {checkout.submitting && (
                     <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Sparkles size={16} aria-hidden="true" />
                   )}
                   {checkout.isAllFree
                     ? t('ticketCheckout.registerFree')
@@ -187,9 +176,9 @@ export function EventTicketingPurchasePanel({
       {checkout.error && (
         <p
           role="alert"
-          className="p-3 rounded-xl bg-danger-soft border border-danger-line text-danger text-xs flex items-center gap-2"
+          className="p-3 rounded-control bg-danger-soft border border-danger-line text-danger text-meta flex items-center gap-2"
         >
-          <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+          <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
           {checkout.error}
         </p>
       )}

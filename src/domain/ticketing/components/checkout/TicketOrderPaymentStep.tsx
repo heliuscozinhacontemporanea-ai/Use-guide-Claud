@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { GlassCard } from '../../../../ui/components/GlassCard';
+import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { StripePaymentElement } from '../../../payment';
 import type { TicketCheckoutState } from '../../hooks/useTicketCheckout';
 import type { TicketOrder } from '../../types/ticketing';
@@ -25,33 +26,33 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
     <GlassCard className="p-4 space-y-4 border-accent-line">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <p className="text-xs font-bold text-accent uppercase tracking-wider">
+          <p className="text-meta text-ink-muted">
             {t('ticketCheckout.payment.reservation', { id: order.id.slice(0, 8) })}
           </p>
-          <p className="text-base font-black text-ink">
+          <p className="text-title font-bold text-ink tabular-nums">
             {t('ticketCheckout.payment.total', { amount: money(order.totalMinor) })}
           </p>
         </div>
         <p
           role="timer"
           className={cn(
-            'px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5',
+            'px-3 py-1.5 rounded-full border text-meta font-semibold tabular-nums flex items-center gap-1.5',
             countdown.isExpired
               ? 'bg-danger-soft border-danger-line text-danger'
               : countdown.isWarning
-                ? 'bg-warn-soft border-warn-line text-warn motion-safe:animate-pulse'
+                ? 'bg-warn-soft border-warn-line text-warn'
                 : 'bg-accent-soft border-accent-line text-accent'
           )}
         >
-          <Clock size={14} aria-hidden="true" />
+          <Clock size={16} aria-hidden="true" />
           {countdown.isExpired
             ? t('ticketCheckout.payment.expired')
             : t('ticketCheckout.payment.remaining', { time: clock })}
         </p>
       </div>
 
-      <dl className="p-3 rounded-xl bg-surface border border-line space-y-1.5 text-xs">
-        <div className="flex justify-between text-ink/70">
+      <dl className="p-3 rounded-control bg-surface border border-line space-y-1.5 text-control tabular-nums">
+        <div className="flex justify-between text-ink-muted">
           <dt>{t('ticketCheckout.payment.subtotal')}</dt>
           <dd>{money(order.subtotalMinor)}</dd>
         </div>
@@ -62,14 +63,14 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
           </div>
         )}
         {serviceFeeMinor > 0 && (
-          <div className="flex justify-between text-ink/70">
+          <div className="flex justify-between text-ink-muted">
             <dt>{t('salesPolicy.serviceFee.line')}</dt>
             <dd>{money(serviceFeeMinor)}</dd>
           </div>
         )}
         <div className="flex justify-between font-bold text-ink pt-1 border-t border-line">
           <dt>{t('ticketCheckout.payment.finalTotal')}</dt>
-          <dd className="text-accent">{money(order.totalMinor)}</dd>
+          <dd>{money(order.totalMinor)}</dd>
         </div>
       </dl>
 
@@ -80,7 +81,7 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
       {paymentProcessing && (
         <p
           role="status"
-          className="p-3.5 rounded-xl bg-accent-soft border border-accent-line text-xs text-accent flex items-center gap-2.5"
+          className="p-3.5 rounded-control bg-accent-soft border border-accent-line text-meta text-accent flex items-center gap-2.5"
         >
           <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
           {t('ticketCheckout.payment.processing')}
@@ -101,22 +102,22 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
         <button
           type="button"
           onClick={checkout.reset}
-          className="w-full min-h-11 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-ink cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className={cn(BUTTON_SECONDARY, 'w-full min-h-12')}
         >
           {t('ticketCheckout.payment.newReservation')}
         </button>
       ) : (
         <p
           role="status"
-          className="py-6 flex items-center justify-center gap-2 text-xs text-ink/70"
+          className="py-6 flex items-center justify-center gap-2 text-meta text-ink-muted"
         >
-          <Loader2 size={16} className="animate-spin text-teal-400" aria-hidden="true" />
+          <Loader2 size={16} className="animate-spin text-accent" aria-hidden="true" />
           {t('ticketCheckout.payment.loadingStripe')}
         </p>
       )}
 
-      <p className="flex items-center justify-center gap-1.5 text-xs text-ink/70">
-        <ShieldCheck size={14} className="text-teal-400" aria-hidden="true" />
+      <p className="flex items-center justify-center gap-1.5 text-meta text-ink-muted">
+        <ShieldCheck size={16} className="text-accent" aria-hidden="true" />
         {t('ticketCheckout.payment.secure')}
       </p>
     </GlassCard>

@@ -21,7 +21,7 @@ export async function deleteEventOccurrenceSafelyApplicationUseCase(
     await cancelEventOccurrenceAndRefundApplicationUseCase(
       actor,
       occurrenceId,
-      'Sessão cancelada por exclusão com histórico comercial.'
+      'Data cancelada por exclusão com histórico comercial.'
     );
     return { mode: 'canceled' };
   }

@@ -49,21 +49,18 @@ export class OfflineCheckInService {
     const salesEndMs = new Date(occurrence.salesEndsAt || occurrence.startsAt).getTime();
     if (nowMs < salesEndMs) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'OFFLINE_LIST_SALES_OPEN',
         'O check-in sem internet fica disponível depois do fim das vendas pelo app.'
       );
     }
     if (nowMs < minPrepMs) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        'A preparação offline só é permitida a partir de 24 horas antes do início da ocorrência.'
+        'OFFLINE_LIST_TOO_EARLY',
+        'A lista sem internet pode ser preparada a partir de 24 horas antes do início.'
       );
     }
     if (nowMs > maxExpireMs) {
-      throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        'O período operacional desta ocorrência para check-in offline já encerrou.'
-      );
+      throw new TicketingDomainError('OFFLINE_LIST_ENDED', 'O check-in desta data já terminou.');
     }
 
     if (!this.qrTokenPort) {
@@ -152,7 +149,10 @@ export class OfflineCheckInService {
   }> {
     const session = await this.port.getOfflineCheckInSessionById(params.sessionId);
     if (!session) {
-      throw new TicketingDomainError('NOT_FOUND', 'Sessão de check-in offline não encontrada.');
+      throw new TicketingDomainError(
+        'OFFLINE_LIST_NOT_FOUND',
+        'Lista sem internet não encontrada.'
+      );
     }
 
     const gate = await resolveGateSync(actor, session.occurrenceId);
@@ -174,8 +174,8 @@ export class OfflineCheckInService {
 
     if (session.status !== 'active') {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        `Sessão offline não está ativa (status: ${session.status}).`
+        'OFFLINE_LIST_INACTIVE',
+        'A lista sem internet não está mais ativa.'
       );
     }
 
@@ -230,7 +230,10 @@ export class OfflineCheckInService {
   }> {
     const session = await this.port.getOfflineCheckInSessionById(params.sessionId);
     if (!session) {
-      throw new TicketingDomainError('NOT_FOUND', 'Sessão de check-in offline não encontrada.');
+      throw new TicketingDomainError(
+        'OFFLINE_LIST_NOT_FOUND',
+        'Lista sem internet não encontrada.'
+      );
     }
     await assertCanOperateGate(actor, session.occurrenceId);
     const serverTime = new Date().toISOString();

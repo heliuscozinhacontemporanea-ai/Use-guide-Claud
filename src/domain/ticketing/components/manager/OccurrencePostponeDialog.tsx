@@ -111,7 +111,7 @@ export function OccurrencePostponeDialog({
         {error && (
           <p
             role="alert"
-            className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
+            className="p-3 rounded-control bg-danger-soft border border-danger-line text-caption text-danger"
           >
             {error}
           </p>

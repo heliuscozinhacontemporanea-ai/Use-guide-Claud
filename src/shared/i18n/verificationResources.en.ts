@@ -15,7 +15,7 @@ export const verificationEn: VerificationTranslation = {
     introProducer:
       'Use Guide checks the producer profile before granting the badge and enabling ticket sales. The document number is encrypted and only shown masked.',
     close: 'Close',
-    loading: 'Loading the verification...',
+    loading: 'Loading the verification…',
     retry: 'Try again',
   },
   panel: {
@@ -46,7 +46,7 @@ export const verificationEn: VerificationTranslation = {
     cadastur: 'Cadastur (optional)',
     cadasturHint: 'Registration number at the Ministry of Tourism, if you have one.',
     submit: 'Send for verification',
-    submitting: 'Sending...',
+    submitting: 'Sending…',
     sent: 'Verification sent.',
     linkedText:
       "The producer profile uses the document of one of your businesses and follows that business's verification.",
@@ -115,7 +115,7 @@ export const verificationEn: VerificationTranslation = {
     CRYPTO_UNAVAILABLE: 'Verification is unavailable right now. Please try later.',
     INVALID_DOCUMENT_FILE: 'File not accepted. Upload JPEG, PNG, WebP or PDF.',
     IMAGE_TOO_LARGE: 'The file is larger than 6 MB. Choose a smaller file.',
-    STORAGE_UNAVAILABLE: 'Storage is unavailable. Please try again shortly.',
-    INTERNAL_ERROR: 'The verification could not be completed. Please try again.',
+    STORAGE_UNAVAILABLE: 'Could not upload the document right now. Try again shortly.',
+    INTERNAL_ERROR: 'The verification could not be completed. Try again.',
   },
 };

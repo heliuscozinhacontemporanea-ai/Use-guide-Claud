@@ -104,7 +104,7 @@ describe('Página de ação dos links da equipe (CA1 a CA3b)', () => {
       renderAction(link('verifyEmail', 'oob-email-2'));
       expect(await screen.findByRole('heading', { name: 'Sem internet' })).toBeInTheDocument();
       expect(screen.getByText(/O link continua valendo/)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
       expect(await screen.findByRole('heading', { name: 'E-mail confirmado' })).toBeInTheDocument();
     });
   });

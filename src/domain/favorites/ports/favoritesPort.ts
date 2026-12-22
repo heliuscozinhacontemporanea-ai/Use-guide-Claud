@@ -5,7 +5,6 @@ export interface FavoritesPort {
     userId: string,
     itemId: string,
     itemCollection: 'items' | 'events',
-    itemTypeLabel?: string,
     partnerId?: string,
     itemDetails?: FavoriteItemDetails
   ): Promise<void>;

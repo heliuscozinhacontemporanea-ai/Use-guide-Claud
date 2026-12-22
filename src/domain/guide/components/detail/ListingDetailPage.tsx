@@ -3,7 +3,6 @@ import { type MotionValue, motion, useScroll } from 'motion/react';
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BOTTOM_NAV_CLEARANCE } from '../../../../shared/constants/bottomNav';
-import { CATEGORIES } from '../../../../shared/constants/categories';
 import { Z_INDEX } from '../../../../shared/constants/zIndex';
 import { cn } from '../../../../shared/utils/cn';
 import { optimizeImage } from '../../../../shared/utils/formatters';
@@ -60,7 +59,6 @@ export function ListingDetailPage({
   });
   const close = () => hero.close(onClose);
   const [activeImage, setActiveImage] = useState(0);
-  const category = CATEGORIES[item.category as keyof typeof CATEGORIES];
   const images = item.images?.length ? item.images.slice(0, 5) : item.image ? [item.image] : [];
 
   useEffect(() => {
@@ -155,10 +153,10 @@ export function ListingDetailPage({
           <div className="pointer-events-auto absolute bottom-3 left-4">{favorite?.(scrollY)}</div>
           <div className="pointer-events-auto absolute bottom-3 right-4">
             <ShareButton
-              itemId={item.id}
-              itemName={item.name}
-              collectionName={collectionName}
-              partnerId={item.partnerId}
+              name={item.name}
+              onShared={() =>
+                void trackInteraction(item.id, 'share', collectionName, item.partnerId)
+              }
               scrollY={scrollY}
             />
           </div>
@@ -191,18 +189,9 @@ export function ListingDetailPage({
         >
           <header className="space-y-2">
             <div className="flex items-center gap-2">
-              {category && (
-                <span
-                  className={cn(
-                    'px-2 py-0.5 rounded-full border text-[11px] font-bold tracking-wide uppercase',
-                    category.colorClass,
-                    category.bgClass,
-                    category.borderClass
-                  )}
-                >
-                  {t(`listingDetail.category.${category.id}`)}
-                </span>
-              )}
+              <span className="px-2 py-0.5 rounded-full border border-line bg-surface text-caption font-semibold text-ink-muted">
+                {t(`listingDetail.category.${item.category}`)}
+              </span>
               {typeof item.rating === 'number' && item.rating > 0 && (
                 // Nota, estrela e total (2026-11-30): é o único resumo das avaliações no anúncio.
                 <span className="inline-flex items-center gap-1 text-meta font-semibold text-ink tabular-nums">
@@ -235,7 +224,9 @@ export function ListingDetailPage({
               </p>
             )}
             {item.description && (
-              <p className="pt-1 text-body text-ink whitespace-pre-line">{item.description}</p>
+              <p className="max-w-[560px] pt-1 text-body text-ink whitespace-pre-line">
+                {item.description}
+              </p>
             )}
           </header>
           {children}

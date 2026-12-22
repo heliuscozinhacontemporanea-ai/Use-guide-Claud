@@ -1,14 +1,14 @@
-import { FavoritesPort } from '../ports/favoritesPort';
-import { FavoriteItem, FavoriteItemDetails } from '../types/favorite';
-import { queryDocumentsUseCase, subscribeToCollectionUseCase } from '../../database';
+import { readApiBody } from '../../../shared/infrastructure/firebase/apiResponse';
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
+import { queryDocumentsUseCase, subscribeToCollectionUseCase } from '../../database';
+import type { FavoritesPort } from '../ports/favoritesPort';
+import type { FavoriteItem, FavoriteItemDetails } from '../types/favorite';
 
 export class FavoritesAdapter implements FavoritesPort {
   async addFavorite(
     _userId: string,
     itemId: string,
     itemCollection: 'items' | 'events',
-    itemTypeLabel?: string,
     partnerId?: string,
     itemDetails?: FavoriteItemDetails
   ): Promise<void> {
@@ -22,7 +22,6 @@ export class FavoritesAdapter implements FavoritesPort {
         body: JSON.stringify({
           itemId,
           itemCollection,
-          itemTypeLabel: itemTypeLabel || '',
           partnerId: partnerId || null,
           itemDetails: itemDetails || undefined,
         }),
@@ -30,10 +29,7 @@ export class FavoritesAdapter implements FavoritesPort {
       { requireAuth: true }
     );
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Erro ao salvar favorito no backend');
-    }
+    await readApiBody(res);
   }
 
   async removeFavorite(
@@ -49,10 +45,7 @@ export class FavoritesAdapter implements FavoritesPort {
       { requireAuth: true }
     );
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Erro ao remover favorito no backend');
-    }
+    await readApiBody(res);
   }
 
   async getUserFavorites(userId: string): Promise<FavoriteItem[]> {

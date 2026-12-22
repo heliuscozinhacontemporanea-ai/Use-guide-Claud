@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { getTicketQrTokenUseCase } from '../application/usecases/getTicketQrTokenUseCase';
 import { listUserOrdersUseCase } from '../application/usecases/listUserOrdersUseCase';
 import { listUserTicketsUseCase } from '../application/usecases/listUserTicketsUseCase';
@@ -9,6 +11,7 @@ import { transferTicketUseCase } from '../application/usecases/transferTicketUse
 import type { Ticket, TicketOrder } from '../types/ticketing';
 
 export function useUserTicketsAndOrders(enabled = true) {
+  const { t, i18n } = useTranslation();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [orders, setOrders] = useState<TicketOrder[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,11 +34,11 @@ export function useUserTicketsAndOrders(enabled = true) {
       setOrders(loadedOrders);
     } catch (err) {
       console.error('[useUserTicketsAndOrders]', err);
-      setError(err instanceof Error ? err.message : 'Não foi possível carregar seus ingressos.');
+      setError(apiErrorText(err, t('ticketWallet.loadError'), i18n.language));
     } finally {
       setLoading(false);
     }
-  }, [enabled]);
+  }, [enabled, i18n.language, t]);
 
   useEffect(() => {
     void reload();

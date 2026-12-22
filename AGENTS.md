@@ -131,7 +131,7 @@ O código DEVE funcionar **sem alterações** nos dois ambientes. Nenhuma funcio
 | `i18next`, `react-i18next` | `src/shared/i18n/`; componentes e hooks usam `useTranslation`/`<Trans>` (§12) |
 | `@stripe/stripe-js`, `@stripe/connect-js` | somente `src/domain/payment/adapters/` |
 | `@stripe/react-stripe-js`, `@stripe/react-connect-js` | somente **UI adapters**: `src/domain/payment/adapters/ui/*.tsx` (ver 3.3) |
-| `leaflet`, `recharts`, `qrcode`, `react-easy-crop` | componentes do domínio que os usa, encapsulados em um único componente wrapper |
+| `recharts`, `qrcode`, `react-easy-crop` | componentes do domínio que os usa, encapsulados em um único componente wrapper |
 
 ### 3.3. UI Adapters (exceção controlada)
 

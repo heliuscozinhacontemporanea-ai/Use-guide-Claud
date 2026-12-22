@@ -1,69 +1,47 @@
-import { GlassCard } from '../../../../ui/components/GlassCard';
-import { type EventSalesAnalytics, formatMoneyMinorBrl } from '../../types/ticketing';
+import { useTranslation } from 'react-i18next';
+import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { ListEmpty } from '../../../../ui/components/ListState';
+import { StatTile } from '../../../../ui/components/StatTile';
+import type { EventSalesAnalytics } from '../../types/ticketing';
 
 export function SalesTab({ analytics }: { analytics: EventSalesAnalytics | null }) {
-  return (
-    <div className="space-y-4">
-      {analytics && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          <GlassCard className="p-3.5 space-y-1">
-            <span className="text-[11px] text-white/50">Receita Bruta</span>
-            <div className="text-sm font-black text-white">
-              {formatMoneyMinorBrl(analytics.grossSalesMinor)}
-            </div>
-          </GlassCard>
-          <GlassCard className="p-3.5 space-y-1">
-            <span className="text-[11px] text-white/50">Descontos</span>
-            <div className="text-sm font-black text-amber-300">
-              {formatMoneyMinorBrl(analytics.discountsMinor)}
-            </div>
-          </GlassCard>
-          <GlassCard className="p-3.5 space-y-1">
-            <span className="text-[11px] text-white/50">Comissão Use Guide</span>
-            <div className="text-sm font-black text-white/80">
-              {formatMoneyMinorBrl(analytics.platformFeesMinor)}
-            </div>
-          </GlassCard>
-          <GlassCard className="p-3.5 space-y-1">
-            <span className="text-[11px] text-white/50">Taxas Stripe</span>
-            <div className="text-sm font-black text-white/80">
-              {formatMoneyMinorBrl(analytics.paymentFeesMinor)}
-            </div>
-          </GlassCard>
-          <GlassCard className="p-3.5 space-y-1">
-            <span className="text-[11px] text-white/50">Reembolsos</span>
-            <div className="text-sm font-black text-red-300">
-              {formatMoneyMinorBrl(analytics.refundsMinor)}
-            </div>
-          </GlassCard>
-          <GlassCard className="p-3.5 space-y-1">
-            <span className="text-[11px] text-white/50">Receita Líquida</span>
-            <div className="text-sm font-black text-teal-300">
-              {formatMoneyMinorBrl(analytics.netSalesMinor)}
-            </div>
-          </GlassCard>
-        </div>
-      )}
+  const { t, i18n } = useTranslation();
+  if (!analytics) return <ListEmpty message={t('ticketManager.sales.empty')} />;
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <GlassCard className="p-3.5 space-y-1">
-          <span className="text-[11px] text-white/50">Ingressos Pagos</span>
-          <div className="text-base font-black text-white">{analytics?.ticketsSold ?? 0}</div>
-        </GlassCard>
-        <GlassCard className="p-3.5 space-y-1">
-          <span className="text-[11px] text-white/50">Inscrições Gratuitas</span>
-          <div className="text-base font-black text-white">{analytics?.freeRegistrations ?? 0}</div>
-        </GlassCard>
-        <GlassCard className="p-3.5 space-y-1">
-          <span className="text-[11px] text-white/50">Check-ins Realizados</span>
-          <div className="text-base font-black text-emerald-300">
-            {analytics?.ticketsCheckedIn ?? 0}
-          </div>
-        </GlassCard>
-        <GlassCard className="p-3.5 space-y-1">
-          <span className="text-[11px] text-white/50">Pedidos Confirmados</span>
-          <div className="text-base font-black text-teal-300">{analytics?.ordersPaid ?? 0}</div>
-        </GlassCard>
+  const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
+  const number = new Intl.NumberFormat(i18n.language);
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <StatTile label={t('ticketManager.sales.gross')} value={money(analytics.grossSalesMinor)} />
+        <StatTile
+          label={t('ticketManager.sales.discounts')}
+          value={money(analytics.discountsMinor)}
+        />
+        <StatTile
+          label={t('ticketManager.sales.platformFee')}
+          value={money(analytics.platformFeesMinor)}
+        />
+        <StatTile
+          label={t('ticketManager.sales.paymentFee')}
+          value={money(analytics.paymentFeesMinor)}
+        />
+        <StatTile label={t('ticketManager.sales.refunds')} value={money(analytics.refundsMinor)} />
+        <StatTile label={t('ticketManager.sales.net')} value={money(analytics.netSalesMinor)} />
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <StatTile
+          label={t('ticketManager.sales.issued')}
+          value={number.format(analytics.ticketsIssued)}
+        />
+        <StatTile
+          label={t('ticketManager.sales.checkIns')}
+          value={number.format(analytics.ticketsCheckedIn)}
+        />
+        <StatTile
+          label={t('ticketManager.sales.refunded')}
+          value={number.format(analytics.ticketsRefunded)}
+        />
       </div>
     </div>
   );

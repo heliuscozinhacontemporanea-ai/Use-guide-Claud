@@ -1,15 +1,13 @@
-import { Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '../../../../shared/utils/cn';
+import { FIELD_LABEL } from '../../../../ui/styles/controls';
 import { CUSTOM_EVENT_CATEGORY, EVENT_CATEGORIES } from '../../../events';
 import type { PartnerBusiness } from '../../types/partner';
-import { type EventSectionProps, updateEventField } from './eventSectionProps';
-import { SelectDropdown } from './SelectDropdown';
+import { RequiredMark } from '../sections/SignupFieldParts';
+import { EventSelect } from './EventSelect';
+import { EVENT_INPUT, type EventSectionProps, updateEventField } from './eventSectionProps';
 
-// Valor do "Nenhum (lugar público)" no seletor; não é gravado (o evento fica sem estabelecimento).
-const NONE = '__none__';
-const LABEL_CLASS = 'text-[10px] font-black uppercase tracking-widest text-ink/70 ml-1';
-const INPUT_CLASS =
-  'w-full min-h-[44px] bg-surface border border-line rounded-2xl px-5 py-4 text-ink text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50 transition-all placeholder:text-ink/50';
+const DESCRIPTION_MAX = 400;
 
 interface EventBasicsSectionProps extends EventSectionProps {
   businesses?: PartnerBusiness[];
@@ -26,140 +24,151 @@ export function EventBasicsSection({
   const { t } = useTranslation();
   const props = { item, onChange };
   const establishments = (businesses ?? []).filter((business) => business.type === 'item');
-  const selectedEstablishment = establishments.find(
-    (business) => business.businessId === item.establishmentId
+  const establishmentLabel = useGuide ? (
+    t('partnerCatalog.fields.establishmentOptional')
+  ) : (
+    <>
+      {t('partnerCatalog.fields.establishment')}
+      <RequiredMark />
+    </>
   );
-  const required = <span className="text-danger font-bold">*</span>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <span className="p-2 rounded-xl bg-surface border border-line text-accent">
-          <Building2 size={18} aria-hidden="true" />
-        </span>
-        <h3 className="text-sm font-black text-ink uppercase tracking-widest">
-          {t('partnerCatalog.fields.basicsTitle')}
-        </h3>
-      </div>
-
-      <div className="space-y-4">
-        {/* Todo evento de parceiro pertence a um estabelecimento ou ao perfil de produtor (D9). */}
-        <div className="space-y-2">
-          <span className={LABEL_CLASS}>
-            {useGuide ? (
-              t('partnerCatalog.fields.establishmentOptional')
-            ) : (
-              <>
-                {t('partnerCatalog.fields.establishment')} {required}
-              </>
-            )}
-          </span>
-          {item.id ? (
-            <div className="w-full bg-surface border border-line rounded-2xl px-5 py-4 text-ink/70 text-sm flex items-center justify-between cursor-not-allowed">
-              <span>
-                {selectedEstablishment?.businessName ||
-                  (useGuide && !item.establishmentId
-                    ? t('partnerCatalog.fields.noEstablishment')
-                    : t('partnerCatalog.fields.establishmentReadOnly'))}
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-ink/70">
-                {t('partnerCatalog.fields.readOnly')}
-              </span>
-            </div>
-          ) : (
-            <SelectDropdown
-              ariaLabel={t('partnerCatalog.fields.establishment')}
-              value={item.establishmentId || (useGuide ? NONE : '')}
-              options={[
-                ...(useGuide
-                  ? [{ value: NONE, label: t('partnerCatalog.fields.noEstablishment') }]
-                  : []),
-                ...establishments.map((business) => ({
-                  value: business.businessId,
-                  label: business.businessName,
-                })),
-              ]}
-              onChange={(value) =>
-                updateEventField(props, 'establishmentId', value === NONE ? '' : value)
-              }
-              placeholder={t('partnerCatalog.fields.establishmentPlaceholder')}
-              emptyMessage={t('partnerCatalog.fields.establishmentEmpty')}
-            />
-          )}
-          {useGuide && !item.id ? (
-            <p className="px-1 text-[12px] text-ink/70">
-              {t('partnerCatalog.fields.useGuidePlaces')}
-            </p>
-          ) : null}
+    <div className="space-y-4">
+      {/* Todo evento de parceiro pertence a um estabelecimento ou ao perfil de produtor (D9). */}
+      {item.id ? (
+        <div>
+          <span className={FIELD_LABEL}>{establishmentLabel}</span>
+          <div className={cn(EVENT_INPUT, 'flex items-center justify-between gap-3 py-2')}>
+            <span className="min-w-0 break-words">
+              {establishments.find((business) => business.businessId === item.establishmentId)
+                ?.businessName ||
+                (useGuide && !item.establishmentId
+                  ? t('partnerCatalog.fields.noEstablishment')
+                  : t('partnerCatalog.fields.establishmentReadOnly'))}
+            </span>
+            <span className="shrink-0 text-caption text-ink-muted">
+              {t('partnerCatalog.fields.readOnly')}
+            </span>
+          </div>
         </div>
+      ) : (
+        <div>
+          <label className="block">
+            <span className={FIELD_LABEL}>{establishmentLabel}</span>
+            <EventSelect
+              value={item.establishmentId || ''}
+              onChange={(value) => updateEventField(props, 'establishmentId', value)}
+              empty={!useGuide && !item.establishmentId}
+              required={!useGuide}
+            >
+              {/* Sem estabelecimento, o evento do Use Guide fica num lugar público. */}
+              <option value="" disabled={!useGuide}>
+                {t(
+                  useGuide
+                    ? 'partnerCatalog.fields.noEstablishment'
+                    : 'partnerCatalog.fields.establishmentPlaceholder'
+                )}
+              </option>
+              {establishments.map((business) => (
+                <option key={business.businessId} value={business.businessId}>
+                  {business.businessName}
+                </option>
+              ))}
+            </EventSelect>
+          </label>
+          {(useGuide || establishments.length === 0) && (
+            <p className="mt-1.5 px-1 text-caption text-ink-muted">
+              {t(
+                useGuide
+                  ? 'partnerCatalog.fields.useGuidePlaces'
+                  : 'partnerCatalog.fields.establishmentEmpty'
+              )}
+            </p>
+          )}
+        </div>
+      )}
 
-        <label className="space-y-2 block">
-          <span className={LABEL_CLASS}>
-            {t('partnerCatalog.fields.name')} {required}
+      <label className="block">
+        <span className={FIELD_LABEL}>
+          {t('partnerCatalog.fields.name')}
+          <RequiredMark />
+        </span>
+        <input
+          type="text"
+          value={item.name || ''}
+          onChange={(e) => updateEventField(props, 'name', e.target.value)}
+          maxLength={100}
+          aria-required
+          className={EVENT_INPUT}
+          placeholder={t('partnerCatalog.fields.namePlaceholder')}
+        />
+      </label>
+
+      <label className="block">
+        <span className={FIELD_LABEL}>
+          {t('partnerCatalog.fields.category')}
+          <RequiredMark />
+        </span>
+        {/* TODO: B75 — a categoria do evento é gravada em português e aparece assim nos 3 idiomas. */}
+        <EventSelect
+          value={item.eventCategory || ''}
+          onChange={(eventCategory) =>
+            onChange({
+              ...item,
+              eventCategory,
+              ...(eventCategory !== CUSTOM_EVENT_CATEGORY && { customCategory: '' }),
+            })
+          }
+          empty={!item.eventCategory}
+          required
+        >
+          <option value="" disabled>
+            {t('partnerCatalog.fields.categoryPlaceholder')}
+          </option>
+          {EVENT_CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </EventSelect>
+      </label>
+
+      {item.eventCategory === CUSTOM_EVENT_CATEGORY && (
+        <label className="block">
+          <span className={FIELD_LABEL}>
+            {t('partnerCatalog.fields.customCategory')}
+            <RequiredMark />
           </span>
           <input
             type="text"
-            value={item.name || ''}
-            onChange={(e) => updateEventField(props, 'name', e.target.value)}
+            value={item.customCategory || ''}
+            onChange={(e) => updateEventField(props, 'customCategory', e.target.value)}
             maxLength={100}
-            className={INPUT_CLASS}
-            placeholder={t('partnerCatalog.fields.namePlaceholder')}
+            aria-required
+            className={EVENT_INPUT}
+            placeholder={t('partnerCatalog.fields.customCategoryPlaceholder')}
           />
         </label>
+      )}
 
-        <div className="space-y-2">
-          <span className={LABEL_CLASS}>
-            {t('partnerCatalog.fields.category')} {required}
+      <label className="block">
+        <span className={cn(FIELD_LABEL, 'flex items-baseline justify-between gap-3')}>
+          {t('partnerCatalog.fields.description')}
+          <span className="shrink-0 text-caption tabular-nums">
+            {item.description?.length || 0}/{DESCRIPTION_MAX}
           </span>
-          {/* TODO: B75 — a categoria do evento é gravada em português e aparece assim nos 3 idiomas. */}
-          <SelectDropdown
-            ariaLabel={t('partnerCatalog.fields.categoryLabel')}
-            value={item.eventCategory || ''}
-            options={EVENT_CATEGORIES.map((category) => ({ value: category, label: category }))}
-            onChange={(value) =>
-              onChange({
-                ...item,
-                eventCategory: value,
-                ...(value !== CUSTOM_EVENT_CATEGORY && { customCategory: '' }),
-              })
-            }
-            placeholder={t('partnerCatalog.fields.categoryPlaceholder')}
-          />
-        </div>
-
-        {item.eventCategory === CUSTOM_EVENT_CATEGORY && (
-          <label className="space-y-2 block animate-fade-in">
-            <span className={LABEL_CLASS}>
-              {t('partnerCatalog.fields.customCategory')} {required}
-            </span>
-            <input
-              type="text"
-              value={item.customCategory || ''}
-              onChange={(e) => updateEventField(props, 'customCategory', e.target.value)}
-              maxLength={100}
-              className={INPUT_CLASS}
-              placeholder={t('partnerCatalog.fields.customCategoryPlaceholder')}
-            />
-          </label>
-        )}
-
-        <label className="space-y-2 block">
-          <span className="flex justify-between items-center px-1">
-            <span className="text-[10px] font-black uppercase tracking-widest text-ink/70">
-              {t('partnerCatalog.fields.description')}
-            </span>
-            <span className="text-[10px] font-bold text-ink/70">
-              {item.description?.length || 0}/400
-            </span>
-          </span>
-          <textarea
-            value={item.description || ''}
-            onChange={(e) => updateEventField(props, 'description', e.target.value.slice(0, 400))}
-            className={`${INPUT_CLASS} resize-none h-32 no-scrollbar`}
-            placeholder={t('partnerCatalog.fields.descriptionPlaceholder')}
-          />
-        </label>
-      </div>
+        </span>
+        <textarea
+          value={item.description || ''}
+          onChange={(e) =>
+            updateEventField(props, 'description', e.target.value.slice(0, DESCRIPTION_MAX))
+          }
+          rows={5}
+          className={cn(EVENT_INPUT, 'py-3 resize-none')}
+          placeholder={t('partnerCatalog.fields.descriptionPlaceholder')}
+        />
+      </label>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { i18n } from '../../../shared/i18n';
 
 vi.mock('../../events', () => ({
   useEventOccurrences: () => ({
@@ -34,23 +35,21 @@ vi.mock('../utils/offlineCheckInStorage', () => ({
 import { PartnerEventTicketingManager } from './PartnerEventTicketingManager';
 
 describe('PartnerEventTicketingManager (divisão em abas, sem mudar comportamento)', () => {
+  beforeAll(() => i18n.changeLanguage('pt-BR'));
+
   it('cada aba mostra o próprio conteúdo', async () => {
     render(<PartnerEventTicketingManager eventListingId="ev-1" financePanel={<div>portal</div>} />);
     expect(await screen.findByText(/Novo lote|New tier/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Vendas/ }));
-    expect(screen.getByText('Ingressos Pagos')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Participantes/ }));
-    expect(
-      screen.getByText('Nenhum pedido ou participante registrado para este evento.')
-    ).toBeTruthy();
+    expect(screen.getByText('Ainda não há vendas nesta data.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Pedidos/ }));
+    expect(screen.getByText('Nenhum pedido neste evento ainda.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Check-in/ }));
     expect(
       screen.getByRole('button', { name: /Preparar sem internet|Prepare offline/ })
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Reembolsos/ }));
-    expect(
-      screen.getByText('Nenhuma solicitação de reembolso registrada para este evento.')
-    ).toBeTruthy();
+    expect(screen.getByText('Nenhum reembolso neste evento.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Financeiro/ }));
     expect(screen.getByText('portal')).toBeTruthy();
   });

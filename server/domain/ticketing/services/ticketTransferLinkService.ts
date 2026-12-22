@@ -36,8 +36,8 @@ export class TicketTransferLinkService {
     }
     if (ticket.status !== 'issued') {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        'Apenas ingressos emitidos e não utilizados podem ser transferidos.'
+        'TRANSFER_TICKET_NOT_VALID',
+        'Só é possível transferir um ingresso que ainda não foi usado.'
       );
     }
     const nowMs = this.now();

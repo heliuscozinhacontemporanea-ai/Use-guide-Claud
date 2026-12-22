@@ -70,13 +70,13 @@ export const listingPlanEn: ListingPlanTranslation = {
     noPlan: 'No plan',
   },
   errors: {
-    VALIDATION_ERROR: 'Invalid data. Please review and try again.',
+    VALIDATION_ERROR: 'Some information is incorrect. Check it and try again.',
     FORBIDDEN: 'This business does not belong to your account.',
     NOT_FOUND: 'Business not found.',
     LISTING_PENDING_VERIFICATION: 'The team must verify the business before a plan.',
     TRIAL_ALREADY_USED: 'This account has already used the free trial.',
     PLAN_ALREADY_ACTIVE: 'This business already has an active plan.',
-    PARTNER_SUSPENDED: 'Your account is suspended.',
-    INTERNAL_ERROR: 'Something went wrong. Please try again shortly.',
+    PARTNER_SUSPENDED: 'Your account is suspended. Contact Support, in Settings.',
+    INTERNAL_ERROR: 'Could not finish right now. Try again shortly.',
   },
 };

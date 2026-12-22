@@ -56,6 +56,15 @@ describe('updateDocumentSEO utility', () => {
     expect(parsedSchema['@type']).toBe('TouristDestination');
   });
 
+  it('fora de anúncio, os dados do Google dizem o nome do site, e não o título da página', () => {
+    updateDocumentSEO(getRouteSeoMetadata('/servicos'));
+    const schema = JSON.parse(
+      document.getElementById('schema-structured-data')?.textContent ?? '{}'
+    );
+    expect(schema).toMatchObject({ '@type': 'WebSite', name: 'Use Guide', inLanguage: 'pt-BR' });
+    expect(schema.url).not.toContain('servicos');
+  });
+
   it('correctly resolves relative image URLs to absolute URLs', () => {
     updateDocumentSEO({
       image: '/images/hero.jpg',
@@ -96,12 +105,12 @@ describe('updateDocumentSEO utility', () => {
     // Na app, o idioma da URL já foi baixado antes de a página pintar (main.tsx e useSyncLocaleWithUrl).
     await i18n.loadLanguages('fr');
     expect(getRouteSeoMetadata('/eventos')).toMatchObject({
-      title: 'Eventos & Experiências | Use Guide',
+      title: 'Eventos e ingressos | Use Guide',
       canonicalUrl: 'https://useguide.com.br/eventos',
       locale: 'pt-BR',
     });
     expect(getRouteSeoMetadata('/fr/evenements')).toMatchObject({
-      title: 'Événements & Expériences | Use Guide',
+      title: 'Événements et billets | Use Guide',
       canonicalUrl: 'https://useguide.com.br/fr/evenements',
       locale: 'fr',
     });
@@ -114,6 +123,8 @@ describe('updateDocumentSEO utility', () => {
 
   it('og:locale segue o idioma da página', () => {
     updateDocumentSEO({ title: 'x', locale: 'en' });
-    expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe('en_US');
+    expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe(
+      'en_US'
+    );
   });
 });

@@ -32,186 +32,186 @@ type RouteText = { title: string; description: string };
 export const ROUTE_SEO_TEXTS: Record<RouteKey, Record<Locale, RouteText>> = {
   explore: {
     'pt-BR': {
-      title: 'Use Guide | Guia de Jericoacoara, Preá e Barrinha',
+      title: 'Use Guide: passeios, eventos, hospedagem e restaurantes',
       description:
-        'Descubra as melhores experiências, pousadas, restaurantes, passeios e condições de vento em tempo real em Jericoacoara, Preá e Barrinha.',
+        'Reserve passeios, compre ingressos e encontre onde ficar e onde comer, com avaliações verificadas. Comece por Jericoacoara, Preá e Barrinha.',
     },
     en: {
-      title: 'Use Guide | Jericoacoara, Preá & Barrinha Travel Guide',
+      title: 'Use Guide: tours, events, stays and restaurants',
       description:
-        'Discover the best experiences, inns, restaurants, tours and real-time wind conditions in Jericoacoara, Preá and Barrinha.',
+        'Book tours, buy tickets and find where to stay and eat, with verified reviews. Start with Jericoacoara, Preá and Barrinha.',
     },
     fr: {
-      title: 'Use Guide | Guide de Jericoacoara, Preá et Barrinha',
+      title: 'Use Guide : sorties, événements, hébergement, restaurants',
       description:
-        'Découvrez les meilleures expériences, pousadas, restaurants, excursions et le vent en temps réel à Jericoacoara, Preá et Barrinha.',
+        'Réservez des excursions, achetez des billets et trouvez où dormir et où manger, avec des avis vérifiés. Commencez par Jericoacoara, Preá et Barrinha.',
     },
   },
   experiences: {
     'pt-BR': {
-      title: 'Experiências em Jericoacoara, Preá e Barrinha | Use Guide',
+      title: 'Passeios, eventos e atrações | Use Guide',
       description:
         'Passeios, eventos e atrações em Jericoacoara, Preá e Barrinha, com preços, avaliações verificadas e reserva pelo app.',
     },
     en: {
-      title: 'Experiences in Jericoacoara, Preá & Barrinha | Use Guide',
+      title: 'Tours, events and attractions | Use Guide',
       description:
         'Tours, events and attractions in Jericoacoara, Preá and Barrinha, with prices, verified reviews and booking in the app.',
     },
     fr: {
-      title: 'Expériences à Jericoacoara, Preá et Barrinha | Use Guide',
+      title: 'Excursions, événements et attractions | Use Guide',
       description:
         'Excursions, événements et attractions à Jericoacoara, Preá et Barrinha, avec les prix, des avis vérifiés et la réservation dans l’app.',
     },
   },
   services: {
     'pt-BR': {
-      title: 'Serviços em Jericoacoara, Preá e Barrinha | Use Guide',
+      title: 'Hospedagem, restaurantes, translados e aluguéis | Use Guide',
       description:
         'Hospedagem, restaurantes, translados e aluguéis em Jericoacoara, Preá e Barrinha, com avaliações verificadas.',
     },
     en: {
-      title: 'Services in Jericoacoara, Preá & Barrinha | Use Guide',
+      title: 'Stays, restaurants, transfers and rentals | Use Guide',
       description:
         'Stays, restaurants, transfers and rentals in Jericoacoara, Preá and Barrinha, with verified reviews.',
     },
     fr: {
-      title: 'Services à Jericoacoara, Preá et Barrinha | Use Guide',
+      title: 'Hébergement, restaurants, transferts, locations | Use Guide',
       description:
         'Hébergements, restaurants, transferts et locations à Jericoacoara, Preá et Barrinha, avec des avis vérifiés.',
     },
   },
   events: {
     'pt-BR': {
-      title: 'Eventos & Experiências | Use Guide',
+      title: 'Eventos e ingressos | Use Guide',
       description:
         'Fique por dentro das festas, sunsets, campeonatos de kitesurf e eventos culturais em Jericoacoara e região.',
     },
     en: {
-      title: 'Events & Experiences | Use Guide',
+      title: 'Events and tickets | Use Guide',
       description:
         'Parties, sunsets, kitesurf competitions and cultural events in Jericoacoara and the region.',
     },
     fr: {
-      title: 'Événements & Expériences | Use Guide',
+      title: 'Événements et billets | Use Guide',
       description:
         'Fêtes, couchers de soleil, compétitions de kitesurf et événements culturels à Jericoacoara et dans la région.',
     },
   },
   tours: {
     'pt-BR': {
-      title: 'Aventura & Passeios | Use Guide',
+      title: 'Passeios com reserva pelo app | Use Guide',
       description:
         'Passeios de buggy, quadriciclo, lagoas cristalinas e roteiros imperdíveis no litoral leste e oeste de Jericoacoara.',
     },
     en: {
-      title: 'Adventure & Tours | Use Guide',
+      title: 'Tours you can book in the app | Use Guide',
       description:
         'Buggy and quad bike tours, crystal-clear lagoons and must-do routes around Jericoacoara.',
     },
     fr: {
-      title: 'Aventure & Excursions | Use Guide',
+      title: 'Excursions à réserver dans l’app | Use Guide',
       description:
         'Excursions en buggy et en quad, lagunes cristallines et itinéraires incontournables autour de Jericoacoara.',
     },
   },
   transfers: {
     'pt-BR': {
-      title: 'Translados em Jericoacoara | Use Guide',
+      title: 'Translados: veículos, capacidade e reserva | Use Guide',
       description:
         'Transfers entre Fortaleza, Jijoca, Jericoacoara, Preá e Barrinha: veículos, capacidade e reserva.',
     },
     en: {
-      title: 'Transfers to Jericoacoara | Use Guide',
+      title: 'Transfers: vehicles, capacity and booking | Use Guide',
       description:
         'Transfers between Fortaleza, Jijoca, Jericoacoara, Preá and Barrinha: vehicles, capacity and booking.',
     },
     fr: {
-      title: 'Transferts à Jericoacoara | Use Guide',
+      title: 'Transferts : véhicules, capacité, réservation | Use Guide',
       description:
         'Transferts entre Fortaleza, Jijoca, Jericoacoara, Preá et Barrinha : véhicules, capacité et réservation.',
     },
   },
   rentals: {
     'pt-BR': {
-      title: 'Aluguéis em Jericoacoara | Use Guide',
+      title: 'Aluguel de quadriciclos, buggies e bicicletas | Use Guide',
       description:
         'Aluguel de quadriciclos, buggies, bicicletas e equipamentos em Jericoacoara e região.',
     },
     en: {
-      title: 'Rentals in Jericoacoara | Use Guide',
+      title: 'Quad bike, buggy and bicycle rentals | Use Guide',
       description: 'Rent ATVs, buggies, bikes and gear in Jericoacoara and the region.',
     },
     fr: {
-      title: 'Locations à Jericoacoara | Use Guide',
+      title: 'Location de quads, buggys et vélos | Use Guide',
       description:
         'Location de quads, buggys, vélos et équipements à Jericoacoara et dans la région.',
     },
   },
   stays: {
     'pt-BR': {
-      title: 'Melhores Hospedagens & Pousadas | Use Guide',
+      title: 'Hotéis e pousadas | Use Guide',
       description:
         'Seleção curada das melhores pousadas, hotéis boutique e resorts à beira-mar em Jeri, Preá e Barrinha.',
     },
     en: {
-      title: 'Best Stays & Inns | Use Guide',
+      title: 'Hotels and guesthouses | Use Guide',
       description:
         'A curated selection of the best inns, boutique hotels and beachfront resorts in Jeri, Preá and Barrinha.',
     },
     fr: {
-      title: 'Meilleurs Hébergements | Use Guide',
+      title: 'Hôtels et maisons d’hôtes | Use Guide',
       description:
         'Une sélection des meilleures pousadas, hôtels boutique et resorts en bord de mer à Jeri, Preá et Barrinha.',
     },
   },
   restaurants: {
     'pt-BR': {
-      title: 'Sabores Locais & Gastronomia | Use Guide',
+      title: 'Restaurantes e bares | Use Guide',
       description:
         'Descubra os melhores restaurantes, bares de praia, frutos do mar frescos e alta gastronomia de Jeri e Preá.',
     },
     en: {
-      title: 'Local Flavors & Dining | Use Guide',
+      title: 'Restaurants and bars | Use Guide',
       description:
         'The best restaurants, beach bars, fresh seafood and fine dining in Jeri and Preá.',
     },
     fr: {
-      title: 'Saveurs Locales & Gastronomie | Use Guide',
+      title: 'Restaurants et bars | Use Guide',
       description:
         'Les meilleurs restaurants, bars de plage, fruits de mer frais et la haute gastronomie de Jeri et Preá.',
     },
   },
   attractions: {
     'pt-BR': {
-      title: 'Atrações & Pontos Turísticos | Use Guide',
+      title: 'Atrações e pontos turísticos | Use Guide',
       description:
         'Pedra Furada, Duna do Pôr do Sol, Lagoas e os cartões-postais mais famosos do Parque Nacional de Jericoacoara.',
     },
     en: {
-      title: 'Attractions & Landmarks | Use Guide',
+      title: 'Attractions and sights | Use Guide',
       description:
         'Pedra Furada, Sunset Dune, the lagoons and the most famous postcards of Jericoacoara National Park.',
     },
     fr: {
-      title: 'Attractions & Sites Touristiques | Use Guide',
+      title: 'Attractions et sites touristiques | Use Guide',
       description:
         'Pedra Furada, la Dune du Coucher de Soleil, les lagunes et les cartes postales du Parc National de Jericoacoara.',
     },
   },
   guide: {
     'pt-BR': {
-      title: 'Guia Prático & Dicas Úteis | Use Guide',
+      title: 'Dicas de viagem | Use Guide',
       description:
         'Tudo o que você precisa saber: taxa de turismo, como chegar, melhor época, traslados e dicas essenciais.',
     },
     en: {
-      title: 'Practical Guide & Tips | Use Guide',
+      title: 'Travel tips | Use Guide',
       description:
         'Everything you need to know: tourism fee, how to get there, best season, transfers and essential tips.',
     },
     fr: {
-      title: 'Guide Pratique & Conseils | Use Guide',
+      title: 'Conseils de voyage | Use Guide',
       description:
         "Tout ce qu'il faut savoir : taxe touristique, comment venir, meilleure saison, transferts et conseils essentiels.",
     },
@@ -264,17 +264,17 @@ export const DESTINATION_SEO_TEXTS: Record<Locale, RouteText> = {
 /** Lista dos destinos (D37); igual a `seo.destinations` do i18n (teste de paridade). */
 export const DESTINATIONS_INDEX_SEO_TEXTS: Record<Locale, RouteText> = {
   'pt-BR': {
-    title: 'Destinos: Jericoacoara e região | Use Guide',
+    title: 'Escolha seu destino | Use Guide',
     description:
       'Escolha o destino e veja passeios, eventos, hospedagem, restaurantes, translados e aluguéis do lugar, com avaliações verificadas e reserva pelo app.',
   },
   en: {
-    title: 'Destinations: Jericoacoara and nearby | Use Guide',
+    title: 'Choose your destination | Use Guide',
     description:
       'Choose a destination and see its tours, events, stays, restaurants, transfers and rentals, with verified reviews and booking in the app.',
   },
   fr: {
-    title: 'Destinations : Jericoacoara et ses environs | Use Guide',
+    title: 'Choisissez votre destination | Use Guide',
     description:
       'Choisissez une destination et découvrez ses excursions, événements, hébergements, restaurants, transferts et locations, avec des avis vérifiés et la réservation dans l’app.',
   },

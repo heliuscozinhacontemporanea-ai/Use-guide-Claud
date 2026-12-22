@@ -62,7 +62,7 @@ export const receivablesEn: ReceivablesTranslation = {
   },
   payDialog: {
     title: 'Pay debt',
-    description: 'Card or Pix. The debt is settled as soon as Stripe confirms the payment.',
+    description: 'Card or Pix. The debt is settled as soon as the payment is confirmed.',
     loading: 'Preparing payment…',
     submit: 'Pay {{amount}}',
     sent: 'Payment sent. The debt is settled as soon as Stripe confirms.',

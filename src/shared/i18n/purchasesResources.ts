@@ -16,7 +16,6 @@ export interface PurchasesTranslation {
     processing: string;
     disputed: string;
     noShow: string;
-    refundPending: string;
     refunded: string;
     refundedAmount: string;
     notCompleted: string;
@@ -88,11 +87,10 @@ export const purchasesPtBR: PurchasesTranslation = {
     processing: 'Pagamento em confirmação',
     disputed: 'Em análise',
     noShow: 'Não compareceu',
-    refundPending: 'Reembolso em andamento',
     refunded: 'Reembolsado',
     refundedAmount: 'Reembolsado {{amount}}',
     notCompleted: 'Pagamento não concluído',
-    canceledByPartner: 'Cancelado pelo organizador',
+    canceledByPartner: 'Cancelado pelo estabelecimento',
   },
   pay: 'Pagar',
   receipt: {
@@ -135,5 +133,5 @@ export const purchasesPtBR: PurchasesTranslation = {
   feedback: {
     canceled: 'Compra cancelada. O reembolso volta para o mesmo meio de pagamento.',
   },
-  errors: { cancel: 'Não foi possível cancelar a compra.' },
+  errors: { cancel: 'Não foi possível cancelar a compra. Tente de novo.' },
 };

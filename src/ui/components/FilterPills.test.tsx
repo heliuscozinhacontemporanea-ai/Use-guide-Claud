@@ -23,6 +23,28 @@ describe('FilterPills', () => {
     expect(onChange).toHaveBeenCalledWith('b');
   });
 
+  it('ao trocar, a fileira rola até a nova escolhida, e não até a primeira', () => {
+    const at: Record<string, number> = { Todas: 16, Eventos: 480 };
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return at[this.textContent ?? ''] ?? 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    const options = [
+      { value: 'a', label: 'Todas' },
+      { value: 'b', label: 'Eventos' },
+    ];
+    const pills = (value: string) => (
+      <FilterPills label="Tipo" value={value} onChange={vi.fn()} options={options} />
+    );
+    const { rerender } = render(pills('a'));
+    rerender(pills('b'));
+    expect(screen.getByRole('group').scrollLeft).toBe(480 + 100 + 16 - 300);
+    vi.restoreAllMocks();
+  });
+
   it('com ícone, a de fora da escolha mostra só o ícone e o nome fica para o leitor de tela (D43)', () => {
     render(
       <FilterPills

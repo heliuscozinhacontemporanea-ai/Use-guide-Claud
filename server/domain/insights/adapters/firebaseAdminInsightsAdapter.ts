@@ -28,12 +28,6 @@ function counterValue(data: Record<string, unknown>, counter: InteractionCounter
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
-/** Rótulo dd/mm do gráfico a partir do dia AAAA-MM-DD. */
-function dayLabel(day: string): string {
-  const [, month, date] = day.split('-');
-  return `${date}/${month}`;
-}
-
 export class FirebaseAdminInsightsAdapter implements InsightsRepositoryPort {
   async recordInteraction(input: RecordInteractionInput): Promise<boolean> {
     const guardRef = adminDb.collection(GUARDS_COLLECTION).doc(input.guardId);
@@ -109,7 +103,7 @@ export class FirebaseAdminInsightsAdapter implements InsightsRepositoryPort {
       share: totals.share,
       favorite: totals.favorite,
       history: lastBusinessDays(today, HISTORY_DAYS).map((day) => ({
-        date: dayLabel(day),
+        date: day,
         views: viewsByDay.get(day) ?? 0,
       })),
       month,

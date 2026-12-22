@@ -20,10 +20,7 @@ export function useRouteSEO({
   const metadata = useMemo(() => {
     if (selectedItem) {
       return {
-        title: t('seo.item.title', {
-          name: selectedItem.name,
-          place: selectedItem.location || DEFAULT_PLACE,
-        }),
+        title: t('seo.item.title', { name: selectedItem.name }),
         description:
           selectedItem.description || t('seo.item.description', { name: selectedItem.name }),
         image: selectedItem.image,

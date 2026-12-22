@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import { isEventEditorPage, usePanelNavigation } from '../../hooks/usePanelNavigation';
@@ -19,7 +19,7 @@ const context = (overrides: Partial<PartnerPanelPageContext> = {}): PartnerPanel
   planVersion: 0,
   catalogRenders: {},
   earningsRenders: {},
-  reportsProfile: null,
+  renderReportsProfile: () => null,
   onOpenSession: vi.fn(),
   onEditItem: vi.fn(),
   onEditEvent: vi.fn(),
@@ -60,6 +60,9 @@ describe('páginas do painel (D33): Catálogo e Ganhos', () => {
     );
     expect(partnerPanelPageTitle({ view: 'reports-profile' }, t, null)).toBe(
       i18n.t('partnerEarnings.reports.profile')
+    );
+    expect(partnerPanelPageTitle({ view: 'report', id: 'e1', title: 'Luau' }, t, null)).toBe(
+      'Luau'
     );
     expect(partnerPanelPageTitle({ view: 'accounts' }, t, null)).toBe(
       i18n.t('paymentAccounts.page.title')
@@ -114,10 +117,18 @@ describe('páginas do painel (D33): Catálogo e Ganhos', () => {
     render(
       <PartnerPanelPageContent
         page={{ view: 'reports-profile' }}
-        context={context({ reportsProfile: <p>visitas</p> })}
+        context={context({ renderReportsProfile: (itemId) => <p>visitas {itemId ?? 'lista'}</p> })}
       />
     );
-    expect(screen.getByText('visitas')).toBeTruthy();
+    expect(screen.getByText('visitas lista')).toBeTruthy();
+    cleanup();
+    render(
+      <PartnerPanelPageContent
+        page={{ view: 'report', id: 'e1', title: 'Luau' }}
+        context={context({ renderReportsProfile: (itemId) => <p>visitas {itemId ?? 'lista'}</p> })}
+      />
+    );
+    expect(screen.getByText('visitas e1')).toBeTruthy();
   });
 
   it('editores (F2): título na barra e "Salvar" nos blocos e nas páginas do evento', () => {

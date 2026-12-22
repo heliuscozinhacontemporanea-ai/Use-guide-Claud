@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { E164_PATTERN } from '../../../shared/utils/phone';
 import { passwordSchema, type ResetPasswordFormData, resetPasswordSchema } from './passwordSchema';
 
 export { passwordSchema, resetPasswordSchema };
@@ -20,14 +21,16 @@ export const registerSchema = z
     firstName: z
       .string()
       .min(1, 'auth.validation.firstNameRequired')
-      .max(100, 'auth.validation.firstNameTooLong'),
+      .max(50, 'auth.validation.firstNameTooLong'),
     lastName: z
       .string()
       .min(1, 'auth.validation.lastNameRequired')
-      .max(100, 'auth.validation.lastNameTooLong'),
+      .max(50, 'auth.validation.lastNameTooLong'),
     email,
-    countryCode: z.string(),
-    phone: z.string().min(1, 'auth.validation.phoneRequired'),
+    phone: z
+      .string()
+      .min(1, 'auth.validation.phoneRequired')
+      .regex(E164_PATTERN, 'common.phone.invalid'),
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'auth.validation.confirmRequired'),
   })

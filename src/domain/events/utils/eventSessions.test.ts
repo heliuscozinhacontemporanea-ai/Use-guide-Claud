@@ -27,16 +27,22 @@ describe('eventSessions', () => {
     expect(changes.toDeleteIds).toEqual(['b']);
   });
 
-  it('valida quantidade, horários e capacidade', () => {
-    expect(validateEventSessions([])).toMatch(/ao menos uma sessão/);
+  it('valida quantidade, horários e capacidade, com a chave de tradução e o número da data', () => {
+    expect(validateEventSessions([])).toEqual({ key: 'eventSessions.validation.none' });
     expect(
       validateEventSessions([session('2026-11-01T23:00:00.000Z', '2026-11-01T20:00:00.000Z')])
-    ).toMatch(/sessão 1/);
+    ).toEqual({ key: 'eventSessions.validation.endBeforeStart', n: 1 });
+    expect(
+      validateEventSessions([
+        session('2026-11-01T20:00:00.000Z', '2026-11-01T23:00:00.000Z'),
+        { ...session('', ''), capacity: 10 },
+      ])
+    ).toEqual({ key: 'eventSessions.validation.missingTimes', n: 2 });
     expect(
       validateEventSessions([
         { ...session('2026-11-01T20:00:00.000Z', '2026-11-01T23:00:00.000Z'), capacity: 0 },
       ])
-    ).toMatch(/capacidade/);
+    ).toEqual({ key: 'eventSessions.validation.capacity', n: 1 });
     expect(
       validateEventSessions([session('2026-11-01T20:00:00.000Z', '2026-11-01T23:00:00.000Z')])
     ).toBeNull();

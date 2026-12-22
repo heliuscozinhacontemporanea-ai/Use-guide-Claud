@@ -14,7 +14,7 @@ export const listingDetailFr: ListingDetailTranslation = {
   included: 'Ce qui est inclus',
   verifiedReviewsTitle: 'Avis vérifiés',
   verifiedReviewsText:
-    'Seules les personnes avec un billet et un check-in peuvent noter la séance, une fois terminée.',
+    'Seules les personnes entrées avec un billet peuvent noter, une fois l’événement terminé.',
   openNow: 'Ouvert',
   closedNow: 'Fermé',
   closedToday: 'Fermé aujourd’hui',

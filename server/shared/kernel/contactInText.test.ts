@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { findContactsInText as frontend } from '../../../src/shared/utils/contactInText';
 import { findContactsInText } from './contactInText';
 
 const FOUND: Array<[string, string[]]> = [
@@ -30,11 +29,5 @@ describe('contato no texto (C2/B37)', () => {
 
   it.each(CLEAN)('não acusa texto comum: "%s"', (text) => {
     expect(findContactsInText(text)).toEqual([]);
-  });
-
-  it('frontend e backend dão o mesmo resultado', () => {
-    for (const text of [...FOUND.map(([value]) => value), ...CLEAN]) {
-      expect(frontend(text)).toEqual(findContactsInText(text));
-    }
   });
 });

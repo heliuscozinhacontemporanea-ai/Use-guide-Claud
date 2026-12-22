@@ -1,15 +1,15 @@
 import type { EventSessionsTranslation } from './eventSessionsResources';
 
 export const eventSessionsFr: EventSessionsTranslation = {
-  loading: 'Chargement des séances de l’événement…',
+  loading: 'Chargement des dates de l’événement…',
   loadError:
-    'Impossible de charger les séances de cet événement. Fermez et rouvrez l’éditeur avant d’enregistrer.',
-  title: 'Séances de l’événement',
+    'Impossible de charger les dates de cet événement. Fermez et rouvrez l’éditeur avant d’enregistrer.',
+  title: 'Dates de l’événement',
   add: 'Ajouter une date',
-  session: 'Séance {{n}}',
+  session: 'Date {{n}}',
   remove: 'Supprimer {{session}}',
   locked:
-    'Séance avec ventes ou invitations : annulez-la ou reportez-la depuis la fiche de la séance, sur la page de l’événement.',
+    'Date avec ventes ou invitations : annulez-la ou reportez-la depuis la fiche de la date, sur la page de l’événement.',
   startsAt: 'Début',
   endsAt: 'Fin',
   capacity: 'Capacité maximale',
@@ -20,7 +20,7 @@ export const eventSessionsFr: EventSessionsTranslation = {
     button: 'Dates de vente',
     buttonAria: 'Dates de vente du lot {{name}}',
     title: 'Dates de vente · {{name}}',
-    hint: 'Heure du lieu de l’événement. Sans début, le lot se vend dès maintenant ; sans fin, jusqu’à la clôture des ventes de la séance.',
+    hint: 'Heure du lieu de l’événement. Sans début, le lot se vend dès maintenant ; sans fin, jusqu’à la clôture des ventes de la date.',
     startsAt: 'Début des ventes',
     endsAt: 'Fin des ventes',
     clear: 'Effacer',
@@ -31,6 +31,12 @@ export const eventSessionsFr: EventSessionsTranslation = {
     saveError: 'Impossible d’enregistrer les dates. Réessayez.',
     summary: 'Ventes : {{from}} au {{to}}',
     fromNow: 'dès maintenant',
-    untilSession: 'la fin des ventes de la séance',
+    untilSession: 'la fin des ventes de la date',
+  },
+  validation: {
+    none: 'Ajoutez au moins une date à l’événement.',
+    missingTimes: 'Indiquez le début et la fin de la date {{n}}.',
+    endBeforeStart: 'La fin de la date {{n}} doit être après le début.',
+    capacity: 'La capacité de la date {{n}} doit être d’au moins 1 personne.',
   },
 };

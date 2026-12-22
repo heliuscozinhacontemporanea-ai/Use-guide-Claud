@@ -15,11 +15,10 @@ export const ORDER_CODE_LENGTH = 10;
 const STATUS: Record<TicketOrder['status'], { tone: StatusTone; key: string }> = {
   paid: { tone: 'success', key: 'paid' },
   partially_refunded: { tone: 'muted', key: 'partiallyRefunded' },
-  disputed: { tone: 'warn', key: 'disputed' },
+  chargeback: { tone: 'warn', key: 'disputed' },
   pending_payment: { tone: 'warn', key: 'awaitingPayment' },
   payment_failed: { tone: 'warn', key: 'awaitingPayment' },
   payment_processing: { tone: 'info', key: 'processing' },
-  refund_pending: { tone: 'info', key: 'refundPending' },
   refunded: { tone: 'muted', key: 'refunded' },
   canceled: { tone: 'muted', key: 'refunded' },
   expired: { tone: 'muted', key: 'notCompleted' },

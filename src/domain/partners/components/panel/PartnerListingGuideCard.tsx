@@ -211,7 +211,7 @@ export function PartnerListingGuideCard({
   );
 
   const groupLabel = (text: string) => (
-    <p className="px-4 pt-3 pb-1.5 border-t border-line text-caption font-medium uppercase tracking-[0.07em] text-ink-muted">
+    <p className="px-4 pt-3 pb-1.5 border-t border-line text-meta font-semibold text-ink-muted">
       {text}
     </p>
   );

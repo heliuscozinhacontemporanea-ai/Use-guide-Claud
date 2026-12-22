@@ -3,7 +3,8 @@ import { Mail, RefreshCw, User } from 'lucide-react';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { PhoneInputField, type PhoneInputFieldRef } from '../../../ui/components/PhoneInputField';
+import { E164PhoneField } from '../../../ui/components/E164PhoneField';
+import type { PhoneInputFieldRef } from '../../../ui/components/PhoneInputField';
 import { TextButton } from '../../../ui/components/TextButton';
 import { TermsNotice } from '../../../ui/legal/TermsNotice';
 import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
@@ -50,7 +51,6 @@ export function RegisterForm({
       firstName: '',
       lastName: '',
       email: initialEmail || '',
-      countryCode: '+55',
       phone: '',
       password: '',
       confirmPassword: '',
@@ -60,12 +60,10 @@ export function RegisterForm({
   const { errors } = form.formState;
 
   const onSubmit = async (data: RegisterFormData) => {
-    if (phoneRef.current && !phoneRef.current.validate()) return;
     setIsLoading(true);
     setApiError(null);
     try {
-      const fullPhone = `${data.countryCode || '+55'} ${data.phone}`;
-      await signUp(data.email, data.password, data.firstName, data.lastName, fullPhone);
+      await signUp(data.email, data.password, data.firstName, data.lastName, data.phone);
       onSuccess();
     } catch (err: unknown) {
       const message = getAuthErrorMessage(err);
@@ -75,9 +73,18 @@ export function RegisterForm({
     }
   };
 
+  // O número pela metade chega ao formulário como vazio; quem sabe a diferença é o próprio campo.
+  const showPhoneProblem = () => {
+    if (form.getFieldState('phone').invalid) phoneRef.current?.validate();
+  };
+
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <div className="grid grid-cols-2 gap-3">
+    <form
+      onSubmit={form.handleSubmit(onSubmit, showPhoneProblem)}
+      className="flex flex-col gap-4"
+      noValidate
+    >
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-3">
         <AuthField
           id="register-first-name"
           type="text"
@@ -103,20 +110,14 @@ export function RegisterForm({
         <label htmlFor="register-phone-field" className="sr-only">
           {t('auth.phone')}
         </label>
-        <PhoneInputField
+        <E164PhoneField
           ref={phoneRef}
           id="register-phone-field"
-          phone={form.watch('phone')}
-          ddi={form.watch('countryCode') || '+55'}
-          onPhoneChange={(val) => form.setValue('phone', val, { shouldValidate: true })}
-          onDdiChange={(val) => form.setValue('countryCode', val, { shouldValidate: true })}
+          value={form.watch('phone')}
+          onChange={(e164) => form.setValue('phone', e164 ?? '', { shouldValidate: Boolean(e164) })}
           required
+          error={errors.phone?.message}
         />
-        {errors.phone?.message && (
-          <p id="register-phone-error" role="alert" className="px-1 mt-1 text-caption text-danger">
-            {t(errors.phone.message)}
-          </p>
-        )}
       </div>
 
       <AuthField

@@ -80,7 +80,6 @@ export interface PartnerCatalogTranslation {
   };
   /** Campos das seções de Editar evento (informações e local), e as opções do evento do Use Guide (F4). */
   fields: {
-    basicsTitle: string;
     establishment: string;
     establishmentReadOnly: string;
     readOnly: string;
@@ -92,13 +91,11 @@ export interface PartnerCatalogTranslation {
     name: string;
     namePlaceholder: string;
     category: string;
-    categoryLabel: string;
     categoryPlaceholder: string;
     customCategory: string;
     customCategoryPlaceholder: string;
     description: string;
     descriptionPlaceholder: string;
-    contactTitle: string;
     phone: string;
     site: string;
     instagram: string;
@@ -111,13 +108,14 @@ export interface PartnerCatalogTranslation {
     state: string;
     city: string;
     placeHint: string;
-    entryTitle: string;
     entryLabel: string;
     paid: string;
     paidAtPlace: string;
     free: string;
     noAppSales: string;
   };
+  /** Fotos do evento; os outros textos são os das fotos do anúncio (`partnerGuide.photos`). */
+  photos: { hint: string; useAsCover: string };
   event: {
     sessions_one: string;
     sessions_other: string;
@@ -237,8 +235,8 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
   emptyPlaces: 'Nenhum estabelecimento ainda.',
   emptyEvents: 'Nenhum evento ainda.',
   loadError: 'Não foi possível carregar os eventos.',
-  sessions_one: '{{count}} sessão',
-  sessions_other: '{{count}} sessões',
+  sessions_one: '{{count}} data',
+  sessions_other: '{{count}} datas',
   next: 'próxima {{date}}',
   endedOn: 'Encerrado em {{date}}',
   status: {
@@ -268,10 +266,10 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
   },
   lots: {
     title: 'Vendas por lote',
-    filter: 'Sessão',
+    filter: 'Data',
     allSessions: 'Todas',
-    allSessionsLower: 'todas as sessões',
-    emptySession: 'Esta sessão ainda não tem lotes.',
+    allSessionsLower: 'todas as datas',
+    emptySession: 'Esta data ainda não tem lotes.',
     opensOn: 'Abre em {{date}}',
     opensNotice: 'As vendas abrem em {{date}}. O gráfico aparece a partir da primeira venda.',
     status: {
@@ -308,12 +306,11 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     adjustments: 'Multas e ajustes',
     noteServiceFee: 'Taxa de serviço paga pelos compradores: {{amount}}. Não sai do seu valor.',
     noteProcessing: 'Tarifas do cartão e do Pix: por conta da Use Guide.',
-    notePayout: 'Cada sessão é repassada 2 dias depois de acabar.',
-    notePayoutTo: 'Cada sessão é repassada 2 dias depois de acabar, na conta do CNPJ {{document}}.',
+    notePayout: 'Cada data é repassada 2 dias depois de acabar.',
+    notePayoutTo: 'Cada data é repassada 2 dias depois de acabar, na conta do CNPJ {{document}}.',
     openEarnings: 'Ver repasses em Ganhos',
   },
   fields: {
-    basicsTitle: 'Informações básicas',
     establishment: 'Estabelecimento ou perfil de produtor',
     establishmentReadOnly: 'Estabelecimento vinculado',
     readOnly: 'Somente leitura',
@@ -325,14 +322,12 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     name: 'Nome do evento',
     namePlaceholder: 'Ex.: Show na praia, Sunset Party…',
     category: 'Categoria',
-    categoryLabel: 'Categoria do evento',
     categoryPlaceholder: 'Selecione uma categoria…',
     customCategory: 'Especifique a categoria',
     customCategoryPlaceholder: 'Ex.: Luau, Palestra, Oficina…',
     description: 'Descrição do evento',
     descriptionPlaceholder:
       'Os detalhes importantes, as atrações ou o que o evento tem de diferente…',
-    contactTitle: 'Contato e localização',
     phone: 'WhatsApp de contato ou reservas',
     site: 'Site ou link de ingressos',
     instagram: 'Instagram do evento',
@@ -345,23 +340,26 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     state: 'Estado',
     city: 'Cidade',
     placeHint: 'Os horários do evento seguem o fuso desta cidade.',
-    entryTitle: 'Entradas e ingressos',
     entryLabel: 'Tipo de entrada',
     paid: 'Pago',
     paidAtPlace: 'Pago no local',
     free: 'Entrada gratuita',
     noAppSales: 'Evento do Use Guide não vende ingresso pelo app.',
   },
+  photos: {
+    hint: 'Até 5 fotos. Toque numa foto para usá-la como capa.',
+    useAsCover: 'Usar a foto {{number}} como capa',
+  },
   event: {
-    sessions_one: '{{count}} sessão',
-    sessions_other: '{{count}} sessões',
+    sessions_one: '{{count}} data',
+    sessions_other: '{{count}} datas',
     edit: 'Editar',
     sold: 'Vendido',
     tickets_one: '{{count}} ingresso',
     tickets_other: '{{count}} ingressos',
     receive: 'Você recebe',
     receiveHint: '2 dias depois do evento',
-    sessionsTitle: 'Sessões',
+    sessionsTitle: 'Datas',
     sessionSold: '{{sold}} de {{capacity}}',
     ordersTitle: 'Pedidos',
     ordersEmpty: 'Nenhum pedido ainda.',
@@ -399,7 +397,7 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     serviceFee: 'Taxa de serviço',
     paidWith: 'Pago no',
     method: { card: 'Cartão', pix: 'Pix', other: 'Outro meio' },
-    session: 'Sessão',
+    session: 'Data',
     refund: {
       in_progress:
         'Reembolso de {{amount}} em andamento. O valor volta pelo mesmo meio de pagamento.',
@@ -416,8 +414,8 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     titleNew: 'Novo evento',
     info: 'Informações',
     infoHint: 'Nome, descrição, categoria e estabelecimento',
-    sessions: 'Datas e sessões',
-    noSessions: 'Nenhuma sessão',
+    sessions: 'Datas e horários',
+    noSessions: 'Nenhuma data',
     location: 'Local',
     locationHint: 'Endereço, região e mapa',
     tickets: 'Ingressos e lotes',
@@ -437,7 +435,7 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     deleteTitle: 'Excluir {{name}}?',
     deleteMessage: 'Esta ação não pode ser desfeita.',
     deleteHasSales:
-      'Este evento tem vendas e não pode ser excluído. Para cancelar, abra cada sessão na página do evento (com reembolso e multa).',
+      'Este evento tem vendas e não pode ser excluído. Para cancelar, abra cada data na página do evento (com reembolso e multa).',
     accountTitle: 'Recebe na conta de',
     accountHint: 'Para mudar, edite o estabelecimento ou vá em Ganhos › Contas.',
   },
@@ -447,17 +445,17 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     deleted: 'Evento excluído',
     deleteFailed: 'Não foi possível excluir o evento agora. Tente de novo.',
     hasSales:
-      'Este evento já tem vendas e não pode ser excluído: cancele as sessões pela folha de cada uma.',
+      'Este evento já tem vendas e não pode ser excluído: cancele as datas pela folha de cada uma.',
     sessionHasSales:
-      'Uma sessão removida tem vendas ou cortesias e não foi excluída. Para cancelar, use a folha da sessão, na página do evento.',
+      'Uma data removida tem vendas ou cortesias e não foi excluída. Para cancelar, use a folha da data, na página do evento.',
     sessionDateLocked:
-      'A data de uma sessão com vendas não muda por aqui. Use Adiar na folha da sessão: os compradores são avisados.',
+      'Uma data com vendas não muda por aqui. Use Adiar data, na folha dela: os compradores são avisados.',
     capacityBelowSold:
-      'A capacidade de uma sessão ficou abaixo dos ingressos vendidos, reservados ou dados como cortesia.',
+      'A capacidade de uma data ficou abaixo dos ingressos vendidos, reservados ou dados como cortesia.',
     paused: 'Pausado no guia',
     resumed: 'Publicado no guia',
     toggleFailed: 'Não foi possível mudar agora. Tente de novo.',
-    sessionsLoading: 'Aguarde as sessões do evento carregarem para salvar.',
+    sessionsLoading: 'Aguarde as datas do evento carregarem para salvar.',
     establishmentRequired: 'Escolha o estabelecimento ou o perfil de produtor do evento.',
     cityRequired: 'Informe a cidade do evento, em Local.',
     required: {
@@ -465,7 +463,7 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
       name: 'Informe o nome do evento.',
       category: 'Escolha a categoria do evento.',
       customCategory: 'Diga qual é a categoria do evento.',
-      sessions: 'Informe o início e o término de cada sessão.',
+      sessions: 'Informe o início e o término de cada data.',
       region: 'Escolha a região do evento.',
       maps: 'Cole o link do Google Maps do local.',
       photo: 'Adicione ao menos uma foto.',

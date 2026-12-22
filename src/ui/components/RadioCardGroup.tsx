@@ -27,8 +27,8 @@ export function RadioCardGroup<T extends string>({
 }: RadioCardGroupProps<T>) {
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-semibold text-ink/70 mb-2">{legend}</legend>
-      {hint && <p className="text-xs text-ink/70">{hint}</p>}
+      <legend className="mb-2 text-meta font-semibold text-ink-muted">{legend}</legend>
+      {hint && <p className="text-meta text-ink-muted">{hint}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {options.map((option) => {
           const checked = option.value === value;
@@ -36,7 +36,7 @@ export function RadioCardGroup<T extends string>({
             <label
               key={option.value}
               className={cn(
-                'flex items-start gap-3 min-h-11 p-3 rounded-2xl border transition-colors',
+                'flex items-start gap-3 min-h-11 p-3 rounded-card border transition-colors',
                 checked ? 'border-accent-line bg-accent-soft' : 'border-line bg-surface',
                 option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
                 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-400/50'
@@ -49,12 +49,12 @@ export function RadioCardGroup<T extends string>({
                 checked={checked}
                 disabled={option.disabled}
                 onChange={() => onChange(option.value)}
-                className="mt-1 w-4 h-4 accent-teal-400 shrink-0"
+                className="mt-0.5 size-4 accent-accent shrink-0"
               />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink">{option.title}</span>
+              <span className="min-w-0 flex-1 break-words hyphens-auto">
+                <span className="block text-control font-semibold text-ink">{option.title}</span>
                 {option.description && (
-                  <span className="block text-xs text-ink/70">{option.description}</span>
+                  <span className="block text-meta text-ink-muted">{option.description}</span>
                 )}
               </span>
             </label>
