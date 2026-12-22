@@ -209,6 +209,7 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
         isAuthenticated
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
+        onViewPurchases={vi.fn()}
         renderPaymentElement={() => null}
       />
     );
@@ -329,6 +330,7 @@ describe('reserva de translado na hora (F3b, protótipo tela 6)', () => {
         isAuthenticated
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
+        onViewPurchases={vi.fn()}
         renderPaymentElement={() => null}
       />
     );

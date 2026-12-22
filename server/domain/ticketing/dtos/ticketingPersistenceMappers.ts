@@ -52,6 +52,14 @@ function toTermsAcceptance(raw: unknown): { termsAcceptance?: TermsAcceptance } 
   return { termsAcceptance: { version: value.version, acceptedAt: value.acceptedAt } };
 }
 
+function toHolders(raw: unknown): Array<{ name: string; email: string }> {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((holder: Record<string, unknown>) => ({
+    name: String(holder?.name || ''),
+    email: String(holder?.email || ''),
+  }));
+}
+
 export class TicketTypePersistenceMapper {
   static toDomain(id: string, raw: Record<string, unknown>): TicketType {
     const now = new Date().toISOString();
@@ -130,6 +138,10 @@ export class TicketOrderPersistenceMapper {
       totalMinor: typeof raw.totalMinor === 'number' ? Math.trunc(raw.totalMinor) : 0,
       paymentId: typeof raw.paymentId === 'string' ? raw.paymentId : undefined,
       paymentIntentId: typeof raw.paymentIntentId === 'string' ? raw.paymentIntentId : undefined,
+      paymentMethod:
+        raw.paymentMethod === 'card' || raw.paymentMethod === 'pix' || raw.paymentMethod === 'other'
+          ? raw.paymentMethod
+          : undefined,
       promoCodeId: typeof raw.promoCodeId === 'string' ? raw.promoCodeId : undefined,
       promoRedemptionId:
         typeof raw.promoRedemptionId === 'string' ? raw.promoRedemptionId : undefined,
@@ -192,6 +204,7 @@ export class TicketOrderItemPersistenceMapper {
             ? snap.kind
             : 'paid',
       },
+      holders: toHolders(raw.holders),
     };
   }
 }

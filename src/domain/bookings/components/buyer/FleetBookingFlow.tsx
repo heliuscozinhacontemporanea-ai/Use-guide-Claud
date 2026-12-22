@@ -40,6 +40,7 @@ export function FleetBookingFlow({
   isAuthenticated,
   onRequireLogin,
   onViewMyBookings,
+  onViewPurchases,
   renderPaymentElement,
 }: Omit<BookingFlowProps, 'offer'> & { offer: PublicOffer & { kind: 'rental' | 'transfer' } }) {
   const { t, i18n } = useTranslation();
@@ -102,6 +103,7 @@ export function FleetBookingFlow({
         request={request}
         renderPaymentElement={renderPaymentElement}
         onViewMyBookings={onViewMyBookings}
+        onViewPurchases={onViewPurchases}
         onRestart={() => {
           setStep('select');
           setSelection({ mode: firstMode });
@@ -142,7 +144,7 @@ export function FleetBookingFlow({
             setVehicles((current) => Math.min(Math.max(1, current), Math.max(1, maxVehicles)));
             setStep('details');
           }}
-          className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-[16px]`}
+          className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-body`}
         >
           {t('bookings.buyer.reserve')}
         </button>
@@ -171,7 +173,7 @@ export function FleetBookingFlow({
         {t('bookings.buyer.back')}
       </button>
       {quote && (
-        <p className="text-[14px] font-semibold text-ink">
+        <p className="text-control font-semibold text-ink">
           {[
             formatDayLabel(quote.startsAt, i18n.language, timeZone),
             formatSlotRange(quote.startsAt, quote.endsAt, i18n.language, timeZone),
@@ -191,7 +193,7 @@ export function FleetBookingFlow({
       {needsLicense && (
         <label
           htmlFor={licenseId}
-          className="flex items-start gap-3 min-h-11 text-[14px] text-ink cursor-pointer"
+          className="flex items-start gap-3 min-h-11 text-control text-ink cursor-pointer"
         >
           <input
             id={licenseId}
@@ -217,8 +219,8 @@ export function FleetBookingFlow({
       />
       {quote && (
         <p className="flex items-baseline justify-between gap-3 px-1">
-          <span className="text-[14px] text-ink/70">{t('fleet.booking.totalLabel')}</span>
-          <span className="text-[16px] font-semibold text-ink">
+          <span className="text-control text-ink-muted">{t('fleet.booking.totalLabel')}</span>
+          <span className="text-body font-semibold text-ink">
             {formatMinor(quote.unitAmountMinor * vehicles, i18n.language)}
           </span>
         </p>

@@ -27,12 +27,15 @@ interface StripePaymentElementProps {
   onError?: (message: string) => void;
 }
 
+const UNPAID = new Set(['requires_action', 'requires_payment_method']);
+
 function PaymentForm({
   orderId,
   intentType = 'payment',
   returnKind = 'ticket_order',
   submitLabel,
   disabled = false,
+  holdKept = false,
   onPending,
   onSuccess,
   onError,
@@ -81,6 +84,8 @@ function PaymentForm({
         onError?.(result.error.message || t('payment.element.paymentFailed'));
         return;
       }
+      // QR do Pix fechado sem pagar: a vaga continua guardada e o formulário fica para tentar de novo.
+      if (holdKept && UNPAID.has(result.paymentIntent?.status ?? '')) return;
       onPending?.();
       // A confirmação final é do webhook (AGENTS.md §8.4); aqui só avisamos a tela.
       onSuccess?.(result.paymentIntent?.id);
@@ -173,7 +178,7 @@ function LoadedPaymentElement({
 
   return (
     <Elements key={clientSecret} stripe={load.stripe} options={options}>
-      <PaymentForm {...formProps} />
+      <PaymentForm {...formProps} holdKept={holdKept} />
     </Elements>
   );
 }

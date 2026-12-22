@@ -1,3 +1,4 @@
+import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type {
   EventCheckIn,
   EventSalesAnalytics,
@@ -88,22 +89,14 @@ export interface TicketingPort {
     idempotencyKey: string;
     acceptedTermsVersion: string;
   }): Promise<CreateOrderResult>;
-  createOrderPaymentIntent(
-    orderId: string,
-    input: { idempotencyKey: string }
-  ): Promise<CreateOrderPaymentIntentResult>;
+  createOrderPaymentIntent(orderId: string): Promise<CreateOrderPaymentIntentResult>;
+  getOrderPaymentStatus(orderId: string): Promise<PurchasePaymentStatus>;
   confirmOrderPaymentReturn(
     orderId: string,
     input: { paymentIntentId: string }
   ): Promise<{ orderStatus: TicketOrder['status']; paymentStatus: string }>;
   expireOrder(orderId: string): Promise<{ orderId: string; expired: boolean }>;
   listUserOrders(): Promise<TicketOrder[]>;
-  getOrder(orderId: string): Promise<{
-    order: TicketOrder;
-    items: TicketOrderItem[];
-    tickets: Ticket[];
-    serverNow?: string;
-  }>;
   listUserTickets(): Promise<Ticket[]>;
   getTicketQrToken(ticketId: string): Promise<TicketQrPass>;
   /** Troca única do QR pelo titular (D21). */

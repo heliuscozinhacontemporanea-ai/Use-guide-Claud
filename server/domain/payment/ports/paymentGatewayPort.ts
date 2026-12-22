@@ -1,13 +1,7 @@
 export type PaymentMethod = 'card' | 'pix';
 
 export type PaymentStatus =
-  | 'pending'
-  | 'processing'
-  | 'succeeded'
-  | 'failed'
-  | 'canceled'
-  | 'refunded'
-  | 'disputed';
+  'pending' | 'processing' | 'succeeded' | 'failed' | 'canceled' | 'refunded' | 'disputed';
 
 export type PaymentReference =
   | {
@@ -45,6 +39,8 @@ export interface CreatePaymentIntentInput {
   transferGroup?: string;
   /** Métodos aceitos; sem Pix quando o serviço passa de 80 dias (D14). */
   paymentMethodTypes: PaymentMethod[];
+  /** Fim da reserva: o Pix vence junto com ela, e não nas 4 h padrão do Stripe (D52). */
+  pixExpiresAt?: string;
   metadata: Record<string, string>;
   idempotencyKey: string;
 }
@@ -85,6 +81,8 @@ export interface PaymentGatewayPort {
     metadata: Record<string, string>;
     /** Meio usado no pagamento, quando já houver ("card", "pix"...). */
     paymentMethodType: string | null;
+    /** A última tentativa foi recusada e o pagamento espera outra. */
+    declined: boolean;
   }>;
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent;
 }

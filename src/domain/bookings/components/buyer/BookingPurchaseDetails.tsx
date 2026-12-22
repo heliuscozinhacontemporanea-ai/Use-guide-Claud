@@ -14,7 +14,10 @@ import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import { formatSlotDateTime } from '../../utils/dates';
 import { formatMinor } from '../../utils/money';
 import { previewRefund } from '../../utils/refundPreview';
+import { isBookingAwaitingPayment } from '../../utils/bookingPurchaseSection';
+import { BookingPaymentOutcome } from './BookingPaymentOutcome';
 import { BookingServiceActions, hasServiceActions } from './BookingServiceActions';
+import type { RenderPaymentElement } from './types';
 
 /** Venda que o comprador pode reclamar; o formato é o de `ClaimableSale` do payment. */
 export interface BookingClaimSale {
@@ -49,6 +52,8 @@ interface BookingPurchaseDetailsProps {
   bookingId: string | null;
   onClose: () => void;
   onViewBooking: () => void;
+  onOpenListing: (guideItemId: string) => void;
+  renderPaymentElement: RenderPaymentElement;
   onNotice: (message: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: BookingClaimSale) => ReactNode;
@@ -63,6 +68,8 @@ export function BookingPurchaseDetails({
   bookingId,
   onClose,
   onViewBooking,
+  onOpenListing,
+  renderPaymentElement,
   onNotice,
   renderClaimAction,
 }: BookingPurchaseDetailsProps) {
@@ -72,6 +79,11 @@ export function BookingPurchaseDetails({
   const now = new Date();
   const money = (minor: number) => formatMinor(minor, i18n.language);
   const family = (kind: string) => (kind === 'transfer' ? 'transfer' : 'booking');
+
+  const closePayment = () => {
+    source.setPayingBookingId(null);
+    void source.reload();
+  };
 
   const askCancel = (target: BookingSummary) => {
     // Só para mostrar antes de confirmar; o valor devolvido é decidido pelo backend.
@@ -155,7 +167,7 @@ export function BookingPurchaseDetails({
             </TextButton>
           </div>
         ) : (
-          <p className="text-[13px] text-ink/70 text-center">
+          <p className="text-meta text-ink-muted text-center">
             {t('purchases.receipt.cancelEndedBooking')}
           </p>
         );
@@ -190,7 +202,15 @@ export function BookingPurchaseDetails({
         primaryAction={
           PAID.has(booking.status)
             ? { label: t('purchases.receipt.viewBooking'), onClick: onViewBooking }
-            : undefined
+            : isBookingAwaitingPayment(booking, now)
+              ? {
+                  label: t('purchases.pay'),
+                  onClick: () => {
+                    onClose();
+                    source.setPayingBookingId(booking.id);
+                  },
+                }
+              : undefined
         }
         footer={footer}
       />
@@ -199,6 +219,21 @@ export function BookingPurchaseDetails({
 
   return (
     <>
+      {source.payingBookingId && (
+        <BookingPaymentOutcome
+          key={source.payingBookingId}
+          bookingId={source.payingBookingId}
+          startPaying
+          renderPaymentElement={renderPaymentElement}
+          actions={{
+            viewPurchase: onViewBooking,
+            viewPurchases: closePayment,
+            openListing: onOpenListing,
+            chooseAgain: onOpenListing,
+            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
+          }}
+        />
+      )}
       {sheet}
       <ConfirmDialog data={confirm} />
     </>

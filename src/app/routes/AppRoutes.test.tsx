@@ -19,7 +19,13 @@ vi.mock('../../domain/guide/components/TabListView', () => ({
   ),
 }));
 vi.mock('../../domain/ticketing', () => ({
-  CheckoutResultView: ({ orderId }: { orderId: string }) => <div>checkout-{orderId}</div>,
+  TicketPaymentOutcome: ({ orderId }: { orderId: string }) => <div>checkout-{orderId}</div>,
+}));
+vi.mock('../../domain/auth', () => ({
+  useAuthContext: () => ({ user: { uid: 'ana' }, loading: false }),
+}));
+vi.mock('../../domain/bookings', () => ({
+  BookingPaymentOutcome: ({ bookingId }: { bookingId: string }) => <div>reserva-{bookingId}</div>,
 }));
 vi.mock('../compositions/AdminPanelComposition', () => ({
   AdminPanelComposition: () => <div>admin</div>,

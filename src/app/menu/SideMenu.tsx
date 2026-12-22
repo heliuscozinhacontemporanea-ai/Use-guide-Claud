@@ -206,6 +206,7 @@ export function SideMenu({
           <BuyerPurchasesComposition
             onOpenTickets={() => showView('tickets')}
             onOpenBookings={() => showView('bookings')}
+            onOpenListing={closeMenuAndOpenItem}
           />
         );
       case 'password':

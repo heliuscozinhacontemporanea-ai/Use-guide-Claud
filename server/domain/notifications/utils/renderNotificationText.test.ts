@@ -96,6 +96,15 @@ describe('textos do push', () => {
     });
   });
 
+  it('devolução de um pagamento fora do prazo mostra o valor no idioma da pessoa', () => {
+    const body = (locale: 'pt-BR' | 'en' | 'fr') =>
+      renderNotificationText('purchase_late_refund', { offer: 'Luau', amountMinor: 10600 }, locale)
+        ?.body;
+    expect(body('pt-BR')).toMatch(/R\$\s?106,00/);
+    expect(body('en')).toMatch(/R\$\s?106\.00/);
+    expect(body('fr')).toMatch(/106,00\s?R\$/);
+  });
+
   it('as partes do resumo são as mesmas no app', () => {
     expect(appSummary.DAY_SUMMARY_PARTS).toEqual(DAY_SUMMARY_PARTS);
   });

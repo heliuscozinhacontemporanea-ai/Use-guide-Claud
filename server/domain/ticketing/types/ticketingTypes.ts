@@ -158,6 +158,8 @@ export interface TicketOrderItem {
     name: string;
     kind: TicketTypeKind;
   };
+  /** Quem usa cada ingresso, digitado na compra; vai para o ingresso emitido. */
+  holders: Array<{ name: string; email: string }>;
 }
 
 export type TicketStatus =
@@ -372,6 +374,17 @@ export interface VerifiedAttendanceForReview {
   eventOwnerId: string;
   eventPartnerId?: string;
   eventTitle: string;
+}
+
+/** Pedido que ainda pode ser pago e segura os ingressos, inclusive depois de uma recusa do banco (D52). */
+export const OPEN_ORDER_STATUSES = [
+  'pending_payment',
+  'payment_processing',
+  'payment_failed',
+] as const satisfies readonly TicketOrderStatus[];
+
+export function isOpenOrderStatus(status: TicketOrderStatus): boolean {
+  return (OPEN_ORDER_STATUSES as readonly TicketOrderStatus[]).includes(status);
 }
 
 export function canTransitionOrderStatus(from: TicketOrderStatus, to: TicketOrderStatus): boolean {

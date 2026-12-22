@@ -307,6 +307,12 @@ export const BOOKING_TRANSITIONS: Record<BookingStatus, readonly BookingStatus[]
   disputed: ['confirmed', 'refunded'],
 };
 
+/** Já virou venda um dia, mesmo que depois tenha sido cancelada com reembolso. */
+export function wasBookingPaid(booking: Booking): boolean {
+  if (booking.status === 'canceled') return (booking.cancellation?.refundAmountMinor ?? 0) > 0;
+  return booking.status !== 'pending_payment' && booking.status !== 'expired';
+}
+
 export function canTransitionBooking(from: BookingStatus, to: BookingStatus): boolean {
   return BOOKING_TRANSITIONS[from].includes(to);
 }

@@ -15,6 +15,8 @@ export async function createMarketplacePaymentIntentUseCase(params: {
   serviceStartsAt: string;
   totalMinor: number;
   platformFeeMinor: number;
+  /** Fim da reserva; o Pix vence junto (D52). */
+  payBy?: string;
   idempotencyKey: string;
 }): Promise<CreatePaymentIntentResult & { transactionId: string }> {
   return stripePaymentService.createMarketplacePaymentIntent(params);

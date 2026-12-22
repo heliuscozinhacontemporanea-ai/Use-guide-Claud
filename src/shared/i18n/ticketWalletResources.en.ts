@@ -17,8 +17,6 @@ export const ticketWalletEn: TicketWalletTranslation = {
     notYet: 'The code appears on the day of the event, from {{date}}.',
   },
   order: 'Order #{{id}}',
-  ticketCount_one: '{{count}} ticket',
-  ticketCount_other: '{{count}} tickets',
   actions: {
     showQr: 'Show QR',
     transfer: 'Transfer',
@@ -42,17 +40,13 @@ export const ticketWalletEn: TicketWalletTranslation = {
     void: 'Invalid',
     expired: 'Expired',
   },
-  resume: { title: 'Complete payment for order #{{id}}', close: 'Close' },
   feedback: {
     qrSwapped: 'QR code replaced. The previous one and the old code no longer work.',
     refundRequested: 'Ticket given back. The refund goes back to the same payment method.',
-    alreadyPaid: 'Your payment was already confirmed. Tickets updated.',
-    paid: 'Payment confirmed and tickets issued.',
   },
   errors: {
     qr: 'Could not generate the QR code.',
     qrSwap: 'Could not replace the QR code.',
     refund: 'Could not give back the ticket. Try again.',
-    resume: 'Could not resume payment for this order.',
   },
 };

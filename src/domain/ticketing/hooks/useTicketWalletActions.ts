@@ -1,7 +1,6 @@
 import QRCode from 'qrcode';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createTicketOrderPaymentIntentUseCase } from '../application/usecases/createTicketOrderPaymentIntentUseCase';
 import type { Ticket, TicketOrder, TicketQrPass } from '../types/ticketing';
 import { ticketErrorText } from '../utils/ticketErrorText';
 import type { useUserTicketsAndOrders } from './useUserTickets';
@@ -21,19 +20,12 @@ export interface TicketQrPreview {
   codeVisibleFrom: string | null;
 }
 
-export interface ResumingOrder {
-  order: TicketOrder;
-  clientSecret: string;
-  paymentIntentId: string;
-}
-
-/** Ações da carteira: QR assinado, transferência, reembolso e retomada do pagamento. */
+/** Ações da carteira: QR assinado, transferência e reembolso. */
 export function useTicketWalletActions(wallet: WalletData) {
   const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<WalletFeedback | null>(null);
   const [qrPreview, setQrPreview] = useState<TicketQrPreview | null>(null);
-  const [resumingOrder, setResumingOrder] = useState<ResumingOrder | null>(null);
   const [transferTicket, setTransferTicket] = useState<Ticket | null>(null);
 
   const run = async (action: () => Promise<void>, fallbackKey: string) => {
@@ -101,23 +93,6 @@ export function useTicketWalletActions(wallet: WalletData) {
       setFeedback({ type: 'success', message: t('ticketWallet.feedback.refundRequested') });
     }, 'ticketWallet.errors.refund');
 
-  const resumePayment = (order: TicketOrder) =>
-    run(async () => {
-      const intent = await createTicketOrderPaymentIntentUseCase(order.id, {
-        idempotencyKey: `resume_${order.id}_${crypto.randomUUID()}`,
-      });
-      if (intent.orderStatus === 'paid' || intent.status === 'succeeded') {
-        await wallet.reload();
-        setFeedback({ type: 'success', message: t('ticketWallet.feedback.alreadyPaid') });
-        return;
-      }
-      setResumingOrder({
-        order,
-        clientSecret: intent.clientSecret,
-        paymentIntentId: intent.paymentIntentId,
-      });
-    }, 'ticketWallet.errors.resume');
-
   return {
     busy,
     feedback,
@@ -131,9 +106,6 @@ export function useTicketWalletActions(wallet: WalletData) {
     submitReturn,
     reloadWallet: wallet.reload,
     requestRefund,
-    resumingOrder,
-    setResumingOrder,
-    resumePayment,
   };
 }
 

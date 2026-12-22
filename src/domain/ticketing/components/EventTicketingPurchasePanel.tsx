@@ -16,6 +16,7 @@ import { OccurrencePicker } from './checkout/OccurrencePicker';
 import { SalesPolicyNotice } from './checkout/SalesPolicyNotice';
 import { TicketBuyerForm } from './checkout/TicketBuyerForm';
 import { TicketOrderPaymentStep } from './checkout/TicketOrderPaymentStep';
+import { TicketPaymentOutcome } from './checkout/TicketPaymentOutcome';
 import { TicketTypeList } from './checkout/TicketTypeList';
 
 interface EventTicketingPurchasePanelProps {
@@ -26,8 +27,9 @@ interface EventTicketingPurchasePanelProps {
   userName?: string;
   onRequireLogin?: () => void;
   maxTicketsPerUser?: number;
-  onOrderCompleted?: (orderId: string) => void;
-  /** Fuso e cidade do evento: as sessões aparecem na hora do lugar (D28). */
+  onViewTickets: () => void;
+  onViewPurchases: () => void;
+  /** Fuso e cidade do evento: as datas aparecem na hora do lugar (D28). */
   place?: PlaceTime;
 }
 
@@ -39,7 +41,8 @@ export function EventTicketingPurchasePanel({
   userName,
   onRequireLogin,
   maxTicketsPerUser = 5,
-  onOrderCompleted,
+  onViewTickets,
+  onViewPurchases,
   place,
 }: EventTicketingPurchasePanelProps) {
   const { t, i18n } = useTranslation();
@@ -68,7 +71,6 @@ export function EventTicketingPurchasePanel({
     initialBuyer: { name: userName, email: userEmail },
     reloadTicketTypes: reload,
     onRequireLogin,
-    onOrderCompleted,
   });
   const { order } = checkout;
 
@@ -123,7 +125,19 @@ export function EventTicketingPurchasePanel({
       )}
 
       {order ? (
-        <TicketOrderPaymentStep order={order} checkout={checkout} />
+        <TicketPaymentOutcome
+          orderId={order.id}
+          startPaying
+          actions={{
+            viewPurchase: onViewTickets,
+            viewPurchases: onViewPurchases,
+            openListing: checkout.reset,
+            chooseAgain: checkout.reset,
+          }}
+          renderPaying={(frame) => (
+            <TicketOrderPaymentStep order={order} serverNow={checkout.serverNow} {...frame} />
+          )}
+        />
       ) : (
         <>
           <TicketTypeList

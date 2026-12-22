@@ -41,6 +41,13 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       ...(input.paymentMethodTypes.includes('pix')
         ? {}
         : { excluded_payment_method_types: ['pix'] }),
+      ...(input.pixExpiresAt && input.paymentMethodTypes.includes('pix')
+        ? {
+            payment_method_options: {
+              pix: { expires_at: Math.floor(new Date(input.pixExpiresAt).getTime() / 1000) },
+            },
+          }
+        : {}),
     };
 
     const paymentIntent = await this.stripe.paymentIntents.create(params, {
@@ -70,6 +77,9 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       amountMinor: paymentIntent.amount,
       metadata: paymentIntent.metadata,
       paymentMethodType: method && typeof method !== 'string' ? method.type : null,
+      declined:
+        paymentIntent.status === 'requires_payment_method' &&
+        paymentIntent.last_payment_error !== null,
     };
   }
 

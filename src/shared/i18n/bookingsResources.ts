@@ -8,7 +8,6 @@ export interface BookingsTranslation {
     situation: string;
     paid: string;
     buyerButton: string;
-    buyerAria: string;
     noPhone: string;
     toBuyer: string;
     toBuyerNoName: string;
@@ -18,11 +17,7 @@ export interface BookingsTranslation {
     afterBooking: string;
   };
   buyer: {
-    panelTitle: string;
     loading: string;
-    loadError: string;
-    retry: string;
-    duration: string;
     choose: string;
     today: string;
     tomorrow: string;
@@ -43,8 +38,6 @@ export interface BookingsTranslation {
     refundedAmount: string;
     chooseSlot: string;
     noSlots: string;
-    spotsLeft_one: string;
-    spotsLeft_other: string;
     soldOut: string;
     quantityLegend: string;
     increase: string;
@@ -58,16 +51,7 @@ export interface BookingsTranslation {
     back: string;
     loginRequired: string;
     login: string;
-    payButton: string;
     expiresIn: string;
-    expired: string;
-    pendingTitle: string;
-    pendingDescription: string;
-    confirmedTitle: string;
-    confirmedDescription: string;
-    delayed: string;
-    viewMyBookings: string;
-    menuItem: string;
     myBookingsTitle: string;
     detail: {
       bookingTitle: string;
@@ -81,8 +65,6 @@ export interface BookingsTranslation {
       openDetails: string;
     };
     loadMore: string;
-    resultTitle: string;
-    resultLoading: string;
   };
   partner: {
     sectionTitle: string;
@@ -184,7 +166,6 @@ export interface BookingsTranslation {
     reschedule: string;
     cancel: string;
     error: string;
-    empty: string;
   };
   slots: {
     title: string;
@@ -243,9 +224,7 @@ export interface BookingsTranslation {
     empty: string;
     participants_one: string;
     participants_other: string;
-    markNoShow: string;
     loadMore: string;
-    loadError: string;
   };
   bookingStatus: {
     pending_payment: string;
@@ -266,6 +245,7 @@ export interface BookingsTranslation {
     INSUFFICIENT_CAPACITY: string;
     INVALID_TRANSITION: string;
     LATE_PAYMENT_REJECTED: string;
+    PAYMENT_WINDOW_CLOSED: string;
     LISTING_NOT_PUBLISHED: string;
     VEHICLES_BELOW_BOOKED: string;
     DRIVER_LICENSE_REQUIRED: string;
@@ -304,7 +284,6 @@ export const bookingsPtBR: BookingsTranslation = {
     situation: 'Situação',
     paid: 'Pago',
     buyerButton: 'WhatsApp do cliente',
-    buyerAria: 'WhatsApp de {{name}}',
     noPhone: 'Não há telefone para esta reserva.',
     toBuyer:
       'Olá, {{name}}! Aqui é do {{title}}, sobre a sua reserva {{code}} no Use Guide para {{when}}.',
@@ -316,11 +295,7 @@ export const bookingsPtBR: BookingsTranslation = {
     afterBooking: 'Depois da reserva, você fala com o parceiro pelo seu pedido.',
   },
   buyer: {
-    panelTitle: 'Reservar',
     loading: 'Carregando disponibilidade…',
-    loadError: 'Não foi possível carregar a disponibilidade.',
-    retry: 'Tentar de novo',
-    duration: 'Duração: {{minutes}} min',
     choose: 'Escolha',
     today: 'Hoje',
     tomorrow: 'Amanhã',
@@ -341,8 +316,6 @@ export const bookingsPtBR: BookingsTranslation = {
     refundedAmount: 'Reembolsado {{amount}}',
     chooseSlot: 'Escolha o horário',
     noSlots: 'Nenhum horário disponível nos próximos 30 dias.',
-    spotsLeft_one: '{{count}} vaga',
-    spotsLeft_other: '{{count}} vagas',
     soldOut: 'Esgotado',
     quantityLegend: 'Participantes',
     increase: 'Adicionar {{label}}',
@@ -356,18 +329,7 @@ export const bookingsPtBR: BookingsTranslation = {
     back: 'Voltar',
     loginRequired: 'Entre na sua conta para reservar.',
     login: 'Entrar',
-    payButton: 'Pagar {{amount}}',
     expiresIn: 'Vagas reservadas por {{time}}.',
-    expired: 'O tempo para pagar acabou. Escolha o horário de novo.',
-    pendingTitle: 'Aguardando confirmação do pagamento',
-    pendingDescription:
-      'No Pix, a confirmação pode levar alguns minutos depois que você pagar o QR Code.',
-    confirmedTitle: 'Reserva confirmada',
-    confirmedDescription: 'Você encontra os detalhes em Minhas reservas.',
-    delayed:
-      'A confirmação está demorando. Você pode fechar esta janela; a reserva aparece em Minhas reservas assim que o pagamento for confirmado.',
-    viewMyBookings: 'Ver minhas reservas',
-    menuItem: 'Minhas reservas',
     myBookingsTitle: 'Minhas reservas',
     detail: {
       bookingTitle: 'Minha reserva',
@@ -381,8 +343,6 @@ export const bookingsPtBR: BookingsTranslation = {
       openDetails: 'Abrir a reserva {{title}}',
     },
     loadMore: 'Carregar mais',
-    resultTitle: 'Pagamento da reserva',
-    resultLoading: 'Verificando o pagamento…',
   },
   partner: {
     sectionTitle: 'Reservas e horários',
@@ -495,7 +455,6 @@ export const bookingsPtBR: BookingsTranslation = {
     reschedule: 'Mudar horário',
     cancel: 'Cancelar horário',
     error: 'Não foi possível carregar as reservas do horário.',
-    empty: 'Nenhuma reserva neste horário.',
   },
   slots: {
     title: 'Horários',
@@ -560,9 +519,7 @@ export const bookingsPtBR: BookingsTranslation = {
     empty: 'Nenhuma reserva ainda.',
     participants_one: '{{count}} participante',
     participants_other: '{{count}} participantes',
-    markNoShow: 'Marcar não comparecimento',
     loadMore: 'Carregar mais',
-    loadError: 'Não foi possível carregar as reservas.',
   },
   bookingStatus: {
     pending_payment: 'Aguardando pagamento',
@@ -583,6 +540,7 @@ export const bookingsPtBR: BookingsTranslation = {
     INSUFFICIENT_CAPACITY: 'Não há vagas suficientes neste horário.',
     INVALID_TRANSITION: 'Esta mudança não é permitida agora.',
     LATE_PAYMENT_REJECTED: 'O pagamento chegou depois do prazo e será devolvido.',
+    PAYMENT_WINDOW_CLOSED: 'O tempo para pagar acabou. Reserve de novo.',
     LISTING_NOT_PUBLISHED: 'Publique o anúncio antes de pôr a oferta à venda.',
     VEHICLES_BELOW_BOOKED: 'Este dia já tem mais veículos reservados do que esse número.',
     DRIVER_LICENSE_REQUIRED: 'Confirme que quem vai dirigir tem CNH válida.',

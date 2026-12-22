@@ -9,6 +9,7 @@ import {
   type BookingCancellation,
   type BookingParticipant,
   canTransitionBooking,
+  wasBookingPaid,
 } from '../types/bookingTypes';
 import {
   canHoldAgain,
@@ -117,13 +118,10 @@ export class FirestoreCapacityStore {
     return { ...booking, slotId: result.slot.id };
   }
 
-  async confirmBookingAndCommitCapacity(
-    bookingId: string,
-    paymentIntentId: string
-  ): Promise<Booking> {
+  async confirmBookingAndCommitCapacity(bookingId: string): Promise<Booking> {
     return adminDb.runTransaction(async (tx) => {
       const booking = await readBooking(tx, bookingId);
-      if (booking.status === 'confirmed') return booking;
+      if (wasBookingPaid(booking)) return booking;
       const slot = await readSlot(tx, booking.slotId);
       const day = booking.fleet ? await readFleetDay(tx, booking.fleet.dayId) : null;
       const slotRef = adminDb.collection(SLOTS).doc(slot.id);
@@ -163,7 +161,6 @@ export class FirestoreCapacityStore {
         ...booking,
         status: 'confirmed',
         expiresAt: null,
-        paymentIntentId,
         updatedAt: nowIso(),
       };
       tx.set(

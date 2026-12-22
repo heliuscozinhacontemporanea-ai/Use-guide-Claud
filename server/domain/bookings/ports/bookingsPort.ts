@@ -76,8 +76,8 @@ export interface BookingsPort {
     booking: Booking,
     participants: BookingParticipant[]
   ): Promise<Booking>;
-  /** Idempotente: já confirmada devolve a atual. Pagamento que não pode ser aceito → LATE_PAYMENT_REJECTED. */
-  confirmBookingAndCommitCapacity(bookingId: string, paymentIntentId: string): Promise<Booking>;
+  /** Idempotente: a que já foi paga devolve a atual. Pagamento que não pode ser aceito → LATE_PAYMENT_REJECTED. */
+  confirmBookingAndCommitCapacity(bookingId: string): Promise<Booking>;
   /** Devolve as vagas (reservadas ou vendidas, conforme o status atual) e muda o status. */
   releaseCapacityAndSetStatus(params: {
     bookingId: string;

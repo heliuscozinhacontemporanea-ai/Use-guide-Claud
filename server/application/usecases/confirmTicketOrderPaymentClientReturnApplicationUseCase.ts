@@ -7,64 +7,55 @@ import {
   confirmTicketOrderPaymentUseCase,
   getTicketOrderUseCase,
   markTicketOrderPaymentFailedUseCase,
-  TicketingDomainError,
   type Ticket,
+  TicketingDomainError,
   type TicketOrder,
 } from '../../domain/ticketing';
-import { OrchestrationActor } from './orchestrationActor';
+import type { OrchestrationActor } from './orchestrationActor';
+import { toTicketPaymentMethod } from './purchases/paymentIntentFacts';
 
+type OrderWithTickets = { order: TicketOrder; tickets: Ticket[] };
+
+/**
+ * O app volta do pagamento e adianta a confirmação que o webhook faria. Só vale para o pagamento criado
+ * para este pedido, com o mesmo valor (D52); o que chegou depois do prazo é devolvido pelo webhook.
+ */
 export async function confirmTicketOrderPaymentClientReturnApplicationUseCase(
   actor: OrchestrationActor,
-  params: {
-    orderId: string;
-    paymentIntentId: string;
-  }
-): Promise<{
-  order: TicketOrder;
-  tickets: Ticket[];
-}> {
+  params: { orderId: string; paymentIntentId: string }
+): Promise<OrderWithTickets> {
   const { order } = await getTicketOrderUseCase(actor, params.orderId);
   if (order.buyerId !== actor.uid && actor.admin !== true) {
     throw new TicketingDomainError('FORBIDDEN', 'Acesso negado a este pedido.');
   }
-
-  if (order.status === 'paid') {
-    const fresh = await getTicketOrderUseCase(actor, order.id);
-    return {
-      order: fresh.order,
-      tickets: fresh.tickets,
-    };
+  if (!order.paymentIntentId || order.paymentIntentId !== params.paymentIntentId) {
+    throw new PaymentDomainError('FORBIDDEN', 'O pagamento não pertence ao pedido informado.', 403);
   }
 
-  const pi = await retrievePaymentIntentUseCase(params.paymentIntentId);
-  if (pi.metadata?.orderId && pi.metadata.orderId !== order.id) {
-    throw new PaymentDomainError('FORBIDDEN', 'PaymentIntent não pertence ao pedido informado.');
-  }
-
-  if (pi.status === 'succeeded') {
-    await updatePaymentTransactionStatusUseCase(pi.id, 'succeeded');
-    const confirmed = await confirmTicketOrderPaymentUseCase({
-      orderId: order.id,
-      paymentId: pi.id,
-      paymentIntentId: pi.id,
-    });
-    return {
-      order: confirmed.order,
-      tickets: confirmed.tickets,
-    };
-  }
-
-  if (pi.status === 'Canceled' || pi.status === 'canceled') {
-    await updatePaymentTransactionStatusUseCase(pi.id, 'canceled');
-    await markTicketOrderPaymentFailedUseCase({
-      orderId: order.id,
-      paymentIntentId: pi.id,
-    });
+  if (!order.paidAt) {
+    const pi = await retrievePaymentIntentUseCase(params.paymentIntentId);
+    if (pi.status === 'succeeded') {
+      await updatePaymentTransactionStatusUseCase(pi.id, 'succeeded');
+      try {
+        const { order: paid, tickets } = await confirmTicketOrderPaymentUseCase({
+          orderId: order.id,
+          paymentId: pi.id,
+          paymentIntentId: pi.id,
+          amountMinor: pi.amountMinor,
+          paymentMethod: toTicketPaymentMethod(pi.paymentMethodType),
+        });
+        return { order: paid, tickets };
+      } catch (error) {
+        const late =
+          error instanceof TicketingDomainError && error.code === 'LATE_PAYMENT_REJECTED';
+        if (!late) throw error;
+      }
+    } else if (pi.status === 'canceled') {
+      await updatePaymentTransactionStatusUseCase(pi.id, 'canceled');
+      await markTicketOrderPaymentFailedUseCase(order.id);
+    }
   }
 
   const current = await getTicketOrderUseCase(actor, order.id);
-  return {
-    order: current.order,
-    tickets: current.tickets,
-  };
+  return { order: current.order, tickets: current.tickets };
 }

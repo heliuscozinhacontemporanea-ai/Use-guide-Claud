@@ -86,6 +86,7 @@ describe('componentes de compra', () => {
         isAuthenticated
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
+        onViewPurchases={vi.fn()}
         renderPaymentElement={() => null}
       />
     );
@@ -117,6 +118,7 @@ describe('componentes de compra', () => {
         isAuthenticated
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
+        onViewPurchases={vi.fn()}
         renderPaymentElement={() => null}
       />
     );

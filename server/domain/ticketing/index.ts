@@ -102,6 +102,7 @@ export { listUserTicketOrdersUseCase } from './usecases/listUserTicketOrdersUseC
 export { listUserTicketsUseCase } from './usecases/listUserTicketsUseCase';
 export { markTicketOrderDisputedUseCase } from './usecases/markTicketOrderDisputedUseCase';
 export { markTicketOrderPaymentFailedUseCase } from './usecases/markTicketOrderPaymentFailedUseCase';
+export { registerTicketOrderPaymentUseCase } from './usecases/registerTicketOrderPaymentUseCase';
 export { moveOrderToOccurrenceUseCase } from './usecases/moveOrderToOccurrenceUseCase';
 export { previewCourtesyLinkUseCase } from './usecases/previewCourtesyLinkUseCase';
 export { previewTicketTransferLinkUseCase } from './usecases/previewTicketTransferLinkUseCase';

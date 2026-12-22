@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmTicketOrderPaymentClientReturnApplicationUseCase } from '../../../application/usecases/confirmTicketOrderPaymentClientReturnApplicationUseCase';
 import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../application/usecases/createTicketOrderPaymentIntentApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
+import { expireTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/expireTicketOrderApplicationUseCase';
+import { getTicketOrderPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase';
 import { OrderNotFoundError, TicketingDomainError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { TicketOrderPaymentController } from './ticketOrderPaymentController';
@@ -19,6 +21,13 @@ vi.mock(
 vi.mock('../../../application/usecases/processTicketRefundApplicationUseCase', () => ({
   processTicketRefundApplicationUseCase: vi.fn(),
 }));
+vi.mock('../../../application/usecases/purchases/expireTicketOrderApplicationUseCase', () => ({
+  expireTicketOrderApplicationUseCase: vi.fn(),
+}));
+vi.mock(
+  '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase',
+  () => ({ getTicketOrderPaymentStatusApplicationUseCase: vi.fn() })
+);
 
 function response() {
   const res = {
@@ -31,6 +40,10 @@ function response() {
     json(body: unknown) {
       res.body = body;
       return res;
+    },
+    headers: {} as Record<string, string>,
+    setHeader(name: string, value: string) {
+      res.headers[name] = value;
     },
   };
   return res;
@@ -49,10 +62,12 @@ const ACTOR = { uid: 'ana', admin: false, role: 'user', emailVerified: true };
 describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('sem login responde 401 nas três ações', async () => {
+  it('sem login responde 401 em todas as ações', async () => {
     for (const action of [
       TicketOrderPaymentController.createOrderPaymentIntent,
       TicketOrderPaymentController.confirmOrderPaymentReturn,
+      TicketOrderPaymentController.getPaymentStatus,
+      TicketOrderPaymentController.expireOrder,
       TicketOrderPaymentController.requestRefund,
     ]) {
       const res = response();
@@ -65,36 +80,19 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
     }
   });
 
-  it('pagar: usa a chave do app ou gera uma no servidor; preço nunca vem do corpo', async () => {
+  it('pagar: só o pedido da rota vale; preço ou chave no corpo são ignorados', async () => {
     vi.mocked(createTicketOrderPaymentIntentApplicationUseCase).mockResolvedValue({
       clientSecret: 'cs',
     } as never);
-    let res = response();
+    const res = response();
     await TicketOrderPaymentController.createOrderPaymentIntent(
-      buyer({ idempotencyKey: 'chave-1' }),
+      buyer({ totalMinor: 1, idempotencyKey: 'minha' }),
       res as unknown as Response
     );
     expect(createTicketOrderPaymentIntentApplicationUseCase).toHaveBeenLastCalledWith(ACTOR, {
       orderId: 'order-1',
-      idempotencyKey: 'chave-1',
     });
     expect(res.statusCode).toBe(200);
-
-    res = response();
-    await TicketOrderPaymentController.createOrderPaymentIntent(
-      buyer({}),
-      res as unknown as Response
-    );
-    const call = vi.mocked(createTicketOrderPaymentIntentApplicationUseCase).mock.lastCall;
-    expect(call?.[1].idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
-
-    res = response();
-    await TicketOrderPaymentController.createOrderPaymentIntent(
-      buyer({ totalMinor: 1 }),
-      res as unknown as Response
-    );
-    expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
   });
 
   it('confirmar o retorno exige o paymentIntentId', async () => {
@@ -110,7 +108,7 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
     } as never);
     res = response();
     await TicketOrderPaymentController.confirmOrderPaymentReturn(
-      buyer({}, { paymentIntentId: 'pi_123' }),
+      buyer({ paymentIntentId: 'pi_123' }),
       res as unknown as Response
     );
     expect(confirmTicketOrderPaymentClientReturnApplicationUseCase).toHaveBeenCalledWith(ACTOR, {
@@ -118,6 +116,38 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
       paymentIntentId: 'pi_123',
     });
     expect(res.statusCode).toBe(200);
+  });
+
+  it('situação do pagamento sai sem cache; pedido de outra pessoa responde 404', async () => {
+    vi.mocked(getTicketOrderPaymentStatusApplicationUseCase).mockResolvedValueOnce({
+      id: 'order-1',
+      outcome: 'declined',
+    } as never);
+    let res = response();
+    await TicketOrderPaymentController.getPaymentStatus(buyer(), res as unknown as Response);
+    expect(res).toMatchObject({
+      statusCode: 200,
+      body: { data: { outcome: 'declined' } },
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
+    expect(getTicketOrderPaymentStatusApplicationUseCase).toHaveBeenCalledWith(ACTOR, 'order-1');
+
+    vi.mocked(getTicketOrderPaymentStatusApplicationUseCase).mockRejectedValueOnce(
+      new OrderNotFoundError()
+    );
+    res = response();
+    await TicketOrderPaymentController.getPaymentStatus(buyer(), res as unknown as Response);
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('tempo encerrado: só quem comprou pede, pelo pedido da rota', async () => {
+    const res = response();
+    await TicketOrderPaymentController.expireOrder(
+      buyer({ orderId: 'outro' }),
+      res as unknown as Response
+    );
+    expect(res.statusCode).toBe(200);
+    expect(expireTicketOrderApplicationUseCase).toHaveBeenCalledWith(ACTOR, 'order-1');
   });
 
   it('reembolso: 201 na primeira vez, 200 quando repete a mesma chave', async () => {

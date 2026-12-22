@@ -2,6 +2,7 @@ import {
   getPromoCodeForCheckoutUseCase,
   releasePromoUseUseCase,
   reservePromoUseUseCase,
+  restorePromoUseUseCase,
 } from '../../../promotions';
 
 /** Cupom informado na compra que vale para o evento; lança o motivo quando não vale (B1). */
@@ -31,4 +32,18 @@ export async function withPromoUse<T>(
 /** Pedido que expira sem pagar devolve o uso do cupom (o limite conta compras). */
 export async function releaseOrderPromo(order: { promoRedemptionId?: string } | null) {
   if (order?.promoRedemptionId) await releasePromoUseUseCase(order.promoRedemptionId);
+}
+
+/**
+ * Pago depois do prazo: o cupom foi usado de verdade, então o uso devolvido volta a contar. Uma falha
+ * aqui não pode esconder do comprador um pedido que já foi pago.
+ */
+export async function restoreOrderPromo(order: { id: string; promoRedemptionId?: string }) {
+  if (!order.promoRedemptionId) return;
+  await restorePromoUseUseCase(order.promoRedemptionId).catch((error: unknown) => {
+    console.error({ domain: 'ticketing', operation: 'restoreOrderPromo' }, 'falhou', {
+      orderId: order.id,
+      message: error instanceof Error ? error.message : 'unknown',
+    });
+  });
 }

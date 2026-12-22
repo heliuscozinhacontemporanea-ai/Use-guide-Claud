@@ -224,6 +224,12 @@ export const notifyTypesEn: NotificationTypeTexts = {
     body: 'Payment for {{offer}} didn’t arrive in time, so the spot was released. You can buy again.',
     bodyGeneric: 'Payment didn’t arrive in time, so the spot was released. You can buy again.',
   },
+  purchase_late_refund: {
+    title: 'Your payment arrived too late',
+    body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
+    bodyGeneric:
+      'A refund of {{amount}} has been requested and will go back to the same payment method.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
     body: '{{event}}, {{date}}. Your ticket code appears from midnight.',

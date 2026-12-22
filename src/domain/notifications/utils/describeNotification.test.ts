@@ -101,6 +101,20 @@ describe('describeNotification', () => {
     expect(gate.body).toContain('L’accueil ouvre à 21:00');
   });
 
+  it('devolução de um pagamento fora do prazo mostra o valor no idioma da pessoa', async () => {
+    const late = {
+      ...base,
+      type: 'purchase_late_refund',
+      params: { offer: 'Luau', amountMinor: 10600 },
+    };
+    const describeIn = async (locale: 'pt-BR' | 'en') => {
+      await i18n.changeLanguage(locale);
+      return describeNotification(late, i18n.t.bind(i18n), locale).body;
+    };
+    expect(await describeIn('en')).toMatch(/R\$\s?106\.00/);
+    expect(await describeIn('pt-BR')).toMatch(/R\$\s?106,00/);
+  });
+
   it('tipo desconhecido não quebra a lista', () => {
     const item = describeNotification({ ...base, type: 'novo_tipo' }, i18n.t.bind(i18n), 'pt-BR');
     expect(item).toMatchObject({ title: 'Notificações', body: '' });

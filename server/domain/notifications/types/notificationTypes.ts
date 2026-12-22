@@ -6,6 +6,7 @@ export const NOTIFICATION_TYPES = {
   purchase_ticket_paid: 'purchases',
   purchase_booking_paid: 'purchases',
   purchase_expired: 'purchases',
+  purchase_late_refund: 'purchases',
   ticket_reminder_day: 'tickets',
   ticket_reminder_soon: 'tickets',
   booking_reminder_day: 'bookings',

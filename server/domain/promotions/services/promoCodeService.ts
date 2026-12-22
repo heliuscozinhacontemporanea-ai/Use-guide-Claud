@@ -135,4 +135,9 @@ export class PromoCodeService {
   releaseUse(redemptionId: string, now = new Date()): Promise<void> {
     return this.port.releaseUse(redemptionId, now.toISOString());
   }
+
+  /** Compra paga depois do prazo: o uso devolvido na expiração volta a contar. Repetir não muda nada. */
+  restoreUse(redemptionId: string, now = new Date()): Promise<void> {
+    return this.port.restoreUse(redemptionId, now.toISOString());
+  }
 }

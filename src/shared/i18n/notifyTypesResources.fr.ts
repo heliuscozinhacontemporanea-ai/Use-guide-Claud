@@ -232,6 +232,12 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Le paiement n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',
   },
+  purchase_late_refund: {
+    title: 'Le paiement est arrivé après le délai',
+    body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
+    bodyGeneric:
+      'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
+  },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
     body: '{{event}}, {{date}}. Le code du billet apparaît à partir de minuit.',

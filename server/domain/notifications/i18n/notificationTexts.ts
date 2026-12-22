@@ -231,6 +231,11 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: 'O pagamento de {{offer}} não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
     bodyGeneric: 'O pagamento não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
   },
+  purchase_late_refund: {
+    title: 'O pagamento chegou depois do prazo',
+    body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
+    bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código do ingresso aparece a partir da meia-noite.',
@@ -494,6 +499,12 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     title: 'Purchase not completed',
     body: 'Payment for {{offer}} didn’t arrive in time, so the spot was released. You can buy again.',
     bodyGeneric: 'Payment didn’t arrive in time, so the spot was released. You can buy again.',
+  },
+  purchase_late_refund: {
+    title: 'Your payment arrived too late',
+    body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
+    bodyGeneric:
+      'A refund of {{amount}} has been requested and will go back to the same payment method.',
   },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
@@ -766,6 +777,12 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Le paiement de {{offer}} n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',
     bodyGeneric:
       'Le paiement n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',
+  },
+  purchase_late_refund: {
+    title: 'Le paiement est arrivé après le délai',
+    body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
+    bodyGeneric:
+      'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',

@@ -11,7 +11,6 @@ export const bookingsFr: BookingsTranslation = {
     situation: 'Statut',
     paid: 'Payé',
     buyerButton: 'WhatsApp du client',
-    buyerAria: 'WhatsApp de {{name}}',
     noPhone: 'Aucun téléphone pour cette réservation.',
     toBuyer:
       'Bonjour {{name}} ! Ici {{title}}, au sujet de votre réservation {{code}} sur Use Guide pour le {{when}}.',
@@ -24,11 +23,7 @@ export const bookingsFr: BookingsTranslation = {
     afterBooking: 'Après la réservation, vous contactez le partenaire depuis votre commande.',
   },
   buyer: {
-    panelTitle: 'Réserver',
     loading: 'Chargement des disponibilités…',
-    loadError: 'Impossible de charger les disponibilités.',
-    retry: 'Réessayer',
-    duration: 'Durée : {{minutes}} min',
     choose: 'Choisissez',
     today: 'Aujourd’hui',
     tomorrow: 'Demain',
@@ -50,8 +45,6 @@ export const bookingsFr: BookingsTranslation = {
     refundedAmount: 'Remboursé {{amount}}',
     chooseSlot: 'Choisissez un créneau',
     noSlots: 'Aucun créneau disponible dans les 30 prochains jours.',
-    spotsLeft_one: '{{count}} place',
-    spotsLeft_other: '{{count}} places',
     soldOut: 'Complet',
     quantityLegend: 'Participants',
     increase: 'Ajouter {{label}}',
@@ -65,18 +58,7 @@ export const bookingsFr: BookingsTranslation = {
     back: 'Retour',
     loginRequired: 'Connectez-vous pour réserver.',
     login: 'Se connecter',
-    payButton: 'Payer {{amount}}',
     expiresIn: 'Places bloquées pendant {{time}}.',
-    expired: 'Le délai de paiement est écoulé. Choisissez à nouveau le créneau.',
-    pendingTitle: 'En attente de la confirmation du paiement',
-    pendingDescription:
-      'Avec Pix, la confirmation peut prendre quelques minutes après le paiement du QR code.',
-    confirmedTitle: 'Réservation confirmée',
-    confirmedDescription: 'Retrouvez les détails dans Mes réservations.',
-    delayed:
-      'La confirmation prend du temps. Vous pouvez fermer cette fenêtre ; la réservation apparaîtra dans Mes réservations dès que le paiement sera confirmé.',
-    viewMyBookings: 'Voir mes réservations',
-    menuItem: 'Mes réservations',
     myBookingsTitle: 'Mes réservations',
     detail: {
       bookingTitle: 'Ma réservation',
@@ -90,8 +72,6 @@ export const bookingsFr: BookingsTranslation = {
       openDetails: 'Ouvrir la réservation {{title}}',
     },
     loadMore: 'Charger plus',
-    resultTitle: 'Paiement de la réservation',
-    resultLoading: 'Vérification du paiement…',
   },
   partner: {
     sectionTitle: 'Réservations et créneaux',
@@ -206,7 +186,6 @@ export const bookingsFr: BookingsTranslation = {
     reschedule: 'Changer l’horaire',
     cancel: 'Annuler le créneau',
     error: 'Impossible de charger les réservations de ce créneau.',
-    empty: 'Aucune réservation sur ce créneau.',
   },
   slots: {
     title: 'Créneaux',
@@ -272,9 +251,7 @@ export const bookingsFr: BookingsTranslation = {
     empty: 'Aucune réservation pour l’instant.',
     participants_one: '{{count}} participant',
     participants_other: '{{count}} participants',
-    markNoShow: 'Marquer comme absent',
     loadMore: 'Charger plus',
-    loadError: 'Impossible de charger les réservations.',
   },
   bookingStatus: {
     pending_payment: 'En attente de paiement',
@@ -295,6 +272,7 @@ export const bookingsFr: BookingsTranslation = {
     INSUFFICIENT_CAPACITY: 'Il ne reste pas assez de places pour ce créneau.',
     INVALID_TRANSITION: 'Ce changement n’est pas autorisé pour le moment.',
     LATE_PAYMENT_REJECTED: 'Le paiement est arrivé après le délai et sera remboursé.',
+    PAYMENT_WINDOW_CLOSED: 'Le délai de paiement est écoulé. Réservez à nouveau.',
     LISTING_NOT_PUBLISHED: 'Publiez l’annonce avant de mettre l’offre en vente.',
     VEHICLES_BELOW_BOOKED: 'Ce jour compte déjà plus de véhicules réservés que ce nombre.',
     DRIVER_LICENSE_REQUIRED: 'Confirmez que la personne qui conduit a un permis valide.',

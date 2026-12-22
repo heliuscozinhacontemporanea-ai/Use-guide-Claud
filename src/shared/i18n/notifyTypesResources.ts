@@ -228,6 +228,11 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     body: 'O pagamento de {{offer}} não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
     bodyGeneric: 'O pagamento não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
   },
+  purchase_late_refund: {
+    title: 'O pagamento chegou depois do prazo',
+    body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
+    bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código do ingresso aparece a partir da meia-noite.',

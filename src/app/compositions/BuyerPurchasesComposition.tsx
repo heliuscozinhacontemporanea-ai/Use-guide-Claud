@@ -6,10 +6,12 @@ import { TicketPurchaseDetails, useTicketPurchases } from '../../domain/ticketin
 import { PurchaseHistoryView } from '../../ui/components/purchases/PurchaseHistoryView';
 import type { PurchaseEntry } from '../../ui/components/purchases/purchaseEntry';
 import { BUTTON_SECONDARY } from '../../ui/styles/controls';
+import { renderBookingPayment } from './renderBookingPayment';
 
 interface BuyerPurchasesCompositionProps {
   onOpenTickets: () => void;
   onOpenBookings: () => void;
+  onOpenListing: (item: { id: string; category: string }) => void;
 }
 
 /**
@@ -24,7 +26,11 @@ export function BuyerPurchasesComposition(props: BuyerPurchasesCompositionProps)
   );
 }
 
-function BuyerPurchases({ onOpenTickets, onOpenBookings }: BuyerPurchasesCompositionProps) {
+function BuyerPurchases({
+  onOpenTickets,
+  onOpenBookings,
+  onOpenListing,
+}: BuyerPurchasesCompositionProps) {
   const { t } = useTranslation();
   const tickets = useTicketPurchases();
   const bookings = useBookingPurchases();
@@ -67,6 +73,7 @@ function BuyerPurchases({ onOpenTickets, onOpenBookings }: BuyerPurchasesComposi
         orderId={idOf('ticket:')}
         onClose={close}
         onViewTickets={onOpenTickets}
+        onOpenEvent={(id) => onOpenListing({ id, category: 'event' })}
         renderClaimAction={(sale) => <SaleClaimAction sale={sale} />}
       />
       <BookingPurchaseDetails
@@ -74,6 +81,8 @@ function BuyerPurchases({ onOpenTickets, onOpenBookings }: BuyerPurchasesComposi
         bookingId={idOf('booking:')}
         onClose={close}
         onViewBooking={onOpenBookings}
+        onOpenListing={(id) => onOpenListing({ id, category: 'item' })}
+        renderPaymentElement={renderBookingPayment}
         onNotice={setNotice}
         renderClaimAction={(sale) => <SaleClaimAction sale={sale} />}
       />

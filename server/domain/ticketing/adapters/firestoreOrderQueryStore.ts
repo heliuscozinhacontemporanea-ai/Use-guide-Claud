@@ -3,7 +3,14 @@ import {
   TicketOrderItemPersistenceMapper,
   TicketOrderPersistenceMapper,
 } from '../dtos/ticketingPersistenceMappers';
-import type { TicketOrder, TicketOrderItem, TicketOrderStatus } from '../types/ticketingTypes';
+import { OrderNotFoundError } from '../errors/ticketingDomainError';
+import {
+  canTransitionOrderStatus,
+  OPEN_ORDER_STATUSES,
+  type TicketOrder,
+  type TicketOrderItem,
+  type TicketOrderStatus,
+} from '../types/ticketingTypes';
 
 /** Leitura e status dos pedidos. Coleções só de backend; o cliente lê pela API (§6.2). */
 export class FirestoreOrderQueryStore {
@@ -80,7 +87,7 @@ export class FirestoreOrderQueryStore {
   async listExpiredPendingOrders(nowIso: string): Promise<TicketOrder[]> {
     const snap = await adminDb
       .collection('ticketOrders')
-      .where('status', '==', 'pending_payment')
+      .where('status', 'in', [...OPEN_ORDER_STATUSES])
       .get();
     const nowMs = new Date(nowIso).getTime();
     return snap.docs
@@ -90,23 +97,26 @@ export class FirestoreOrderQueryStore {
       .filter((o) => o.expiresAt && new Date(o.expiresAt).getTime() <= nowMs);
   }
 
-  async updateOrderStatus(
-    orderId: string,
-    status: TicketOrderStatus,
-    extra?: Partial<TicketOrder>
-  ): Promise<TicketOrder> {
+  async setOrderPaymentIntent(orderId: string, paymentIntentId: string): Promise<void> {
+    await adminDb
+      .collection('ticketOrders')
+      .doc(orderId)
+      .update({ paymentIntentId, updatedAt: new Date().toISOString() });
+  }
+
+  async transitionOrderStatus(orderId: string, status: TicketOrderStatus): Promise<TicketOrder> {
     const ref = adminDb.collection('ticketOrders').doc(orderId);
-    const payload: Record<string, unknown> = {
-      ...(extra || {}),
-      status,
-      updatedAt: new Date().toISOString(),
-    };
-    delete payload.id;
-    await ref.update(payload);
-    const snap = await ref.get();
-    return TicketOrderPersistenceMapper.toDomain(
-      snap.id,
-      (snap.data() || {}) as Record<string, unknown>
-    );
+    return adminDb.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new OrderNotFoundError();
+      const order = TicketOrderPersistenceMapper.toDomain(
+        snap.id,
+        (snap.data() || {}) as Record<string, unknown>
+      );
+      if (order.status === status || !canTransitionOrderStatus(order.status, status)) return order;
+      const updatedAt = new Date().toISOString();
+      tx.update(ref, { status, updatedAt });
+      return { ...order, status, updatedAt };
+    });
   }
 }

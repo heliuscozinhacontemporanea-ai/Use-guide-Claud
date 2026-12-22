@@ -73,10 +73,7 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
                 email: index === 0 ? buyer.email : '',
               };
               return (
-                <fieldset
-                  key={key}
-                  className="p-3 rounded-control bg-surface border border-line"
-                >
+                <fieldset key={key} className="p-3 rounded-control bg-surface border border-line">
                   <legend className="px-1 text-meta font-semibold text-ink">
                     {t('ticketCheckout.holders.label', {
                       number: index + 1,

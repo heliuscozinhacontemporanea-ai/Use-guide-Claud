@@ -22,19 +22,14 @@ export interface TicketWalletTranslation {
   holderLine: string;
   code: { label: string; hint: string; warning: string; notYet: string };
   order: string;
-  ticketCount_one: string;
-  ticketCount_other: string;
   actions: { showQr: string; transfer: string; return: string };
   swap: { action: string; title: string; message: string; confirm: string };
   ticketStatus: Record<TicketStatusKey, string>;
-  resume: { title: string; close: string };
   feedback: {
     qrSwapped: string;
     refundRequested: string;
-    alreadyPaid: string;
-    paid: string;
   };
-  errors: { qr: string; qrSwap: string; refund: string; resume: string };
+  errors: { qr: string; qrSwap: string; refund: string };
 }
 
 export const ticketWalletPtBR: TicketWalletTranslation = {
@@ -55,8 +50,6 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
     notYet: 'O código aparece no dia do evento, a partir de {{date}}.',
   },
   order: 'Pedido #{{id}}',
-  ticketCount_one: '{{count}} ingresso',
-  ticketCount_other: '{{count}} ingressos',
   actions: {
     showQr: 'Ver QR',
     transfer: 'Transferir',
@@ -80,17 +73,13 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
     void: 'Inválido',
     expired: 'Expirado',
   },
-  resume: { title: 'Concluir pagamento do pedido #{{id}}', close: 'Fechar' },
   feedback: {
     qrSwapped: 'QR Code trocado. O anterior e o código antigo não valem mais.',
     refundRequested: 'Ingresso devolvido. O reembolso volta para o mesmo meio de pagamento.',
-    alreadyPaid: 'Seu pagamento já estava confirmado. Ingressos atualizados.',
-    paid: 'Pagamento confirmado e ingressos emitidos.',
   },
   errors: {
     qr: 'Não foi possível gerar o QR Code.',
     qrSwap: 'Não foi possível trocar o QR Code.',
     refund: 'Não foi possível devolver o ingresso. Tente de novo.',
-    resume: 'Não foi possível retomar o pagamento deste pedido.',
   },
 };

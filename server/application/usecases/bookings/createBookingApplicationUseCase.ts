@@ -4,13 +4,11 @@ import {
   cancelPendingBookingUseCase,
   createPendingBookingUseCase,
 } from '../../../domain/bookings';
-import { assertListingCanSellUseCase } from '../../../domain/partners';
-import { createMarketplacePaymentIntentUseCase } from '../../../domain/payment';
 import {
   PlatformFeeConfigError,
   resolvePlatformFeeConfig,
 } from '../../../shared/kernel/platformFees';
-import { isPartnerSuspended } from '../isPartnerSuspended';
+import { startBookingPayment } from './startBookingPayment';
 
 export interface BookingBuyer {
   uid: string;
@@ -55,30 +53,11 @@ export async function createBookingApplicationUseCase(
   );
 
   try {
-    if (await isPartnerSuspended(booking.sellerPartnerId)) {
-      throw new BookingDomainError(
-        'PARTNER_SUSPENDED',
-        'Este parceiro não está aceitando reservas no momento.'
-      );
-    }
-    // Rechecado na compra: a verificação pode ter sido revista depois de a oferta ser publicada.
-    const { accountKey } = await assertListingCanSellUseCase(booking.guideItemId);
-    const payment = await createMarketplacePaymentIntentUseCase({
-      referenceType: 'booking',
-      referenceId: booking.id,
-      buyerId: buyer.uid,
-      sellerPartnerId: booking.sellerPartnerId,
-      sellerAccountKey: accountKey,
-      description: `Use Guide — ${booking.offerSnapshot.title}`,
-      serviceStartsAt: booking.offerSnapshot.startsAt,
-      totalMinor: booking.totalMinor,
-      platformFeeMinor: booking.platformFeeMinor,
-      idempotencyKey: `pi_booking_${booking.id}`,
-    });
+    const { clientSecret } = await startBookingPayment(booking);
     return {
       bookingId: booking.id,
       status: booking.status,
-      clientSecret: payment.clientSecret,
+      clientSecret,
       totalMinor: booking.totalMinor,
       expiresAt: booking.expiresAt,
     };

@@ -17,9 +17,7 @@ export const ticketWalletFr: TicketWalletTranslation = {
       'Ne communiquez jamais le code par téléphone ou par message. Personne chez Use Guide ne vous le demande.',
     notYet: 'Le code apparaît le jour de l’événement, à partir de {{date}}.',
   },
-  order: 'Commande n° {{id}}',
-  ticketCount_one: '{{count}} billet',
-  ticketCount_other: '{{count}} billets',
+  order: 'Commande n° {{id}}',
   actions: {
     showQr: 'Voir le QR',
     transfer: 'Transférer',
@@ -43,17 +41,13 @@ export const ticketWalletFr: TicketWalletTranslation = {
     void: 'Invalide',
     expired: 'Expiré',
   },
-  resume: { title: 'Finaliser le paiement de la commande n° {{id}}', close: 'Fermer' },
   feedback: {
     qrSwapped: 'QR code remplacé. L’ancien et l’ancien code ne sont plus valables.',
     refundRequested: 'Billet rendu. Le remboursement revient sur le même moyen de paiement.',
-    alreadyPaid: 'Votre paiement était déjà confirmé. Billets mis à jour.',
-    paid: 'Paiement confirmé et billets émis.',
   },
   errors: {
     qr: 'Impossible de générer le QR code.',
     qrSwap: 'Impossible de remplacer le QR code.',
     refund: 'Impossible de rendre le billet. Réessayez.',
-    resume: 'Impossible de reprendre le paiement de cette commande.',
   },
 };

@@ -1,7 +1,8 @@
 import { Compass, Ticket } from 'lucide-react';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatBusinessDate, formatBusinessDay } from '../../../shared/utils/businessDateTime';
+import { formatBusinessDay } from '../../../shared/utils/businessDateTime';
+import { holdUntil } from '../../../shared/utils/holdUntil';
 import type { PurchaseEntry } from '../../../ui/components/purchases/purchaseEntry';
 import type { StatusTone } from '../../../ui/components/StatusText';
 import type { BookingSummary } from '../types/bookings';
@@ -23,6 +24,7 @@ const DONE_STATUS: Partial<Record<BookingSummary['status'], { tone: StatusTone; 
 export function useBookingPurchases() {
   const { t, i18n } = useTranslation();
   const bookings = useMyBookings();
+  const [payingBookingId, setPayingBookingId] = useState<string | null>(null);
   const now = new Date();
 
   const statusOf = (booking: BookingSummary): { tone: StatusTone; text: string } => {
@@ -33,7 +35,15 @@ export function useBookingPurchases() {
         tone: 'warn',
         text: booking.expiresAt
           ? t('purchases.status.awaitingPayment', {
-              time: formatBusinessDate(booking.expiresAt, i18n.language, { timeStyle: 'short' }),
+              time: holdUntil(
+                t,
+                {
+                  expiresAt: booking.expiresAt,
+                  timeZone: booking.offer.timeZone,
+                  city: booking.offer.city,
+                },
+                i18n.language
+              ),
             })
           : t('purchases.status.awaitingPaymentNoTime'),
       };
@@ -74,10 +84,18 @@ export function useBookingPurchases() {
       amountMinor: booking.totalMinor,
       struck: section === 'canceled',
       status: statusOf(booking),
+      quickAction: isBookingAwaitingPayment(booking, now)
+        ? { label: t('purchases.pay'), onClick: () => setPayingBookingId(booking.id) }
+        : undefined,
     };
   };
 
-  return { ...bookings, entries: bookings.data.map(entryOf) };
+  return {
+    ...bookings,
+    payingBookingId,
+    setPayingBookingId,
+    entries: bookings.data.map(entryOf),
+  };
 }
 
 export type BookingPurchasesSource = ReturnType<typeof useBookingPurchases>;

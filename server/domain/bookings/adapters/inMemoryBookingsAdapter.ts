@@ -12,6 +12,7 @@ import {
   canTransitionBooking,
   type Page,
   type PublicBookableOffer,
+  wasBookingPaid,
 } from '../types/bookingTypes';
 import type { FleetDay } from '../types/fleetTypes';
 import {
@@ -211,10 +212,10 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     return booking;
   }
 
-  async confirmBookingAndCommitCapacity(bookingId: string, paymentIntentId: string) {
+  async confirmBookingAndCommitCapacity(bookingId: string) {
     const booking = this.bookings.get(bookingId);
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
-    if (booking.status === 'confirmed') return booking;
+    if (wasBookingPaid(booking)) return booking;
     const slot = this.slots.get(booking.slotId);
     if (!slot) throw new BookingDomainError('NOT_FOUND', 'Horário não encontrado.');
     if (booking.status === 'pending_payment') {
@@ -240,7 +241,6 @@ export class InMemoryBookingsAdapter implements BookingsPort {
       ...booking,
       status: 'confirmed',
       expiresAt: null,
-      paymentIntentId,
     };
     this.bookings.set(bookingId, confirmed);
     return confirmed;

@@ -7,7 +7,7 @@ export interface PurchasesTranslation {
   tabs: { done: string; pending: string; pendingCount: string; canceled: string };
   empty: { done: string; pending: string; canceled: string };
   loading: string;
-  service: { event: string; tour: string; private_entry: string };
+  service: { event: string; tour: string; private_entry: string; rental: string; transfer: string };
   status: {
     paid: string;
     partiallyRefunded: string;
@@ -24,7 +24,6 @@ export interface PurchasesTranslation {
   pay: string;
   receipt: {
     boughtAt: string;
-    serviceAt: string;
     tickets_one: string;
     tickets_other: string;
     participants_one: string;
@@ -55,7 +54,6 @@ export interface PurchasesTranslation {
     keep: string;
   };
   feedback: { canceled: string };
-  errors: { cancel: string };
 }
 
 export const purchasesPtBR: PurchasesTranslation = {
@@ -78,6 +76,8 @@ export const purchasesPtBR: PurchasesTranslation = {
     event: 'Evento em {{date}}',
     tour: 'Passeio em {{date}}',
     private_entry: 'Entrada em {{date}}',
+    rental: 'Aluguel em {{date}}',
+    transfer: 'Translado em {{date}}',
   },
   status: {
     paid: 'Pago',
@@ -95,7 +95,6 @@ export const purchasesPtBR: PurchasesTranslation = {
   pay: 'Pagar',
   receipt: {
     boughtAt: '#{{code}} · comprado em {{date}}',
-    serviceAt: '{{place}} · {{date}}',
     tickets_one: '{{count}} ingresso',
     tickets_other: '{{count}} ingressos',
     participants_one: '{{count}} participante',
@@ -133,5 +132,4 @@ export const purchasesPtBR: PurchasesTranslation = {
   feedback: {
     canceled: 'Compra cancelada. O reembolso volta para o mesmo meio de pagamento.',
   },
-  errors: { cancel: 'Não foi possível cancelar a compra. Tente de novo.' },
 };

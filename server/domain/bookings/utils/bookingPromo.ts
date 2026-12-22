@@ -3,6 +3,7 @@ import {
   getPromoCodeForCheckoutUseCase,
   releasePromoUseUseCase,
   reservePromoUseUseCase,
+  restorePromoUseUseCase,
 } from '../../promotions';
 import {
   bookingPlatformFeeMinor,
@@ -67,4 +68,18 @@ export async function withBookingPromoUse<T>(
 /** Reserva que expira ou é desfeita sem pagamento devolve o uso do cupom. */
 export async function releaseBookingPromo(booking: { promoRedemptionId?: string }) {
   if (booking.promoRedemptionId) await releasePromoUseUseCase(booking.promoRedemptionId);
+}
+
+/**
+ * Paga depois do prazo: o uso devolvido volta a contar. Uma falha aqui não pode esconder do comprador
+ * uma reserva que já foi paga.
+ */
+export async function restoreBookingPromo(booking: { id: string; promoRedemptionId?: string }) {
+  if (!booking.promoRedemptionId) return;
+  await restorePromoUseUseCase(booking.promoRedemptionId).catch((error: unknown) => {
+    console.error({ domain: 'bookings', operation: 'restoreBookingPromo' }, 'falhou', {
+      bookingId: booking.id,
+      message: error instanceof Error ? error.message : 'unknown',
+    });
+  });
 }

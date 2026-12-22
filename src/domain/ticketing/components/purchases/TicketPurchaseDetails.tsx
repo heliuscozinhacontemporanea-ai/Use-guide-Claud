@@ -16,7 +16,7 @@ import { ORDER_CODE_LENGTH, type TicketPurchasesSource } from '../../hooks/useTi
 import type { TicketOrder } from '../../types/ticketing';
 import { isOrderPayable } from '../../utils/ticketPurchaseSection';
 import { canRequestRefund, previewOrderRefund } from '../../utils/ticketWalletRules';
-import { ResumePaymentCard } from '../wallet/ResumePaymentCard';
+import { TicketPaymentOutcome } from '../checkout/TicketPaymentOutcome';
 
 /** Venda que o comprador pode reclamar; o formato é o de `ClaimableSale` do payment. */
 export interface TicketOrderClaimSale {
@@ -44,6 +44,7 @@ interface TicketPurchaseDetailsProps {
   orderId: string | null;
   onClose: () => void;
   onViewTickets: () => void;
+  onOpenEvent: (eventId: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
 }
@@ -57,6 +58,7 @@ export function TicketPurchaseDetails({
   orderId,
   onClose,
   onViewTickets,
+  onOpenEvent,
   renderClaimAction,
 }: TicketPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -65,6 +67,11 @@ export function TicketPurchaseDetails({
   const order = orders.find((candidate) => candidate.id === orderId) ?? null;
   const now = new Date();
   const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
+
+  const closePayment = () => {
+    source.setPayingOrderId(null);
+    void source.reload();
+  };
 
   const askCancel = (target: TicketOrder) => {
     // Só para mostrar antes de confirmar; o valor devolvido é decidido pelo backend.
@@ -145,7 +152,7 @@ export function TicketPurchaseDetails({
           </TextButton>
         </div>
       ) : (
-        <p className="text-[13px] text-ink/70 text-center">
+        <p className="text-meta text-ink-muted text-center">
           {t('purchases.receipt.cancelEndedTickets')}
         </p>
       );
@@ -199,7 +206,7 @@ export function TicketPurchaseDetails({
                 label: t('purchases.pay'),
                 onClick: () => {
                   onClose();
-                  void actions.resumePayment(order);
+                  source.setPayingOrderId(order.id);
                 },
               }
             : PAID.has(order.status) && ticketCount > 0
@@ -213,15 +220,17 @@ export function TicketPurchaseDetails({
 
   return (
     <>
-      {actions.resumingOrder && (
-        <ResumePaymentCard
-          resuming={actions.resumingOrder}
-          onClose={() => actions.setResumingOrder(null)}
-          onError={(message) => actions.setFeedback({ type: 'error', message })}
-          onPaid={async () => {
-            actions.setResumingOrder(null);
-            await source.reload();
-            actions.setFeedback({ type: 'success', message: t('ticketWallet.feedback.paid') });
+      {source.payingOrderId && (
+        <TicketPaymentOutcome
+          key={source.payingOrderId}
+          orderId={source.payingOrderId}
+          startPaying
+          actions={{
+            viewPurchase: onViewTickets,
+            viewPurchases: closePayment,
+            openListing: onOpenEvent,
+            chooseAgain: onOpenEvent,
+            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
           }}
         />
       )}

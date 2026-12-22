@@ -1,6 +1,7 @@
 import { getEventListingByIdUseCase, getEventOccurrenceByIdUseCase } from '../../../events';
 import { TicketingDomainError } from '../../errors/ticketingDomainError';
 import type { TicketingPort } from '../../ports/ticketingPort';
+import { isOpenOrderStatus } from '../../types/ticketingTypes';
 
 /** Sessão aberta para venda: evento publicado e dentro da janela de vendas. */
 export async function loadOccurrenceOnSale(occurrenceId: string, nowMs: number) {
@@ -49,7 +50,7 @@ export async function assertBuyerWithinTicketLimit(
   const activePendingOrders = occurrenceOrders.filter(
     (o) =>
       o.buyerId === buyerUid &&
-      (o.status === 'pending_payment' || o.status === 'payment_processing') &&
+      isOpenOrderStatus(o.status) &&
       (!o.expiresAt || new Date(o.expiresAt).getTime() > nowMs)
   );
   let activeReservedOrderTicketsCount = 0;

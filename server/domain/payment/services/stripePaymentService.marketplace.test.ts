@@ -19,9 +19,13 @@ function setup(existingTx: unknown = null) {
   const repo = {
     getTransactionByIdempotencyKey: vi.fn().mockResolvedValue(existingTx),
     saveTransactionRecord: vi.fn().mockResolvedValue({ id: 'pi_1' }),
-    getTransaction: vi
-      .fn()
-      .mockResolvedValue({ id: 'pi_1', referenceType: 'booking', referenceId: 'bk_1' }),
+    getTransaction: vi.fn().mockResolvedValue({
+      id: 'pi_1',
+      referenceType: 'booking',
+      referenceId: 'bk_1',
+      status: 'pending',
+    }),
+    updateTransactionStatus: vi.fn().mockResolvedValue(true),
   } as unknown as TransactionRepositoryPort;
   return {
     service: new StripePaymentService(gateway, repo, accounts, () => NOW),
@@ -123,6 +127,42 @@ describe('StripePaymentService — vendas de marketplace', () => {
     await expect(service.getPaymentReference('pi_1')).resolves.toEqual({
       referenceType: 'booking',
       referenceId: 'bk_1',
+      status: 'pending',
     });
+  });
+
+  it('o Pix vence junto com a reserva; faltando menos de 1 minuto, só cartão (D52)', async () => {
+    const { service, gateway } = setup();
+    await service.createMarketplacePaymentIntent({
+      ...PARAMS,
+      payBy: '2026-10-25T12:15:00.000Z',
+    });
+    expect(gateway.createPaymentIntent).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        paymentMethodTypes: ['card', 'pix'],
+        pixExpiresAt: '2026-10-25T12:15:00.000Z',
+      })
+    );
+    await service.createMarketplacePaymentIntent({
+      ...PARAMS,
+      payBy: '2026-10-25T12:00:59.000Z',
+    });
+    expect(gateway.createPaymentIntent).toHaveBeenLastCalledWith(
+      expect.objectContaining({ paymentMethodTypes: ['card'] })
+    );
+  });
+
+  it.each([
+    ['succeeded', 'failed', false],
+    ['refund_requested', 'succeeded', false],
+    ['refunded', 'refund_requested', false],
+    ['failed', 'succeeded', true],
+    ['succeeded', 'refund_requested', true],
+    ['disputed', 'refunded', true],
+  ])('de %s para %s: muda = %s (os eventos chegam fora de ordem)', async (from, to, changes) => {
+    const { service, repo } = setup();
+    vi.mocked(repo.getTransaction).mockResolvedValue({ id: 'pi_1', status: from } as never);
+    await service.updateTransactionStatus('pi_1', to);
+    expect(vi.mocked(repo.updateTransactionStatus).mock.calls.length > 0).toBe(changes);
   });
 });

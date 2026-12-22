@@ -7,6 +7,7 @@ import { BookingArrivalService } from './services/bookingArrivalService';
 import { BookingCheckInService } from './services/bookingCheckInService';
 import { BookingEntryService } from './services/bookingEntryService';
 import { BookingParticipantService } from './services/bookingParticipantService';
+import { BookingPaymentService } from './services/bookingPaymentService';
 import { BookingPrivacyService } from './services/bookingPrivacyService';
 import { BookingService } from './services/bookingService';
 import { BookingServiceProofService } from './services/bookingServiceProofService';
@@ -21,6 +22,7 @@ let slotService: SlotService | null = null;
 let fleetService: FleetService | null = null;
 let offerPlaceService: OfferPlaceService | null = null;
 let bookingService: BookingService | null = null;
+let paymentService: BookingPaymentService | null = null;
 let checkInService: BookingCheckInService | null = null;
 let serviceProofService: BookingServiceProofService | null = null;
 let privacyService: BookingPrivacyService | null = null;
@@ -62,6 +64,11 @@ export function getOfferPlaceService(): OfferPlaceService {
 export function getBookingService(): BookingService {
   bookingService ??= new BookingService(getPort(), new GuideBookableItemLookupAdapter());
   return bookingService;
+}
+
+export function getBookingPaymentService(): BookingPaymentService {
+  paymentService ??= new BookingPaymentService(getPort());
+  return paymentService;
 }
 
 export function getBookingCheckInService(): BookingCheckInService {

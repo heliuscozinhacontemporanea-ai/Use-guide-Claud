@@ -3,6 +3,7 @@ import {
   type FirebaseApiFetchOptions,
   firebaseApiFetch,
 } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
+import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type {
   CreateOrderPaymentIntentResult,
   CreateOrderResult,
@@ -20,7 +21,6 @@ import type {
   SessionEntry,
   Ticket,
   TicketOrder,
-  TicketOrderItem,
   TicketQrPass,
   TicketTransferLinkCreated,
   TicketTransferLinkPreview,
@@ -110,11 +110,12 @@ export class HttpTicketingAdapter implements TicketingPort {
     return withServerNow<CreateOrderResult>(await send('/api/ticketing/orders', 'POST', input));
   }
 
-  createOrderPaymentIntent(
-    orderId: string,
-    input: { idempotencyKey: string }
-  ): Promise<CreateOrderPaymentIntentResult> {
-    return sendData(`/api/ticketing/orders/${id(orderId)}/payment-intent`, 'POST', input);
+  createOrderPaymentIntent(orderId: string): Promise<CreateOrderPaymentIntentResult> {
+    return sendData(`/api/ticketing/orders/${id(orderId)}/payment-intent`, 'POST', {});
+  }
+
+  getOrderPaymentStatus(orderId: string): Promise<PurchasePaymentStatus> {
+    return sendData(`/api/ticketing/orders/${id(orderId)}/payment-status`, 'GET');
   }
 
   confirmOrderPaymentReturn(
@@ -130,15 +131,6 @@ export class HttpTicketingAdapter implements TicketingPort {
 
   listUserOrders(): Promise<TicketOrder[]> {
     return sendData('/api/ticketing/orders', 'GET');
-  }
-
-  async getOrder(orderId: string): Promise<{
-    order: TicketOrder;
-    items: TicketOrderItem[];
-    tickets: Ticket[];
-    serverNow?: string;
-  }> {
-    return withServerNow(await send(`/api/ticketing/orders/${id(orderId)}`, 'GET'));
   }
 
   listUserTickets(): Promise<Ticket[]> {

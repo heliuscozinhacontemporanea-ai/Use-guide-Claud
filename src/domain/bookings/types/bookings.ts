@@ -278,10 +278,6 @@ export interface CreateBookingResponse {
   expiresAt: string | null;
 }
 
-export interface BookingDetails extends BookingSummary {
-  participants: Array<{ name: string; isLeadContact: boolean }>;
-}
-
 export interface CancelBookingResponse {
   status: BookingStatus;
   refundPercent: number;

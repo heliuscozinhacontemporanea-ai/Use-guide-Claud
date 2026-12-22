@@ -20,6 +20,8 @@ export const purchasesEn: PurchasesTranslation = {
     event: 'Event on {{date}}',
     tour: 'Tour on {{date}}',
     private_entry: 'Entry on {{date}}',
+    rental: 'Rental on {{date}}',
+    transfer: 'Transfer on {{date}}',
   },
   status: {
     paid: 'Paid',
@@ -37,7 +39,6 @@ export const purchasesEn: PurchasesTranslation = {
   pay: 'Pay',
   receipt: {
     boughtAt: '#{{code}} · purchased on {{date}}',
-    serviceAt: '{{place}} · {{date}}',
     tickets_one: '{{count}} ticket',
     tickets_other: '{{count}} tickets',
     participants_one: '{{count}} participant',
@@ -74,5 +75,4 @@ export const purchasesEn: PurchasesTranslation = {
   feedback: {
     canceled: 'Purchase canceled. The refund goes back to the same payment method.',
   },
-  errors: { cancel: 'Could not cancel the purchase. Try again.' },
 };

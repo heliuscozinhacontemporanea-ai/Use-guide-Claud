@@ -14,6 +14,7 @@ import type {
   TicketOrderItem,
   TicketOrderSalesPolicySnapshot,
   TicketOrderStatus,
+  TicketPaymentMethod,
   TicketStatus,
   TicketTransfer,
   TicketType,
@@ -80,6 +81,28 @@ export interface ReserveOrderTransactionResult {
   isIdempotentReplay: boolean;
 }
 
+export interface ConfirmOrderPaymentInput {
+  orderId: string;
+  paymentId?: string;
+  paymentIntentId?: string;
+  paymentMethod?: TicketPaymentMethod;
+  /** Lugares da data, para o pagamento que chega depois do prazo; `null` = a data não aceita mais venda. */
+  occurrenceCapacity: number | null;
+  ticketsToIssue: Array<{
+    orderItemId: string;
+    ticketTypeId: string;
+    holderName: string;
+    holderEmail: string;
+    qrTokenHash: string;
+    ticketTypeSnapshot: {
+      name: string;
+      kind: TicketType['kind'];
+      unitPriceMinor: number;
+      effectivePaidMinor?: number;
+    };
+  }>;
+}
+
 export interface TicketingPort {
   createTicketType(
     input: Omit<TicketType, 'id' | 'soldCount' | 'reservedCount' | 'createdAt' | 'updatedAt'>
@@ -93,28 +116,17 @@ export interface TicketingPort {
     input: ReserveOrderTransactionInput
   ): Promise<ReserveOrderTransactionResult>;
 
-  confirmOrderPaymentAndIssueTicketsAtomic(params: {
-    orderId: string;
-    paymentId?: string;
-    paymentIntentId?: string;
-    ticketsToIssue: Array<{
-      orderItemId: string;
-      ticketTypeId: string;
-      holderName: string;
-      holderEmail: string;
-      qrTokenHash: string;
-      ticketTypeSnapshot: {
-        name: string;
-        kind: TicketType['kind'];
-        unitPriceMinor: number;
-        effectivePaidMinor?: number;
-      };
-    }>;
-  }): Promise<{
+  /**
+   * Só o pedido aberto, ou o expirado que ainda tem lugar, vira pago; os outros → LATE_PAYMENT_REJECTED
+   * (D52). O que já foi pago um dia, mesmo reembolsado, volta com `alreadyPaid`.
+   */
+  confirmOrderPaymentAndIssueTicketsAtomic(params: ConfirmOrderPaymentInput): Promise<{
     order: TicketOrder;
     tickets: Ticket[];
     alreadyPaid: boolean;
   }>;
+  /** Pagamento criado para o pedido: é o único que o confirma. Não muda o status. */
+  setOrderPaymentIntent(orderId: string, paymentIntentId: string): Promise<void>;
 
   expireOrderAndReleaseInventoryAtomic(orderId: string): Promise<{
     order: TicketOrder | null;
@@ -129,11 +141,8 @@ export interface TicketingPort {
   listOrdersByOccurrenceId(occurrenceId: string): Promise<TicketOrder[]>;
   listOrdersByEventListingId(eventListingId: string): Promise<TicketOrder[]>;
   listExpiredPendingOrders(nowIso: string): Promise<TicketOrder[]>;
-  updateOrderStatus(
-    orderId: string,
-    status: TicketOrderStatus,
-    extra?: Partial<TicketOrder>
-  ): Promise<TicketOrder>;
+  /** Muda o status numa transação; mudança não permitida (ex.: recusa depois de pago) devolve o atual. */
+  transitionOrderStatus(orderId: string, status: TicketOrderStatus): Promise<TicketOrder>;
 
   getTicketById(ticketId: string): Promise<Ticket | null>;
   getTicketByQrTokenHash(qrTokenHash: string): Promise<Ticket | null>;
