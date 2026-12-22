@@ -1051,3 +1051,17 @@ Revisão dos textos em pt-BR (etapa 1 do frontend-design, filtrada pelo DESIGN.m
 
 Ajuste feito na implementação: por causa da C2, o item 50 (`listingDetail.verifiedReviewsText`) ficou "Só quem entrou com ingresso pode avaliar, depois que o evento termina."
 
+## D50 — Regras do skill frontend-design levadas para o DESIGN.md (aprovada em 2026-12-22)
+
+O responsável preferiu levar as regras mais importantes do skill para o DESIGN.md a carregar o skill a cada tela: no DESIGN.md elas entram na verificação obrigatória (§16) e pedem prova na entrega. A seleção foi do agente, escrita com palavras próprias, e o responsável aprovou as 6 regras e os 3 ajustes. A proposta de carregar o skill automaticamente (item no §14 e hook) foi abandonada.
+
+**Regras novas:** P25 (títulos e rótulos sem enfeite, §3.2), P26 (largura de leitura, §4), P27 (cada elemento tem uma função, §8), P28 (nada se mexe sem motivo, §9.1), P29 (regras de texto, §13, com as R1 a R7 da D49) e P30 (protótipo honesto, §14).
+
+**Ajustes:**
+1. §3.2 e V2: sai a exceção "11 px só em etiqueta curta em maiúsculas". O mínimo é 12 px em qualquer texto.
+2. §10.2, P11: "mapa (Leaflet)" virou "mapa". O `leaflet` também saiu da tabela do AGENTS.md §3.2, com autorização da mesma data.
+3. §16: V2, V3, V6, V8, V16 e V17 ganharam uma linha cada para as regras novas. A legenda do documento traz a data das P25 a P30, e o §15 cita o B116.
+
+**Aplicação:** aos poucos, cada tela quando for tocada (B116). A proposta falava em maiúsculas forçadas em 41 arquivos; a contagem certa é 28, sem códigos digitados, iniciais e textos que só citam a palavra.
+
+**Fora da seleção:** o que o DESIGN.md já tinha (paleta, fontes, contraste, foco, celular primeiro, uma ação principal, tela vazia com ação); evitar "·" entre dados, que contraria a R3 da D49; e o que serve a site de divulgação (identidade nova por projeto, abertura de impacto, ousadia visual).
