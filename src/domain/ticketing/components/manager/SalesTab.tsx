@@ -29,22 +29,18 @@ export function SalesTab({ analytics }: { analytics: EventSalesAnalytics | null 
         <StatTile label={t('ticketManager.sales.refunds')} value={money(analytics.refundsMinor)} />
         <StatTile label={t('ticketManager.sales.net')} value={money(analytics.netSalesMinor)} />
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <StatTile
-          label={t('ticketManager.sales.paidTickets')}
-          value={number.format(analytics.ticketsSold)}
-        />
-        <StatTile
-          label={t('ticketManager.sales.freeTickets')}
-          value={number.format(analytics.freeRegistrations)}
+          label={t('ticketManager.sales.issued')}
+          value={number.format(analytics.ticketsIssued)}
         />
         <StatTile
           label={t('ticketManager.sales.checkIns')}
           value={number.format(analytics.ticketsCheckedIn)}
         />
         <StatTile
-          label={t('ticketManager.sales.paidOrders')}
-          value={number.format(analytics.ordersPaid)}
+          label={t('ticketManager.sales.refunded')}
+          value={number.format(analytics.ticketsRefunded)}
         />
       </div>
     </div>

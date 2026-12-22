@@ -16,6 +16,18 @@ const refund = (status: Refund['status']) =>
     createdAt: '2026-12-20T22:00:00.000Z',
   }) as Refund;
 
+const ANALYTICS: EventSalesAnalytics = {
+  grossSalesMinor: 123456,
+  discountsMinor: 0,
+  platformFeesMinor: 0,
+  paymentFeesMinor: 0,
+  refundsMinor: 0,
+  netSalesMinor: 110000,
+  ticketsIssued: 1200,
+  ticketsCheckedIn: 30,
+  ticketsRefunded: 2,
+};
+
 describe('abas do painel de ingressos (admin)', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('pt-BR');
@@ -44,13 +56,13 @@ describe('abas do painel de ingressos (admin)', () => {
     await i18n.changeLanguage('fr');
     const order = {
       id: 'ord_12345678',
-      status: 'refund_pending',
+      status: 'chargeback',
       totalMinor: 0,
       createdAt: '2026-12-20T02:30:00.000Z',
       buyerSnapshot: { name: 'Ana', email: 'ana@example.com' },
     } as TicketOrder;
     render(<AttendeesTab orders={[order]} timeZone="America/Manaus" />);
-    expect(screen.getByText('Remboursement en cours')).toBeTruthy();
+    expect(screen.getByText(i18n.t('ticketManager.orders.status.chargeback'))).toBeTruthy();
     // 02:30 UTC é 22:30 do dia 19 em Manaus (UTC−4).
     expect(screen.getByText(/19.*22:30/)).toBeTruthy();
     expect(screen.getByText(i18n.t('ticketLots.free'))).toBeTruthy();
@@ -60,10 +72,9 @@ describe('abas do painel de ingressos (admin)', () => {
     const { rerender } = render(<SalesTab analytics={null} />);
     expect(screen.getByText('Ainda não há vendas nesta data.')).toBeTruthy();
     await i18n.changeLanguage('en');
-    rerender(
-      <SalesTab analytics={{ grossSalesMinor: 123456, ticketsSold: 1200 } as EventSalesAnalytics} />
-    );
+    rerender(<SalesTab analytics={ANALYTICS} />);
     expect(screen.getByText('R$1,234.56')).toBeTruthy();
     expect(screen.getByText('1,200')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('NaN');
   });
 });

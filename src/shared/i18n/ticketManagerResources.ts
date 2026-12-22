@@ -17,10 +17,9 @@ export interface TicketManagerTranslation {
     paymentFee: string;
     refunds: string;
     net: string;
-    paidTickets: string;
-    freeTickets: string;
+    issued: string;
     checkIns: string;
-    paidOrders: string;
+    refunded: string;
   };
   orders: {
     empty: string;
@@ -32,10 +31,9 @@ export interface TicketManagerTranslation {
       payment_failed: string;
       expired: string;
       canceled: string;
-      refund_pending: string;
       partially_refunded: string;
       refunded: string;
-      disputed: string;
+      chargeback: string;
     };
   };
   refunds: {
@@ -68,10 +66,9 @@ export const ticketManagerPtBR: TicketManagerTranslation = {
     paymentFee: 'Tarifas do Stripe',
     refunds: 'Reembolsos',
     net: 'Receita líquida',
-    paidTickets: 'Ingressos pagos',
-    freeTickets: 'Inscrições gratuitas',
+    issued: 'Ingressos emitidos',
     checkIns: 'Check-ins feitos',
-    paidOrders: 'Pedidos confirmados',
+    refunded: 'Ingressos reembolsados',
   },
   orders: {
     empty: 'Nenhum pedido neste evento ainda.',
@@ -83,10 +80,9 @@ export const ticketManagerPtBR: TicketManagerTranslation = {
       payment_failed: 'Pagamento recusado',
       expired: 'Expirado',
       canceled: 'Cancelado',
-      refund_pending: 'Reembolso em andamento',
       partially_refunded: 'Reembolso parcial',
       refunded: 'Reembolsado',
-      disputed: 'Em disputa',
+      chargeback: 'Em disputa',
     },
   },
   refunds: {

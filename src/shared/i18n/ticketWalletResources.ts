@@ -7,7 +7,7 @@ type TicketStatusKey =
   | 'refund_pending'
   | 'refunded'
   | 'canceled'
-  | 'invalidated'
+  | 'void'
   | 'expired';
 export interface TicketWalletTranslation {
   title: string;
@@ -77,7 +77,7 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
     refund_pending: 'Reembolso em andamento',
     refunded: 'Reembolsado',
     canceled: 'Cancelado',
-    invalidated: 'Inválido',
+    void: 'Inválido',
     expired: 'Expirado',
   },
   resume: { title: 'Concluir pagamento do pedido #{{id}}', close: 'Fechar' },

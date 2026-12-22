@@ -29,7 +29,6 @@ export const purchasesEn: PurchasesTranslation = {
     processing: 'Payment being confirmed',
     disputed: 'Under review',
     noShow: 'No-show',
-    refundPending: 'Refund in progress',
     refunded: 'Refunded',
     refundedAmount: 'Refunded {{amount}}',
     notCompleted: 'Payment not completed',

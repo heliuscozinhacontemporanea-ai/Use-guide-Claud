@@ -16,7 +16,6 @@ export interface PurchasesTranslation {
     processing: string;
     disputed: string;
     noShow: string;
-    refundPending: string;
     refunded: string;
     refundedAmount: string;
     notCompleted: string;
@@ -88,7 +87,6 @@ export const purchasesPtBR: PurchasesTranslation = {
     processing: 'Pagamento em confirmação',
     disputed: 'Em análise',
     noShow: 'Não compareceu',
-    refundPending: 'Reembolso em andamento',
     refunded: 'Reembolsado',
     refundedAmount: 'Reembolsado {{amount}}',
     notCompleted: 'Pagamento não concluído',

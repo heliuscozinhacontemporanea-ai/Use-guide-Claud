@@ -29,14 +29,14 @@ export function FilterPills<T extends string>({
 }) {
   const reduced = useReducedMotion() ?? false;
   const rowRef = useRef<HTMLDivElement>(null);
-  const selectedRef = useRef<HTMLButtonElement>(null);
 
   // `value` muda a escolhida: ela pode ter ficado fora da fileira visível (francês em 320 px). Só a
   // fileira rola; `scrollIntoView` rolaria também a página e tiraria a rolagem guardada do lugar (P23).
   // biome-ignore lint/correctness/useExhaustiveDependencies: a rolagem acompanha a troca da escolhida.
   useEffect(() => {
     const row = rowRef.current;
-    const pill = selectedRef.current;
+    // Pela marcação, e não por `ref`: o Motion só lê a `ref` ao montar e guardava a primeira escolhida.
+    const pill = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (row && pill) row.scrollLeft = scrollLeftToShow(row, pill);
   }, [value]);
 
@@ -57,7 +57,6 @@ export function FilterPills<T extends string>({
         return (
           <motion.button
             key={option.value}
-            ref={selected ? selectedRef : undefined}
             type="button"
             aria-pressed={selected}
             aria-label={iconOnly ? option.label : undefined}

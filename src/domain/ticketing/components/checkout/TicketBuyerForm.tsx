@@ -75,7 +75,7 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
               return (
                 <fieldset
                   key={key}
-                  className="p-3 pt-1 rounded-control bg-surface border border-line"
+                  className="p-3 rounded-control bg-surface border border-line"
                 >
                   <legend className="px-1 text-meta font-semibold text-ink">
                     {t('ticketCheckout.holders.label', {

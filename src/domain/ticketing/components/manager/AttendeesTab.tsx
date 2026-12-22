@@ -14,10 +14,9 @@ const TONE: Record<TicketOrderStatus, StatusTone> = {
   payment_failed: 'danger',
   expired: 'muted',
   canceled: 'muted',
-  refund_pending: 'warn',
   partially_refunded: 'info',
   refunded: 'info',
-  disputed: 'danger',
+  chargeback: 'danger',
 };
 
 export function AttendeesTab({ orders, timeZone }: { orders: TicketOrder[]; timeZone?: string }) {

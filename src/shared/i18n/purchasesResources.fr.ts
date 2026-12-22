@@ -29,7 +29,6 @@ export const purchasesFr: PurchasesTranslation = {
     processing: 'Paiement en cours de confirmation',
     disputed: 'En cours d’examen',
     noShow: 'Absent',
-    refundPending: 'Remboursement en cours',
     refunded: 'Remboursé',
     refundedAmount: 'Remboursé {{amount}}',
     notCompleted: 'Paiement non finalisé',

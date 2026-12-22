@@ -4,8 +4,7 @@ export type MoneyMinor = number;
 
 export type TicketTypeKind = 'paid' | 'free';
 
-export type TicketTypeStatus =
-  'draft' | 'scheduled' | 'on_sale' | 'paused' | 'sold_out' | 'ended' | 'archived';
+export type TicketTypeStatus = 'draft' | 'on_sale' | 'paused' | 'sold_out' | 'ended' | 'archived';
 
 export type PublicTicketSaleStatus = 'not_started' | 'on_sale' | 'sold_out' | 'ended';
 
@@ -16,10 +15,9 @@ export type TicketOrderStatus =
   | 'payment_failed'
   | 'expired'
   | 'canceled'
-  | 'refund_pending'
   | 'partially_refunded'
   | 'refunded'
-  | 'disputed';
+  | 'chargeback';
 
 export type TicketStatus =
   | 'reserved'
@@ -29,7 +27,7 @@ export type TicketStatus =
   | 'refund_pending'
   | 'refunded'
   | 'canceled'
-  | 'invalidated'
+  | 'void'
   | 'expired';
 
 export type RefundStatus = 'requested' | 'pending_provider' | 'approved' | 'failed' | 'rejected';
@@ -235,20 +233,15 @@ export interface Refund {
 }
 
 export interface EventSalesAnalytics {
-  eventListingId: string;
-  occurrenceId?: string;
   grossSalesMinor: MoneyMinor;
   discountsMinor: MoneyMinor;
   platformFeesMinor: MoneyMinor;
   paymentFeesMinor: MoneyMinor;
   refundsMinor: MoneyMinor;
   netSalesMinor: MoneyMinor;
-  ticketsSold: number;
-  freeRegistrations: number;
+  ticketsIssued: number;
   ticketsCheckedIn: number;
   ticketsRefunded: number;
-  ordersPaid: number;
-  ordersPending: number;
 }
 
 /** QR assinado do ingresso e código de 8 caracteres, que só aparece no dia da sessão (D20). */

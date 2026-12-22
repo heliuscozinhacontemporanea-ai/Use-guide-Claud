@@ -26,7 +26,7 @@ export interface TicketOrderClaimSale {
   serviceEndsAt: string;
 }
 
-const PAID = new Set<TicketOrder['status']>(['paid', 'partially_refunded', 'disputed']);
+const PAID = new Set<TicketOrder['status']>(['paid', 'partially_refunded', 'chargeback']);
 
 function claimSaleOf(order: TicketOrder): TicketOrderClaimSale | null {
   if (!order.eventSnapshot) return null;

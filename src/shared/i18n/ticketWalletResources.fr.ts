@@ -40,7 +40,7 @@ export const ticketWalletFr: TicketWalletTranslation = {
     refund_pending: 'Remboursement en cours',
     refunded: 'Remboursé',
     canceled: 'Annulé',
-    invalidated: 'Invalide',
+    void: 'Invalide',
     expired: 'Expiré',
   },
   resume: { title: 'Finaliser le paiement de la commande n° {{id}}', close: 'Fermer' },

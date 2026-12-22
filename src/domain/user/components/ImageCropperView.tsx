@@ -29,8 +29,8 @@ export function ImageCropperView({
 }: ImageCropperViewProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col h-full gap-5">
-      <div className="pt-2 text-center">
+    <div className="flex flex-col h-full gap-5 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="text-center">
         <h2 className="text-heading font-display font-bold text-ink">{t('account.crop.title')}</h2>
         <p className="text-control text-ink-muted">{t('account.crop.hint')}</p>
       </div>
@@ -61,7 +61,7 @@ export function ImageCropperView({
           max={3}
           step={0.1}
           onChange={(event) => setZoom(Number(event.target.value))}
-          className="block w-full h-11 accent-teal-400 cursor-pointer"
+          className="block w-full h-11 accent-accent cursor-pointer"
         />
       </label>
 

@@ -22,9 +22,9 @@ export function PaymentAccountNotice({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-warn-soft border border-warn-line">
+      <div className="flex flex-wrap items-center gap-3 p-3 rounded-control bg-warn-soft border border-warn-line">
         <AlertTriangle size={16} className="shrink-0 text-warn" aria-hidden="true" />
-        <p className="flex-1 min-w-[12rem] text-caption text-warn">{message}</p>
+        <p className="flex-1 min-w-[min(12rem,100%)] text-meta text-warn break-words">{message}</p>
         <button type="button" onClick={() => setOpen(true)} className={BUTTON_PRIMARY}>
           {t('receivables.notice.open')}
         </button>
