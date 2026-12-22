@@ -29,4 +29,28 @@ Os prints aprovados são `pagamento-1-claro.png` e `pagamento-2-escuro-frances.p
 | 7 | O aviso "Compra não concluída" existe, mas não sai | Sai uma vez, quando a reserva acaba sem pagamento. Recusa na hora não gera aviso, porque a pessoa já vê na tela | B124 |
 | 8 | A contestação de ingresso pode não marcar o pedido | O pedido é achado pelo pagamento, como nas reservas | B126 |
 
-Os itens 1 a 4 foram provados em teste. Os itens 5 a 8 vêm da leitura do código e serão provados ao corrigir.
+Os itens 1 a 4 foram provados no emulador, antes e depois da correção. Os itens 5 a 8 têm teste de unidade; o Pix e o cartão pelo Stripe ainda não foram testados, porque o ambiente local não tem chave.
+
+## Telas reais (2026-12-22, esperando aprovação)
+
+| Arquivo | O que mostra |
+|---|---|
+| `real-1-resultado-claro.png` | as seis situações em português |
+| `real-2-resultado-frances.png` e `real-2b-resultado-ingles.png` | as mesmas em francês e em inglês (tema escuro) |
+| `real-3-na-pagina-e-reservas.png` | pagar e confirmar dentro do evento e da reserva; reserva recusada e vencida |
+| `real-4-compras.png` | "Pagar" em Compras, claro, escuro e francês |
+| `real-5-escuro.png` | confirmado, recusado e prazo encerrado no escuro |
+
+"Pagamentos online indisponíveis no momento." aparece no lugar do formulário porque o ambiente local não tem chave do Stripe. As situações "confirmado" dentro da página e "recusado" foram simuladas no navegador; as outras vieram do servidor local.
+
+## Textos que não estavam na proposta
+
+| Onde | Português |
+|---|---|
+| Reserva confirmada | Sua reserva está no menu, em Minhas reservas. [Ver minhas reservas] |
+| Reserva vencida | Nada foi cobrado, e a vaga voltou para a venda. [Reservar de novo] |
+| Reserva paga depois do prazo | [Ver o anúncio] |
+| Sem resposta do servidor | Não foi possível verificar o pagamento. Confira sua internet e tente de novo. |
+| Formulário não abriu | Não foi possível abrir o pagamento. Tente de novo em alguns instantes. |
+| Volta do banco sem login | Entre para ver seu pagamento. Use a mesma conta da compra. |
+| "Pagar" em Compras | Concluir pagamento do pedido #… / Concluir pagamento da reserva #… · Seus ingressos ficam guardados até {hora}. |

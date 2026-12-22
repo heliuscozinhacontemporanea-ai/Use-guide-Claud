@@ -1096,6 +1096,13 @@ O responsável aprovou as 6 telas, os textos nos 3 idiomas e as 8 regras de `doc
 
 A página do resultado se atualiza sozinha, e o botão dos ingressos só aparece com o pagamento confirmado (B123).
 
+**Como ficou (PR #56, 2026-12-22):**
+* Uma peça só para ingresso e reserva: na volta do banco, na página do anúncio e em Compras, que ganhou "Pagar" também para reservas. A página própria sem login mostra "Entre para ver seu pagamento".
+* A tela pergunta ao servidor em `GET …/payment-status`. A situação vem do que o webhook gravou; o Stripe só é consultado antes de dizer "recusado" ou "nada foi cobrado".
+* A transação ganhou a situação `refund_requested`: devolução aceita pelo Stripe e ainda não concluída.
+* Um aviso atrasado do Stripe não rebaixa uma situação mais adiantada (recusa depois de aprovado, ou aprovado depois de reembolsado).
+* O Pix pelo Stripe ainda não foi testado, porque o ambiente local não tem chave.
+
 ## D53 — Favorito sem o tipo do item e dia do gráfico como data (aprovada em 2026-12-22)
 
 1. O favorito deixa de guardar `itemTypeLabel`, a palavra da categoria no idioma do momento. Nenhuma tela a lia (B58).
