@@ -115,15 +115,15 @@ export class TicketTypeService {
     // Evento do Use Guide não vende ingresso pelo app (escolhas da F4): gratuito ou pago no local.
     if (isUseGuideOwner(listing.ownerId)) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'USE_GUIDE_EVENT_NOT_SOLD',
         'Evento do Use Guide não vende ingresso pelo app.'
       );
     }
 
     if (input.quantity > occurrence.capacity) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        `A quantidade do lote (${input.quantity}) não pode exceder a capacidade da ocorrência (${occurrence.capacity}).`
+        'LOT_ABOVE_CAPACITY',
+        `A quantidade do lote não pode passar da capacidade da data (${occurrence.capacity}).`
       );
     }
 
@@ -191,7 +191,7 @@ export class TicketTypeService {
     const existing = await this.port.getTicketTypeById(ticketTypeId);
     // O lote das cortesias é do sistema (D27): o organizador não edita nem arquiva.
     if (!existing || isCourtesyTicketTypeId(existing.id)) {
-      throw new TicketingDomainError('NOT_FOUND', 'Lote de ingresso não encontrado.');
+      throw new TicketingDomainError('LOT_NOT_FOUND', 'Lote de ingresso não encontrado.');
     }
 
     const { occurrence, listing } = await assertCanManageOccurrence(actor, existing.occurrenceId);
@@ -200,13 +200,13 @@ export class TicketTypeService {
     if (patch.quantity !== undefined) {
       if (patch.quantity < committed) {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
-          `Não é permitido reduzir a quantidade do lote (${patch.quantity}) abaixo dos ingressos já vendidos/reservados (${committed}).`
+          'LOT_BELOW_SOLD',
+          `A quantidade não pode ser menor que os ingressos já vendidos ou reservados (${committed}).`
         );
       }
       if (patch.quantity > occurrence.capacity) {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
+          'LOT_ABOVE_CAPACITY',
           `A quantidade do lote não pode passar da capacidade da data (${occurrence.capacity}).`
         );
       }
@@ -218,8 +218,8 @@ export class TicketTypeService {
       existing.soldCount > 0
     ) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        'Não é permitido alterar o preço de um lote que já possui vendas confirmadas. Crie um novo lote.'
+        'LOT_PRICE_LOCKED',
+        'Este lote já tem vendas, e o preço não muda mais. Crie um novo lote.'
       );
     }
 
@@ -228,7 +228,7 @@ export class TicketTypeService {
     const endsAt = patch.salesEndsAt === undefined ? existing.salesEndsAt : patch.salesEndsAt;
     if (startsAt && endsAt && new Date(endsAt).getTime() <= new Date(startsAt).getTime()) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'LOT_SALES_PERIOD_INVALID',
         'O fim das vendas precisa ser depois do início.'
       );
     }
@@ -265,7 +265,7 @@ export class TicketTypeService {
     const existing = await this.port.getTicketTypeById(ticketTypeId);
     // O lote das cortesias é do sistema (D27): o organizador não edita nem arquiva.
     if (!existing || isCourtesyTicketTypeId(existing.id)) {
-      throw new TicketingDomainError('NOT_FOUND', 'Lote de ingresso não encontrado.');
+      throw new TicketingDomainError('LOT_NOT_FOUND', 'Lote de ingresso não encontrado.');
     }
     const { listing } = await assertCanManageOccurrence(actor, existing.occurrenceId);
 

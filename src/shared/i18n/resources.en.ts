@@ -42,6 +42,7 @@ import { saleClaimsEn } from './saleClaimsResources.en';
 import { salesPolicyEn } from './salesPolicyResources.en';
 import { serviceProofEn } from './serviceProofResources.en';
 import { ticketCheckoutEn } from './ticketCheckoutResources.en';
+import { ticketErrorsEn } from './ticketErrorsResources.en';
 import { ticketGateEn } from './ticketGateResources.en';
 import { ticketLotsEn } from './ticketLotsResources.en';
 import { ticketSessionsEn } from './ticketSessionsResources.en';
@@ -178,6 +179,7 @@ export const en: TranslationResource = {
     tips: 'Tips',
   },
   errors: {
+    ticketing: ticketErrorsEn,
     appCheck: {
       APP_CHECK_REQUIRED: "We couldn't verify this device. Reload the page and try again.",
       APP_CHECK_INVALID: "We couldn't verify this device. Reload the page and try again.",

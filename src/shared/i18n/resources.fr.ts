@@ -42,6 +42,7 @@ import { saleClaimsFr } from './saleClaimsResources.fr';
 import { salesPolicyFr } from './salesPolicyResources.fr';
 import { serviceProofFr } from './serviceProofResources.fr';
 import { ticketCheckoutFr } from './ticketCheckoutResources.fr';
+import { ticketErrorsFr } from './ticketErrorsResources.fr';
 import { ticketGateFr } from './ticketGateResources.fr';
 import { ticketLotsFr } from './ticketLotsResources.fr';
 import { ticketSessionsFr } from './ticketSessionsResources.fr';
@@ -182,6 +183,7 @@ export const fr: TranslationResource = {
     tips: 'Conseils',
   },
   errors: {
+    ticketing: ticketErrorsFr,
     appCheck: {
       APP_CHECK_REQUIRED: 'Impossible de vérifier cet appareil. Rechargez la page et réessayez.',
       APP_CHECK_INVALID: 'Impossible de vérifier cet appareil. Rechargez la page et réessayez.',

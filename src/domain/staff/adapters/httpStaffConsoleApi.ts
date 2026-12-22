@@ -105,10 +105,6 @@ export class HttpStaffConsoleApi implements StaffConsoleApiPort {
     return staffApiRequest('/groups');
   }
 
-  getGroup(id: string): Promise<StaffGroupView> {
-    return staffApiRequest(at('/groups', id));
-  }
-
   createGroup(input: StaffGroupInput): Promise<StaffGroupView> {
     return staffApiRequest('/groups', jsonBody('POST', input));
   }

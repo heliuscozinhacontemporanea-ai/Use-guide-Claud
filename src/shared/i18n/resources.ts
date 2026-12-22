@@ -55,6 +55,7 @@ import { type SaleClaimsTranslation, saleClaimsPtBR } from './saleClaimsResource
 import { type SalesPolicyTranslation, salesPolicyPtBR } from './salesPolicyResources';
 import { type ServiceProofTranslation, serviceProofPtBR } from './serviceProofResources';
 import { type TicketCheckoutTranslation, ticketCheckoutPtBR } from './ticketCheckoutResources';
+import { type TicketErrorsTranslation, ticketErrorsPtBR } from './ticketErrorsResources';
 import { type TicketGateTranslation, ticketGatePtBR } from './ticketGateResources';
 import { type TicketLotsTranslation, ticketLotsPtBR } from './ticketLotsResources';
 import { type TicketSessionsTranslation, ticketSessionsPtBR } from './ticketSessionsResources';
@@ -194,6 +195,7 @@ export interface TranslationResource {
     tips: string;
   };
   errors: {
+    ticketing: TicketErrorsTranslation;
     appCheck: { APP_CHECK_REQUIRED: string; APP_CHECK_INVALID: string };
     media: {
       IMAGE_TOO_LARGE: string;
@@ -481,6 +483,7 @@ const ptBR: TranslationResource = {
     tips: 'Dicas',
   },
   errors: {
+    ticketing: ticketErrorsPtBR,
     appCheck: {
       APP_CHECK_REQUIRED:
         'Não foi possível confirmar este aparelho. Recarregue a página e tente de novo.',

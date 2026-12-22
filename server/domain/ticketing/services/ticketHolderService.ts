@@ -114,7 +114,7 @@ export class TicketHolderService {
     if (!targetOccurrence || targetOccurrence.eventListingId !== listing.id) {
       throw new TicketingDomainError(
         'UNPROCESSABLE_ENTITY',
-        'A nova ocorrência deve pertencer ao mesmo evento.'
+        'A nova data precisa ser do mesmo evento.'
       );
     }
 
@@ -179,7 +179,7 @@ export class TicketHolderService {
     if (params.returnToBuyer) {
       if (!received || !order?.buyerSnapshot.email) {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
+          'TRANSFER_NOT_RECEIVED',
           'Este ingresso não foi recebido por transferência.'
         );
       }

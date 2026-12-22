@@ -2,7 +2,7 @@ import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../shared/constants/legalTerms';
-import { apiErrorText } from '../../../shared/utils/apiErrorText';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { openEmailVerificationPromptUseCase, useAuthContext } from '../../auth';
 import { confirmTicketOrderPaymentReturnUseCase } from '../application/usecases/confirmTicketOrderPaymentReturnUseCase';
 import { createTicketOrderPaymentIntentUseCase } from '../application/usecases/createTicketOrderPaymentIntentUseCase';
@@ -11,6 +11,8 @@ import { expireTicketOrderUseCase } from '../application/usecases/expireTicketOr
 import { getTicketOrderUseCase } from '../application/usecases/getTicketOrderUseCase';
 import type { PublicTicketTypeProjection, Ticket, TicketOrder } from '../types/ticketing';
 import { readPromoterLink } from '../utils/promoterLinkStorage';
+import { ticketErrorText } from '../utils/ticketErrorText';
+import { availableQuantities, changedQuantities } from '../utils/ticketQuantities';
 import { useCheckoutCountdown } from './useCheckoutCountdown';
 
 export interface IssuedTicketView {
@@ -52,7 +54,12 @@ async function withQrCodes(
   );
 }
 
-/** Seleção, reserva, pagamento e emissão de ingressos de uma sessão. */
+const STOCK_ERRORS = new Set([
+  'LOT_SOLD_OUT',
+  'LOT_NOT_ON_SALE',
+  'LOT_NOT_FOUND',
+  'NOT_ENOUGH_TICKETS',
+]);
 const PROMO_ERRORS = [
   'PROMO_INVALID',
   'PROMO_NOT_STARTED',
@@ -64,6 +71,7 @@ type PromoError = (typeof PROMO_ERRORS)[number];
 const isPromoError = (code: string): code is PromoError =>
   (PROMO_ERRORS as readonly string[]).includes(code);
 
+/** Seleção, reserva, pagamento e emissão de ingressos de uma data. */
 export function useTicketCheckout({
   occurrenceId,
   ticketTypes,
@@ -75,7 +83,7 @@ export function useTicketCheckout({
 }: UseTicketCheckoutParams) {
   const { t, i18n } = useTranslation();
   const { user } = useAuthContext();
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [chosenQuantities, setQuantities] = useState<Record<string, number>>({});
   const [buyerName, setBuyerName] = useState(initialBuyer.name || user?.displayName || '');
   const [buyerEmail, setBuyerEmail] = useState(initialBuyer.email || user?.email || '');
   const [holders, setHolders] = useState<Record<string, HolderDraft>>({});
@@ -114,6 +122,7 @@ export function useTicketCheckout({
       .catch(markExpired);
   }, [order, countdown.isExpired, reloadTicketTypes, t]);
 
+  const quantities = availableQuantities(chosenQuantities, ticketTypes);
   const selectedItems = ticketTypes
     .map((ticketType) => ({ ticketType, quantity: quantities[ticketType.id] || 0 }))
     .filter((entry) => entry.quantity > 0);
@@ -125,29 +134,15 @@ export function useTicketCheckout({
   const isAllFree = selectedItems.length > 0 && estimatedSubtotalMinor === 0;
   const effectiveMaxPerUser = Math.min(Math.max(maxTicketsPerUser || 5, 1), 100);
 
-  const changeQuantity = (ticketType: PublicTicketTypeProjection, delta: number) => {
-    setQuantities((prev) => {
-      const current = prev[ticketType.id] || 0;
-      const next = Math.max(0, current + delta);
-      const otherTotal = Object.entries(prev).reduce(
-        (acc, [id, quantity]) => (id === ticketType.id ? acc : acc + quantity),
-        0
-      );
-      if (next > 0 && next < ticketType.minPerOrder) {
-        return {
-          ...prev,
-          [ticketType.id]:
-            delta > 0 ? Math.min(ticketType.minPerOrder, effectiveMaxPerUser - otherTotal) : 0,
-        };
-      }
-      const maxAllowed = Math.min(
-        ticketType.maxPerOrder,
-        ticketType.availableQuantity,
-        Math.max(0, effectiveMaxPerUser - otherTotal)
-      );
-      return next > maxAllowed ? prev : { ...prev, [ticketType.id]: next };
-    });
-  };
+  const changeQuantity = (ticketType: PublicTicketTypeProjection, delta: number) =>
+    setQuantities((prev) =>
+      changedQuantities(
+        availableQuantities(prev, ticketTypes),
+        ticketType,
+        delta,
+        effectiveMaxPerUser
+      )
+    );
 
   const finishWithTickets = async (
     orderId: string,
@@ -229,7 +224,9 @@ export function useTicketCheckout({
       } else if (err instanceof Error && isPromoError(err.message)) {
         setError(t(`ticketCheckout.errors.promo.${err.message}`));
       } else {
-        setError(apiErrorText(err, t('ticketCheckout.errors.createFailed'), i18n.language));
+        setError(ticketErrorText(err, t('ticketCheckout.errors.createFailed'), i18n.language));
+        // Estoque ou vendas mudaram durante a escolha: a lista mostra o que ainda há.
+        if (STOCK_ERRORS.has(stableErrorCode(err))) void reloadTicketTypes();
       }
     } finally {
       setSubmitting(false);
@@ -254,7 +251,7 @@ export function useTicketCheckout({
         );
       }
     } catch (err) {
-      setError(apiErrorText(err, t('ticketCheckout.errors.awaitingStripe'), i18n.language));
+      setError(ticketErrorText(err, t('ticketCheckout.errors.awaitingStripe'), i18n.language));
     } finally {
       setPaymentProcessing(false);
     }

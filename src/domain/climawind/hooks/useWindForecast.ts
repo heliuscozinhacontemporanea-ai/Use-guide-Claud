@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { windForecastAdapter } from '../factory';
-import type { WindPoint } from '../types/climaWind';
 import type { ForecastDay } from '../types/windForecast';
 
 const RETRIES = 2;
@@ -46,27 +45,4 @@ export function useWindForecast(location: { lat: number; lon: number }, enabled:
     setAttempt((n) => n + 1);
   }, []);
   return { days, loading: enabled && days === null && !error, error, reload };
-}
-
-/** Vento atual em cada ponto do mapa; até chegar, os pontos aparecem sem velocidade. */
-export function useWindMapPoints(points: WindPoint[], enabled: boolean) {
-  const [current, setCurrent] = useState<WindPoint[]>(points);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    setError(false);
-    withRetry(
-      () => windForecastAdapter.fetchCurrentWind(points),
-      () => active
-    )
-      .then((result) => active && setCurrent(result))
-      .catch(() => active && setError(true));
-    return () => {
-      active = false;
-    };
-  }, [enabled, points]);
-
-  return { points: current, error };
 }

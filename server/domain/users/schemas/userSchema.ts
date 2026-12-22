@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
+import { E164_MESSAGE, E164_PATTERN } from '../../../shared/kernel/phone';
 
 export const updateUserProfileSchema = z
   .object({
@@ -11,7 +12,12 @@ export const updateUserProfileSchema = z
       .string()
       .min(1, 'Sobrenome é obrigatório')
       .max(50, 'Sobrenome deve ter no máximo 50 caracteres'),
-    phone: z.string().max(20, 'Telefone inválido').optional().default(''),
+    // Vazio para quem entra só com Google e ainda não informou o telefone.
+    phone: z
+      .string()
+      .refine((phone) => phone === '' || E164_PATTERN.test(phone), E164_MESSAGE)
+      .optional()
+      .default(''),
     // Só no nascimento da conta (cadastro por e-mail ou primeiro login com Google), D35 1b. A versão e
     // a data são do servidor.
     acceptedUseTerms: z.literal(true).optional(),

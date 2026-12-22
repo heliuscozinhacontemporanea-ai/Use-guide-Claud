@@ -7,9 +7,29 @@ describe('User Validation Schemas (Backend)', () => {
       const result = updateUserProfileSchema.safeParse({
         firstName: 'Maria',
         lastName: 'Silva Nova',
-        phone: '(85) 99999-0000',
+        phone: '+5585999990000',
       });
       expect(result.success).toBe(true);
+    });
+
+    it('telefone só em E.164, vazio ou ausente (B109)', () => {
+      const base = { firstName: 'Ana', lastName: 'Lima' };
+      const parse = (phone?: unknown) =>
+        updateUserProfileSchema.safeParse(phone === undefined ? base : { ...base, phone });
+      for (const phone of ['+5585999990000', '+351912345678', '', undefined]) {
+        expect(parse(phone).success).toBe(true);
+      }
+      expect(parse(undefined).data?.phone).toBe('');
+      for (const phone of [
+        '+55 (85) 99999-0000',
+        '(85) 99999-0000',
+        '85999990000',
+        '+0585999990000',
+        '+5585999990000123456',
+        5585999990000,
+      ]) {
+        expect(parse(phone).success).toBe(false);
+      }
     });
 
     it('aceita só `acceptedUseTerms: true`; versão e data não vêm do app (D35 1b)', () => {

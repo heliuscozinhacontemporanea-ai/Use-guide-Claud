@@ -32,7 +32,7 @@ export class FirestoreCheckInStore {
       const ticketRef = adminDb.collection('tickets').doc(params.ticketId);
       const ticketSnap = await tx.get(ticketRef);
       if (!ticketSnap.exists) {
-        throw new TicketingDomainError('NOT_FOUND', 'Ingresso não encontrado.');
+        throw new TicketingDomainError('TICKET_NOT_FOUND', 'Ingresso não encontrado.');
       }
       const ticket = TicketPersistenceMapper.toDomain(
         ticketSnap.id,
@@ -41,7 +41,7 @@ export class FirestoreCheckInStore {
 
       if (ticket.occurrenceId !== params.occurrenceId) {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
+          'TICKET_WRONG_DATE',
           'Este ingresso é de outra data do evento.'
         );
       }
@@ -52,8 +52,8 @@ export class FirestoreCheckInStore {
 
       if (ticket.status !== 'issued') {
         throw new TicketingDomainError(
-          'UNPROCESSABLE_ENTITY',
-          `Ingresso inválido para entrada (status atual: ${ticket.status}).`
+          'TICKET_NOT_VALID',
+          'Este ingresso não vale mais: foi cancelado, reembolsado ou transferido.'
         );
       }
 

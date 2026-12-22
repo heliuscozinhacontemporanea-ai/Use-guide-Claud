@@ -1,10 +1,12 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { findUserByUsernameUseCase, type UsernameProfile } from '../../../user';
 import type { Ticket } from '../../types/ticketing';
+import { ticketErrorText } from '../../utils/ticketErrorText';
 import { TransferLinkPanel } from './TransferLinkPanel';
 
 const KNOWN_ERRORS = [
@@ -33,7 +35,7 @@ export function TransferTicketForm({
   onCancel,
   onLinkChanged,
 }: TransferTicketFormProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const inputId = useId();
   const [value, setValue] = useState('');
   const [recipient, setRecipient] = useState<UsernameProfile | null>(null);
@@ -45,10 +47,13 @@ export function TransferTicketForm({
   );
 
   const fail = (err: unknown) => {
-    const code =
-      err instanceof Error && KNOWN_ERRORS.includes(err.message) ? err.message : 'failed';
+    const code = stableErrorCode(err);
     if (code === 'USERNAME_NOT_FOUND') setShowLink(true);
-    setError(t(`username.transfer.errors.${code}`));
+    setError(
+      KNOWN_ERRORS.includes(code)
+        ? t(`username.transfer.errors.${code}`)
+        : ticketErrorText(err, t('username.transfer.errors.failed'), i18n.language)
+    );
   };
 
   const search = async () => {

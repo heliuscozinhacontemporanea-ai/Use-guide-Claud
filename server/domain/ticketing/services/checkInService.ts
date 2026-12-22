@@ -61,8 +61,8 @@ export class CheckInService {
     }
     if (ticket.status !== 'issued') {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        `QR Code indisponível para ingresso com status ${ticket.status}.`
+        'TICKET_QR_UNAVAILABLE',
+        'Este ingresso não vale mais e não tem QR Code.'
       );
     }
 
@@ -160,28 +160,25 @@ export class CheckInService {
       if (this.qrTokenPort && rawToken.includes('.')) {
         const verified = this.qrTokenPort.verify(rawToken);
         if (!verified) {
-          throw new TicketingDomainError(
-            'UNPROCESSABLE_ENTITY',
-            'Assinatura ou validade do QR Code inválida.'
-          );
+          throw new TicketingDomainError('QR_INVALID', 'QR Code inválido ou vencido.');
         }
         if (verified.occ !== params.occurrenceId) {
           throw new TicketingDomainError(
-            'UNPROCESSABLE_ENTITY',
+            'TICKET_WRONG_DATE',
             'Este ingresso é de outra data do evento.'
           );
         }
         const ticket = await this.port.getTicketById(verified.tid);
         if (!ticket) {
           throw new TicketingDomainError(
-            'NOT_FOUND',
-            'Ingresso não localizado para o QR Code informado.'
+            'TICKET_NOT_FOUND',
+            'Nenhum ingresso encontrado para este QR Code.'
           );
         }
         if ((ticket.qrVersion || 1) !== verified.qv) {
           throw new TicketingDomainError(
-            'UNPROCESSABLE_ENTITY',
-            'Este QR Code foi substituído ou invalidado por transferência.'
+            'QR_REPLACED',
+            'Este QR Code foi substituído: o ingresso foi transferido ou o QR foi trocado.'
           );
         }
         targetTicketId = ticket.id;
@@ -193,8 +190,8 @@ export class CheckInService {
         }
         if (!ticket) {
           throw new TicketingDomainError(
-            'NOT_FOUND',
-            'Ingresso não localizado para o QR Code informado.'
+            'TICKET_NOT_FOUND',
+            'Nenhum ingresso encontrado para este QR Code.'
           );
         }
         targetTicketId = ticket.id;
@@ -246,7 +243,7 @@ export class CheckInService {
     const { opensAtMs, closesAtMs } = ticketCheckInWindow(occurrence.startsAt, occurrence.endsAt);
     if (nowMs < opensAtMs || nowMs > closesAtMs) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'CHECK_IN_CODE_CLOSED',
         'A entrada por código desta data não está aberta agora.'
       );
     }
@@ -260,7 +257,7 @@ export class CheckInService {
       bySession >= TICKET_CODE_MAX_FAILURES_PER_OCCURRENCE
     ) {
       throw new TicketingDomainError(
-        'TOO_MANY_REQUESTS',
+        'CHECK_IN_CODE_LOCKED',
         'Muitos códigos errados. Leia o QR Code ou tente de novo em 15 minutos.'
       );
     }
@@ -278,7 +275,7 @@ export class CheckInService {
         actor.uid,
         new Date(nowMs).toISOString()
       );
-      throw new TicketingDomainError('UNPROCESSABLE_ENTITY', 'Código incorreto.');
+      throw new TicketingDomainError('CHECK_IN_CODE_WRONG', 'Código incorreto.');
     }
     return match.id;
   }

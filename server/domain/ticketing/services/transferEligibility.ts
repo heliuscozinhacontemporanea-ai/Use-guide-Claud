@@ -34,15 +34,15 @@ export async function loadTransferContext(
     true;
   if (!allowTransfer) {
     throw new TicketingDomainError(
-      'UNPROCESSABLE_ENTITY',
-      'A política deste evento não permite transferência de titularidade.'
+      'TRANSFER_NOT_ALLOWED',
+      'Este evento não permite transferir ingressos.'
     );
   }
 
   if (occurrence) {
     if (occurrence.status !== 'scheduled') {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'TRANSFER_EVENT_CLOSED',
         'Não é possível transferir ingressos de uma data encerrada ou cancelada.'
       );
     }
@@ -52,8 +52,8 @@ export async function loadTransferContext(
       DEFAULT_CUTOFF_HOURS;
     if ((new Date(occurrence.startsAt).getTime() - nowMs) / HOUR_MS < cutoffHours) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
-        `O prazo limite para transferência de titularidade encerrou (${cutoffHours}h antes do início do evento).`
+        'TRANSFER_TOO_LATE',
+        `O prazo para transferir terminou: ${cutoffHours} h antes do início do evento.`
       );
     }
   }

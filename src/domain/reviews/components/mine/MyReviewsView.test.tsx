@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import type { MyReviewsSource } from '../../hooks/useMyReviews';
 import type { FirestoreReview } from '../../types/review';
@@ -49,7 +49,13 @@ describe('Minhas avaliações', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     r.mine.mockResolvedValue([]);
+    // O título do dia ganha o ano quando a avaliação é de outro ano.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-27T12:00:00.000Z'));
     await i18n.changeLanguage('pt-BR');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('cada avaliação em um cartão, com o nome do lugar, o selo e a resposta', () => {
@@ -64,10 +70,7 @@ describe('Minhas avaliações', () => {
   it('agrupa pelo dia da avaliação, com o ano só quando não é o atual', () => {
     const older = { ...REVIEW, id: 'r2', createdAt: '2025-06-23T15:00:00.000Z' };
     const sameDay = { ...REVIEW, id: 'r3', createdAt: '2026-10-12T20:00:00.000Z' };
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-27T12:00:00.000Z'));
     render(<MyReviewsView source={source([sameDay, REVIEW, older])} titleOf={() => 'Tamarindo'} />);
-    vi.useRealTimers();
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(['12 de outubro', '23 de junho de 2025']);
   });

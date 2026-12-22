@@ -17,7 +17,7 @@ describe('updateCurrentUserUseCase', () => {
     const validData = {
       firstName: 'Marina',
       lastName: 'Lima',
-      phone: '85988887777',
+      phone: '+5585988887777',
     };
     const expectedProfile = {
       uid: 'uid-xyz',

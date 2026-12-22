@@ -74,7 +74,7 @@ export class TicketOrderService {
     // D15: sem o aceite da versão atual dos termos não há compra.
     if (!isCurrentBuyerTermsVersion(input.acceptedTermsVersion)) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'TERMS_NOT_ACCEPTED',
         'Aceite os termos de compra para continuar.'
       );
     }

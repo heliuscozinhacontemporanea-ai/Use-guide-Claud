@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getCurrentUserUseCase } from './getCurrentUserUseCase';
 import { userAdapter } from '../../factory';
+import type { UserProfile } from '../../types/user';
 
 vi.mock('../../factory', () => ({
   userAdapter: {
@@ -14,15 +15,15 @@ describe('getCurrentUserUseCase', () => {
   });
 
   it('deve retornar o perfil do usuário atual via userAdapter', async () => {
-    const mockUser = {
+    const mockUser: UserProfile = {
       uid: 'user-abc',
       email: 'user@example.com',
       firstName: 'Lucas',
       lastName: 'Melo',
-      phone: '85999999999',
+      phone: '+5585999999999',
       role: 'user',
     };
-    vi.mocked(userAdapter.getCurrentUser).mockResolvedValueOnce(mockUser as any);
+    vi.mocked(userAdapter.getCurrentUser).mockResolvedValueOnce(mockUser);
 
     const result = await getCurrentUserUseCase();
     expect(result).toEqual(mockUser);

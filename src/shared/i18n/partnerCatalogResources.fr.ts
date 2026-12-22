@@ -83,7 +83,6 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
     openEarnings: 'Voir les versements dans Revenus',
   },
   fields: {
-    basicsTitle: 'Informations de base',
     establishment: 'Établissement ou profil de producteur',
     establishmentReadOnly: 'Établissement lié',
     readOnly: 'Lecture seule',
@@ -96,14 +95,12 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
     name: 'Nom de l’événement',
     namePlaceholder: 'Ex. : Concert sur la plage, Sunset Party…',
     category: 'Catégorie',
-    categoryLabel: 'Catégorie de l’événement',
     categoryPlaceholder: 'Choisissez une catégorie…',
     customCategory: 'Précisez la catégorie',
     customCategoryPlaceholder: 'Ex. : Luau, Conférence, Atelier…',
     description: 'Description de l’événement',
     descriptionPlaceholder:
       'Les détails importants, la programmation ou ce qui rend l’événement différent…',
-    contactTitle: 'Contact et lieu',
     phone: 'WhatsApp de contact ou de réservation',
     site: 'Site ou lien des billets',
     instagram: 'Instagram de l’événement',

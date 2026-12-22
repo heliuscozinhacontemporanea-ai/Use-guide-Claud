@@ -27,5 +27,4 @@ export const windFr: WindTranslation = {
     temperature: '{{value}} °C',
     sunset: 'Coucher du soleil',
   },
-  map: { title: 'Carte du vent', error: 'Impossible de mettre à jour le vent sur la carte.' },
 };

@@ -8,11 +8,11 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { GlassCard } from '../../../ui/components/GlassCard';
 import { confirmTicketOrderPaymentReturnUseCase } from '../application/usecases/confirmTicketOrderPaymentReturnUseCase';
 import { getTicketOrderUseCase } from '../application/usecases/getTicketOrderUseCase';
 import { formatMoneyMinorBrl, type TicketOrder } from '../types/ticketing';
+import { ticketErrorText } from '../utils/ticketErrorText';
 
 interface CheckoutResultViewProps {
   orderId: string;
@@ -50,7 +50,9 @@ export function CheckoutResultView({
         }
       } catch (err: unknown) {
         if (active) {
-          setError(apiErrorText(err, t('ticketCheckout.errors.orderStatusFailed'), i18n.language));
+          setError(
+            ticketErrorText(err, t('ticketCheckout.errors.orderStatusFailed'), i18n.language)
+          );
         }
       } finally {
         if (active) {

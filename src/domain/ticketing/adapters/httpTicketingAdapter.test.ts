@@ -17,13 +17,15 @@ describe('HttpTicketingAdapter', () => {
 
   it('erro da API vira ApiRequestError com o código, sem frase montada no adapter', async () => {
     fetchApi.mockResolvedValue(
-      json(409, { error: { code: 'CONFLICT', message: 'Este ingresso já entrou.' } })
+      json(409, {
+        error: { code: 'TICKET_ALREADY_CHECKED_IN', message: 'Este ingresso já entrou.' },
+      })
     );
     const failure = adapter.checkInTicket({ occurrenceId: 'o1', code: 'ABCD2345' });
     await expect(failure).rejects.toBeInstanceOf(ApiRequestError);
     await expect(failure).rejects.toMatchObject({
-      code: 'CONFLICT',
-      message: 'CONFLICT',
+      code: 'TICKET_ALREADY_CHECKED_IN',
+      message: 'TICKET_ALREADY_CHECKED_IN',
       serverMessage: 'Este ingresso já entrou.',
     });
   });

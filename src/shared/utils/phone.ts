@@ -1,7 +1,7 @@
 import { COUNTRY_CODES } from '../constants/countryCodes';
 
 // Telefone é gravado em E.164 (AGENTS.md §12.4); o link do WhatsApp é montado na exibição.
-const E164_PATTERN = /^\+[1-9]\d{7,14}$/;
+export const E164_PATTERN = /^\+[1-9]\d{7,14}$/;
 const DEFAULT_DDI = '+55';
 
 /** DDI + número digitado (com ou sem máscara) → E.164; `undefined` se vazio ou inválido. */
@@ -45,10 +45,15 @@ export function formatNationalNumber(ddi: string, nationalNumber: string): strin
   return `${area} ${digits.slice(2, split)}-${digits.slice(split)}`;
 }
 
-/** Número brasileiro com menos dígitos que um celular (DDD + 9 dígitos); de outros países, sem regra. */
+/**
+ * Número começado que ainda não dá para gravar: no Brasil, menos dígitos que um celular (DDD + 9
+ * dígitos); nos outros países, o que não forma um E.164 com o DDI.
+ */
 export function isIncompleteNationalNumber(ddi: string, nationalNumber: string): boolean {
   const digits = nationalNumber.replace(/\D/g, '');
-  return ddi === DEFAULT_DDI && digits.length > 0 && digits.length < 11;
+  if (!digits) return false;
+  if (ddi === DEFAULT_DDI) return digits.length < 11;
+  return toE164(ddi, digits) === undefined;
 }
 
 /** E.164 → texto para exibir (AGENTS.md §12.4): DDI e o número com a máscara do país. */

@@ -81,7 +81,22 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
         { uid: 'buyer-1' },
         { orderId: 'ord-1', idempotencyKey: 'k-12345678' }
       )
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'ORGANIZER_NOT_VERIFIED' });
+    expect(mocks.createPayment).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['cancelado', { status: 'canceled' }, 'ORDER_CANCELED'],
+    ['expirado', { status: 'expired' }, 'ORDER_EXPIRED'],
+    ['com a reserva vencida', { expiresAt: '2020-01-01T00:00:00.000Z' }, 'ORDER_EXPIRED'],
+  ])('pedido %s não é cobrado, e o motivo sai no código', async (_name, over, code) => {
+    mocks.getOrder.mockResolvedValue({ order: { ...ORDER, ...over } });
+    await expect(
+      createTicketOrderPaymentIntentApplicationUseCase(
+        { uid: 'buyer-1' },
+        { orderId: 'ord-1', idempotencyKey: 'k-12345678' }
+      )
+    ).rejects.toMatchObject({ code });
     expect(mocks.createPayment).not.toHaveBeenCalled();
   });
 });

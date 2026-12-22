@@ -51,7 +51,7 @@ describe('lista sem internet da portaria (D21)', () => {
     vi.setSystemTime(new Date('2026-12-20T20:00:00.000Z'));
     await expect(
       service.prepareOfflineCheckInSession(PARTNER, { occurrenceId: 'occ_1' })
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'OFFLINE_LIST_SALES_OPEN' });
     vi.setSystemTime(new Date('2026-12-20T21:30:00.000Z'));
     await expect(
       service.prepareOfflineCheckInSession(PARTNER, { occurrenceId: 'occ_1' })

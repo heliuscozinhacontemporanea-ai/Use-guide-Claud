@@ -3,11 +3,12 @@ import { AlertTriangle, ChevronRight, Eye, EyeOff, Lock } from 'lucide-react';
 import { type Dispatch, type SetStateAction, useEffect, useId, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { E164PhoneField } from '../../../ui/components/E164PhoneField';
 import { EmailText } from '../../../ui/components/EmailText';
-import { PhoneInputField, type PhoneInputFieldRef } from '../../../ui/components/PhoneInputField';
+import type { PhoneInputFieldRef } from '../../../ui/components/PhoneInputField';
 import { TextButton } from '../../../ui/components/TextButton';
-import { BUTTON_DANGER, BUTTON_PRIMARY, INPUT } from '../../../ui/styles/controls';
-import type { UserSession } from '../../auth';
+import { BUTTON_DANGER, BUTTON_PRIMARY, FIELD_LABEL, INPUT } from '../../../ui/styles/controls';
+import { PASSWORD_MAX_LENGTH, type UserSession } from '../../auth';
 import { type UpdateProfileFormData, updateProfileSchema } from '../schemas/userSchema';
 
 type ProfileData = { firstName: string; lastName: string; phone: string };
@@ -27,16 +28,7 @@ interface AccountViewProps {
   hasPassword: boolean;
 }
 
-const LABEL = 'block px-1 mb-1.5 text-meta font-semibold text-ink-muted';
 const FIELD_ERROR = 'px-1 mt-1 text-caption text-danger';
-
-/** Divide o telefone salvo ("+55 85 99999-9999") em DDI e número para o campo. */
-function splitPhone(phone: string): { ddi: string; number: string } {
-  if (!phone) return { ddi: '+55', number: '' };
-  if (!phone.startsWith('+')) return { ddi: '+55', number: phone };
-  const [ddi = '+55', ...rest] = phone.split(' ');
-  return { ddi, number: rest.join(' ') };
-}
 
 /** Menu › Minha conta. O `<` e o título ficam na barra fixa da folha do perfil (D33). */
 export function AccountView({
@@ -56,8 +48,6 @@ export function AccountView({
   const ids = useId();
   const [deletePassword, setDeletePassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [ddi, setDdi] = useState('+55');
-  const [phoneOnly, setPhoneOnly] = useState('');
   const phoneRef = useRef<PhoneInputFieldRef>(null);
 
   const {
@@ -75,18 +65,7 @@ export function AccountView({
     setValue('firstName', userData.firstName);
     setValue('lastName', userData.lastName);
     setValue('phone', userData.phone);
-    const parts = splitPhone(userData.phone);
-    setDdi(parts.ddi);
-    setPhoneOnly(parts.number);
   }, [userData, setValue]);
-
-  const changePhone = (nextDdi: string, nextNumber: string) => {
-    setDdi(nextDdi);
-    setPhoneOnly(nextNumber);
-    const fullPhone = `${nextDdi} ${nextNumber}`;
-    setValue('phone', fullPhone);
-    setUserData((prev) => ({ ...prev, phone: fullPhone }));
-  };
 
   const onSubmit = (data: UpdateProfileFormData) => {
     if (phoneRef.current && !phoneRef.current.validate()) return;
@@ -107,14 +86,14 @@ export function AccountView({
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-3">
           <div>
-            <label htmlFor={`${ids}-first`} className={LABEL}>
+            <label htmlFor={`${ids}-first`} className={FIELD_LABEL}>
               {t('account.firstName')}
             </label>
             <input
               id={`${ids}-first`}
               type="text"
               autoComplete="given-name"
-              maxLength={100}
+              maxLength={50}
               aria-invalid={Boolean(errors.firstName)}
               {...firstName}
               onChange={(e) => {
@@ -128,14 +107,14 @@ export function AccountView({
             )}
           </div>
           <div>
-            <label htmlFor={`${ids}-last`} className={LABEL}>
+            <label htmlFor={`${ids}-last`} className={FIELD_LABEL}>
               {t('account.lastName')}
             </label>
             <input
               id={`${ids}-last`}
               type="text"
               autoComplete="family-name"
-              maxLength={100}
+              maxLength={50}
               aria-invalid={Boolean(errors.lastName)}
               {...lastName}
               onChange={(e) => {
@@ -151,20 +130,22 @@ export function AccountView({
         </div>
 
         <div>
-          <label htmlFor="account-phone-field" className={LABEL}>
+          <label htmlFor="account-phone-field" className={FIELD_LABEL}>
             {t('account.phone')}
           </label>
           <Controller
             name="phone"
             control={control}
-            render={() => (
-              <PhoneInputField
+            render={({ field }) => (
+              <E164PhoneField
                 ref={phoneRef}
                 id="account-phone-field"
-                phone={phoneOnly}
-                ddi={ddi}
-                onPhoneChange={(next) => changePhone(ddi, next)}
-                onDdiChange={(next) => changePhone(next, phoneOnly)}
+                value={field.value}
+                onChange={(e164) => {
+                  const phone = e164 ?? '';
+                  field.onChange(phone);
+                  setUserData((prev) => ({ ...prev, phone }));
+                }}
                 required
                 error={errors.phone?.message}
               />
@@ -179,7 +160,7 @@ export function AccountView({
 
       <div className="flex flex-col gap-3">
         <div>
-          <p className={LABEL}>{t('account.email')}</p>
+          <p className={FIELD_LABEL}>{t('account.email')}</p>
           <p className="min-h-11 px-3 flex items-center rounded-control bg-surface border border-line text-control text-ink-muted break-words">
             {user?.email && <EmailText email={user.email} />}
           </p>
@@ -218,7 +199,7 @@ export function AccountView({
           </p>
           {hasPassword && (
             <div>
-              <label htmlFor={`${ids}-delete-password`} className={LABEL}>
+              <label htmlFor={`${ids}-delete-password`} className={FIELD_LABEL}>
                 {t('account.delete.passwordLabel')}
               </label>
               <div className="relative">
@@ -228,7 +209,7 @@ export function AccountView({
                   autoComplete="current-password"
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
-                  maxLength={20}
+                  maxLength={PASSWORD_MAX_LENGTH}
                   className={`${INPUT} pr-12`}
                 />
                 <button

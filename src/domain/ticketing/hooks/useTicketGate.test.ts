@@ -6,7 +6,7 @@ import { useTicketGate } from './useTicketGate';
 
 vi.mock('../utils/offlineTicketVerifier', () => ({ verifyAndConsumeOfflineQrToken: vi.fn() }));
 
-const refused = new ApiRequestError('CONFLICT', 'Este ingresso já entrou.');
+const refused = new ApiRequestError('TICKET_ALREADY_CHECKED_IN', 'Este ingresso já entrou.');
 const evaluateWith = async (error: unknown) => {
   const { result } = renderHook(() =>
     useTicketGate({
@@ -27,7 +27,7 @@ describe('useTicketGate: texto da recusa', () => {
     await i18n.changeLanguage('pt-BR');
   });
 
-  it('em pt-BR, mostra a frase do servidor', async () => {
+  it('em pt-BR, mostra o motivo', async () => {
     await i18n.changeLanguage('pt-BR');
     await expect(evaluateWith(refused)).resolves.toMatchObject({
       tone: 'danger',
@@ -35,13 +35,12 @@ describe('useTicketGate: texto da recusa', () => {
     });
   });
 
-  it('em fr, mostra o texto traduzido, nunca a frase em português nem o código', async () => {
+  it('em fr, mostra o motivo traduzido, nunca a frase em português nem o código', async () => {
     await i18n.changeLanguage('fr');
     await expect(evaluateWith(refused)).resolves.toMatchObject({
       tone: 'danger',
-      message: i18n.t('ticketGate.failed'),
+      message: 'Ce billet est déjà entré.',
     });
-    expect(i18n.t('ticketGate.failed')).toBe('Impossible de valider le billet. Réessayez.');
   });
 
   it('erro sem frase do servidor mostra o texto traduzido', async () => {

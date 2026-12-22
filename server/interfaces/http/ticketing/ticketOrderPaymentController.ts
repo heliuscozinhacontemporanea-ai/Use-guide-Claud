@@ -5,6 +5,7 @@ import { processTicketRefundApplicationUseCase } from '../../../application/usec
 import { ticketingHttpError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { newIdempotencyKey } from '../../../infrastructure/crypto/idempotencyKey';
+import { sendError } from '../../../infrastructure/http/sendError';
 import {
   payTicketOrderSchema,
   requestTicketRefundSchema,
@@ -19,15 +20,12 @@ function getActor(req: AuthenticatedRequest) {
   };
 }
 
-/** Formato único de erro (§10.2): `code` estável e mensagem segura para a pessoa. */
-function sendError(res: Response, status: number, code: string, message: string): Response {
-  return res.status(status).json({ error: { code, message } });
-}
-
 function handleTicketingError(res: Response, error: unknown): Response {
   const known = ticketingHttpError(error);
   if (known) return sendError(res, known.status, known.code, known.message);
-  console.error('[TicketOrderPaymentController]', error instanceof Error ? error.name : 'unknown');
+  console.error({ domain: 'ticketing', operation: 'ticketOrderPayment' }, 'falhou', {
+    name: error instanceof Error ? error.name : 'UnknownError',
+  });
   return sendError(res, 500, 'INTERNAL_ERROR', 'Erro interno no serviço de ingressos.');
 }
 

@@ -1,8 +1,5 @@
 import { getEventListingByIdUseCase, getEventOccurrenceByIdUseCase } from '../../../events';
-import {
-  TicketTypeUnavailableError,
-  TicketingDomainError,
-} from '../../errors/ticketingDomainError';
+import { TicketingDomainError } from '../../errors/ticketingDomainError';
 import type { TicketingPort } from '../../ports/ticketingPort';
 
 /** Sessão aberta para venda: evento publicado e dentro da janela de vendas. */
@@ -12,20 +9,26 @@ export async function loadOccurrenceOnSale(occurrenceId: string, nowMs: number) 
     throw new TicketingDomainError('NOT_FOUND', 'Data do evento não encontrada.');
   }
   if (occurrence.status !== 'scheduled') {
-    throw new TicketTypeUnavailableError('Esta data não está aberta para venda de ingressos.');
+    throw new TicketingDomainError(
+      'EVENT_DATE_NOT_ON_SALE',
+      'Esta data não está aberta para venda de ingressos.'
+    );
   }
 
   const listing = await getEventListingByIdUseCase(occurrence.eventListingId);
   if (listing?.status !== 'published' || listing.visibility === 'private') {
-    throw new TicketTypeUnavailableError('Este evento não está disponível para compras.');
+    throw new TicketingDomainError('EVENT_DATE_NOT_ON_SALE', 'Este evento não está à venda.');
   }
 
   if (occurrence.salesStartsAt && nowMs < new Date(occurrence.salesStartsAt).getTime()) {
-    throw new TicketTypeUnavailableError('As vendas para esta data ainda não começaram.');
+    throw new TicketingDomainError(
+      'SALES_NOT_STARTED',
+      'As vendas para esta data ainda não começaram.'
+    );
   }
   const effectiveEnd = occurrence.salesEndsAt || occurrence.startsAt;
   if (nowMs > new Date(effectiveEnd).getTime()) {
-    throw new TicketTypeUnavailableError('As vendas desta data já terminaram.');
+    throw new TicketingDomainError('SALES_ENDED', 'As vendas desta data já terminaram.');
   }
   return { occurrence, listing };
 }
@@ -56,8 +59,8 @@ export async function assertBuyerWithinTicketLimit(
   }
   if (activeHolderTicketsCount + activeReservedOrderTicketsCount + params.requested > params.max) {
     throw new TicketingDomainError(
-      'UNPROCESSABLE_ENTITY',
-      `Limite máximo de ${params.max} ingressos por usuário nesta ocorrência excedido.`
+      'TICKET_LIMIT_REACHED',
+      `O limite nesta data é de ${params.max} ingressos por pessoa.`
     );
   }
 }

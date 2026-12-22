@@ -62,10 +62,13 @@ describe('telefone em E.164', () => {
     expect(nationalDigitsLimit('+351')).toBe(12);
   });
 
-  it('número brasileiro incompleto só quando há dígitos e faltam para um celular', () => {
+  it('número incompleto: no Brasil, menos que um celular; fora, o que não forma um E.164', () => {
     expect(isIncompleteNationalNumber('+55', '')).toBe(false);
     expect(isIncompleteNationalNumber('+55', '(88) 9999-0000')).toBe(true);
     expect(isIncompleteNationalNumber('+55', '(88) 99999-0000')).toBe(false);
-    expect(isIncompleteNationalNumber('+351', '9123')).toBe(false);
+    expect(isIncompleteNationalNumber('+351', '')).toBe(false);
+    expect(isIncompleteNationalNumber('+351', '9123')).toBe(true);
+    expect(isIncompleteNationalNumber('+351', '912345678')).toBe(false);
+    expect(isIncompleteNationalNumber('', '912345678')).toBe(true);
   });
 });

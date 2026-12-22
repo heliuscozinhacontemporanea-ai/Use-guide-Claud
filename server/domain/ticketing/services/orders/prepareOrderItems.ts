@@ -4,11 +4,7 @@ import {
   type ServiceFeeMode,
   ticketOrderFees,
 } from '../../../../shared/kernel/platformFees';
-import {
-  InventoryConflictError,
-  TicketingDomainError,
-  TicketTypeUnavailableError,
-} from '../../errors/ticketingDomainError';
+import { TicketingDomainError } from '../../errors/ticketingDomainError';
 import { isCourtesyTicketTypeId } from '../../types/courtesyTypes';
 import { deriveTicketTypeSaleStatus, type TicketType } from '../../types/ticketingTypes';
 import { generateOpaqueTicketQrToken } from '../../utils/qrToken';
@@ -57,12 +53,12 @@ export function prepareOrderItems(params: {
     const ticketType = params.typeMap.get(reqItem.ticketTypeId);
     // O lote das cortesias nunca é vendido, mesmo que alguém mande o ID dele (D27).
     if (!ticketType || isCourtesyTicketTypeId(ticketType.id)) {
-      throw new TicketingDomainError('NOT_FOUND', 'Lote de ingresso não encontrado.');
+      throw new TicketingDomainError('LOT_NOT_FOUND', 'Lote de ingresso não encontrado.');
     }
 
     if (reqItem.quantity < ticketType.minPerOrder || reqItem.quantity > ticketType.maxPerOrder) {
       throw new TicketingDomainError(
-        'UNPROCESSABLE_ENTITY',
+        'LOT_QUANTITY_OUT_OF_RANGE',
         `A quantidade para "${ticketType.name}" deve estar entre ${ticketType.minPerOrder} e ${ticketType.maxPerOrder}.`
       );
     }
@@ -76,15 +72,20 @@ export function prepareOrderItems(params: {
 
     if (saleStatus !== 'on_sale') {
       if (saleStatus === 'sold_out') {
-        throw new InventoryConflictError(`O lote "${ticketType.name}" está esgotado.`);
+        throw new TicketingDomainError(
+          'LOT_SOLD_OUT',
+          `O lote "${ticketType.name}" está esgotado.`
+        );
       }
-      throw new TicketTypeUnavailableError(
+      throw new TicketingDomainError(
+        'LOT_NOT_ON_SALE',
         `O lote "${ticketType.name}" não está aberto para vendas.`
       );
     }
 
     if (reqItem.quantity > availableQuantity) {
-      throw new InventoryConflictError(
+      throw new TicketingDomainError(
+        'NOT_ENOUGH_TICKETS',
         `Restam apenas ${availableQuantity} ingressos disponíveis para "${ticketType.name}".`
       );
     }

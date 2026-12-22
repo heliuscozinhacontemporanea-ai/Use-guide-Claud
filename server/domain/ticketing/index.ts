@@ -1,15 +1,16 @@
 export { CourtesyError, type CourtesyErrorCode } from './errors/courtesyError';
 export { PromoterError, type PromoterErrorCode } from './errors/promoterError';
 export {
-  InventoryConflictError,
   OrderNotFoundError,
-  RefundNotAllowedError,
   TicketAlreadyCheckedInError,
   TicketingDomainError,
   TicketNotEligibleForReviewError,
-  TicketTypeUnavailableError,
 } from './errors/ticketingDomainError';
-export { type TicketingHttpError, ticketingHttpError } from './errors/ticketingHttpError';
+export {
+  TICKETING_STATUS_BY_CODE,
+  type TicketingHttpError,
+  ticketingHttpError,
+} from './errors/ticketingHttpError';
 export { type PartnerOrderView, toPartnerOrderView } from './utils/partnerOrderView';
 export type {
   CourtesyLinkPreview,

@@ -27,5 +27,4 @@ export const windEn: WindTranslation = {
     temperature: '{{value}} °C',
     sunset: 'Sunset',
   },
-  map: { title: 'Wind map', error: "We couldn't update the wind on the map." },
 };

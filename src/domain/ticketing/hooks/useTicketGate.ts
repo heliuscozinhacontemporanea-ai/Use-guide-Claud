@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import type { GateCheckInResult } from '../types/ticketing';
 import { verifyAndConsumeOfflineQrToken } from '../utils/offlineTicketVerifier';
+import { ticketErrorText } from '../utils/ticketErrorText';
 
 export interface GateResult {
   tone: 'success' | 'warn' | 'danger';
@@ -72,7 +72,7 @@ export function useTicketGate({
         if (isNetworkFailure(error)) return offline(input);
         return {
           tone: 'danger',
-          message: apiErrorText(error, t('ticketGate.failed'), i18n.language),
+          message: ticketErrorText(error, t('ticketGate.failed'), i18n.language),
         };
       }
     },

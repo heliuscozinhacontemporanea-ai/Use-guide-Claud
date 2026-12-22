@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { meetsPasswordPolicy } from '../../auth';
 import { SUPPORTED_LOCALES } from '../../../shared/i18n';
+import { E164_PATTERN } from '../../../shared/utils/phone';
 
 // Mensagens são chaves de tradução; o formulário mostra `t(error.message)` (AGENTS.md §12.5).
 
@@ -13,7 +14,9 @@ export const updateProfileSchema = z.object({
     .string()
     .min(1, 'account.validation.lastNameRequired')
     .max(50, 'account.validation.lastNameTooLong'),
-  phone: z.string().max(20, 'account.validation.phoneInvalid'),
+  phone: z
+    .string()
+    .refine((phone) => phone === '' || E164_PATTERN.test(phone), 'account.validation.phoneInvalid'),
   // Só no nascimento da conta (D35 1b): o servidor grava a versão e a data dos Termos de uso.
   acceptedUseTerms: z.literal(true).optional(),
 });

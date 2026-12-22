@@ -17,12 +17,12 @@ describe('handleTicketingError', () => {
     runWithLogContext({ requestId: 'req-3' }, () =>
       handleTicketingError(
         res as unknown as Response,
-        new TicketingDomainError('TOO_MANY_REQUESTS', 'Muitas tentativas.')
+        new TicketingDomainError('CHECK_IN_CODE_LOCKED', 'Muitas tentativas.')
       )
     );
     expect(res.status).toHaveBeenCalledWith(429);
     expect(res.json).toHaveBeenCalledWith({
-      error: expect.objectContaining({ code: 'TOO_MANY_REQUESTS', requestId: 'req-3' }),
+      error: expect.objectContaining({ code: 'CHECK_IN_CODE_LOCKED', requestId: 'req-3' }),
     });
   });
 

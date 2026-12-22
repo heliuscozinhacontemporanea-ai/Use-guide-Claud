@@ -1,4 +1,4 @@
-// Previsão de 10 dias e mapa do vento (folhas abertas pelo painel de condições da Explorar).
+// Previsão de 10 dias (folha aberta pelo painel de condições da Explorar).
 export interface WindTranslation {
   forecast: {
     subtitle: string;
@@ -22,7 +22,6 @@ export interface WindTranslation {
     /** Rótulo para leitor de tela antes do horário (o ícone fica escondido). */
     sunset: string;
   };
-  map: { title: string; error: string };
 }
 
 export const windPtBR: WindTranslation = {
@@ -52,5 +51,4 @@ export const windPtBR: WindTranslation = {
     temperature: '{{value}} °C',
     sunset: 'Pôr do sol',
   },
-  map: { title: 'Mapa do vento', error: 'Não foi possível atualizar o vento no mapa.' },
 };

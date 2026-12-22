@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
+import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { Dialog } from '../../../../ui/components/Dialog';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
@@ -11,6 +12,7 @@ import { openEmailVerificationPromptUseCase } from '../../../auth';
 import { acceptTransferLinkUseCase } from '../../application/usecases/acceptTransferLinkUseCase';
 import { previewTransferLinkUseCase } from '../../application/usecases/previewTransferLinkUseCase';
 import type { TicketTransferLinkPreview } from '../../types/ticketing';
+import { ticketErrorText } from '../../utils/ticketErrorText';
 
 const KNOWN_ERRORS = [
   'TRANSFER_LINK_INVALID',
@@ -19,10 +21,6 @@ const KNOWN_ERRORS = [
   'RECIPIENT_NOT_VERIFIED',
   'RATE_LIMITED',
 ];
-
-function errorCode(err: unknown): string {
-  return err instanceof Error && KNOWN_ERRORS.includes(err.message) ? err.message : 'failed';
-}
 
 /**
  * Quem abriu um link de transferência (D21): sem login, pede para entrar ou criar a conta; com
@@ -43,30 +41,32 @@ export function TransferLinkReceiverDialog({
 }) {
   const { t, i18n } = useTranslation();
   const [preview, setPreview] = useState<TicketTransferLinkPreview | null>(null);
-  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(false);
 
-  const error = errorKey ? t(`username.transfer.link.errors.${errorKey}`) : null;
+  const code = failure ? stableErrorCode(failure) : null;
+  const error = !code
+    ? null
+    : KNOWN_ERRORS.includes(code)
+      ? t(`username.transfer.link.errors.${code}`)
+      : ticketErrorText(failure, t('username.transfer.link.errors.failed'), i18n.language);
 
   useEffect(() => {
     if (!loggedIn) return;
-    setErrorKey(null);
-    void previewTransferLinkUseCase(link.linkId, link.token)
-      .then(setPreview)
-      .catch((err: unknown) => setErrorKey(errorCode(err)));
+    setFailure(null);
+    void previewTransferLinkUseCase(link.linkId, link.token).then(setPreview).catch(setFailure);
   }, [link.linkId, link.token, loggedIn]);
 
   const accept = async () => {
     setBusy(true);
-    setErrorKey(null);
+    setFailure(null);
     try {
       await acceptTransferLinkUseCase(link.linkId, link.token);
       setAccepted(true);
     } catch (err: unknown) {
-      const code = errorCode(err);
-      if (code === 'RECIPIENT_NOT_VERIFIED') openEmailVerificationPromptUseCase();
-      setErrorKey(code);
+      if (stableErrorCode(err) === 'RECIPIENT_NOT_VERIFIED') openEmailVerificationPromptUseCase();
+      setFailure(err);
     } finally {
       setBusy(false);
     }

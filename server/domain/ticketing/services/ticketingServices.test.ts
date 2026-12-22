@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUYER_TERMS_VERSION } from '../../../shared/kernel/legalTerms';
 import type { TicketingPort } from '../ports/ticketingPort';
 import type { TicketType } from '../types/ticketingTypes';
@@ -79,7 +79,13 @@ describe('serviços de ticketing', () => {
     reports: TicketingReportService;
   };
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
+    // O evento do teste é em 20/12/2026: sem relógio fixo, os testes passam a falhar nessa data.
+    vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00.000Z'), toFake: ['Date'] });
     vi.stubEnv('TICKET_QR_SECRET', 'test-ticket-qr-secret-with-32-chars!');
     vi.stubEnv('TICKETS_PLATFORM_FEE_BPS', '1000');
     vi.stubEnv('TICKETS_ABSORBED_FEE_BPS', '1250');
@@ -263,7 +269,7 @@ describe('serviços de ticketing', () => {
 
     await expect(
       services.types.updateTicketType({ uid: 'partner_1' }, 'tt_1', { priceMinor: 8000 })
-    ).rejects.toThrow(/Não é permitido alterar o preço/);
+    ).rejects.toThrow(/o preço não muda mais/);
   });
 
   it('evento do Use Guide não ganha lote: não vende ingresso pelo app (F4)', async () => {
@@ -283,7 +289,7 @@ describe('serviços de ticketing', () => {
           quantity: 10,
         }
       )
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'USE_GUIDE_EVENT_NOT_SOLD' });
     expect(mockPort.createTicketType).not.toHaveBeenCalled();
   });
 
@@ -514,7 +520,7 @@ describe('serviços de ticketing', () => {
           acceptedTermsVersion: BUYER_TERMS_VERSION,
         }
       )
-    ).rejects.toThrow(/não está disponível para compra|esgotar|Restam apenas/);
+    ).rejects.toMatchObject({ code: 'NOT_ENOUGH_TICKETS' });
   });
 
   it('enforces buyer ownership on getTicketOrder and denies cross-user access', async () => {
@@ -721,6 +727,6 @@ describe('serviços de ticketing', () => {
         { uid: 'user_buyer' },
         { ticketId: 'tkt_own', returnToBuyer: true }
       )
-    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY' });
+    ).rejects.toMatchObject({ code: 'TRANSFER_NOT_RECEIVED' });
   });
 });

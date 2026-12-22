@@ -1,11 +1,11 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { businessDateTimeToIso } from '../../../shared/utils/businessDateTime';
 import { createTicketTypeUseCase } from '../application/usecases/createTicketTypeUseCase';
 import { deleteOrArchiveTicketTypeUseCase } from '../application/usecases/deleteOrArchiveTicketTypeUseCase';
 import { updateTicketTypeUseCase } from '../application/usecases/updateTicketTypeUseCase';
+import { ticketErrorText } from '../utils/ticketErrorText';
 import type { ManagerFeedback } from '../components/manager/managerFeedback';
 
 /** Formulário e ações dos lotes de uma sessão (painel de ingressos do parceiro). */
@@ -75,7 +75,7 @@ export function useTicketLotForm({
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: apiErrorText(err, t('ticketLots.createError'), i18n.language),
+        message: ticketErrorText(err, t('ticketLots.createError'), i18n.language),
       });
     } finally {
       setCreatingLot(false);
@@ -93,7 +93,7 @@ export function useTicketLotForm({
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: apiErrorText(err, t('ticketLots.removeError'), i18n.language),
+        message: ticketErrorText(err, t('ticketLots.removeError'), i18n.language),
       });
     }
   };
@@ -110,7 +110,7 @@ export function useTicketLotForm({
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: apiErrorText(err, t('ticketLots.updateError'), i18n.language),
+        message: ticketErrorText(err, t('ticketLots.updateError'), i18n.language),
       });
     }
   };

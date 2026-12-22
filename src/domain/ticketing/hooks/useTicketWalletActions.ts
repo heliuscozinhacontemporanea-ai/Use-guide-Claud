@@ -1,9 +1,9 @@
 import QRCode from 'qrcode';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { createTicketOrderPaymentIntentUseCase } from '../application/usecases/createTicketOrderPaymentIntentUseCase';
 import type { Ticket, TicketOrder, TicketQrPass } from '../types/ticketing';
+import { ticketErrorText } from '../utils/ticketErrorText';
 import type { useUserTicketsAndOrders } from './useUserTickets';
 
 type WalletData = ReturnType<typeof useUserTicketsAndOrders>;
@@ -42,7 +42,7 @@ export function useTicketWalletActions(wallet: WalletData) {
     try {
       await action();
     } catch (err) {
-      setFeedback({ type: 'error', message: apiErrorText(err, t(fallbackKey), i18n.language) });
+      setFeedback({ type: 'error', message: ticketErrorText(err, t(fallbackKey), i18n.language) });
     } finally {
       setBusy(false);
     }

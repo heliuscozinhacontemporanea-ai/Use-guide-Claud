@@ -6,20 +6,18 @@ import {
   endPromoterUseCase,
   getEventPromotersUseCase,
   PromoterError,
+  TICKETING_STATUS_BY_CODE,
   TicketingDomainError,
 } from '../../../domain/ticketing';
 import { UsernameError } from '../../../domain/users';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import { sendError } from '../../../infrastructure/http/sendError';
 import {
   promoterIdParamsSchema,
   promoterInviteSchema,
   promoterListQuerySchema,
   promoterResponseSchema,
 } from './promoterSchema';
-
-function sendError(res: Response, status: number, code: string, message: string): Response {
-  return res.status(status).json({ error: { code, message } });
-}
 
 function sendPromoterError(res: Response, error: unknown, operation: string): Response {
   if (error instanceof PromoterError)
@@ -33,9 +31,11 @@ function sendPromoterError(res: Response, error: unknown, operation: string): Re
     );
   }
   if (error instanceof TicketingDomainError) {
-    return sendError(res, error.code === 'NOT_FOUND' ? 404 : 422, error.code, error.message);
+    return sendError(res, TICKETING_STATUS_BY_CODE[error.code], error.code, error.message);
   }
-  console.error(`[promoter.${operation}]`, error instanceof Error ? error.name : 'unknown');
+  console.error({ domain: 'ticketing', operation: `promoter.${operation}` }, 'falhou', {
+    name: error instanceof Error ? error.name : 'UnknownError',
+  });
   return sendError(res, 500, 'INTERNAL_ERROR', 'Não foi possível concluir.');
 }
 

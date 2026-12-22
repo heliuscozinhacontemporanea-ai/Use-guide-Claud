@@ -80,7 +80,6 @@ export interface PartnerCatalogTranslation {
   };
   /** Campos das seções de Editar evento (informações e local), e as opções do evento do Use Guide (F4). */
   fields: {
-    basicsTitle: string;
     establishment: string;
     establishmentReadOnly: string;
     readOnly: string;
@@ -92,13 +91,11 @@ export interface PartnerCatalogTranslation {
     name: string;
     namePlaceholder: string;
     category: string;
-    categoryLabel: string;
     categoryPlaceholder: string;
     customCategory: string;
     customCategoryPlaceholder: string;
     description: string;
     descriptionPlaceholder: string;
-    contactTitle: string;
     phone: string;
     site: string;
     instagram: string;
@@ -313,7 +310,6 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     openEarnings: 'Ver repasses em Ganhos',
   },
   fields: {
-    basicsTitle: 'Informações básicas',
     establishment: 'Estabelecimento ou perfil de produtor',
     establishmentReadOnly: 'Estabelecimento vinculado',
     readOnly: 'Somente leitura',
@@ -325,14 +321,12 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     name: 'Nome do evento',
     namePlaceholder: 'Ex.: Show na praia, Sunset Party…',
     category: 'Categoria',
-    categoryLabel: 'Categoria do evento',
     categoryPlaceholder: 'Selecione uma categoria…',
     customCategory: 'Especifique a categoria',
     customCategoryPlaceholder: 'Ex.: Luau, Palestra, Oficina…',
     description: 'Descrição do evento',
     descriptionPlaceholder:
       'Os detalhes importantes, as atrações ou o que o evento tem de diferente…',
-    contactTitle: 'Contato e localização',
     phone: 'WhatsApp de contato ou reservas',
     site: 'Site ou link de ingressos',
     instagram: 'Instagram do evento',

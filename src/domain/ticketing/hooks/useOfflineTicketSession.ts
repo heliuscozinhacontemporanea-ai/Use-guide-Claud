@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiErrorText } from '../../../shared/utils/apiErrorText';
 import { createOfflineCheckInSessionUseCase } from '../application/usecases/createOfflineCheckInSessionUseCase';
 import { listOfflineCheckInChangesUseCase } from '../application/usecases/listOfflineCheckInChangesUseCase';
 import { syncOfflineCheckInsUseCase } from '../application/usecases/syncOfflineCheckInsUseCase';
@@ -12,6 +11,7 @@ import {
   type StoredOfflineManifestBundle,
   saveOfflineManifestBundle,
 } from '../utils/offlineCheckInStorage';
+import { ticketErrorText } from '../utils/ticketErrorText';
 
 export type OfflineSessionNotice =
   | { kind: 'prepared'; count: number }
@@ -79,7 +79,7 @@ export function useOfflineTicketSession(
     } catch (error: unknown) {
       setNotice({
         kind: 'error',
-        message: apiErrorText(error, t('ticketGate.failed'), i18n.language),
+        message: ticketErrorText(error, t('ticketGate.failed'), i18n.language),
       });
     } finally {
       setSyncing(false);
@@ -111,7 +111,7 @@ export function useOfflineTicketSession(
     } catch (error: unknown) {
       setNotice({
         kind: 'error',
-        message: apiErrorText(error, t('ticketGate.failed'), i18n.language),
+        message: ticketErrorText(error, t('ticketGate.failed'), i18n.language),
       });
     } finally {
       setPreparing(false);

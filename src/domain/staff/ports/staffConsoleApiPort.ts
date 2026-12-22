@@ -54,7 +54,6 @@ export interface StaffConsoleApiPort {
   ): Promise<StaffInviteView>;
 
   listGroups(): Promise<StaffGroupView[]>;
-  getGroup(id: string): Promise<StaffGroupView>;
   createGroup(input: StaffGroupInput): Promise<StaffGroupView>;
   updateGroup(id: string, patch: StaffGroupPatch): Promise<StaffGroupView>;
   /** Grupos que precisam de dono novo e quem pode passar a cuidar (D46). */

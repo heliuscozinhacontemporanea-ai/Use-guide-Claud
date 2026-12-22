@@ -182,11 +182,6 @@ export class InMemoryStaffConsoleApi implements StaffConsoleApiPort {
     return structuredClone(this.groups);
   }
 
-  async getGroup(id: string): Promise<StaffGroupView> {
-    this.fail('getGroup');
-    return structuredClone(this.find(this.groups, (group) => group.id === id));
-  }
-
   async createGroup(input: StaffGroupInput): Promise<StaffGroupView> {
     this.fail('createGroup');
     this.writes.push({ method: 'createGroup', body: input });
