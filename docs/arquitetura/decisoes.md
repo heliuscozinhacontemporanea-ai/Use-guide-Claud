@@ -1079,3 +1079,24 @@ Na busca, os títulos citavam Jericoacoara, Preá e Barrinha em quase todas as p
 **Onde ficam os textos:** `seo.routes` em `src/shared/i18n/resources*.ts`, iguais aos de `server/domain/seo/utils/routeSeo.ts` (teste de paridade). A página inicial é servida estática, e o teste `src/shared/utils/homeSeo.test.ts` confere que o `index.html` tem os mesmos textos.
 
 O Google troca os títulos quando visita as páginas de novo, o que pode levar dias ou semanas depois da publicação.
+
+## D52 — Pagamento em espera, recusado ou atrasado (aprovada em 2026-12-22)
+
+O responsável aprovou as 6 telas, os textos nos 3 idiomas e as 8 regras de `docs/design/telas-pagamento/README.md`, para ingressos e reservas. Vai num PR próprio, depois do #55.
+
+**Regras:**
+1. A rotina que libera os ingressos vencidos inclui os de pagamento recusado (B121).
+2. Só pedido em aberto pode ser confirmado (B122).
+3. O pedido só aceita o pagamento criado para ele, com o mesmo valor (B122).
+4. Pagamento que chega depois do prazo: se ainda houver vaga, confirma; se não houver, devolve tudo e avisa. É a regra das reservas (B122).
+5. O Pix vence junto com a reserva (B125).
+6. Uma cobrança por pedido, usada em todas as tentativas (B125).
+7. O aviso "Compra não concluída" sai uma vez, quando a reserva acaba sem pagamento. Recusa na hora não gera aviso (B124).
+8. A contestação de ingresso acha o pedido pelo pagamento (B126).
+
+A página do resultado se atualiza sozinha, e o botão dos ingressos só aparece com o pagamento confirmado (B123).
+
+## D53 — Favorito sem o tipo do item e dia do gráfico como data (aprovada em 2026-12-22)
+
+1. O favorito deixa de guardar `itemTypeLabel`, a palavra da categoria no idioma do momento. Nenhuma tela a lia (B58).
+2. `GET /api/insights/stats` devolve o dia do histórico como `AAAA-MM-DD`, e o app escreve a data no idioma da pessoa: "03/12", "Dec 3", "3 déc." (B118).
