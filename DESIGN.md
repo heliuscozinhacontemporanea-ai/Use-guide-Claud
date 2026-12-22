@@ -1,7 +1,7 @@
 # DESIGN.md — Design System do Use Guide
 
 > Versão 1.0 · aprovado pelo responsável do produto em 2026-11-13 (solicitação S19, decisão D32). Substitui o antigo §11 do AGENTS.md.
-> Legenda: **✅** = regra que já valia antes deste documento (AGENTS.md §11 ou decisões D17, D19, D21, D26, painel por segmento) · **P#** = regra aprovada com este documento, em 2026-11-13 · **D33** = linguagem de movimento, gestos e folha do perfil, aprovados em 2026-11-14 a partir do vídeo de referência · **⚠️** = o código ainda diverge da regra; a correção está no débito indicado (`docs/arquitetura/debitos.md`) e acontece ao tocar o arquivo ou no item de trabalho próprio.
+> Legenda: **✅** = regra que já valia antes deste documento (AGENTS.md §11 ou decisões D17, D19, D21, D26, painel por segmento) · **P#** = regra aprovada com este documento, em 2026-11-13 (P25 a P30: em 2026-12-22, decisão D50) · **D33** = linguagem de movimento, gestos e folha do perfil, aprovados em 2026-11-14 a partir do vídeo de referência · **⚠️** = o código ainda diverge da regra; a correção está no débito indicado (`docs/arquitetura/debitos.md`) e acontece ao tocar o arquivo ou no item de trabalho próprio.
 > Palavras-chave **DEVE / NÃO DEVE / DEVERIA / PODE** como no AGENTS.md (RFC 2119).
 
 ---
@@ -111,9 +111,11 @@ Cada uma tem texto (`text-x`), fundo suave (`bg-x-soft`) e borda (`border-x-line
 | `text-meta` | 13 / 18 | Inter 400–500 | linha de apoio (hora, local, código) |
 | `text-caption` | 12 / 16 | Inter 500 | rótulo pequeno, legenda de gráfico |
 
-* Mínimo de 12 px em qualquer texto. 11 px só em etiqueta curta em maiúsculas. Abaixo disso é proibido.
+* Mínimo de 12 px em qualquer texto.
 * `tracking-tight` só em `heading` e `display`.
 * Números que mudam (contadores, valores, horas) com `tabular-nums`.
+
+**P25 — Títulos e rótulos sem enfeite.** Só a primeira letra é maiúscula (e nomes próprios), nos 3 idiomas. Sem maiúsculas forçadas nem letras espaçadas em título, rótulo, botão ou etiqueta; exceção: código digitado. Título com uma cor e um peso só. ⚠️ B116.
 
 ---
 
@@ -133,6 +135,8 @@ Cada uma tem texto (`text-x`), fundo suave (`bg-x-soft`) e borda (`border-x-line
 | dentro do cartão | 16 px |
 | dentro da folha | 24 px |
 | entre seções da tela | 24 px, com título de seção em `text-meta`; nas vitrines (Explorar, página do destino, Experiências e Serviços), título de seção em `text-title` |
+
+**P26 — Largura de leitura.** Texto corrido (descrição, ajuda, termos) com até 80 caracteres por linha. ⚠️ B116.
 
 ---
 
@@ -248,6 +252,8 @@ Antes de criar um componente visual genérico, o agente DEVE procurar nesta list
 * **Retorno:** `Toast` para confirmação curta, `ConfirmDialog` para o que não se desfaz. `alert()`, `confirm()` e `prompt()` são proibidos.
 * **Dados fictícios:** proibido texto fixo com aparência de dado real (AGENTS.md §2.2.7 e §11.10).
 
+**P27 — Cada elemento tem uma função.** Linha, caixa, divisória, etiqueta e número só quando organizam ou informam. O título da página não se repete dentro dela. Numeração só em passos que têm ordem.
+
 ---
 
 ## 9. Movimento, gestos e navegação
@@ -281,6 +287,8 @@ Regras ✅:
 **P9 — Animar só o que o navegador compõe barato:** proibido animar `width`, `height`, `top`, `left`, `margin` e `padding`, porque essas animações engasgam no celular. Para expandir e recolher, usar `grid-template-rows` ou o `layout` do motion. ⚠️ A barra do leitor da portaria anima `top`; trocar por `translate`.
 
 **P10 — Movimento num lugar só:** mola, duração e curva vêm de `src/ui/motion/tokens.ts` (`SPRING`, `FADE`, `DIALOG_*`, `RECEDE_SHIFT`, `HERO_*` e os números dos gestos), e as peças `PushStack` (páginas com barra do topo fixa) e `StackSheet` (folha com o fundo virando cartão) ficam no design system. Ninguém mais escreve duração ou curva solta. ⚠️ Hoje a entrada de página está copiada em `PartnersModal` (B50).
+
+**P28 — Nada se mexe sem motivo.** Movimento responde a uma ação da pessoa ou mostra o que mudou. Nada entra deslizando ao rolar, e cartão não cresce nem sobe com o mouse. Exceções: espera e a frase que alterna na busca. ⚠️ B116.
 
 ### 9.2. Gestos
 
@@ -318,7 +326,7 @@ Metas no p75 do celular: **LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1**. Rotas e
   * painel do parceiro;
   * painel do admin;
   * checkout e Connect do Stripe;
-  * mapa (Leaflet);
+  * mapa;
   * gráficos (Recharts);
   * leitor de QR e modo portaria;
   * recorte de imagem;
@@ -396,6 +404,19 @@ Metas no p75 do celular: **LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1**. Rotas e
 * Erro diz o que houve e o que fazer.
 * Hora de serviço no fuso do estabelecimento, com o fuso indicado quando a pessoa estiver em outro.
 
+**P29 — Regras de texto.**
+
+* "De novo", nunca "novamente".
+* Reticências com o caractere "…".
+* "·" entre dados.
+* Confirmação sem exclamação.
+* "Stripe" só onde dá confiança.
+* A ação tem o mesmo nome do botão ao aviso.
+* Erro não pede desculpa.
+* O texto diz o que a coisa é, sem propaganda.
+
+Detalhe e exemplos das regras R1 a R7 na decisão D49.
+
 ---
 
 ## 14. Processo
@@ -404,6 +425,8 @@ Metas no p75 do celular: **LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1**. Rotas e
 2. A referência aprovada fica em `docs/design/` (hoje `base-d17/` e `painel-segmentos/`).
 3. Arquivo tocado sai sem cor fixa, sem tamanho de texto solto e sem raio fora da escala (migração gradual, como o débito B25).
 4. Mudança neste documento segue o AGENTS.md §15: texto atual, texto proposto, motivo e autorização.
+
+**P30 — Protótipo honesto.** A proposta de tela diz para quem ela é e o que a pessoa resolve ali. O protótipo usa conteúdo possível no Use Guide, com o caso difícil (nome longo, esgotado, erro). Antes de mostrar, tirar o que não ajuda a entender ou agir.
 
 ### 14.1. Checklist de design do PR
 
@@ -443,6 +466,7 @@ Registrados em `docs/arquitetura/debitos.md` (branch de documentação).
 | B105 — tela de carregamento do `index.html` com `#000000` nos dois temas | P16 |
 | B53 — teclado sem tratamento; menu do sistema no toque longo | P21, P24 |
 | B54 — sem convite de instalação (no iPhone o push não chega sem instalar) | P22 |
+| B116 — maiúsculas forçadas, letras espaçadas, texto corrido largo e efeito com o mouse | P25, P26, P28 |
 
 ---
 
@@ -468,21 +492,23 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
   * Há gradiente, padrão decorativo ou status em caixa com borda?
 * **Prova:** busca pelas classes proibidas no arquivo; print antes e depois, no claro e no escuro.
 
-### V2 · Tipografia (§3, P2, P3)
+### V2 · Tipografia (§3, P2, P3, P25)
 
 * **Aplica-se quando:** o arquivo tem texto visível.
 * **Verificar:**
   * Os tamanhos são da escala (`display`, `heading`, `title`, `body`, `control`, `meta`, `caption`)? Há `text-[Npx]` solto?
-  * Algum texto fica abaixo de 12 px (11 px só em etiqueta curta em maiúsculas)?
+  * Algum texto fica abaixo de 12 px?
+  * Título, rótulo, botão ou etiqueta tem maiúsculas forçadas (`uppercase`), letras espaçadas (`tracking-wide` em diante) ou mais de uma cor ou peso no título (P25)?
   * Só Inter e Outfit? Números que mudam têm `tabular-nums`?
   * Campo de formulário tem 16 px no celular?
-* **Prova:** busca por `text-[` e `text-[8px]`–`text-[11px]` no arquivo.
+* **Prova:** busca por `text-[`, `text-[8px]`–`text-[11px]`, `uppercase` e `tracking-` no arquivo.
 
-### V3 · Espaço, forma e camadas (§4, §5, P4, P5)
+### V3 · Espaço, forma e camadas (§4, §5, P4, P5, P26)
 
 * **Aplica-se quando:** o arquivo define margem, espaçamento, largura, canto, superfície ou z-index.
 * **Verificar:**
   * Margens e espaços seguem a tabela P4?
+  * Texto corrido passa de 80 caracteres por linha no computador (P26)?
   * Os cantos são `rounded-control`, `rounded-card`, `rounded-sheet` ou `rounded-full`? Há `rounded-[2rem]`, `rounded-[2.5rem]` ou valor solto?
   * Vidro (desfoque) só em barra fixa ou folha, nunca em cartão de lista?
   * z-index só pela `Z_INDEX`, sem número solto?
@@ -509,7 +535,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
   * Componente genérico novo nasceu em `src/ui/components/` e entrou na tabela do §7?
 * **Prova:** nome do componente do design system usado em cada caso.
 
-### V6 · Padrões de tela (§8)
+### V6 · Padrões de tela (§8, P27)
 
 * **Aplica-se quando:** o arquivo é uma tela, folha, cartão, lista, formulário ou topo.
 * **Verificar:**
@@ -520,6 +546,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
   * Lista longa virou abas ou lista compacta com detalhe na folha?
   * Formulário com rótulo acima, erro abaixo em `text-danger` traduzido e ação principal visível?
   * Há texto fixo com aparência de dado real?
+  * Linha, caixa, divisória, etiqueta e número organizam ou informam? O título da página se repete dentro dela? Há numeração em algo sem ordem (P27)?
 * **Prova:** print da tela.
 
 ### V7 · Estados e espera (§8, P13, P14, P15)
@@ -533,7 +560,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
   * Com rede lenta e cache vazio (primeira abertura), a tela continua correta?
 * **Prova:** print de cada estado, ou o teste que os cobre.
 
-### V8 · Movimento (§9.1, P9, P10)
+### V8 · Movimento (§9.1, P9, P10, P28)
 
 * **Aplica-se quando:** o arquivo anima algo, abre, fecha ou troca de tela.
 * **Verificar:**
@@ -541,6 +568,7 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
   * Usa as peças do design system (`StackSheet`, pilha de telas) em vez de copiar a entrada de página?
   * Anima só `scale`, `translate` e `opacity`? Nada de `width`, `height`, `top`, `left`, `margin` ou `padding`?
   * Um efeito por propriedade (não somar `press` com `whileTap` ou `active:scale-*`)?
+  * Algo se mexe sem responder a uma ação nem mostrar o que mudou (entrada ao rolar, cartão que cresce ou sobe com o mouse) (P28)?
   * Com "reduzir movimento": o automático esmaece em 150 ms e o arraste segue o dedo?
   * **Quadro parado no meio da transição**, nos dois temas: cada parte (tela que entra, tela que sai, barra do topo, fundo) tem a cor e a posição da tabela 9.1?
   * Comparado com a versão anterior, o que não devia mudar continua igual?
@@ -616,21 +644,23 @@ Ao tocar um arquivo de interface (componente, hook de tela, estilo, tradução e
 * **Verificar:** trocar o tema e o idioma com a tela aberta deixa algo com a cor ou o texto antigos?
 * **Prova:** print depois da troca.
 
-### V16 · Texto na interface (§13)
+### V16 · Texto na interface (§13, P29)
 
 * **Aplica-se quando:** o arquivo tem texto visível.
 * **Verificar:**
   * Há jargão técnico ("sessão", "token", "webhook")?
   * O botão diz o que acontece, em vez de "OK" ou "Enviar"?
   * O erro diz o que houve e o que fazer?
+  * Os textos seguem a P29 ("de novo", "…", "·", sem exclamação em confirmação, sem desculpa, sem propaganda, mesmo nome do botão ao aviso)?
   * Hora de serviço no fuso do estabelecimento, com o fuso indicado quando a pessoa está em outro?
 * **Prova:** lista dos textos novos ou alterados.
 
-### V17 · Aprovação e comparação (§14)
+### V17 · Aprovação e comparação (§14, P30)
 
 * **Aplica-se quando:** a mudança é visível para quem usa o app.
 * **Verificar:**
   * Print ou vídeo foi aprovado **antes** do código (celular escuro e claro e, quando fizer sentido, desktop e `fr`)?
   * Há foto do **antes**, nos dois temas, para comparar com o depois?
   * A referência aprovada foi guardada em `docs/design/`?
+  * A proposta disse para quem é a tela e o que se resolve nela, e o protótipo mostrou o caso difícil (P30)?
 * **Prova:** link ou caminho dos prints e vídeos aprovados.
