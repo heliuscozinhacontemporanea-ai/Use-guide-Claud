@@ -15,20 +15,20 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <span className="flex items-center justify-between gap-2 text-[13px] text-ink/70">
+      <span className="flex items-center justify-between gap-2 text-meta text-ink/70">
         {label}
         {action && <ChevronRight size={16} className="shrink-0 text-ink/50" aria-hidden="true" />}
       </span>
-      <span className="block text-[24px] leading-tight font-bold text-ink break-words">
+      <span className="block text-[1.5rem] leading-tight font-bold text-ink break-words">
         {value}
       </span>
-      {hint && <span className="block text-[13px] text-ink/70">{hint}</span>}
+      {hint && <span className="block text-meta text-ink/70">{hint}</span>}
       {action && (
-        <span className="block pt-1 text-[13px] font-semibold text-accent">{action.label}</span>
+        <span className="block pt-1 text-meta font-semibold text-accent">{action.label}</span>
       )}
     </>
   );
-  const shape = 'min-w-0 rounded-[20px] bg-surface border border-line p-4 space-y-1';
+  const shape = 'min-w-0 rounded-card bg-surface border border-line p-4 space-y-1';
   return action ? (
     <button
       type="button"

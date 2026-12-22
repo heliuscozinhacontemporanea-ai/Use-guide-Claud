@@ -18,9 +18,15 @@ interface ReportsViewsChartProps {
 // O Recharts recebe a cor como atributo do SVG; as variáveis do tema acompanham claro e escuro.
 const AXIS_TICK = { fill: 'var(--ug-ink-muted)', fontSize: '0.75rem' };
 
+/** Quanto a letra da pessoa é maior que a padrão: o Recharts mede os eixos em px (DESIGN.md P17). */
+function letterScale(): number {
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+}
+
 export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
   const { t } = useTranslation();
   const lastIndex = history.length - 1;
+  const scale = letterScale();
 
   return (
     <section className="rounded-card bg-surface border border-line p-4 sm:p-6 space-y-4">
@@ -39,21 +45,24 @@ export function ReportsViewsChart({ history }: ReportsViewsChartProps) {
               tickLine={false}
               tick={AXIS_TICK}
               tickMargin={8}
+              height={30 * scale}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               tick={AXIS_TICK}
               tickCount={4}
-              width={36}
+              width={36 * scale}
               allowDecimals={false}
             />
             <Tooltip
               cursor={{ fill: 'var(--ug-surface)' }}
+              wrapperStyle={{ maxWidth: '100%' }}
               contentStyle={{
                 backgroundColor: 'var(--ug-sheet)',
                 border: '1px solid var(--ug-line)',
                 borderRadius: '12px',
+                whiteSpace: 'normal',
               }}
               itemStyle={{ color: 'var(--ug-ink)', fontSize: '0.8125rem', fontWeight: 600 }}
               labelStyle={{ color: 'var(--ug-ink-muted)', fontSize: '0.75rem' }}

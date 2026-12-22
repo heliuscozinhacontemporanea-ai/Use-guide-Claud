@@ -25,7 +25,8 @@ export function ReportsStatsGrid({ stats }: ReportsStatsGridProps) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Duas colunas; com a letra grande, uma (P17). */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(max(8rem,calc(50%-0.75rem)),100%),1fr))] lg:grid-cols-4 gap-3">
         <StatTile label={t('insights.stats.views')} value={numberFormat.format(stats.views)} />
         <StatTile
           label={t('insights.stats.whatsapp')}
@@ -53,12 +54,12 @@ export function ReportsStatsGrid({ stats }: ReportsStatsGridProps) {
             </div>
             <dl className="space-y-1.5 text-control">
               {audience.map((part) => (
-                <div key={part.key} className="flex justify-between gap-3">
-                  <dt className="flex items-center gap-2 text-ink-muted">
+                <div key={part.key} className="flex flex-wrap justify-between gap-x-3">
+                  <dt className="flex-1 min-w-[min(8rem,100%)] flex items-center gap-2 text-ink-muted">
                     <span className={cn('size-2 shrink-0 rounded-full', part.color)} />
                     {t(`insights.audience.${part.key}`)}
                   </dt>
-                  <dd className="font-semibold text-ink tabular-nums">
+                  <dd className="ml-auto font-semibold text-ink tabular-nums">
                     {percentFormat.format(part.value)}
                   </dd>
                 </div>
