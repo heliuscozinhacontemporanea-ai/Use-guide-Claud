@@ -68,7 +68,7 @@ export function OccurrenceCancelDialog({
               <p className="text-body text-ink">
                 {t('ticketSessions.cancelDialog.withSales', { count: paidOrders })}
               </p>
-              <p className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger">
+              <p className="flex items-start gap-2 p-3 rounded-control bg-danger-soft border border-danger-line text-caption text-danger">
                 <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
                 {t('ticketSessions.cancelDialog.penalty')}
               </p>
@@ -99,7 +99,7 @@ export function OccurrenceCancelDialog({
           {error && (
             <p
               role="alert"
-              className="p-3 rounded-xl bg-danger-soft border border-danger-line text-caption text-danger"
+              className="p-3 rounded-control bg-danger-soft border border-danger-line text-caption text-danger"
             >
               {error}
             </p>

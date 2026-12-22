@@ -10,7 +10,6 @@ export interface SalesPolicyTranslation {
     booking: Record<'flexible' | 'moderate' | 'strict' | 'none', PolicyText>;
     transfer: Record<'transfer_flexible' | 'transfer_standard', PolicyText>;
   };
-  sectionTitle: string;
   policyLegend: string;
   lockedHint: string;
   withdrawal: string;
@@ -62,7 +61,6 @@ export const salesPolicyPtBR: SalesPolicyTranslation = {
       },
     },
   },
-  sectionTitle: 'Regras de venda',
   policyLegend: 'Política de cancelamento',
   lockedHint: 'Depois de publicar, só é possível trocar por uma política mais flexível.',
   withdrawal:

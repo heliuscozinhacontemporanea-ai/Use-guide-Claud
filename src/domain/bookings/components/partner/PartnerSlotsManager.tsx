@@ -90,7 +90,7 @@ export function PartnerSlotsManager({
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
-        <p className="text-sm font-semibold text-ink">
+        <p className="text-control font-semibold text-ink">
           {formatDayLabel(weekStart.toISOString(), i18n.language, tz)} –{' '}
           {formatDayLabel(addDays(weekStart, 6).toISOString(), i18n.language, tz)}
         </p>
@@ -103,9 +103,9 @@ export function PartnerSlotsManager({
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
-      {zoneNote && <p className="text-xs text-ink/70">{zoneNote}</p>}
+      {zoneNote && <p className="text-meta text-ink-muted">{zoneNote}</p>}
       {notice && (
-        <p role="status" className="text-xs text-accent">
+        <p role="status" className="text-meta text-accent">
           {notice}
         </p>
       )}
@@ -118,7 +118,7 @@ export function PartnerSlotsManager({
         !error &&
         days.map(([day, slots]) => (
           <div key={day} className="space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-ink/70">
+            <h4 className="px-1 text-meta font-semibold text-ink-muted first-letter:uppercase">
               {formatDayLabel(slots[0]!.startsAt, i18n.language, tz)}
             </h4>
             <ul className="space-y-2">
@@ -130,13 +130,13 @@ export function PartnerSlotsManager({
                 return (
                   <li
                     key={slot.id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-surface border border-line"
+                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-control bg-surface border border-line"
                   >
                     <div>
-                      <p className="text-sm font-bold text-ink">
+                      <p className="text-body font-semibold text-ink">
                         {formatSlotTime(slot.startsAt, i18n.language, tz)}
                       </p>
-                      <p className="text-xs text-ink/70">
+                      <p className="text-meta text-ink-muted">
                         {slot.status === 'open'
                           ? t('bookings.slots.capacity', {
                               sold: slot.capacitySold,

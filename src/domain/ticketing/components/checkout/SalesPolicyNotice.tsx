@@ -16,8 +16,8 @@ export function SalesPolicyNotice({ policy, applied }: SalesPolicyNoticeProps) {
   const { t } = useTranslation();
   const key = `salesPolicy.policies.event.${policy.cancellationPolicy}`;
   return (
-    <p className="flex items-start gap-2 text-xs text-ink/80">
-      <ShieldCheck size={14} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
+    <p className="flex items-start gap-2 text-meta text-ink-muted">
+      <ShieldCheck size={16} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
       <span>
         <span className="font-semibold">
           {t(applied ? 'ticketCheckout.policy.appliedTitle' : 'ticketCheckout.policy.title', {

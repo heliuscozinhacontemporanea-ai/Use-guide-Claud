@@ -53,19 +53,19 @@ export function ListingPublishPage({
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="relative mx-auto w-full max-w-[240px] aspect-square rounded-[20px] overflow-hidden bg-ink/[0.06]">
+      <div className="relative mx-auto w-full max-w-[240px] aspect-square rounded-card overflow-hidden bg-ink/[0.06]">
         {cover ? <img src={cover} alt="" className="w-full h-full object-cover" /> : null}
         <div className="absolute inset-x-0 bottom-0 pt-16 pb-3 px-3 bg-gradient-to-t from-black/95 via-black/60 to-transparent flex flex-col gap-1.5">
-          <span className="self-start px-2 py-0.5 rounded-full bg-black/70 text-[11px] font-bold uppercase tracking-[0.04em] text-on-fill">
+          <span className="self-start px-2 py-0.5 rounded-full bg-black/70 text-caption font-semibold text-on-fill">
             {t(`partnerSignup.categories.${item.category}`)}
           </span>
-          <span className="text-[17px] font-semibold text-on-fill leading-tight">{item.name}</span>
+          <span className="text-title font-semibold text-on-fill leading-tight">{item.name}</span>
         </div>
       </div>
-      <p className="text-center text-[13px] text-ink/70">{t('partnerGuide.publish.preview')}</p>
+      <p className="text-center text-meta text-ink-muted">{t('partnerGuide.publish.preview')}</p>
       <ul className="space-y-2.5">
         {steps.map((step) => (
-          <li key={step.id} className="flex items-center gap-3 text-[15px] text-ink">
+          <li key={step.id} className="flex items-center gap-3 text-body text-ink">
             <span
               aria-hidden="true"
               className={
@@ -94,7 +94,7 @@ export function ListingPublishPage({
         >
           {publishing ? t('partnerGuide.publish.publishing') : t('partnerGuide.publish.button')}
         </button>
-        <p className="text-center text-[13px] text-ink/70">
+        <p className="text-center text-meta text-ink-muted">
           {open.length > 0
             ? t('partnerGuide.publish.incomplete', {
                 steps: open.map((step) => labels.step(step.id)).join(', '),

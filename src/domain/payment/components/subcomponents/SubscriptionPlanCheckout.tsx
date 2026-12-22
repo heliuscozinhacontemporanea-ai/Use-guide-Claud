@@ -1,12 +1,11 @@
-import { CheckCircle2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StripePaymentElement } from '../../adapters/ui/StripePaymentElement';
 import { usePlanSubscriptionCheckout } from '../../hooks/usePlanSubscriptionCheckout';
 import type { PaidPlanId } from '../../types/payment';
-import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { formatPlanAmount } from '../../utils/formatPlanAmount';
 import { CheckoutError, CheckoutLoading, CheckoutPending } from './CheckoutStatusNotice';
+import { PlanActiveNotice } from './PlanActiveNotice';
 
 interface SubscriptionPlanCheckoutProps {
   itemId: string;
@@ -49,16 +48,11 @@ export function SubscriptionPlanCheckout({
 
   if (status === 'active') {
     return (
-      <div className="py-6 flex flex-col items-center text-center gap-3" role="status">
-        <CheckCircle2 size={40} className="text-success" />
-        <p className="text-title text-ink">{t('payment.checkout.successTitle')}</p>
-        <p className="text-meta text-ink-muted">
-          {t('payment.checkout.successDescription', { plan: itemName })}
-        </p>
-        <button type="button" onClick={onClose} className={`${BUTTON_PRIMARY} px-5`}>
-          {t('payment.checkout.close')}
-        </button>
-      </div>
+      <PlanActiveNotice
+        title={t('payment.checkout.successTitle')}
+        description={t('payment.checkout.successDescription', { plan: itemName })}
+        onClose={onClose}
+      />
     );
   }
 

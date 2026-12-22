@@ -36,20 +36,20 @@ export function OccurrencePicker({
             aria-checked={selectedId === occurrence.id}
             onClick={() => onSelect(occurrence.id)}
             className={cn(
-              'min-h-11 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50',
+              'min-h-11 px-3.5 rounded-control text-control font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-teal-400/50',
               selectedId === occurrence.id
-                ? 'bg-teal-400 text-slate-950'
-                : 'bg-surface text-ink/70 hover:bg-white/10'
+                ? 'bg-ink text-app'
+                : 'bg-surface border border-line text-ink-muted hover:text-ink'
             )}
           >
-            <Calendar size={13} aria-hidden="true" />
+            <Calendar size={16} aria-hidden="true" />
             <span>
               {formatBusinessDateTime(occurrence.startsAt, i18n.language, place?.timeZone)}
             </span>
           </button>
         ))}
       </div>
-      {zoneNote && <p className="text-xs text-ink/70">{zoneNote}</p>}
+      {zoneNote && <p className="text-meta text-ink-muted">{zoneNote}</p>}
     </div>
   );
 }

@@ -70,7 +70,7 @@ export function ListingClaimCard({
 
   return (
     <article className="space-y-3 p-4 rounded-card bg-surface border border-line">
-      <span className="inline-block px-2.5 py-1 rounded-full bg-partner-soft text-caption font-semibold uppercase tracking-wide text-partner">
+      <span className="inline-block px-2.5 py-1 rounded-full bg-partner-soft text-caption font-semibold text-partner">
         {t('claims.admin.tag')}
       </span>
       <div className="space-y-1">
@@ -94,7 +94,7 @@ export function ListingClaimCard({
             key={kind}
             type="button"
             onClick={() => onOpenFile(kind)}
-            className="min-h-11 text-left text-meta font-semibold text-partner underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50 rounded"
+            className="min-h-11 text-left text-meta font-semibold text-partner underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50 rounded-control"
           >
             {t('claims.admin.open', { file: t(`verification.files.${kind}`) })}
           </button>
@@ -103,7 +103,7 @@ export function ListingClaimCard({
       {claim.otherClaims.map((other) => (
         <p
           key={`${other.claimantName}-${other.submittedAt}`}
-          className="p-3 rounded-xl bg-warn-soft border border-warn-line text-meta text-warn"
+          className="p-3 rounded-control bg-warn-soft border border-warn-line text-meta text-warn"
         >
           {t('claims.admin.other', {
             name: other.claimantName,
@@ -129,7 +129,7 @@ export function ListingClaimCard({
               onChange={(event) => setReason(event.target.value)}
               maxLength={500}
               rows={3}
-              className="w-full rounded-xl bg-surface border border-line p-3 text-meta text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
+              className="w-full rounded-control bg-surface border border-line p-3 text-meta text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
             />
             <div className="grid grid-cols-2 gap-2">
               <button

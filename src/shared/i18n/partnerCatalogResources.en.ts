@@ -110,12 +110,15 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
     state: 'State',
     city: 'City',
     placeHint: 'Event times follow this city’s time zone.',
-    entryTitle: 'Entry and tickets',
     entryLabel: 'Entry type',
     paid: 'Paid',
     paidAtPlace: 'Paid at the venue',
     free: 'Free entry',
     noAppSales: 'Use Guide events do not sell tickets through the app.',
+  },
+  photos: {
+    hint: 'Up to 5 photos. Tap a photo to use it as the cover.',
+    useAsCover: 'Use photo {{number}} as the cover',
   },
   event: {
     sessions_one: '{{count}} date',

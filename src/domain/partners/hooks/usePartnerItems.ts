@@ -36,13 +36,12 @@ export function usePartnerItems({
     activeTab,
   });
 
-  const { isUploading, handleImageUpload, handleRemoveImage, handleReorderImages } =
-    usePartnerContentMedia({
-      isEditing,
-      setIsEditing,
-      activeTab,
-      setIsUploading,
-    });
+  const { isUploading, handleImageUpload } = usePartnerContentMedia({
+    isEditing,
+    setIsEditing,
+    activeTab,
+    setIsUploading,
+  });
 
   const { handleDeleteEvent, handleToggleActive, handleSaveEvent } = usePartnerContentActions({
     user,
@@ -63,8 +62,6 @@ export function usePartnerItems({
     handleDeleteEvent,
     handleToggleActive,
     handleImageUpload,
-    handleRemoveImage,
-    handleReorderImages,
     handleSaveEvent,
   };
 }

@@ -26,6 +26,13 @@ export const accountFr: AccountTranslation = {
     submit: 'Mettre à jour le mot de passe',
     saving: 'Mise à jour…',
   },
+  crop: {
+    title: 'Ajuster la photo',
+    hint: 'Déplacez et zoomez jusqu’à ce que votre visage soit dans le cadre.',
+    zoom: 'Zoom',
+    cancel: 'Annuler',
+    save: 'Enregistrer la photo',
+  },
   delete: {
     action: 'Supprimer le compte',
     title: 'Supprimer votre compte ?',

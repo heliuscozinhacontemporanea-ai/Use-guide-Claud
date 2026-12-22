@@ -78,4 +78,19 @@ export const ticketCheckoutEn: TicketCheckoutTranslation = {
     loadingStripe: 'Loading payment…',
     secure: 'Secure payment by Stripe',
   },
+  result: {
+    loadingTitle: 'Checking the payment…',
+    errorTitle: 'Couldn’t check the order',
+    paidTitle: 'Payment confirmed',
+    paidText: 'Your tickets are in the menu, under Tickets.',
+    event: 'Event',
+    order: 'Order',
+    failedTitle: 'Payment declined',
+    failedText:
+      'The bank or card issuer declined the payment. Choose your tickets again and try another payment method.',
+    expiredTitle: 'Time to pay has run out',
+    expiredText: 'The reservation has ended. Choose your tickets again.',
+    processingText: 'As soon as the payment is confirmed, your tickets will appear in the menu, under Tickets.',
+    viewTickets: 'View tickets',
+  },
 };

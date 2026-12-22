@@ -1,16 +1,17 @@
 import { ChevronLeft } from 'lucide-react';
 import { type MotionValue, motion, useReducedMotion, useTransform } from 'motion/react';
+import { cn } from '../../../shared/utils/cn';
 import { RECEDE_SHIFT } from '../../motion/tokens';
 import type { StackAction, StackEntry } from './stackTypes';
 import type { StackLayers } from './useStackTransition';
 
 export const NAV_BAR_HEIGHT = 56;
 /**
- * A barra tem altura fixa em px e o título para de crescer em 22 px: com a letra do sistema grande, o
- * `<` e a ação continuam na barra e o título corta com reticências, como no iOS (o nome completo
+ * A barra tem altura fixa em px e o texto dela para de crescer em 22 px: com a letra do sistema grande,
+ * o `<` e a ação continuam na barra e o título corta com reticências, como no iOS (o nome completo
  * continua no `<h2>` para o leitor de tela). O conteúdo das telas acompanha a letra (P17).
  */
-const TITLE_SIZE = 'min(1.0625rem, 22px)';
+const BAR_TEXT_SIZE = 'min(1.0625rem, 22px)';
 
 interface StackNavBarProps {
   layers: StackLayers;
@@ -116,51 +117,32 @@ function NavLayer({
     role === 'alone' ? 1 : role === 'top' ? q : 1 - q
   );
   return (
-    <>
-      {entry.title && (
-        <motion.h2
-          style={{ x, opacity, fontSize: TITLE_SIZE }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-full px-[60px] flex items-center justify-center font-semibold leading-tight text-ink"
-        >
-          <span className="truncate">{entry.title}</span>
-        </motion.h2>
-      )}
-      {entry.action && <NavAction action={entry.action} x={x} opacity={opacity} />}
-    </>
+    // Título centralizado enquanto cabe; com uma ação em texto larga, ele cede o lugar e corta antes dela.
+    <motion.div
+      style={{ x, opacity, fontSize: BAR_TEXT_SIZE }}
+      className="pointer-events-none absolute inset-0 px-[8px] grid grid-cols-[minmax(44px,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-x-[8px] font-semibold leading-tight"
+    >
+      {entry.title && <h2 className="col-start-2 truncate text-ink">{entry.title}</h2>}
+      <div className="col-start-3 min-w-[44px] flex justify-end">
+        {entry.action && <NavAction action={entry.action} />}
+      </div>
+    </motion.div>
   );
 }
 
-function NavAction({
-  action,
-  x,
-  opacity,
-}: {
-  action: StackAction;
-  x: MotionValue<string>;
-  opacity: MotionValue<number>;
-}) {
+const ACTION =
+  'press pointer-events-auto h-[44px] min-w-[44px] rounded-full flex items-center justify-center hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none';
+
+function NavAction({ action }: { action: StackAction }) {
   const Icon = action.icon;
-  if (!Icon) {
-    return (
-      <motion.button
-        type="button"
-        onClick={action.onClick}
-        style={{ x, opacity }}
-        className="press absolute right-[8px] top-[6px] min-w-[44px] h-[44px] px-2 rounded-full flex items-center justify-center text-title font-semibold text-accent hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
-      >
-        {action.label}
-      </motion.button>
-    );
-  }
   return (
-    <motion.button
+    <button
       type="button"
       onClick={action.onClick}
-      aria-label={action.label}
-      style={{ x, opacity }}
-      className="press absolute right-[8px] top-[6px] w-[44px] h-[44px] rounded-full flex items-center justify-center text-ink hover:bg-ink/[0.06] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+      aria-label={Icon ? action.label : undefined}
+      className={cn(ACTION, Icon ? 'text-ink' : 'px-2 whitespace-nowrap text-accent')}
     >
-      <Icon size={24} aria-hidden="true" />
-    </motion.button>
+      {Icon ? <Icon size={24} aria-hidden="true" /> : action.label}
+    </button>
   );
 }

@@ -28,7 +28,6 @@ export const salesPolicyEn: SalesPolicyTranslation = {
       },
     },
   },
-  sectionTitle: 'Sales rules',
   policyLegend: 'Cancellation policy',
   lockedHint: 'After publishing, you can only switch to a more flexible policy.',
   withdrawal:

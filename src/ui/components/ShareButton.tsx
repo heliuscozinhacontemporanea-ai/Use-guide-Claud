@@ -1,84 +1,72 @@
-import React from 'react';
 import { Share2 } from 'lucide-react';
-import { trackInteractionUseCase as trackInteraction } from '../../domain/insights';
-import { motion, AnimatePresence, useMotionValue, useTransform, MotionValue } from 'motion/react';
+import { type MotionValue, motion, useMotionValue, useTransform } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ShareButtonProps {
-  itemId: string;
-  itemName: string;
-  collectionName: 'items' | 'events';
-  partnerId?: string;
+  /** Nome do que é compartilhado; entra na mensagem e no rótulo do botão. */
+  name: string;
+  /** Depois de compartilhar ou copiar o link (ex.: contar o compartilhamento). */
+  onShared?: () => void;
+  /** Sobre a foto do anúncio: o ícone fica mais discreto com a rolagem. */
   scrollY?: MotionValue<number>;
 }
 
-export function ShareButton({
-  itemId,
-  itemName,
-  collectionName,
-  partnerId,
-  scrollY,
-}: ShareButtonProps) {
-  const [showCopied, setShowCopied] = React.useState(false);
+const FEEDBACK_MS = 2500;
 
-  const fallbackScroll = useMotionValue(0);
-  const baseOpacity = useTransform(scrollY || fallbackScroll, [0, 50], [0.8, 0.35]);
+/** Compartilha a página aberta; sem a folha do sistema, copia o link. */
+export function ShareButton({ name, onShared, scrollY }: ShareButtonProps) {
+  const { t } = useTranslation();
+  const [feedback, setFeedback] = useState<'copied' | 'copyFailed' | null>(null);
+  const still = useMotionValue(0);
+  const opacity = useTransform(scrollY ?? still, [0, 50], [0.8, 0.35]);
 
-  const handleShare = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [feedback]);
 
-    // Construct local share URL if needed, but for now we use location.href
-    const shareUrl = window.location.href;
+  const copyLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback('copied');
+      onShared?.();
+    } catch {
+      setFeedback('copyFailed');
+    }
+  };
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: itemName,
-          text: `Confira ${itemName} no Guia Ceará!`,
-          url: shareUrl,
-        });
-        trackInteraction(itemId, 'share', collectionName, partnerId);
-      } catch (err) {
-        console.warn('Error sharing:', err);
-      }
-    } else {
-      // Fallback
-      navigator.clipboard.writeText(shareUrl);
-      setShowCopied(true);
-      trackInteraction(itemId, 'share', collectionName, partnerId);
-      setTimeout(() => setShowCopied(false), 2000);
+  const share = async () => {
+    const url = window.location.href;
+    if (!navigator.share) return copyLink(url);
+    try {
+      await navigator.share({ title: name, text: t('common.share.message', { name }), url });
+      onShared?.();
+    } catch (err) {
+      // Fechar a folha do sistema sem escolher também chega aqui (`AbortError`): não é falha.
+      if (!(err instanceof DOMException && err.name === 'AbortError')) await copyLink(url);
     }
   };
 
   return (
     <div className="relative flex items-center shrink-0">
-      <AnimatePresence>
-        {showCopied && (
-          <motion.div
-            initial={{ opacity: 0, x: 10, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 10, scale: 0.9 }}
-            className="absolute right-full mr-3 px-3 py-1 glassmorphism bg-blue-500/20 border border-blue-500/30 rounded-full text-[8px] font-black uppercase tracking-widest text-blue-400 whitespace-nowrap"
-          >
-            Link copiado!
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <motion.button
-        onClick={handleShare}
-        style={
-          {
-            '--button-base-opacity': baseOpacity,
-          } as any
-        }
-        className="p-2 rounded-full transition-all active:scale-95 text-[rgba(255,255,255,var(--button-base-opacity))] hover:text-blue-400 group/share"
+      <span
+        role="status"
+        className="absolute right-full mr-2 rounded-full bg-black/55 text-meta font-semibold text-on-fill whitespace-nowrap backdrop-blur-md"
       >
-        <Share2
-          size={24}
-          className="transition-all duration-300 group-hover:scale-110"
-          strokeWidth={2}
-        />
-      </motion.button>
+        {feedback && <span className="block px-3 py-1.5">{t(`common.share.${feedback}`)}</span>}
+      </span>
+      <button
+        type="button"
+        onClick={() => void share()}
+        aria-label={t('common.share.action', { name })}
+        className="press size-11 rounded-full flex items-center justify-center text-on-fill focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+      >
+        <motion.span style={{ opacity }} aria-hidden="true">
+          <Share2 size={24} />
+        </motion.span>
+      </button>
     </div>
   );
 }

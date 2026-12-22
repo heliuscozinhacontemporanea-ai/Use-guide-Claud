@@ -5,7 +5,6 @@ import type { AdminStats } from '../../types/admin';
 
 interface AdminStatsViewProps {
   stats: AdminStats | null;
-  categories: Array<{ id: string; label: string; color: string }>;
 }
 
 const CARD = 'rounded-card bg-surface border border-line';
@@ -73,7 +72,7 @@ function Distribution({
   );
 }
 
-export function AdminStatsView({ stats, categories }: AdminStatsViewProps) {
+export function AdminStatsView({ stats }: AdminStatsViewProps) {
   const { t, i18n } = useTranslation();
   if (!stats) return null;
 
@@ -93,7 +92,9 @@ export function AdminStatsView({ stats, categories }: AdminStatsViewProps) {
           total={stats.totalItems}
           rows={Object.entries(stats.itemsByCategory).map(([category, count]) => ({
             key: category,
-            label: categories.find((entry) => entry.id === category)?.label ?? category,
+            label: t(`listingDetail.category.${category}` as 'listingDetail.category.event', {
+              defaultValue: category,
+            }),
             count,
           }))}
         />

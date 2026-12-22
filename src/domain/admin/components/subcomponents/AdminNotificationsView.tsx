@@ -1,15 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { useUI } from '../../../../shared/stores/useUIStore';
+import { cn } from '../../../../shared/utils/cn';
 import { ErrorState } from '../../../../ui/components/ErrorState';
-import { GlassCard } from '../../../../ui/components/GlassCard';
+import { ListEmpty, ListLoading } from '../../../../ui/components/ListState';
+import { SegmentedControl } from '../../../../ui/components/SegmentedControl';
+import { BUTTON_PRIMARY, FIELD_LABEL, INPUT } from '../../../../ui/styles/controls';
 import { sendAdminNotificationUseCase } from '../../../notifications';
 import { getAllPartnersUseCase } from '../../../partners';
 import {
-  adminNotificationFormSchema,
   type AdminNotificationFormValues,
+  adminNotificationFormSchema,
 } from '../../schemas/adminNotificationFormSchema';
 
 interface PartnerOption {
@@ -17,13 +20,24 @@ interface PartnerOption {
   businessName: string;
 }
 
-type RecipientMode = AdminNotificationFormValues['recipientMode'];
+const RECIPIENT_MODES = ['single', 'multiple', 'all'] as const;
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  const { t } = useTranslation();
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 px-1 text-meta text-danger">
+      {t(message)}
+    </p>
+  );
+}
 
 export function AdminNotificationsView() {
+  const { t } = useTranslation();
   const { showToast, confirmAction } = useUI();
   const [partners, setPartners] = useState<PartnerOption[]>([]);
-  const [isLoadingPartners, setIsLoadingPartners] = useState(true);
-  const [partnersError, setPartnersError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   const {
@@ -32,199 +46,175 @@ export function AdminNotificationsView() {
     watch,
     setValue,
     reset,
-    formState: { isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<AdminNotificationFormValues>({
     resolver: zodResolver(adminNotificationFormSchema),
-    defaultValues: {
-      recipientMode: 'single',
-      selectedPartnerIds: [],
-      title: '',
-      message: '',
-    },
+    defaultValues: { recipientMode: 'single', selectedPartnerIds: [], title: '', message: '' },
   });
 
   const recipientMode = watch('recipientMode');
   const selectedPartnerIds = watch('selectedPartnerIds');
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `retryKey` é o gatilho do "tentar de novo".
   useEffect(() => {
     let active = true;
-    setIsLoadingPartners(true);
-    setPartnersError(null);
-
+    setLoading(true);
+    setFailed(false);
     getAllPartnersUseCase()
-      .then((docs) => {
-        if (!active) return;
-        setPartners(
-          docs.map((d: { id: string; businessName?: string }) => ({
-            id: d.id,
-            businessName: d.businessName || 'Sem nome',
-          }))
-        );
+      .then((list) => {
+        if (active) setPartners(list.map(({ id, businessName }) => ({ id, businessName })));
       })
-      .catch((err) => {
-        if (!active) return;
-        console.error('[AdminNotificationsView] Erro ao buscar parceiros:', err);
-        setPartnersError('Não foi possível carregar a lista de parceiros agora.');
+      .catch(() => {
+        if (active) setFailed(true);
       })
       .finally(() => {
-        if (active) {
-          setIsLoadingPartners(false);
-        }
+        if (active) setLoading(false);
       });
-
     return () => {
       active = false;
     };
   }, [retryKey]);
 
+  const changeMode = (mode: AdminNotificationFormValues['recipientMode']) => {
+    // A seleção anterior não vale para o novo modo (ex: três marcados em "Vários" e depois
+    // "Um parceiro" enviaria para os três).
+    setValue('recipientMode', mode);
+    setValue('selectedPartnerIds', []);
+  };
+
   const togglePartner = (id: string) => {
-    const next = selectedPartnerIds.includes(id)
-      ? selectedPartnerIds.filter((p) => p !== id)
-      : [...selectedPartnerIds, id];
+    const next =
+      recipientMode === 'single'
+        ? [id]
+        : selectedPartnerIds.includes(id)
+          ? selectedPartnerIds.filter((selected) => selected !== id)
+          : [...selectedPartnerIds, id];
     setValue('selectedPartnerIds', next, { shouldValidate: true });
   };
 
   const onSubmit = async (values: AdminNotificationFormValues) => {
+    const toAll = values.recipientMode === 'all';
     if (
-      values.recipientMode === 'all' &&
-      !(await confirmAction(`Enviar este aviso para todos os ${partners.length} parceiros?`))
+      toAll &&
+      !(await confirmAction(t('adminPanel.notices.confirmMessage', { count: partners.length }), {
+        title: t('adminPanel.notices.confirmTitle'),
+        confirmLabel: t('adminPanel.notices.send'),
+      }))
     ) {
       return;
     }
     try {
       await sendAdminNotificationUseCase({
-        recipientIds: values.recipientMode === 'all' ? 'all' : values.selectedPartnerIds,
+        recipientIds: toAll ? 'all' : values.selectedPartnerIds,
         title: values.title,
         message: values.message,
       });
-
-      showToast('Notificação enviada com sucesso!', 'success');
+      showToast(t('adminPanel.notices.sent'), 'success');
       reset({
         recipientMode: values.recipientMode,
         selectedPartnerIds: [],
         title: '',
         message: '',
       });
-    } catch (err) {
-      console.error('[AdminNotificationsView] Erro ao enviar:', err);
-      showToast('Erro ao enviar notificação.', 'error');
+    } catch {
+      showToast(t('adminPanel.notices.sendError'), 'error');
     }
   };
 
-  const onInvalid = (errors: Record<string, { message?: string }>) => {
-    const firstError =
-      errors.title?.message ||
-      errors.message?.message ||
-      errors.selectedPartnerIds?.message ||
-      'Preencha os campos obrigatórios.';
-    showToast(firstError, 'error');
-  };
-
-  if (isLoadingPartners) {
+  if (loading) return <ListLoading label={t('adminPanel.notices.loading')} />;
+  if (failed) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="animate-spin text-teal-400" size={28} />
-      </div>
-    );
-  }
-
-  if (partnersError) {
-    return (
-      <div className="py-6">
-        <ErrorState
-          message={partnersError}
-          onRetry={() => setRetryKey((val) => val + 1)}
-        />
-      </div>
+      <ErrorState
+        message={t('adminPanel.notices.loadError')}
+        onRetry={() => setRetryKey((key) => key + 1)}
+      />
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4">
-      <GlassCard className="p-5 space-y-4">
-        <div>
-          <label className="text-[10px] uppercase text-white/50 mb-2 block">Destinatário</label>
-          <div className="flex gap-2">
-            {(['single', 'multiple', 'all'] as RecipientMode[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => {
-                  // A seleção anterior não vale para o novo modo (ex: três marcados em "Vários" e
-                  // depois "Um parceiro" enviaria para os três).
-                  setValue('recipientMode', mode, { shouldValidate: true });
-                  setValue('selectedPartnerIds', [], { shouldValidate: false });
-                }}
-                className={`flex-1 min-h-[44px] py-2 rounded-xl text-[10px] font-bold uppercase tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-teal-400/50 ${
-                  recipientMode === mode
-                    ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
-                    : 'bg-white/5 text-white/50 border border-white/10'
-                }`}
-              >
-                {mode === 'single' ? 'Um parceiro' : mode === 'multiple' ? 'Vários' : 'Todos'}
-              </button>
-            ))}
-          </div>
-        </div>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="mx-auto max-w-lg rounded-card bg-surface border border-line p-4 sm:p-6 space-y-5"
+    >
+      <div>
+        <p className={FIELD_LABEL}>{t('adminPanel.notices.recipient')}</p>
+        <SegmentedControl
+          label={t('adminPanel.notices.recipient')}
+          options={RECIPIENT_MODES.map((mode) => ({
+            value: mode,
+            label: t(`adminPanel.notices.modes.${mode}`),
+          }))}
+          value={recipientMode}
+          onChange={changeMode}
+        />
+      </div>
 
-        {recipientMode !== 'all' && (
-          <div className="max-h-40 overflow-y-auto space-y-1 no-scrollbar border border-white/5 rounded-xl p-2 bg-black/10">
-            {partners.length === 0 && (
-              <p className="p-2 text-xs text-white/60">Nenhum parceiro cadastrado ainda.</p>
-            )}
+      {partners.length === 0 && <ListEmpty message={t('adminPanel.notices.noPartners')} />}
+
+      {recipientMode !== 'all' && partners.length > 0 && (
+        <fieldset>
+          <legend className={FIELD_LABEL}>{t('adminPanel.notices.pick')}</legend>
+          <div className="max-h-56 overflow-y-auto rounded-control border border-line divide-y divide-line">
             {partners.map((partner) => (
               <label
                 key={partner.id}
-                className="flex items-center gap-2 p-2 min-h-[44px] rounded-lg hover:bg-white/5 cursor-pointer text-sm text-white/80"
+                className="flex items-center gap-3 px-3 py-2 min-h-11 text-control text-ink break-words cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-teal-400/50"
               >
                 <input
                   type={recipientMode === 'single' ? 'radio' : 'checkbox'}
-                  name="partner-select"
+                  name="notice-partner"
                   checked={selectedPartnerIds.includes(partner.id)}
-                  onChange={() => {
-                    if (recipientMode === 'single') {
-                      setValue('selectedPartnerIds', [partner.id], { shouldValidate: true });
-                    } else {
-                      togglePartner(partner.id);
-                    }
-                  }}
+                  onChange={() => togglePartner(partner.id)}
+                  className="size-5 shrink-0 accent-teal-400"
                 />
-                {partner.businessName}
+                {partner.businessName || t('adminPanel.notices.unnamed')}
               </label>
             ))}
           </div>
-        )}
+          <FieldError id="notice-partners-error" message={errors.selectedPartnerIds?.message} />
+        </fieldset>
+      )}
 
-        <div>
-          <label className="text-[10px] uppercase text-white/50 mb-1 block">Título</label>
-          <input
-            type="text"
-            maxLength={100}
-            {...register('title')}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
-          />
-        </div>
+      <div>
+        <label htmlFor="notice-title" className={FIELD_LABEL}>
+          {t('adminPanel.notices.titleLabel')}
+        </label>
+        <input
+          id="notice-title"
+          type="text"
+          maxLength={100}
+          {...register('title')}
+          aria-invalid={Boolean(errors.title)}
+          aria-describedby="notice-title-error"
+          className={INPUT}
+        />
+        <FieldError id="notice-title-error" message={errors.title?.message} />
+      </div>
 
-        <div>
-          <label className="text-[10px] uppercase text-white/50 mb-1 block">Mensagem</label>
-          <textarea
-            maxLength={500}
-            rows={3}
-            {...register('message')}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
-          />
-        </div>
+      <div>
+        <label htmlFor="notice-message" className={FIELD_LABEL}>
+          {t('adminPanel.notices.messageLabel')}
+        </label>
+        <textarea
+          id="notice-message"
+          maxLength={500}
+          rows={4}
+          {...register('message')}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby="notice-message-error"
+          className={cn(INPUT, 'py-2.5 resize-none')}
+        />
+        <FieldError id="notice-message-error" message={errors.message?.message} />
+      </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting || partners.length === 0}
-          aria-label="Enviar notificação"
-          className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 bg-teal-500 text-black hover:bg-teal-400 transition-colors rounded-xl text-xs font-bold uppercase tracking-wide disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-teal-400/50"
-        >
-          {isSubmitting ? <Loader2 className="animate-spin" size={14} /> : <Send size={14} />}
-          Enviar
-        </button>
-      </GlassCard>
+      <button
+        type="submit"
+        disabled={isSubmitting || partners.length === 0}
+        className={cn(BUTTON_PRIMARY, 'w-full min-h-12')}
+      >
+        {t('adminPanel.notices.send')}
+      </button>
     </form>
   );
 }

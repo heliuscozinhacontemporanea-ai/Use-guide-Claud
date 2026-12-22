@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { useUIStore } from '../../../shared/stores/useUIStore';
+import { EmailText } from '../../../ui/components/EmailText';
 import { GlassCard } from '../../../ui/components/GlassCard';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../ui/styles/controls';
 import { confirmPasswordResetUseCase, verifyPasswordResetCodeUseCase } from '../factory';
@@ -166,7 +167,11 @@ export function ResetPassword() {
       <div className="text-center space-y-2">
         <Lock size={24} className="mx-auto text-accent" aria-hidden="true" />
         <h1 className="text-heading font-display font-bold text-ink">{t('auth.reset.title')}</h1>
-        {email && <p className="text-meta text-ink-muted break-all">{email}</p>}
+        {email && (
+          <p className="text-meta text-ink-muted break-words">
+            <EmailText email={email} />
+          </p>
+        )}
       </div>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
         <PasswordField

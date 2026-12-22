@@ -52,16 +52,16 @@ export function CheckInTab({
       <OfflineSessionCard session={session} />
       {checkIns.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold text-ink">{t('ticketGate.recent')}</h3>
+          <h3 className="text-control font-semibold text-ink">{t('ticketGate.recent')}</h3>
           <ul className="space-y-2">
             {checkIns.map((checkIn) => (
               <li
                 key={checkIn.id}
-                className="p-3 rounded-xl bg-surface border border-line flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                className="p-3 rounded-control bg-surface border border-line flex flex-wrap items-center justify-between gap-2 text-meta"
               >
                 <span className="text-ink">
                   {t('ticketGate.ticketRef', { id: checkIn.ticketId.slice(0, 8) })}
-                  <span className="text-ink/70">
+                  <span className="text-ink-muted">
                     {' · '}
                     {t(
                       checkIn.method === 'offline_sync'
@@ -70,7 +70,7 @@ export function CheckInTab({
                     )}
                   </span>
                 </span>
-                <span className="text-ink/70">
+                <span className="text-ink-muted">
                   {formatBusinessDateTime(checkIn.checkedInAt, i18n.language)}
                 </span>
               </li>

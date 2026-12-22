@@ -45,6 +45,7 @@ import { ticketCheckoutFr } from './ticketCheckoutResources.fr';
 import { ticketErrorsFr } from './ticketErrorsResources.fr';
 import { ticketGateFr } from './ticketGateResources.fr';
 import { ticketLotsFr } from './ticketLotsResources.fr';
+import { ticketManagerFr } from './ticketManagerResources.fr';
 import { ticketSessionsFr } from './ticketSessionsResources.fr';
 import { ticketWalletFr } from './ticketWalletResources.fr';
 import { usernameFr } from './usernameResources.fr';
@@ -82,6 +83,7 @@ export const fr: TranslationResource = {
   eventSessions: eventSessionsFr,
   gateStaff: gateStaffFr,
   ticketLots: ticketLotsFr,
+  ticketManager: ticketManagerFr,
   placeTime: placeTimeFr,
   search: searchFr,
   gateMode: gateModeFr,
@@ -113,6 +115,12 @@ export const fr: TranslationResource = {
     cancel: 'Annuler',
     retry: 'Réessayer',
     offline: 'Pas de connexion internet',
+    share: {
+      action: 'Partager {{name}}',
+      message: 'Découvrez {{name}} sur Use Guide',
+      copied: 'Lien copié',
+      copyFailed: 'Impossible de copier le lien',
+    },
     confirm: 'Confirmer',
     close: 'Fermer',
     notificationsArea: 'Notifications',
@@ -242,6 +250,8 @@ export const fr: TranslationResource = {
         'La confirmation prend plus de temps que d’habitude. Votre forfait est activé dès que le paiement est confirmé ; vous pouvez fermer cette fenêtre.',
       successTitle: 'Abonnement actif',
       successDescription: 'Votre forfait {{plan}} est actif et se renouvelle automatiquement.',
+      oneTimeTitle: 'Paiement confirmé',
+      oneTimeDescription: 'Votre forfait {{plan}} est actif, sans renouvellement automatique.',
     },
     period: {
       monthly: 'par mois',
@@ -394,6 +404,9 @@ export const fr: TranslationResource = {
     adminOnly: 'Ce tableau de bord est réservé à l’équipe Use Guide.',
     partnerProfileNotFound: 'Nous n’avons pas trouvé votre inscription de partenaire.',
     partnerProfileLoadError: 'Impossible de charger votre inscription de partenaire.',
+    crashTitle: 'Un problème est survenu',
+    crashDescription: 'Cet écran a cessé de fonctionner. Rechargez l’application pour continuer.',
+    crashReload: 'Recharger',
     partnerSuspendedTitle: 'Compte partenaire suspendu',
     partnerSuspended:
       'Votre accès au tableau de bord a été suspendu par l’équipe Use Guide. Contactez le support pour savoir comment le réactiver.',
@@ -422,6 +435,9 @@ export const fr: TranslationResource = {
     title: 'Mes favoris',
     add: 'Ajouter aux favoris',
     remove: 'Retirer des favoris',
+    saved: 'Enregistré',
+    loginPrompt: 'Connectez-vous pour enregistrer dans vos favoris.',
+    loginAction: 'Se connecter',
     emptyTitle: 'Aucun favori enregistré',
     emptyDescription: 'Touchez le cœur d’une annonce pour garder ici ce qui vous plaît.',
     removeItem: 'Retirer {{name}} des favoris',

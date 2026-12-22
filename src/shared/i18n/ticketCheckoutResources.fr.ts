@@ -78,4 +78,19 @@ export const ticketCheckoutFr: TicketCheckoutTranslation = {
     loadingStripe: 'Chargement du paiement…',
     secure: 'Paiement sécurisé par Stripe',
   },
+  result: {
+    loadingTitle: 'Vérification du paiement…',
+    errorTitle: 'Impossible de vérifier la commande',
+    paidTitle: 'Paiement confirmé',
+    paidText: 'Vos billets sont dans le menu, sous Billets.',
+    event: 'Événement',
+    order: 'Commande',
+    failedTitle: 'Paiement refusé',
+    failedText:
+      'La banque ou l’émetteur de la carte a refusé le paiement. Choisissez à nouveau vos billets et essayez un autre moyen de paiement.',
+    expiredTitle: 'Le temps pour payer est écoulé',
+    expiredText: 'La réservation a pris fin. Choisissez à nouveau vos billets.',
+    processingText: 'Dès que le paiement sera confirmé, vos billets apparaîtront dans le menu, sous Billets.',
+    viewTickets: 'Voir les billets',
+  },
 };

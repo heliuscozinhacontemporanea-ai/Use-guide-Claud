@@ -4,17 +4,15 @@ export const insightsFr: InsightsTranslation = {
   reports: {
     empty: 'Pas encore de données pour ce rapport.',
     pickTitle: 'Sélectionnez un élément ou un événement pour voir son rapport',
-    typeItem: 'Élément',
     typeEvent: 'Événement',
     typeBusiness: 'Établissement',
     seeAll: 'Tout voir',
     seeAllLabel: 'Voir tous les éléments et événements',
-    title: 'Rapport de statistiques',
     loading: 'Chargement du rapport…',
     loadError: 'Impossible de charger le rapport de cet élément.',
-    planRequiredTitle: "Statistiques de l'offre Use Guide Vérifié",
+    planRequiredTitle: 'Statistiques de la formule Use Guide Vérifié',
     planRequired:
-      "Les statistiques de cette fiche font partie de l'offre de l'établissement. Activez l'offre dans Mes éléments. Les avis restent disponibles.",
+      'Les statistiques de cette fiche font partie de la formule de l’établissement. Pour l’activer, ouvrez l’onglet Plus et touchez Formules et badge. Les avis restent disponibles.',
   },
   stats: {
     views: 'Vues',
@@ -31,6 +29,7 @@ export const insightsFr: InsightsTranslation = {
   chart: {
     title: 'Flux de visites',
     subtitle: '7 derniers jours',
+    day: 'Jour',
     series: 'Vues',
   },
   reviews: {

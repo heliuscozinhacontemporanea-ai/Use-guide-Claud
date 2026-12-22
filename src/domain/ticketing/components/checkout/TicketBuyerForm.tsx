@@ -1,12 +1,40 @@
-import { Tag, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '../../../../shared/utils/cn';
+import { FIELD_LABEL, INPUT } from '../../../../ui/styles/controls';
 import type { TicketCheckoutState } from '../../hooks/useTicketCheckout';
-
-const INPUT =
-  'w-full min-h-11 px-3.5 rounded-xl bg-surface border border-line text-xs text-ink placeholder:text-ink/60 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus:border-teal-400';
 
 interface TicketBuyerFormProps {
   checkout: TicketCheckoutState;
+}
+
+function Field({
+  label,
+  type = 'text',
+  value,
+  onChange,
+  autoComplete,
+  code = false,
+}: {
+  label: string;
+  type?: 'text' | 'email';
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+  /** Código digitado (cupom): aparece em maiúsculas, como foi divulgado (DESIGN.md P25). */
+  code?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className={FIELD_LABEL}>{label}</span>
+      <input
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        autoComplete={autoComplete}
+        className={cn(INPUT, 'min-h-12', code && 'uppercase')}
+      />
+    </label>
+  );
 }
 
 /** Comprador, titulares de cada ingresso e cupom. */
@@ -14,37 +42,29 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
   const { t } = useTranslation();
   const { buyer, selectedItems, totalQuantity, holders, setHolder } = checkout;
   return (
-    <div className="space-y-3">
-      <p className="text-xs font-bold text-ink/80 uppercase tracking-wider">
-        {t('ticketCheckout.buyer.title')}
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <input
-          type="text"
+    <div className="space-y-4">
+      <h3 className="text-body font-semibold text-ink">{t('ticketCheckout.buyer.title')}</h3>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Field
+          label={t('ticketCheckout.buyer.name')}
           value={buyer.name}
-          onChange={(event) => buyer.setName(event.target.value)}
-          placeholder={t('ticketCheckout.buyer.name')}
-          aria-label={t('ticketCheckout.buyer.name')}
+          onChange={buyer.setName}
           autoComplete="name"
-          className={INPUT}
         />
-        <input
+        <Field
+          label={t('ticketCheckout.buyer.email')}
           type="email"
           value={buyer.email}
-          onChange={(event) => buyer.setEmail(event.target.value)}
-          placeholder={t('ticketCheckout.buyer.email')}
-          aria-label={t('ticketCheckout.buyer.email')}
+          onChange={buyer.setEmail}
           autoComplete="email"
-          className={INPUT}
         />
       </div>
 
       {totalQuantity > 1 && (
-        <div className="space-y-2 pt-2 border-t border-line">
-          <p className="flex items-center gap-1.5 text-xs font-bold text-ink/80">
-            <User size={13} className="text-teal-400" aria-hidden="true" />
+        <div className="space-y-3 pt-3 border-t border-line">
+          <h3 className="text-body font-semibold text-ink">
             {t('ticketCheckout.holders.title', { count: totalQuantity })}
-          </p>
+          </h3>
           {selectedItems.flatMap(({ ticketType, quantity }) =>
             Array.from({ length: quantity }, (_, index) => {
               const key = `${ticketType.id}_${index}`;
@@ -55,30 +75,25 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
               return (
                 <fieldset
                   key={key}
-                  className="p-2.5 pt-1 rounded-xl bg-surface border border-line space-y-2"
+                  className="p-3 pt-1 rounded-control bg-surface border border-line"
                 >
-                  <legend className="px-1 text-xs font-bold text-accent">
+                  <legend className="px-1 text-meta font-semibold text-ink">
                     {t('ticketCheckout.holders.label', {
                       number: index + 1,
                       ticket: ticketType.name,
                     })}
                   </legend>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input
-                      type="text"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Field
+                      label={t('ticketCheckout.holders.name')}
                       value={holder.name}
-                      onChange={(event) => setHolder(key, { ...holder, name: event.target.value })}
-                      placeholder={t('ticketCheckout.holders.name')}
-                      aria-label={t('ticketCheckout.holders.name')}
-                      className={INPUT}
+                      onChange={(name) => setHolder(key, { ...holder, name })}
                     />
-                    <input
+                    <Field
+                      label={t('ticketCheckout.holders.email')}
                       type="email"
                       value={holder.email}
-                      onChange={(event) => setHolder(key, { ...holder, email: event.target.value })}
-                      placeholder={t('ticketCheckout.holders.email')}
-                      aria-label={t('ticketCheckout.holders.email')}
-                      className={INPUT}
+                      onChange={(email) => setHolder(key, { ...holder, email })}
                     />
                   </div>
                 </fieldset>
@@ -89,21 +104,12 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
       )}
 
       {!checkout.isAllFree && (
-        <div className="relative">
-          <Tag
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/60"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={checkout.promoCode}
-            onChange={(event) => checkout.setPromoCode(event.target.value)}
-            placeholder={t('ticketCheckout.promoCode')}
-            aria-label={t('ticketCheckout.promoCode')}
-            className={`${INPUT} pl-9 uppercase`}
-          />
-        </div>
+        <Field
+          label={t('ticketCheckout.promoCode')}
+          value={checkout.promoCode}
+          onChange={checkout.setPromoCode}
+          code
+        />
       )}
     </div>
   );

@@ -1,8 +1,1 @@
-export type ManagerTab =
-  | 'lots'
-  | 'sales'
-  | 'attendees'
-  | 'checkin'
-  | 'refunds'
-  | 'settings'
-  | 'finance';
+export type ManagerTab = 'lots' | 'sales' | 'attendees' | 'checkin' | 'refunds' | 'finance';

@@ -1,6 +1,5 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CATEGORIES } from '../../../shared/constants/categories';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { BackButton } from '../../../ui/components/BackButton';
 import { ErrorState } from '../../../ui/components/ErrorState';
@@ -61,18 +60,6 @@ export function AdminPanel({
     removePartner,
   } = useAdminPartners(isAdminUser && activeTab === 'partners');
 
-  const categories = useMemo(
-    () => [
-      { id: 'all', label: t('adminPanel.guide.filters.all'), color: 'bg-ink/[0.06]' },
-      ...Object.values(CATEGORIES).map((c) => ({
-        id: c.id,
-        label: c.label,
-        color: `${c.bgClass} ${c.colorClass}`,
-      })),
-    ],
-    [t]
-  );
-
   const { handleToggleStatus, handleDeletePartner } = useAdminPartnerActions({
     patchPartner,
     removePartner,
@@ -115,7 +102,7 @@ export function AdminPanel({
             ) : statsLoading ? (
               <AdminStatsSkeleton />
             ) : (
-              <AdminStatsView stats={stats} categories={categories} />
+              <AdminStatsView stats={stats} />
             )
           ) : activeTab === 'partners' ? (
             partnersError ? (

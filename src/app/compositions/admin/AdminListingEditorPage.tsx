@@ -81,7 +81,7 @@ export function AdminListingEditorPage({ itemId }: { itemId: string }) {
                 {t('adminPanel.guide.publish')}
               </button>
               {useGuide ? (
-                <p className="text-center text-[13px] text-ink/70">
+                <p className="text-center text-meta text-ink-muted">
                   {t('adminPanel.guide.publishHint')}
                 </p>
               ) : null}
@@ -89,7 +89,7 @@ export function AdminListingEditorPage({ itemId }: { itemId: string }) {
           ) : null}
           {useGuide && view.publication === 'draft' ? null : (
             <>
-              <h3 className="px-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.07em] text-ink/60">
+              <h3 className="px-1 pt-2 text-meta font-semibold text-ink-muted">
                 {t('adminPanel.guide.adminOnly')}
               </h3>
               <ListCard>

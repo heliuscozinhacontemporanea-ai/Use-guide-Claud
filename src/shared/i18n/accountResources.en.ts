@@ -26,6 +26,13 @@ export const accountEn: AccountTranslation = {
     submit: 'Update password',
     saving: 'Updating…',
   },
+  crop: {
+    title: 'Adjust photo',
+    hint: 'Drag and zoom until your face fits the frame.',
+    zoom: 'Zoom',
+    cancel: 'Cancel',
+    save: 'Save photo',
+  },
   delete: {
     action: 'Delete account',
     title: 'Delete your account?',

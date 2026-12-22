@@ -5,13 +5,7 @@ export type MoneyMinor = number;
 export type TicketTypeKind = 'paid' | 'free';
 
 export type TicketTypeStatus =
-  | 'draft'
-  | 'scheduled'
-  | 'on_sale'
-  | 'paused'
-  | 'sold_out'
-  | 'ended'
-  | 'archived';
+  'draft' | 'scheduled' | 'on_sale' | 'paused' | 'sold_out' | 'ended' | 'archived';
 
 export type PublicTicketSaleStatus = 'not_started' | 'on_sale' | 'sold_out' | 'ended';
 
@@ -38,7 +32,7 @@ export type TicketStatus =
   | 'invalidated'
   | 'expired';
 
-export type RefundStatus = 'requested' | 'processing' | 'succeeded' | 'failed';
+export type RefundStatus = 'requested' | 'pending_provider' | 'approved' | 'failed' | 'rejected';
 
 export interface TicketType {
   id: string;
@@ -319,14 +313,6 @@ export interface OfflineCheckInSyncResult {
   ticketId: string;
   status: 'synced' | 'conflict_already_checked_in' | 'rejected_invalid_ticket';
   reason?: string;
-}
-
-export function formatMoneyMinorBrl(minor: MoneyMinor): string {
-  if (minor <= 0) return 'Gratuito';
-  return (minor / 100).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
 }
 
 /** Resposta da portaria ao liberar um ingresso: só o que a tela mostra (§7.9 regra 4). */

@@ -4,17 +4,15 @@ export const insightsEn: InsightsTranslation = {
   reports: {
     empty: 'No data for this report yet.',
     pickTitle: 'Select an item or event to see its report',
-    typeItem: 'Item',
     typeEvent: 'Event',
     typeBusiness: 'Business',
     seeAll: 'See all',
     seeAllLabel: 'See all items and events',
-    title: 'Insights report',
     loading: 'Loading the report…',
     loadError: 'We could not load the report for this item.',
     planRequiredTitle: 'Use Guide Verified plan metrics',
     planRequired:
-      'Metrics for this listing are part of the business plan. Start the plan in My Items. Reviews stay available.',
+      'The metrics for this listing are part of the business plan. To activate it, open the More tab and tap Plans and badge. Reviews stay available.',
   },
   stats: {
     views: 'Views',
@@ -31,6 +29,7 @@ export const insightsEn: InsightsTranslation = {
   chart: {
     title: 'Visit flow',
     subtitle: 'Last 7 days',
+    day: 'Day',
     series: 'Views',
   },
   reviews: {

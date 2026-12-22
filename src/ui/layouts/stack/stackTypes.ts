@@ -11,6 +11,8 @@ export interface StackAction {
   onClick: () => void;
 }
 
+export type StackPageWidth = 'form' | 'content';
+
 /** Uma tela da pilha, da primeira (raiz) à de cima. */
 export interface StackEntry {
   key: string;
@@ -19,6 +21,11 @@ export interface StackEntry {
   action?: StackAction;
   /** A tela usa a barra do topo fixa da folha (D33). */
   navBar: boolean;
+  /**
+   * Largura no computador (DESIGN.md §4): `form` para formulário e lista de ações, `content` para tela
+   * com cartões lado a lado. Sem ela, a tela ocupa a largura toda da folha.
+   */
+  width?: StackPageWidth;
   /** Tela com o próprio topo e recuo (ex.: a raiz do painel): sem o espaço da barra nem margens. */
   bare?: boolean;
   render: () => ReactNode;

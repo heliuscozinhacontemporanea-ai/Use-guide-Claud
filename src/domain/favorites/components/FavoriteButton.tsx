@@ -1,19 +1,14 @@
-import React from 'react';
 import { Heart } from 'lucide-react';
-import {
-  AnimatePresence,
-  type MotionStyle,
-  type MotionValue,
-  motion,
-  useMotionValue,
-  useTransform,
-} from 'motion/react';
-import { useAuthContext } from '../../auth';
+import { type MotionValue, motion, useMotionValue, useTransform } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUI } from '../../../shared/stores/useUIStore';
 import { cn } from '../../../shared/utils/cn';
+import { Popover } from '../../../ui/components/Popover';
+import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
+import { useAuthContext } from '../../auth';
 import { useFavorites } from '../hooks/useFavorites';
-import { FavoriteItemDetails } from '../types/favorite';
-import { Z_INDEX } from '../../../shared/constants/zIndex';
+import type { FavoriteItemDetails } from '../types/favorite';
 
 interface FavoriteButtonProps {
   itemId: string;
@@ -21,9 +16,15 @@ interface FavoriteButtonProps {
   itemTypeLabel: string;
   partnerId?: string;
   itemDetails?: FavoriteItemDetails;
+  /** Sobre a foto do anúncio: o ícone fica mais discreto com a rolagem. */
   scrollY?: MotionValue<number>;
 }
 
+const FEEDBACK_MS = 2500;
+const HEART_BUTTON =
+  'press size-11 rounded-full flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none';
+
+/** ♡ do anúncio aberto: sem login, explica e oferece entrar. */
 export function FavoriteButton({
   itemId,
   collectionName,
@@ -32,100 +33,75 @@ export function FavoriteButton({
   itemDetails,
   scrollY,
 }: FavoriteButtonProps) {
+  const { t } = useTranslation();
   const { openLoginModal } = useUI();
   const { user } = useAuthContext();
-
   const { isFavorited, toggleFavorite } = useFavorites(itemId);
-  const [showPrompt, setShowPrompt] = React.useState(false);
-  const [showSavedFeedback, setShowSavedFeedback] = React.useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const still = useMotionValue(0);
+  const opacity = useTransform(scrollY ?? still, [0, 50], [0.8, 0.35]);
 
-  const fallbackScroll = useMotionValue(0);
-  const baseOpacity = useTransform(scrollY || fallbackScroll, [0, 50], [0.8, 0.35]);
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), FEEDBACK_MS);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
 
-  const handleFavorite = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!user) {
-      setShowPrompt(true);
-      setTimeout(() => setShowPrompt(false), 5000);
-      return;
-    }
+  const heart = (
+    <motion.span style={{ opacity: isFavorited ? 1 : opacity }} aria-hidden="true">
+      <Heart
+        size={24}
+        className={cn(isFavorited ? 'fill-rose-500 text-rose-500' : 'text-on-fill')}
+      />
+    </motion.span>
+  );
 
-    const nextStateWillBeFavorited = !isFavorited;
-    await toggleFavorite({
-      collectionName,
-      itemTypeLabel,
-      partnerId,
-      itemDetails,
-    });
+  if (!user) {
+    return (
+      <Popover
+        side="top"
+        align="start"
+        className="w-64 bg-sheet space-y-3"
+        trigger={
+          <button type="button" aria-label={t('favorites.add')} className={HEART_BUTTON}>
+            {heart}
+          </button>
+        }
+      >
+        <p className="text-control text-ink">{t('favorites.loginPrompt')}</p>
+        <button type="button" onClick={openLoginModal} className={cn(BUTTON_PRIMARY, 'w-full')}>
+          {t('favorites.loginAction')}
+        </button>
+      </Popover>
+    );
+  }
 
-    if (nextStateWillBeFavorited) {
-      setShowSavedFeedback(true);
-      setTimeout(() => setShowSavedFeedback(false), 2500);
-    }
+  const toggle = async () => {
+    const saving = !isFavorited;
+    await toggleFavorite({ collectionName, itemTypeLabel, partnerId, itemDetails });
+    setJustSaved(saving);
   };
 
   return (
     <div className="relative flex items-center shrink-0">
-      <motion.button
-        id={`fav-btn-${itemId}`}
-        onClick={handleFavorite}
-        aria-label={isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-        style={{ '--button-base-opacity': baseOpacity } as MotionStyle}
-        className={cn(
-          'w-11 h-11 rounded-full flex items-center justify-center transition-all active:scale-95 group/fav',
-          isFavorited
-            ? 'text-rose-500 scale-105'
-            : 'text-[rgba(255,255,255,var(--button-base-opacity))] hover:text-rose-500'
-        )}
+      <button
+        type="button"
+        aria-pressed={isFavorited}
+        aria-label={t(isFavorited ? 'favorites.remove' : 'favorites.add')}
+        onClick={() => void toggle()}
+        className={HEART_BUTTON}
       >
-        <Heart
-          size={24}
-          className={cn(
-            'transition-all duration-300',
-            isFavorited ? 'fill-rose-500' : 'group-hover/fav:scale-110'
-          )}
-          strokeWidth={isFavorited ? 1.5 : 2}
-        />
-      </motion.button>
-
-      <AnimatePresence>
-        {showPrompt && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            style={{ originX: 0.1, originY: 1, zIndex: Z_INDEX.dropdown }}
-            className="absolute bottom-full left-0 mb-3 w-52 p-3.5 bg-gradient-to-b from-[#091f13]/95 via-[#0c2517]/95 to-[#0d2e1b]/95 border border-emerald-500/30 rounded-2xl rounded-bl-[4px] shadow-2xl backdrop-blur-2xl"
-          >
-            <div className="relative z-10">
-              <p className="text-[11px] text-white/90 font-medium mb-2.5 leading-relaxed">
-                Para favoritar este {itemTypeLabel}, você precisa fazer login.
-              </p>
-              <button
-                onClick={() => {
-                  setShowPrompt(false);
-                  openLoginModal();
-                }}
-                className="w-full py-2 rounded-xl bg-emerald-500 text-white hover:bg-emerald-400 text-[10px] font-black uppercase tracking-wider transition-colors shadow-lg shadow-emerald-950/20"
-              >
-                Entrar agora
-              </button>
-            </div>
-            <div className="absolute bottom-[-6px] left-[16px] w-3 h-3 bg-[#0d2e1b] border-r border-b border-emerald-500/30 rotate-45" />
-          </motion.div>
+        {heart}
+      </button>
+      <span
+        role="status"
+        className="absolute left-full ml-2 rounded-full bg-black/55 text-meta font-semibold text-on-fill whitespace-nowrap backdrop-blur-md"
+      >
+        {/* A loja desfaz o ♡ se o servidor recusar; sem `isFavorited`, "Salvo" ficaria na tela. */}
+        {justSaved && isFavorited && (
+          <span className="block px-3 py-1.5">{t('favorites.saved')}</span>
         )}
-
-        {showSavedFeedback && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            className="absolute left-full ml-2 px-3 py-1 bg-rose-500/20 border border-rose-500/40 rounded-full text-[9px] font-black uppercase tracking-widest text-rose-300 whitespace-nowrap shadow-lg backdrop-blur-md"
-          >
-            Salvo!
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </span>
     </div>
   );
 }

@@ -58,6 +58,7 @@ import { type TicketCheckoutTranslation, ticketCheckoutPtBR } from './ticketChec
 import { type TicketErrorsTranslation, ticketErrorsPtBR } from './ticketErrorsResources';
 import { type TicketGateTranslation, ticketGatePtBR } from './ticketGateResources';
 import { type TicketLotsTranslation, ticketLotsPtBR } from './ticketLotsResources';
+import { type TicketManagerTranslation, ticketManagerPtBR } from './ticketManagerResources';
 import { type TicketSessionsTranslation, ticketSessionsPtBR } from './ticketSessionsResources';
 import { type TicketWalletTranslation, ticketWalletPtBR } from './ticketWalletResources';
 import { type UsernameTranslation, usernamePtBR } from './usernameResources';
@@ -95,6 +96,7 @@ export interface TranslationResource {
   eventSessions: EventSessionsTranslation;
   gateStaff: GateStaffTranslation;
   ticketLots: TicketLotsTranslation;
+  ticketManager: TicketManagerTranslation;
   placeTime: PlaceTimeTranslation;
   search: SearchTranslation;
   gateMode: GateModeTranslation;
@@ -131,6 +133,8 @@ export interface TranslationResource {
     retry: string;
     /** Título do estado sem internet (DESIGN.md §8). */
     offline: string;
+    /** Botão de compartilhar (`ShareButton`). */
+    share: { action: string; message: string; copied: string; copyFailed: string };
     /** Campo de telefone com DDI (`PhoneInputField`). */
     phone: {
       countryCode: string;
@@ -242,6 +246,9 @@ export interface TranslationResource {
       activationDelayed: string;
       successTitle: string;
       successDescription: string;
+      /** Fim do pagamento único (sem assinatura). */
+      oneTimeTitle: string;
+      oneTimeDescription: string;
     };
     period: {
       monthly: string;
@@ -329,6 +336,9 @@ export interface TranslationResource {
     partnerProfileNotFound: string;
     partnerProfileLoadError: string;
     partnerSuspendedTitle: string;
+    crashTitle: string;
+    crashDescription: string;
+    crashReload: string;
     partnerSuspended: string;
   };
   localeSuggestion: {
@@ -351,6 +361,11 @@ export interface TranslationResource {
     title: string;
     add: string;
     remove: string;
+    /** Aviso curto ao lado do ♡ do anúncio. */
+    saved: string;
+    /** ♡ do anúncio sem login. */
+    loginPrompt: string;
+    loginAction: string;
     emptyTitle: string;
     emptyDescription: string;
     removeItem: string;
@@ -385,6 +400,7 @@ const ptBR: TranslationResource = {
   eventSessions: eventSessionsPtBR,
   gateStaff: gateStaffPtBR,
   ticketLots: ticketLotsPtBR,
+  ticketManager: ticketManagerPtBR,
   placeTime: placeTimePtBR,
   search: searchPtBR,
   gateMode: gateModePtBR,
@@ -416,6 +432,12 @@ const ptBR: TranslationResource = {
     cancel: 'Cancelar',
     retry: 'Tentar de novo',
     offline: 'Sem internet',
+    share: {
+      action: 'Compartilhar {{name}}',
+      message: 'Veja {{name}} no Use Guide',
+      copied: 'Link copiado',
+      copyFailed: 'Não deu para copiar o link',
+    },
     confirm: 'Confirmar',
     close: 'Fechar',
     notificationsArea: 'Avisos',
@@ -542,6 +564,8 @@ const ptBR: TranslationResource = {
         'A confirmação está demorando mais que o normal. Seu plano é ativado assim que o pagamento for confirmado; você pode fechar esta janela.',
       successTitle: 'Assinatura ativa',
       successDescription: 'Seu plano {{plan}} está ativo e renova automaticamente.',
+      oneTimeTitle: 'Pagamento confirmado',
+      oneTimeDescription: 'Seu plano {{plan}} está ativo, sem renovação automática.',
     },
     period: {
       monthly: 'por mês',
@@ -691,6 +715,9 @@ const ptBR: TranslationResource = {
     adminOnly: 'Este painel é exclusivo para a administração do Use Guide.',
     partnerProfileNotFound: 'Não encontramos o seu cadastro de parceiro.',
     partnerProfileLoadError: 'Não foi possível carregar o seu cadastro de parceiro.',
+    crashTitle: 'Algo deu errado',
+    crashDescription: 'Esta tela parou de funcionar. Recarregue o app para continuar.',
+    crashReload: 'Recarregar',
     partnerSuspendedTitle: 'Conta de parceiro suspensa',
     partnerSuspended:
       'Seu acesso ao painel foi suspenso pela equipe do Use Guide. Fale com o suporte para saber como reativar.',
@@ -719,6 +746,9 @@ const ptBR: TranslationResource = {
     title: 'Meus favoritos',
     add: 'Salvar nos favoritos',
     remove: 'Tirar dos favoritos',
+    saved: 'Salvo',
+    loginPrompt: 'Entre na sua conta para salvar nos favoritos.',
+    loginAction: 'Entrar',
     emptyTitle: 'Nenhum favorito salvo',
     emptyDescription: 'Toque no coração de um anúncio para guardar aqui o que você gostou.',
     removeItem: 'Tirar {{name}} dos favoritos',

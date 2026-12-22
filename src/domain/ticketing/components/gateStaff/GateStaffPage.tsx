@@ -42,7 +42,7 @@ export function GateStaffPage() {
           {groups.length === 0 && <ListEmpty message={t('gateStaff.owner.empty')} />}
           {groups.map((group) => (
             <section key={`${group.type}-${group.id}`} className="space-y-2">
-              <h3 className="px-1 text-meta font-semibold uppercase tracking-wide text-ink-muted">
+              <h3 className="px-1 text-meta font-semibold text-ink-muted">
                 {t(
                   group.type === 'event'
                     ? 'gateStaff.owner.eventGroup'

@@ -1,5 +1,6 @@
 import { WindDataProviderPort } from '../ports/windDataProviderPort';
 import { WindDataPayload } from '../types/climaWindTypes';
+import { WEATHER_USER_AGENT } from '../utils/weatherUserAgent';
 
 /**
  * Implementação concreta do WindDataProviderPort usando Open-Meteo.
@@ -24,7 +25,7 @@ export class OpenMeteoAdapter implements WindDataProviderPort {
 
     try {
       const response = await fetch(url, {
-        headers: { 'User-Agent': 'CearaCoast/1.2' },
+        headers: { 'User-Agent': WEATHER_USER_AGENT },
         signal: controller.signal,
       });
       clearTimeout(timeoutId);

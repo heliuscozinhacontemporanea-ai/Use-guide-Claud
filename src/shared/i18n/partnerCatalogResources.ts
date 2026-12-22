@@ -108,13 +108,14 @@ export interface PartnerCatalogTranslation {
     state: string;
     city: string;
     placeHint: string;
-    entryTitle: string;
     entryLabel: string;
     paid: string;
     paidAtPlace: string;
     free: string;
     noAppSales: string;
   };
+  /** Fotos do evento; os outros textos são os das fotos do anúncio (`partnerGuide.photos`). */
+  photos: { hint: string; useAsCover: string };
   event: {
     sessions_one: string;
     sessions_other: string;
@@ -339,12 +340,15 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     state: 'Estado',
     city: 'Cidade',
     placeHint: 'Os horários do evento seguem o fuso desta cidade.',
-    entryTitle: 'Entradas e ingressos',
     entryLabel: 'Tipo de entrada',
     paid: 'Pago',
     paidAtPlace: 'Pago no local',
     free: 'Entrada gratuita',
     noAppSales: 'Evento do Use Guide não vende ingresso pelo app.',
+  },
+  photos: {
+    hint: 'Até 5 fotos. Toque numa foto para usá-la como capa.',
+    useAsCover: 'Usar a foto {{number}} como capa',
   },
   event: {
     sessions_one: '{{count}} data',

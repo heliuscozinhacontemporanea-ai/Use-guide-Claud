@@ -45,6 +45,7 @@ import { ticketCheckoutEn } from './ticketCheckoutResources.en';
 import { ticketErrorsEn } from './ticketErrorsResources.en';
 import { ticketGateEn } from './ticketGateResources.en';
 import { ticketLotsEn } from './ticketLotsResources.en';
+import { ticketManagerEn } from './ticketManagerResources.en';
 import { ticketSessionsEn } from './ticketSessionsResources.en';
 import { ticketWalletEn } from './ticketWalletResources.en';
 import { usernameEn } from './usernameResources.en';
@@ -82,6 +83,7 @@ export const en: TranslationResource = {
   eventSessions: eventSessionsEn,
   gateStaff: gateStaffEn,
   ticketLots: ticketLotsEn,
+  ticketManager: ticketManagerEn,
   placeTime: placeTimeEn,
   search: searchEn,
   gateMode: gateModeEn,
@@ -113,6 +115,12 @@ export const en: TranslationResource = {
     cancel: 'Cancel',
     retry: 'Try again',
     offline: 'No internet connection',
+    share: {
+      action: 'Share {{name}}',
+      message: 'See {{name}} on Use Guide',
+      copied: 'Link copied',
+      copyFailed: 'Couldn’t copy the link',
+    },
     confirm: 'Confirm',
     close: 'Close',
     notificationsArea: 'Notifications',
@@ -233,6 +241,8 @@ export const en: TranslationResource = {
         'Confirmation is taking longer than usual. Your plan is activated as soon as the payment is confirmed; you can close this window.',
       successTitle: 'Subscription active',
       successDescription: 'Your {{plan}} plan is active and renews automatically.',
+      oneTimeTitle: 'Payment confirmed',
+      oneTimeDescription: 'Your {{plan}} plan is active, with no automatic renewal.',
     },
     period: {
       monthly: 'per month',
@@ -377,6 +387,9 @@ export const en: TranslationResource = {
     adminOnly: 'This dashboard is only for the Use Guide team.',
     partnerProfileNotFound: 'We couldn’t find your partner registration.',
     partnerProfileLoadError: 'We couldn’t load your partner registration.',
+    crashTitle: 'Something went wrong',
+    crashDescription: 'This screen stopped working. Reload the app to continue.',
+    crashReload: 'Reload',
     partnerSuspendedTitle: 'Partner account suspended',
     partnerSuspended:
       'Your dashboard access was suspended by the Use Guide team. Contact support to find out how to reactivate it.',
@@ -405,6 +418,9 @@ export const en: TranslationResource = {
     title: 'My favorites',
     add: 'Save to favorites',
     remove: 'Remove from favorites',
+    saved: 'Saved',
+    loginPrompt: 'Sign in to save to your favorites.',
+    loginAction: 'Sign in',
     emptyTitle: 'No saved favorites',
     emptyDescription: 'Tap the heart on a listing to keep what you like here.',
     removeItem: 'Remove {{name}} from favorites',

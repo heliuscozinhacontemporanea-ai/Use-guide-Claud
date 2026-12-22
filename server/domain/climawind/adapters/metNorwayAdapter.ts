@@ -4,6 +4,7 @@ import {
   MetNorwayTimeSeriesEntry,
   UnifiedWindData,
 } from '../types/climaWindTypes';
+import { WEATHER_USER_AGENT } from '../utils/weatherUserAgent';
 
 interface DailyAggregate {
   temps: number[];
@@ -108,7 +109,7 @@ export class MetNorwayAdapter implements WindDataProviderPort {
       const url = `https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${lat}&lon=${lon}`;
       const response = await fetch(url, {
         headers: {
-          'User-Agent': 'CearaCoast/1.2 github.com/heliaus',
+          'User-Agent': WEATHER_USER_AGENT,
           'Accept-Encoding': 'gzip',
         },
         signal: controller.signal,

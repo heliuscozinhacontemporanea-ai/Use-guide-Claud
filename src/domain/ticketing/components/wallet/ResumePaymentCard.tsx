@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { GlassCard } from '../../../../ui/components/GlassCard';
+import { TextButton } from '../../../../ui/components/TextButton';
 import { StripePaymentElement } from '../../../payment';
 import { confirmTicketOrderPaymentReturnUseCase } from '../../application/usecases/confirmTicketOrderPaymentReturnUseCase';
 import type { ResumingOrder } from '../../hooks/useTicketWalletActions';
@@ -19,18 +20,14 @@ export function ResumePaymentCard({ resuming, onClose, onError, onPaid }: Resume
     <GlassCard className="p-4 space-y-4 border-accent-line">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-bold text-ink">
+          <h4 className="text-body font-semibold text-ink">
             {t('ticketWallet.resume.title', { id: resuming.order.id.slice(0, 8) })}
           </h4>
-          <p className="text-xs text-ink/70">{t('ticketCheckout.payment.total', { amount })}</p>
+          <p className="text-meta text-ink-muted tabular-nums">
+            {t('ticketCheckout.payment.total', { amount })}
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-11 px-3 rounded-xl bg-surface hover:bg-white/10 text-xs text-ink/80 cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50"
-        >
-          {t('ticketWallet.resume.close')}
-        </button>
+        <TextButton onClick={onClose}>{t('ticketWallet.resume.close')}</TextButton>
       </div>
       <StripePaymentElement
         clientSecret={resuming.clientSecret}

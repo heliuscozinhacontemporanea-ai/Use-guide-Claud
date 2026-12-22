@@ -104,7 +104,7 @@ export function LoginForm({
 
       <div className="relative flex items-center justify-center">
         <div aria-hidden="true" className="absolute inset-x-0 top-1/2 border-t border-line" />
-        <span className="relative px-3 bg-sheet text-caption font-semibold uppercase tracking-wide text-ink-muted">
+        <span className="relative px-3 bg-sheet text-meta text-ink-muted">
           {t('auth.login.orUse')}
         </span>
       </div>

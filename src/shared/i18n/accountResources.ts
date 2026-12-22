@@ -19,6 +19,8 @@ export interface AccountTranslation {
     submit: string;
     saving: string;
   };
+  /** Recorte da foto de perfil. */
+  crop: { title: string; hint: string; zoom: string; cancel: string; save: string };
   delete: {
     action: string;
     title: string;
@@ -85,6 +87,13 @@ export const accountPtBR: AccountTranslation = {
     },
     submit: 'Atualizar senha',
     saving: 'Atualizando…',
+  },
+  crop: {
+    title: 'Ajustar foto',
+    hint: 'Arraste e aproxime até o rosto ficar na moldura.',
+    zoom: 'Zoom',
+    cancel: 'Cancelar',
+    save: 'Salvar foto',
   },
   delete: {
     action: 'Excluir conta',

@@ -1,6 +1,8 @@
 import { CheckCircle2, QrCode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { EmailText } from '../../../../ui/components/EmailText';
 import { GlassCard } from '../../../../ui/components/GlassCard';
+import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import type { IssuedTicketView } from '../../hooks/useTicketCheckout';
 import type { TicketOrder } from '../../types/ticketing';
 
@@ -21,16 +23,14 @@ export function IssuedTicketsCard({
   return (
     <GlassCard className="p-5 space-y-4 border-accent-line">
       <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-accent-soft border border-accent-line flex items-center justify-center text-accent">
-          <CheckCircle2 size={22} aria-hidden="true" />
-        </div>
-        <div>
-          <h4 className="text-sm font-bold text-ink">
+        <CheckCircle2 size={24} className="shrink-0 text-success" aria-hidden="true" />
+        <div className="min-w-0">
+          <h2 className="text-title font-semibold text-ink">
             {order.totalMinor === 0
               ? t('ticketCheckout.issued.freeTitle')
               : t('ticketCheckout.issued.paidTitle')}
-          </h4>
-          <p className="text-xs text-ink/70">
+          </h2>
+          <p className="text-meta text-ink-muted break-words">
             {t('ticketCheckout.issued.order', { id: order.id.slice(0, 8), event: eventTitle })}
           </p>
         </div>
@@ -41,7 +41,7 @@ export function IssuedTicketsCard({
           {tickets.map(({ ticket, qrDataUrl }) => (
             <li
               key={ticket.id}
-              className="p-3.5 rounded-2xl bg-surface border border-line flex flex-col sm:flex-row items-center gap-4"
+              className="p-3.5 rounded-control bg-surface border border-line flex flex-col sm:flex-row items-center gap-4"
             >
               {qrDataUrl ? (
                 <img
@@ -49,20 +49,22 @@ export function IssuedTicketsCard({
                   width={112}
                   height={112}
                   alt={t('ticketCheckout.issued.qrAlt', { id: ticket.id.slice(0, 8) })}
-                  className="w-28 h-28 rounded-xl bg-white p-1.5 shrink-0"
+                  className="size-28 rounded-control bg-white p-1.5 shrink-0"
                 />
               ) : (
-                <div className="w-28 h-28 rounded-xl bg-white/10 flex items-center justify-center text-accent">
-                  <QrCode size={36} aria-hidden="true" />
+                <div className="size-28 rounded-control bg-ink/[0.06] flex items-center justify-center text-accent">
+                  <QrCode size={28} aria-hidden="true" />
                 </div>
               )}
               <div className="flex-1 text-center sm:text-left space-y-1 min-w-0">
-                <p className="text-xs font-bold text-accent uppercase tracking-wider">
+                <p className="text-meta font-semibold text-accent">
                   {ticket.ticketTypeSnapshot?.name || t('ticketCheckout.issued.defaultType')}
                 </p>
-                <p className="text-sm font-bold text-ink break-words">{ticket.holderName}</p>
-                <p className="text-xs text-ink/70 break-all">{ticket.holderEmail}</p>
-                <p className="text-xs text-ink/70 font-mono">
+                <p className="text-body font-semibold text-ink break-words">{ticket.holderName}</p>
+                <p className="text-meta text-ink-muted break-words">
+                  <EmailText email={ticket.holderEmail} />
+                </p>
+                <p className="text-meta text-ink-muted">
                   {t('ticketCheckout.issued.ticketId', {
                     id: ticket.id.slice(0, 12),
                     version: ticket.qrVersion,
@@ -74,11 +76,7 @@ export function IssuedTicketsCard({
         </ul>
       )}
 
-      <button
-        type="button"
-        onClick={onBuyMore}
-        className="w-full min-h-11 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-ink transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50"
-      >
+      <button type="button" onClick={onBuyMore} className={`${BUTTON_SECONDARY} w-full min-h-12`}>
         {t('ticketCheckout.issued.buyMore')}
       </button>
     </GlassCard>

@@ -113,12 +113,15 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
     state: 'État',
     city: 'Ville',
     placeHint: 'Les horaires de l’événement suivent le fuseau de cette ville.',
-    entryTitle: 'Entrées et billets',
     entryLabel: 'Type d’entrée',
     paid: 'Payant',
     paidAtPlace: 'Payant sur place',
     free: 'Entrée gratuite',
     noAppSales: 'Les événements Use Guide ne vendent pas de billets par l’app.',
+  },
+  photos: {
+    hint: 'Jusqu’à 5 photos. Touchez une photo pour en faire la couverture.',
+    useAsCover: 'Utiliser la photo {{number}} comme couverture',
   },
   event: {
     sessions_one: '{{count}} date',

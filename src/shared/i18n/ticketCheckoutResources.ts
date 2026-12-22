@@ -68,6 +68,21 @@ export interface TicketCheckoutTranslation {
     loadingStripe: string;
     secure: string;
   };
+  /** Página de retorno do Stripe (`CheckoutResultView`). */
+  result: {
+    loadingTitle: string;
+    errorTitle: string;
+    paidTitle: string;
+    paidText: string;
+    event: string;
+    order: string;
+    failedTitle: string;
+    failedText: string;
+    expiredTitle: string;
+    expiredText: string;
+    processingText: string;
+    viewTickets: string;
+  };
 }
 
 export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
@@ -147,5 +162,21 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     newReservation: 'Nova reserva',
     loadingStripe: 'Carregando o pagamento…',
     secure: 'Pagamento seguro pelo Stripe',
+  },
+  result: {
+    loadingTitle: 'Verificando o pagamento…',
+    errorTitle: 'Não foi possível verificar o pedido',
+    paidTitle: 'Pagamento confirmado',
+    paidText: 'Seus ingressos estão no menu, em Ingressos.',
+    event: 'Evento',
+    order: 'Pedido',
+    failedTitle: 'Pagamento não aprovado',
+    failedText:
+      'O banco ou a operadora recusou o pagamento. Escolha os ingressos de novo e tente com outro meio de pagamento.',
+    expiredTitle: 'O tempo para pagar acabou',
+    expiredText: 'A reserva terminou. Escolha os ingressos de novo.',
+    processingText:
+      'Assim que o pagamento for confirmado, seus ingressos aparecem no menu, em Ingressos.',
+    viewTickets: 'Ver ingressos',
   },
 };
