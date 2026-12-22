@@ -1065,3 +1065,17 @@ O responsável preferiu levar as regras mais importantes do skill para o DESIGN.
 **Aplicação:** aos poucos, cada tela quando for tocada (B116). A proposta falava em maiúsculas forçadas em 41 arquivos; a contagem certa é 28, sem códigos digitados, iniciais e textos que só citam a palavra.
 
 **Fora da seleção:** o que o DESIGN.md já tinha (paleta, fontes, contraste, foco, celular primeiro, uma ação principal, tela vazia com ação); evitar "·" entre dados, que contraria a R3 da D49; e o que serve a site de divulgação (identidade nova por projeto, abertura de impacto, ousadia visual).
+
+## D51 — Títulos do Google dizem o que o app faz, e não só o lugar (aprovada em 2026-12-22)
+
+Na busca, os títulos citavam Jericoacoara, Preá e Barrinha em quase todas as páginas, e o app parecia servir só a esses lugares. O responsável aprovou os títulos novos nos 3 idiomas.
+
+**Regras:**
+1. O título das páginas gerais diz o que a pessoa encontra ("Hospedagem, restaurantes, translados e aluguéis | Use Guide"). O lugar fica no título da página do destino, que não mudou.
+2. O anúncio aberto usa "(nome) | Use Guide" no app e no servidor.
+3. Os dados para o Google na página inicial dizem que ela é o site "Use Guide" (`WebSite`), e não um destino turístico. É desse campo que o Google tira o nome mostrado acima do título.
+4. O nome ao instalar o app é "Use Guide".
+
+**Onde ficam os textos:** `seo.routes` em `src/shared/i18n/resources*.ts`, iguais aos de `server/domain/seo/utils/routeSeo.ts` (teste de paridade). A página inicial é servida estática, e o teste `src/shared/utils/homeSeo.test.ts` confere que o `index.html` tem os mesmos textos.
+
+O Google troca os títulos quando visita as páginas de novo, o que pode levar dias ou semanas depois da publicação.
