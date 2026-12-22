@@ -153,7 +153,7 @@ export function EventBasicsSection({
       )}
 
       <label className="block">
-        <span className={cn(FIELD_LABEL, 'flex justify-between gap-3')}>
+        <span className={cn(FIELD_LABEL, 'flex items-baseline justify-between gap-3')}>
           {t('partnerCatalog.fields.description')}
           <span className="shrink-0 text-caption tabular-nums">
             {item.description?.length || 0}/{DESCRIPTION_MAX}
