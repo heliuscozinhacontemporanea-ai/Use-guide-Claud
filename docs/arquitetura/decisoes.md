@@ -1107,3 +1107,25 @@ A página do resultado se atualiza sozinha, e o botão dos ingressos só aparece
 
 1. O favorito deixa de guardar `itemTypeLabel`, a palavra da categoria no idioma do momento. Nenhuma tela a lia (B58).
 2. `GET /api/insights/stats` devolve o dia do histórico como `AAAA-MM-DD`, e o app escreve a data no idioma da pessoa: "03/12", "Dec 3", "3 déc." (B118).
+
+## D54 — Número da compra, atendimento e devolução contestada (aprovada em 2026-12-23)
+
+Propostas: `propostas/codigo-da-compra.md` e `propostas/casos-do-atendimento.md`. O responsável pediu para fazer no PR #56, que já estava aberto.
+
+1. **Modelo aprovado:** as 12 telas, o formato `UG-XXXX-XXXX` (e `AT-XXXX-XXXX` no atendimento) e os textos. O código da porta passa a se chamar **Código de segurança**, com cadeado (B130).
+2. **Casos aprovados:** C1 a C20 e P1 a P10, com a causa automática. "Pedir ajuda" e a busca pelo número passam da fase 3 para a fase 1 do console.
+3. **E-mails na compra:** saem os dois campos. A compra usa a conta; fica só o nome de cada titular (B131).
+4. **Ingresso transferido para a pessoa errada:** a equipe pede a devolução e uma resposta sobre o caso a quem recebeu. Sem devolução nem resposta no prazo, o caso sobe para quem tem permissão de fazer a **devolução manual**. Substitui a recomendação da proposta, que não previa tirar o ingresso de quem recebeu.
+5. **Falha do app sem solução antes do evento:** reembolso integral, com a taxa de serviço, sem multa ao parceiro. A causa da falha sobe para a equipe técnica corrigir.
+6. **AGENTS.md:** §9.6 (número da compra) e dois itens novos no §15 (três olhares e fluxogramas), autorizados.
+7. **Recibo ou nota fiscal:** em aberto. Não implementar.
+
+**Transferência até o fim das vendas.** O responsável perguntou por que o prazo era de 4 h antes do evento. Levantamento: as 4 h eram um valor padrão do código, sem decisão registrada e sem campo para o parceiro mudar. O fim das vendas (sugerido 2 h antes, D21) veio depois, e os dois prazos nunca foram ligados. O prazo passa a ser **o fim das vendas da data**. Se o parceiro encerrar as vendas antes disso, a transferência continua até 2 h antes do início, para quem já comprou não perder o direito por uma escolha de venda. `ticketTransferCutoffHours` sai do código. O prazo aparece na página Transferir.
+
+**Escolhas da implementação (reversíveis, para o responsável conferir):**
+
+* O pedido de devolução tem prazo de 12, 24 ou 48 h, sempre até 1 h antes do início (30 min quando falta pouco). Com o pedido aberto, quem recebeu pode devolver até o início do evento.
+* A devolução manual é do Líder do atendimento e do Responsável (`ticket.returnManually`). Quem devolve não é quem pediu, salvo quando só uma pessoa tem o papel: aí vale uma segunda etapa nova, marcada na Auditoria. Se quem recebeu responder, o caso volta para quem pediu.
+* O reembolso por falha do app exige a segunda etapa feita há menos de 1 h, segue as alçadas do atendimento e, acima delas, a aprovação de outra pessoa em até 24 h. O aviso à Operação técnica é obrigatório e sai antes do dinheiro.
+* Atrasos de reembolso (C5) e de repasse (P1) começam no Atendimento 1, que vê a causa e passa para o Financeiro quando for o caso.
+* Na Busca, a consulta só sai ao tocar em buscar ou no Enter, porque a procura por pessoa fica na Auditoria.

@@ -1,6 +1,6 @@
 # Casos do atendimento: o que pode ser relatado e como se resolve
 
-> 2026-12-23 · Aguardando aprovação do responsável. Nada foi mudado no código.
+> 2026-12-23 · Aprovado pelo responsável no mesmo dia, menos a decisão 5 da §7 (recibo e nota fiscal), que está em aberto. No PR #56, a publicar (D54).
 > Usa os papéis, alçadas e prazos já aprovados no console (D44, [`painel-admin.md`](painel-admin.md) §4.6 e §5.1).
 > Telas: [`3-caso-resolvido.png`](codigo-da-compra/3-caso-resolvido.png). Fluxos: [`07`](../fluxogramas/07-atendimento-no-console.md) e [`08`](../fluxogramas/08-ingresso-nao-aparece.md).
 
@@ -16,21 +16,21 @@ A causa automática não decide nada: mostra o fato, e quem decide é a pessoa d
 
 ## 2. Exemplo completo: o ingresso 2 não aparece
 
-Quem compra 3 ingressos digita o nome de cada titular, **mas os 3 ingressos ficam na conta de quem comprou** até serem transferidos (D21). A tela de compra ainda pede o e-mail de cada titular e diz "E-mail para receber os ingressos", só que o app não envia e-mail. É natural achar que o ingresso já foi (débito B131).
+Quem compra 3 ingressos digita o nome de cada titular, **mas os 3 ingressos ficam na conta de quem comprou** até serem transferidos (D21). A tela de compra pedia o e-mail de cada titular e dizia "E-mail para receber os ingressos", só que o app não envia e-mail, e era natural achar que o ingresso já tinha ido (B131). Os dois campos saíram no PR #56.
 
 | O que o sistema encontra | O que o app ou a equipe faz |
 |---|---|
 | Nunca foi transferido | botão "Transferir ingresso 2", pelo @ ou por link |
-| Passou do prazo (padrão: 4 h antes) ou o evento não permite | quem comprou mostra os QR Codes na entrada |
+| Passou do prazo (fim das vendas da data ou 2 h antes do início, o que vier por último) ou o evento não permite | quem comprou mostra os QR Codes na entrada |
 | Link vencido (vale 30 min) | criar outro link |
 | Link valendo | a outra pessoa precisa abrir e aceitar |
 | Já está com outro @ | mostra qual @ recebeu; muitas vezes a pessoa entrou com outra conta |
-| Foi para o @ errado | a equipe pede a devolução pelo app, sem mostrar dados de ninguém |
+| Foi para o @ errado | a equipe pede pelo app a devolução e uma resposta, com prazo de 12, 24 ou 48 h, sem mostrar dados de ninguém. Sem uma coisa nem outra, o caso sobe para o Líder do atendimento, que pode devolver o ingresso a quem comprou |
 | Pagamento não confirmado | mostra se está confirmando, se foi recusado ou se o valor já voltou |
 | Compra cancelada ou reembolsada | mostra quando e quanto voltou |
-| Os dados não batem | falha nossa: Operação técnica corrige; sem solução antes do evento, reembolso integral |
+| Os dados não batem | falha nossa: Operação técnica corrige; sem solução antes do evento, reembolso integral, com a taxa de serviço, sem multa ao parceiro, e a causa vai para a Operação técnica |
 
-**Prevenir é melhor:** tirar os e-mails da compra e dizer, na própria compra, que os ingressos estão com quem comprou e como transferir.
+**Prevenir é melhor:** a compra não pede mais e-mail e diz que os ingressos estão com quem comprou e como transferir.
 
 ## 3. Comprador
 
@@ -42,9 +42,9 @@ Quem compra 3 ingressos digita o nome de cada titular, **mas os 3 ingressos fica
 | C2 | Paguei e a compra não aparece | situação do pagamento no Stripe | confirmando: a tela se atualiza; chegou depois do prazo: devolução automática (PR #56) | App → Atendimento 2 |
 | C3 | Cobrança em dobro ou que não reconheço | compras com o mesmo valor e data, e o número de cada uma | duas compras: cancela uma pela regra; não reconhece: mostra a que compra se refere; suspeita de fraude: Confiança | Atendimento 1 → Confiança |
 | C4 | Quero cancelar | quanto volta hoje e até quando | cancela no app; fora da regra, a compra continua valendo | App |
-| C5 | Meu reembolso não chegou | data, valor e situação do reembolso | já saiu: depende do banco ou da fatura; travado: vira C6 | App → Analista financeiro |
+| C5 | Meu reembolso não chegou | data, valor e situação do reembolso | já saiu: depende do banco ou da fatura; travado: vira C6 | App → Atendimento 1 → Analista financeiro |
 | C6 | Reembolso recusado (o sistema abre o caso) | o motivo do Stripe | tenta de novo com segurança; não deu, outra forma de devolver | Analista financeiro → Aprovador financeiro |
-| C7 | Transferi para a pessoa errada | com quem está e se já foi usado | quem recebeu devolve no app; a equipe pede a devolução | App → Atendimento 1 |
+| C7 | Transferi para a pessoa errada | com quem está e se já foi usado | quem recebeu devolve no app; a equipe pede a devolução e uma resposta, com prazo; sem elas, devolução manual | App → Atendimento 1 → Líder do atendimento |
 | C8 | Mudaram a data ou o local | o que mudou, quando e se a pessoa foi avisada | reembolso integral em até 7 dias do aviso; mudou sem aviso: reclamação | App → Atendimento 1 |
 | C9 | Nome errado | o nome e se ainda dá para trocar | reserva: troca uma vez, até 24 h antes; ingresso: transferir para a pessoa certa | App → Atendimento 1 |
 | C10 | O parceiro não responde | contatos e última resposta | a equipe cobra o parceiro, com prazo de 12, 24 ou 48 h | Atendimento 1 → Parcerias |
@@ -63,7 +63,7 @@ Quem compra 3 ingressos digita o nome de cada titular, **mas os 3 ingressos fica
 
 | | O que relata | O que o sistema mostra | Como se resolve | Quem |
 |---|---|---|---|---|
-| P1 | Meu repasse não chegou | o motivo exato: 48 h não passaram, reclamação, falta de prova do serviço, dívida, contestação ou conta incompleta no Stripe | mostra o que falta; falha no envio vai para o financeiro | App → Analista financeiro |
+| P1 | Meu repasse não chegou | o motivo exato: 48 h não passaram, reclamação, falta de prova do serviço, dívida, contestação ou conta incompleta no Stripe | mostra o que falta; falha no envio vai para o financeiro | App → Atendimento 1 → Analista financeiro |
 | P2 | Comprador sem código ou que não apareceu | horário, "Cheguei" e espera | os botões da própria reserva | App |
 | P3 | Preciso cancelar por força maior | vendas afetadas, reembolso e multa | declara com prova; aceita: sem multa | Parcerias → alçada |
 | P4 | Não concordo com a multa ou a dívida | qual cancelamento a gerou e quais compras `UG-` | a prova é analisada; perdão conforme a alçada | Analista financeiro → Aprovador |
@@ -84,20 +84,21 @@ O que a equipe abre sozinha (contestação, diferença na conciliação, sinal d
 | **Parceiro** | vê o mesmo número e o motivo do repasse retido | reclamação falsa segurar o dinheiro dele | só retém reclamação com motivo, por até 5 dias; o parceiro é avisado e pode responder |
 | **Dono do projeto** | menos atendimento, decisões iguais para casos iguais e tudo registrado | reembolso demais, ou atendimento caro para poucas vendas | alçadas, segunda pessoa acima do limite e a lista de causas mostrando o que corrigir no app |
 
-## 6. O que ainda falta para isso funcionar
+## 6. O que faltava para isso funcionar
 
-| Falta | Etapa |
+| O que faltava | Situação |
 |---|---|
-| "Pedir ajuda" na compra. Hoje, antes do início do serviço, só há e-mail e WhatsApp, e "Relatar problema" só abre depois | fase 1 do console (antes era a 3) |
-| Busca pelo número e ficha da compra | fase 1 do console (antes era a 3) |
-| Causa automática de C1, C2, C5 e P1, os casos em que o sistema já tem a resposta inteira | junto com a ficha |
-| Saída "orientação", sem dinheiro | fase 1 do console |
+| "Pedir ajuda" na compra. Hoje, antes do início do serviço, só há e-mail e WhatsApp, e "Relatar problema" só abre depois | no PR #56 |
+| Busca pelo número e ficha da compra | no PR #56 |
+| Causa automática de C1, C2, C5 e P1, os casos em que o sistema já tem a resposta inteira | no PR #56 |
+| Saída "orientação", sem dinheiro | no PR #56 |
 | Foto na reclamação. O Airbnb pede fotos, vídeos ou a confirmação do anfitrião como prova, em até 72 h ([ajuda do Airbnb](https://www.airbnb.com/help/article/2868)); a nossa aceita só texto | depois, com decisão própria |
 
-## 7. Decisões que este documento pede
+## 7. Decisões do responsável (2026-12-23)
 
-1. **Lista de casos e soluções** (C1 a C20 e P1 a P10) e a causa automática.
-2. **E-mails na compra (B131):** tirar os dois campos. O nome de cada titular continua, e a compra usa o e-mail da conta. *Recomendado.* A alternativa é só trocar os textos, mas aí o app continua pedindo o e-mail de outras pessoas sem usar (AGENTS §7.5).
-3. **Ingresso transferido para a pessoa errada que não devolve:** a equipe pede a devolução, mas não tira o ingresso de quem recebeu. *Recomendado*, porque a pessoa pode ter pago por ele fora do app, e a tela já pede para conferir foto, nome e @. Conta invadida é exceção e vai para a Confiança.
-4. **Falha do app sem solução antes do evento:** reembolso integral, com a taxa de serviço, e a vaga volta para venda. O parceiro não paga multa. *Recomendado.* Hoje essa saída não existe.
-5. **Recibo ou nota fiscal (C17):** definir com o contador quem emite. Sem isso, o atendimento não tem resposta certa.
+1. **Lista de casos e soluções** (C1 a C20 e P1 a P10) e a causa automática. **Aprovado.** Os casos sem causa automática abrem o atendimento e seguem pela equipe; os que usam telas de fases futuras do console (Financeiro, Confiança, Parceiros) são resolvidos pela fila da área até lá.
+2. **E-mails na compra (B131).** **Aprovado:** os dois campos saíram. O nome de cada titular continua, e a compra usa o e-mail da conta.
+3. **Ingresso transferido para a pessoa errada que não devolve.** **Decidido:** a equipe pede a devolução e uma resposta de quem recebeu. Sem devolução nem resposta no prazo, o caso sobe para quem tem permissão de devolver manualmente.
+   Como ficou no código: prazo de 12, 24 ou 48 h, sempre até 1 h antes do início (30 min quando falta pouco); a permissão `ticket.returnManually` é do Líder do atendimento e do Responsável; quem devolve não é quem pediu, salvo quando só uma pessoa tem o papel (aí vale a segunda etapa nova, marcada na Auditoria); o motivo vem de uma lista fechada; os dois lados são avisados. Se quem recebeu responder, o caso volta para quem pediu, que decide se passa adiante. Conta invadida continua indo para a Confiança.
+4. **Falha do app sem solução antes do evento.** **Decidido:** reembolso integral, com a taxa de serviço, sem multa ao parceiro, a vaga volta à venda, e a causa vai para a Operação técnica corrigir.
+5. **Recibo ou nota fiscal (C17).** **Em aberto:** definir com o contador quem emite. Sem isso, o atendimento não tem resposta certa.

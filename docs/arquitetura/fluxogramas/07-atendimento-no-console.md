@@ -1,6 +1,6 @@
 # Atendimento, do pedido à solução
 
-**Proposta**, com o que já foi aprovado na D44. Nada disso existe no código ainda.
+PR #56, a publicar (D44 e D54).
 
 ```mermaid
 flowchart TD
@@ -15,8 +15,12 @@ flowchart TD
   G -- orientação --> H[Resposta pronta no idioma da pessoa]:::equipe
   G -- versão da outra parte --> I[Pede informação<br/>12, 24 ou 48 h]:::equipe
   I --> F
-  G -- outra área --> J[Encaminha<br/>Parcerias, Confiança, Financeiro,<br/>Privacidade ou técnica]:::equipe
+  G -- outra área --> J[Encaminha<br/>Parcerias, Confiança, Financeiro<br/>ou Privacidade]:::equipe
   J --> G
+  G -- falha do app --> W[Avisa a Operação técnica<br/>com o que falhou]:::equipe
+  W --> X{Corrigida antes do evento?}:::equipe
+  X -- sim --> F
+  X -- não --> K
   G -- dinheiro --> K{Dentro da alçada?}:::equipe
   K -- sim --> L[Decide com motivo]:::equipe
   K -- não --> M[Outra pessoa aprova]:::equipe
@@ -34,7 +38,7 @@ flowchart TD
 ```
 
 * Alçadas: Atendimento 1 até R$ 500; Atendimento 2 até R$ 2.000; Líder até R$ 5.000; acima disso, Aprovador financeiro.
-* O prazo nunca para por causa de uma passagem. Tudo fica na Auditoria.
+* A primeira resposta sai em até 24 h. O prazo nunca para por causa de uma passagem. Tudo fica na Auditoria.
 * Casos e soluções: [`propostas/casos-do-atendimento.md`](../propostas/casos-do-atendimento.md).
 
 Imagem: [`imagens/07-atendimento-no-console.png`](imagens/07-atendimento-no-console.png)

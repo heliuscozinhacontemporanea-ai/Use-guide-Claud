@@ -5,14 +5,14 @@
 | Fluxo | Situação |
 |---|---|
 | [Compra e pagamento](01-compra-e-pagamento.md) | PR #56, a publicar |
-| [Transferência de ingresso](02-transferencia-de-ingresso.md) | como é hoje |
+| [Transferência de ingresso](02-transferencia-de-ingresso.md) | PR #56, a publicar |
 | [Dia do evento, na portaria](03-dia-do-evento.md) | como é hoje |
 | [Dia do passeio, aluguel ou translado](04-dia-da-reserva.md) | como é hoje |
 | [Cancelamento e reembolso](05-cancelamento-e-reembolso.md) | como é hoje |
 | [Reclamação e repasse ao parceiro](06-reclamacao-e-repasse.md) | como é hoje |
-| [Atendimento, do pedido à solução](07-atendimento-no-console.md) | proposta |
-| [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | proposta |
-| [Número da compra, do sorteio à busca](09-numero-da-compra.md) | proposta |
+| [Atendimento, do pedido à solução](07-atendimento-no-console.md) | PR #56, a publicar |
+| [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | PR #56, a publicar |
+| [Número da compra, do sorteio à busca](09-numero-da-compra.md) | PR #56, a publicar |
 
 **Cores:** verde é o comprador, azul é o parceiro, amarelo é a equipe, cinza é o sistema e preto é o fim.
 

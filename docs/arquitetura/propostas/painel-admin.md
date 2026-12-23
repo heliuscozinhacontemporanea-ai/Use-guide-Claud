@@ -160,7 +160,7 @@ Cada rota do console declara uma permissão. O servidor confere se a pessoa tem 
 
 | Área | Permissões |
 |---|---|
-| Casos | `case.read`, `case.claim`, `case.reply`, `case.requestInfo`, `case.decide`, `case.forward`, `case.assign`, `case.approve`, `case.reopen`, `case.recordContact` |
+| Casos | `case.read`, `case.claim`, `case.reply`, `case.requestInfo`, `case.decide`, `case.forward`, `case.assign`, `case.approve`, `case.reopen`, `case.recordContact`, `ticket.returnManually` (D54: Líder do atendimento e Responsável) |
 | Fichas | `record.read` (mascarado), `record.readWithoutCase` (pede motivo), `record.reveal` (regra 6), `record.readAccessLog` |
 | Dinheiro | `refund.decide` (com alçada), `refund.retry`, `debt.forgive` (com alçada), `penalty.waive` (com alçada), `dispute.evidence`, `payout.read`, `reconciliation.read`, `revenue.read`, `money.approve` (com alçada) |
 | Confiança | `verification.decide`, `listingClaim.decide`, `report.decide`, `watchlist.manage`, `partner.suspend.propose`, `partner.suspend.approve`, `buyer.block`, `buyer.unblock`, `session.revoke` |
@@ -693,7 +693,7 @@ LGPD (§7.5): `deleteUserAccountApplicationUseCase` passa a cobrir conversas e c
 
 ### 8.7. Fichas e dado pessoal
 
-* A Busca procura por código do pedido ou da reserva, @, nome, e-mail exato ou CNPJ completo (pelo índice cego). Nunca por parte de e-mail ou documento (BU1).
+* A Busca procura pelo número da compra, do ingresso ou do atendimento (`UG-` e `AT-`, D54), @, nome, e-mail ou telefone exatos. O CNPJ completo (pelo índice cego) entra com a ficha do parceiro (B133). Nunca por parte de e-mail ou documento (BU1).
 * As fichas saem por DTO com lista de campos permitidos, com e-mail e telefone mascarados. CPF e CNPJ nunca saem inteiros (§7.7).
 * Abrir uma ficha registra quem, qual e por quê. Com caso, o motivo é o caso; sem caso, a pessoa escolhe o motivo (regra 3). A ficha mostra "Quem abriu" para Privacidade, Auditor e o líder da área (BU8).
 * Revelar um campo (regra 6, opcional) é só da Privacidade, com motivo, por 5 minutos, e fica na Auditoria (BU10).
@@ -725,9 +725,9 @@ Cada fase é um ou mais PRs, com prints antes do código onde a tela muda. O con
 | Fase | O que entra | Ferramentas |
 |---|---|---|
 | **0 · Fundações** | Domínios `staff` e `audit`, tenant da equipe com TOTP (B74), site próprio, `requireStaff`, convite, primeiro acesso, pessoas, grupos e papéis. O Responsável recebe todos os papéis | Início (mínimo), Equipe (EQ1 a EQ7, EQ10), Auditoria, EN1 a EN6 |
-| **1 · Casos** | `casework` com as filas que já existem (reclamação, força maior, verificação, "Assumir anúncio", denúncia, dívidas), "Próximo caso", passar adiante, quatro olhos e motivo (regra 2) | Casos, Início completo |
+| **1 · Casos** | `casework` com as filas que já existem (reclamação, força maior, verificação, "Assumir anúncio", denúncia, dívidas), "Próximo caso", passar adiante, quatro olhos e motivo (regra 2). Adiantados da fase 3 pela D54 e já no PR #56: "Pedir ajuda" e conversa no app, Busca com a ficha da compra e registro de leitura (regra 3), respostas prontas e "Registrar contato" | Casos, Busca, Início completo |
 | **2 · Dinheiro** | Financeiro, contestação como caso, falhas de reembolso e repasse, conciliação e avisos à equipe | Financeiro |
-| **3 · Atendimento** | Busca com fichas e registro de leitura (regra 3), "Pedir ajuda" e conversa no app, "Registrar contato", respostas prontas e Procedimentos | Busca, Comunicação, Procedimentos, AP1 a AP3 |
+| **3 · Atendimento** | Fichas de pessoa e de estabelecimento na Busca, pedido de informação ao parceiro (AP3), Comunicação e Procedimentos (o resto foi para a fase 1, D54) | Comunicação, Procedimentos, AP3 |
 | **4 · Confiança, catálogo e parceiros** | Confiança (sinais, observação, suspender, bloquear), Catálogo e Parceiros no lugar das abas antigas. O `/admin` sai | Confiança, Catálogo, Parceiros |
 | **5 · Operação da equipe** | Turnos, Qualidade, Relatórios e Sistema, com teste de carga | Turnos, Qualidade, Relatórios, Sistema |
 | **6 · Governança** | Configurações (configuração versionada), Privacidade, organizações, revisão trimestral completa e emergência (a versão mínima da revisão vem antes do convite à equipe, D45) | Configurações, Privacidade, EQ8 a EQ13 |
@@ -846,7 +846,7 @@ Aprovadas, as escolhas viram a D44 no `decisoes.md`.
    * (c) As duas.
 
    Antes de ligar, a fase 0 confere o preço na página do Identity Platform e se a mudança do projeto para Identity Platform pode ser desfeita (§15.3 e §15.5).
-4. **"Pedir ajuda" no app** com conversa do caso (AP1, AP2) e pedido de informação ao parceiro (AP3). Muda o app do comprador e o painel do parceiro (§15.4). **Recomendado:** sim, na fase 3.
+4. **"Pedir ajuda" no app** com conversa do caso (AP1, AP2) e pedido de informação ao parceiro (AP3). Muda o app do comprador e o painel do parceiro (§15.4). **Decidido (D54):** sim, adiantado para a fase 1 (PR #56); o pedido de informação ao parceiro (AP3) continua na fase 3.
 5. **Falhas de reembolso e de repasse viram casos.** Exige gravar o estado de falha (§15.1). **Recomendado:** sim.
 6. **Avisos à equipe.** Central no console para caso novo, prazo em risco, aprovação pedida e encaminhado a você, mais push no navegador para quem ligar. **Recomendado:** sim.
 7. **Contestações como casos,** com o prazo do Stripe gravado pelo webhook e a resposta enviada no Stripe. **Recomendado:** sim.

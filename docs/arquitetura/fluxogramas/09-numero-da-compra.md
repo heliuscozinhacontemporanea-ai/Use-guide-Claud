@@ -1,6 +1,6 @@
 # Número da compra, do sorteio à busca
 
-**Proposta** (B130).
+PR #56, a publicar (B130, D54).
 
 ```mermaid
 flowchart TD
@@ -29,6 +29,7 @@ flowchart TD
 ```
 
 * O número identifica, mas não autoriza: no app, só abre para quem comprou ou para quem vendeu; no console, com permissão e registro na Auditoria.
-* Proposta: [`propostas/codigo-da-compra.md`](../propostas/codigo-da-compra.md).
+* Cortesias e planos também têm número, mas a Busca ainda não abre a ficha deles (B133).
+* Modelo: [`propostas/codigo-da-compra.md`](../propostas/codigo-da-compra.md).
 
 Imagem: [`imagens/09-numero-da-compra.png`](imagens/09-numero-da-compra.png)
