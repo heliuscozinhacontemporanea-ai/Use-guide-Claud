@@ -16,6 +16,8 @@ export const ticketErrorsFr: TicketErrorsTranslation = {
   TICKET_LIMIT_REACHED:
     'La quantité dépasse la limite par personne pour cette date, en comptant les billets que vous avez déjà.',
   ORDER_EXPIRED: 'Le délai de paiement est écoulé. Choisissez à nouveau les billets.',
+  LATE_PAYMENT_REJECTED: 'Le paiement est arrivé après le délai et sera remboursé.',
+  PAYMENT_MISMATCH: 'Ce paiement ne correspond pas à cette commande et sera remboursé.',
   ORDER_CANCELED: 'Cette commande a été annulée. Passez une nouvelle commande.',
   ORGANIZER_NOT_SELLING: 'Cet organisateur ne vend pas de billets pour le moment.',
   ORGANIZER_NOT_VERIFIED: 'Cet organisateur n’est pas encore autorisé à vendre des billets.',

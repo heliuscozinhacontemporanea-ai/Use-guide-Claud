@@ -26,8 +26,8 @@ export function UnitPicker({
           aria-pressed={item.unit === selected}
           onClick={() => onSelect(item.unit)}
           className={cn(
-            'press shrink-0 inline-flex items-center gap-1.5 min-h-11 max-w-[12rem] px-4 rounded-full text-sm font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50',
-            item.unit === selected ? 'bg-ink text-app' : 'bg-ink/[0.06] text-ink/80'
+            'press shrink-0 inline-flex items-center gap-1.5 min-h-11 max-w-[12rem] px-4 rounded-full text-control font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50',
+            item.unit === selected ? 'bg-ink text-app' : 'bg-ink/[0.06] text-ink'
           )}
         >
           {item.used && <Check size={14} className="shrink-0" aria-hidden="true" />}

@@ -39,7 +39,7 @@ export const gateModePtBR: GateModeTranslation = {
   enterCode: 'Inserir código',
   torch: 'Lanterna',
   next: 'Próximo',
-  codeTitle: 'Código do ingresso',
+  codeTitle: 'Código de segurança',
   codeLabel: 'Código que aparece abaixo do QR Code',
   character: 'Caractere {{n}} de {{total}}',
   confirmCode: 'Liberar entrada',

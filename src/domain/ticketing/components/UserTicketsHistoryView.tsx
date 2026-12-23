@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { ListEmpty, ListError, ListLoading } from '../../../ui/components/ListState';
 import { SegmentedControl } from '../../../ui/components/SegmentedControl';
 import { StatusText } from '../../../ui/components/StatusText';
+import { useOpenTicket } from '../hooks/useOpenTicket';
 import { useTicketWalletActions } from '../hooks/useTicketWalletActions';
 import { useUserTicketsAndOrders } from '../hooks/useUserTickets';
 import type { Ticket } from '../types/ticketing';
 import { canTransferTicket } from '../utils/ticketWalletRules';
-import { TransferTicketForm } from './wallet/TransferTicketForm';
+import { TicketPassSheet } from './wallet/TicketPassSheet';
+import { TransferTicketSheet } from './wallet/TransferTicketSheet';
 import { WalletTicketCard } from './wallet/WalletTicketCard';
 
 function endsAtOf(ticket: Ticket): number {
@@ -26,7 +28,14 @@ export function UserTicketsHistoryView() {
   const { tickets, orders, loading, error, reload } = wallet;
   const actions = useTicketWalletActions(wallet);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
+  const openTicket = useOpenTicket(tickets);
   const now = new Date();
+  const canTransfer = (ticket: Ticket) =>
+    canTransferTicket(
+      ticket,
+      orders.find((order) => order.id === ticket.orderId),
+      now
+    );
   const upcoming = tickets.filter((ticket) => endsAtOf(ticket) > now.getTime());
   const past = tickets.filter((ticket) => endsAtOf(ticket) <= now.getTime());
   const shown = tab === 'upcoming' ? upcoming : past;
@@ -82,14 +91,9 @@ export function UserTicketsHistoryView() {
             <WalletTicketCard
               key={ticket.id}
               ticket={ticket}
-              qr={actions.qrPreview?.ticketId === ticket.id ? actions.qrPreview : undefined}
-              canTransfer={canTransferTicket(
-                ticket,
-                orders.find((order) => order.id === ticket.orderId),
-                now
-              )}
+              canTransfer={canTransfer(ticket)}
               busy={actions.busy}
-              onShowQr={() => void actions.showQr(ticket)}
+              onOpen={() => openTicket.open(ticket)}
               onSwapQr={() => void actions.swapQr(ticket)}
               onTransfer={() => actions.setTransferTicket(ticket)}
             />
@@ -97,15 +101,13 @@ export function UserTicketsHistoryView() {
         </div>
       )}
 
-      {actions.transferTicket && (
-        <TransferTicketForm
-          ticket={actions.transferTicket}
-          onSubmit={actions.submitTransfer}
-          onReturn={actions.submitReturn}
-          onLinkChanged={actions.reloadWallet}
-          onCancel={() => actions.setTransferTicket(null)}
-        />
-      )}
+      <TicketPassSheet
+        ticket={openTicket.ticket}
+        actions={actions}
+        canTransfer={openTicket.ticket !== null && canTransfer(openTicket.ticket)}
+        onClose={openTicket.close}
+      />
+      <TransferTicketSheet actions={actions} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { getBookingService } from '../factory';
+import { getBookingPaymentService } from '../factory';
 
-export async function markBookingPaymentFailedUseCase(bookingId: string): Promise<void> {
-  return getBookingService().markBookingPaymentFailed(bookingId);
+export function markBookingPaymentFailedUseCase(bookingId: string): Promise<void> {
+  return getBookingPaymentService().markPaymentFailed(bookingId);
 }

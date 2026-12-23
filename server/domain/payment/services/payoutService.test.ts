@@ -7,6 +7,7 @@ import { PayoutService, type RecordSaleInput } from './payoutService';
 const SALE: RecordSaleInput = {
   referenceType: 'ticket_order',
   referenceId: 'ord_1',
+  code: 'UG-7K4M-9XWR',
   accountKey: 'key-1',
   paymentIntentId: 'pi_1',
   chargeId: 'ch_1',

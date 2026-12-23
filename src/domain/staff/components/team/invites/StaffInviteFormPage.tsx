@@ -17,10 +17,10 @@ import {
 import { type ConsoleMe, STAFF_INVITE_PATH } from '../../../types/staffConsole';
 import { StaffAccessFields } from '../../fields/StaffAccessFields';
 import { StaffField } from '../../fields/StaffField';
-import { StaffFormError } from '../../fields/StaffFormError';
-import { StaffNoteField } from '../../fields/StaffNoteField';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
+import { NoteField } from '../../../../../ui/console/NoteField';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { StaffGroupChoice } from '../access/StaffGroupChoice';
 import { staffConsolePages } from '../staffConsolePages';
 
@@ -83,7 +83,7 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
       );
     }
     if (available.length === 0) {
-      return <StaffNote icon={UserPlus}>{t('inviteForm.noGroups')}</StaffNote>;
+      return <ConsoleNote icon={UserPlus}>{t('inviteForm.noGroups')}</ConsoleNote>;
     }
     return (
       <form id={formId} noValidate onSubmit={submit}>
@@ -114,21 +114,21 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
           endsOn={form.register('endsOn')}
           endsOnError={errors.endsOn?.message}
         />
-        <StaffNoteField
+        <NoteField
           label={t('inviteForm.note')}
           registration={form.register('note')}
           error={errors.note?.message}
         />
         <div className="mt-4">
-          <StaffNote icon={UserPlus}>{t('inviteForm.info')}</StaffNote>
+          <ConsoleNote icon={UserPlus}>{t('inviteForm.info')}</ConsoleNote>
         </div>
-        <StaffFormError code={error} />
+        <ConsoleFormError code={error} />
       </form>
     );
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         available.length > 0 && (
           <button
@@ -147,6 +147,6 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
       }
     >
       {body()}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

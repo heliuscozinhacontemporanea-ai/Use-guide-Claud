@@ -44,6 +44,20 @@ describe('textos da Auditoria (AU1, AU2, PC5)', () => {
     expect(auditTargetEntry(entry, t)).toBe('concessão #gran… · Lia S. → Atendimento 2');
   });
 
+  it('Casos e Busca: número público inteiro, tipo do dado buscado e motivo com texto (D54)', () => {
+    const base = auditEntryView();
+    const at = (action: string, target: { type: string; id: string }, reason: string) =>
+      ({ ...base, action, target, reason }) as typeof base;
+    const opened = at('record.open', { type: 'purchase', id: 'UG-7K4M-9XWR' }, 'fraud_check');
+    expect(auditTargetLine(opened, t)).toBe('UG-7K4M-9XWR');
+    expect(auditTargetEntry(opened, t)).toMatch(/ UG-7K4M-9XWR$/);
+    expect(auditReasonText(opened, t)).toBe(t('casework.recordReasons.fraud_check'));
+    const searched = at('record.search', { type: 'search', id: 'phone' }, 'search');
+    expect(auditTargetLine(searched, t)).toBe(t('auditSearch.phone'));
+    const returned = at('case.returnByTeam', { type: 'case', id: 'AT-4CVH-6P2F' }, 'no_answer');
+    expect(auditTargetFull(returned, t)).toBe('AT-4CVH-6P2F');
+  });
+
   it('primeiro acesso: a versão sai do código da ação; o próprio nome não se repete', () => {
     const entry = auditEntryView({
       action: 'staff.onboarding.roleTraining.v2',

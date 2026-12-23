@@ -24,7 +24,6 @@ export interface EventSalesPolicy {
   cancellationPolicy: EventCancellationPolicy;
   serviceFeeMode: ServiceFeeMode;
   allowTicketTransfer: boolean;
-  ticketTransferCutoffHours: number;
 }
 
 /** Igual ao padrão do backend (server/domain/events/types/eventTypes.ts), com teste de paridade. */
@@ -32,7 +31,6 @@ export const DEFAULT_EVENT_SALES_POLICY: EventSalesPolicy = {
   cancellationPolicy: 'flexible',
   serviceFeeMode: 'pass_to_buyer',
   allowTicketTransfer: true,
-  ticketTransferCutoffHours: 4,
 };
 
 export interface EventListing {

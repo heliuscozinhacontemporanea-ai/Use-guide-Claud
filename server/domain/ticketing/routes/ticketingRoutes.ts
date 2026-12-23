@@ -43,7 +43,6 @@ router.delete('/ticket-types/:id', verifyAuthToken, TicketTypeController.archive
 router.post('/orders', verifyAuthToken, TicketOrderController.createOrder);
 router.get('/orders', verifyAuthToken, TicketOrderController.listUserOrders);
 router.get('/orders/:id', verifyAuthToken, TicketOrderController.getOrder);
-router.post('/orders/:id/expire', verifyAuthToken, TicketOrderController.expireOrder);
 
 router.get('/tickets', verifyAuthToken, TicketController.listUserTickets);
 router.get('/tickets/:id/qr', verifyAuthToken, TicketController.getTicketQrToken);

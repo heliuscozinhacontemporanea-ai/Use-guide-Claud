@@ -1,0 +1,33 @@
+/**
+ * Causas que o sistema reconhece sozinho (D54: C1, C2, C5 e P1). São fatos, não decisões; cada código tem
+ * o texto da tela nos três idiomas.
+ */
+export const CASE_CAUSE_CODES = [
+  'ticket_with_you',
+  'ticket_transfer_closed',
+  'ticket_transfer_not_allowed',
+  'ticket_link_pending',
+  'ticket_link_expired',
+  'ticket_with_other',
+  'ticket_used',
+  'data_mismatch',
+  'payment_confirming',
+  'payment_declined',
+  'payment_expired',
+  'payment_late_refund',
+  'payment_confirmed',
+  'refund_none',
+  'refund_pending',
+  'refund_done',
+  'refund_failed',
+  'purchase_canceled',
+  'payout_waiting',
+  'payout_claim',
+  'payout_dispute',
+  'payout_proof',
+  'payout_account',
+  'payout_ready',
+  'payout_sent',
+  'payout_refunded',
+] as const;
+export type CaseCauseCode = (typeof CASE_CAUSE_CODES)[number];

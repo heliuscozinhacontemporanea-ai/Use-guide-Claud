@@ -43,9 +43,7 @@ export function AddSegmentSheet({
         {addSegmentOptions(segments).map((row) => {
           const content = (
             <>
-              <span className="w-11 h-11 shrink-0 rounded-xl bg-surface border border-line flex items-center justify-center text-ink">
-                {ICONS[row.id]}
-              </span>
+              <span className="shrink-0 text-ink-muted">{ICONS[row.id]}</span>
               <span className="flex-1 min-w-0">
                 <span className="block text-body font-semibold text-ink">
                   {t(`partnerAddSegment.rows.${row.id}.title`)}
@@ -75,7 +73,7 @@ export function AddSegmentSheet({
                   className="press w-full px-4 py-3 min-h-16 flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50 focus-visible:outline-none"
                 >
                   {content}
-                  <ChevronRight size={18} className="shrink-0 text-ink-subtle" aria-hidden="true" />
+                  <ChevronRight size={20} className="shrink-0 text-ink-subtle" aria-hidden="true" />
                 </button>
               )}
             </li>

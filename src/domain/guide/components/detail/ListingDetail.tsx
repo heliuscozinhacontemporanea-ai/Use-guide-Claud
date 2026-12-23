@@ -48,9 +48,7 @@ function WhatsAppRow({ item, hint }: { item: GuideItem; hint: string }) {
       }}
       className={`${CARD} ${ROW}`}
     >
-      <span className="size-11 shrink-0 rounded-control bg-[#25d366]/12 text-[#25d366] flex items-center justify-center">
-        <MessageCircle size={20} aria-hidden="true" />
-      </span>
+      <MessageCircle size={20} className="shrink-0 text-[#25d366]" aria-hidden="true" />
       <span className="flex-1 min-w-0">
         <span className="block text-meta text-ink-muted">{hint}</span>
         <span className="block text-body font-semibold text-ink">
@@ -64,9 +62,7 @@ function WhatsAppRow({ item, hint }: { item: GuideItem; hint: string }) {
 function InfoCard({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className={`${CARD} px-4 py-3.5 flex items-center gap-3`}>
-      <span className="size-11 shrink-0 rounded-control bg-ink/[0.06] text-ink-muted flex items-center justify-center">
-        {icon}
-      </span>
+      <span className="shrink-0 text-ink-muted">{icon}</span>
       <span className="min-w-0">
         <span className="block text-meta text-ink-muted">{label}</span>
         <span className="block text-body font-semibold text-ink">{value}</span>

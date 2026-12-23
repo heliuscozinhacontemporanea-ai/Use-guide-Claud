@@ -7,6 +7,7 @@ import {
   Store,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BUTTON_PARTNER_WIDE } from '../../../../ui/styles/controls';
 
 const BENEFITS: Array<{ key: 'visibility' | 'payment' | 'panel' | 'trust'; icon: LucideIcon }> = [
   { key: 'visibility', icon: MapPin },
@@ -21,25 +22,21 @@ export function PartnerPresentation({ onStart }: { onStart: () => void }) {
   return (
     <div id="partner-presentation-wrapper">
       <div className="pt-2 pb-5 text-center">
-        <span className="mx-auto mb-4 w-14 h-14 rounded-[18px] bg-partner-soft border border-partner-line text-partner flex items-center justify-center">
-          <Store size={26} aria-hidden="true" />
-        </span>
-        <h2 className="text-[26px] leading-tight font-display font-bold text-ink">
+        <Store size={32} className="mx-auto mb-3 text-partner" aria-hidden="true" />
+        <h2 className="text-display font-display font-bold text-ink">
           {t('partnerSignup.presentation.title')}
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink/70">
-          {t('partnerSignup.presentation.subtitle')}
-        </p>
+        <p className="mt-2 text-body text-ink-muted">{t('partnerSignup.presentation.subtitle')}</p>
       </div>
       <ul className="divide-y divide-line">
         {BENEFITS.map(({ key, icon: Icon }) => (
           <li key={key} className="flex gap-3 py-3">
             <Icon size={20} className="mt-0.5 shrink-0 text-partner" aria-hidden="true" />
             <span>
-              <span className="block text-[15px] font-semibold text-ink">
+              <span className="block text-body font-semibold text-ink">
                 {t(`partnerSignup.presentation.${key}Title`)}
               </span>
-              <span className="block mt-0.5 text-[13px] leading-snug text-ink/70">
+              <span className="block mt-0.5 text-meta text-ink-muted">
                 {t(`partnerSignup.presentation.${key}Text`)}
               </span>
             </span>
@@ -49,12 +46,12 @@ export function PartnerPresentation({ onStart }: { onStart: () => void }) {
       <button
         type="button"
         onClick={onStart}
-        className="press mt-5 w-full min-h-[52px] rounded-2xl bg-partner-fill text-on-fill text-[16px] font-semibold focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        className={`${BUTTON_PARTNER_WIDE} mt-5`}
         id="start-onboard-top-btn"
       >
         {t('partnerSignup.presentation.start')}
       </button>
-      <p className="mt-3 text-center text-[13px] leading-snug text-ink/70">
+      <p className="mt-3 text-center text-meta text-ink-muted">
         {t('partnerSignup.presentation.footnote')}
       </p>
     </div>

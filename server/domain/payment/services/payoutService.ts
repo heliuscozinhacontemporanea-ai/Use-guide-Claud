@@ -12,6 +12,7 @@ import type { DebtService } from './debtService';
 export interface RecordSaleInput {
   referenceType: string;
   referenceId: string;
+  code: string;
   accountKey: string;
   paymentIntentId: string;
   chargeId: string;
@@ -53,6 +54,7 @@ function toEntryView(entry: PayoutEntry): PayoutEntryView {
     id: entry.id,
     referenceType: entry.referenceType,
     referenceId: entry.referenceId,
+    code: entry.code,
     title: entry.title ?? null,
     accountKey: entry.accountKey,
     grossMinor: entry.grossMinor,
@@ -135,6 +137,7 @@ export class PayoutService {
       id: entryIdFor(input.referenceType, input.referenceId),
       referenceType: input.referenceType,
       referenceId: input.referenceId,
+      code: input.code,
       ...(input.title ? { title: input.title.slice(0, 160) } : {}),
       accountKey: input.accountKey,
       paymentIntentId: input.paymentIntentId,
@@ -343,7 +346,7 @@ export class PayoutService {
       } catch (error) {
         // Uma entrada com problema não pode travar as outras; a próxima rodada tenta de novo.
         summary.failed += 1;
-        console.error('[PayoutService.releaseDue]', {
+        console.error({ domain: 'payment', operation: 'payout.release' }, 'falhou', {
           entryId: entry.id,
           name: error instanceof Error ? error.name : 'UnknownError',
         });

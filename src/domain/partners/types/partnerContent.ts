@@ -54,15 +54,7 @@ export interface PartnerOperationalInfo {
 export type DeclinedLink = 'instagram' | 'website' | 'menu';
 
 export type PartnerContentCategory =
-  | 'restaurant'
-  | 'sight'
-  | 'tour'
-  | 'tips'
-  | 'hotel'
-  | 'transfer'
-  | 'rental'
-  | 'producer'
-  | 'event';
+  'restaurant' | 'sight' | 'tour' | 'tips' | 'hotel' | 'transfer' | 'rental' | 'producer' | 'event';
 export type EventEntryType = 'pago' | 'gratuito';
 
 export type PartnerContentEditorState = Omit<PartnerContentRecord, 'category'> & {

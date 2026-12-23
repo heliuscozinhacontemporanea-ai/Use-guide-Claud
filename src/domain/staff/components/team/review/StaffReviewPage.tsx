@@ -13,10 +13,10 @@ import {
   formatReviewMonthShort,
   reviewCounts,
 } from '../../../utils/staffReviewText';
-import { StaffFormError } from '../../fields/StaffFormError';
+import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
 import { StaffEmptyState } from '../../layout/StaffEmptyState';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { StaffReviewList } from './StaffReviewList';
 import { StaffReviewTable } from './StaffReviewTable';
 import { inOrder, pendingFirst } from './staffReviewOrder';
@@ -31,7 +31,7 @@ export function StaffReviewPage({ me }: { me: ConsoleMe }) {
   const review = useStaffReview(me);
   if (review.data) return <Review me={me} view={review.data} />;
   return (
-    <StaffPage>
+    <ConsoleScreen>
       {review.loading ? (
         <ListLoading label={t('common.loading')} />
       ) : (
@@ -42,7 +42,7 @@ export function StaffReviewPage({ me }: { me: ConsoleMe }) {
           onRetry={review.retry}
         />
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }
 
@@ -58,13 +58,13 @@ function Review({ me, view }: { me: ConsoleMe; view: StaffReviewView }) {
 
   if (!cycle) {
     return (
-      <StaffPage>
+      <ConsoleScreen>
         <StaffEmptyState
           icon={CalendarClock}
           title={t('review.closedTitle')}
           body={t('review.closedBody', { month: formatReviewMonthShort(view.nextOpensAt, locale) })}
         />
-      </StaffPage>
+      </ConsoleScreen>
     );
   }
 
@@ -94,7 +94,7 @@ function Review({ me, view }: { me: ConsoleMe; view: StaffReviewView }) {
   );
   const rule = (
     <div className="mt-4">
-      <StaffNote icon={Hourglass}>{t('review.rule', { day })}</StaffNote>
+      <ConsoleNote icon={Hourglass}>{t('review.rule', { day })}</ConsoleNote>
     </div>
   );
   const list =
@@ -113,7 +113,7 @@ function Review({ me, view }: { me: ConsoleMe; view: StaffReviewView }) {
     );
 
   return (
-    <StaffPage wide>
+    <ConsoleScreen wide>
       <p className="text-meta text-ink-muted break-words">
         {otherZone ? `${period} ${t('common.brasilia')}` : period}
       </p>
@@ -130,7 +130,7 @@ function Review({ me, view }: { me: ConsoleMe; view: StaffReviewView }) {
             />
             {meter}
             {rule}
-            <StaffFormError code={actions.error} />
+            <ConsoleFormError code={actions.error} />
           </div>
           <div className="min-w-0">{list}</div>
         </div>
@@ -139,10 +139,10 @@ function Review({ me, view }: { me: ConsoleMe; view: StaffReviewView }) {
           {meter}
           <p className="mt-1.5 text-caption text-ink-muted">{progress}</p>
           {rule}
-          <StaffFormError code={actions.error} />
+          <ConsoleFormError code={actions.error} />
           {list}
         </>
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

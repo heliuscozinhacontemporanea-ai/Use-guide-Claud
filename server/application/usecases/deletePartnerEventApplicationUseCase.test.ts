@@ -46,7 +46,6 @@ describe('deletePartnerEventApplicationUseCase', () => {
       cancellationPolicy: 'flexible',
       serviceFeeMode: 'pass_to_buyer',
       allowTicketTransfer: true,
-      ticketTransferCutoffHours: 4,
     },
     date: '2026-12-31T20:00:00Z',
     endDate: '2027-01-01T04:00:00Z',

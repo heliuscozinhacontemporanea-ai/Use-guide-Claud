@@ -9,7 +9,13 @@ const AT = '2026-12-01T12:00:00.000Z';
 
 function actorOf(store: InMemoryStaffStore, uid: string): StaffActor {
   const member = store.members.get(uid) as StaffMember;
-  return { member, permissions: staffPermissionsOf(member, NOW), recentSecondFactor: false };
+  return {
+    member,
+    permissions: staffPermissionsOf(member, NOW),
+    recentSecondFactor: false,
+    roleIds: [],
+    secondFactorForMoney: false,
+  };
 }
 
 describe('StaffMemberService', () => {
@@ -70,7 +76,13 @@ describe('StaffMemberService', () => {
       endedBy: null,
       endedAt: null,
     });
-    return { member, permissions: new Set(), recentSecondFactor: false };
+    return {
+      member,
+      permissions: new Set(),
+      recentSecondFactor: false,
+      roleIds: [],
+      secondFactorForMoney: false,
+    };
   }
 
   it('termo, LGPD e declaração na versão vigente ativam a pessoa', async () => {

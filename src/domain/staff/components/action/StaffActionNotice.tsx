@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { cn } from '../../../../shared/utils/cn';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { StaffConsoleMark } from '../layout/StaffConsoleMark';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 /**
  * Resultado de um link de e-mail (CA1, CA2b, CA3, CA3b) ou o aviso para tentar de novo: ícone grande,
@@ -27,7 +27,7 @@ export function StaffActionNotice({
 }) {
   const ActionIcon = action.icon;
   return (
-    <StaffPage
+    <ConsoleScreen
       navBar={false}
       footer={
         <button
@@ -45,14 +45,11 @@ export function StaffActionNotice({
     >
       <StaffConsoleMark />
       <div className="pt-7 text-center">
-        <span
-          className={cn(
-            'mx-auto flex h-16 w-16 items-center justify-center rounded-card',
-            tone === 'accent' ? 'bg-accent-soft text-accent' : 'bg-surface text-ink-muted'
-          )}
-        >
-          <Icon size={30} aria-hidden="true" />
-        </span>
+        <Icon
+          size={32}
+          className={cn('mx-auto', tone === 'accent' ? 'text-accent' : 'text-ink-muted')}
+          aria-hidden="true"
+        />
         <h1 className="mt-4 font-display text-heading font-bold tracking-tight text-ink break-words">
           {heading}
         </h1>
@@ -60,9 +57,9 @@ export function StaffActionNotice({
       </div>
       {note && (
         <div className="mt-5">
-          <StaffNote icon={LockKeyhole}>{note}</StaffNote>
+          <ConsoleNote icon={LockKeyhole}>{note}</ConsoleNote>
         </div>
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

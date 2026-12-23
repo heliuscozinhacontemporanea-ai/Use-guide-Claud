@@ -56,11 +56,9 @@ export function ForgotPasswordForm({
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-5 text-center">
-        <span className="size-16 rounded-full bg-accent-soft text-accent flex items-center justify-center">
-          <Mail size={28} aria-hidden="true" />
-        </span>
+        <Mail size={32} className="text-accent" aria-hidden="true" />
         <div className="space-y-2" role="status">
-          <p className="text-title text-ink">{t('auth.forgot.sentTitle')}</p>
+          <p className="text-title font-semibold text-ink">{t('auth.forgot.sentTitle')}</p>
           <p className="text-body text-ink-muted">{t('auth.forgot.sentText')}</p>
         </div>
         <button

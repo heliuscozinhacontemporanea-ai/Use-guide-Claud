@@ -255,4 +255,22 @@ export class FirestorePromoCodeAdapter implements PromoCodePort {
       if (buyerSnap.data()?.redemptionId === redemptionId) tx.delete(buyerRef);
     });
   }
+
+  async restoreUse(redemptionId: string, nowIso: string): Promise<void> {
+    const redemptionRef = adminDb.collection(REDEMPTIONS).doc(redemptionId);
+    await adminDb.runTransaction(async (tx) => {
+      const data = (await tx.get(redemptionRef)).data();
+      if (data?.status !== 'released') return;
+      const promoRef = adminDb.collection(CODES).doc(String(data.promoId));
+      const promoSnap = await tx.get(promoRef);
+      tx.update(redemptionRef, { status: 'reserved', releasedAt: FieldValue.delete() });
+      if (!promoSnap.exists) return;
+      tx.update(promoRef, { usedCount: FieldValue.increment(1), updatedAt: nowIso });
+      if (promoSnap.data()?.onePerAccount === true) {
+        tx.set(adminDb.collection(BUYERS).doc(`${data.promoId}__${data.buyerUid}`), {
+          redemptionId,
+        });
+      }
+    });
+  }
 }

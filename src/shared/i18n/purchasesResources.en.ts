@@ -20,6 +20,8 @@ export const purchasesEn: PurchasesTranslation = {
     event: 'Event on {{date}}',
     tour: 'Tour on {{date}}',
     private_entry: 'Entry on {{date}}',
+    rental: 'Rental on {{date}}',
+    transfer: 'Transfer on {{date}}',
   },
   status: {
     paid: 'Paid',
@@ -35,9 +37,15 @@ export const purchasesEn: PurchasesTranslation = {
     canceledByPartner: 'Canceled by the business',
   },
   pay: 'Pay',
+  number: {
+    label: 'Purchase number',
+    copy: 'Copy number {{number}}',
+    copied: 'Number copied',
+    copyFailed: 'Could not copy',
+  },
   receipt: {
-    boughtAt: '#{{code}} · purchased on {{date}}',
-    serviceAt: '{{place}} · {{date}}',
+    title: 'Purchase',
+    boughtAt: 'Purchased on {{date}}',
     tickets_one: '{{count}} ticket',
     tickets_other: '{{count}} tickets',
     participants_one: '{{count}} participant',
@@ -48,7 +56,10 @@ export const purchasesEn: PurchasesTranslation = {
     refund: 'Refund',
     finalAmount: 'Final amount',
     policy: 'Cancellation policy: {{title}}. {{description}}',
-    viewTickets: 'View tickets',
+    ticketsTitle: 'Tickets',
+    ticketRow: 'Ticket {{number}} · {{name}}',
+    transferredTickets_one: '{{count}} ticket is with someone else.',
+    transferredTickets_other: '{{count}} tickets are with other people.',
     viewBooking: 'View booking',
     cancel: 'Cancel purchase',
     cancelEndedTickets: 'The refund cancellation period has ended. Your tickets are still valid.',
@@ -74,5 +85,4 @@ export const purchasesEn: PurchasesTranslation = {
   feedback: {
     canceled: 'Purchase canceled. The refund goes back to the same payment method.',
   },
-  errors: { cancel: 'Could not cancel the purchase. Try again.' },
 };

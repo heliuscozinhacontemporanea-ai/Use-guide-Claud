@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { useAuthContext } from '../../domain/auth';
 import { BookingOfferPanel } from '../../domain/bookings';
-import { StripePaymentElement } from '../../domain/payment';
 import { useUI } from '../../shared/stores/useUIStore';
 import { useSideMenu } from '../menu/useSideMenu';
+import { renderBookingPayment } from './renderBookingPayment';
 
-/** Liga o painel de reserva (bookings) ao login (auth) e ao Payment Element (payment). */
+/** Liga o painel de reserva (bookings) ao login (auth), ao menu e ao pagamento (payment). */
 export function ItemBookingComposition({
   guideItemId,
   between,
@@ -25,17 +25,8 @@ export function ItemBookingComposition({
       isAuthenticated={Boolean(user)}
       onRequireLogin={openLoginModal}
       onViewMyBookings={() => openMenu('bookings', { closeItem: true })}
-      renderPaymentElement={({ clientSecret, bookingId, submitLabel, onSucceeded, onFailed }) => (
-        <StripePaymentElement
-          clientSecret={clientSecret}
-          orderId={bookingId}
-          returnKind="booking"
-          holdKept
-          submitLabel={submitLabel}
-          onSuccess={onSucceeded}
-          onError={onFailed}
-        />
-      )}
+      onViewPurchases={() => openMenu('purchases', { closeItem: true })}
+      renderPaymentElement={renderBookingPayment}
     />
   );
 }

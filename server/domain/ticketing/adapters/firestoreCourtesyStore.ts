@@ -1,5 +1,6 @@
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import { drawPublicCode } from '../../../infrastructure/firebase/publicCodes';
 import { CourtesyError } from '../errors/courtesyError';
 import type {
   ClaimCourtesyLinkInput,
@@ -32,6 +33,7 @@ function toGuest(raw: unknown): CourtesyGuest | null {
 function toCourtesy(id: string, raw: Record<string, unknown>): EventCourtesy {
   return {
     id,
+    code: String(raw.code ?? ''),
     eventListingId: String(raw.eventListingId ?? ''),
     occurrenceId: String(raw.occurrenceId ?? ''),
     invitedBy: String(raw.invitedBy ?? ''),
@@ -62,6 +64,7 @@ function writeTicket(
   tx: Transaction,
   params: {
     courtesyId: string;
+    code: string;
     eventListingId: string;
     occurrenceId: string;
     guest: CourtesyGuest;
@@ -74,12 +77,14 @@ function writeTicket(
   tx.set(ref, {
     orderId: params.courtesyId,
     courtesyId: params.courtesyId,
+    purchaseCode: params.code,
+    position: 1,
+    purchaseSize: 1,
     eventListingId: params.eventListingId,
     occurrenceId: params.occurrenceId,
     ticketTypeId: courtesyTicketTypeId(params.occurrenceId),
     ownerUserId: params.guest.uid,
     holderName: params.ticket.holderName,
-    holderEmail: params.ticket.holderEmail,
     qrTokenHash: params.ticket.qrTokenHash,
     qrVersion: 1,
     status: 'issued',
@@ -114,6 +119,7 @@ export class FirestoreCourtesyStore implements CourtesyStorePort {
         throw new CourtesyError('COURTESY_SOLD_OUT', 'Não há mais lugares nesta data.');
       }
 
+      const number = await drawPublicCode(tx);
       const typeRef = adminDb.collection('ticketTypes').doc(typeId);
       // Pausado: o lote nunca aparece nem é vendido; só conta o lugar na capacidade.
       tx.set(
@@ -140,10 +146,12 @@ export class FirestoreCourtesyStore implements CourtesyStorePort {
       );
 
       const ref = adminDb.collection(COURTESIES).doc();
+      number.claim('courtesy', ref.id, input.nowIso);
       const ticketId =
         input.guest && input.ticket
           ? writeTicket(tx, {
               courtesyId: ref.id,
+              code: number.code,
               eventListingId: input.eventListingId,
               occurrenceId: input.occurrenceId,
               guest: input.guest,
@@ -154,6 +162,7 @@ export class FirestoreCourtesyStore implements CourtesyStorePort {
       if (lock) tx.set(lock, { courtesyId: ref.id, createdAt: input.nowIso });
 
       const doc = {
+        code: number.code,
         eventListingId: input.eventListingId,
         occurrenceId: input.occurrenceId,
         invitedBy: input.invitedBy,
@@ -186,6 +195,7 @@ export class FirestoreCourtesyStore implements CourtesyStorePort {
 
       const ticketId = writeTicket(tx, {
         courtesyId: current.id,
+        code: current.code,
         eventListingId: current.eventListingId,
         occurrenceId: current.occurrenceId,
         guest: input.guest,

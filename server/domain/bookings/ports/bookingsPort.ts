@@ -3,6 +3,7 @@ import type {
   AvailabilitySlotStatus,
   BookableOffer,
   Booking,
+  NewBooking,
   BookingCancellation,
   BookingCheckIn,
   BookingParticipant,
@@ -69,15 +70,15 @@ export interface BookingsPort {
   }): Promise<Booking[]>;
 
   /**
-   * Idempotente pelo ID da reserva; lança INSUFFICIENT_CAPACITY ou SLOT_UNAVAILABLE. Reserva por veículo
+   * Sorteia o número da compra. Idempotente pelo ID da reserva; lança INSUFFICIENT_CAPACITY ou SLOT_UNAVAILABLE. Reserva por veículo
    * (`booking.fleet`): ocupa o dia e usa ou cria o horário de serviço; o ID do horário volta na reserva.
    */
   reserveCapacityAndCreateBooking(
-    booking: Booking,
+    booking: NewBooking,
     participants: BookingParticipant[]
   ): Promise<Booking>;
-  /** Idempotente: já confirmada devolve a atual. Pagamento que não pode ser aceito → LATE_PAYMENT_REJECTED. */
-  confirmBookingAndCommitCapacity(bookingId: string, paymentIntentId: string): Promise<Booking>;
+  /** Idempotente: a que já foi paga devolve a atual. Pagamento que não pode ser aceito → LATE_PAYMENT_REJECTED. */
+  confirmBookingAndCommitCapacity(bookingId: string): Promise<Booking>;
   /** Devolve as vagas (reservadas ou vendidas, conforme o status atual) e muda o status. */
   releaseCapacityAndSetStatus(params: {
     bookingId: string;

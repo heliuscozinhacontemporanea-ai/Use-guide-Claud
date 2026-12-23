@@ -91,7 +91,6 @@ export class FirestoreTicketStore {
     ticketId: string;
     fromUserId: string;
     toUserId?: string;
-    recipientEmail: string;
     recipientName?: string;
     newQrTokenHash: string;
     receivedFrom?: Ticket['receivedFrom'];
@@ -139,12 +138,14 @@ export class FirestoreTicketStore {
       const newTicketRef = adminDb.collection('tickets').doc();
       const newTicketDoc: Record<string, unknown> = {
         orderId: oldTicket.orderId,
+        purchaseCode: oldTicket.purchaseCode,
+        position: oldTicket.position,
+        purchaseSize: oldTicket.purchaseSize,
         eventListingId: oldTicket.eventListingId,
         occurrenceId: oldTicket.occurrenceId,
         ticketTypeId: oldTicket.ticketTypeId,
         ownerUserId: params.toUserId || params.fromUserId,
-        holderName: params.recipientName || params.recipientEmail.split('@')[0],
-        holderEmail: params.recipientEmail,
+        holderName: params.recipientName ?? '',
         qrTokenHash: params.newQrTokenHash,
         qrVersion: nextQrVersion,
         status: 'issued',
@@ -164,7 +165,6 @@ export class FirestoreTicketStore {
         newTicketId: newTicketRef.id,
         fromUserId: params.fromUserId,
         ...(params.toUserId ? { toUserId: params.toUserId } : {}),
-        recipientEmail: params.recipientEmail,
         ...(params.recipientName ? { recipientName: params.recipientName } : {}),
         status: 'completed',
         expiresAt: expiresAtIso,

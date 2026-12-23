@@ -47,7 +47,7 @@ export const helpEn: HelpTranslation = {
       id: 'find-tickets',
       topic: 'tickets',
       q: 'Where can I see my tickets?',
-      a: 'In the menu, under Tickets. The ticket code shows up from midnight on the day of the event, next to the QR code.',
+      a: 'In the menu, under Tickets. The security code shows up from midnight on the day of the event, next to the QR code.',
     },
     {
       id: 'transfer',
@@ -59,13 +59,13 @@ export const helpEn: HelpTranslation = {
       id: 'qr-problem',
       topic: 'tickets',
       q: 'My QR code doesn’t work or was shared. What should I do?',
-      a: 'On the ticket, tap "Problem with the QR code?". You can replace the QR and the code once, until entry, and the old ones stop working.',
+      a: 'On the ticket, tap "Problem with the QR code?". You can replace the QR and the security code once, until entry, and the old ones stop working.',
     },
     {
       id: 'checkin-code',
       topic: 'bookings',
       q: 'How do I check in for a tour or rental?',
-      a: 'Show the provider your booking code. It appears from midnight on the day of the service. If the booking is per person, each person has a code; if it’s for a group, there’s one code.',
+      a: 'Show the provider your booking’s security code. It appears from midnight on the day of the service. If the booking is per person, each person has a code; if it’s for a group, there’s one code.',
     },
     {
       id: 'provider-absent',

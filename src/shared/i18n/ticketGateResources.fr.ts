@@ -7,7 +7,7 @@ export const ticketGateFr: TicketGateTranslation = {
   stopScan: 'Arrêter la caméra',
   scanUnsupported: 'Le lecteur n’a pas pu s’ouvrir. Saisissez le code affiché sous le QR.',
   cameraDenied: 'Pas d’accès à la caméra. Saisissez le code affiché sous le QR.',
-  codeLabel: 'Code du billet',
+  codeLabel: 'Code de sécurité',
   character: 'Caractère {{n}} sur {{total}}',
   submit: 'Autoriser l’entrée',
   success: 'Entrée autorisée : {{name}} · {{type}}.',
@@ -52,6 +52,6 @@ export const ticketGateFr: TicketGateTranslation = {
   recent: 'Entrées faites',
   entries_one: '{{count}} entrée',
   entries_other: '{{count}} entrées',
-  ticketRef: 'Billet #{{id}}',
+  ticketRef: 'Billet {{number}}',
   method: { online: 'en ligne', offline: 'envoyée ensuite' },
 };

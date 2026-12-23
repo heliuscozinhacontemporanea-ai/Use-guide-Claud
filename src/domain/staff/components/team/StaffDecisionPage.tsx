@@ -7,10 +7,10 @@ import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { BUTTON_DANGER, BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { type StaffDecisionForm, staffDecisionSchema } from '../../schemas/staffTeamSchemas';
 import type { StaffDecision } from '../../types/staffConsole';
-import { StaffChoiceChips } from '../fields/StaffChoiceChips';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffNoteField } from '../fields/StaffNoteField';
-import { StaffPage } from '../layout/StaffPage';
+import { ChoiceChips } from '../../../../ui/console/ChoiceChips';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { NoteField } from '../../../../ui/console/NoteField';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 /** Pergunta da decisão: título e o que acontece na hora (EQ3b, EQ3c, cancelar convite). */
 export function StaffDecisionIntro({ heading, body }: { heading: string; body?: string }) {
@@ -77,7 +77,7 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
   const sending = form.formState.isSubmitting;
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="submit"
@@ -95,7 +95,7 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
       {intro}
       {section}
       <form id={formId} noValidate onSubmit={submit}>
-        <StaffChoiceChips
+        <ChoiceChips
           legend={t('common.reason')}
           options={reasons.map((value) => ({
             value,
@@ -105,12 +105,12 @@ export function StaffDecisionPage<const R extends readonly [string, ...string[]]
           onToggle={(value) => reason.field.onChange(value)}
           error={form.formState.errors.reason?.message}
         />
-        <StaffNoteField
+        <NoteField
           registration={form.register('note')}
           error={form.formState.errors.note?.message}
         />
-        <StaffFormError code={error} />
+        <ConsoleFormError code={error} />
       </form>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

@@ -6,13 +6,7 @@ import type { GuidePublication, ListingStep } from '../../../domain/guide';
  * no primeiro segmento incompleto; some quando tudo está feito.
  */
 export type FirstStepSegment =
-  | 'tours'
-  | 'rentals'
-  | 'transfers'
-  | 'events'
-  | 'attraction'
-  | 'lodging'
-  | 'restaurant';
+  'tours' | 'rentals' | 'transfers' | 'events' | 'attraction' | 'lodging' | 'restaurant';
 
 export type FirstStepId = 'verify' | 'account' | 'offer' | 'slots' | 'event';
 

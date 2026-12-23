@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 import { formatBusinessDate } from '../../../../../shared/utils/businessDateTime';
 import { cn } from '../../../../../shared/utils/cn';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../../ui/styles/controls';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { staffConsolePages } from '../staffConsolePages';
 
 /**
@@ -39,7 +39,7 @@ export function StaffInviteCreatedPage({
     }
   };
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="button"
@@ -51,9 +51,7 @@ export function StaffInviteCreatedPage({
       }
     >
       <div className="pt-3 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-card border border-line bg-surface text-ink">
-          <Link size={26} aria-hidden="true" />
-        </span>
+        <Link size={32} className="mx-auto text-ink" aria-hidden="true" />
         <h2 className="mt-3.5 font-display text-heading font-bold text-ink break-words">
           {t('inviteCreated.heading', { email })}
         </h2>
@@ -75,14 +73,14 @@ export function StaffInviteCreatedPage({
           'mt-2.5 w-full min-h-[52px] text-base inline-flex items-center justify-center gap-2'
         )}
       >
-        <Copy size={18} aria-hidden="true" />
+        <Copy size={20} aria-hidden="true" />
         {t('inviteCreated.copy')}
       </button>
       <div className="mt-4">
-        <StaffNote icon={TriangleAlert} tone="warn">
+        <ConsoleNote icon={TriangleAlert} tone="warn">
           {t('inviteCreated.warn')}
-        </StaffNote>
+        </ConsoleNote>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

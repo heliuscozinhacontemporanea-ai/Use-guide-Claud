@@ -1,0 +1,33 @@
+import { SearchCheck, Send } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
+import { ListCard } from '../../../../ui/components/ListRows';
+import { ConsoleSection } from '../../../../ui/console/ConsoleSection';
+import type { CaseDetail } from '../../types/casework';
+import { caseCauseText, transferDeadlineText } from '../../utils/caseText';
+
+/** "O que o sistema encontrou": a causa automática, que orienta e não decide nada (D54, tela 8). */
+export function CaseFindings({ supportCase }: { supportCase: CaseDetail }) {
+  const { t, i18n } = useTranslation();
+  const title = t('casework.page.found');
+  const cause = caseCauseText(supportCase, supportCase.purchase?.buyer ?? null, t, i18n.language);
+  const deadline = transferDeadlineText(supportCase, t, i18n.language);
+  return (
+    <ConsoleSection title={title}>
+      <ListCard label={title}>
+        <CardRow
+          leading={<CardRowIcon icon={SearchCheck} />}
+          title={cause?.title ?? t('casework.page.foundNone')}
+          sub={cause?.text}
+        />
+        {deadline && (
+          <CardRow
+            leading={<CardRowIcon icon={Send} />}
+            title={deadline}
+            sub={t('casework.page.transferRule')}
+          />
+        )}
+      </ListCard>
+    </ConsoleSection>
+  );
+}

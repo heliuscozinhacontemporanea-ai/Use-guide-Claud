@@ -47,6 +47,8 @@ export interface BillingGatewayPort {
     nickname: string;
   }): Promise<string>;
   createSubscription(params: {
+    /** Aparece nas faturas: nome do plano e número da contratação. */
+    description: string;
     customerId: string;
     priceId: string;
     trialEndUnixSeconds: number | null;

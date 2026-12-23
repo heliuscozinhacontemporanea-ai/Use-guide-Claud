@@ -23,5 +23,6 @@ export type {
   PaymentStatus,
   PlanPeriodOption,
 } from './types/payment';
+export type { PayoutEntryView } from './types/receivables';
 export type { ClaimableSale } from './types/saleClaims';
 export { isPaidPlanId } from './utils/planIds';

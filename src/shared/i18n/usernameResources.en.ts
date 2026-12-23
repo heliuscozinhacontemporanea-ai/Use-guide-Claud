@@ -23,7 +23,7 @@ export const usernameEn: UsernameTranslation = {
     failed: 'Could not save. Try again.',
   },
   transfer: {
-    title: 'Transfer ticket',
+    until: 'You can transfer it until {{date}}.',
     label: 'Recipient’s @',
     search: 'Search',
     confirmTitle: 'Check who will receive it',
@@ -31,7 +31,6 @@ export const usernameEn: UsernameTranslation = {
     other: 'Search someone else',
     hint: 'The ticket leaves your wallet and the current QR code stops working.',
     done: 'Ticket transferred to @{{username}}.',
-    returnTitle: 'Give the ticket back',
     returnHint:
       'You received this ticket from {{name}}. A received ticket can only go back to the buyer.',
     returnConfirm: 'Give back to {{name}}',

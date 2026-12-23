@@ -2,29 +2,39 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BookingPurchaseDetails, useBookingPurchases } from '../../domain/bookings';
 import { MySaleClaimsProvider, SaleClaimAction } from '../../domain/payment';
+import { HelpRequestAction, MySupportCasesProvider } from '../../domain/support';
 import { TicketPurchaseDetails, useTicketPurchases } from '../../domain/ticketing';
 import { PurchaseHistoryView } from '../../ui/components/purchases/PurchaseHistoryView';
 import type { PurchaseEntry } from '../../ui/components/purchases/purchaseEntry';
 import { BUTTON_SECONDARY } from '../../ui/styles/controls';
+import { renderBookingPayment } from './renderBookingPayment';
 
 interface BuyerPurchasesCompositionProps {
   onOpenTickets: () => void;
   onOpenBookings: () => void;
+  onOpenListing: (item: { id: string; category: string }) => void;
 }
 
 /**
  * Configurações › Compras: junta pedidos de ingresso e reservas num histórico só. Cada domínio
- * monta as próprias linhas e a folha de detalhes; o "Relatar problema" vem do payment (D16, 2A).
+ * monta as próprias linhas e a folha de detalhes; o "Relatar problema" vem do payment
+ * (D16, 2A) e o "Pedir ajuda", do support (D54).
  */
 export function BuyerPurchasesComposition(props: BuyerPurchasesCompositionProps) {
   return (
     <MySaleClaimsProvider>
-      <BuyerPurchases {...props} />
+      <MySupportCasesProvider>
+        <BuyerPurchases {...props} />
+      </MySupportCasesProvider>
     </MySaleClaimsProvider>
   );
 }
 
-function BuyerPurchases({ onOpenTickets, onOpenBookings }: BuyerPurchasesCompositionProps) {
+function BuyerPurchases({
+  onOpenTickets,
+  onOpenBookings,
+  onOpenListing,
+}: BuyerPurchasesCompositionProps) {
   const { t } = useTranslation();
   const tickets = useTicketPurchases();
   const bookings = useBookingPurchases();
@@ -67,15 +77,20 @@ function BuyerPurchases({ onOpenTickets, onOpenBookings }: BuyerPurchasesComposi
         orderId={idOf('ticket:')}
         onClose={close}
         onViewTickets={onOpenTickets}
+        onOpenEvent={(id) => onOpenListing({ id, category: 'event' })}
         renderClaimAction={(sale) => <SaleClaimAction sale={sale} />}
+        renderHelpAction={(help) => <HelpRequestAction key={help.subject.id} {...help} />}
       />
       <BookingPurchaseDetails
         source={bookings}
         bookingId={idOf('booking:')}
         onClose={close}
         onViewBooking={onOpenBookings}
+        onOpenListing={(id) => onOpenListing({ id, category: 'item' })}
+        renderPaymentElement={renderBookingPayment}
         onNotice={setNotice}
         renderClaimAction={(sale) => <SaleClaimAction sale={sale} />}
+        renderHelpAction={(subject) => <HelpRequestAction key={subject.id} subject={subject} />}
       />
     </PurchaseHistoryView>
   );

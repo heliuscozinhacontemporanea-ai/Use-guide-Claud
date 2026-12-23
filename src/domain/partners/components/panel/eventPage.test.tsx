@@ -256,12 +256,12 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     expect(screen.queryByRole('button', { name: /Ver mais/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Com reembolso' }));
-    expect(await screen.findByText('1 pedido')).toBeTruthy();
+    expect(await screen.findByText('1 pedido encontrado')).toBeTruthy();
     expect(m.orders).toHaveBeenLastCalledWith('ev1', { q: '', filter: 'refunds' });
 
     vi.useFakeTimers();
     m.orders.mockResolvedValueOnce({ data: [], nextCursor: null, total: 0 });
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar por nome ou nº do pedido' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar por nome ou número' }), {
       target: { value: ' joao ' },
     });
     await act(async () => {
@@ -270,6 +270,36 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     vi.useRealTimers();
     expect(m.orders).toHaveBeenLastCalledWith('ev1', { q: 'joao', filter: 'refunds' });
     expect(await screen.findByText('Nenhum pedido encontrado.')).toBeTruthy();
+  });
+
+  it('busca pelo número da compra: dica do que vale e "não encontrado" com o número (D54)', async () => {
+    render(
+      <PartnerEventPage
+        eventId="ev1"
+        reloadKey={0}
+        timeZone="America/Fortaleza"
+        onEdit={vi.fn()}
+        onOpenSession={vi.fn()}
+      />
+    );
+    const field = await screen.findByRole('searchbox', {
+      name: 'Buscar por nome ou número',
+    });
+    expect(field).not.toHaveAccessibleDescription();
+    vi.useFakeTimers();
+    m.orders.mockResolvedValueOnce({ data: [], nextCursor: null, total: 0 });
+    fireEvent.change(field, { target: { value: 'ug 7k4m 9xwr' } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    vi.useRealTimers();
+    expect(m.orders).toHaveBeenLastCalledWith('ev1', { q: 'ug 7k4m 9xwr', filter: 'all' });
+    expect(
+      await screen.findByText(
+        i18n.t('partnerCatalog.event.ordersNoNumber', { number: 'UG-7K4M-9XWR' })
+      )
+    ).toBeTruthy();
+    expect(field).toHaveAccessibleDescription(i18n.t('partnerCatalog.event.ordersHint'));
   });
 
   it('Editar evento lista só o cadastro e cada parte abre como página (item 4 da D33)', () => {

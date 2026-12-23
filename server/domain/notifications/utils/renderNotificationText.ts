@@ -69,6 +69,18 @@ export function renderNotificationText(
       timeZone,
     }).format(new Date(params.startsAt));
   }
+  if (typeof params.dueAt === 'string') {
+    values.due = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone,
+    }).format(new Date(params.dueAt));
+  }
+  if (typeof params.amountMinor === 'number') {
+    values.amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'BRL' }).format(
+      params.amountMinor / 100
+    );
+  }
   for (const [param, name] of Object.entries(TIME_PARAMS)) {
     const iso = params[param];
     if (typeof iso === 'string' && iso) {

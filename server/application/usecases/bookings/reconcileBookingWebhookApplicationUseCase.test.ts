@@ -39,6 +39,7 @@ import {
   getPaymentReferenceUseCase,
   processProviderRefundUseCase,
   recordSalePayoutUseCase,
+  updatePaymentTransactionStatusUseCase,
 } from '../../../domain/payment';
 import { reconcileBookingWebhookApplicationUseCase } from './reconcileBookingWebhookApplicationUseCase';
 
@@ -49,6 +50,7 @@ function event(type: string, dataObject: Record<string, unknown>) {
 const SUCCEEDED = event('payment_intent.succeeded', {
   id: 'pi_1',
   latest_charge: 'ch_1',
+  amount_received: 30000,
   metadata: { referenceType: 'booking', referenceId: 'bk_1', partnerId: 'p1', accountKey: 'key-1' },
 });
 
@@ -70,7 +72,10 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       },
     } as never);
     await expect(reconcileBookingWebhookApplicationUseCase(SUCCEEDED)).resolves.toBe(true);
-    expect(confirmBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', 'pi_1');
+    expect(confirmBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', {
+      paymentIntentId: 'pi_1',
+      amountMinor: 30000,
+    });
     expect(recordSalePayoutUseCase).toHaveBeenCalledWith({
       referenceType: 'booking',
       referenceId: 'bk_1',
@@ -90,7 +95,23 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     );
   });
 
-  it('pagamento tardio sem vaga é reembolsado por inteiro', async () => {
+  it('pagamento que não é da reserva é devolvido, sem aviso de prazo', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(confirmBookingPaymentUseCase).mockRejectedValue(
+      new BookingDomainError('PAYMENT_MISMATCH', 'x')
+    );
+    await reconcileBookingWebhookApplicationUseCase(SUCCEEDED);
+    expect(processProviderRefundUseCase).toHaveBeenCalledTimes(1);
+    expect(createNotificationUseCase).not.toHaveBeenCalled();
+  });
+
+  it('pagamento tardio sem vaga é reembolsado por inteiro, com aviso ao comprador', async () => {
+    vi.mocked(getBookingUseCase).mockResolvedValueOnce({
+      id: 'bk_1',
+      buyerId: 'b1',
+      totalMinor: 30000,
+      offerSnapshot: { title: 'Passeio' },
+    } as never);
     vi.mocked(confirmBookingPaymentUseCase).mockRejectedValue(
       new BookingDomainError('LATE_PAYMENT_REJECTED', 'x')
     );
@@ -98,7 +119,18 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     expect(processProviderRefundUseCase).toHaveBeenCalledWith(
       expect.objectContaining({
         paymentIntentId: 'pi_1',
-        idempotencyKey: 'refund_late_bk_1',
+        idempotencyKey: 'refund_late_pi_1',
+      })
+    );
+    expect(updatePaymentTransactionStatusUseCase).toHaveBeenLastCalledWith(
+      'pi_1',
+      'refund_requested'
+    );
+    expect(createNotificationUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientUid: 'b1',
+        type: 'purchase_late_refund',
+        params: { offer: 'Passeio', amountMinor: 30000 },
       })
     );
     expect(recordSalePayoutUseCase).not.toHaveBeenCalled();
@@ -146,6 +178,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
       referenceType: 'booking',
       referenceId: 'bk_1',
+      status: 'succeeded',
     });
     await expect(
       reconcileBookingWebhookApplicationUseCase(
@@ -159,6 +192,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
       referenceType: 'ticket_order',
       referenceId: 'o1',
+      status: 'succeeded',
     });
     await expect(
       reconcileBookingWebhookApplicationUseCase(

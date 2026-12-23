@@ -1,6 +1,8 @@
 import { type NextFunction, type Response, Router } from 'express';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { verifyAuthToken } from '../../../infrastructure/auth/authMiddleware';
+import { rateLimitByUser } from '../../../infrastructure/http/rateLimitByUser';
+import { BookingPaymentController } from './bookingPaymentController';
 import { BookingsController } from './bookingsController';
 import { FleetDaysController } from './fleetDaysController';
 import { PartnerOffersController } from './partnerOffersController';
@@ -11,11 +13,35 @@ function verifyAuthTokenStrict(req: AuthenticatedRequest, res: Response, next: N
 }
 
 export const bookingsRouter = Router();
+const TEN_MINUTES = 10 * 60_000;
 bookingsRouter.get('/offers/:offerId/slots', BookingsController.listSlots);
 bookingsRouter.get('/offers/:offerId/fleet-days/:date', FleetDaysController.publicDay);
-bookingsRouter.post('/', verifyAuthTokenStrict, BookingsController.create);
+bookingsRouter.post(
+  '/',
+  verifyAuthTokenStrict,
+  rateLimitByUser('booking-create', 30, TEN_MINUTES),
+  BookingsController.create
+);
 bookingsRouter.get('/me', verifyAuthToken, BookingsController.listMine);
 bookingsRouter.get('/:bookingId', verifyAuthToken, BookingsController.get);
+bookingsRouter.get(
+  '/:bookingId/payment-status',
+  verifyAuthToken,
+  rateLimitByUser('payment-status', 180, TEN_MINUTES),
+  BookingPaymentController.getStatus
+);
+bookingsRouter.post(
+  '/:bookingId/payment-intent',
+  verifyAuthTokenStrict,
+  rateLimitByUser('booking-payment', 30, TEN_MINUTES),
+  BookingPaymentController.resume
+);
+bookingsRouter.post(
+  '/:bookingId/expire',
+  verifyAuthToken,
+  rateLimitByUser('booking-expire', 30, TEN_MINUTES),
+  BookingPaymentController.expire
+);
 bookingsRouter.get('/:bookingId/check-in-code', verifyAuthToken, BookingsController.getCheckInCode);
 bookingsRouter.get('/:bookingId/entry-pass', verifyAuthToken, BookingsController.getEntryPass);
 bookingsRouter.get('/:bookingId/contact', verifyAuthToken, BookingsController.getContact);

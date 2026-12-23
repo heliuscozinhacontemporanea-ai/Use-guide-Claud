@@ -116,7 +116,7 @@ export function ProfileHighlightsComposition({
       )}
       <div className="grid grid-cols-2 gap-3">
         <ShortcutTile
-          icon={<Ticket size={18} aria-hidden="true" />}
+          icon={<Ticket size={20} aria-hidden="true" />}
           label={t('profile.tiles.tickets')}
           summary={
             ticketsLoading ? null : (
@@ -130,7 +130,7 @@ export function ProfileHighlightsComposition({
           onClick={onOpenTickets}
         />
         <ShortcutTile
-          icon={<Compass size={18} aria-hidden="true" />}
+          icon={<Compass size={20} aria-hidden="true" />}
           label={t('profile.tiles.bookings')}
           summary={
             bookingsLoading ? null : (
@@ -144,7 +144,7 @@ export function ProfileHighlightsComposition({
           onClick={onOpenBookings}
         />
         <ShortcutTile
-          icon={<Heart size={18} aria-hidden="true" />}
+          icon={<Heart size={20} aria-hidden="true" />}
           label={t('profile.tiles.favorites')}
           summary={
             favoritesLoading && favorites.length === 0 ? null : (
@@ -158,7 +158,7 @@ export function ProfileHighlightsComposition({
           onClick={onOpenFavorites}
         />
         <ShortcutTile
-          icon={<Star size={18} aria-hidden="true" />}
+          icon={<Star size={20} aria-hidden="true" />}
           label={t('profile.tiles.reviews')}
           summary={
             reviewsLoading ? null : reviews.hasMore ? (

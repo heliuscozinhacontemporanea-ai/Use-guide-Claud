@@ -33,12 +33,14 @@ import { searchEn } from './searchResources.en';
 import { myReviewsEn, profileEn } from './profileResources.en';
 import { promoCodeEn } from './promoCodeResources.en';
 import { promoterEn } from './promoterResources.en';
+import { purchaseOutcomeEn } from './purchaseOutcomeResources.en';
 import { purchasesEn } from './purchasesResources.en';
 import { receivablesEn } from './receivablesResources.en';
 import type { TranslationResource } from './resources';
 import { reviewReportsEn } from './reviewReportsResources.en';
 import { reviewsUiEn } from './reviewsUiResources.en';
 import { saleClaimsEn } from './saleClaimsResources.en';
+import { supportCasesEn } from './supportCasesResources.en';
 import { salesPolicyEn } from './salesPolicyResources.en';
 import { serviceProofEn } from './serviceProofResources.en';
 import { ticketCheckoutEn } from './ticketCheckoutResources.en';
@@ -62,7 +64,9 @@ export const en: TranslationResource = {
   paymentAccounts: paymentAccountsEn,
   receivables: receivablesEn,
   saleClaims: saleClaimsEn,
+  supportCases: supportCasesEn,
   purchases: purchasesEn,
+  purchaseOutcome: purchaseOutcomeEn,
   profile: profileEn,
   account: accountEn,
   myReviews: myReviewsEn,

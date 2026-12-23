@@ -11,6 +11,7 @@ export {
   type AuditOrigin,
   type AuditPage,
   type AuditQuery,
+  type AuditRetention,
   type AuditTarget,
 } from './types/auditEntry';
 export { listAuditEntriesUseCase } from './usecases/listAuditEntriesUseCase';

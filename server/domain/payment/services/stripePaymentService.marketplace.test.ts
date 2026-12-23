@@ -16,24 +16,31 @@ function setup(existingTx: unknown = null) {
   const accounts = {
     assertReady: vi.fn().mockResolvedValue({ accountKey: 'key-cnpj-1', stripeAccountId: 'acct_1' }),
   };
+  const numbers = { numberFor: vi.fn().mockResolvedValue('UG-PC4T-8KNQ') };
   const repo = {
     getTransactionByIdempotencyKey: vi.fn().mockResolvedValue(existingTx),
     saveTransactionRecord: vi.fn().mockResolvedValue({ id: 'pi_1' }),
-    getTransaction: vi
-      .fn()
-      .mockResolvedValue({ id: 'pi_1', referenceType: 'booking', referenceId: 'bk_1' }),
+    getTransaction: vi.fn().mockResolvedValue({
+      id: 'pi_1',
+      referenceType: 'booking',
+      referenceId: 'bk_1',
+      status: 'pending',
+    }),
+    updateTransactionStatus: vi.fn().mockResolvedValue(true),
   } as unknown as TransactionRepositoryPort;
   return {
-    service: new StripePaymentService(gateway, repo, accounts, () => NOW),
+    service: new StripePaymentService(gateway, repo, accounts, numbers, () => NOW),
     gateway,
     repo,
     accounts,
+    numbers,
   };
 }
 
 const PARAMS = {
   referenceType: 'booking',
   referenceId: 'bk_1',
+  orderReference: 'UG-7K4M-9XWR',
   buyerId: 'buyer-1',
   sellerPartnerId: 'p1',
   sellerAccountKey: 'key-cnpj-1',
@@ -88,6 +95,7 @@ describe('StripePaymentService — vendas de marketplace', () => {
     const { service, gateway } = setup();
     await service.createTicketOrderPaymentIntent({
       orderId: 'order-1',
+      orderReference: 'UG-7K4M-9XWR',
       buyerId: 'buyer-1',
       sellerPartnerId: 'p1',
       sellerAccountKey: 'key-cnpj-1',
@@ -102,6 +110,7 @@ describe('StripePaymentService — vendas de marketplace', () => {
     expect(gateway.createPaymentIntent).toHaveBeenCalledWith(
       expect.objectContaining({
         description: 'Use Guide — Show',
+        orderReference: 'UG-7K4M-9XWR',
         // Mais de 80 dias até o evento: sem Pix (o reembolso de Pix só vale até 90 dias).
         paymentMethodTypes: ['card'],
         metadata: {
@@ -123,6 +132,42 @@ describe('StripePaymentService — vendas de marketplace', () => {
     await expect(service.getPaymentReference('pi_1')).resolves.toEqual({
       referenceType: 'booking',
       referenceId: 'bk_1',
+      status: 'pending',
     });
+  });
+
+  it('o Pix vence junto com a reserva; faltando menos de 1 minuto, só cartão (D52)', async () => {
+    const { service, gateway } = setup();
+    await service.createMarketplacePaymentIntent({
+      ...PARAMS,
+      payBy: '2026-10-25T12:15:00.000Z',
+    });
+    expect(gateway.createPaymentIntent).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        paymentMethodTypes: ['card', 'pix'],
+        pixExpiresAt: '2026-10-25T12:15:00.000Z',
+      })
+    );
+    await service.createMarketplacePaymentIntent({
+      ...PARAMS,
+      payBy: '2026-10-25T12:00:59.000Z',
+    });
+    expect(gateway.createPaymentIntent).toHaveBeenLastCalledWith(
+      expect.objectContaining({ paymentMethodTypes: ['card'] })
+    );
+  });
+
+  it.each([
+    ['succeeded', 'failed', false],
+    ['refund_requested', 'succeeded', false],
+    ['refunded', 'refund_requested', false],
+    ['failed', 'succeeded', true],
+    ['succeeded', 'refund_requested', true],
+    ['disputed', 'refunded', true],
+  ])('de %s para %s: muda = %s (os eventos chegam fora de ordem)', async (from, to, changes) => {
+    const { service, repo } = setup();
+    vi.mocked(repo.getTransaction).mockResolvedValue({ id: 'pi_1', status: from } as never);
+    await service.updateTransactionStatus('pi_1', to);
+    expect(vi.mocked(repo.updateTransactionStatus).mock.calls.length > 0).toBe(changes);
   });
 });

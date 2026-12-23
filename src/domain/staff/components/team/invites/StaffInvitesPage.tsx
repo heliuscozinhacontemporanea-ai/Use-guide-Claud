@@ -11,9 +11,9 @@ import { listStaffInvitesUseCase } from '../../../application/usecases/listStaff
 import { useStaffGroups, useStaffOpenInvites } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe, StaffInviteView } from '../../../types/staffConsole';
 import { formatStaffDeadline } from '../../../utils/formatStaffDeadline';
-import { formatStaffWhen } from '../../../utils/formatStaffWhen';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { formatConsoleWhen } from '../../../../../shared/utils/consoleTime';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { type StaffInvitesTab, staffConsolePages } from '../staffConsolePages';
 
 /** EQ10c: abertos, aceitos e cancelados. Tocar num aberto cancela, com motivo. */
@@ -29,7 +29,7 @@ export function StaffInvitesPage({
   const open = useStaffOpenInvites(me);
   const openCount = open.data?.filter((invite) => invite.status === 'pending').length;
   return (
-    <StaffPage wide>
+    <ConsoleScreen wide>
       <SegmentedControl
         label={t('invites.title')}
         options={[
@@ -48,9 +48,9 @@ export function StaffInvitesPage({
         )}
       </div>
       <div className="mt-4">
-        <StaffNote icon={Hourglass}>{t('invites.note')}</StaffNote>
+        <ConsoleNote icon={Hourglass}>{t('invites.note')}</ConsoleNote>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }
 
@@ -97,7 +97,7 @@ function InviteList({
       case 'accepted':
         return t('invites.acceptedOn', {
           group,
-          when: invite.acceptedAt ? formatStaffWhen(invite.acceptedAt, t, i18n.language) : '',
+          when: invite.acceptedAt ? formatConsoleWhen(invite.acceptedAt, t, i18n.language) : '',
         });
       case 'revoked':
         return t('invites.revokedLine', { group });

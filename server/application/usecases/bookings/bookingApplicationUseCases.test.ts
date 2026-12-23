@@ -7,6 +7,9 @@ vi.mock('../../../domain/bookings', async () => {
       .bookingServiceEndsAt,
     BookingDomainError,
     createPendingBookingUseCase: vi.fn(),
+    expireOverdueBookingUseCase: vi.fn(),
+    getBookingForActorUseCase: vi.fn(),
+    registerBookingPaymentUseCase: vi.fn().mockResolvedValue(undefined),
     cancelPendingBookingUseCase: vi.fn().mockResolvedValue({}),
     requestCancellationByBuyerUseCase: vi.fn(),
     cancelSlotByPartnerUseCase: vi.fn(),
@@ -31,6 +34,8 @@ import {
   cancelPendingBookingUseCase,
   cancelSlotByPartnerUseCase,
   createPendingBookingUseCase,
+  getBookingForActorUseCase,
+  registerBookingPaymentUseCase,
   requestCancellationByBuyerUseCase,
   rescheduleSlotByPartnerUseCase,
 } from '../../../domain/bookings';
@@ -46,6 +51,7 @@ import { cancelBookingByBuyerApplicationUseCase } from './cancelBookingByBuyerAp
 import { cancelSlotByPartnerApplicationUseCase } from './cancelSlotByPartnerApplicationUseCase';
 import { createBookingApplicationUseCase } from './createBookingApplicationUseCase';
 import { rescheduleSlotByPartnerApplicationUseCase } from './rescheduleSlotByPartnerApplicationUseCase';
+import { resumeBookingPaymentApplicationUseCase } from './resumeBookingPaymentApplicationUseCase';
 
 const BOOKING = {
   id: 'bk_1',
@@ -53,7 +59,7 @@ const BOOKING = {
   sellerPartnerId: 'p1',
   totalMinor: 20000,
   platformFeeMinor: 2000,
-  expiresAt: '2026-11-01T12:15:00.000Z',
+  expiresAt: '2099-11-01T12:15:00.000Z',
   paymentIntentId: 'pi_1',
   offerSnapshot: { title: 'Passeio' },
 };
@@ -110,8 +116,57 @@ describe('createBookingApplicationUseCase', () => {
       status: 'pending_payment',
       clientSecret: 'secret',
       totalMinor: 20000,
-      expiresAt: '2026-11-01T12:15:00.000Z',
+      expiresAt: '2099-11-01T12:15:00.000Z',
     });
+  });
+
+  it('a cobrança leva o prazo da reserva e é guardada nela antes de o app poder pagar (D52)', async () => {
+    vi.mocked(createPendingBookingUseCase).mockResolvedValue(BOOKING as never);
+    vi.mocked(createMarketplacePaymentIntentUseCase).mockResolvedValue({
+      clientSecret: 'secret',
+      paymentIntentId: 'pi_9',
+    } as never);
+    await createBookingApplicationUseCase(BUYER, INPUT);
+    expect(createMarketplacePaymentIntentUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({ payBy: BOOKING.expiresAt })
+    );
+    expect(registerBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', 'pi_9');
+  });
+
+  it('tentar de novo: a mesma reserva e a mesma cobrança, só para quem comprou', async () => {
+    vi.mocked(getBookingForActorUseCase).mockResolvedValue({
+      booking: { ...BOOKING, buyerId: 'buyer-1' },
+    } as never);
+    vi.mocked(createMarketplacePaymentIntentUseCase).mockResolvedValue({
+      clientSecret: 'secret',
+      paymentIntentId: 'pi_1',
+    } as never);
+    await expect(resumeBookingPaymentApplicationUseCase(BUYER, 'bk_1')).resolves.toMatchObject({
+      bookingId: 'bk_1',
+      clientSecret: 'secret',
+    });
+    expect(createMarketplacePaymentIntentUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({ idempotencyKey: 'pi_booking_bk_1' })
+    );
+    vi.mocked(createMarketplacePaymentIntentUseCase).mockClear();
+    await expect(
+      resumeBookingPaymentApplicationUseCase({ uid: 'p1', admin: false }, 'bk_1')
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(createMarketplacePaymentIntentUseCase).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['com o prazo vencido', { expiresAt: '2020-01-01T00:00:00.000Z' }],
+    ['já expirada', { status: 'expired' }],
+    ['cancelada', { status: 'canceled' }],
+  ])('reserva %s não abre pagamento de novo', async (_name, over) => {
+    vi.mocked(getBookingForActorUseCase).mockResolvedValue({
+      booking: { ...BOOKING, buyerId: 'buyer-1', ...over },
+    } as never);
+    await expect(resumeBookingPaymentApplicationUseCase(BUYER, 'bk_1')).rejects.toMatchObject({
+      code: 'PAYMENT_WINDOW_CLOSED',
+    });
+    expect(createMarketplacePaymentIntentUseCase).not.toHaveBeenCalled();
   });
 
   it('falha ao criar o pagamento libera a vaga e repassa o erro', async () => {

@@ -97,10 +97,7 @@ export function TransferTicketForm({
   if (sender) {
     const senderLabel = sender.username ? `@${sender.username}` : (sender.displayName ?? '');
     return (
-      <section className="p-4 rounded-card bg-surface border border-accent-line space-y-4">
-        <h4 className="text-control font-semibold text-ink">
-          {t('username.transfer.returnTitle')}
-        </h4>
+      <section className="space-y-4">
         <p className="text-meta text-ink-muted">
           {t('username.transfer.returnHint', { name: senderLabel })}
         </p>
@@ -127,15 +124,7 @@ export function TransferTicketForm({
   }
 
   return (
-    <section className="p-4 rounded-card bg-surface border border-accent-line space-y-4">
-      <h4 className="text-control font-semibold text-ink">
-        {t('username.transfer.title')}
-        <span className="text-ink-muted">
-          {' '}
-          · {ticket.eventSnapshot?.title ?? ticket.id.slice(0, 8)}
-        </span>
-      </h4>
-
+    <section className="space-y-4">
       {recipient ? (
         <div className="space-y-3">
           <p className="text-meta font-semibold text-ink">{t('username.transfer.confirmTitle')}</p>

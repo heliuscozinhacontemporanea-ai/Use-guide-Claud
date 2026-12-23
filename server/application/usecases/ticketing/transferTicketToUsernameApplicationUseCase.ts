@@ -1,3 +1,4 @@
+import { recordTicketTransferredUseCase } from '../../../domain/casework';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import { type TicketingActorContext, transferTicketUseCase } from '../../../domain/ticketing';
 import { getUserProfileUseCase, resolveUsernameOwnerUseCase } from '../../../domain/users';
@@ -16,7 +17,6 @@ export class TicketTransferError extends Error {
 
 /**
  * Transfere o ingresso para a conta dona do @ (D21): só para outra conta, com e-mail verificado.
- * O e-mail do destinatário vem da conta, nunca do cliente (§7.3), e não volta na resposta.
  */
 export async function transferTicketToUsernameApplicationUseCase(
   actor: TicketingActorContext,
@@ -39,11 +39,16 @@ export async function transferTicketToUsernameApplicationUseCase(
   const { newTicket } = await transferTicketUseCase(actor, {
     ticketId,
     toUserId: recipient.uid,
-    recipientEmail: recipient.email,
     recipientName: recipient.displayName ?? recipient.username,
     receivedFrom: { username: sender?.username ?? null, displayName: senderName || null },
   });
-  // Aviso não pode desfazer a transferência já gravada.
+  // Nem o histórico do atendimento nem o aviso podem desfazer a transferência já gravada.
+  await recordTicketTransferredUseCase({
+    orderId: newTicket.orderId,
+    position: newTicket.position,
+    toUid: recipient.uid,
+    username: recipient.username,
+  }).catch(() => undefined);
   await createNotificationUseCase({
     recipientUid: recipient.uid,
     type: 'ticket_received',

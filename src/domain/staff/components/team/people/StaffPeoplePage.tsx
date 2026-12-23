@@ -14,7 +14,7 @@ import type { ConsoleMe, StaffMemberStatus } from '../../../types/staffConsole';
 import { staffCan } from '../../../utils/staffCan';
 import { formatStaffShortDate } from '../../../utils/staffDates';
 import { staffMemberName } from '../../../utils/staffText';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { staffConsolePages } from '../staffConsolePages';
 import { StaffOffboardedList } from './StaffOffboardedList';
 import { StaffPeopleTable } from './StaffPeopleTable';
@@ -82,7 +82,7 @@ export function StaffPeoplePage({
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       wide
       footer={
         staffCan(me, 'staff.invite', 'group.manage') && (
@@ -111,6 +111,6 @@ export function StaffPeoplePage({
         onChange={setStatus}
       />
       <div className="mt-4">{list()}</div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

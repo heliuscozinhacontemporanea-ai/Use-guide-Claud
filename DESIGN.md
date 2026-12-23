@@ -176,6 +176,7 @@ Só pela escala `Z_INDEX` (`base`, `card`, `header`, `tabPage`, `bottomNav`, `ba
 ### 6.1. Ícones
 
 * ✅ Só `lucide-react`. Botão só com ícone tem `aria-label` traduzido; ícone decorativo tem `aria-hidden`.
+* **Fundo de ícone (aprovado em 2026-12-23, D54):** ícone que só ilustra não tem fundo nem borda. Fundo só em botão, avatar, sinal sobre foto, contador e marca de etapa.
 
 **P6 — Três tamanhos:** 16 px junto de texto `meta`/`control`; 20 px em linhas de lista e botões; 24 px na barra inferior e no topo. 28–32 px só em estado vazio e ilustração. Traço padrão do lucide. Hoje há 8 tamanhos em uso.
 

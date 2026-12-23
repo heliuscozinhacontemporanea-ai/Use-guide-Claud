@@ -1,24 +1,29 @@
-import { Clock, Loader2, ShieldCheck } from 'lucide-react';
+import { Clock, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { GlassCard } from '../../../../ui/components/GlassCard';
-import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
-import { StripePaymentElement } from '../../../payment';
-import type { TicketCheckoutState } from '../../hooks/useTicketCheckout';
+import type { PurchasePayingFrame } from '../../../../ui/components/purchases/PurchaseOutcomeView';
+import { StatusText } from '../../../../ui/components/StatusText';
+import { useCheckoutCountdown } from '../../hooks/useCheckoutCountdown';
 import type { TicketOrder } from '../../types/ticketing';
 import { SalesPolicyNotice } from './SalesPolicyNotice';
 
-interface TicketOrderPaymentStepProps {
+interface TicketOrderPaymentStepProps extends PurchasePayingFrame {
   order: TicketOrder;
-  checkout: TicketCheckoutState;
+  serverNow: string;
 }
 
 /** Reserva criada: resumo com a taxa de serviço destacada, prazo e pagamento (AGENTS.md §8.7). */
-export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentStepProps) {
+export function TicketOrderPaymentStep({
+  order,
+  serverNow,
+  form,
+  error,
+}: TicketOrderPaymentStepProps) {
   const { t, i18n } = useTranslation();
   const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
-  const { countdown, clientSecret, paymentProcessing } = checkout;
+  const countdown = useCheckoutCountdown({ expiresAt: order.expiresAt ?? serverNow, serverNow });
   const clock = `${String(countdown.minutes).padStart(2, '0')}:${String(countdown.seconds).padStart(2, '0')}`;
   const serviceFeeMinor = order.serviceFeeMinor ?? 0;
 
@@ -27,27 +32,23 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <p className="text-meta text-ink-muted">
-            {t('ticketCheckout.payment.reservation', { id: order.id.slice(0, 8) })}
+            {t('ticketCheckout.payment.reservation', { number: order.code })}
           </p>
           <p className="text-title font-bold text-ink tabular-nums">
-            {t('ticketCheckout.payment.total', { amount: money(order.totalMinor) })}
+            {t('purchaseOutcome.payTotal', { amount: money(order.totalMinor) })}
           </p>
         </div>
         <p
           role="timer"
           className={cn(
             'px-3 py-1.5 rounded-full border text-meta font-semibold tabular-nums flex items-center gap-1.5',
-            countdown.isExpired
-              ? 'bg-danger-soft border-danger-line text-danger'
-              : countdown.isWarning
-                ? 'bg-warn-soft border-warn-line text-warn'
-                : 'bg-accent-soft border-accent-line text-accent'
+            countdown.isWarning || countdown.isExpired
+              ? 'bg-warn-soft border-warn-line text-warn'
+              : 'bg-accent-soft border-accent-line text-accent'
           )}
         >
           <Clock size={16} aria-hidden="true" />
-          {countdown.isExpired
-            ? t('ticketCheckout.payment.expired')
-            : t('ticketCheckout.payment.remaining', { time: clock })}
+          {t('ticketCheckout.payment.remaining', { time: clock })}
         </p>
       </div>
 
@@ -78,41 +79,11 @@ export function TicketOrderPaymentStep({ order, checkout }: TicketOrderPaymentSt
         <SalesPolicyNotice policy={order.salesPolicySnapshot} applied />
       )}
 
-      {paymentProcessing && (
-        <p
-          role="status"
-          className="p-3.5 rounded-control bg-accent-soft border border-accent-line text-meta text-accent flex items-center gap-2.5"
-        >
-          <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
-          {t('ticketCheckout.payment.processing')}
-        </p>
-      )}
+      {form}
 
-      {clientSecret && !countdown.isExpired ? (
-        <StripePaymentElement
-          clientSecret={clientSecret}
-          orderId={order.id}
-          holdKept
-          disabled={countdown.isExpired || paymentProcessing}
-          submitLabel={t('ticketCheckout.payment.pay', { amount: money(order.totalMinor) })}
-          onError={(message) => checkout.setError(message)}
-          onSuccess={(paymentIntentId) => void checkout.confirmPayment(paymentIntentId)}
-        />
-      ) : countdown.isExpired ? (
-        <button
-          type="button"
-          onClick={checkout.reset}
-          className={cn(BUTTON_SECONDARY, 'w-full min-h-12')}
-        >
-          {t('ticketCheckout.payment.newReservation')}
-        </button>
-      ) : (
-        <p
-          role="status"
-          className="py-6 flex items-center justify-center gap-2 text-meta text-ink-muted"
-        >
-          <Loader2 size={16} className="animate-spin text-accent" aria-hidden="true" />
-          {t('ticketCheckout.payment.loadingStripe')}
+      {error && (
+        <p role="alert">
+          <StatusText tone="danger">{error}</StatusText>
         </p>
       )}
 

@@ -7,6 +7,7 @@ export { StaffHomeContent } from './components/home/StaffHomeContent';
 export { StaffNoAccessContent } from './components/home/StaffNoAccessContent';
 export { StaffAcceptInviteScreen } from './components/invite/StaffAcceptInviteScreen';
 export { StaffSignInScreen } from './components/signIn/StaffSignInScreen';
+export { StaffStepUpSheet, type StaffStepUpSheetProps } from './components/stepUp/StaffStepUpSheet';
 export { StaffTeamRoot } from './components/team/StaffTeamRoot';
 export {
   openStaffConsolePage,

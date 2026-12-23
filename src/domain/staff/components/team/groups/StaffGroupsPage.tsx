@@ -14,7 +14,7 @@ import {
 } from '../../../hooks/useStaffTeamData';
 import type { ConsoleMe } from '../../../types/staffConsole';
 import { staffManagesAllGroups } from '../../../utils/staffCan';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { staffConsolePages } from '../staffConsolePages';
 import { groupMembers, groupsNoOwnerFirst, groupWaiting } from './staffGroupFacts';
 
@@ -75,7 +75,7 @@ export function StaffGroupsPage({ me }: { me: ConsoleMe }) {
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       wide
       footer={
         staffManagesAllGroups(me) && (
@@ -94,6 +94,6 @@ export function StaffGroupsPage({ me }: { me: ConsoleMe }) {
       }
     >
       {list()}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

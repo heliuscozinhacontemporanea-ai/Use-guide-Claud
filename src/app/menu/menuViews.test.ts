@@ -27,6 +27,7 @@ describe('sub-telas do menu', () => {
     expect(parentMenuView('appearance')).toBe('settings');
     expect(parentMenuView('support')).toBe('settings');
     expect(parentMenuView('about')).toBe('settings');
+    expect(parentMenuView('support-cases')).toBe('support');
     expect(parentMenuView('terms')).toBe('about');
     expect(parentMenuView('partner-terms')).toBe('about');
     expect(parentMenuView('licenses')).toBe('about');
@@ -49,6 +50,7 @@ describe('sub-telas do menu', () => {
       'favorites',
       'reviews',
       'purchases',
+      'support-cases',
     ] as const) {
       expect(visibleMenuView(view, false)).toBe('main');
       expect(visibleMenuView(view, true)).toBe(view);

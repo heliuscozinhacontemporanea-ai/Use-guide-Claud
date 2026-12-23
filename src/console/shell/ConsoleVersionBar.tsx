@@ -15,9 +15,7 @@ export function ConsoleVersionBar({ visible }: { visible: boolean }) {
       {visible && (
         <div className="border-t border-line bg-surface">
           <div className="mx-auto flex w-full max-w-md flex-wrap items-center gap-x-3 gap-y-2.5 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] md:px-6 lg:max-w-none lg:px-5 lg:pb-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-app text-info">
-              <RefreshCw size={18} aria-hidden="true" />
-            </span>
+            <RefreshCw size={20} className="shrink-0 text-info" aria-hidden="true" />
             <span className="min-w-0 flex-[1_1_150px]">
               <span className="block text-body font-semibold text-ink break-words">
                 {t('versionBar.title')}

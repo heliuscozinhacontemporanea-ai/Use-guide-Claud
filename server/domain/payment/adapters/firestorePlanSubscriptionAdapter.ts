@@ -9,6 +9,7 @@ const COLLECTION = 'planSubscriptions';
 function toRecord(itemId: string, data: Partial<PlanSubscriptionRecord>): PlanSubscriptionRecord {
   return {
     itemId,
+    code: String(data.code ?? ''),
     partnerId: String(data.partnerId ?? ''),
     stripeCustomerId: String(data.stripeCustomerId ?? ''),
     stripeSubscriptionId: data.stripeSubscriptionId ?? null,

@@ -15,8 +15,8 @@ import type { ConsoleMe, StaffGrantView } from '../../../types/staffConsole';
 import { formatStaffDeadline } from '../../../utils/formatStaffDeadline';
 import { staffCan } from '../../../utils/staffCan';
 import { formatStaffShortDate } from '../../../utils/staffDates';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { type StaffGrantsTab, staffConsolePages } from '../staffConsolePages';
 
 const ENDED = ['rejected', 'revoked', 'expired'] as const;
@@ -56,15 +56,15 @@ export function StaffGrantsPage({
     { value: 'ended' as const, label: t('grants.ended') },
   ];
   return (
-    <StaffPage wide>
+    <ConsoleScreen wide>
       <SegmentedControl label={t('grants.title')} options={options} value={tab} onChange={setTab} />
       <div className="mt-4">
         {tab === 'forYou' ? <ForYou me={me} /> : <Listed me={me} tab={tab} />}
       </div>
       <div className="mt-4">
-        <StaffNote icon={LockKeyhole}>{t('grants.note')}</StaffNote>
+        <ConsoleNote icon={LockKeyhole}>{t('grants.note')}</ConsoleNote>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }
 

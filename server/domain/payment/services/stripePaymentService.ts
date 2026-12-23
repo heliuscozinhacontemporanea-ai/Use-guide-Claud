@@ -1,3 +1,4 @@
+import type { PlanNumberPort } from '../ports/planNumberPort';
 import type {
   CreatePaymentIntentResult,
   PaymentGatewayPort,
@@ -8,16 +9,27 @@ import type { TransactionRepositoryPort } from '../ports/transactionRepositoryPo
 import { paymentMethodsForService } from '../utils/payoutRules';
 import type { PaymentAccountService } from './paymentAccountService';
 
+/** Do dinheiro recebido em diante o pagamento só avança: um evento atrasado do Stripe não o volta. */
+const SETTLED_RANK: Record<string, number> = {
+  succeeded: 1,
+  refund_requested: 2,
+  refunded: 3,
+  disputed: 3,
+};
+
 export class StripePaymentService {
   constructor(
     private readonly paymentGateway: PaymentGatewayPort,
     private readonly transactionRepo: TransactionRepositoryPort,
     private readonly paymentAccounts: Pick<PaymentAccountService, 'assertReady'>,
+    private readonly planNumbers: PlanNumberPort,
     private readonly now: () => Date = () => new Date()
   ) {}
 
   async createTicketOrderPaymentIntent(params: {
     orderId: string;
+    /** Número da compra (§9.6). */
+    orderReference: string;
     buyerId: string;
     sellerPartnerId: string;
     sellerAccountKey: string;
@@ -27,11 +39,14 @@ export class StripePaymentService {
     serviceStartsAt: string;
     totalMinor: number;
     platformFeeMinor: number;
+    /** Fim da reserva; o Pix vence junto (D52). */
+    payBy?: string;
     idempotencyKey: string;
   }): Promise<CreatePaymentIntentResult & { transactionId: string }> {
     return this.createPlatformChargeIntent({
       referenceType: 'ticket_order',
       referenceId: params.orderId,
+      orderReference: params.orderReference,
       buyerId: params.buyerId,
       sellerPartnerId: params.sellerPartnerId,
       sellerAccountKey: params.sellerAccountKey,
@@ -39,6 +54,7 @@ export class StripePaymentService {
       serviceStartsAt: params.serviceStartsAt,
       totalMinor: params.totalMinor,
       platformFeeMinor: params.platformFeeMinor,
+      payBy: params.payBy,
       idempotencyKey: params.idempotencyKey,
       extraMetadata: {
         orderId: params.orderId,
@@ -53,6 +69,7 @@ export class StripePaymentService {
   async createMarketplacePaymentIntent(params: {
     referenceType: string;
     referenceId: string;
+    orderReference: string;
     buyerId: string;
     sellerPartnerId: string;
     sellerAccountKey: string;
@@ -60,6 +77,8 @@ export class StripePaymentService {
     serviceStartsAt: string;
     totalMinor: number;
     platformFeeMinor: number;
+    /** Fim da reserva; o Pix vence junto (D52). */
+    payBy?: string;
     idempotencyKey: string;
   }): Promise<CreatePaymentIntentResult & { transactionId: string }> {
     return this.createPlatformChargeIntent({ ...params, extraMetadata: {} });
@@ -68,10 +87,14 @@ export class StripePaymentService {
   /** Referência gravada na criação do pagamento (o objeto Dispute do Stripe não traz a metadata). */
   async getPaymentReference(
     paymentIntentId: string
-  ): Promise<{ referenceType: string; referenceId: string } | null> {
+  ): Promise<{ referenceType: string; referenceId: string; status: string | null } | null> {
     const record = await this.transactionRepo.getTransaction(paymentIntentId);
     if (!record?.referenceType || !record.referenceId) return null;
-    return { referenceType: record.referenceType, referenceId: record.referenceId };
+    return {
+      referenceType: record.referenceType,
+      referenceId: record.referenceId,
+      status: record.status,
+    };
   }
 
   /**
@@ -81,6 +104,7 @@ export class StripePaymentService {
   private async createPlatformChargeIntent(params: {
     referenceType: string;
     referenceId: string;
+    orderReference: string;
     buyerId: string;
     sellerPartnerId: string;
     /** Conta Stripe do CNPJ do estabelecimento que vende (D14). */
@@ -89,6 +113,8 @@ export class StripePaymentService {
     serviceStartsAt: string;
     totalMinor: number;
     platformFeeMinor: number;
+    /** Fim da reserva; o Pix vence junto (D52). */
+    payBy?: string;
     idempotencyKey: string;
     extraMetadata: Record<string, string>;
   }): Promise<CreatePaymentIntentResult & { transactionId: string }> {
@@ -112,12 +138,17 @@ export class StripePaymentService {
     await this.paymentAccounts.assertReady(params.sellerAccountKey);
 
     const result = await this.paymentGateway.createPaymentIntent({
-      orderId: params.referenceId,
+      orderReference: params.orderReference,
       amountMinor: params.totalMinor,
       currency: 'BRL',
       description: params.description,
       transferGroup: params.referenceId,
-      paymentMethodTypes: paymentMethodsForService(params.serviceStartsAt, this.now()),
+      paymentMethodTypes: paymentMethodsForService(
+        params.serviceStartsAt,
+        this.now(),
+        params.payBy
+      ),
+      ...(params.payBy ? { pixExpiresAt: params.payBy } : {}),
       metadata: {
         referenceType: params.referenceType,
         referenceId: params.referenceId,
@@ -179,8 +210,9 @@ export class StripePaymentService {
       };
     }
 
+    const orderReference = await this.planNumbers.numberFor(params.itemId, params.idempotencyKey);
     const result = await this.paymentGateway.createPaymentIntent({
-      orderId: params.planId,
+      orderReference,
       amountMinor: params.amountMinor,
       currency: 'BRL',
       description: `Use Guide — Plano ${params.planName}`,
@@ -258,6 +290,10 @@ export class StripePaymentService {
     status: string,
     statusDetail?: string
   ): Promise<boolean> {
+    // O Stripe não garante a ordem: a recusa de uma tentativa pode chegar depois da aprovação da seguinte.
+    // Referência: https://docs.stripe.com/webhooks#event-ordering
+    const current = await this.transactionRepo.getTransaction(paymentIntentId);
+    if ((SETTLED_RANK[status] ?? 0) < (SETTLED_RANK[current?.status ?? ''] ?? 0)) return true;
     return this.transactionRepo.updateTransactionStatus(paymentIntentId, status, statusDetail);
   }
 }

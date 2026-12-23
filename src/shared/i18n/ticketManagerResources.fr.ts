@@ -24,7 +24,6 @@ export const ticketManagerFr: TicketManagerTranslation = {
   },
   orders: {
     empty: 'Aucune commande pour cet événement pour le moment.',
-    ref: 'Commande #{{id}}',
     status: {
       pending_payment: 'En attente de paiement',
       payment_processing: 'Paiement en cours',

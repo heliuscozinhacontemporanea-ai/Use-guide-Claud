@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from 'react';
+import { Ticket as TicketIcon } from 'lucide-react';
+import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import {
@@ -6,17 +7,27 @@ import {
   formatBusinessDateTime,
 } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
 import {
   PurchaseReceiptSheet,
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
+import { ListCard } from '../../../../ui/components/ListRows';
 import { TextButton } from '../../../../ui/components/TextButton';
-import { ORDER_CODE_LENGTH, type TicketPurchasesSource } from '../../hooks/useTicketPurchases';
-import type { TicketOrder } from '../../types/ticketing';
+import { useOpenTicket } from '../../hooks/useOpenTicket';
+import type { TicketPurchasesSource } from '../../hooks/useTicketPurchases';
+import type { Ticket, TicketOrder } from '../../types/ticketing';
 import { isOrderPayable } from '../../utils/ticketPurchaseSection';
-import { canRequestRefund, previewOrderRefund } from '../../utils/ticketWalletRules';
-import { ResumePaymentCard } from '../wallet/ResumePaymentCard';
+import {
+  canRequestRefund,
+  canTransferTicket,
+  previewOrderRefund,
+} from '../../utils/ticketWalletRules';
+import { TicketPaymentOutcome } from '../checkout/TicketPaymentOutcome';
+import { TicketPassSheet } from '../wallet/TicketPassSheet';
+import { TransferTicketSheet } from '../wallet/TransferTicketSheet';
 
 /** Venda que o comprador pode reclamar; o formato é o de `ClaimableSale` do payment. */
 export interface TicketOrderClaimSale {
@@ -24,6 +35,16 @@ export interface TicketOrderClaimSale {
   referenceId: string;
   serviceStartsAt: string;
   serviceEndsAt: string;
+}
+
+/** O que o "Pedir ajuda" da compra recebe (D54): a compra e o que resolve o ingresso na hora. */
+export interface TicketOrderHelp {
+  subject: { type: 'ticket_order'; id: string; code: string; title: string; timeZone?: string };
+  ticketActions: {
+    /** Abre a transferência; `onDone` roda depois de transferir. */
+    onTransfer: (ticketId: string, onDone: () => void) => void;
+    onViewTicket: (ticketId: string) => void;
+  };
 }
 
 const PAID = new Set<TicketOrder['status']>(['paid', 'partially_refunded', 'chargeback']);
@@ -44,12 +65,15 @@ interface TicketPurchaseDetailsProps {
   orderId: string | null;
   onClose: () => void;
   onViewTickets: () => void;
+  onOpenEvent: (eventId: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
+  /** Slot da composição para "Pedir ajuda" (D54). */
+  renderHelpAction?: (help: TicketOrderHelp) => ReactNode;
 }
 
 /**
- * Folha de um pedido de ingresso em Compras: recibo, Ver ingressos e, conforme o momento, pagar,
+ * Folha de uma compra de ingressos: recibo, cada ingresso com o número dele e, conforme o momento, pagar,
  * cancelar ou relatar. O valor do reembolso só aparece na confirmação, depois de tocar em cancelar.
  */
 export function TicketPurchaseDetails({
@@ -57,14 +81,33 @@ export function TicketPurchaseDetails({
   orderId,
   onClose,
   onViewTickets,
+  onOpenEvent,
   renderClaimAction,
+  renderHelpAction,
 }: TicketPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
   const [confirm, setConfirm] = useState<ConfirmDialogData | null>(null);
   const { actions, orders, tickets } = source;
+  const openTicket = useOpenTicket(tickets);
+  const afterTransfer = useRef<(() => void) | null>(null);
   const order = orders.find((candidate) => candidate.id === orderId) ?? null;
   const now = new Date();
   const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
+  const canTransfer = (ticket: Ticket) =>
+    canTransferTicket(
+      ticket,
+      orders.find((candidate) => candidate.id === ticket.orderId),
+      now
+    );
+  const withTicket = (ticketId: string, run: (ticket: Ticket) => void) => {
+    const ticket = tickets.find((candidate) => candidate.id === ticketId);
+    if (ticket) run(ticket);
+  };
+
+  const closePayment = () => {
+    source.setPayingOrderId(null);
+    void source.reload();
+  };
 
   const askCancel = (target: TicketOrder) => {
     // Só para mostrar antes de confirmar; o valor devolvido é decidido pelo backend.
@@ -108,14 +151,14 @@ export function TicketPurchaseDetails({
   let sheet: ReactNode = null;
   if (order) {
     const event = order.eventSnapshot;
-    const ticketCount = tickets.filter((ticket) => ticket.orderId === order.id).length;
+    const held = tickets
+      .filter((ticket) => ticket.orderId === order.id && ticket.status !== 'transferred')
+      .sort((a, b) => a.position - b.position);
+    const away = held.length > 0 ? Math.max(0, order.ticketCount - held.length) : 0;
     const upcoming = event ? new Date(event.startsAt).getTime() > now.getTime() : false;
     const lines: ReceiptLine[] = [
       {
-        label:
-          ticketCount > 0
-            ? t('purchases.receipt.tickets', { count: ticketCount })
-            : t('ticketWallet.title'),
+        label: t('purchases.receipt.tickets', { count: order.ticketCount }),
         value: money(order.subtotalMinor),
       },
     ];
@@ -145,7 +188,7 @@ export function TicketPurchaseDetails({
           </TextButton>
         </div>
       ) : (
-        <p className="text-[13px] text-ink/70 text-center">
+        <p className="text-meta text-ink-muted text-center">
           {t('purchases.receipt.cancelEndedTickets')}
         </p>
       );
@@ -158,10 +201,8 @@ export function TicketPurchaseDetails({
       <PurchaseReceiptSheet
         open
         onClose={onClose}
-        title={
-          event?.title ?? t('ticketWallet.order', { id: order.id.slice(0, ORDER_CODE_LENGTH) })
-        }
-        code={order.id.slice(0, ORDER_CODE_LENGTH)}
+        title={event?.title ?? t('ticketWallet.title')}
+        code={order.code}
         purchasedAt={order.createdAt}
         serviceLine={
           event
@@ -199,33 +240,92 @@ export function TicketPurchaseDetails({
                 label: t('purchases.pay'),
                 onClick: () => {
                   onClose();
-                  void actions.resumePayment(order);
+                  source.setPayingOrderId(order.id);
                 },
               }
-            : PAID.has(order.status) && ticketCount > 0
-              ? { label: t('purchases.receipt.viewTickets'), onClick: onViewTickets }
-              : undefined
+            : undefined
+        }
+        items={
+          PAID.has(order.status) &&
+          held.length > 0 && (
+            <section className="space-y-2">
+              <h4 className="px-1 text-meta font-semibold text-ink-muted">
+                {t('purchases.receipt.ticketsTitle')}
+              </h4>
+              <ListCard label={t('purchases.receipt.ticketsTitle')}>
+                {held.map((ticket) => (
+                  <CardRow
+                    key={ticket.id}
+                    leading={<CardRowIcon icon={TicketIcon} />}
+                    title={t('purchases.receipt.ticketRow', {
+                      number: ticket.position,
+                      name: ticket.holderName,
+                    })}
+                    sub={publicCodeWithPosition(ticket.purchaseCode, ticket.position)}
+                    onClick={() => openTicket.open(ticket)}
+                  />
+                ))}
+              </ListCard>
+              {away > 0 && (
+                <p className="px-1 text-meta text-ink-muted">
+                  {t('purchases.receipt.transferredTickets', { count: away })}
+                </p>
+              )}
+            </section>
+          )
         }
         footer={footer}
+        help={renderHelpAction?.({
+          subject: {
+            type: 'ticket_order',
+            id: order.id,
+            code: order.code,
+            title: event?.title ?? t('ticketWallet.title'),
+            timeZone: event?.timeZone,
+          },
+          ticketActions: {
+            onTransfer: (ticketId, onDone) =>
+              withTicket(ticketId, (ticket) => {
+                afterTransfer.current = onDone;
+                actions.setTransferTicket(ticket);
+              }),
+            onViewTicket: (ticketId) => withTicket(ticketId, openTicket.open),
+          },
+        })}
       />
     );
   }
 
   return (
     <>
-      {actions.resumingOrder && (
-        <ResumePaymentCard
-          resuming={actions.resumingOrder}
-          onClose={() => actions.setResumingOrder(null)}
-          onError={(message) => actions.setFeedback({ type: 'error', message })}
-          onPaid={async () => {
-            actions.setResumingOrder(null);
-            await source.reload();
-            actions.setFeedback({ type: 'success', message: t('ticketWallet.feedback.paid') });
+      {source.payingOrderId && (
+        <TicketPaymentOutcome
+          key={source.payingOrderId}
+          orderId={source.payingOrderId}
+          startPaying
+          actions={{
+            viewPurchase: onViewTickets,
+            viewPurchases: closePayment,
+            openListing: onOpenEvent,
+            chooseAgain: onOpenEvent,
+            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
           }}
         />
       )}
       {sheet}
+      <TicketPassSheet
+        ticket={openTicket.ticket}
+        actions={actions}
+        canTransfer={openTicket.ticket !== null && canTransfer(openTicket.ticket)}
+        onClose={openTicket.close}
+      />
+      <TransferTicketSheet
+        actions={actions}
+        onDone={() => {
+          afterTransfer.current?.();
+          afterTransfer.current = null;
+        }}
+      />
       <ConfirmDialog data={confirm} />
     </>
   );

@@ -19,11 +19,14 @@ export function KeyValueList({ items, label }: { items: KeyValueItem[]; label?: 
       className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface"
     >
       {items.map((item) => (
-        <div key={item.key} className="flex items-start justify-between gap-3 px-3.5 py-2.5">
-          <dt className="shrink-0 text-control text-ink-muted">{item.label}</dt>
+        <div
+          key={item.key}
+          className="flex flex-wrap items-start justify-between gap-x-3 px-3.5 py-2.5"
+        >
+          <dt className="max-w-full shrink-0 text-control text-ink-muted">{item.label}</dt>
           <dd
             className={cn(
-              'min-w-0 text-right text-control font-semibold text-ink break-words',
+              'min-w-0 grow basis-32 text-right text-balance text-control font-semibold text-ink break-words',
               item.tone && TONE[item.tone]
             )}
           >

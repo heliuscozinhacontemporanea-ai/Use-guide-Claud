@@ -10,11 +10,11 @@ import { cn } from '../../../../shared/utils/cn';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import type { ConsoleMe, StaffRoleId } from '../../types/staffConsole';
-import { formatStaffWhen } from '../../utils/formatStaffWhen';
+import { formatConsoleWhen } from '../../../../shared/utils/consoleTime';
 import { StaffInfoRow } from '../layout/StaffInfoRow';
 import { StaffNavRow } from '../layout/StaffNavRow';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import type { StaffBeforePage } from './staffBeforePages';
 
 /** "Seu papel: Atendimento 1 · Grupo Compras pt-BR"; o Responsável não tem grupo. */
@@ -54,7 +54,7 @@ export function StaffBeforeStartRoot({
   const { t, i18n } = useTranslation();
   const { onboarding } = me.member;
   const done = me.onboardingDone;
-  const when = (iso: string | null) => (iso ? formatStaffWhen(iso, t, i18n.language) : '');
+  const when = (iso: string | null) => (iso ? formatConsoleWhen(iso, t, i18n.language) : '');
   const roleIds = [...new Set(me.member.grants.map((grant) => grant.roleId))];
 
   // Continuar leva ao primeiro passo que falta; com o termo, a LGPD e as contas feitos, abre o console.
@@ -98,7 +98,7 @@ export function StaffBeforeStartRoot({
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="button"
@@ -164,8 +164,8 @@ export function StaffBeforeStartRoot({
         {roleIds.map(trainingRow)}
       </ListCard>
       <div className="mt-3">
-        <StaffNote icon={CircleExclamationPoint}>{t('before.note')}</StaffNote>
+        <ConsoleNote icon={CircleExclamationPoint}>{t('before.note')}</ConsoleNote>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

@@ -2,12 +2,7 @@ import { PLATFORM_TIME_ZONE } from '../../../shared/utils/timeZones';
 import type { ListingPlanView } from '../types/listingPlan';
 
 export type ListingPlanChipStatus =
-  | 'none'
-  | 'trial'
-  | 'active'
-  | 'admin'
-  | 'suspended'
-  | 'pendingSeal';
+  'none' | 'trial' | 'active' | 'admin' | 'suspended' | 'pendingSeal';
 
 /** Resumo do plano para o selo do cadastro no painel; o selo público segue plano + verificação (D11). */
 export function listingPlanChipStatus(view: ListingPlanView): ListingPlanChipStatus {

@@ -3,6 +3,7 @@ import { type PayoutHoldReason, recordSalePayoutUseCase } from '../../../domain/
 export interface PaidSale {
   referenceType: 'ticket_order' | 'booking';
   referenceId: string;
+  code: string;
   grossMinor: number;
   serviceFeeMinor: number;
   platformFeeMinor: number;

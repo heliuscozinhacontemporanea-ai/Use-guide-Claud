@@ -1,10 +1,13 @@
-import { getBookingService } from '../factory';
+import { getBookingPaymentService } from '../factory';
 import type { Booking } from '../types/bookingTypes';
 
-/** Chamado só pelo webhook (fonte da verdade). Lança LATE_PAYMENT_REJECTED quando não dá para confirmar. */
-export async function confirmBookingPaymentUseCase(
+/**
+ * Chamado só pelo webhook (fonte da verdade). Recusas: PAYMENT_MISMATCH (outro pagamento ou outro valor)
+ * e LATE_PAYMENT_REJECTED (não dá mais para confirmar); quem chama devolve o dinheiro.
+ */
+export function confirmBookingPaymentUseCase(
   bookingId: string,
-  paymentIntentId: string
+  payment: { paymentIntentId: string; amountMinor: number }
 ): Promise<Booking> {
-  return getBookingService().confirmBookingPayment(bookingId, paymentIntentId);
+  return getBookingPaymentService().confirmPayment(bookingId, payment);
 }

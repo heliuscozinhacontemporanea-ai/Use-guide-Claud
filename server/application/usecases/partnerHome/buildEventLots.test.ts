@@ -19,7 +19,6 @@ const ticket = (ticketTypeId: string, issuedAt: string, overrides: Partial<Ticke
     ticketTypeId,
     status: 'issued',
     issuedAt,
-    holderEmail: 'segredo@exemplo.com',
     ticketTypeSnapshot: { name: 'x', kind: 'paid', unitPriceMinor: 10000 },
     ...overrides,
   }) as Ticket;

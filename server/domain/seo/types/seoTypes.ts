@@ -24,13 +24,7 @@ export interface SeoAlternate {
 }
 
 export type SeoGuideCategory =
-  | 'restaurant'
-  | 'sight'
-  | 'tour'
-  | 'tips'
-  | 'hotel'
-  | 'transfer'
-  | 'rental';
+  'restaurant' | 'sight' | 'tour' | 'tips' | 'hotel' | 'transfer' | 'rental';
 
 /** Projeção pública de um item do guia: só campos que podem aparecer no HTML indexável. */
 export interface SeoGuideItem {

@@ -17,6 +17,7 @@ const START = '2026-11-08T12:00:00.000Z';
 function booking(overrides: Partial<BookingSummary> = {}): BookingSummary {
   return {
     id: 'bk1',
+    code: 'UG-7K4M-9XWR',
     offerId: 'of1',
     slotId: 'sl1',
     guideItemId: 'it1',
@@ -71,14 +72,14 @@ describe('aviso "chegou" (p45, p46)', () => {
     expect(showsArrivalNotice(booking(), new Date('2026-11-08T14:01:00.000Z'))).toBe(false);
   });
 
-  it('"Estou chegando" responde e "Seu código" abre o código', async () => {
+  it('"Estou chegando" responde e "Código de segurança" abre o código', async () => {
     const onChanged = vi.fn();
     render(<ArrivalNoticeCard booking={booking()} onChanged={onChanged} />);
     expect(screen.getByText('Buggy do Preá chegou')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Estou chegando' }));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     expect(m.respond).toHaveBeenCalledWith('bk1', 'coming');
-    fireEvent.click(screen.getByRole('button', { name: 'Seu código' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Código de segurança' }));
     expect(screen.getByText('código PASS')).toBeTruthy();
   });
 

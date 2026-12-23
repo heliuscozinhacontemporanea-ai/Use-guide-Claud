@@ -47,7 +47,7 @@ export const helpFr: HelpTranslation = {
       id: 'find-tickets',
       topic: 'tickets',
       q: 'Où voir mes billets ?',
-      a: 'Dans le menu, rubrique Billets. Le code du billet apparaît à partir de minuit le jour de l’événement, à côté du QR code.',
+      a: 'Dans le menu, rubrique Billets. Le code de sécurité apparaît à partir de minuit le jour de l’événement, à côté du QR code.',
     },
     {
       id: 'transfer',
@@ -59,13 +59,13 @@ export const helpFr: HelpTranslation = {
       id: 'qr-problem',
       topic: 'tickets',
       q: 'Mon QR code ne fonctionne pas ou a été partagé. Que faire ?',
-      a: 'Sur le billet, touchez « Problème avec le QR code ? ». Vous remplacez le QR et le code une fois, jusqu’à l’entrée, et les anciens ne sont plus valables.',
+      a: 'Sur le billet, touchez « Problème avec le QR code ? ». Vous remplacez le QR et le code de sécurité une fois, jusqu’à l’entrée, et les anciens ne sont plus valables.',
     },
     {
       id: 'checkin-code',
       topic: 'bookings',
       q: 'Comment se passe l’arrivée pour une excursion ou une location ?',
-      a: 'Montrez au prestataire le code de votre réservation. Il apparaît à partir de minuit le jour de la prestation. Si la réservation est par personne, chacune a son code ; si elle est de groupe, il n’y a qu’un code.',
+      a: 'Montrez au prestataire le code de sécurité de votre réservation. Il apparaît à partir de minuit le jour de la prestation. Si la réservation est par personne, chacune a son code ; si elle est de groupe, il n’y a qu’un code.',
     },
     {
       id: 'provider-absent',

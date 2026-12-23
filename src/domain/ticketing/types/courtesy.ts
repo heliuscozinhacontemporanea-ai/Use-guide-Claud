@@ -1,10 +1,6 @@
 /** Cortesias do organizador (D27), como a API devolve. */
 export type CourtesyRowStatus =
-  | 'checked_in'
-  | 'in_wallet'
-  | 'link_pending'
-  | 'link_expired'
-  | 'canceled';
+  'checked_in' | 'in_wallet' | 'link_pending' | 'link_expired' | 'canceled';
 
 export interface CourtesyRow {
   id: string;

@@ -21,6 +21,7 @@ export interface BookingFlowProps {
   isAuthenticated: boolean;
   onRequireLogin: () => void;
   onViewMyBookings: () => void;
+  onViewPurchases: () => void;
   renderPaymentElement: RenderPaymentElement;
 }
 
@@ -31,6 +32,7 @@ export function BookingFlow({
   isAuthenticated,
   onRequireLogin,
   onViewMyBookings,
+  onViewPurchases,
   renderPaymentElement,
 }: BookingFlowProps) {
   const { t } = useTranslation();
@@ -86,6 +88,7 @@ export function BookingFlow({
         request={request}
         renderPaymentElement={renderPaymentElement}
         onViewMyBookings={onViewMyBookings}
+        onViewPurchases={onViewPurchases}
         onRestart={restart}
       />
     );
@@ -126,7 +129,7 @@ export function BookingFlow({
           type="button"
           disabled={!slot}
           onClick={() => (isAuthenticated ? setStep('details') : onRequireLogin())}
-          className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-[16px]`}
+          className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-body`}
         >
           {t('bookings.buyer.reserve')}
         </button>

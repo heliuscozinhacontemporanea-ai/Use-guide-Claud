@@ -135,6 +135,8 @@ export interface PartnerCatalogTranslation {
     ordersAll: string;
     ordersRefunds: string;
     ordersNoResults: string;
+    ordersNoNumber: string;
+    ordersHint: string;
     ordersNoRefunds: string;
     ordersFound_one: string;
     ordersFound_other: string;
@@ -363,15 +365,17 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     sessionSold: '{{sold}} de {{capacity}}',
     ordersTitle: 'Pedidos',
     ordersEmpty: 'Nenhum pedido ainda.',
-    ordersSearch: 'Buscar por nome ou nº do pedido',
+    ordersSearch: 'Buscar por nome ou número',
     ordersClear: 'Limpar busca',
     ordersFilter: 'Mostrar pedidos',
     ordersAll: 'Todos',
     ordersRefunds: 'Com reembolso',
     ordersNoResults: 'Nenhum pedido encontrado.',
+    ordersNoNumber: 'Nenhuma compra com esse número. Confira e tente de novo.',
+    ordersHint: 'Também encontra sem o UG, sem os traços e em letra minúscula.',
     ordersNoRefunds: 'Nenhum pedido com reembolso.',
-    ordersFound_one: '{{count}} pedido',
-    ordersFound_other: '{{count}} pedidos',
+    ordersFound_one: '{{count}} pedido encontrado',
+    ordersFound_other: '{{count}} pedidos encontrados',
     ordersMore_one: 'Ver mais {{count}} pedido',
     ordersMore_other: 'Ver mais {{count}} pedidos',
     ordersLoading: 'Carregando…',
@@ -392,7 +396,7 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     },
   },
   order: {
-    bought: '#{{code}} · comprado em {{date}}',
+    bought: 'Comprada em {{date}}',
     ticket: 'Ingresso',
     serviceFee: 'Taxa de serviço',
     paidWith: 'Pago no',

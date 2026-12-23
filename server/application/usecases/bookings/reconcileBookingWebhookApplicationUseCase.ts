@@ -13,14 +13,46 @@ import { createNotificationUseCase } from '../../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
   getPaymentReferenceUseCase,
-  processProviderRefundUseCase,
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../../domain/payment';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
+import { receivedAmountMinor } from '../purchases/paymentIntentFacts';
+import { returnUnacceptedPaymentApplicationUseCase } from '../purchases/returnUnacceptedPaymentApplicationUseCase';
 
 function readMetadata(obj: Record<string, unknown>): Record<string, string> {
   return (obj.metadata as Record<string, string> | undefined) ?? {};
+}
+
+/** Pagamento que a reserva não pode mais aceitar, ou que não era dela: devolve tudo (D52). */
+async function returnPayment(
+  bookingId: string,
+  paymentIntentId: string,
+  late: boolean
+): Promise<void> {
+  const metadata = { referenceType: 'booking_refund', bookingId };
+  if (!late) {
+    console.error({ domain: 'payment', operation: 'reconcileBookingWebhook' }, 'divergente', {
+      bookingId,
+      paymentIntentId,
+    });
+    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, metadata });
+  }
+  const booking = await getBookingUseCase(bookingId);
+  return returnUnacceptedPaymentApplicationUseCase({
+    paymentIntentId,
+    metadata,
+    ...(booking
+      ? {
+          notice: {
+            purchaseId: booking.id,
+            buyerUid: booking.buyerId,
+            title: booking.offerSnapshot.title,
+            amountMinor: booking.totalMinor,
+          },
+        }
+      : {}),
+  });
 }
 
 async function handlePaymentSucceeded(
@@ -30,10 +62,14 @@ async function handlePaymentSucceeded(
   const paymentIntentId = String(paymentIntent.id || '');
   await updatePaymentTransactionStatusUseCase(paymentIntentId, 'succeeded');
   try {
-    const booking = await confirmBookingPaymentUseCase(bookingId, paymentIntentId);
+    const booking = await confirmBookingPaymentUseCase(bookingId, {
+      paymentIntentId,
+      amountMinor: receivedAmountMinor(paymentIntent),
+    });
     await recordPaidSalePayoutApplicationUseCase(paymentIntent, {
       referenceType: 'booking',
       referenceId: booking.id,
+      code: booking.code,
       grossMinor: booking.totalMinor,
       serviceFeeMinor: 0,
       platformFeeMinor: booking.platformFeeMinor,
@@ -61,15 +97,9 @@ async function handlePaymentSucceeded(
       dedupeKey: `purchase_booking_paid_${booking.id}`,
     }).catch(() => undefined);
   } catch (error) {
-    if (!(error instanceof BookingDomainError) || error.code !== 'LATE_PAYMENT_REJECTED') {
-      throw error;
-    }
-    // Pagamento chegou para uma reserva expirada sem vaga ou já cancelada: devolve tudo.
-    await processProviderRefundUseCase({
-      paymentIntentId,
-      idempotencyKey: `refund_late_${bookingId}`,
-      metadata: { referenceType: 'booking_refund', bookingId },
-    });
+    const code = error instanceof BookingDomainError ? error.code : null;
+    if (code !== 'LATE_PAYMENT_REJECTED' && code !== 'PAYMENT_MISMATCH') throw error;
+    await returnPayment(bookingId, paymentIntentId, code === 'LATE_PAYMENT_REJECTED');
   }
 }
 
@@ -96,7 +126,10 @@ async function handleRefundUpdate(
   }
   if (providerStatus === 'failed' || providerStatus === 'canceled') {
     // TODO: notificar admin quando notifications tiver destinatário admin (débito B13).
-    console.error('[reconcileBookingWebhook] refund failed', { bookingId, providerStatus });
+    console.error({ domain: 'bookings', operation: 'refund.webhook' }, 'reembolso não concluído', {
+      bookingId,
+      providerStatus,
+    });
   }
   // 'pending' e 'requires_action' não são reembolso aprovado (AGENTS.md §8.6 item 6).
 }

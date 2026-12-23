@@ -61,9 +61,7 @@ export function memberEndsAt(member: StaffMemberView, groupId?: string): string 
 
 /** Na revisão aberta: falta revisar, ou mantida em `at`; fora dela, quando abre a que vai olhar. */
 export type MemberReviewState =
-  | { kind: 'pending' }
-  | { kind: 'kept'; at: string }
-  | { kind: 'next'; opensAt: string };
+  { kind: 'pending' } | { kind: 'kept'; at: string } | { kind: 'next'; opensAt: string };
 
 /** Como está a revisão dos papéis da pessoa (PC4); `null` sem papel que passe por revisão. */
 export function memberReviewState(

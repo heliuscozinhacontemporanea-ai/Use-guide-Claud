@@ -3,8 +3,8 @@ import type { ArrivalNoticeTranslation } from './arrivalNoticeResources';
 export const arrivalNoticeEn: ArrivalNoticeTranslation = {
   title: '{{business}} has arrived',
   titleFallback: 'Your guide has arrived',
-  message: "They're waiting for you at the meeting point. Show your code.",
-  yourCode: 'Your code',
+  message: "They're waiting for you at the meeting point. Show the security code.",
+  yourCode: 'Security code',
   coming: "I'm on my way",
   notGoing: "I'm not coming",
   comingSent: "We told them you're on your way.",

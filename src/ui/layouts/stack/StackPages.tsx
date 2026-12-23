@@ -159,7 +159,8 @@ export function StackPages({
       {sheet && (
         <div
           aria-hidden="true"
-          className="absolute left-1/2 top-1.5 z-20 h-1.5 w-10 -translate-x-1/2 rounded-full bg-line"
+          // Em px, como a altura da barra: com a letra a 200%, a alça não cobre o título.
+          className="absolute left-1/2 top-[6px] z-20 h-[6px] w-[40px] -translate-x-1/2 rounded-full bg-line"
         />
       )}
       {/* A barra vem antes das telas no código: o leitor de tela e o Tab começam pelo `<`; fica por cima pelo z-index. */}

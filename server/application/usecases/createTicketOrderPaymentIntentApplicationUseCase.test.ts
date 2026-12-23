@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getListing: vi.fn(),
   createPayment: vi.fn(),
   assertCanSell: vi.fn(),
+  registerPayment: vi.fn(),
 }));
 
 vi.mock('../../domain/ticketing', async () => {
@@ -15,6 +16,7 @@ vi.mock('../../domain/ticketing', async () => {
     TicketingDomainError,
     getTicketOrderUseCase: mocks.getOrder,
     confirmTicketOrderPaymentUseCase: vi.fn(),
+    registerTicketOrderPaymentUseCase: mocks.registerPayment,
   };
 });
 vi.mock('../../domain/events', () => ({ getEventListingByIdUseCase: mocks.getListing }));
@@ -64,7 +66,7 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
   it('confere a verificação do estabelecimento do evento antes de cobrar', async () => {
     await createTicketOrderPaymentIntentApplicationUseCase(
       { uid: 'buyer-1' },
-      { orderId: 'ord-1', idempotencyKey: 'k-12345678' }
+      { orderId: 'ord-1' }
     );
     expect(mocks.assertCanSell).toHaveBeenCalledWith('item-1');
     expect(mocks.createPayment).toHaveBeenCalledWith(
@@ -72,15 +74,31 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
     );
   });
 
+  it('uma cobrança por pedido, com o prazo dele, guardada antes de o app poder pagar (D52)', async () => {
+    const expiresAt = '2099-01-01T00:00:00.000Z';
+    mocks.getOrder.mockResolvedValue({ order: { ...ORDER, status: 'payment_failed', expiresAt } });
+    await expect(
+      createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' })
+    ).resolves.toMatchObject({ clientSecret: 'cs' });
+    expect(mocks.createPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ idempotencyKey: 'pi_order_ord-1', payBy: expiresAt })
+    );
+    expect(mocks.registerPayment).toHaveBeenCalledWith('ord-1', 'pi_1');
+  });
+
+  it('pedido de outra pessoa não é cobrado', async () => {
+    await expect(
+      createTicketOrderPaymentIntentApplicationUseCase({ uid: 'outra' }, { orderId: 'ord-1' })
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(mocks.createPayment).not.toHaveBeenCalled();
+  });
+
   it('estabelecimento não verificado: não cria o pagamento', async () => {
     mocks.assertCanSell.mockRejectedValueOnce(
       new ListingVerificationError('LISTING_NOT_VERIFIED', 'x')
     );
     await expect(
-      createTicketOrderPaymentIntentApplicationUseCase(
-        { uid: 'buyer-1' },
-        { orderId: 'ord-1', idempotencyKey: 'k-12345678' }
-      )
+      createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' })
     ).rejects.toMatchObject({ code: 'ORGANIZER_NOT_VERIFIED' });
     expect(mocks.createPayment).not.toHaveBeenCalled();
   });
@@ -92,10 +110,7 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
   ])('pedido %s não é cobrado, e o motivo sai no código', async (_name, over, code) => {
     mocks.getOrder.mockResolvedValue({ order: { ...ORDER, ...over } });
     await expect(
-      createTicketOrderPaymentIntentApplicationUseCase(
-        { uid: 'buyer-1' },
-        { orderId: 'ord-1', idempotencyKey: 'k-12345678' }
-      )
+      createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' })
     ).rejects.toMatchObject({ code });
     expect(mocks.createPayment).not.toHaveBeenCalled();
   });

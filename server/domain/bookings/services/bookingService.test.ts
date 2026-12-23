@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BUYER_TERMS_VERSION } from '../../../shared/kernel/legalTerms';
 import { InMemoryBookingsAdapter } from '../adapters/inMemoryBookingsAdapter';
 import type { BookableOffer } from '../types/bookingTypes';
+import { BookingPaymentService } from './bookingPaymentService';
 import { BookingService, type CreatePendingBookingInput } from './bookingService';
 
 vi.mock('../../promotions', async () => {
@@ -13,6 +14,7 @@ vi.mock('../../promotions', async () => {
     getPromoCodeForCheckoutUseCase: vi.fn(),
     reservePromoUseUseCase: vi.fn(),
     releasePromoUseUseCase: vi.fn().mockResolvedValue(undefined),
+    restorePromoUseUseCase: vi.fn().mockResolvedValue(undefined),
   };
 });
 
@@ -93,7 +95,14 @@ function setup(
   const setNow = (iso: string) => {
     now = new Date(iso);
   };
-  return { port, service, setNow };
+  const payments = new BookingPaymentService(port);
+  /** Cobrança criada para a reserva e aprovada pelo valor dela. */
+  const pay = async (bookingId: string, paymentIntentId = 'pi_1') => {
+    await payments.registerPayment(bookingId, paymentIntentId);
+    const amountMinor = port.bookings.get(bookingId)?.totalMinor ?? 0;
+    return payments.confirmPayment(bookingId, { paymentIntentId, amountMinor });
+  };
+  return { port, service, payments, pay, setNow };
 }
 
 const INPUT: CreatePendingBookingInput = {
@@ -147,6 +156,24 @@ describe('BookingService', () => {
     await service.expireOverdueBookings();
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_1');
     expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
+  });
+
+  it('falha do app (D54): cancela com 100% e devolve a vaga, uma vez só; pendente é recusada', async () => {
+    const { service, port, pay } = setup();
+    const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
+    await expect(service.cancelBookingForAppFailure(booking.id, 'staff-1')).rejects.toMatchObject({
+      code: 'CANCELLATION_NOT_ALLOWED',
+    });
+    await pay(booking.id);
+    const canceled = await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    expect(canceled).toMatchObject({
+      status: 'canceled',
+      cancellation: { by: 'system', refundPercent: 100, refundAmountMinor: booking.totalMinor },
+    });
+    const freed = port.slots.get('slot-1');
+    await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    expect(port.slots.get('slot-1')).toEqual(freed);
+    expect((freed?.capacitySold ?? 0) + (freed?.capacityReserved ?? 0)).toBe(0);
   });
 
   it('telefone na compra de passeio (D27): obrigatório, em E.164, apagado com o endereço', async () => {
@@ -232,31 +259,47 @@ describe('BookingService', () => {
   });
 
   it('confirmação move vagas de reservadas para vendidas e é idempotente', async () => {
-    const { service, port } = setup();
+    const { service, port, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
+    await pay(booking.id);
     expect(port.slots.get('slot-1')).toMatchObject({ capacityReserved: 0, capacitySold: 2 });
     expect(port.bookings.get(booking.id)?.status).toBe('confirmed');
   });
 
   it('expiração devolve as vagas; pagamento tardio sem vaga é recusado', async () => {
-    const { service, port, setNow } = setup({ capacity: 2 });
+    const { service, port, setNow, pay } = setup({ capacity: 2 });
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
     setNow('2026-11-01T12:16:00.000Z');
     await expect(service.expireOverdueBookings()).resolves.toHaveLength(1);
     expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
     const other = await service.createPendingBooking({ uid: 'buyer-2', admin: false }, INPUT, FEES);
-    await service.confirmBookingPayment(other.id, 'pi_2');
-    await expect(service.confirmBookingPayment(booking.id, 'pi_1')).rejects.toMatchObject({
+    await pay(other.id, 'pi_2');
+    await expect(pay(booking.id)).rejects.toMatchObject({
       code: 'LATE_PAYMENT_REJECTED',
     });
   });
 
+  it('expirar uma reserva só vale depois do prazo e enquanto ela espera pagamento (D52)', async () => {
+    const { service, port, setNow, pay } = setup();
+    const open = await service.createPendingBooking(BUYER, INPUT, FEES);
+    await expect(service.expireOverdueBooking(open.id)).resolves.toBeNull();
+    expect(port.bookings.get(open.id)?.status).toBe('pending_payment');
+    setNow('2026-11-01T12:16:00.000Z');
+    await expect(service.expireOverdueBooking(open.id)).resolves.toMatchObject({ id: open.id });
+    await expect(service.expireOverdueBooking(open.id)).resolves.toBeNull();
+    await expect(service.expireOverdueBooking('outra')).resolves.toBeNull();
+    const paid = await service.createPendingBooking({ uid: 'buyer-2', admin: false }, INPUT, FEES);
+    await pay(paid.id);
+    setNow('2026-11-01T13:00:00.000Z');
+    await expect(service.expireOverdueBooking(paid.id)).resolves.toBeNull();
+    expect(port.bookings.get(paid.id)?.status).toBe('confirmed');
+  });
+
   it('arrependimento (7 dias da compra, 48 h antes): 100%, repetível, devolve a vaga', async () => {
-    const { service, port } = setup();
+    const { service, port, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     const first = await service.requestCancellationByBuyer(BUYER, booking.id, 'mudança de planos');
     expect(first).toMatchObject({ refundPercent: 100, refundAmountMinor: 20000 });
     expect(port.slots.get('slot-1')?.capacitySold).toBe(0);
@@ -265,9 +308,9 @@ describe('BookingService', () => {
   });
 
   it('fora do arrependimento vale a política (moderada: 50% até 24 h); outra pessoa não cancela', async () => {
-    const { service, setNow } = setup();
+    const { service, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     await expect(
       service.requestCancellationByBuyer({ uid: 'intruso', admin: false }, booking.id, '')
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -279,9 +322,9 @@ describe('BookingService', () => {
   });
 
   it('sem reembolso o cancelamento é recusado e a reserva continua valendo', async () => {
-    const { service, port, setNow } = setup();
+    const { service, port, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     setNow(new Date(new Date(STARTS_AT).getTime() - 12 * 3_600_000).toISOString());
     await expect(service.requestCancellationByBuyer(BUYER, booking.id, '')).rejects.toMatchObject({
       code: 'CANCELLATION_NOT_ALLOWED',
@@ -291,9 +334,9 @@ describe('BookingService', () => {
   });
 
   it('reagendada pelo parceiro: até 7 dias depois do aviso devolve tudo, mesmo fora da política (D16)', async () => {
-    const { service, port, setNow } = setup();
+    const { service, port, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     const confirmed = port.bookings.get(booking.id);
     if (confirmed) {
       port.bookings.set(booking.id, { ...confirmed, rescheduledAt: '2026-11-08T00:00:00.000Z' });
@@ -314,9 +357,9 @@ describe('BookingService', () => {
   });
 
   it('não comparecimento só pelo parceiro e só depois do início; conclusão após a duração', async () => {
-    const { service, port, setNow } = setup();
+    const { service, port, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     const partner = { uid: 'partner-1', admin: false };
     await expect(service.markBookingNoShow(partner, booking.id)).rejects.toMatchObject({
       code: 'INVALID_TRANSITION',
@@ -336,9 +379,9 @@ describe('BookingService', () => {
   });
 
   it('reserva com check-in não pode ser marcada como ausência (D20)', async () => {
-    const { service, port, setNow } = setup();
+    const { service, port, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     await port.recordCheckIns(booking.id, [
       { unit: 0, at: '2026-11-10T11:02:00.000Z', byUid: 'partner-1', method: 'code' },
     ]);
@@ -372,9 +415,9 @@ describe('BookingService', () => {
   });
 
   it('ausência só 30 min depois do "Cheguei" (D20)', async () => {
-    const { service, port, setNow } = setup();
+    const { service, port, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     const partner = { uid: 'partner-1', admin: false };
     setNow('2026-11-10T11:10:00.000Z');
     await expect(service.markBookingNoShow(partner, booking.id)).rejects.toMatchObject({
@@ -399,9 +442,9 @@ describe('BookingService', () => {
   });
 
   it('conclusão com check-in por código não pergunta ao comprador', async () => {
-    const { service, port, setNow } = setup();
+    const { service, port, setNow, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     await port.recordCheckIns(booking.id, [
       { unit: 0, at: '2026-11-10T11:02:00.000Z', byUid: 'partner-1', method: 'code' },
     ]);
@@ -414,11 +457,11 @@ describe('BookingService', () => {
   });
 
   it('entrada de atração não usada até o fechamento vira ausência, sem pergunta (D20, A)', async () => {
-    const { service, port, setNow } = setup({ offer: { kind: 'private_entry' } });
+    const { service, port, setNow, pay } = setup({ offer: { kind: 'private_entry' } });
     const slot = port.slots.get('slot-1');
     if (slot) port.slots.set('slot-1', { ...slot, endsAt: '2026-11-10T20:00:00.000Z' });
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await service.confirmBookingPayment(booking.id, 'pi_1');
+    await pay(booking.id);
     setNow('2026-11-10T19:00:00.000Z');
     expect((await service.completeFinishedBookings()).completed).toBe(0);
     setNow('2026-11-10T20:01:00.000Z');
@@ -464,7 +507,7 @@ describe('BookingService', () => {
     async function paid() {
       const ctx = setup();
       const booking = await ctx.service.createPendingBooking(BUYER, INPUT, FEES);
-      await ctx.service.confirmBookingPayment(booking.id, 'pi_1');
+      await ctx.pay(booking.id);
       return { ...ctx, booking };
     }
 

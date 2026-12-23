@@ -13,6 +13,7 @@ import {
   ListingDetail,
   ReviewSection,
 } from '../lazy/screens';
+import { useSideMenu } from '../menu/useSideMenu';
 
 // Categorias com reserva pelo app (passeio, translado, aluguel e entrada de atração).
 const BOOKABLE_CATEGORIES = ['tour', 'transfer', 'rental', 'sight'];
@@ -53,6 +54,7 @@ export function ListingDetailComposition({
 }) {
   const { user } = useAuthContext();
   const { openLoginModal } = useUI();
+  const { openMenu } = useSideMenu();
   const event = item.category === 'event';
   const startClaim = useClaimListing();
   // O admin cuida do anúncio do Use Guide pelo painel; o convite é para o dono do lugar.
@@ -117,9 +119,10 @@ export function ListingDetailComposition({
                 eventId={item.id}
                 eventTitle={item.name}
                 place={{ timeZone: item.timeZone, city: item.city }}
-                userEmail={user?.email || undefined}
                 userName={user?.displayName || undefined}
                 onRequireLogin={openLoginModal}
+                onViewTickets={() => openMenu('tickets', { closeItem: true })}
+                onViewPurchases={() => openMenu('purchases', { closeItem: true })}
               />
             </Suspense>
           ) : undefined

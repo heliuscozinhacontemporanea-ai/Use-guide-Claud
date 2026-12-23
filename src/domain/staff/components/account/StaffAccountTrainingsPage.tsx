@@ -9,7 +9,7 @@ import {
 import { formatStaffDate } from '../../utils/staffDates';
 import { StaffInfoRow } from '../layout/StaffInfoRow';
 import { StaffNavRow } from '../layout/StaffNavRow';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 const DAY_MS = 86_400_000;
 
@@ -60,7 +60,7 @@ export function StaffAccountTrainingsPage({
   };
 
   return (
-    <StaffPage>
+    <ConsoleScreen>
       <ListCard label={t('account.trainings')}>
         {done.confidentiality && onboarding.confidentialityAcceptedAt ? (
           <StaffInfoRow
@@ -89,6 +89,6 @@ export function StaffAccountTrainingsPage({
         )}
         {roleIds.map(trainingRow)}
       </ListCard>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

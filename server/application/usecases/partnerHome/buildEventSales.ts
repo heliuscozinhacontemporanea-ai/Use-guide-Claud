@@ -4,16 +4,12 @@ import type { Refund, Ticket, TicketOrder } from '../../../domain/ticketing';
 export type RefundState = 'in_progress' | 'done' | 'failed' | 'rejected';
 
 export type PartnerOrderStatus =
-  | 'paid'
-  | 'refund_requested'
-  | 'partially_refunded'
-  | 'refunded'
-  | 'disputed';
+  'paid' | 'refund_requested' | 'partially_refunded' | 'refunded' | 'disputed';
 
 /** Pedido na página do evento (p11, p12): só o que o parceiro precisa, sem e-mail nem documento. */
 export interface PartnerEventOrderView {
   id: string;
-  /** Código curto mostrado ao parceiro e ao comprador. */
+  /** Número da compra (AGENTS.md §9.6). */
   code: string;
   /** Nome do perfil público; `null` quando o comprador não tem. */
   buyerName: string | null;
@@ -147,7 +143,7 @@ export function buildEventOrderRows(input: EventOrderRowsInput): EventOrderRow[]
         buyerId: order.buyerId,
         view: {
           id: order.id,
-          code: order.id.slice(0, 6),
+          code: order.code,
           buyerName: null,
           promoterUsername: order.promoterId
             ? (input.promoters?.get(order.promoterId) ?? null)

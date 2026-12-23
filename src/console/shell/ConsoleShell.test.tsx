@@ -3,6 +3,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InMemoryAuditApi } from '../../domain/audit/adapters/inMemoryAuditApi';
+import type { InMemoryCaseworkApi } from '../../domain/casework/adapters/inMemoryCaseworkApi';
 import type { InMemoryStaffConsoleApi } from '../../domain/staff/adapters/inMemoryStaffConsoleApi';
 import type { InMemoryStaffSession } from '../../domain/staff/adapters/inMemoryStaffSession';
 import type { ConsoleMe } from '../../domain/staff/types/staffConsole';
@@ -14,6 +15,7 @@ const fakes = vi.hoisted(() => ({
   session: null as unknown as InMemoryStaffSession,
   api: null as unknown as InMemoryStaffConsoleApi,
   audit: null as unknown as InMemoryAuditApi,
+  casework: null as unknown as InMemoryCaseworkApi,
   toasts: [] as string[],
   reload: vi.fn(),
 }));
@@ -22,6 +24,7 @@ vi.mock('../../domain/staff/factory', () => ({
   getStaffConsoleApi: () => fakes.api,
 }));
 vi.mock('../../domain/audit/factory', () => ({ getAuditApi: () => fakes.audit }));
+vi.mock('../../domain/casework/factory', () => ({ getCaseworkApi: () => fakes.casework }));
 vi.mock('../../ui/lazy/loadChunk', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../ui/lazy/loadChunk')>()),
   reloadWithFreshHtml: () => fakes.reload(),
@@ -42,6 +45,11 @@ const { InMemoryStaffConsoleApi: Api } = await import(
 const { staffConsoleMe, staffGrantView, staffGroupView, staffMemberView, STAFF_FIXTURE_AT } =
   await import('../../domain/staff/adapters/inMemoryStaffFixtures');
 const { InMemoryAuditApi: Audit } = await import('../../domain/audit/adapters/inMemoryAuditApi');
+const { InMemoryCaseworkApi: Casework } = await import(
+  '../../domain/casework/adapters/inMemoryCaseworkApi'
+);
+const { caseSummary } = await import('../../domain/casework/adapters/inMemoryCaseworkFixtures');
+const { caseworkPages } = await import('../../domain/casework/components/caseworkPages');
 const { StaffSessionProvider } = await import('../../domain/staff');
 const { staffConsolePages } = await import('../../domain/staff/components/team/staffConsolePages');
 const { auditPages } = await import('../../domain/audit/components/auditPages');
@@ -128,6 +136,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     fakes.session.account = signedInStaffAccount();
     fakes.api = new Api();
     fakes.audit = new Audit();
+    fakes.casework = new Casework();
     fakes.toasts.length = 0;
     desktop(false);
   });
@@ -136,6 +145,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     await act(async () => {
       await staffConsolePages.closeAll();
       await auditPages.closeAll();
+      await caseworkPages.closeAll();
     });
     window.history.replaceState(null, '');
     useUIStore.setState({ confirmDialog: null });
@@ -246,6 +256,55 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     await renderAt('/');
     expect(await screen.findByText('Concessões para aprovar')).toBeInTheDocument();
     expect(screen.queryByText('Grupo sem quem cuida')).not.toBeInTheDocument();
+  });
+
+  it('D54: Casos com selo e prazo no Início, e o atendimento abre por cima da lista', async () => {
+    fakes.api.me = insideMe(['case.read', 'case.reply', 'record.read', 'audit.read.own']);
+    fakes.casework.lists = {
+      mine: [
+        [
+          caseSummary({ dueAt: '2099-12-10T21:00:00.000Z' }),
+          caseSummary({ id: 'case-2', dueAt: '2099-12-09T21:00:00.000Z' }),
+          // Esperando resposta não pede nada agora: fora do selo.
+          caseSummary({ id: 'case-3', state: 'waiting', waitingFor: 'requester' }),
+        ],
+      ],
+    };
+    await renderAt('/');
+    const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(await within(tools).findByRole('button', { name: 'Casos (2)' })).toBeInTheDocument();
+    expect(
+      within(tools)
+        .getAllByRole('button')
+        .map((button) => button.textContent)
+    ).toEqual(['Início', 'Casos2', 'Busca', 'Auditoria']);
+    const forYou = await screen.findByRole('list', { name: 'Para você' });
+    const row = within(forYou).getByRole('button', { name: /Casos com você/ });
+    expect(row).toHaveTextContent('Próximo prazo: 9 de dez.');
+    await click(row);
+    await waitFor(() => expect(path()).toBe('/casos'));
+    const [first] = await screen.findAllByRole('button', { name: /AT-4CVH-6P2F/ });
+    if (!first) throw new Error('lista de casos vazia');
+    await click(first);
+    await waitFor(() => expect(caseworkPages.getPages()).toEqual([{ view: 'case', id: 'case-1' }]));
+    await click(await screen.findByRole('button', { name: 'Voltar' }));
+    await waitFor(() => expect(caseworkPages.getPages()).toEqual([]));
+    expect(path()).toBe('/casos');
+  });
+
+  it('D54: a Operação técnica vê Casos pelos incidentes, mas não a Busca', async () => {
+    fakes.api.me = insideMe(['incident.manage']);
+    await renderAt('/');
+    const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(within(tools).getByRole('button', { name: 'Casos' })).toBeInTheDocument();
+    expect(within(tools).queryByRole('button', { name: 'Busca' })).not.toBeInTheDocument();
+  });
+
+  it('sem trabalho com casos, o console não pergunta por eles', async () => {
+    fakes.api.me = insideMe(['staff.read']);
+    await renderAt('/');
+    await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(fakes.casework.calls).toEqual([]);
   });
 
   it('D47: versão nova entra embaixo, fora das páginas, e Atualizar recarrega com o HTML novo', async () => {

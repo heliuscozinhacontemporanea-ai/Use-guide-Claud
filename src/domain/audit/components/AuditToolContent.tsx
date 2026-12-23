@@ -1,4 +1,4 @@
-import { Eye, KeyRound, LayoutGrid, SlidersHorizontal } from 'lucide-react';
+import { Eye, Inbox, KeyRound, LayoutGrid, SlidersHorizontal, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePagedData } from '../../../shared/hooks/usePagedData';
@@ -33,12 +33,14 @@ const SCOPE_PERMISSION: Record<AuditScope, string> = {
 };
 
 /**
- * Áreas com entradas na fase 0 (acesso, configuração e privacidade); as outras entram com as próprias
- * ferramentas. Em "Da área" o servidor já limita às áreas dos papéis da pessoa, então o filtro fica
+ * Áreas com entradas hoje (acesso, atendimento, operação técnica, configuração e privacidade); as outras
+ * entram com as próprias ferramentas. Em "Da área" o servidor já limita às áreas dos papéis da pessoa, então o filtro fica
  * só em "Todas".
  */
 const AREA_PILLS: ReadonlyArray<{ value: AuditArea; icon: typeof KeyRound }> = [
   { value: 'access', icon: KeyRound },
+  { value: 'support', icon: Inbox },
+  { value: 'ops', icon: Wrench },
   { value: 'config', icon: SlidersHorizontal },
   { value: 'privacy', icon: Eye },
 ];

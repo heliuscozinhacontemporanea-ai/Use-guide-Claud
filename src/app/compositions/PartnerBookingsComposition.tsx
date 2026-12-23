@@ -9,9 +9,7 @@ import {
 import { listPaymentAccountsUseCase, PaymentAccountNotice } from '../../domain/payment';
 
 type AccountState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'loaded'; readyItemIds: Set<string> };
+  { status: 'loading' } | { status: 'error' } | { status: 'loaded'; readyItemIds: Set<string> };
 
 /** Junta o gerenciador de reservas (bookings) e o onboarding financeiro (payment) na área do parceiro. */
 export function PartnerBookingsComposition({
@@ -85,13 +83,13 @@ export function PartnerBookingsComposition({
         ) : account.status === 'error' ? (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-surface border border-line"
+            className="flex flex-wrap items-center gap-3 p-3 rounded-control bg-surface border border-line"
           >
-            <p className="text-xs text-ink">{t('bookings.partner.accountStatusError')}</p>
+            <p className="text-meta text-ink">{t('bookings.partner.accountStatusError')}</p>
             <button
               type="button"
               onClick={loadStatus}
-              className="press min-h-11 px-4 rounded-xl border border-line text-xs font-bold text-ink hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-teal-400/50"
+              className="press min-h-11 px-4 rounded-control border border-line text-control font-semibold text-ink hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-teal-400/50"
             >
               {t('bookings.partner.retry')}
             </button>

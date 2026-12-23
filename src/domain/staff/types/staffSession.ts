@@ -14,8 +14,7 @@ export interface StaffAccount {
 }
 
 export type StaffSignInResult =
-  | { status: 'signedIn' }
-  | { status: 'secondFactor'; method: SecondFactorMethod };
+  { status: 'signedIn' } | { status: 'secondFactor'; method: SecondFactorMethod };
 
 /** Link de e-mail da equipe aberto na página de ação do console (`/conta/acao`), como veio no endereço. */
 export interface StaffActionLink {
@@ -34,8 +33,7 @@ export interface StaffSignInIntent {
 }
 
 export type AuthenticatorSetup =
-  | { method: 'totp'; qrCodeUrl: string; secretKey: string }
-  | { method: 'sms' };
+  { method: 'totp'; qrCodeUrl: string; secretKey: string } | { method: 'sms' };
 
 /** Erro de entrada com `code` estável; a tela traduz por `errors:<CODE>` (§10.2, §12.5). */
 export class StaffSessionError extends Error {

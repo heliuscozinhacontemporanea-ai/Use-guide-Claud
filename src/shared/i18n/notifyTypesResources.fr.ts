@@ -54,6 +54,34 @@ export const notifyTypesFr: NotificationTypeTexts = {
     body: 'Le billet pour {{event}} est revenu dans votre portefeuille.',
     bodyGeneric: 'Un billet est revenu dans votre portefeuille.',
   },
+  ticket_return_requested: {
+    title: 'On vous demande de rendre un billet',
+    body: "La personne qui a acheté le billet pour {{event}} dit qu'il a été envoyé à la mauvaise personne. Rendez-le ou répondez avant le {{due}}.",
+    bodyGeneric:
+      'La personne qui a acheté un billet que vous avez reçu demande à le récupérer. Rendez-le ou répondez avant le {{due}}.',
+  },
+  ticket_returned_by_team: {
+    title: 'Le billet a quitté votre compte',
+    body: "Le billet pour {{event}} est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
+    bodyGeneric: "Un billet est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
+  },
+  case_reply: {
+    title: "L'assistance a répondu",
+    body: 'Vous avez une réponse au sujet de {{event}}. Touchez pour la lire.',
+    bodyGeneric: "Vous avez une réponse de l'assistance. Touchez pour la lire.",
+  },
+  purchase_refunded_app_failure: {
+    title: 'Nous avons tout remboursé',
+    body: "Nous avons eu un problème avec {{event}} et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+    bodyGeneric:
+      "Nous avons eu un problème et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+  },
+  sale_refunded_app_failure: {
+    title: "Vente annulée à cause d'un problème de l'app",
+    body: "Un achat pour {{event}} a été remboursé à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+    bodyGeneric:
+      "Une vente a été remboursée à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+  },
   ticket_link_accepted: {
     title: 'Billet remis',
     body: '{{username}} a reçu le billet que vous avez envoyé.',
@@ -77,7 +105,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} est arrivé',
     titleGeneric: 'Votre guide est arrivé',
-    body: 'On vous attend au point de rendez-vous. Montrez votre code.',
+    body: 'On vous attend au point de rendez-vous. Montrez le code de sécurité.',
   },
   booking_no_show_marked: {
     title: 'Absence enregistrée',
@@ -224,7 +252,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Réservation confirmée',
-    body: '{{offer}}, {{date}}. Votre code apparaît le jour même.',
+    body: '{{offer}}, {{date}}. Le code de sécurité apparaît le jour même.',
   },
   purchase_expired: {
     title: 'Achat non finalisé',
@@ -232,9 +260,15 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Le paiement n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',
   },
+  purchase_late_refund: {
+    title: 'Le paiement est arrivé après le délai',
+    body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
+    bodyGeneric:
+      'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
+  },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
-    body: '{{event}}, {{date}}. Le code du billet apparaît à partir de minuit.',
+    body: '{{event}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',
   },
   ticket_reminder_soon: {
     title: 'Ça commence bientôt',
@@ -242,11 +276,11 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Votre réservation, c’est demain',
-    body: '{{offer}}, {{date}}. Votre code apparaît à partir de minuit.',
+    body: '{{offer}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',
   },
   booking_reminder_soon: {
     title: 'C’est bientôt',
-    body: '{{offer}} commence dans moins de 2 heures. Votre code est dans Réservations.',
+    body: '{{offer}} commence dans moins de 2 heures. Le code de sécurité est dans Réservations.',
   },
   review_request: {
     title: 'C’était comment ?',

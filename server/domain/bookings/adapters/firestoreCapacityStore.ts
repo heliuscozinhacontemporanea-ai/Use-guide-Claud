@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Transaction } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import { drawPublicCode } from '../../../infrastructure/firebase/publicCodes';
 import { BookingPersistenceMapper, SlotPersistenceMapper } from '../dtos/bookingPersistenceMappers';
 import { BookingDomainError } from '../errors/bookingDomainError';
 import {
@@ -9,6 +10,8 @@ import {
   type BookingCancellation,
   type BookingParticipant,
   canTransitionBooking,
+  type NewBooking,
+  wasBookingPaid,
 } from '../types/bookingTypes';
 import {
   canHoldAgain,
@@ -43,10 +46,10 @@ async function readSlotOrNull(
 /** Vagas dos horários e veículos dos dias: reservar, confirmar e devolver, sempre em transação. */
 export class FirestoreCapacityStore {
   async reserveCapacityAndCreateBooking(
-    booking: Booking,
+    draft: NewBooking,
     participants: BookingParticipant[]
   ): Promise<Booking> {
-    const bookingRef = adminDb.collection(BOOKINGS).doc(booking.id);
+    const bookingRef = adminDb.collection(BOOKINGS).doc(draft.id);
     return adminDb.runTransaction(async (tx) => {
       const existingSnapshot = await tx.get(bookingRef);
       if (existingSnapshot.exists) {
@@ -55,9 +58,12 @@ export class FirestoreCapacityStore {
           existingSnapshot.data() ?? {}
         );
       }
+      const number = await drawPublicCode(tx);
+      const booking: Booking = { ...draft, code: number.code };
       const created = booking.fleet
         ? await this.holdFleet(tx, booking)
         : await this.holdSlot(tx, booking);
+      number.claim('booking', created.id, created.createdAt);
       tx.set(bookingRef, BookingPersistenceMapper.toPersistence(created));
       participants.forEach((participant, index) => {
         tx.set(adminDb.collection(PARTICIPANTS).doc(`${created.id}_${index}`), {
@@ -117,13 +123,10 @@ export class FirestoreCapacityStore {
     return { ...booking, slotId: result.slot.id };
   }
 
-  async confirmBookingAndCommitCapacity(
-    bookingId: string,
-    paymentIntentId: string
-  ): Promise<Booking> {
+  async confirmBookingAndCommitCapacity(bookingId: string): Promise<Booking> {
     return adminDb.runTransaction(async (tx) => {
       const booking = await readBooking(tx, bookingId);
-      if (booking.status === 'confirmed') return booking;
+      if (wasBookingPaid(booking)) return booking;
       const slot = await readSlot(tx, booking.slotId);
       const day = booking.fleet ? await readFleetDay(tx, booking.fleet.dayId) : null;
       const slotRef = adminDb.collection(SLOTS).doc(slot.id);
@@ -163,7 +166,6 @@ export class FirestoreCapacityStore {
         ...booking,
         status: 'confirmed',
         expiresAt: null,
-        paymentIntentId,
         updatedAt: nowIso(),
       };
       tx.set(

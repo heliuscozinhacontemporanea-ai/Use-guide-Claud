@@ -4,9 +4,7 @@ import { reportHandledError } from '../../../../shared/infrastructure/errorRepor
 import { getStripe } from '../stripeLoader';
 
 export type StripeLoad =
-  | { status: 'loading' }
-  | { status: 'ready'; stripe: Stripe }
-  | { status: 'failed' };
+  { status: 'loading' } | { status: 'ready'; stripe: Stripe } | { status: 'failed' };
 
 class StripeLoadError extends Error {
   constructor() {

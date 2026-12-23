@@ -194,7 +194,7 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
   supportLead: role(
     'supportLead',
     3,
-    [...SUPPORT_1, 'case.reopen', ...LEAD_CASES, ...LEAD_COMMON],
+    [...SUPPORT_1, 'case.reopen', 'ticket.returnManually', ...LEAD_CASES, ...LEAD_COMMON],
     {
       proposer: 'accessAdmin',
       approver: 'owner',

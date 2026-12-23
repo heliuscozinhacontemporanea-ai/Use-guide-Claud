@@ -44,6 +44,7 @@ function slot(id: string, offerId: string, startsAt: string): AvailabilitySlot {
 function booking(id: string, offerId: string, slotId: string, startsAt: string): Booking {
   return {
     id,
+    code: 'UG-7K4M-9XWR',
     offerId,
     slotId,
     guideItemId: 'item-1',

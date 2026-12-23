@@ -14,13 +14,7 @@ export interface FeaturedListings {
 export const NO_FEATURED: FeaturedListings = { pools: {}, slots: 0 };
 
 export type FeaturedListKey =
-  | 'hotel'
-  | 'restaurant'
-  | 'tour'
-  | 'sight'
-  | 'transfer'
-  | 'rental'
-  | 'events';
+  'hotel' | 'restaurant' | 'tour' | 'sight' | 'transfer' | 'rental' | 'events';
 
 const LIST_BY_CATEGORY: Partial<Record<GuideItem['category'], FeaturedListKey>> = {
   hotel: 'hotel',

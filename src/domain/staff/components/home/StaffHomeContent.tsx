@@ -21,9 +21,9 @@ import { formatStaffDeadline } from '../../utils/formatStaffDeadline';
 import { staffCan } from '../../utils/staffCan';
 import { reviewCounts, reviewEndsWhen } from '../../utils/staffReviewText';
 import { joinStaffList } from '../../utils/staffText';
-import { StaffSection } from '../layout/StaffSection';
+import { ConsoleSection } from '../../../../ui/console/ConsoleSection';
 import { groupsWithoutOwner } from '../team/groups/staffGroupFacts';
-import { StaffCountBadge } from '../team/StaffCountBadge';
+import { CountBadge } from '../../../../ui/console/CountBadge';
 import { openStaffConsolePage } from '../team/staffConsolePages';
 import { StaffAccessCard } from './StaffAccessCard';
 import { StaffHomeEmpty } from './StaffHomeEmpty';
@@ -41,32 +41,41 @@ export function StaffHomeContent({
   me,
   wide,
   onOpenAccount,
+  casework,
 }: {
   me: ConsoleMe;
   wide: boolean;
   onOpenAccount: () => void;
+  /** Linha dos casos com a pessoa, montada pela casca; sem ela, a lista fica só com a equipe. */
+  casework?: ReactNode;
 }) {
   const { t } = useTranslation();
   const team = staffCan(me, 'staff.read');
   return (
     <div className={cn(wide && 'grid grid-cols-2 gap-x-8')}>
-      <StaffSection title={t('home.forYou')} className={cn(wide && 'mt-0')}>
-        {team ? <ForYou me={me} /> : <StaffHomeEmpty />}
-      </StaffSection>
+      <ConsoleSection title={t('home.forYou')} className={cn(wide && 'mt-0')}>
+        {team ? (
+          <ForYou me={me} casework={casework} />
+        ) : casework ? (
+          <ListCard label={t('home.forYou')}>{casework}</ListCard>
+        ) : (
+          <StaffHomeEmpty />
+        )}
+      </ConsoleSection>
       {team ? (
-        <StaffSection title={t('home.team')} className={cn(wide && 'mt-0')}>
+        <ConsoleSection title={t('home.team')} className={cn(wide && 'mt-0')}>
           <TeamTiles me={me} />
-        </StaffSection>
+        </ConsoleSection>
       ) : (
-        <StaffSection title={t('home.access')} className={cn(wide && 'mt-0')}>
+        <ConsoleSection title={t('home.access')} className={cn(wide && 'mt-0')}>
           <StaffAccessCard me={me} onOpen={onOpenAccount} />
-        </StaffSection>
+        </ConsoleSection>
       )}
     </div>
   );
 }
 
-function ForYou({ me }: { me: ConsoleMe }) {
+function ForYou({ me, casework }: { me: ConsoleMe; casework?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const nameOf = useStaffNames(me);
@@ -101,6 +110,7 @@ function ForYou({ me }: { me: ConsoleMe }) {
   const [onlyOnboarding] = onboarding;
   const reviewOpen = Boolean(review?.cycle && reviewCounts(review.items).left > 0);
   if (
+    !casework &&
     ownerless.length === 0 &&
     !reviewOpen &&
     grants.length === 0 &&
@@ -112,6 +122,7 @@ function ForYou({ me }: { me: ConsoleMe }) {
 
   return (
     <ListCard label={t('home.forYou')}>
+      {casework}
       {ownerless.length > 0 && <OwnerlessRow groups={ownerless} />}
       {review && reviewOpen && <ReviewRow review={review} />}
       {grants.length > 0 && (
@@ -119,7 +130,7 @@ function ForYou({ me }: { me: ConsoleMe }) {
           leading={<CardRowIcon icon={ClipboardCheck} />}
           title={t('home.grantsToApprove')}
           sub={grantsLine(grants, nameOf, t)}
-          aside={<StaffCountBadge count={grants.length} />}
+          aside={<CountBadge count={grants.length} />}
           onClick={() => openStaffConsolePage({ view: 'grants', tab: 'forYou' })}
         />
       )}
@@ -166,7 +177,7 @@ function OwnerlessRow({ groups }: { groups: StaffGroupView[] }) {
           i18n.language
         ),
       })}
-      aside={<StaffCountBadge count={groups.length} />}
+      aside={<CountBadge count={groups.length} />}
       onClick={() =>
         groups.length === 1 && only
           ? openStaffConsolePage({ view: 'group', groupId: only.id })
@@ -203,7 +214,7 @@ function ReviewRow({ review }: { review: StaffReviewView }) {
           components={{ warn: when.urgent ? <UrgentText /> : <span /> }}
         />
       }
-      aside={<StaffCountBadge count={left} />}
+      aside={<CountBadge count={left} />}
       onClick={() => openStaffConsolePage({ view: 'review' })}
     />
   );

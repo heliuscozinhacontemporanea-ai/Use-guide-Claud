@@ -29,6 +29,7 @@ function offer(id: string, overrides: Partial<BookableOffer> = {}): BookableOffe
 function booking(id: string, offerId: string, status: BookingStatus): Booking {
   return {
     id,
+    code: 'UG-7K4M-9XWR',
     offerId,
     slotId: 'slot-1',
     guideItemId: 'item-1',

@@ -79,11 +79,13 @@ export interface TicketOrderSalesPolicySnapshot {
   cancellationPolicy: EventCancellationPolicy;
   serviceFeeMode: 'pass_to_buyer' | 'absorb';
   allowTicketTransfer: boolean;
-  ticketTransferCutoffHours: number;
 }
 
 export interface TicketOrder {
   id: string;
+  /** Número da compra (§9.6), o único mostrado às pessoas. */
+  code: string;
+  ticketCount: number;
   buyerId: string;
   eventListingId: string;
   occurrenceId: string;
@@ -102,11 +104,7 @@ export interface TicketOrder {
   paymentTransferId?: string;
   promoCodeId?: string;
   /** Só para o admin: o parceiro não recebe os dados pessoais do comprador (§7.9). */
-  buyerSnapshot?: {
-    name: string;
-    email: string;
-    document?: string;
-  };
+  buyerSnapshot?: { name: string };
   eventSnapshot?: {
     title: string;
     startsAt: string;
@@ -148,12 +146,18 @@ export interface TicketOrderItem {
 export interface Ticket {
   id: string;
   orderId: string;
+  /** Número da compra e posição nela (`UG-7K4M-9XWR-2`), AGENTS.md §9.6. */
+  purchaseCode: string;
+  position: number;
+  /** Quantos ingressos a compra tem ("Ingresso 2 de 3"). */
+  purchaseSize: number;
+  /** Até quando dá para transferir ou devolver (D54); vem na carteira. */
+  transferUntil?: string | null;
   eventListingId: string;
   occurrenceId: string;
   ticketTypeId: string;
   ownerUserId: string;
   holderName: string;
-  holderEmail: string;
   qrTokenHash: string;
   qrVersion: number;
   /** O titular já usou "Problema com o QR Code?" (só uma vez por ingresso, D21). */
@@ -189,6 +193,8 @@ export interface Ticket {
 export interface EventCheckIn {
   id: string;
   ticketId: string;
+  /** Número do ingresso (§9.6). */
+  ticketCode: string;
   occurrenceId: string;
   eventListingId: string;
   checkedInBy: string;

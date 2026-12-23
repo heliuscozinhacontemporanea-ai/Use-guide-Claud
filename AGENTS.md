@@ -608,6 +608,12 @@ Passeios, aluguéis, translados e entradas de atrações privadas compartilham o
 * Páginas de item DEVEM emitir **JSON-LD schema.org** adequado: `Restaurant`, `LodgingBusiness`, `TouristAttraction`, `TouristTrip`, `Event` (com `Offer`), `AggregateRating`/`Review`.
 * `sitemap.xml` DEVE ser gerado a partir do catálogo publicado, não mantido à mão.
 
+### 9.6. Número da compra
+
+* Toda venda (pedido de ingresso, inclusive gratuito, reserva e plano) e toda cortesia nascem com um número `UG-XXXX-XXXX`, e todo atendimento com um protocolo `AT-XXXX-XXXX`: 8 caracteres sorteados de `23456789CDFHJKMNPQRTVWXY`, únicos, gravados e permanentes. Ingresso e entrada de atração acrescentam a posição na compra (`-1`, `-2`).
+* É o único identificador de compra mostrado a pessoas. O ID interno NÃO DEVE aparecer em tela, mensagem ou e-mail.
+* O número identifica e não autoriza: NÃO DEVE abrir, alterar ou revelar nada sem login e posse, ou permissão da equipe com registro na Auditoria. Nunca substitui o QR nem o código de segurança.
+
 ---
 
 ## 10. Contratos de API, Erros e Observabilidade
@@ -795,6 +801,8 @@ Em qualquer edição: remover comentários "o quê", blocos `@file` e histórico
   4. alterar contrato de API pública ou comportamento visível ao usuário;
   5. for irreversível ou difícil de desfazer (exclusão de dados, deploy, rotação de chaves).
 * Para escolhas reversíveis e locais (nome de variável, divisão de arquivo, ordem de imports), o agente DEVE seguir o padrão existente sem perguntar e registrar a escolha no resumo da entrega.
+* Toda proposta de funcionalidade, tela, texto ou regra DEVE ser avaliada por três olhares, comprador, parceiro e dono do produto, dizendo para cada um o que melhora, o que pode dar errado e como isso é tratado. Olhar não afetado é dito em uma linha.
+* Todo fluxo novo ou alterado DEVE ter o fluxograma em `docs/arquitetura/fluxogramas/` (branch `claude/agents/documentacao`) criado ou atualizado na mesma tarefa.
 
 ---
 

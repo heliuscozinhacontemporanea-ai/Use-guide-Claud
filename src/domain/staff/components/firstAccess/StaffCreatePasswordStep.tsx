@@ -11,10 +11,10 @@ import { createStaffPasswordUseCase } from '../../application/usecases/createSta
 import { sendStaffEmailVerificationUseCase } from '../../application/usecases/sendStaffEmailVerificationUseCase';
 import { useStaffSession } from '../../context/StaffSessionContext';
 import { type StaffPasswordForm, staffPasswordSchema } from '../../schemas/staffAccessSchemas';
-import { StaffFormError } from '../fields/StaffFormError';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
 import { StaffPasswordRules } from '../fields/StaffPasswordRules';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffStepCaption } from './StaffStepCaption';
 
 const FORM_ID = 'staff-password-form';
@@ -67,7 +67,7 @@ export function StaffCreatePasswordStep({
   }, clearError);
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="submit"
@@ -100,7 +100,7 @@ export function StaffCreatePasswordStep({
         />
       </form>
       <StaffPasswordRules password={password} workEmail={workEmail} />
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

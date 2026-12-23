@@ -40,7 +40,13 @@ const tokens: InviteTokenPort = {
 
 function actorOf(store: InMemoryStaffStore, uid: string): StaffActor {
   const member = store.members.get(uid) as StaffMember;
-  return { member, permissions: staffPermissionsOf(member, NOW), recentSecondFactor: false };
+  return {
+    member,
+    permissions: staffPermissionsOf(member, NOW),
+    recentSecondFactor: false,
+    roleIds: [],
+    secondFactorForMoney: false,
+  };
 }
 
 describe('StaffInviteService', () => {

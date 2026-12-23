@@ -17,6 +17,8 @@ export const ticketErrorsPtBR = {
   TICKET_LIMIT_REACHED:
     'A quantidade passa do limite por pessoa nesta data, contando os ingressos que você já tem.',
   ORDER_EXPIRED: 'O tempo para pagar acabou. Escolha os ingressos de novo.',
+  LATE_PAYMENT_REJECTED: 'O pagamento chegou depois do prazo e será devolvido.',
+  PAYMENT_MISMATCH: 'Este pagamento não é deste pedido e será devolvido.',
   ORDER_CANCELED: 'Este pedido foi cancelado. Faça um novo pedido.',
   ORGANIZER_NOT_SELLING: 'Este organizador não está vendendo ingressos agora.',
   ORGANIZER_NOT_VERIFIED: 'Este organizador ainda não está liberado para vender ingressos.',

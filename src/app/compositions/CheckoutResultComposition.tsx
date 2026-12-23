@@ -1,12 +1,20 @@
-import { Clock, SearchX } from 'lucide-react';
+import { Clock, LogIn, SearchX } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { BookingResultView } from '../../domain/bookings';
-import { CheckoutResultView } from '../../domain/ticketing';
+import { useAuthContext } from '../../domain/auth';
+import { BookingPaymentOutcome } from '../../domain/bookings';
+import { TicketPaymentOutcome } from '../../domain/ticketing';
 import { BOTTOM_NAV_CLEARANCE } from '../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
+import { useUI } from '../../shared/stores/useUIStore';
 import { MessagePage } from '../../ui/components/MessagePage';
-import { menuParamFor } from '../menu/menuViews';
+import {
+  type PurchaseOutcomeActions,
+  PurchaseOutcomeCard,
+} from '../../ui/components/purchases/PurchaseOutcomeCard';
+import { type MenuView, menuParamFor } from '../menu/menuViews';
+import { renderBookingPayment } from './renderBookingPayment';
 
 /** Retorno do Stripe (`return_url`) quando o método de pagamento exige redirecionamento. */
 export function CheckoutResultComposition() {
@@ -44,12 +52,32 @@ export function CheckoutResultComposition() {
     );
   }
 
+  const openMenu = (view: MenuView, replace = false) =>
+    goTo('explore', `?menu=${menuParamFor(view)}`, { replace });
+  const openItem = (itemId: string, type: 'event' | 'item') =>
+    goTo(
+      type === 'event' ? 'events' : 'explore',
+      `?item=${encodeURIComponent(itemId)}&type=${type}`
+    );
+  const actionsFor = (type: 'event' | 'item'): PurchaseOutcomeActions => ({
+    viewPurchase: () => openMenu(type === 'event' ? 'tickets' : 'bookings'),
+    viewPurchases: (options) => openMenu('purchases', options?.leaving),
+    openListing: (itemId) => openItem(itemId, type),
+    chooseAgain: (itemId) => openItem(itemId, type),
+    secondary: { label: t('pages.backHome'), onAction: () => goTo('explore') },
+  });
+
   if (bookingId) {
     return (
-      <BookingResultView
-        bookingId={bookingId}
-        onViewMyBookings={() => goTo('explore', `?menu=${menuParamFor('bookings')}`)}
-      />
+      <SignedInResult copy="booking" actions={actionsFor('item')}>
+        <BookingPaymentOutcome
+          key={bookingId}
+          bookingId={bookingId}
+          heading="h1"
+          actions={actionsFor('item')}
+          renderPaymentElement={renderBookingPayment}
+        />
+      </SignedInResult>
     );
   }
 
@@ -66,13 +94,60 @@ export function CheckoutResultComposition() {
   }
 
   return (
-    <div className="px-4" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
-      <CheckoutResultView
+    <SignedInResult copy="tickets" actions={actionsFor('event')}>
+      <TicketPaymentOutcome
+        key={orderId}
         orderId={orderId}
-        paymentIntentId={paymentIntentId}
-        onBackHome={() => goTo('explore')}
-        onNavigateToWallet={() => goTo('explore', `?menu=${menuParamFor('tickets')}`)}
+        returnedPaymentIntentId={paymentIntentId}
+        heading="h1"
+        actions={actionsFor('event')}
       />
+    </SignedInResult>
+  );
+}
+
+/** A página abre do zero ao voltar do banco: a consulta espera o login do aparelho ser lido. */
+function SignedInResult({
+  copy,
+  actions,
+  children,
+}: {
+  copy: 'tickets' | 'booking';
+  actions: PurchaseOutcomeActions;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { user, loading } = useAuthContext();
+  const { openLoginModal } = useUI();
+
+  if (!loading && !user) {
+    return (
+      <MessagePage
+        icon={LogIn}
+        title={t('purchaseOutcome.signIn.title')}
+        description={t('purchaseOutcome.signIn.text')}
+        actionLabel={t('pages.signIn')}
+        onAction={openLoginModal}
+        secondary={actions.secondary}
+      />
+    );
+  }
+
+  return (
+    <div className="px-4 pt-16 max-w-lg mx-auto" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
+      {user ? (
+        children
+      ) : (
+        <PurchaseOutcomeCard
+          step="confirming"
+          copy={copy}
+          status={null}
+          actions={actions}
+          heading="h1"
+          onReload={() => undefined}
+          onRetryPayment={() => undefined}
+        />
+      )}
     </div>
   );
 }

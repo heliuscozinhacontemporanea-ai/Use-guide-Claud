@@ -6,6 +6,7 @@ import { buildEventOrderRows, buildEventSales } from './buildEventSales';
 function order(id: string, overrides: Partial<TicketOrder> = {}): TicketOrder {
   return {
     id,
+    code: `UG-${id}`,
     buyerId: `buyer-${id}`,
     eventListingId: 'ev1',
     occurrenceId: 'occ1',
@@ -26,7 +27,6 @@ function ticket(orderId: string, status: Ticket['status'] = 'issued'): Ticket {
     orderId,
     status,
     ticketTypeSnapshot: { name: 'Pista', kind: 'paid', unitPriceMinor: 10000 },
-    holderEmail: 'segredo@exemplo.com',
   } as unknown as Ticket;
 }
 
@@ -86,9 +86,9 @@ describe('buildEventSales', () => {
     });
 
     expect(result.orders.map((row) => [row.code, row.status])).toEqual([
-      ['ccc', 'refunded'],
-      ['bb', 'refund_requested'],
-      ['a', 'paid'],
+      ['UG-ccc', 'refunded'],
+      ['UG-bb', 'refund_requested'],
+      ['UG-a', 'paid'],
     ]);
     expect(result.buyers).toEqual(['buyer-ccc', 'buyer-bb', 'buyer-a']);
     expect(result.orders[2]).toMatchObject({

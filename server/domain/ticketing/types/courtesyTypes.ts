@@ -16,6 +16,8 @@ export interface CourtesyGuest {
 
 export interface EventCourtesy {
   id: string;
+  /** Número da cortesia: o convidado também pode pedir ajuda (§9.6). */
+  code: string;
   eventListingId: string;
   occurrenceId: string;
   invitedBy: string;
@@ -36,7 +38,6 @@ export interface EventCourtesy {
 /** Dados do ingresso emitido junto da cortesia; o hash do QR vem do serviço. */
 export interface CourtesyTicketDraft {
   holderName: string;
-  holderEmail: string;
   qrTokenHash: string;
   eventSnapshot: {
     title: string;

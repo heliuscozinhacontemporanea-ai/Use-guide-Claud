@@ -1,10 +1,10 @@
+import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { BookingsApiPort } from '../ports/bookingsApiPort';
 import type {
   ArrivalLocation,
   ArrivalResponse,
   BookingContactView,
-  BookingDetails,
   BookingSummary,
   CancelBookingResponse,
   CheckInCodeView,
@@ -170,8 +170,17 @@ export class HttpBookingsAdapter implements BookingsApiPort {
     return call('/api/bookings', json('POST', payload));
   }
 
-  async getBooking(bookingId: string): Promise<BookingDetails> {
-    return call(`/api/bookings/${encodeURIComponent(bookingId)}`);
+  async getPaymentStatus(bookingId: string): Promise<PurchasePaymentStatus> {
+    return (await call<{ data: PurchasePaymentStatus }>(`${bookingPath(bookingId)}/payment-status`))
+      .data;
+  }
+
+  async resumePayment(bookingId: string): Promise<CreateBookingResponse> {
+    return call(`${bookingPath(bookingId)}/payment-intent`, json('POST', {}));
+  }
+
+  async expireBooking(bookingId: string): Promise<void> {
+    await call(`${bookingPath(bookingId)}/expire`, json('POST', {}));
   }
 
   async listMyBookings(cursor?: string | null): Promise<Page<BookingSummary>> {

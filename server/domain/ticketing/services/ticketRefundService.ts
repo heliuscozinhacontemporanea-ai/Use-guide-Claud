@@ -137,6 +137,11 @@ export class TicketRefundService {
     return { refund, isReplay, order };
   }
 
+  async listForOrder(orderId: string): Promise<Refund[]> {
+    const refunds = await this.port.listRefundsByOrderId(orderId);
+    return [...refunds].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
   /** Ingresso avulso (só organizador ou admin): o que foi pago por ele, com a parte da taxa de serviço. */
   private async ticketRefund(order: TicketOrder, ticketId: string): Promise<RefundAmount> {
     const ticket = await this.port.getTicketById(ticketId);

@@ -6,7 +6,7 @@ import { formatStaffShortDate } from '../../utils/staffDates';
 import { staffScopeText } from '../../utils/staffText';
 import { StaffInfoRow } from '../layout/StaffInfoRow';
 import { StaffNavRow } from '../layout/StaffNavRow';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { openStaffConsolePage } from '../team/staffConsolePages';
 
 /**
@@ -18,7 +18,7 @@ export function StaffAccountRolesPage({ me }: { me: ConsoleMe }) {
   const locale = i18n.language;
   const grants = me.member.grants;
   return (
-    <StaffPage>
+    <ConsoleScreen>
       <ListCard label={t('account.roles')}>
         {me.member.isOwner && <StaffInfoRow icon={KeyRound} title={t('ownerRole')} />}
         {!me.member.isOwner && grants.length === 0 && (
@@ -46,6 +46,6 @@ export function StaffAccountRolesPage({ me }: { me: ConsoleMe }) {
           );
         })}
       </ListCard>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

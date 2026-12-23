@@ -5,11 +5,7 @@ import { ConsoleAvatarButton } from './ConsoleAvatarButton';
 import { ConsoleToday } from './ConsoleToday';
 
 function BrandIcon({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-ink">
-      <Icon size={22} aria-hidden="true" />
-    </span>
-  );
+  return <Icon size={24} className="shrink-0 text-ink" aria-hidden="true" />;
 }
 
 /** Topo do Início no celular (IN0): a marca, o dia e você no canto. */
@@ -44,9 +40,9 @@ export function ConsoleToolHeader({
   description: string;
 }) {
   return (
-    <header className="flex items-center gap-3">
+    <header className="flex flex-wrap items-center gap-3">
       <BrandIcon icon={icon} />
-      <div className="min-w-0">
+      <div className="min-w-0 grow basis-40">
         <h1 className="font-display text-display font-bold tracking-tight text-ink break-words">
           {title}
         </h1>

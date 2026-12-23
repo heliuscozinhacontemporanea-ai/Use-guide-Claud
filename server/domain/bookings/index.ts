@@ -49,6 +49,7 @@ export {
 export { anonymizeBuyerBookingsUseCase } from './usecases/anonymizeBuyerBookingsUseCase';
 export { archiveOffersByOwnerUseCase } from './usecases/archiveOffersByOwnerUseCase';
 export { archiveOffersOfGuideItemUseCase } from './usecases/archiveOffersOfGuideItemUseCase';
+export { cancelBookingForAppFailureUseCase } from './usecases/cancelBookingForAppFailureUseCase';
 export { cancelBookingForCanceledSlotUseCase } from './usecases/cancelBookingForCanceledSlotUseCase';
 export { cancelPendingBookingUseCase } from './usecases/cancelPendingBookingUseCase';
 export { cancelSlotByPartnerUseCase } from './usecases/cancelSlotByPartnerUseCase';
@@ -63,6 +64,7 @@ export { createAvailabilitySlotsUseCase } from './usecases/createAvailabilitySlo
 export { createBookableOfferUseCase } from './usecases/createBookableOfferUseCase';
 export { createPendingBookingUseCase } from './usecases/createPendingBookingUseCase';
 export { eraseExpiredBookingContactsUseCase } from './usecases/eraseExpiredBookingContactsUseCase';
+export { expireOverdueBookingUseCase } from './usecases/expireOverdueBookingUseCase';
 export { expireOverdueBookingsUseCase } from './usecases/expireOverdueBookingsUseCase';
 export { getBookingCheckInCodeUseCase } from './usecases/getBookingCheckInCodeUseCase';
 export { getBookingForAbsenceReportUseCase } from './usecases/getBookingForAbsenceReportUseCase';
@@ -94,6 +96,7 @@ export { listSlotContactsUseCase } from './usecases/listSlotContactsUseCase';
 export { markBookingDisputedUseCase } from './usecases/markBookingDisputedUseCase';
 export { markBookingNoShowUseCase } from './usecases/markBookingNoShowUseCase';
 export { markBookingPaymentFailedUseCase } from './usecases/markBookingPaymentFailedUseCase';
+export { registerBookingPaymentUseCase } from './usecases/registerBookingPaymentUseCase';
 export { markBookingRefundedUseCase } from './usecases/markBookingRefundedUseCase';
 export { openBookingContactUseCase } from './usecases/openBookingContactUseCase';
 export { openFleetDaysUseCase } from './usecases/openFleetDaysUseCase';

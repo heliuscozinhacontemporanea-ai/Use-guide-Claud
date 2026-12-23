@@ -10,18 +10,28 @@ const ONBOARDING = /^(staff\.onboarding\.[a-zA-Z]+)\.v(\d+)$/;
 const GRANT = /^staff\.grant\.(propose|approve|reject|activate|revoke|keep|lapse)$/;
 
 /** Lista de motivos de cada ação (§7.10 A09); a mesma chave pode existir em mais de uma lista. */
-const REASON_GROUP: Record<string, string> = {
-  'staff.grant.propose': 'proposal',
-  'staff.grant.activate': 'proposal',
+const REASON_KEYS: Record<string, string> = {
+  'staff.grant.propose': 'reasons.proposal',
+  'staff.grant.activate': 'reasons.proposal',
   // O convite propõe o papel do grupo a uma pessoa nova (`newMember`).
-  'staff.invite.create': 'proposal',
-  'staff.grant.approve': 'approval',
-  'staff.grant.reject': 'rejection',
-  'staff.grant.revoke': 'revocation',
-  'staff.grant.keep': 'review',
-  'staff.grant.lapse': 'review',
-  'staff.member.offboard': 'offboarding',
-  'staff.invite.revoke': 'inviteRevocation',
+  'staff.invite.create': 'reasons.proposal',
+  'staff.grant.approve': 'reasons.approval',
+  'staff.grant.reject': 'reasons.rejection',
+  'staff.grant.revoke': 'reasons.revocation',
+  'staff.grant.keep': 'reasons.review',
+  'staff.grant.lapse': 'reasons.review',
+  'staff.member.offboard': 'reasons.offboarding',
+  'staff.invite.revoke': 'reasons.inviteRevocation',
+  'case.forward': 'casework.forwardReasons',
+  'case.reopen': 'casework.reopenReasons',
+  'case.return.ask': 'casework.returnReasons',
+  'case.return.manual': 'casework.manualReturnReasons',
+  'case.refund.request': 'casework.appFailureReasons',
+  'case.refund.appFailure': 'casework.appFailureReasons',
+  'case.contact': 'casework.channels',
+  // Com atendimento, o motivo é o protocolo dele, e aparece como veio.
+  'record.open': 'casework.recordReasons',
+  'record.open.blocked': 'reasons.recordBlocked',
 };
 
 /**
@@ -30,9 +40,9 @@ const REASON_GROUP: Record<string, string> = {
  */
 const GROUP_OWNER = 'staff.group.owner';
 function groupOwnerReasons(entry: AuditEntryView): string | undefined {
-  if (entry.flags.includes('onOffboard')) return 'offboarding';
+  if (entry.flags.includes('onOffboard')) return 'reasons.offboarding';
   if (entry.flags.includes('onRoleEnd') || entry.flags.includes('onReviewRemove')) {
-    return 'revocation';
+    return 'reasons.revocation';
   }
   return undefined;
 }
@@ -70,6 +80,13 @@ function onboardingTarget(entry: AuditEntryView, t: Translate): string | null {
     : text;
 }
 
+/** Atendimento e compra pelo número inteiro, que é público (§9.6); a busca, pelo tipo do dado (D54). */
+function caseworkTarget({ target }: AuditEntryView, t: Translate): string | null {
+  if (target.type === 'case' || target.type === 'purchase') return target.id;
+  if (target.type === 'search') return t(`auditSearch.${target.id}`, { defaultValue: target.id });
+  return null;
+}
+
 /** Pessoa do alvo quando não é quem agiu (a própria pessoa não se repete na linha). */
 function otherPerson(entry: AuditEntryView, t: Translate): string | null {
   const { target } = entry;
@@ -98,8 +115,8 @@ function groupOwnerTarget(entry: AuditEntryView, t: Translate): string | null {
  * própria pessoa ("Desligou · Elisa T."), o nome vem sem "para".
  */
 export function auditTargetLine(entry: AuditEntryView, t: Translate): string {
-  const onboarding = onboardingTarget(entry, t);
-  if (onboarding) return onboarding;
+  const own = caseworkTarget(entry, t) ?? onboardingTarget(entry, t);
+  if (own) return own;
   const owner = groupOwnerTarget(entry, t);
   if (owner) return owner;
   const person = otherPerson(entry, t);
@@ -113,8 +130,8 @@ export function auditTargetLine(entry: AuditEntryView, t: Translate): string {
 
 /** "Fábio L. → Atendimento 2": o alvo por extenso, na tabela (PC5) e na entrada (AU2). */
 export function auditTargetFull(entry: AuditEntryView, t: Translate): string {
-  const onboarding = onboardingTarget(entry, t);
-  if (onboarding) return onboarding;
+  const own = caseworkTarget(entry, t) ?? onboardingTarget(entry, t);
+  if (own) return own;
   const owner = groupOwnerTarget(entry, t);
   if (owner) return owner;
   const person = otherPerson(entry, t);
@@ -140,6 +157,11 @@ export function auditTargetId(entry: AuditEntryView, t: Translate): string {
  */
 export function auditTargetEntry(entry: AuditEntryView, t: Translate): string {
   const full = auditTargetFull(entry, t);
+  const casework = caseworkTarget(entry, t);
+  if (casework) {
+    const type = t(`auditTargetTypes.${entry.target.type}`, { defaultValue: entry.target.type });
+    return `${type} ${casework}`;
+  }
   if (entry.target.type === 'staffGroup' && full) return full;
   return [auditTargetId(entry, t), full].filter(Boolean).join(t('common.listSeparator'));
 }
@@ -169,11 +191,8 @@ export function auditActorRole(
 /** Motivo pela lista da ação; sem motivo, o traço. */
 export function auditReasonText(entry: AuditEntryView, t: Translate): string {
   if (!entry.reason) return t('common.none');
-  const group =
-    entry.action === GROUP_OWNER ? groupOwnerReasons(entry) : REASON_GROUP[entry.action];
-  return group
-    ? t(`reasons.${group}.${entry.reason}`, { defaultValue: entry.reason })
-    : entry.reason;
+  const group = entry.action === GROUP_OWNER ? groupOwnerReasons(entry) : REASON_KEYS[entry.action];
+  return group ? t(`${group}.${entry.reason}`, { defaultValue: entry.reason }) : entry.reason;
 }
 
 /** "10:31" hoje, "ontem" ou "3 de dez.": a hora curta da linha (AU1). */

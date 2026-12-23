@@ -12,12 +12,13 @@ vi.mock('../../../../shared/infrastructure/errorReporting/clientErrorReporter', 
   reportHandledError,
 }));
 
+const stripe = vi.hoisted(() => ({ confirmPayment: vi.fn() }));
 vi.mock('@stripe/react-stripe-js', () => ({
   Elements: ({ children }: { children: ReactNode }) => (
     <div data-testid="stripe-elements">{children}</div>
   ),
   PaymentElement: () => <div data-testid="payment-element" />,
-  useStripe: () => ({}),
+  useStripe: () => stripe,
   useElements: () => ({}),
 }));
 
@@ -84,5 +85,51 @@ describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => 
       'Le paiement n’a pas pu être chargé'
     );
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy();
+  });
+});
+
+describe('StripePaymentElement: envio do pagamento (D52)', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('pt-BR');
+    loader.isStripeConfigured = true;
+    loader.getStripe.mockReset().mockResolvedValue({});
+    stripe.confirmPayment.mockReset();
+  });
+
+  async function pay(result: unknown) {
+    stripe.confirmPayment.mockResolvedValue(result);
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+    render(
+      <StripePaymentElement
+        clientSecret="pi_secret"
+        orderId="o1"
+        holdKept
+        submitLabel="Pagar"
+        onSuccess={onSuccess}
+        onError={onError}
+      />
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Pagar' }));
+    await screen.findByRole('button', { name: 'Pagar' });
+    return { onSuccess, onError };
+  }
+
+  it('QR do Pix fechado sem pagar deixa o formulário aberto, sem dizer que enviou', async () => {
+    const { onSuccess, onError } = await pay({
+      paymentIntent: { id: 'pi_1', status: 'requires_action' },
+    });
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('pagamento aprovado ou em análise avisa a tela', async () => {
+    const paid = await pay({ paymentIntent: { id: 'pi_1', status: 'processing' } });
+    expect(paid.onSuccess).toHaveBeenCalledWith('pi_1');
+  });
+
+  it('recusa mostra o motivo do banco', async () => {
+    const { onError } = await pay({ error: { message: 'Cartão recusado' } });
+    expect(onError).toHaveBeenCalledWith('Cartão recusado');
   });
 });

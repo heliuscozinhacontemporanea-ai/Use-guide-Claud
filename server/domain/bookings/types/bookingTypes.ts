@@ -206,6 +206,8 @@ export interface BookingDeadline {
 
 export interface Booking {
   id: string;
+  /** Número da compra (§9.6), o único mostrado às pessoas. Quem grava a reserva sorteia. */
+  code: string;
   offerId: string;
   slotId: string;
   guideItemId: string;
@@ -274,6 +276,9 @@ export interface Booking {
   updatedAt: string;
 }
 
+/** Reserva ainda sem número: ele sai na mesma transação que ocupa a vaga. */
+export type NewBooking = Omit<Booking, 'code'>;
+
 /**
  * Pessoa de uma unidade, só quando a oferta pede nomes (entrada nominal, D20). O nome pode ser dado na
  * compra ou depois, e trocado uma vez até 24 h antes.
@@ -306,6 +311,12 @@ export const BOOKING_TRANSITIONS: Record<BookingStatus, readonly BookingStatus[]
   no_show: ['disputed'],
   disputed: ['confirmed', 'refunded'],
 };
+
+/** Já virou venda um dia, mesmo que depois tenha sido cancelada com reembolso. */
+export function wasBookingPaid(booking: Booking): boolean {
+  if (booking.status === 'canceled') return (booking.cancellation?.refundAmountMinor ?? 0) > 0;
+  return booking.status !== 'pending_payment' && booking.status !== 'expired';
+}
 
 export function canTransitionBooking(from: BookingStatus, to: BookingStatus): boolean {
   return BOOKING_TRANSITIONS[from].includes(to);

@@ -35,6 +35,7 @@ vi.mock('../../promotions', () => ({
   getPromoCodeForCheckoutUseCase: vi.fn(),
   reservePromoUseUseCase: vi.fn(),
   releasePromoUseUseCase: vi.fn().mockResolvedValue(undefined),
+  restorePromoUseUseCase: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { getEventListingByIdUseCase, getEventOccurrenceByIdUseCase } from '../../events';
@@ -126,7 +127,6 @@ describe('serviços de ticketing', () => {
         cancellationPolicy: 'flexible',
         serviceFeeMode: 'pass_to_buyer',
         allowTicketTransfer: true,
-        ticketTransferCutoffHours: 4,
       },
       entryType: 'pago',
       pricingMode: 'paid',
@@ -159,6 +159,7 @@ describe('serviços de ticketing', () => {
           paymentFeeMinor: input.paymentFeeMinor,
           serviceFeeMinor: input.serviceFeeMinor,
           totalMinor: input.totalMinor,
+          code: 'UG-7K4M-9XWR',
           buyerSnapshot: input.buyerSnapshot,
           salesPolicySnapshot: input.salesPolicySnapshot,
           idempotencyKey: input.idempotencyKey,
@@ -179,7 +180,8 @@ describe('serviços de ticketing', () => {
       listOrdersByOccurrenceId: vi.fn().mockResolvedValue([]),
       listOrdersByEventListingId: vi.fn().mockResolvedValue([]),
       listExpiredPendingOrders: vi.fn().mockResolvedValue([]),
-      updateOrderStatus: vi.fn(),
+      setOrderPaymentIntent: vi.fn().mockResolvedValue(undefined),
+      transitionOrderStatus: vi.fn(),
       getTicketById: vi.fn(),
       getTicketByQrTokenHash: vi.fn(),
       listTicketsByOrderId: vi.fn().mockResolvedValue([]),
@@ -228,38 +230,6 @@ describe('serviços de ticketing', () => {
       checkIn: new CheckInService(mockPort, mockQrTokenPort),
       reports: new TicketingReportService(mockPort),
     };
-  });
-
-  it('grava o meio de pagamento só na primeira confirmação do pedido', async () => {
-    const order = { id: 'ord-pm', buyerId: 'buyer-1', buyerSnapshot: { name: 'A', email: 'a@x' } };
-    vi.mocked(mockPort.getOrderById).mockResolvedValue(order as never);
-    vi.mocked(mockPort.listOrderItemsByOrderId).mockResolvedValue([]);
-    vi.mocked(mockPort.updateOrderStatus).mockResolvedValue({
-      ...order,
-      paymentMethod: 'pix',
-    } as never);
-    vi.mocked(mockPort.confirmOrderPaymentAndIssueTicketsAtomic).mockResolvedValueOnce({
-      order,
-      tickets: [],
-      alreadyPaid: false,
-    } as never);
-    const first = await services.orders.confirmTicketOrderPayment({
-      orderId: 'ord-pm',
-      paymentMethod: 'pix',
-    });
-    expect(mockPort.updateOrderStatus).toHaveBeenCalledWith('ord-pm', 'paid', {
-      paymentMethod: 'pix',
-    });
-    expect(first.order.paymentMethod).toBe('pix');
-
-    vi.mocked(mockPort.updateOrderStatus).mockClear();
-    vi.mocked(mockPort.confirmOrderPaymentAndIssueTicketsAtomic).mockResolvedValueOnce({
-      order,
-      tickets: [],
-      alreadyPaid: true,
-    } as never);
-    await services.orders.confirmTicketOrderPayment({ orderId: 'ord-pm', paymentMethod: 'card' });
-    expect(mockPort.updateOrderStatus).not.toHaveBeenCalled();
   });
 
   it('prevents changing priceMinor on a ticketType with existing sales or reservations', async () => {
@@ -319,7 +289,7 @@ describe('serviços de ticketing', () => {
         {
           occurrenceId: 'occ_1',
           items: [{ ticketTypeId: 'tt_1', quantity: 1 }],
-          buyer: { name: 'Maria', email: 'maria@example.com' },
+          buyer: { name: 'Maria' },
           idempotencyKey: 'idem_terms_old',
           acceptedTermsVersion: '2020-01-01',
         }
@@ -333,7 +303,7 @@ describe('serviços de ticketing', () => {
       {
         occurrenceId: 'occ_1',
         items: [{ ticketTypeId: 'tt_1', quantity: 2 }],
-        buyer: { name: 'Maria', email: 'maria@example.com' },
+        buyer: { name: 'Maria' },
         idempotencyKey: 'idem_12345678',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
       }
@@ -360,7 +330,7 @@ describe('serviços de ticketing', () => {
     const input = {
       occurrenceId: 'occ_1',
       items: [{ ticketTypeId: 'tt_1', quantity: 2 }],
-      buyer: { name: 'Maria', email: 'maria@example.com' },
+      buyer: { name: 'Maria' },
       promoCode: 'verao10',
       idempotencyKey: 'idem_promo_1',
       acceptedTermsVersion: BUYER_TERMS_VERSION,
@@ -392,6 +362,38 @@ describe('serviços de ticketing', () => {
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_1');
   });
 
+  it('a carteira diz até quando cada ingresso pode ser transferido (D54)', async () => {
+    const ticket = (id: string, over: object = {}) => ({
+      id,
+      occurrenceId: 'occ_1',
+      status: 'issued',
+      eventSnapshot: { startsAt: '2026-12-20T20:00:00.000Z' },
+      ...over,
+    });
+    vi.mocked(mockPort.listTicketsByOwnerUserId).mockResolvedValueOnce([
+      ticket('t1'),
+      ticket('t2'),
+      ticket('used', { status: 'checked_in' }),
+      ticket('past', {
+        occurrenceId: 'occ_0',
+        eventSnapshot: { startsAt: '2026-11-20T20:00:00.000Z' },
+      }),
+    ] as never);
+    vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValue({
+      startsAt: '2026-12-20T20:00:00.000Z',
+      salesEndsAt: '2026-12-20T19:00:00.000Z',
+    } as never);
+    const wallet = await services.orders.listUserTickets({ uid: 'buyer' } as never);
+    expect(wallet.map((item) => [item.id, item.transferUntil])).toEqual([
+      ['t1', '2026-12-20T19:00:00.000Z'],
+      ['t2', '2026-12-20T19:00:00.000Z'],
+      ['used', null],
+      ['past', null],
+    ]);
+    // Uma leitura por data, e nenhuma para o que já passou.
+    expect(getEventOccurrenceByIdUseCase).toHaveBeenCalledTimes(1);
+  });
+
   it('pedido que expira sem pagar devolve o uso do cupom', async () => {
     vi.mocked(mockPort.listExpiredPendingOrders).mockResolvedValue([{ id: 'o1' } as never]);
     vi.mocked(mockPort.expireOrderAndReleaseInventoryAtomic).mockResolvedValue({
@@ -411,8 +413,10 @@ describe('serviços de ticketing', () => {
       occurrenceId: 'occ_1',
       ticketTypeId: 'tt_1',
       ownerUserId: 'buyer_1',
+      purchaseCode: 'UG-7K4M-9XWR',
+      position: 1,
+      purchaseSize: 1,
       holderName: 'Maria',
-      holderEmail: 'maria@example.com',
       qrTokenHash: 'hash_123',
       qrVersion: 1,
       status: 'checked_in',
@@ -449,8 +453,10 @@ describe('serviços de ticketing', () => {
       occurrenceId: 'occ_1',
       ticketTypeId: 'tt_1',
       ownerUserId: 'buyer_1',
+      purchaseCode: 'UG-7K4M-9XWR',
+      position: 1,
+      purchaseSize: 1,
       holderName: 'Maria',
-      holderEmail: 'maria@example.com',
       qrTokenHash: 'hash_ref',
       qrVersion: 1,
       status: 'refunded',
@@ -476,7 +482,7 @@ describe('serviços de ticketing', () => {
       {
         occurrenceId: 'occ_1',
         items: [{ ticketTypeId: 'tt_free', quantity: 2 }],
-        buyer: { name: 'João', email: 'joao@example.com' },
+        buyer: { name: 'João' },
         idempotencyKey: 'idem_free_1',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
       }
@@ -515,7 +521,7 @@ describe('serviços de ticketing', () => {
         {
           occurrenceId: 'occ_1',
           items: [{ ticketTypeId: 'tt_b', quantity: 2 }],
-          buyer: { name: 'Pedro', email: 'pedro@example.com' },
+          buyer: { name: 'Pedro' },
           idempotencyKey: 'idem_cap_exceed',
           acceptedTermsVersion: BUYER_TERMS_VERSION,
         }
@@ -537,12 +543,13 @@ describe('serviços de ticketing', () => {
       paymentFeeMinor: 0,
       serviceFeeMinor: 0,
       totalMinor: 5000,
-      buyerSnapshot: { name: 'User B', email: 'b@example.com' },
+      code: 'UG-7K4M-9XWR',
+      ticketCount: 1,
+      buyerSnapshot: { name: 'User B' },
       salesPolicySnapshot: {
         cancellationPolicy: 'flexible',
         serviceFeeMode: 'pass_to_buyer',
         allowTicketTransfer: true,
-        ticketTransferCutoffHours: 4,
       },
       idempotencyKey: 'idem_b',
       createdAt: '2026-10-01T10:00:00.000Z',
@@ -589,8 +596,10 @@ describe('serviços de ticketing', () => {
       occurrenceId: 'occ_1',
       ticketTypeId: 'tt_1',
       ownerUserId: 'user_from',
+      purchaseCode: 'UG-7K4M-9XWR',
+      position: 1,
+      purchaseSize: 1,
       holderName: 'User From',
-      holderEmail: 'from@example.com',
       qrTokenHash: 'old_hash',
       qrVersion: 1,
       status: 'issued',
@@ -603,7 +612,6 @@ describe('serviços de ticketing', () => {
         ticketId: 'tkt_orig',
         fromUserId: 'user_from',
         toUserId: 'user_to',
-        recipientEmail: 'to@example.com',
         status: 'completed',
         expiresAt: '2026-10-06T00:00:00.000Z',
         createdAt: '2026-10-05T00:00:00.000Z',
@@ -616,8 +624,10 @@ describe('serviços de ticketing', () => {
         occurrenceId: 'occ_1',
         ticketTypeId: 'tt_1',
         ownerUserId: 'user_from',
+        purchaseCode: 'UG-7K4M-9XWR',
+        position: 1,
+        purchaseSize: 1,
         holderName: 'User From',
-        holderEmail: 'from@example.com',
         qrTokenHash: 'old_hash',
         qrVersion: 1,
         status: 'transferred',
@@ -630,8 +640,10 @@ describe('serviços de ticketing', () => {
         occurrenceId: 'occ_1',
         ticketTypeId: 'tt_1',
         ownerUserId: 'user_to',
+        purchaseCode: 'UG-7K4M-9XWR',
+        position: 1,
+        purchaseSize: 1,
         holderName: 'User To',
-        holderEmail: 'to@example.com',
         qrTokenHash: 'new_hash',
         qrVersion: 2,
         status: 'issued',
@@ -643,7 +655,6 @@ describe('serviços de ticketing', () => {
       { uid: 'user_from' },
       {
         ticketId: 'tkt_orig',
-        recipientEmail: 'to@example.com',
         recipientName: 'User To',
         toUserId: 'user_to',
       }
@@ -662,8 +673,10 @@ describe('serviços de ticketing', () => {
       occurrenceId: 'occ_1',
       ticketTypeId: 'tt_1',
       ownerUserId: 'user_to',
+      purchaseCode: 'UG-7K4M-9XWR',
+      position: 1,
+      purchaseSize: 1,
       holderName: 'User To',
-      holderEmail: 'to@example.com',
       qrTokenHash: 'h',
       qrVersion: 2,
       status: 'issued' as const,
@@ -672,8 +685,10 @@ describe('serviços de ticketing', () => {
     const order = {
       id: 'ord_1',
       buyerId: 'user_buyer',
-      buyerSnapshot: { name: 'Buyer', email: 'buyer@example.com' },
-      salesPolicySnapshot: { allowTicketTransfer: true, ticketTransferCutoffHours: 4 },
+      code: 'UG-7K4M-9XWR',
+      ticketCount: 1,
+      buyerSnapshot: { name: 'Buyer' },
+      salesPolicySnapshot: { allowTicketTransfer: true },
     };
     vi.mocked(mockPort.getTicketById).mockResolvedValue(received);
     vi.mocked(mockPort.getOrderById).mockResolvedValue(order as never);
@@ -685,7 +700,7 @@ describe('serviços de ticketing', () => {
     await expect(
       services.holders.transferTicket(
         { uid: 'user_to' },
-        { ticketId: 'tkt_recv', toUserId: 'user_x', recipientEmail: 'x@example.com' }
+        { ticketId: 'tkt_recv', toUserId: 'user_x' }
       )
     ).rejects.toMatchObject({ code: 'TRANSFER_ONLY_TO_BUYER' });
 
@@ -694,7 +709,7 @@ describe('serviços de ticketing', () => {
       { ticketId: 'tkt_recv', returnToBuyer: true }
     );
     expect(mockPort.transferTicketAtomic).toHaveBeenLastCalledWith(
-      expect.objectContaining({ toUserId: 'user_buyer', recipientEmail: 'buyer@example.com' })
+      expect.objectContaining({ toUserId: 'user_buyer' })
     );
     expect(vi.mocked(mockPort.transferTicketAtomic).mock.lastCall?.[0]).not.toHaveProperty(
       'receivedFrom'
@@ -709,8 +724,10 @@ describe('serviços de ticketing', () => {
       occurrenceId: 'occ_1',
       ticketTypeId: 'tt_1',
       ownerUserId: 'user_buyer',
+      purchaseCode: 'UG-7K4M-9XWR',
+      position: 1,
+      purchaseSize: 1,
       holderName: 'Buyer',
-      holderEmail: 'buyer@example.com',
       qrTokenHash: 'h',
       qrVersion: 1,
       status: 'issued',
@@ -719,8 +736,10 @@ describe('serviços de ticketing', () => {
     vi.mocked(mockPort.getOrderById).mockResolvedValue({
       id: 'ord_1',
       buyerId: 'user_buyer',
-      buyerSnapshot: { name: 'Buyer', email: 'buyer@example.com' },
-      salesPolicySnapshot: { allowTicketTransfer: true, ticketTransferCutoffHours: 4 },
+      code: 'UG-7K4M-9XWR',
+      ticketCount: 1,
+      buyerSnapshot: { name: 'Buyer' },
+      salesPolicySnapshot: { allowTicketTransfer: true },
     } as never);
     await expect(
       services.holders.transferTicket(
@@ -728,5 +747,49 @@ describe('serviços de ticketing', () => {
         { ticketId: 'tkt_own', returnToBuyer: true }
       )
     ).rejects.toMatchObject({ code: 'TRANSFER_NOT_RECEIVED' });
+  });
+
+  it('devolução pedida pela equipe (D54): vale até o evento começar, mesmo com a transferência fechada', async () => {
+    const received = {
+      id: 'tkt_recv',
+      orderId: 'ord_1',
+      eventListingId: 'evt_1',
+      occurrenceId: 'occ_1',
+      ownerUserId: 'user_to',
+      holderName: 'User To',
+      status: 'issued',
+    };
+    vi.mocked(mockPort.getTicketById).mockResolvedValue(received as never);
+    vi.mocked(mockPort.getOrderById).mockResolvedValue({
+      id: 'ord_1',
+      buyerId: 'user_buyer',
+      buyerSnapshot: { name: 'Buyer' },
+      salesPolicySnapshot: { allowTicketTransfer: false },
+    } as never);
+    vi.mocked(mockPort.transferTicketAtomic).mockResolvedValue({
+      oldTicket: { ...received, status: 'transferred' },
+      newTicket: { ...received, id: 'tkt_back', ownerUserId: 'user_buyer' },
+    } as never);
+    const occurrence = (startsInMs: number) =>
+      vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValueOnce({
+        id: 'occ_1',
+        status: 'scheduled',
+        startsAt: new Date(Date.now() + startsInMs).toISOString(),
+      } as never);
+    const ask = { ticketId: 'tkt_recv', actorUid: 'user_to', actorType: 'user' as const };
+
+    occurrence(10 * 60_000);
+    await expect(services.holders.returnRequestedTicket(ask)).resolves.toMatchObject({
+      newTicket: { ownerUserId: 'user_buyer' },
+      previousOwnerUid: 'user_to',
+    });
+    // Ingresso que não é de quem pede responde como se não existisse.
+    await expect(
+      services.holders.returnRequestedTicket({ ...ask, actorUid: 'user_x' })
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    occurrence(-60_000);
+    await expect(services.holders.returnRequestedTicket(ask)).rejects.toMatchObject({
+      code: 'TRANSFER_EVENT_CLOSED',
+    });
   });
 });

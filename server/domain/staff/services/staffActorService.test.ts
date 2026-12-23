@@ -94,4 +94,21 @@ describe('StaffActorService', () => {
     const future = await service.resolve(claims('admin1', { authTime: NOW_S + 60 }), 'ready');
     expect(future.recentSecondFactor).toBe(false);
   });
+
+  it('decisão de dinheiro vale por 1 h depois da entrada; aprovar sem outra pessoa, por 5 minutos', async () => {
+    const at = async (seconds: number) => {
+      const actor = await service.resolve(claims('lead1', { authTime: NOW_S - seconds }), 'ready');
+      return [actor.recentSecondFactor, actor.secondFactorForMoney];
+    };
+    expect(await at(299)).toEqual([true, true]);
+    expect(await at(3600)).toEqual([false, true]);
+    expect(await at(3601)).toEqual([false, false]);
+  });
+
+  it('há outra pessoa no papel? O Responsável conta; a própria pessoa e quem saiu, não', async () => {
+    const owner = [...store.members.values()].find((member) => member.isOwner);
+    expect(owner).toBeDefined();
+    expect(await service.hasOtherInRole('supportLead', ['ninguem'])).toBe(true);
+    expect(await service.hasOtherInRole('financeApprover', [owner?.uid ?? ''])).toBe(false);
+  });
 });

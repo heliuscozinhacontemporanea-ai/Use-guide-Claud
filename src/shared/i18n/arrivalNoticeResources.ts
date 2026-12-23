@@ -20,8 +20,8 @@ export interface ArrivalNoticeTranslation {
 export const arrivalNoticePtBR: ArrivalNoticeTranslation = {
   title: '{{business}} chegou',
   titleFallback: 'Seu guia chegou',
-  message: 'Estão esperando você no local combinado. Mostre o seu código.',
-  yourCode: 'Seu código',
+  message: 'Estão esperando você no local combinado. Mostre o código de segurança.',
+  yourCode: 'Código de segurança',
   coming: 'Estou chegando',
   notGoing: 'Não vou mais',
   comingSent: 'Avisamos que você está chegando.',

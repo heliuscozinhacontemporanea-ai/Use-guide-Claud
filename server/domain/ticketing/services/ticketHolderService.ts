@@ -51,7 +51,6 @@ export class TicketHolderService {
     actor: TicketingActorContext,
     params: {
       ticketId: string;
-      recipientEmail?: string;
       recipientName?: string;
       toUserId?: string;
       /** De quem o destinatário recebeu, para ele saber a quem devolver (D21). */
@@ -77,7 +76,6 @@ export class TicketHolderService {
       ticketId: params.ticketId,
       fromUserId: actor.uid,
       toUserId: recipient.toUserId,
-      recipientEmail: recipient.email,
       recipientName: recipient.name,
       newQrTokenHash: qrTokenHash,
       ...(recipient.receivedFrom ? { receivedFrom: recipient.receivedFrom } : {}),
@@ -100,6 +98,51 @@ export class TicketHolderService {
       ...res,
       newRawQrToken: rawQrToken,
     };
+  }
+
+  /**
+   * Devolução pedida pela equipe (D54, decisão 4): por quem recebeu ou, sem resposta no prazo, pela
+   * equipe. Vale até o início do evento, porque o pedido pode chegar depois do prazo de transferência.
+   */
+  async returnRequestedTicket(params: {
+    ticketId: string;
+    actorUid: string;
+    actorType: 'user' | 'admin';
+  }): Promise<{ newTicket: Ticket; previousOwnerUid: string }> {
+    const ticket = await this.port.getTicketById(params.ticketId);
+    if (!ticket) throw new TicketingDomainError('NOT_FOUND', 'Ingresso não encontrado.');
+    if (params.actorType === 'user' && ticket.ownerUserId !== params.actorUid) {
+      throw new TicketingDomainError('NOT_FOUND', 'Ingresso não encontrado.');
+    }
+    const [order, occurrence] = await Promise.all([
+      this.port.getOrderById(ticket.orderId),
+      getEventOccurrenceByIdUseCase(ticket.occurrenceId),
+    ]);
+    if (occurrence?.status !== 'scheduled' || Date.now() >= Date.parse(occurrence.startsAt)) {
+      throw new TicketingDomainError(
+        'TRANSFER_EVENT_CLOSED',
+        'O evento já começou ou foi cancelado: o ingresso não muda mais de conta.'
+      );
+    }
+    const recipient = this.resolveRecipient(ticket, order, { returnToBuyer: true });
+    const { qrTokenHash } = generateOpaqueTicketQrToken();
+    const { oldTicket, newTicket } = await this.port.transferTicketAtomic({
+      ticketId: ticket.id,
+      fromUserId: ticket.ownerUserId,
+      toUserId: recipient.toUserId,
+      recipientName: recipient.name,
+      newQrTokenHash: qrTokenHash,
+    });
+    await createEventAuditLogUseCase({
+      actorId: params.actorUid,
+      actorType: params.actorType,
+      resourceType: 'ticket',
+      resourceId: newTicket.id,
+      action: 'ticket.returned_on_request',
+      before: { oldTicketId: oldTicket.id, fromUserId: oldTicket.ownerUserId },
+      after: { newTicketId: newTicket.id, toUserId: recipient.toUserId },
+    });
+    return { newTicket, previousOwnerUid: oldTicket.ownerUserId };
   }
 
   async moveOrdersAndTicketsToOccurrence(
@@ -162,22 +205,21 @@ export class TicketHolderService {
 
   /**
    * Ingresso comprado vai para quem o comprador escolher; ingresso recebido só volta para quem
-   * comprou (D21), com o e-mail e o nome do pedido, sem o "recebido de".
+   * comprou (D21), com o nome do pedido e sem o "recebido de".
    */
   private resolveRecipient(
     ticket: Ticket,
     order: TicketOrder | null,
     params: {
       toUserId?: string;
-      recipientEmail?: string;
       recipientName?: string;
       receivedFrom?: Ticket['receivedFrom'];
       returnToBuyer?: boolean;
     }
-  ): { toUserId: string; email: string; name?: string; receivedFrom?: Ticket['receivedFrom'] } {
+  ): { toUserId: string; name?: string; receivedFrom?: Ticket['receivedFrom'] } {
     const received = !!order && ticket.ownerUserId !== order.buyerId;
     if (params.returnToBuyer) {
-      if (!received || !order?.buyerSnapshot.email) {
+      if (!received || !order) {
         throw new TicketingDomainError(
           'TRANSFER_NOT_RECEIVED',
           'Este ingresso não foi recebido por transferência.'
@@ -185,7 +227,6 @@ export class TicketHolderService {
       }
       return {
         toUserId: order.buyerId,
-        email: order.buyerSnapshot.email,
         name: order.buyerSnapshot.name || undefined,
       };
     }
@@ -195,12 +236,11 @@ export class TicketHolderService {
         'Ingresso recebido só pode ser devolvido para quem comprou.'
       );
     }
-    if (!params.toUserId || !params.recipientEmail?.trim()) {
+    if (!params.toUserId) {
       throw new TicketingDomainError('INVALID_ARGUMENT', 'Destinatário obrigatório.');
     }
     return {
       toUserId: params.toUserId,
-      email: params.recipientEmail.trim(),
       name: params.recipientName?.trim(),
       receivedFrom: params.receivedFrom,
     };

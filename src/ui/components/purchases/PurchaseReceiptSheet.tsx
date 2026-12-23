@@ -4,6 +4,7 @@ import { formatBusinessDateTime } from '../../../shared/utils/businessDateTime';
 import { cn } from '../../../shared/utils/cn';
 import { BUTTON_PRIMARY } from '../../styles/controls';
 import { Dialog } from '../Dialog';
+import { PurchaseNumber } from './PurchaseNumber';
 
 export interface ReceiptLine {
   label: string;
@@ -23,13 +24,17 @@ interface PurchaseReceiptSheetProps {
   lines: ReceiptLine[];
   policy?: string;
   primaryAction?: { label: string; onClick: () => void };
+  /** O que foi comprado, item por item (ex.: os ingressos). */
+  items?: ReactNode;
   /** Cancelar, relatar ou o aviso de prazo encerrado; montado pelo domínio. */
   footer?: ReactNode;
+  /** "Pedir ajuda" e os atendimentos da compra (D54), no fim da tela. */
+  help?: ReactNode;
 }
 
 /**
- * Detalhe de uma compra (D17): o nome em cima, o código e a data da compra logo abaixo, o recibo e
- * a política. O valor de um eventual reembolso só aparece na confirmação do cancelamento.
+ * Detalhe de uma compra (D17, D54): o nome, o número sozinho na linha e a data da compra embaixo; depois
+ * o recibo, os itens e a política. O valor de um eventual reembolso só aparece na confirmação do cancelamento.
  */
 export function PurchaseReceiptSheet({
   open,
@@ -41,7 +46,9 @@ export function PurchaseReceiptSheet({
   lines,
   policy,
   primaryAction,
+  items,
   footer,
+  help,
 }: PurchaseReceiptSheetProps) {
   const { t, i18n } = useTranslation();
   return (
@@ -51,32 +58,33 @@ export function PurchaseReceiptSheet({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={title}
+      title={t('purchases.receipt.title')}
     >
-      <div className="space-y-4">
-        <div className="-mt-1">
-          <p className="text-meta text-ink-subtle [:root.light_&]:text-ink-muted">
+      <div className="flex flex-1 flex-col gap-4">
+        <header className="space-y-1">
+          <h3 className="font-display text-heading font-bold text-ink break-words">{title}</h3>
+          <PurchaseNumber number={code} />
+          <p className="text-control text-ink-muted">
             {t('purchases.receipt.boughtAt', {
-              code,
               date: formatBusinessDateTime(purchasedAt, i18n.language),
             })}
           </p>
-          <p className="text-body text-ink-muted mt-1">{serviceLine}</p>
-        </div>
+          {serviceLine && <p className="text-control text-ink-muted">{serviceLine}</p>}
+        </header>
         {lines.length > 0 && (
           <dl className="p-4 rounded-card bg-sheet-card border border-sheet-card-line space-y-2">
             {lines.map((line, index) => (
               <div
                 key={`${line.label}-${index}`}
                 className={cn(
-                  'flex justify-between gap-3 text-body',
+                  'flex flex-wrap justify-between gap-x-3 text-body',
                   line.emphasis === 'total' && 'border-t border-line pt-2'
                 )}
               >
                 <dt className="text-ink-muted">{line.label}</dt>
                 <dd
                   className={cn(
-                    'tabular-nums',
+                    'min-w-0 grow basis-32 text-right tabular-nums',
                     (line.emphasis === 'total' || line.emphasis === 'strong') &&
                       'font-semibold text-ink',
                     line.emphasis === 'credit' && 'text-success',
@@ -89,6 +97,7 @@ export function PurchaseReceiptSheet({
             ))}
           </dl>
         )}
+        {items}
         {policy && <p className="text-caption text-ink-muted">{policy}</p>}
         {primaryAction && (
           <button
@@ -100,6 +109,7 @@ export function PurchaseReceiptSheet({
           </button>
         )}
         {footer && <div className="pt-1">{footer}</div>}
+        {help && <div className="mt-auto pt-2">{help}</div>}
       </div>
     </Dialog>
   );

@@ -54,6 +54,34 @@ export const notifyTypesEn: NotificationTypeTexts = {
     body: 'The ticket for {{event}} is back in your wallet.',
     bodyGeneric: 'A ticket is back in your wallet.',
   },
+  ticket_return_requested: {
+    title: 'Someone asked for a ticket back',
+    body: 'The person who bought the ticket for {{event}} says it was sent to the wrong person. Return it or answer by {{due}}.',
+    bodyGeneric:
+      'The person who bought a ticket you received is asking for it back. Return it or answer by {{due}}.',
+  },
+  ticket_returned_by_team: {
+    title: 'The ticket left your account',
+    body: 'The ticket for {{event}} went back to the buyer. Tap to see the support case.',
+    bodyGeneric: 'A ticket went back to the buyer. Tap to see the support case.',
+  },
+  case_reply: {
+    title: 'Support replied',
+    body: 'You have a reply about {{event}}. Tap to read it.',
+    bodyGeneric: 'You have a reply from support. Tap to read it.',
+  },
+  purchase_refunded_app_failure: {
+    title: 'We refunded the full amount',
+    body: 'We had a failure with {{event}} and canceled the purchase. {{amount}} is going back to you, service fee included.',
+    bodyGeneric:
+      'We had a failure and canceled the purchase. {{amount}} is going back to you, service fee included.',
+  },
+  sale_refunded_app_failure: {
+    title: 'Sale canceled due to an app failure',
+    body: 'A purchase for {{event}} was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
+    bodyGeneric:
+      'A sale was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
+  },
   ticket_link_accepted: {
     title: 'Ticket delivered',
     body: '{{username}} got the ticket you sent.',
@@ -77,7 +105,7 @@ export const notifyTypesEn: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} has arrived',
     titleGeneric: 'Your guide has arrived',
-    body: 'They’re waiting for you at the meeting point. Show your code.',
+    body: 'They’re waiting for you at the meeting point. Show the security code.',
   },
   booking_no_show_marked: {
     title: 'Marked as no-show',
@@ -217,16 +245,22 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Booking confirmed',
-    body: '{{offer}}, {{date}}. Your code appears on the day.',
+    body: '{{offer}}, {{date}}. The security code appears on the day.',
   },
   purchase_expired: {
     title: 'Purchase not completed',
     body: 'Payment for {{offer}} didn’t arrive in time, so the spot was released. You can buy again.',
     bodyGeneric: 'Payment didn’t arrive in time, so the spot was released. You can buy again.',
   },
+  purchase_late_refund: {
+    title: 'Your payment arrived too late',
+    body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
+    bodyGeneric:
+      'A refund of {{amount}} has been requested and will go back to the same payment method.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
-    body: '{{event}}, {{date}}. Your ticket code appears from midnight.',
+    body: '{{event}}, {{date}}. The security code appears from midnight.',
   },
   ticket_reminder_soon: {
     title: 'Starting soon',
@@ -234,11 +268,11 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Your booking is tomorrow',
-    body: '{{offer}}, {{date}}. Your code appears from midnight.',
+    body: '{{offer}}, {{date}}. The security code appears from midnight.',
   },
   booking_reminder_soon: {
     title: 'Almost time',
-    body: '{{offer}} starts in less than 2 hours. Your code is in Bookings.',
+    body: '{{offer}} starts in less than 2 hours. The security code is in Bookings.',
   },
   review_request: {
     title: 'How was it?',

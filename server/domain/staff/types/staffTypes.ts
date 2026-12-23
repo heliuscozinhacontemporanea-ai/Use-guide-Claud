@@ -161,6 +161,10 @@ export interface StaffInvite {
 export interface StaffActor {
   member: StaffMember;
   permissions: ReadonlySet<StaffPermission>;
+  /** Papéis que valem agora, sem os que perderam a revisão ou o treinamento. O Responsável tem todos. */
+  roleIds: readonly StaffRoleId[];
   /** Entrou há no máximo 5 minutos, com a segunda etapa (aprovação de uma pessoa só, §7.11). */
   recentSecondFactor: boolean;
+  /** Entrou há no máximo 1 h, com a segunda etapa (decisão de dinheiro, §7.10 A07). */
+  secondFactorForMoney: boolean;
 }

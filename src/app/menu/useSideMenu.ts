@@ -35,13 +35,14 @@ export function useSideMenu() {
     [setSearchParams]
   );
 
-  /** Abre o menu (ou avança para uma sub-tela) e, opcionalmente, fecha o detalhe de item aberto. */
+  /** Abre o menu (ou avança para uma sub-tela, com a página interna `sub`) e, se pedido, fecha o item aberto. */
   const openMenu = useCallback(
-    (target: MenuView = 'main', options: { closeItem?: boolean } = {}) => {
+    (target: MenuView = 'main', options: { closeItem?: boolean; sub?: string } = {}) => {
       update(
         (params) => {
           params.set('menu', menuParamFor(target));
-          params.delete(SUB_PARAM);
+          if (options.sub) params.set(SUB_PARAM, options.sub);
+          else params.delete(SUB_PARAM);
           if (options.closeItem) {
             params.delete('item');
             params.delete('type');

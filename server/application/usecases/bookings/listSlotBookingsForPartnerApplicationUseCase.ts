@@ -4,6 +4,8 @@ import { getUserPublicProfileUseCase } from '../../../domain/users';
 /** Reserva na folha do horário (p06): nome público do cliente, unidades e quem chegou. */
 export interface PartnerSlotBookingView {
   id: string;
+  /** Número da compra (AGENTS.md §9.6). */
+  code: string;
   /** Nome do perfil público (o mesmo das avaliações); `null` quando o cliente não tem. */
   buyerName: string | null;
   /** @ público do cliente, sem o "@", para a mensagem pronta do WhatsApp (C2). */
@@ -67,6 +69,7 @@ export async function listSlotBookingsForPartnerApplicationUseCase(
     },
     bookings: bookings.map((booking) => ({
       id: booking.id,
+      code: booking.code,
       buyerName: profiles.get(booking.buyerId)?.displayName ?? null,
       buyerUsername: profiles.get(booking.buyerId)?.username ?? null,
       units: booking.participantsCount,

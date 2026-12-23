@@ -10,7 +10,7 @@ export {
   type BookingClaimSale,
   BookingPurchaseDetails,
 } from './components/buyer/BookingPurchaseDetails';
-export { BookingResultView } from './components/buyer/BookingResultView';
+export { BookingPaymentOutcome } from './components/buyer/BookingPaymentOutcome';
 export { MyBookingsView } from './components/buyer/MyBookingsView';
 export type { PaymentElementSlotProps, RenderPaymentElement } from './components/buyer/types';
 export { EntryOfflineKeys } from './components/partner/EntryOfflineKeys';

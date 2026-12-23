@@ -22,10 +22,14 @@ export function ClaimSuggestions({
         {places.map((place) => (
           <li key={place.itemId} className="flex items-center gap-3">
             {place.image ? (
-              <img src={place.image} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
+              <img
+                src={place.image}
+                alt=""
+                className="size-10 shrink-0 rounded-control object-cover"
+              />
             ) : (
-              <span className="size-10 shrink-0 grid place-items-center rounded-lg bg-surface text-partner">
-                <Store size={18} aria-hidden="true" />
+              <span className="size-10 shrink-0 grid place-items-center text-partner">
+                <Store size={20} aria-hidden="true" />
               </span>
             )}
             <div className="flex-1 min-w-0">
@@ -39,7 +43,7 @@ export function ClaimSuggestions({
             <button
               type="button"
               onClick={() => onPick(place)}
-              className="shrink-0 min-h-11 px-3 rounded-xl bg-partner-fill text-meta font-semibold text-on-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
+              className="shrink-0 min-h-11 px-3 rounded-control bg-partner-fill text-meta font-semibold text-on-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
             >
               {t('claims.suggest.action')}
             </button>

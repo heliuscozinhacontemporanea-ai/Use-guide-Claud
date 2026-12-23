@@ -14,8 +14,8 @@ import {
 } from '../../schemas/staffAccessSchemas';
 import type { ConsoleMe } from '../../types/staffConsole';
 import { StaffCheckbox } from '../fields/StaffCheckbox';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 const INPUT_ID = 'staff-declared-username';
 
@@ -72,7 +72,7 @@ export function StaffAccountsPage({ me, onDone }: { me: ConsoleMe; onDone: () =>
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="button"
@@ -178,7 +178,7 @@ export function StaffAccountsPage({ me, onDone }: { me: ConsoleMe; onDone: () =>
           label={t('accounts.none')}
         />
       </div>
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

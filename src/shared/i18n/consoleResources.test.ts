@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { AUDIT_AREAS } from '../../../server/domain/audit/types/auditEntry';
+import { RECORD_READ_REASONS } from '../../../server/application/usecases/support/desk/openPurchaseRecordApplicationUseCase';
+import type { CaseworkErrorCode } from '../../../server/domain/casework/errors/caseworkError';
+import { READY_REPLY_IDS } from '../../../server/domain/casework/i18n/readyReplies';
+import { CASE_CAUSE_CODES } from '../../../server/domain/casework/types/caseCauses';
+import * as serverReasons from '../../../server/domain/casework/types/caseReasons';
+import {
+  CASE_QUEUES,
+  CASE_TOPICS,
+  RETURN_REQUEST_HOURS,
+} from '../../../server/domain/casework/types/supportCase';
 import type { StaffErrorCode } from '../../../server/domain/staff/errors/staffError';
 import { STAFF_PERMISSIONS } from '../../../server/domain/staff/types/staffPermissions';
 import { STAFF_ROLE_IDS } from '../../../server/domain/staff/types/staffRoles';
+import * as consoleLists from '../../domain/casework/types/casework';
 import {
   CONSOLE_AUDIT_AREAS,
   CONSOLE_PERMISSIONS,
@@ -68,7 +79,65 @@ describe('textos do console', () => {
   });
 });
 
+describe('Casos e Busca: as listas fechadas são as do servidor (§7.10 A09)', () => {
+  it.each([
+    ['leitura da ficha', consoleLists.RECORD_READ_REASONS, RECORD_READ_REASONS],
+    ['encaminhar', consoleLists.FORWARD_REASONS, serverReasons.CASE_FORWARD_REASONS],
+    ['pedir a devolução', consoleLists.RETURN_REASONS, serverReasons.RETURN_REQUEST_REASONS],
+    ['prazo da devolução', consoleLists.RETURN_HOURS, RETURN_REQUEST_HOURS],
+    ['devolução manual', consoleLists.MANUAL_RETURN_REASONS, serverReasons.MANUAL_RETURN_REASONS],
+    ['falha do app', consoleLists.APP_FAILURE_REASONS, serverReasons.APP_FAILURE_REASONS],
+    ['reabrir', consoleLists.REOPEN_REASONS, serverReasons.CASE_REOPEN_REASONS],
+    ['canais', consoleLists.CONTACT_CHANNELS, serverReasons.CASE_CONTACT_CHANNELS],
+  ] as const)('%s', (_name, here, server) => {
+    expect([...here]).toEqual([...server]);
+  });
+
+  it('cada código que o servidor manda tem texto', () => {
+    const { casework } = consolePtBR;
+    const texts: [Record<string, unknown>, readonly string[]][] = [
+      [casework.causes, CASE_CAUSE_CODES],
+      [casework.topics, CASE_TOPICS],
+      [casework.queues, CASE_QUEUES],
+      [casework.ready, READY_REPLY_IDS],
+      [casework.recordReasons, RECORD_READ_REASONS],
+      [casework.forwardReasons, serverReasons.CASE_FORWARD_REASONS],
+      [casework.returnReasons, serverReasons.RETURN_REQUEST_REASONS],
+      [casework.manualReturnReasons, serverReasons.MANUAL_RETURN_REASONS],
+      [casework.appFailureReasons, serverReasons.APP_FAILURE_REASONS],
+      [casework.reopenReasons, serverReasons.CASE_REOPEN_REASONS],
+      [casework.channels, serverReasons.CASE_CONTACT_CHANNELS],
+      [casework.contact, serverReasons.CASE_CONTACT_CHANNELS],
+    ];
+    for (const [group, codes] of texts) {
+      for (const code of codes) expect(group[code], code).toBeTruthy();
+    }
+  });
+});
+
 describe('erros do servidor', () => {
+  const caseworkCodes: Record<CaseworkErrorCode, true> = {
+    CASE_NOT_FOUND: true,
+    CASE_FORBIDDEN: true,
+    CONFLICT_OF_INTEREST: true,
+    CASE_NOT_YOURS: true,
+    CASE_ALREADY_CLAIMED: true,
+    CASE_RESOLVED: true,
+    CASE_REOPEN_ENDED: true,
+    CASE_QUEUE_INVALID: true,
+    RETURN_ALREADY_ASKED: true,
+    RETURN_NOT_ASKED: true,
+    RETURN_STILL_OPEN: true,
+    RETURN_TOO_LATE: true,
+    RETURN_SAME_PERSON: true,
+    REFUND_ABOVE_LIMIT: true,
+    REFUND_NOT_AVAILABLE: true,
+    REFUND_SAME_PERSON: true,
+    REFUND_FAILED: true,
+    RECORD_NEEDS_CASE: true,
+    REASON_REQUIRED: true,
+    SUBJECT_NOT_FOUND: true,
+  };
   // Record exaustivo: código novo no servidor sem texto aqui quebra o typecheck.
   const staffCodes: Record<StaffErrorCode, true> = {
     STAFF_UNAVAILABLE: true,
@@ -111,7 +180,7 @@ describe('erros do servidor', () => {
   ];
 
   it('cada código que o console recebe tem texto', () => {
-    for (const code of [...Object.keys(staffCodes), ...httpCodes]) {
+    for (const code of [...Object.keys(staffCodes), ...Object.keys(caseworkCodes), ...httpCodes]) {
       expect(consolePtBR.errors[code], code).toBeTruthy();
     }
   });

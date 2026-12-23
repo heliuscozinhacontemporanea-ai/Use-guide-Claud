@@ -58,6 +58,34 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: 'O ingresso para {{event}} voltou para a sua carteira.',
     bodyGeneric: 'Um ingresso voltou para a sua carteira.',
   },
+  ticket_return_requested: {
+    title: 'Pediram um ingresso de volta',
+    body: 'Quem comprou o ingresso para {{event}} diz que ele foi enviado para a pessoa errada. Devolva ou responda até {{due}}.',
+    bodyGeneric:
+      'Quem comprou um ingresso que você recebeu pede de volta. Devolva ou responda até {{due}}.',
+  },
+  ticket_returned_by_team: {
+    title: 'O ingresso saiu da sua conta',
+    body: 'O ingresso para {{event}} voltou para quem comprou. Toque para ver o atendimento.',
+    bodyGeneric: 'Um ingresso voltou para quem comprou. Toque para ver o atendimento.',
+  },
+  case_reply: {
+    title: 'O atendimento respondeu',
+    body: 'Você tem uma resposta sobre {{event}}. Toque para ler.',
+    bodyGeneric: 'Você tem uma resposta do atendimento. Toque para ler.',
+  },
+  purchase_refunded_app_failure: {
+    title: 'Devolvemos o valor inteiro',
+    body: 'Tivemos uma falha com {{event}} e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+    bodyGeneric:
+      'Tivemos uma falha e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+  },
+  sale_refunded_app_failure: {
+    title: 'Venda cancelada por falha do app',
+    body: 'Uma compra de {{event}} foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
+    bodyGeneric:
+      'Uma venda foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
+  },
   ticket_link_accepted: {
     title: 'Ingresso entregue',
     body: '{{username}} recebeu o ingresso que você enviou.',
@@ -81,7 +109,7 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} chegou',
     titleGeneric: 'Seu guia chegou',
-    body: 'Estão esperando você no local combinado. Mostre o seu código.',
+    body: 'Estão esperando você no local combinado. Mostre o código de segurança.',
   },
   booking_no_show_marked: {
     title: 'Ausência registrada',
@@ -224,16 +252,21 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Reserva confirmada',
-    body: '{{offer}}, {{date}}. O seu código aparece no dia.',
+    body: '{{offer}}, {{date}}. O código de segurança aparece no dia.',
   },
   purchase_expired: {
     title: 'Compra não concluída',
     body: 'O pagamento de {{offer}} não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
     bodyGeneric: 'O pagamento não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
   },
+  purchase_late_refund: {
+    title: 'O pagamento chegou depois do prazo',
+    body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
+    bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
-    body: '{{event}}, {{date}}. O código do ingresso aparece a partir da meia-noite.',
+    body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',
   },
   ticket_reminder_soon: {
     title: 'Começa daqui a pouco',
@@ -241,11 +274,11 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Sua reserva é amanhã',
-    body: '{{offer}}, {{date}}. O seu código aparece a partir da meia-noite.',
+    body: '{{offer}}, {{date}}. O código de segurança aparece a partir da meia-noite.',
   },
   booking_reminder_soon: {
     title: 'Falta pouco',
-    body: '{{offer}} começa em menos de 2 horas. Seu código está em Reservas.',
+    body: '{{offer}} começa em menos de 2 horas. O código de segurança está em Reservas.',
   },
   review_request: {
     title: 'Como foi?',
@@ -325,6 +358,34 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     body: 'The ticket for {{event}} is back in your wallet.',
     bodyGeneric: 'A ticket is back in your wallet.',
   },
+  ticket_return_requested: {
+    title: 'Someone asked for a ticket back',
+    body: 'The person who bought the ticket for {{event}} says it was sent to the wrong person. Return it or answer by {{due}}.',
+    bodyGeneric:
+      'The person who bought a ticket you received is asking for it back. Return it or answer by {{due}}.',
+  },
+  ticket_returned_by_team: {
+    title: 'The ticket left your account',
+    body: 'The ticket for {{event}} went back to the buyer. Tap to see the support case.',
+    bodyGeneric: 'A ticket went back to the buyer. Tap to see the support case.',
+  },
+  case_reply: {
+    title: 'Support replied',
+    body: 'You have a reply about {{event}}. Tap to read it.',
+    bodyGeneric: 'You have a reply from support. Tap to read it.',
+  },
+  purchase_refunded_app_failure: {
+    title: 'We refunded the full amount',
+    body: 'We had a failure with {{event}} and canceled the purchase. {{amount}} is going back to you, service fee included.',
+    bodyGeneric:
+      'We had a failure and canceled the purchase. {{amount}} is going back to you, service fee included.',
+  },
+  sale_refunded_app_failure: {
+    title: 'Sale canceled due to an app failure',
+    body: 'A purchase for {{event}} was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
+    bodyGeneric:
+      'A sale was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
+  },
   ticket_link_accepted: {
     title: 'Ticket delivered',
     body: '{{username}} got the ticket you sent.',
@@ -348,7 +409,7 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} has arrived',
     titleGeneric: 'Your guide has arrived',
-    body: 'They’re waiting for you at the meeting point. Show your code.',
+    body: 'They’re waiting for you at the meeting point. Show the security code.',
   },
   booking_no_show_marked: {
     title: 'Marked as no-show',
@@ -488,16 +549,22 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Booking confirmed',
-    body: '{{offer}}, {{date}}. Your code appears on the day.',
+    body: '{{offer}}, {{date}}. The security code appears on the day.',
   },
   purchase_expired: {
     title: 'Purchase not completed',
     body: 'Payment for {{offer}} didn’t arrive in time, so the spot was released. You can buy again.',
     bodyGeneric: 'Payment didn’t arrive in time, so the spot was released. You can buy again.',
   },
+  purchase_late_refund: {
+    title: 'Your payment arrived too late',
+    body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
+    bodyGeneric:
+      'A refund of {{amount}} has been requested and will go back to the same payment method.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
-    body: '{{event}}, {{date}}. Your ticket code appears from midnight.',
+    body: '{{event}}, {{date}}. The security code appears from midnight.',
   },
   ticket_reminder_soon: {
     title: 'Starting soon',
@@ -505,11 +572,11 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Your booking is tomorrow',
-    body: '{{offer}}, {{date}}. Your code appears from midnight.',
+    body: '{{offer}}, {{date}}. The security code appears from midnight.',
   },
   booking_reminder_soon: {
     title: 'Almost time',
-    body: '{{offer}} starts in less than 2 hours. Your code is in Bookings.',
+    body: '{{offer}} starts in less than 2 hours. The security code is in Bookings.',
   },
   review_request: {
     title: 'How was it?',
@@ -589,6 +656,34 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Le billet pour {{event}} est revenu dans votre portefeuille.',
     bodyGeneric: 'Un billet est revenu dans votre portefeuille.',
   },
+  ticket_return_requested: {
+    title: 'On vous demande de rendre un billet',
+    body: "La personne qui a acheté le billet pour {{event}} dit qu'il a été envoyé à la mauvaise personne. Rendez-le ou répondez avant le {{due}}.",
+    bodyGeneric:
+      'La personne qui a acheté un billet que vous avez reçu demande à le récupérer. Rendez-le ou répondez avant le {{due}}.',
+  },
+  ticket_returned_by_team: {
+    title: 'Le billet a quitté votre compte',
+    body: "Le billet pour {{event}} est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
+    bodyGeneric: "Un billet est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
+  },
+  case_reply: {
+    title: "L'assistance a répondu",
+    body: 'Vous avez une réponse au sujet de {{event}}. Touchez pour la lire.',
+    bodyGeneric: "Vous avez une réponse de l'assistance. Touchez pour la lire.",
+  },
+  purchase_refunded_app_failure: {
+    title: 'Nous avons tout remboursé',
+    body: "Nous avons eu un problème avec {{event}} et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+    bodyGeneric:
+      "Nous avons eu un problème et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+  },
+  sale_refunded_app_failure: {
+    title: "Vente annulée à cause d'un problème de l'app",
+    body: "Un achat pour {{event}} a été remboursé à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+    bodyGeneric:
+      "Une vente a été remboursée à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+  },
   ticket_link_accepted: {
     title: 'Billet remis',
     body: '{{username}} a reçu le billet que vous avez envoyé.',
@@ -612,7 +707,7 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} est arrivé',
     titleGeneric: 'Votre guide est arrivé',
-    body: 'On vous attend au point de rendez-vous. Montrez votre code.',
+    body: 'On vous attend au point de rendez-vous. Montrez le code de sécurité.',
   },
   booking_no_show_marked: {
     title: 'Absence enregistrée',
@@ -759,7 +854,7 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Réservation confirmée',
-    body: '{{offer}}, {{date}}. Votre code apparaît le jour même.',
+    body: '{{offer}}, {{date}}. Le code de sécurité apparaît le jour même.',
   },
   purchase_expired: {
     title: 'Achat non finalisé',
@@ -767,9 +862,15 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     bodyGeneric:
       'Le paiement n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',
   },
+  purchase_late_refund: {
+    title: 'Le paiement est arrivé après le délai',
+    body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
+    bodyGeneric:
+      'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
+  },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
-    body: '{{event}}, {{date}}. Le code du billet apparaît à partir de minuit.',
+    body: '{{event}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',
   },
   ticket_reminder_soon: {
     title: 'Ça commence bientôt',
@@ -777,11 +878,11 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Votre réservation, c’est demain',
-    body: '{{offer}}, {{date}}. Votre code apparaît à partir de minuit.',
+    body: '{{offer}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',
   },
   booking_reminder_soon: {
     title: 'C’est bientôt',
-    body: '{{offer}} commence dans moins de 2 heures. Votre code est dans Réservations.',
+    body: '{{offer}} commence dans moins de 2 heures. Le code de sécurité est dans Réservations.',
   },
   review_request: {
     title: 'C’était comment ?',

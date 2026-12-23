@@ -39,8 +39,7 @@ const SOLD_STATUSES = new Set(['confirmed', 'completed', 'no_show', 'disputed'])
 
 /** Quem o ator procura: o parceiro (pelo anúncio, para o telefone) ou o comprador. */
 export type BookingContactTarget =
-  | { counterpart: 'partner'; guideItemId: string }
-  | { counterpart: 'buyer'; phone: string | null };
+  { counterpart: 'partner'; guideItemId: string } | { counterpart: 'buyer'; phone: string | null };
 
 export class BookingService {
   constructor(
@@ -135,15 +134,6 @@ export class BookingService {
     return this.port.listBookingsByOffer(offerId, page);
   }
 
-  async confirmBookingPayment(bookingId: string, paymentIntentId: string): Promise<Booking> {
-    return this.port.confirmBookingAndCommitCapacity(bookingId, paymentIntentId);
-  }
-
-  /** A reserva continua aguardando pagamento: o comprador pode tentar de novo até expirar. */
-  async markBookingPaymentFailed(bookingId: string): Promise<void> {
-    await this.port.recordBookingAudit(bookingId, 'system:webhook', 'payment_failed');
-  }
-
   /** Reservas confirmadas que começam em [fromIso, toIso), para os lembretes (D25). */
   listConfirmedStartingBetween(fromIso: string, toIso: string, limit = 200): Promise<Booking[]> {
     return this.port.listConfirmedBookingsStartingBetween(fromIso, toIso, limit);
@@ -153,22 +143,35 @@ export class BookingService {
   async expireOverdueBookings(limit = 200): Promise<Booking[]> {
     const overdue = await this.port.listExpiredPendingBookings(this.now().toISOString(), limit);
     const expired: Booking[] = [];
-    for (const booking of overdue) {
-      try {
-        await this.port.releaseCapacityAndSetStatus({
-          bookingId: booking.id,
-          to: 'expired',
-          actorUid: SYSTEM_ACTOR,
-          reason: 'payment_window_elapsed',
-        });
-        await releaseBookingPromo(booking);
-        expired.push(booking);
-      } catch (error) {
-        // Uma reserva confirmada no meio do caminho não pode travar as demais.
-        if (!(error instanceof BookingDomainError)) throw error;
-      }
+    for (const { id } of overdue) {
+      const booking = await this.expireOverdueBooking(id);
+      if (booking) expired.push(booking);
     }
     return expired;
+  }
+
+  /** Expira uma reserva com o prazo vencido; `null` quando não há o que expirar (paga, por exemplo). */
+  async expireOverdueBooking(bookingId: string): Promise<Booking | null> {
+    const booking = await this.port.getBooking(bookingId);
+    const overdue =
+      booking?.status === 'pending_payment' &&
+      booking.expiresAt !== null &&
+      new Date(booking.expiresAt).getTime() <= this.now().getTime();
+    if (!booking || !overdue) return null;
+    try {
+      await this.port.releaseCapacityAndSetStatus({
+        bookingId,
+        to: 'expired',
+        actorUid: SYSTEM_ACTOR,
+        reason: 'payment_window_elapsed',
+      });
+    } catch (error) {
+      // Uma reserva confirmada no meio do caminho não pode travar as demais.
+      if (error instanceof BookingDomainError) return null;
+      throw error;
+    }
+    await releaseBookingPromo(booking);
+    return booking;
   }
 
   /** Cancela pelo comprador e devolve o reembolso devido. Repetir devolve o mesmo resultado. */
@@ -264,6 +267,35 @@ export class BookingService {
         refundPercent: 100,
         refundAmountMinor: booking.status === 'confirmed' ? booking.totalMinor : 0,
         reason: 'slot_canceled',
+        at: this.now().toISOString(),
+      },
+    });
+  }
+
+  /** Falha do app sem solução (D54, decisão 5): reembolso integral, sem multa, e a vaga volta à venda. */
+  async cancelBookingForAppFailure(bookingId: string, actorUid: string): Promise<Booking> {
+    const booking = await this.port.getBooking(bookingId);
+    if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
+    if (booking.status === 'canceled' && booking.cancellation?.reason === 'app_failure') {
+      return booking;
+    }
+    const used = (booking.checkIns ?? []).length > 0;
+    if (booking.status !== 'confirmed' || used) {
+      throw new BookingDomainError(
+        'CANCELLATION_NOT_ALLOWED',
+        'Só uma reserva confirmada e ainda não usada pode ser reembolsada.'
+      );
+    }
+    return this.port.releaseCapacityAndSetStatus({
+      bookingId,
+      to: 'canceled',
+      actorUid,
+      reason: 'app_failure',
+      cancellation: {
+        by: 'system',
+        refundPercent: 100,
+        refundAmountMinor: booking.totalMinor,
+        reason: 'app_failure',
         at: this.now().toISOString(),
       },
     });

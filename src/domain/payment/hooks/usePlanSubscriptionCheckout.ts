@@ -10,13 +10,7 @@ const POLL_INTERVAL_MS = 3_000;
 const POLL_TIMEOUT_MS = 60_000;
 
 export type PlanSubscriptionCheckoutStatus =
-  | 'idle'
-  | 'starting'
-  | 'ready'
-  | 'activating'
-  | 'active'
-  | 'delayed'
-  | 'failed';
+  'idle' | 'starting' | 'ready' | 'activating' | 'active' | 'delayed' | 'failed';
 
 export function usePlanSubscriptionCheckout(itemId: string, planId: PaidPlanId) {
   const { i18n } = useTranslation();

@@ -31,10 +31,6 @@ function toSalesPolicy(raw: unknown): EventSalesPolicy {
       typeof policy.allowTicketTransfer === 'boolean'
         ? policy.allowTicketTransfer
         : DEFAULT_EVENT_SALES_POLICY.allowTicketTransfer,
-    ticketTransferCutoffHours:
-      typeof policy.ticketTransferCutoffHours === 'number'
-        ? policy.ticketTransferCutoffHours
-        : DEFAULT_EVENT_SALES_POLICY.ticketTransferCutoffHours,
   };
 }
 

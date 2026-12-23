@@ -6,9 +6,7 @@ export function StaffConsoleMark() {
   const { t } = useTranslation();
   return (
     <header className="pt-16 text-center">
-      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-control border border-line bg-surface text-ink">
-        <BriefcaseBusiness size={22} aria-hidden="true" />
-      </span>
+      <BriefcaseBusiness size={24} className="mx-auto text-ink" aria-hidden="true" />
       <p className="mt-2 text-meta text-ink-muted break-words">{t('brand.team')}</p>
     </header>
   );

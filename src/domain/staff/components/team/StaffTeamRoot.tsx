@@ -19,7 +19,7 @@ import type { ConsoleMe, StaffReviewView } from '../../types/staffConsole';
 import { staffCan } from '../../utils/staffCan';
 import { formatReviewMonthShort, reviewCounts, reviewEndsWhen } from '../../utils/staffReviewText';
 import { groupsWithoutOwner } from './groups/staffGroupFacts';
-import { StaffCountBadge } from './StaffCountBadge';
+import { CountBadge } from '../../../../ui/console/CountBadge';
 import { staffConsolePages } from './staffConsolePages';
 import { prefetchStaffConsolePages } from './useStaffConsoleStack';
 
@@ -121,7 +121,7 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
                   : t('team.grantsNone')
                 : undefined
             }
-            aside={<StaffCountBadge count={forYou} />}
+            aside={<CountBadge count={forYou} />}
             onClick={() => staffConsolePages.push({ view: 'grants' })}
           />
           {canSeeInvites && (
@@ -143,7 +143,7 @@ export function StaffTeamRoot({ me }: { me: ConsoleMe }) {
               leading={<CardRowIcon icon={ListChecks} />}
               title={t('team.review')}
               sub={review ? reviewLine(review, t, i18n.language) : undefined}
-              aside={<StaffCountBadge count={reviewLeft} />}
+              aside={<CountBadge count={reviewLeft} />}
               onClick={() => staffConsolePages.push({ view: 'review' })}
             />
           )}

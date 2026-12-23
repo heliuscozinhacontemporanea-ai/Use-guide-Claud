@@ -61,7 +61,6 @@ describe('cortesia pelo @ (D27)', () => {
       username: 'bia.reis',
       displayName: 'Bia Reis',
       holderName: 'Beatriz Reis',
-      holderEmail: 'bia@example.com',
     });
     expect(m.notify).toHaveBeenCalledWith(
       expect.objectContaining({

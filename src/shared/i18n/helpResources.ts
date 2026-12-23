@@ -1,12 +1,6 @@
 /** Textos da central de ajuda (Suporte, D25). pt-BR é a fonte; respostas tiradas das regras reais. */
 export type HelpTopic =
-  | 'purchases'
-  | 'tickets'
-  | 'bookings'
-  | 'refunds'
-  | 'account'
-  | 'partners'
-  | 'app';
+  'purchases' | 'tickets' | 'bookings' | 'refunds' | 'account' | 'partners' | 'app';
 
 export interface HelpTranslation {
   title: string;
@@ -79,7 +73,7 @@ export const helpPtBR: HelpTranslation = {
       id: 'find-tickets',
       topic: 'tickets',
       q: 'Onde vejo meus ingressos?',
-      a: 'No menu, em Ingressos. O código do ingresso aparece a partir das 0h do dia do evento, junto do QR Code.',
+      a: 'No menu, em Ingressos. O código de segurança aparece a partir das 0h do dia do evento, junto do QR Code.',
     },
     {
       id: 'transfer',
@@ -91,13 +85,13 @@ export const helpPtBR: HelpTranslation = {
       id: 'qr-problem',
       topic: 'tickets',
       q: 'Meu QR Code não funciona ou foi compartilhado. O que faço?',
-      a: 'No ingresso, toque em "Problema com o QR Code?". Você troca o QR e o código uma vez, até a entrada, e os antigos deixam de valer.',
+      a: 'No ingresso, toque em "Problema com o QR Code?". Você troca o QR e o código de segurança uma vez, até a entrada, e os antigos deixam de valer.',
     },
     {
       id: 'checkin-code',
       topic: 'bookings',
       q: 'Como funciona a chegada no passeio ou no aluguel?',
-      a: 'Mostre ao prestador o código da sua reserva. Ele aparece a partir das 0h do dia do serviço. Se a reserva é por pessoa, cada uma tem o seu código; se é por grupo, o código é um só.',
+      a: 'Mostre ao prestador o código de segurança da sua reserva. Ele aparece a partir das 0h do dia do serviço. Se a reserva é por pessoa, cada uma tem o seu código; se é por grupo, o código é um só.',
     },
     {
       id: 'provider-absent',

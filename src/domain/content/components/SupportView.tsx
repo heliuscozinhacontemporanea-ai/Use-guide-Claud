@@ -57,6 +57,8 @@ interface SupportViewProps {
   onOpenPurchases?: () => void;
   onOpenTickets?: () => void;
   onOpenBookings?: () => void;
+  /** Só com login: pedidos de ajuda da conta, com as respostas (D54). */
+  onOpenCases?: () => void;
   /** Abre direto num assunto (ex.: "Ajuda para parceiros" abre em Para parceiros). */
   initialTopic?: HelpTopic;
 }
@@ -78,6 +80,7 @@ export function SupportView({
   onOpenPurchases,
   onOpenTickets,
   onOpenBookings,
+  onOpenCases,
   initialTopic,
 }: SupportViewProps) {
   const { t } = useTranslation();
@@ -102,7 +105,7 @@ export function SupportView({
     t('help.whatsappMessage')
   );
   const reportUrl = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('help.reportSubject', { version: APP_VERSION }))}`;
-  const hasShortcuts = Boolean(onOpenPurchases || onOpenTickets || onOpenBookings);
+  const hasShortcuts = Boolean(onOpenPurchases || onOpenTickets || onOpenBookings || onOpenCases);
 
   const copyEmail = async () => {
     try {
@@ -226,6 +229,13 @@ export function SupportView({
                 )}
                 {onOpenBookings && (
                   <SupportRow label={t('help.shortcuts.bookings')} onClick={onOpenBookings} />
+                )}
+                {onOpenCases && (
+                  <SupportRow
+                    label={t('supportCases.menuTitle')}
+                    hint={t('supportCases.menuHint')}
+                    onClick={onOpenCases}
+                  />
                 )}
               </ul>
             </section>

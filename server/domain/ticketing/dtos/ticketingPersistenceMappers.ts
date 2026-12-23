@@ -41,8 +41,6 @@ function normalizeSalesPolicySnapshot(
     serviceFeeMode: raw.serviceFeeMode === 'absorb' ? 'absorb' : 'pass_to_buyer',
     allowTicketTransfer:
       typeof raw.allowTicketTransfer === 'boolean' ? raw.allowTicketTransfer : true,
-    ticketTransferCutoffHours:
-      typeof raw.ticketTransferCutoffHours === 'number' ? raw.ticketTransferCutoffHours : 4,
   };
 }
 
@@ -50,6 +48,13 @@ function toTermsAcceptance(raw: unknown): { termsAcceptance?: TermsAcceptance } 
   const value = raw as Record<string, unknown> | undefined;
   if (typeof value?.version !== 'string' || typeof value.acceptedAt !== 'string') return {};
   return { termsAcceptance: { version: value.version, acceptedAt: value.acceptedAt } };
+}
+
+function toHolders(raw: unknown): Array<{ name: string }> {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((holder: Record<string, unknown>) => ({
+    name: String(holder?.name || ''),
+  }));
 }
 
 export class TicketTypePersistenceMapper {
@@ -104,6 +109,8 @@ export class TicketOrderPersistenceMapper {
 
     return {
       id,
+      code: String(raw.code || ''),
+      ticketCount: typeof raw.ticketCount === 'number' ? Math.trunc(raw.ticketCount) : 0,
       buyerId: String(raw.buyerId || ''),
       eventListingId: String(raw.eventListingId || ''),
       occurrenceId: String(raw.occurrenceId || ''),
@@ -130,14 +137,15 @@ export class TicketOrderPersistenceMapper {
       totalMinor: typeof raw.totalMinor === 'number' ? Math.trunc(raw.totalMinor) : 0,
       paymentId: typeof raw.paymentId === 'string' ? raw.paymentId : undefined,
       paymentIntentId: typeof raw.paymentIntentId === 'string' ? raw.paymentIntentId : undefined,
+      paymentMethod:
+        raw.paymentMethod === 'card' || raw.paymentMethod === 'pix' || raw.paymentMethod === 'other'
+          ? raw.paymentMethod
+          : undefined,
       promoCodeId: typeof raw.promoCodeId === 'string' ? raw.promoCodeId : undefined,
       promoRedemptionId:
         typeof raw.promoRedemptionId === 'string' ? raw.promoRedemptionId : undefined,
       promoterId: typeof raw.promoterId === 'string' ? raw.promoterId : undefined,
-      buyerSnapshot: {
-        name: String(rawBuyer.name || ''),
-        email: String(rawBuyer.email || ''),
-      },
+      buyerSnapshot: { name: String(rawBuyer.name || '') },
       eventSnapshot: rawEvent
         ? {
             title: String(rawEvent.title || ''),
@@ -192,6 +200,7 @@ export class TicketOrderItemPersistenceMapper {
             ? snap.kind
             : 'paid',
       },
+      holders: toHolders(raw.holders),
     };
   }
 }
@@ -207,9 +216,11 @@ export class TicketPersistenceMapper {
       eventListingId: String(raw.eventListingId || ''),
       occurrenceId: String(raw.occurrenceId || ''),
       ticketTypeId: String(raw.ticketTypeId || ''),
+      purchaseCode: String(raw.purchaseCode || ''),
+      position: typeof raw.position === 'number' ? Math.trunc(raw.position) : 1,
+      purchaseSize: typeof raw.purchaseSize === 'number' ? Math.trunc(raw.purchaseSize) : 1,
       ownerUserId: String(raw.ownerUserId || ''),
       holderName: String(raw.holderName || ''),
-      holderEmail: String(raw.holderEmail || ''),
       qrTokenHash: String(raw.qrTokenHash || ''),
       qrVersion:
         typeof raw.qrVersion === 'number' && raw.qrVersion >= 1 ? Math.trunc(raw.qrVersion) : 1,
@@ -341,7 +352,6 @@ export class TicketTransferPersistenceMapper {
       ticketId: String(raw.ticketId || ''),
       fromUserId: String(raw.fromUserId || ''),
       toUserId: typeof raw.toUserId === 'string' ? raw.toUserId : undefined,
-      recipientEmail: String(raw.recipientEmail || ''),
       recipientName: typeof raw.recipientName === 'string' ? raw.recipientName : undefined,
       status:
         raw.status === 'accepted' ||
@@ -385,6 +395,7 @@ export class EventCheckInPersistenceMapper {
     return {
       id,
       ticketId: String(raw.ticketId || ''),
+      ticketCode: String(raw.ticketCode || ''),
       occurrenceId: String(raw.occurrenceId || ''),
       checkedInBy: String(raw.checkedInBy || ''),
       source: raw.source === 'offline' ? 'offline' : 'online',

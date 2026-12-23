@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { formatMoneyMinor } from '../../../shared/utils/money';
 import { placeTimeSuffix } from '../../../shared/utils/placeTime';
 import { PLATFORM_TIME_ZONE } from '../../../shared/utils/timeZones';
 import type { NotificationDate, StoredNotification } from '../types/notification';
@@ -64,10 +65,19 @@ export function describeNotification(
     values.time =
       new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(at) + suffix;
   }
+  if (typeof params.dueAt === 'string') {
+    values.due =
+      new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone }).format(
+        new Date(params.dueAt)
+      ) + placeTimeSuffix(t, place, params.dueAt);
+  }
   if (typeof params.gateOpensAt === 'string' && params.gateOpensAt) {
     values.gateTime = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(
       new Date(params.gateOpensAt)
     );
+  }
+  if (typeof params.amountMinor === 'number') {
+    values.amount = formatMoneyMinor(params.amountMinor, locale);
   }
   if (notification.type === 'partner_day_summary') {
     values.summary = daySummary(t, base, params, locale);

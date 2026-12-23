@@ -31,11 +31,11 @@ import {
 } from '../../../types/staffConsole';
 import { staffManagesAllGroups } from '../../../utils/staffCan';
 import { type StaffOwnerOption, staffOwnerOptions } from '../../../utils/staffOwnerOptions';
-import { StaffChoiceChips } from '../../fields/StaffChoiceChips';
+import { ChoiceChips } from '../../../../../ui/console/ChoiceChips';
 import { StaffField } from '../../fields/StaffField';
-import { StaffFormError } from '../../fields/StaffFormError';
-import { StaffSelectField } from '../../fields/StaffSelectField';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
+import { SelectField } from '../../../../../ui/console/SelectField';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { staffConsolePages } from '../staffConsolePages';
 import { StaffGroupRoleField } from './StaffGroupRoleField';
 
@@ -66,7 +66,7 @@ export function StaffGroupFormPage({ me, groupId }: { me: ConsoleMe; groupId?: s
     return <GroupForm me={me} roles={roles.data} options={options} group={group ?? null} />;
   }
   return (
-    <StaffPage>
+    <ConsoleScreen>
       {failure ? (
         <ListError
           message={t(`errors.${failure}`, { defaultValue: t('errors.INTERNAL_ERROR') })}
@@ -80,7 +80,7 @@ export function StaffGroupFormPage({ me, groupId }: { me: ConsoleMe; groupId?: s
       ) : (
         <ListLoading label={t('common.loading')} />
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }
 
@@ -181,7 +181,7 @@ function GroupForm({
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="submit"
@@ -209,7 +209,7 @@ function GroupForm({
           registration={form.register('roleId')}
           error={errors.roleId?.message}
         />
-        <StaffChoiceChips
+        <ChoiceChips
           legend={t('groupForm.locales')}
           multiple
           options={SUPPORTED_LOCALES.map((value) => ({ value, label: value }))}
@@ -217,7 +217,7 @@ function GroupForm({
           onToggle={toggleLocale}
           error={errors.locales?.message}
         />
-        <StaffChoiceChips
+        <ChoiceChips
           legend={t('groupForm.destinations')}
           multiple
           options={[
@@ -230,7 +230,7 @@ function GroupForm({
           onToggle={toggleDestination}
         />
         {options ? (
-          <StaffSelectField
+          <SelectField
             id={`${formId}-owner`}
             label={t('groupForm.owner')}
             hint={t('groupForm.ownerHint')}
@@ -245,7 +245,7 @@ function GroupForm({
                 {option.label}
               </option>
             ))}
-          </StaffSelectField>
+          </SelectField>
         ) : (
           group && (
             <div className="mt-4">
@@ -258,8 +258,8 @@ function GroupForm({
             </div>
           )
         )}
-        <StaffFormError code={error} />
+        <ConsoleFormError code={error} />
       </form>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

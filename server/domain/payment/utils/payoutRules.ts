@@ -22,9 +22,18 @@ export function computeReleaseAt(serviceEndsAt: string): string {
   ).toISOString();
 }
 
-export function paymentMethodsForService(serviceStartsAt: string, now: Date): PaymentMethod[] {
+/** O Stripe só aceita um Pix que vence daqui a pelo menos 60 s. */
+const PIX_MIN_WINDOW_MS = 60 * 1000;
+
+/** `payBy`: fim da reserva. Faltando menos de um minuto, não dá mais tempo de pagar um Pix. */
+export function paymentMethodsForService(
+  serviceStartsAt: string,
+  now: Date,
+  payBy?: string
+): PaymentMethod[] {
   const days = (new Date(serviceStartsAt).getTime() - now.getTime()) / (24 * HOUR_MS);
-  return days <= PIX_MAX_DAYS_BEFORE_SERVICE ? ['card', 'pix'] : ['card'];
+  const pixFits = !payBy || new Date(payBy).getTime() - now.getTime() >= PIX_MIN_WINDOW_MS;
+  return days <= PIX_MAX_DAYS_BEFORE_SERVICE && pixFits ? ['card', 'pix'] : ['card'];
 }
 
 /**

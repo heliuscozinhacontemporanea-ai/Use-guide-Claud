@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../../ui/components/Dialog';
+import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import { StatusText } from '../../../../ui/components/StatusText';
 import type { PartnerSlotDetail } from '../../types/bookings';
-import { bookingReference } from '../../utils/bookingReference';
 import { formatMinor } from '../../utils/money';
 import { BookingWhatsAppButton } from '../BookingWhatsAppButton';
 
@@ -36,9 +36,8 @@ export function PartnerBookingSheet({
       : 'bookings.bookingsList.participants',
     { count: booking.units }
   );
-  const code = bookingReference(booking.id);
+  const code = booking.code;
   const rows: Array<[string, string]> = [
-    [t('bookings.contact.bookingRef'), code],
     [t('bookings.contact.situation'), t(`bookings.bookingStatus.${booking.status}`)],
     [t('bookings.contact.paid'), formatMinor(booking.totalMinor, i18n.language)],
   ];
@@ -49,14 +48,19 @@ export function PartnerBookingSheet({
       open
       onOpenChange={(open) => !open && onClose()}
       title={`${name} · ${units}`}
-      description={`${offerTitle} · ${when}`}
     >
       <div className="space-y-3">
+        <header>
+          <PurchaseNumber number={code} />
+          <p className="mt-1 text-control text-ink-muted break-words">
+            {offerTitle} · {when}
+          </p>
+        </header>
         <dl className="rounded-card bg-sheet-card border border-sheet-card-line px-4 divide-y divide-line">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-3 py-3 text-body">
+            <div key={label} className="flex flex-wrap justify-between gap-x-3 py-3 text-body">
               <dt className="text-ink-muted">{label}</dt>
-              <dd className="text-ink font-medium text-right">{value}</dd>
+              <dd className="min-w-0 grow basis-32 text-right font-medium text-ink">{value}</dd>
             </div>
           ))}
         </dl>

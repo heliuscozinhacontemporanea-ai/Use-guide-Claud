@@ -15,6 +15,8 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
   TICKET_LIMIT_REACHED:
     'The quantity goes over the limit per person for this date, counting the tickets you already have.',
   ORDER_EXPIRED: 'The payment time ran out. Choose the tickets again.',
+  LATE_PAYMENT_REJECTED: 'The payment arrived after the deadline and will be refunded.',
+  PAYMENT_MISMATCH: 'This payment isn’t for this order and will be refunded.',
   ORDER_CANCELED: 'This order was canceled. Place a new order.',
   ORGANIZER_NOT_SELLING: 'This organizer is not selling tickets right now.',
   ORGANIZER_NOT_VERIFIED: 'This organizer is not cleared to sell tickets yet.',

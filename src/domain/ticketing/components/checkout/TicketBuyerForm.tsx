@@ -9,14 +9,12 @@ interface TicketBuyerFormProps {
 
 function Field({
   label,
-  type = 'text',
   value,
   onChange,
   autoComplete,
   code = false,
 }: {
   label: string;
-  type?: 'text' | 'email';
   value: string;
   onChange: (value: string) => void;
   autoComplete?: string;
@@ -27,7 +25,7 @@ function Field({
     <label className="block">
       <span className={FIELD_LABEL}>{label}</span>
       <input
-        type={type}
+        type="text"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
@@ -44,21 +42,12 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
   return (
     <div className="space-y-4">
       <h3 className="text-body font-semibold text-ink">{t('ticketCheckout.buyer.title')}</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field
-          label={t('ticketCheckout.buyer.name')}
-          value={buyer.name}
-          onChange={buyer.setName}
-          autoComplete="name"
-        />
-        <Field
-          label={t('ticketCheckout.buyer.email')}
-          type="email"
-          value={buyer.email}
-          onChange={buyer.setEmail}
-          autoComplete="email"
-        />
-      </div>
+      <Field
+        label={t('ticketCheckout.buyer.name')}
+        value={buyer.name}
+        onChange={buyer.setName}
+        autoComplete="name"
+      />
 
       {totalQuantity > 1 && (
         <div className="space-y-3 pt-3 border-t border-line">
@@ -68,34 +57,19 @@ export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
           {selectedItems.flatMap(({ ticketType, quantity }) =>
             Array.from({ length: quantity }, (_, index) => {
               const key = `${ticketType.id}_${index}`;
-              const holder = holders[key] || {
-                name: index === 0 ? buyer.name : '',
-                email: index === 0 ? buyer.email : '',
-              };
               return (
-                <fieldset
-                  key={key}
-                  className="p-3 rounded-control bg-surface border border-line"
-                >
+                <fieldset key={key} className="p-3 rounded-control bg-surface border border-line">
                   <legend className="px-1 text-meta font-semibold text-ink">
                     {t('ticketCheckout.holders.label', {
                       number: index + 1,
                       ticket: ticketType.name,
                     })}
                   </legend>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Field
-                      label={t('ticketCheckout.holders.name')}
-                      value={holder.name}
-                      onChange={(name) => setHolder(key, { ...holder, name })}
-                    />
-                    <Field
-                      label={t('ticketCheckout.holders.email')}
-                      type="email"
-                      value={holder.email}
-                      onChange={(email) => setHolder(key, { ...holder, email })}
-                    />
-                  </div>
+                  <Field
+                    label={t('ticketCheckout.holders.name')}
+                    value={holders[key] ?? (index === 0 ? buyer.name : '')}
+                    onChange={(name) => setHolder(key, name)}
+                  />
                 </fieldset>
               );
             })

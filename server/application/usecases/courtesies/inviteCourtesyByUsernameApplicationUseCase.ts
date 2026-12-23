@@ -10,7 +10,7 @@ import { courtesyBusinessName } from './courtesyBusinessName';
 import { CourtesyRecipientError } from './courtesyRecipientError';
 
 /**
- * Cortesia pelo @ (D27): a conta precisa ter e-mail confirmado; nome e e-mail do ingresso vêm da
+ * Cortesia pelo @ (D27): a conta precisa ter e-mail confirmado; o nome do ingresso vem da
  * conta, nunca do cliente (§7.3). A pessoa recebe o aviso no sininho e no push.
  */
 export async function inviteCourtesyByUsernameApplicationUseCase(
@@ -32,7 +32,6 @@ export async function inviteCourtesyByUsernameApplicationUseCase(
     username: owner.username,
     displayName: owner.displayName,
     holderName: fullName || owner.displayName || owner.username,
-    holderEmail: owner.email,
   });
 
   const [listing, occurrence] = await Promise.all([

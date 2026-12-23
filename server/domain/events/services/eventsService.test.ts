@@ -55,7 +55,6 @@ const sampleListing: EventListing = {
     cancellationPolicy: 'flexible',
     serviceFeeMode: 'pass_to_buyer',
     allowTicketTransfer: true,
-    ticketTransferCutoffHours: 4,
   },
   entryType: 'gratuito',
   pricingMode: 'free',
@@ -111,7 +110,6 @@ describe('EventsService', () => {
           cancellationPolicy: 'flexible',
           serviceFeeMode: 'pass_to_buyer',
           allowTicketTransfer: true,
-          ticketTransferCutoffHours: 4,
         },
         occurrences: [
           {

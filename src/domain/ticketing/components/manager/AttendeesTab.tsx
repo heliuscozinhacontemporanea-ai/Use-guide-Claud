@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
-import { EmailText } from '../../../../ui/components/EmailText';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { ListEmpty } from '../../../../ui/components/ListState';
 import { StatusText, type StatusTone } from '../../../../ui/components/StatusText';
@@ -26,21 +25,15 @@ export function AttendeesTab({ orders, timeZone }: { orders: TicketOrder[]; time
   return (
     <ListCard>
       {orders.map((order) => {
-        const ref = t('ticketManager.orders.ref', { id: order.id.slice(0, 8) });
         return (
           <li key={order.id} className="px-4 py-3.5 flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-0.5">
               <p className="text-body font-semibold text-ink break-words">
-                {order.buyerSnapshot?.name ?? ref}
+                {order.buyerSnapshot?.name ?? order.code}
               </p>
-              {order.buyerSnapshot && (
-                <p className="text-meta text-ink-muted break-words">
-                  <EmailText email={order.buyerSnapshot.email} />
-                </p>
-              )}
               <p className="text-meta text-ink-muted">
                 {[
-                  order.buyerSnapshot && ref,
+                  order.buyerSnapshot && order.code,
                   formatBusinessDateTime(order.createdAt, i18n.language, timeZone),
                 ]
                   .filter(Boolean)

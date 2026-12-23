@@ -5,7 +5,7 @@ import { DelayedFallback } from '../../../../ui/lazy/DelayedFallback';
 function StatSkeleton() {
   return (
     <div className="rounded-card bg-surface border border-line p-5 flex flex-col items-center gap-3">
-      <Skeleton className="h-11 w-11" />
+      <Skeleton className="h-5 w-5" />
       <Skeleton className="h-6 w-1/3" />
       <Skeleton className="h-3 w-1/2" />
     </div>

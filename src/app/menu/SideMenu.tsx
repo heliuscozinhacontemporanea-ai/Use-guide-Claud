@@ -32,6 +32,7 @@ import {
   MyReviewsComposition,
   NotificationSettingsView,
   SettingsView,
+  SupportCasesView,
   SupportView,
   UserTicketsHistoryView,
   UsernameSettingsView,
@@ -206,6 +207,7 @@ export function SideMenu({
           <BuyerPurchasesComposition
             onOpenTickets={() => showView('tickets')}
             onOpenBookings={() => showView('bookings')}
+            onOpenListing={closeMenuAndOpenItem}
           />
         );
       case 'password':
@@ -239,8 +241,11 @@ export function SideMenu({
             onOpenPurchases={user ? () => showView('purchases') : undefined}
             onOpenTickets={user ? () => showView('tickets') : undefined}
             onOpenBookings={user ? () => showView('bookings') : undefined}
+            onOpenCases={user ? () => showView('support-cases') : undefined}
           />
         );
+      case 'support-cases':
+        return <SupportCasesView />;
       case 'promotions':
         return <MyPromotionsView />;
       case 'gate':

@@ -11,7 +11,11 @@ const sources = import.meta.glob(
     '../domain/staff/**/*.ts',
     '../domain/audit/**/*.tsx',
     '../domain/audit/**/*.ts',
+    '../domain/casework/**/*.tsx',
+    '../domain/casework/**/*.ts',
+    '../ui/console/**/*.tsx',
     '!./**/*.test.*',
+    '!../ui/**/*.test.*',
     '!../domain/**/*.test.*',
   ],
   { query: '?raw', import: 'default', eager: true }

@@ -2,6 +2,7 @@ import { FirebaseAdminTransactionAdapter } from './adapters/firebaseAdminTransac
 import { FirestoreAccountDebtAdapter } from './adapters/firestoreAccountDebtAdapter';
 import { FirestorePaymentAccountAdapter } from './adapters/firestorePaymentAccountAdapter';
 import { FirestorePayoutEntryAdapter } from './adapters/firestorePayoutEntryAdapter';
+import { FirestorePlanNumberAdapter } from './adapters/firestorePlanNumberAdapter';
 import { FirestorePlanSubscriptionAdapter } from './adapters/firestorePlanSubscriptionAdapter';
 import { FirestoreSaleClaimAdapter } from './adapters/firestoreSaleClaimAdapter';
 import { StripeBillingGatewayAdapter } from './adapters/stripeBillingGatewayAdapter';
@@ -39,7 +40,8 @@ export const paymentAccountService = new PaymentAccountService(
 export const stripePaymentService = new StripePaymentService(
   paymentGatewayAdapter,
   transactionRepository,
-  paymentAccountService
+  paymentAccountService,
+  new FirestorePlanNumberAdapter()
 );
 
 export const payoutService = new PayoutService(
@@ -62,7 +64,8 @@ let billingService: BillingService | null = null;
 export function getBillingService(): BillingService {
   billingService ??= new BillingService(
     new StripeBillingGatewayAdapter(),
-    new FirestorePlanSubscriptionAdapter()
+    new FirestorePlanSubscriptionAdapter(),
+    new FirestorePlanNumberAdapter()
   );
   return billingService;
 }

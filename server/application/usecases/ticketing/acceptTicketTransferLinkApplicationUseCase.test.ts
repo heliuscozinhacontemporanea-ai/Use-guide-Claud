@@ -14,6 +14,9 @@ vi.mock('../../../domain/users', () => ({
   }),
   resolveUsernameOwnerUseCase: vi.fn(),
 }));
+vi.mock('../../../domain/casework', () => ({
+  recordTicketTransferredUseCase: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock('../../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(true),
 }));

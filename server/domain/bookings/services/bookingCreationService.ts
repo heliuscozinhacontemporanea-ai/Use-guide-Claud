@@ -11,6 +11,7 @@ import {
   type BookingActor,
   CHECK_IN_CODE_KINDS,
   isFleetOffer,
+  type NewBooking,
 } from '../types/bookingTypes';
 import { priceBookingLines } from '../utils/bookingPricing';
 import { applyBookingPromo, loadBookingPromo, withBookingPromoUse } from '../utils/bookingPromo';
@@ -161,7 +162,7 @@ export class BookingCreationService {
 
     const nowDate = this.now();
     const timestamp = nowDate.toISOString();
-    const booking: Booking = {
+    const booking: NewBooking = {
       id: buildBookingId(actor.uid, input.idempotencyKey),
       offerId: offer.id,
       slotId: place.slotId,

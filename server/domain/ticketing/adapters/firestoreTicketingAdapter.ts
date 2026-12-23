@@ -36,6 +36,7 @@ export class FirestoreTicketingAdapter implements TicketingPort {
     this.orderPayment.confirmOrderPaymentAndIssueTicketsAtomic.bind(this.orderPayment);
   readonly expireOrderAndReleaseInventoryAtomic =
     this.orderPayment.expireOrderAndReleaseInventoryAtomic.bind(this.orderPayment);
+  readonly setOrderPaymentIntent = this.orderQuery.setOrderPaymentIntent.bind(this.orderQuery);
   readonly getOrderById = this.orderQuery.getOrderById.bind(this.orderQuery);
   readonly getOrderByIdempotencyKey = this.orderQuery.getOrderByIdempotencyKey.bind(
     this.orderQuery
@@ -51,7 +52,7 @@ export class FirestoreTicketingAdapter implements TicketingPort {
   readonly listExpiredPendingOrders = this.orderQuery.listExpiredPendingOrders.bind(
     this.orderQuery
   );
-  readonly updateOrderStatus = this.orderQuery.updateOrderStatus.bind(this.orderQuery);
+  readonly transitionOrderStatus = this.orderQuery.transitionOrderStatus.bind(this.orderQuery);
   readonly getTicketById = this.ticket.getTicketById.bind(this.ticket);
   readonly getTicketByQrTokenHash = this.ticket.getTicketByQrTokenHash.bind(this.ticket);
   readonly listTicketsByOrderId = this.ticket.listTicketsByOrderId.bind(this.ticket);

@@ -1,13 +1,14 @@
+import type { StatusTone } from '../../../../ui/components/StatusText';
 import type { PartnerPaymentAccount } from '../../types/payment';
 
 export type AccountStatusKey = 'ready' | 'pending' | 'restricted' | 'disabled' | 'notStarted';
 
-const TONE: Record<AccountStatusKey, string> = {
-  ready: 'bg-success-soft text-success border-success-line',
-  pending: 'bg-warn-soft text-warn border-warn-line',
-  restricted: 'bg-info-soft text-info border-info-line',
-  disabled: 'bg-danger-soft text-danger border-danger-line',
-  notStarted: 'bg-surface text-ink/70 border-line',
+const TONE: Record<AccountStatusKey, StatusTone> = {
+  ready: 'success',
+  pending: 'warn',
+  restricted: 'info',
+  disabled: 'danger',
+  notStarted: 'muted',
 };
 
 export function accountStatusKey(entry: PartnerPaymentAccount): AccountStatusKey {
@@ -18,7 +19,7 @@ export function accountStatusKey(entry: PartnerPaymentAccount): AccountStatusKey
   return 'pending';
 }
 
-export function accountStatusTone(key: AccountStatusKey): string {
+export function accountStatusTone(key: AccountStatusKey): StatusTone {
   return TONE[key];
 }
 

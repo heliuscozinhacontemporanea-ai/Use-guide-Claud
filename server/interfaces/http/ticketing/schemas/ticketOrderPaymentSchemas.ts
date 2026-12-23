@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-export const payTicketOrderSchema = z
+export const confirmPaymentReturnSchema = z
   .object({
-    idempotencyKey: z.string().trim().min(1).max(150).optional(),
+    paymentIntentId: z.string().trim().min(1).max(255),
   })
   .strict();
 

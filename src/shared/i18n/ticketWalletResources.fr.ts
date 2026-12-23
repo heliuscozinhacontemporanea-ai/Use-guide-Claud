@@ -9,17 +9,20 @@ export const ticketWalletFr: TicketWalletTranslation = {
   emptyUpcoming: 'Aucun billet à venir. Les billets que vous achetez apparaissent ici.',
   emptyPast: 'Aucun billet pour les événements passés.',
   session: 'Date et heure : {{date}}',
-  holderLine: '{{name}} · <email/>',
-  code: {
-    label: 'Code {{code}}',
-    hint: 'Montrez le QR code à l’entrée. Si la lecture échoue, donnez le code.',
-    warning:
-      'Ne communiquez jamais le code par téléphone ou par message. Personne chez Use Guide ne vous le demande.',
-    notYet: 'Le code apparaît le jour de l’événement, à partir de {{date}}.',
+  pass: {
+    title: 'Billet',
+    position: 'Billet {{number}} sur {{total}}',
+    name: 'Nom',
+    date: 'Date',
+    loading: 'Chargement du QR code…',
   },
-  order: 'Commande n° {{id}}',
-  ticketCount_one: '{{count}} billet',
-  ticketCount_other: '{{count}} billets',
+  code: {
+    title: 'Code de sécurité',
+    label: 'Code de sécurité {{code}}',
+    warning: 'Montrez-le seulement à l’entrée. N’envoyez ce code à personne.',
+    notYet: 'Le code de sécurité apparaît le jour de l’événement, à partir de {{date}}.',
+  },
+  order: 'Achat {{number}}',
   actions: {
     showQr: 'Voir le QR',
     transfer: 'Transférer',
@@ -43,17 +46,13 @@ export const ticketWalletFr: TicketWalletTranslation = {
     void: 'Invalide',
     expired: 'Expiré',
   },
-  resume: { title: 'Finaliser le paiement de la commande n° {{id}}', close: 'Fermer' },
   feedback: {
     qrSwapped: 'QR code remplacé. L’ancien et l’ancien code ne sont plus valables.',
     refundRequested: 'Billet rendu. Le remboursement revient sur le même moyen de paiement.',
-    alreadyPaid: 'Votre paiement était déjà confirmé. Billets mis à jour.',
-    paid: 'Paiement confirmé et billets émis.',
   },
   errors: {
     qr: 'Impossible de générer le QR code.',
     qrSwap: 'Impossible de remplacer le QR code.',
     refund: 'Impossible de rendre le billet. Réessayez.',
-    resume: 'Impossible de reprendre le paiement de cette commande.',
   },
 };

@@ -33,7 +33,6 @@ const BIA = {
   username: 'bia.reis',
   displayName: 'Bia Reis',
   holderName: 'Bia Reis',
-  holderEmail: 'bia@example.com',
 };
 
 function setup(opts: { orders?: unknown[]; tickets?: unknown[] } = {}) {
@@ -44,6 +43,7 @@ function setup(opts: { orders?: unknown[]; tickets?: unknown[] } = {}) {
       issued.push(input);
       const id = `c${courtesies.size + 1}`;
       const courtesy: EventCourtesy = {
+        code: 'UG-3FNW-6TCV',
         id,
         eventListingId: input.eventListingId,
         occurrenceId: input.occurrenceId,
@@ -105,7 +105,7 @@ describe('cortesias (D27)', () => {
       occurrenceCapacity: 300,
       channel: 'username',
       guest: { uid: 'bia', username: 'bia.reis' },
-      ticket: { holderName: 'Bia Reis', holderEmail: 'bia@example.com' },
+      ticket: { holderName: 'Bia Reis' },
     });
     expect(issued[0]?.ticket?.qrTokenHash).toBeTruthy();
   });

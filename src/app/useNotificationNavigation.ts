@@ -14,6 +14,7 @@ const MENU_TARGET: Partial<Record<NotificationLink['screen'], MenuView>> = {
   gate: 'gate',
   terms: 'terms',
   partner_terms: 'partner-terms',
+  support_case: 'support-cases',
 };
 
 /**
@@ -21,14 +22,17 @@ const MENU_TARGET: Partial<Record<NotificationLink['screen'], MenuView>> = {
  * parceiro (venda, reclamação, plano, avaliação de um item dele) abrem o painel do parceiro, e os
  * avisos do dia (D41) abrem o painel no dia da Agenda, no horário, na portaria ou nas reservas.
  */
-export function useNotificationNavigation(openMenu: (view: MenuView) => void) {
+export function useNotificationNavigation(
+  openMenu: (view: MenuView, options?: { sub?: string }) => void
+) {
   const [, setSearchParams] = useSearchParams();
 
   return useCallback(
     (link: NotificationLink) => {
       const menuView = MENU_TARGET[link.screen];
       if (menuView) {
-        openMenu(menuView);
+        // Só o atendimento tem página interna: o aviso abre direto a conversa (D54).
+        openMenu(menuView, link.screen === 'support_case' ? { sub: link.id } : undefined);
         return;
       }
       setSearchParams(

@@ -115,6 +115,7 @@ describe('BillingController', () => {
   it('GET não devolve o ID do cliente no Stripe', async () => {
     vi.mocked(getListingPlanSubscriptionUseCase).mockResolvedValue({
       itemId: 'item-1',
+      code: 'UG-PC4T-8KNQ',
       partnerId: 'p1',
       stripeCustomerId: 'cus_secret',
       stripeSubscriptionId: 'sub_1',
@@ -188,6 +189,7 @@ describe('BillingController', () => {
   it('troca de período devolve a troca agendada sem o ID do cliente', async () => {
     vi.mocked(changePartnerPlanSubscriptionApplicationUseCase).mockResolvedValue({
       itemId: 'item-1',
+      code: 'UG-PC4T-8KNQ',
       partnerId: 'p1',
       stripeCustomerId: 'cus_secret',
       stripeSubscriptionId: 'sub_1',

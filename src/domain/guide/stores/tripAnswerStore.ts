@@ -5,9 +5,7 @@ const KEY = 'useguide.tripAnswers';
 
 /** Resposta de "Quando você vem a {destino}?" (D37 item 16). Datas do calendário, AAAA-MM-DD. */
 export type TripAnswer =
-  | { kind: 'dates'; from: string; to: string }
-  | { kind: 'here' }
-  | { kind: 'looking' };
+  { kind: 'dates'; from: string; to: string } | { kind: 'here' } | { kind: 'looking' };
 
 interface TripAnswerState {
   answers: Record<string, TripAnswer>;

@@ -44,6 +44,7 @@ function slot(
 function booking(id: string, slotId: string, overrides: Partial<Booking> = {}): Booking {
   return {
     id,
+    code: 'UG-7K4M-9XWR',
     offerId: 'o1',
     slotId,
     guideItemId: 'item-o1',

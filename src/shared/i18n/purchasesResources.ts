@@ -7,7 +7,7 @@ export interface PurchasesTranslation {
   tabs: { done: string; pending: string; pendingCount: string; canceled: string };
   empty: { done: string; pending: string; canceled: string };
   loading: string;
-  service: { event: string; tour: string; private_entry: string };
+  service: { event: string; tour: string; private_entry: string; rental: string; transfer: string };
   status: {
     paid: string;
     partiallyRefunded: string;
@@ -22,9 +22,11 @@ export interface PurchasesTranslation {
     canceledByPartner: string;
   };
   pay: string;
+  /** Número da compra (§9.6): sozinho na linha, com o botão de copiar. */
+  number: { label: string; copy: string; copied: string; copyFailed: string };
   receipt: {
+    title: string;
     boughtAt: string;
-    serviceAt: string;
     tickets_one: string;
     tickets_other: string;
     participants_one: string;
@@ -35,7 +37,10 @@ export interface PurchasesTranslation {
     refund: string;
     finalAmount: string;
     policy: string;
-    viewTickets: string;
+    ticketsTitle: string;
+    ticketRow: string;
+    transferredTickets_one: string;
+    transferredTickets_other: string;
     viewBooking: string;
     cancel: string;
     cancelEndedTickets: string;
@@ -55,7 +60,6 @@ export interface PurchasesTranslation {
     keep: string;
   };
   feedback: { canceled: string };
-  errors: { cancel: string };
 }
 
 export const purchasesPtBR: PurchasesTranslation = {
@@ -78,6 +82,8 @@ export const purchasesPtBR: PurchasesTranslation = {
     event: 'Evento em {{date}}',
     tour: 'Passeio em {{date}}',
     private_entry: 'Entrada em {{date}}',
+    rental: 'Aluguel em {{date}}',
+    transfer: 'Translado em {{date}}',
   },
   status: {
     paid: 'Pago',
@@ -93,9 +99,15 @@ export const purchasesPtBR: PurchasesTranslation = {
     canceledByPartner: 'Cancelado pelo estabelecimento',
   },
   pay: 'Pagar',
+  number: {
+    label: 'Número da compra',
+    copy: 'Copiar número {{number}}',
+    copied: 'Número copiado',
+    copyFailed: 'Não foi possível copiar',
+  },
   receipt: {
-    boughtAt: '#{{code}} · comprado em {{date}}',
-    serviceAt: '{{place}} · {{date}}',
+    title: 'Compra',
+    boughtAt: 'Comprada em {{date}}',
     tickets_one: '{{count}} ingresso',
     tickets_other: '{{count}} ingressos',
     participants_one: '{{count}} participante',
@@ -106,7 +118,10 @@ export const purchasesPtBR: PurchasesTranslation = {
     refund: 'Reembolso',
     finalAmount: 'Valor final',
     policy: 'Política de cancelamento: {{title}}. {{description}}',
-    viewTickets: 'Ver ingressos',
+    ticketsTitle: 'Ingressos',
+    ticketRow: 'Ingresso {{number}} · {{name}}',
+    transferredTickets_one: '{{count}} ingresso está com outra pessoa.',
+    transferredTickets_other: '{{count}} ingressos estão com outras pessoas.',
     viewBooking: 'Ver reserva',
     cancel: 'Cancelar compra',
     cancelEndedTickets:
@@ -133,5 +148,4 @@ export const purchasesPtBR: PurchasesTranslation = {
   feedback: {
     canceled: 'Compra cancelada. O reembolso volta para o mesmo meio de pagamento.',
   },
-  errors: { cancel: 'Não foi possível cancelar a compra. Tente de novo.' },
 };

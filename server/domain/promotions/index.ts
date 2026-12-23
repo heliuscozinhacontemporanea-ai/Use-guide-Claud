@@ -21,6 +21,7 @@ export { listOwnerPromoCodesUseCase } from './usecases/listOwnerPromoCodesUseCas
 export { releasePromoUseUseCase } from './usecases/releasePromoUseUseCase';
 export { replacePromoCodeUseCase } from './usecases/replacePromoCodeUseCase';
 export { reservePromoUseUseCase } from './usecases/reservePromoUseUseCase';
+export { restorePromoUseUseCase } from './usecases/restorePromoUseUseCase';
 export { summarizeOwnerPromoCodesUseCase } from './usecases/summarizeOwnerPromoCodesUseCase';
 export { updatePromoCodeLimitsUseCase } from './usecases/updatePromoCodeLimitsUseCase';
 export { computePromoDiscount, type PromoLine } from './utils/computePromoDiscount';

@@ -11,6 +11,7 @@ const NOW = new Date('2026-11-01T12:00:00.000Z');
 function booking(overrides: Partial<BookingSummary> = {}): BookingSummary {
   return {
     id: 'bk_0123456789xyz',
+    code: 'UG-7K4M-9XWR',
     offerId: 'of_1',
     slotId: 'sl_1',
     guideItemId: 'it_1',
@@ -54,6 +55,8 @@ function source(data: BookingSummary[]): BookingPurchasesSource {
     hasMore: false,
     reload: vi.fn(async () => undefined),
     loadMore: vi.fn(async () => undefined),
+    payingBookingId: null,
+    setPayingBookingId: vi.fn(),
     cancel: vi.fn(async () => ({
       status: 'canceled',
       refundPercent: 100,
@@ -70,6 +73,8 @@ function renderDetails(target: BookingSummary) {
       bookingId={target.id}
       onClose={vi.fn()}
       onViewBooking={vi.fn()}
+      onOpenListing={vi.fn()}
+      renderPaymentElement={() => null}
       onNotice={vi.fn()}
     />
   );
@@ -86,7 +91,8 @@ describe('folha da reserva em Compras', () => {
 
   it('a folha não mostra o valor do reembolso; a confirmação mostra valor, motivo e prazo', () => {
     const src = renderDetails(booking());
-    expect(screen.getByText(/#bk_0123456 · comprado em/)).toBeTruthy();
+    expect(screen.getByText('UG-7K4M-9XWR')).toBeTruthy();
+    expect(screen.getByText(/^Comprada em/)).toBeTruthy();
     expect(screen.queryByText('Reembolso')).toBeNull();
     expect(screen.queryByText(/Vale até/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar compra' }));
@@ -110,6 +116,18 @@ describe('folha da reserva em Compras', () => {
     fireEvent.click(buttons[buttons.length - 1] as HTMLElement);
     await vi.waitFor(() => expect(src.reload).toHaveBeenCalled());
     expect(src.cancel).toHaveBeenCalledWith('bk_0123456789xyz');
+  });
+});
+
+describe('reserva esperando pagamento em Compras', () => {
+  it('oferece "Pagar" até o prazo acabar', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    const waiting = booking({ status: 'pending_payment', expiresAt: '2026-11-01T12:10:00.000Z' });
+    const src = renderDetails(waiting);
+    fireEvent.click(screen.getByRole('button', { name: 'Pagar' }));
+    expect(src.setPayingBookingId).toHaveBeenCalledWith(waiting.id);
+    vi.useRealTimers();
   });
 });
 

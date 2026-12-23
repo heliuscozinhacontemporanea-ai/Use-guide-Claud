@@ -15,9 +15,7 @@ export function StaffNoAccessContent({ me }: { me: ConsoleMe }) {
   return (
     <div className="pt-10">
       <div className="px-3 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-card border border-line bg-surface text-ink">
-          <LockKeyhole size={26} aria-hidden="true" />
-        </span>
+        <LockKeyhole size={32} className="mx-auto text-ink" aria-hidden="true" />
         <h2 className="mt-3.5 text-title font-semibold text-ink break-words">
           {t('noAccess.title')}
         </h2>

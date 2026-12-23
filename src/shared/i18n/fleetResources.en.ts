@@ -73,7 +73,7 @@ export const fleetEn: FleetTranslation = {
     busyKind_other: '{{start}}–{{end}} · {{count}} vehicles ({{kind}})',
     kind: { period: 'period', departure: 'departure', custom: 'custom time' },
     footnote:
-      'Each booking has its own time in the Schedule, with check-in code, “I’m here” and payout.',
+      'Each booking has its own time in the Schedule, with security code, “I’m here” and payout.',
     free: 'Free',
     closed: 'Closed',
     invalidRange: 'Pick the dates and at least one weekday.',

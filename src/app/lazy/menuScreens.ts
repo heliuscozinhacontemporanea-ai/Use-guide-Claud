@@ -8,6 +8,7 @@ const loadBookingViews = () => import('./entries/bookingMenuViews');
 const loadFavorites = () => import('./entries/favoritesList');
 const loadNotificationSettings = () => import('./entries/notificationSettings');
 const loadImageCropper = () => import('./entries/imageCropper');
+const loadSupportCases = () => import('./entries/supportCases');
 const loadPurchases = () => import('../compositions/BuyerPurchasesComposition');
 const loadMyReviews = () => import('../compositions/MyReviewsComposition');
 
@@ -22,6 +23,7 @@ export const AboutView = lazyNamed(loadContentViews, 'AboutView');
 export const AboutLicensesView = lazyNamed(loadContentViews, 'AboutLicensesView');
 export const AboutTermsView = lazyNamed(loadContentViews, 'AboutTermsView');
 export const SupportView = lazyNamed(loadContentViews, 'SupportView');
+export const SupportCasesView = lazyNamed(loadSupportCases, 'SupportCasesView');
 export const MyGatesView = lazyNamed(loadTicketViews, 'MyGatesView');
 export const MyPromotionsView = lazyNamed(loadTicketViews, 'MyPromotionsView');
 export const UserTicketsHistoryView = lazyNamed(loadTicketViews, 'UserTicketsHistoryView');

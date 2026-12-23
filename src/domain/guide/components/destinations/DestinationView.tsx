@@ -166,9 +166,7 @@ export function DestinationView({
                 onClick={() => openTab(route)}
                 className="press w-full min-h-16 p-3 rounded-card bg-surface border border-line flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
               >
-                <span className="size-10 shrink-0 rounded-control bg-accent-soft text-accent flex items-center justify-center">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
+                <Icon size={20} className="shrink-0 text-accent" aria-hidden="true" />
                 <span className="min-w-0">
                   <span className="block text-control font-semibold text-ink">
                     {t(`explore.destination.${title}`)}

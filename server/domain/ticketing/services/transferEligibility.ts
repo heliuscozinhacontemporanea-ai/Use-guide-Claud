@@ -3,12 +3,36 @@ import { TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import type { Ticket, TicketOrder } from '../types/ticketingTypes';
 
-const HOUR_MS = 60 * 60 * 1000;
-const DEFAULT_CUTOFF_HOURS = 4;
+const MIN_WINDOW_BEFORE_START_MS = 2 * 60 * 60 * 1000;
 
 /**
- * Pedido, evento e sessão do ingresso, já conferindo se a transferência é permitida agora: política
- * do evento, sessão agendada e prazo antes do início. Usado pela transferência e pelo link (D21).
+ * Transferência e devolução valem até o fim das vendas da data (D54). Se o parceiro encerrou as vendas
+ * antes, valem até 2 h antes do início: quem já comprou não perde o direito por uma escolha de venda.
+ */
+export function transferDeadline(occurrence: { startsAt: string; salesEndsAt?: string }): string {
+  const startsAtMs = Date.parse(occurrence.startsAt);
+  const salesEndMs = Date.parse(occurrence.salesEndsAt || occurrence.startsAt);
+  return new Date(Math.max(salesEndMs, startsAtMs - MIN_WINDOW_BEFORE_START_MS)).toISOString();
+}
+
+export interface TransferWindow {
+  allowed: boolean;
+  /** Até quando; `null` quando a data não está mais agendada. */
+  until: string | null;
+}
+
+/** A mesma regra de `loadTransferContext`, como informação: o atendimento mostra, não executa (D54). */
+export async function readTransferWindow(order: TicketOrder): Promise<TransferWindow> {
+  const occurrence = await getEventOccurrenceByIdUseCase(order.occurrenceId);
+  return {
+    allowed: order.salesPolicySnapshot.allowTicketTransfer,
+    until: occurrence?.status === 'scheduled' ? transferDeadline(occurrence) : null,
+  };
+}
+
+/**
+ * Pedido e evento do ingresso, já conferindo se a transferência é permitida agora: política do evento,
+ * data agendada e prazo. Usado pela transferência e pelo link (D21).
  */
 export async function loadTransferContext(
   port: TicketingPort,
@@ -46,14 +70,10 @@ export async function loadTransferContext(
         'Não é possível transferir ingressos de uma data encerrada ou cancelada.'
       );
     }
-    const cutoffHours =
-      order?.salesPolicySnapshot.ticketTransferCutoffHours ??
-      listing?.salesPolicy.ticketTransferCutoffHours ??
-      DEFAULT_CUTOFF_HOURS;
-    if ((new Date(occurrence.startsAt).getTime() - nowMs) / HOUR_MS < cutoffHours) {
+    if (nowMs >= Date.parse(transferDeadline(occurrence))) {
       throw new TicketingDomainError(
         'TRANSFER_TOO_LATE',
-        `O prazo para transferir terminou: ${cutoffHours} h antes do início do evento.`
+        'O prazo para transferir este ingresso terminou.'
       );
     }
   }

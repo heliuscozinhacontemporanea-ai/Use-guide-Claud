@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export interface PaymentElementSlotProps {
   clientSecret: string;
   bookingId: string;
-  submitLabel: string;
+  submitLabel?: string;
   onSucceeded: () => void;
   onFailed: (message: string) => void;
 }

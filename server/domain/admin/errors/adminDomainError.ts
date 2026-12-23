@@ -1,8 +1,4 @@
-export type AdminDomainErrorCode =
-  | 'INVALID_ID'
-  | 'NOT_FOUND'
-  | 'FORBIDDEN'
-  | 'VALIDATION_ERROR';
+export type AdminDomainErrorCode = 'INVALID_ID' | 'NOT_FOUND' | 'FORBIDDEN' | 'VALIDATION_ERROR';
 
 export class AdminDomainError extends Error {
   constructor(

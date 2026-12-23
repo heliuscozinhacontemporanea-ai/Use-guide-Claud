@@ -4,6 +4,7 @@ import { createPaymentForTicketOrderUseCase } from '../../domain/payment';
 import {
   confirmTicketOrderPaymentUseCase,
   getTicketOrderUseCase,
+  registerTicketOrderPaymentUseCase,
   TicketingDomainError,
   type TicketOrder,
 } from '../../domain/ticketing';
@@ -12,10 +13,7 @@ import { OrchestrationActor } from './orchestrationActor';
 
 export async function createTicketOrderPaymentIntentApplicationUseCase(
   actor: OrchestrationActor,
-  input: {
-    orderId: string;
-    idempotencyKey: string;
-  }
+  input: { orderId: string }
 ): Promise<{
   orderId: string;
   paymentIntentId: string;
@@ -96,6 +94,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
 
   const paymentResult = await createPaymentForTicketOrderUseCase({
     orderId: order.id,
+    orderReference: order.code,
     buyerId: order.buyerId,
     sellerPartnerId: partnerId,
     sellerAccountKey,
@@ -106,8 +105,11 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     totalMinor: order.totalMinor,
     // A taxa de serviço do comprador também fica com a plataforma (D14).
     platformFeeMinor: order.platformFeeMinor + order.serviceFeeMinor,
-    idempotencyKey: input.idempotencyKey,
+    payBy: order.expiresAt,
+    // Uma cobrança por pedido: voltar ou tentar de novo reaproveita a mesma (D52).
+    idempotencyKey: `pi_order_${order.id}`,
   });
+  await registerTicketOrderPaymentUseCase(order.id, paymentResult.paymentIntentId);
 
   return {
     orderId: order.id,

@@ -11,6 +11,7 @@ function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
     id: 'e',
     referenceType: 'booking',
     referenceId: 'b',
+    code: 'UG-7K4M-9XWR',
     title: 'Passeio de buggy',
     accountKey: 'acc1',
     grossMinor: 18000,

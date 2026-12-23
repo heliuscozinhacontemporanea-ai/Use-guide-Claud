@@ -52,6 +52,7 @@ export {
 } from './types/staffReasons';
 export {
   STAFF_ROLE_IDS,
+  STAFF_ROLES,
   type StaffLayer,
   type StaffRoleDefinition,
   type StaffRoleId,
@@ -86,6 +87,7 @@ export { getStaffHandoverOptionsUseCase } from './usecases/getStaffHandoverOptio
 export { getStaffMemberNamesUseCase } from './usecases/getStaffMemberNamesUseCase';
 export { getStaffMemberUseCase } from './usecases/getStaffMemberUseCase';
 export { getStaffTargetLabelsUseCase } from './usecases/getStaffTargetLabelsUseCase';
+export { hasOtherStaffInRoleUseCase } from './usecases/hasOtherStaffInRoleUseCase';
 export { keepStaffGrantUseCase } from './usecases/keepStaffGrantUseCase';
 export { listOwnStaffGroupsUseCase } from './usecases/listOwnStaffGroupsUseCase';
 export { listStaffGrantsUseCase } from './usecases/listStaffGrantsUseCase';

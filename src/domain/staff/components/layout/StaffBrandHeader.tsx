@@ -12,9 +12,7 @@ export function StaffBrandHeader({
 }) {
   return (
     <header className="pt-24 text-center">
-      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-card border border-line bg-surface text-ink">
-        <Icon size={30} aria-hidden="true" />
-      </span>
+      <Icon size={32} className="mx-auto text-ink" aria-hidden="true" />
       <h1 className="mt-4 font-display text-display font-bold tracking-tight text-ink break-words">
         {title}
       </h1>

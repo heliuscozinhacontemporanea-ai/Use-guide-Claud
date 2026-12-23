@@ -13,10 +13,9 @@ import {
   type TicketingActorContext,
 } from './ticketingAccess';
 
-/** Quem recebe: @ e nome públicos, e nome e e-mail da conta para o ingresso (como na compra). */
+/** Quem recebe: @ e nome públicos, e o nome da conta para o ingresso. */
 export interface CourtesyRecipient extends CourtesyGuest {
   holderName: string;
-  holderEmail: string;
 }
 
 export type CourtesyRowStatus =
@@ -276,7 +275,6 @@ export class CourtesyService {
     const locationName = occurrence.locationOverride?.name || listing.location.name;
     return {
       holderName: recipient.holderName,
-      holderEmail: recipient.holderEmail,
       qrTokenHash,
       eventSnapshot: {
         title: listing.title,

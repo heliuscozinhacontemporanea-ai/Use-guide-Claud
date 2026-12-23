@@ -82,6 +82,7 @@ import {
 } from './server/interfaces/http/saleClaims/saleClaimRoutes';
 import { InternalTicketingController } from './server/interfaces/http/ticketing/internalTicketingController';
 import ticketOrderPaymentRouter from './server/interfaces/http/ticketing/ticketOrderPaymentRoutes';
+import { supportCaseRouter } from './server/interfaces/http/supportCases/supportCaseRoutes';
 import { ticketTransferRouter } from './server/interfaces/http/ticketTransfers/ticketTransferRoutes';
 import accountDeletionRouter from './server/interfaces/http/users/accountDeletionRoutes';
 import { usernameClaimRouter } from './server/interfaces/http/users/usernameClaimRoutes';
@@ -220,6 +221,7 @@ async function startServer() {
   app.use('/api/partner-home', partnerHomeRouter);
   app.use('/api/promo-codes', promoCodesRouter);
   app.use('/api/sale-claims', saleClaimRouter);
+  app.use('/api/support-cases', supportCaseRouter);
   app.use('/api/ticket-transfers', ticketTransferRouter);
   app.use('/api/courtesies', courtesyRouter);
   app.use('/api/promoters', promoterRouter);

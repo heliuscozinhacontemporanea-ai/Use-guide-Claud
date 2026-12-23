@@ -23,8 +23,8 @@ import type { ConsoleMe, StaffMemberView } from '../../../types/staffConsole';
 import { staffCan } from '../../../utils/staffCan';
 import { formatStaffDate, formatStaffMonth, formatStaffShortDate } from '../../../utils/staffDates';
 import { joinStaffList, staffMemberName } from '../../../utils/staffText';
-import { StaffPage } from '../../layout/StaffPage';
-import { StaffSection } from '../../layout/StaffSection';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
+import { ConsoleSection } from '../../../../../ui/console/ConsoleSection';
 import { staffConsolePages } from '../staffConsolePages';
 import { memberLgpdUntil, memberStatusTone } from './staffMemberFacts';
 
@@ -76,7 +76,7 @@ export function StaffPersonPage({ me, uid }: { me: ConsoleMe; uid: string }) {
 }
 
 function PersonFrame({ children }: { children: ReactNode }) {
-  return <StaffPage>{children}</StaffPage>;
+  return <ConsoleScreen>{children}</ConsoleScreen>;
 }
 
 function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }) {
@@ -135,7 +135,7 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
   );
 
   return (
-    <StaffPage footer={footer}>
+    <ConsoleScreen footer={footer}>
       <div className="flex items-center gap-3">
         <LetterAvatar name={member.displayName} size="lg" />
         <div className="min-w-0">
@@ -202,7 +202,7 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
           ]}
         />
       </div>
-      <StaffSection title={t('person.roles')}>
+      <ConsoleSection title={t('person.roles')}>
         {member.isOwner ? (
           <ListCard>
             <CardRow leading={<CardRowIcon icon={KeyRound} />} title={t('ownerRole')} />
@@ -269,7 +269,7 @@ function PersonDetail({ me, member }: { me: ConsoleMe; member: StaffMemberView }
             ))}
           </ListCard>
         )}
-      </StaffSection>
-    </StaffPage>
+      </ConsoleSection>
+    </ConsoleScreen>
   );
 }

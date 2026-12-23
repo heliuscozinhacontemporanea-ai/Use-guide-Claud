@@ -4,7 +4,7 @@ import {
   STAFF_PERMISSIONS,
   type StaffPermission,
 } from '../types/staffPermissions';
-import { STAFF_ROLES, type StaffRoleId } from '../types/staffRoles';
+import { STAFF_ROLE_IDS, STAFF_ROLES, type StaffRoleId } from '../types/staffRoles';
 import {
   type EffectiveGrant,
   STAFF_ONBOARDING_VERSIONS,
@@ -104,6 +104,13 @@ export function staffPermissionsOf(member: StaffMember, now: Date): Set<StaffPer
     for (const permission of STAFF_ROLES[grant.roleId].permissions) permissions.add(permission);
   }
   return permissions;
+}
+
+/** Papéis que valem agora; o Responsável conta como dono de todos, como em `memberHoldsRole`. */
+export function staffRoleIdsOf(member: StaffMember, now: Date): StaffRoleId[] {
+  if (!isStaffMemberReady(member, now)) return [];
+  if (member.isOwner) return [...STAFF_ROLE_IDS];
+  return [...new Set(effectiveGrants(member, now).map((grant) => grant.roleId))];
 }
 
 /** Tem o papel agora. O Responsável conta como dono de todos os papéis (D44, fase 0). */

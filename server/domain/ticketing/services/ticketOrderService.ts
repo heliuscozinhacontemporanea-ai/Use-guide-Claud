@@ -4,23 +4,33 @@ import {
   PlatformFeeConfigError,
   resolvePlatformFeeConfig,
 } from '../../../shared/kernel/platformFees';
-import { createEventAuditLogUseCase, getEventListingByIdUseCase } from '../../events';
+import {
+  createEventAuditLogUseCase,
+  getEventListingByIdUseCase,
+  getEventOccurrenceByIdUseCase,
+} from '../../events';
 import { OrderNotFoundError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import {
   CHECKOUT_RESERVATION_MINUTES,
-  canTransitionOrderStatus,
   type Ticket,
   type TicketOrder,
   type TicketOrderItem,
   type TicketPaymentMethod,
-  type TicketType,
+  type WalletTicket,
 } from '../types/ticketingTypes';
 import { generateOpaqueTicketQrToken } from '../utils/qrToken';
 import { assertBuyerWithinTicketLimit, loadOccurrenceOnSale } from './orders/orderSaleGuards';
-import { loadCheckoutPromo, releaseOrderPromo, withPromoUse } from './orders/orderPromo';
+import {
+  loadCheckoutPromo,
+  releaseOrderPromo,
+  restoreOrderPromo,
+  withPromoUse,
+} from './orders/orderPromo';
+import { assertPaymentBelongsToOrder } from './orders/orderPayment';
 import { prepareOrderItems } from './orders/prepareOrderItems';
 import { isActorAdmin, type TicketingActorContext } from './ticketingAccess';
+import { transferDeadline } from './transferEligibility';
 
 function loadFeeConfig() {
   try {
@@ -28,7 +38,11 @@ function loadFeeConfig() {
   } catch (error) {
     if (error instanceof PlatformFeeConfigError) {
       // Sem taxa configurada a venda para (AGENTS.md §2.2.5); o nome da variável fica só no log.
-      console.error('[ticketing] taxas da plataforma não configuradas', { message: error.message });
+      console.error(
+        { domain: 'ticketing', operation: 'order.fees' },
+        'taxas da plataforma não configuradas',
+        { reason: error.message }
+      );
       throw new TicketingDomainError('SERVICE_UNAVAILABLE', 'Vendas indisponíveis no momento.');
     }
     throw error;
@@ -56,9 +70,9 @@ export class TicketOrderService {
       items: Array<{
         ticketTypeId: string;
         quantity: number;
-        holders?: Array<{ name: string; email: string }>;
+        holders?: Array<{ name: string }>;
       }>;
-      buyer: { name: string; email: string };
+      buyer: { name: string };
       promoCode?: string;
       promoterCode?: string;
       idempotencyKey: string;
@@ -145,10 +159,7 @@ export class TicketOrderService {
         totalMinor,
         ...promoUse,
         promoterId: promoterId ?? undefined,
-        buyerSnapshot: {
-          name: input.buyer.name.trim(),
-          email: input.buyer.email.trim(),
-        },
+        buyerSnapshot: { name: input.buyer.name.trim() },
         eventSnapshot: {
           title: listing.title,
           startsAt: occurrence.startsAt,
@@ -193,10 +204,16 @@ export class TicketOrderService {
     };
   }
 
+  /** Guarda no pedido o pagamento criado para ele: só esse pagamento o confirma (D52). */
+  async registerOrderPayment(orderId: string, paymentIntentId: string): Promise<void> {
+    await this.port.setOrderPaymentIntent(orderId, paymentIntentId);
+  }
+
   async confirmTicketOrderPayment(params: {
     orderId: string;
     paymentId?: string;
     paymentIntentId?: string;
+    amountMinor?: number;
     paymentMethod?: TicketPaymentMethod;
   }): Promise<{
     order: TicketOrder;
@@ -207,57 +224,41 @@ export class TicketOrderService {
     if (!order) {
       throw new OrderNotFoundError();
     }
+    assertPaymentBelongsToOrder(order, params);
 
-    const items = await this.port.listOrderItemsByOrderId(order.id);
-    const ticketsToIssue: Array<{
-      orderItemId: string;
-      ticketTypeId: string;
-      holderName: string;
-      holderEmail: string;
-      qrTokenHash: string;
-      ticketTypeSnapshot: {
-        name: string;
-        kind: TicketType['kind'];
-        unitPriceMinor: number;
-        effectivePaidMinor?: number;
-      };
-    }> = [];
-
-    for (const item of items) {
-      const perTicketPaidMinor =
-        item.quantity > 0 ? Math.floor(item.totalMinor / item.quantity) : 0;
-      for (let i = 0; i < item.quantity; i += 1) {
-        const { qrTokenHash } = generateOpaqueTicketQrToken();
-        ticketsToIssue.push({
-          orderItemId: item.id,
-          ticketTypeId: item.ticketTypeId,
-          holderName: order.buyerSnapshot.name,
-          holderEmail: order.buyerSnapshot.email,
-          qrTokenHash,
-          ticketTypeSnapshot: {
-            name: item.ticketTypeSnapshot.name,
-            kind: item.ticketTypeSnapshot.kind,
-            unitPriceMinor: item.unitPriceMinor,
-            effectivePaidMinor: perTicketPaidMinor,
-          },
-        });
-      }
-    }
+    const [items, occurrence] = await Promise.all([
+      this.port.listOrderItemsByOrderId(order.id),
+      getEventOccurrenceByIdUseCase(order.occurrenceId),
+    ]);
+    const ticketsToIssue = items.flatMap((item) =>
+      Array.from({ length: item.quantity }, (_, index) => ({
+        orderItemId: item.id,
+        ticketTypeId: item.ticketTypeId,
+        holderName: item.holders[index]?.name || order.buyerSnapshot.name,
+        qrTokenHash: generateOpaqueTicketQrToken().qrTokenHash,
+        ticketTypeSnapshot: {
+          name: item.ticketTypeSnapshot.name,
+          kind: item.ticketTypeSnapshot.kind,
+          unitPriceMinor: item.unitPriceMinor,
+          effectivePaidMinor: Math.floor(item.totalMinor / item.quantity),
+        },
+      }))
+    );
 
     const confirmed = await this.port.confirmOrderPaymentAndIssueTicketsAtomic({
       orderId: order.id,
       paymentId: params.paymentId,
       paymentIntentId: params.paymentIntentId,
+      paymentMethod: params.paymentMethod,
+      occurrenceCapacity:
+        occurrence?.status === 'scheduled' && new Date(occurrence.endsAt).getTime() > Date.now()
+          ? occurrence.capacity
+          : null,
       ticketsToIssue,
     });
 
-    if (!confirmed.alreadyPaid && params.paymentMethod) {
-      confirmed.order = await this.port.updateOrderStatus(order.id, 'paid', {
-        paymentMethod: params.paymentMethod,
-      });
-    }
-
     if (!confirmed.alreadyPaid) {
+      await restoreOrderPromo(confirmed.order);
       await createEventAuditLogUseCase({
         actorId: order.buyerId,
         actorType: 'system',
@@ -275,23 +276,9 @@ export class TicketOrderService {
     return confirmed;
   }
 
-  async updateOrderPaymentState(params: {
-    orderId: string;
-    status: TicketOrder['status'];
-    paymentId?: string;
-    paymentIntentId?: string;
-  }): Promise<TicketOrder> {
-    const order = await this.port.getOrderById(params.orderId);
-    if (!order) {
-      throw new OrderNotFoundError();
-    }
-    if (!canTransitionOrderStatus(order.status, params.status)) {
-      return order;
-    }
-    return this.port.updateOrderStatus(order.id, params.status, {
-      ...(params.paymentId ? { paymentId: params.paymentId } : {}),
-      ...(params.paymentIntentId ? { paymentIntentId: params.paymentIntentId } : {}),
-    });
+  /** Mudança que o status atual não permite (ex.: recusa que chega depois do pagamento) não faz nada. */
+  updateOrderPaymentState(orderId: string, status: TicketOrder['status']): Promise<TicketOrder> {
+    return this.port.transitionOrderStatus(orderId, status);
   }
 
   async expireTicketOrder(
@@ -376,7 +363,27 @@ export class TicketOrderService {
     return this.port.listOrdersByBuyerId(actor.uid);
   }
 
-  async listUserTickets(actor: TicketingActorContext): Promise<Ticket[]> {
-    return this.port.listTicketsByOwnerUserId(actor.uid);
+  /** Ingressos da pessoa; nos que ainda valem, até quando podem passar para outra (D54). */
+  async listUserTickets(actor: TicketingActorContext): Promise<WalletTicket[]> {
+    const tickets = await this.port.listTicketsByOwnerUserId(actor.uid);
+    const nowMs = Date.now();
+    const open = tickets.filter(
+      (ticket) =>
+        ticket.status === 'issued' && Date.parse(ticket.eventSnapshot?.startsAt ?? '') > nowMs
+    );
+    const occurrenceIds = [...new Set(open.map((ticket) => ticket.occurrenceId))];
+    const deadlines = new Map(
+      await Promise.all(
+        occurrenceIds.map(async (id) => {
+          const occurrence = await getEventOccurrenceByIdUseCase(id);
+          return [id, occurrence ? transferDeadline(occurrence) : null] as const;
+        })
+      )
+    );
+    return tickets.map((ticket) => ({
+      ...ticket,
+      transferUntil:
+        ticket.status === 'issued' ? (deadlines.get(ticket.occurrenceId) ?? null) : null,
+    }));
   }
 }

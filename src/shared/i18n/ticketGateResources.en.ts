@@ -7,7 +7,7 @@ export const ticketGateEn: TicketGateTranslation = {
   stopScan: 'Stop camera',
   scanUnsupported: 'The reader could not open. Type the code shown below the QR.',
   cameraDenied: 'No camera access. Type the code shown below the QR.',
-  codeLabel: 'Ticket code',
+  codeLabel: 'Security code',
   character: 'Character {{n}} of {{total}}',
   submit: 'Allow entry',
   success: 'Entry allowed: {{name}} · {{type}}.',
@@ -49,6 +49,6 @@ export const ticketGateEn: TicketGateTranslation = {
   recent: 'Entries made',
   entries_one: '{{count}} entry',
   entries_other: '{{count}} entries',
-  ticketRef: 'Ticket #{{id}}',
+  ticketRef: 'Ticket {{number}}',
   method: { online: 'online', offline: 'sent later' },
 };

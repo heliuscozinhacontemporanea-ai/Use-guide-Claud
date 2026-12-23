@@ -1,7 +1,7 @@
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { adminAuth, adminDb, adminStorage } from '../../../infrastructure/firebase/adminClient';
 import { toUserProfileDto, UserProfileDto } from '../dtos/userDto';
-import type { UserPort, UserProfileUpdate } from '../ports/userPort';
+import type { ExactUserQuery, UserPort, UserProfileUpdate } from '../ports/userPort';
 import { UpdateUserPreferencesInput } from '../schemas/userSchema';
 
 export class FirestoreUserAdapter implements UserPort {
@@ -28,6 +28,24 @@ export class FirestoreUserAdapter implements UserPort {
     }
 
     return profiles;
+  }
+
+  /** O e-mail está no Firebase Auth; o documento do usuário não o guarda. */
+  async findUidsByExact(query: ExactUserQuery, limit: number): Promise<string[]> {
+    if (query.by === 'email') {
+      const user = await adminAuth.getUserByEmail(query.value).catch((error: unknown) => {
+        if ((error as { code?: string }).code === 'auth/user-not-found') return null;
+        throw error;
+      });
+      return user ? [user.uid] : [];
+    }
+    const users = adminDb.collection('users');
+    const matching =
+      query.by === 'phone'
+        ? users.where('phone', '==', query.value)
+        : users.where('firstName', '==', query.firstName).where('lastName', '==', query.lastName);
+    const snapshot = await matching.limit(limit).get();
+    return snapshot.docs.map((doc) => doc.id);
   }
 
   async updateUserProfile(uid: string, data: UserProfileUpdate): Promise<UserProfileDto> {
@@ -112,8 +130,9 @@ export class FirestoreUserAdapter implements UserPort {
       });
     } catch (error) {
       console.error(
-        '[FirestoreUserAdapter.deleteUserAccount] Falha ao remover foto do Storage:',
-        error
+        { domain: 'users', operation: 'account.delete.photo' },
+        'foto não removida do Storage',
+        { name: error instanceof Error ? error.name : 'UnknownError' }
       );
       throw error;
     }

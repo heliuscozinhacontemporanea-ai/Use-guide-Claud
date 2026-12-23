@@ -13,7 +13,13 @@ const LAST_MS = '2027-03-15T02:59:59.999Z';
 
 function actorOf(store: InMemoryStaffStore, uid: string, now: Date): StaffActor {
   const member = store.members.get(uid) as StaffMember;
-  return { member, permissions: staffPermissionsOf(member, now), recentSecondFactor: false };
+  return {
+    member,
+    permissions: staffPermissionsOf(member, now),
+    recentSecondFactor: false,
+    roleIds: [],
+    secondFactorForMoney: false,
+  };
 }
 
 /** Concessão ativa gravada e copiada na pessoa, decidida em `since`. */

@@ -6,6 +6,8 @@ import { AttendeesTab } from './AttendeesTab';
 import { RefundsTab } from './RefundsTab';
 import { SalesTab } from './SalesTab';
 
+const ORDER = { id: 'ord_12345678', code: 'UG-7K4M-9XWR' } as TicketOrder;
+
 const refund = (status: Refund['status']) =>
   ({
     id: `ref-${status}`,
@@ -35,14 +37,16 @@ describe('abas do painel de ingressos (admin)', () => {
 
   // O servidor grava `approved`; a tela esperava `succeeded` e mostrava "em processamento".
   it('reembolso aprovado pelo servidor aparece como concluído', () => {
-    render(<RefundsTab refunds={[refund('approved')]} />);
+    render(<RefundsTab refunds={[refund('approved')]} orders={[ORDER]} />);
     expect(screen.getByText('Reembolso concluído')).toBeTruthy();
     expect(screen.queryByText('Reembolso em processamento')).toBeNull();
+    expect(screen.getByText('UG-7K4M-9XWR')).toBeTruthy();
   });
 
   it('cada situação de reembolso tem o próprio texto', () => {
     render(
       <RefundsTab
+        orders={[ORDER]}
         refunds={(['requested', 'pending_provider', 'failed', 'rejected'] as const).map(refund)}
       />
     );
@@ -55,14 +59,15 @@ describe('abas do painel de ingressos (admin)', () => {
   it('pedido mostra a situação traduzida e a hora do lugar do evento', async () => {
     await i18n.changeLanguage('fr');
     const order = {
-      id: 'ord_12345678',
+      ...ORDER,
       status: 'chargeback',
       totalMinor: 0,
       createdAt: '2026-12-20T02:30:00.000Z',
-      buyerSnapshot: { name: 'Ana', email: 'ana@example.com' },
+      buyerSnapshot: { name: 'Ana' },
     } as TicketOrder;
     render(<AttendeesTab orders={[order]} timeZone="America/Manaus" />);
     expect(screen.getByText(i18n.t('ticketManager.orders.status.chargeback'))).toBeTruthy();
+    expect(screen.getByText(/UG-7K4M-9XWR/)).toBeTruthy();
     // 02:30 UTC é 22:30 do dia 19 em Manaus (UTC−4).
     expect(screen.getByText(/19.*22:30/)).toBeTruthy();
     expect(screen.getByText(i18n.t('ticketLots.free'))).toBeTruthy();

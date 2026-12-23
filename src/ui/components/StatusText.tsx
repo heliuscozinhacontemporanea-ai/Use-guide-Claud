@@ -8,7 +8,7 @@ const TEXT: Record<StatusTone, string> = {
   warn: 'text-warn',
   info: 'text-info',
   danger: 'text-danger',
-  muted: 'text-ink/70',
+  muted: 'text-ink-muted',
 };
 
 const DOT: Record<StatusTone, string> = {
@@ -32,7 +32,7 @@ export function StatusText({
   return (
     <span
       className={cn(
-        'inline-flex items-baseline gap-1.5 text-[13px] font-semibold',
+        'inline-flex items-baseline gap-1.5 text-meta font-semibold',
         TEXT[tone],
         className
       )}

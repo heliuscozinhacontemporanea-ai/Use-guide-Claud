@@ -1,16 +1,14 @@
 import { Ticket as TicketIcon } from 'lucide-react';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatBusinessDate, formatBusinessDay } from '../../../shared/utils/businessDateTime';
+import { formatBusinessDay } from '../../../shared/utils/businessDateTime';
+import { holdUntil } from '../../../shared/utils/holdUntil';
 import type { PurchaseEntry } from '../../../ui/components/purchases/purchaseEntry';
 import type { StatusTone } from '../../../ui/components/StatusText';
 import type { TicketOrder } from '../types/ticketing';
 import { isOrderPayable, ticketPurchaseSection } from '../utils/ticketPurchaseSection';
 import { useTicketWalletActions } from './useTicketWalletActions';
 import { useUserTicketsAndOrders } from './useUserTickets';
-
-// Código curto do pedido para o atendimento; o ID completo continua no backend.
-export const ORDER_CODE_LENGTH = 10;
 
 const STATUS: Record<TicketOrder['status'], { tone: StatusTone; key: string }> = {
   paid: { tone: 'success', key: 'paid' },
@@ -29,6 +27,7 @@ export function useTicketPurchases() {
   const { t, i18n } = useTranslation();
   const wallet = useUserTicketsAndOrders(true);
   const actions = useTicketWalletActions(wallet);
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
   const now = new Date();
 
   const entryOf = (order: TicketOrder): PurchaseEntry => {
@@ -43,9 +42,9 @@ export function useTicketPurchases() {
     return {
       key: `ticket:${order.id}`,
       section,
-      icon: createElement(TicketIcon, { size: 18, 'aria-hidden': true }),
-      title: event?.title ?? t('ticketWallet.order', { id: order.id.slice(0, ORDER_CODE_LENGTH) }),
-      code: order.id.slice(0, ORDER_CODE_LENGTH),
+      icon: createElement(TicketIcon, { size: 20, 'aria-hidden': true }),
+      title: event?.title ?? t('ticketWallet.title'),
+      code: order.code,
       purchasedAt: order.createdAt,
       serviceLine: event
         ? t('purchases.service.event', {
@@ -60,16 +59,17 @@ export function useTicketPurchases() {
           status.key === 'awaitingPayment' && !order.expiresAt
             ? t('purchases.status.awaitingPaymentNoTime')
             : t(`purchases.status.${status.key}`, {
-                time: order.expiresAt
-                  ? formatBusinessDate(order.expiresAt, i18n.language, { timeStyle: 'short' })
-                  : '',
+                time: holdUntil(
+                  t,
+                  { expiresAt: order.expiresAt, timeZone: event?.timeZone, city: event?.city },
+                  i18n.language
+                ),
               }),
       },
       quickAction: payable
         ? {
             label: t('purchases.pay'),
-            disabled: actions.busy,
-            onClick: () => void actions.resumePayment(order),
+            onClick: () => setPayingOrderId(order.id),
           }
         : undefined,
     };
@@ -78,6 +78,8 @@ export function useTicketPurchases() {
   return {
     ...wallet,
     actions,
+    payingOrderId,
+    setPayingOrderId,
     entries: wallet.orders.map(entryOf),
   };
 }

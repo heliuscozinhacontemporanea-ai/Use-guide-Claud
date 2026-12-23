@@ -25,7 +25,7 @@ export const usernameFr: UsernameTranslation = {
     failed: 'Impossible d’enregistrer. Réessayez.',
   },
   transfer: {
-    title: 'Transférer le billet',
+    until: 'Vous pouvez le transférer jusqu’au {{date}}.',
     label: '@ du destinataire',
     search: 'Rechercher',
     confirmTitle: 'Vérifiez qui va le recevoir',
@@ -33,7 +33,6 @@ export const usernameFr: UsernameTranslation = {
     other: 'Chercher une autre personne',
     hint: 'Le billet quitte votre portefeuille et le QR code actuel ne fonctionne plus.',
     done: 'Billet transféré à @{{username}}.',
-    returnTitle: 'Rendre le billet',
     returnHint:
       'Vous avez reçu ce billet de {{name}}. Un billet reçu ne peut revenir qu’à la personne qui l’a acheté.',
     returnConfirm: 'Rendre à {{name}}',

@@ -1,8 +1,8 @@
+import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type {
   ArrivalLocation,
   ArrivalResponse,
   BookingContactView,
-  BookingDetails,
   BookingSummary,
   CancelBookingResponse,
   CheckInCodeView,
@@ -52,7 +52,9 @@ export interface BookingsApiPort {
   listAvailableSlots(offerId: string, fromIso: string, toIso: string): Promise<PublicSlot[]>;
   getPublicFleetDay(offerId: string, date: string): Promise<PublicFleetDay>;
   createBooking(payload: CreateBookingPayload): Promise<CreateBookingResponse>;
-  getBooking(bookingId: string): Promise<BookingDetails>;
+  getPaymentStatus(bookingId: string): Promise<PurchasePaymentStatus>;
+  resumePayment(bookingId: string): Promise<CreateBookingResponse>;
+  expireBooking(bookingId: string): Promise<void>;
   listMyBookings(cursor?: string | null): Promise<Page<BookingSummary>>;
   cancelBooking(bookingId: string): Promise<CancelBookingResponse>;
 

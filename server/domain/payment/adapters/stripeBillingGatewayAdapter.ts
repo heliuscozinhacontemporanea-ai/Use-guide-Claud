@@ -117,6 +117,7 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
   }
 
   async createSubscription(params: {
+    description: string;
     customerId: string;
     priceId: string;
     trialEndUnixSeconds: number | null;
@@ -127,6 +128,7 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
       {
         customer: params.customerId,
         items: [{ price: params.priceId }],
+        description: params.description,
         payment_behavior: 'default_incomplete',
         payment_settings: {
           save_default_payment_method: 'on_subscription',
