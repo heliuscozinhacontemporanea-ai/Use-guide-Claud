@@ -67,6 +67,14 @@ export class InMemoryStaffStore implements StaffStorePort {
     return next;
   }
 
+  async updateOwner(
+    uid: string,
+    mutate: (member: StaffMember, activeOwnerUids: readonly string[]) => StaffMember
+  ) {
+    const owners = (await this.listActiveOwners(Number.POSITIVE_INFINITY)).map(({ uid }) => uid);
+    return this.updateMember(uid, (member) => mutate(member, owners));
+  }
+
   async updateMember(uid: string, mutate: (member: StaffMember) => StaffMember) {
     const current = this.members.get(uid);
     if (!current) throw new StaffError('NOT_FOUND', 'Pessoa não encontrada.');

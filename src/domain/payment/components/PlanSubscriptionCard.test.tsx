@@ -49,7 +49,7 @@ describe('PlanSubscriptionCard (D13)', () => {
     render(<PlanSubscriptionCard itemId="item-1" plans={PLANS} onLiveChange={onLiveChange} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Trocar período' }));
     await waitFor(() => expect(onLiveChange).toHaveBeenLastCalledWith(true));
-    fireEvent.click(screen.getByRole('button', { name: /Anual/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Anual/ }));
     fireEvent.click(screen.getByRole('button', { name: /Trocar na próxima renovação/ }));
     expect(await screen.findByText(/o plano passa para Anual/)).toBeTruthy();
     expect(m.change).toHaveBeenCalledWith(

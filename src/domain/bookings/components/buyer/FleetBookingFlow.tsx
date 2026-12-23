@@ -1,12 +1,13 @@
-import { ChevronLeft } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
-import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
+import { createAttemptKey } from '../../../../shared/utils/attemptKey';
+import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
+import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { useFirstOpenFleetDate } from '../../hooks/useFirstOpenFleetDate';
 import { usePublicFleetDay } from '../../hooks/usePublicFleetDay';
 import type { PublicOffer } from '../../types/bookings';
-import { formatDayLabel, formatSlotRange, placeDateKey } from '../../utils/dates';
+import { placeDateKey } from '../../utils/dates';
 import { nextPlaceDates } from '../../utils/fleetAvailability';
 import {
   type FleetMode,
@@ -22,6 +23,7 @@ import {
   EMPTY_BOOKING_CONTACT,
 } from './BookingContactFields';
 import type { BookingFlowProps } from './BookingFlow';
+import { BookingStepHeader } from './BookingStepHeader';
 import { FleetOfferSummary } from './FleetOfferSummary';
 import { FleetPicker } from './FleetPicker';
 import { FleetStepper } from './FleetStepper';
@@ -56,7 +58,9 @@ export function FleetBookingFlow({
   const date = picked ?? firstOpen ?? '';
   const [stored, setSelection] = useState<FleetSelection>({ mode: firstMode });
   const [modeTouched, setModeTouched] = useState(false);
-  const [step, setStep] = useState<Step>('select');
+  const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
+  const [attempt] = useState(() => createAttemptKey());
+  const [finished, setFinished] = useState(false);
   const [vehicles, setVehicles] = useState(1);
   const [license, setLicense] = useState(false);
   const [contact, setContact] = useState(EMPTY_BOOKING_CONTACT);
@@ -97,19 +101,38 @@ export function FleetBookingFlow({
     };
   }, [offer.id, date, selection, day.data, quote, vehicles, needsLicense, contactState.payload]);
 
-  if (step === 'checkout') {
+  const header = (
+    <BookingStepHeader
+      startsAt={quote?.startsAt}
+      endsAt={quote?.endsAt}
+      timeZone={timeZone}
+      onBack={back}
+    />
+  );
+
+  if (finished || step === 'checkout') {
     return (
-      <BookingCheckout
-        request={request}
-        renderPaymentElement={renderPaymentElement}
-        onViewMyBookings={onViewMyBookings}
-        onViewPurchases={onViewPurchases}
-        onRestart={() => {
-          setStep('select');
-          setSelection({ mode: firstMode });
-          void day.reload();
-        }}
-      />
+      <div className="space-y-3">
+        {!finished && header}
+        <BookingCheckout
+          request={request}
+          attempt={attempt}
+          renderPaymentElement={renderPaymentElement}
+          onViewMyBookings={onViewMyBookings}
+          onViewPurchases={onViewPurchases}
+          onRestart={() => {
+            leave();
+            attempt.renew();
+            setFinished(false);
+            setSelection({ mode: firstMode });
+            void day.reload();
+          }}
+          onFinal={() => {
+            setFinished(true);
+            leave();
+          }}
+        />
+      </div>
     );
   }
 
@@ -142,7 +165,7 @@ export function FleetBookingFlow({
               return;
             }
             setVehicles((current) => Math.min(Math.max(1, current), Math.max(1, maxVehicles)));
-            setStep('details');
+            go('details');
           }}
           className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-body`}
         >
@@ -168,18 +191,7 @@ export function FleetBookingFlow({
 
   return (
     <div className="space-y-4">
-      <button type="button" onClick={() => setStep('select')} className={BUTTON_SECONDARY}>
-        <ChevronLeft size={13} className="inline mr-1" aria-hidden="true" />
-        {t('bookings.buyer.back')}
-      </button>
-      {quote && (
-        <p className="text-control font-semibold text-ink">
-          {[
-            formatDayLabel(quote.startsAt, i18n.language, timeZone),
-            formatSlotRange(quote.startsAt, quote.endsAt, i18n.language, timeZone),
-          ].join(' · ')}
-        </p>
-      )}
+      {header}
       <FleetStepper
         label={t('fleet.booking.vehicles')}
         hint={[capacity, free].filter(Boolean).join(' · ')}
@@ -200,7 +212,7 @@ export function FleetBookingFlow({
             type="checkbox"
             checked={license}
             onChange={(event) => setLicense(event.target.checked)}
-            className="mt-0.5 size-5 shrink-0 accent-teal-400"
+            className="mt-0.5 size-5 shrink-0 accent-accent"
           />
           <span>{t('fleet.booking.license')}</span>
         </label>
@@ -228,7 +240,7 @@ export function FleetBookingFlow({
       <button
         type="button"
         disabled={!ready}
-        onClick={() => (isAuthenticated ? setStep('checkout') : onRequireLogin())}
+        onClick={() => (isAuthenticated ? go('checkout') : onRequireLogin())}
         className={`${BUTTON_PRIMARY} w-full`}
       >
         {isAuthenticated ? t('fleet.booking.goToPayment') : t('bookings.buyer.login')}

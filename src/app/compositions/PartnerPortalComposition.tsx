@@ -1,4 +1,3 @@
-import { MyListingClaimsCards } from '../../domain/partners';
 import { useClaimStore } from '../stores/claimStore';
 import { LogIn, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -24,6 +23,8 @@ import { NotificationSettingsView, SalesAlertsSummary } from '../../domain/notif
 import type { PartnerProfile, SubscriptionPlan } from '../../domain/partners';
 import {
   getPartnerProfileUseCase,
+  localizePlanNames,
+  MyListingClaimsCards,
   openPartnerPanelUseCase,
   PartnerPanel,
   PartnerPanelFrame,
@@ -60,7 +61,7 @@ import { PayoutHelpAction } from './PayoutHelpAction';
 
 export function PartnerPortalComposition() {
   const openClaim = useClaimStore((state) => state.open);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading } = useAccount();
   const { openLoginModal } = useUI();
   const { goTo } = useLocalizedRouting();
@@ -84,7 +85,11 @@ export function PartnerPortalComposition() {
   const [profile, setProfile] = useState<PartnerProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [catalogPlans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const plans = useMemo(
+    () => localizePlanNames(catalogPlans, i18n.language, (id) => t(`listingPlan.planNames.${id}`)),
+    [catalogPlans, i18n.language, t]
+  );
   const [profileVersion, setProfileVersion] = useState(0);
   const periodOptions = useMemo<PlanPeriodOption[]>(
     () =>

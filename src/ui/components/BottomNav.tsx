@@ -24,6 +24,13 @@ interface BottomNavProps {
   onReselect?: () => void;
 }
 
+/**
+ * O nome cresce com a letra do sistema até ocupar a largura da aba, sem quebrar nem passar da borda: o
+ * maior ("Experiências") tem cerca de 6,8 vezes o tamanho da letra. As medidas da barra são em px para a
+ * letra a 200% não tirar o espaço das abas (P17, V14).
+ */
+const LABEL = 'text-[length:min(var(--text-caption),14.5cqi)] leading-tight whitespace-nowrap';
+
 /** Barra inferior da D37: três abas fixas; cada categoria acende a aba a que pertence. */
 export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
   const {
@@ -46,9 +53,9 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
         zIndex: Z_INDEX.bottomNav,
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
       }}
-      className="fixed left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 flex justify-center pointer-events-none"
+      className="fixed left-1/2 -translate-x-1/2 w-full max-w-2xl px-[16px] flex justify-center pointer-events-none"
     >
-      <div className="glassmorphism-vibrant rounded-full h-16 w-full max-w-sm px-2 flex items-center justify-around shadow-xl border-line pointer-events-auto">
+      <div className="glassmorphism-vibrant rounded-full min-h-[64px] w-full max-w-sm px-[8px] flex items-center shadow-xl border-line pointer-events-auto">
         {NAVIGATION.map((item) => {
           const active = activeTab === item.tab;
           const Icon = NAV_TAB_ICONS[item.tab];
@@ -68,12 +75,12 @@ export function BottomNav({ rememberedPlace, onReselect }: BottomNavProps) {
                 onReselect();
               }}
               className={cn(
-                'press flex flex-col items-center justify-center gap-0.5 min-w-16 min-h-12 px-2 rounded-control focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
+                'press @container flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-control focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
                 active ? 'text-accent' : 'text-ink-muted hover:text-ink'
               )}
             >
               <Icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
-              <span className={cn('text-caption', active ? 'font-semibold' : 'font-medium')}>
+              <span className={cn(LABEL, active ? 'font-semibold' : 'font-medium')}>
                 {t(item.translationKey)}
               </span>
             </Link>

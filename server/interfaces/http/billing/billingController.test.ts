@@ -168,7 +168,7 @@ describe('BillingController', () => {
     expect(status).toHaveBeenCalledWith(200);
   });
 
-  it('portal sem APP_URL https → 503', async () => {
+  it('portal sem endereço público configurado → 503', async () => {
     vi.stubEnv('APP_URL', '');
     const { res, status } = createResponse();
     await BillingController.createPortalSession(request({ locale: 'en' }), res);

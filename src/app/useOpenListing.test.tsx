@@ -1,8 +1,9 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { GuideItem } from '../domain/guide';
+import { createPageStack } from '../ui/hooks/pageStack';
 import { useOpenListing } from './useOpenListing';
 
 const TOUR = { id: 'i1', name: 'Buggy', category: 'tour' } as GuideItem;
@@ -58,6 +59,48 @@ describe('useOpenListing · fechar tira o anúncio do histórico (P19)', () => {
     expect(result.current.listing.selectedItem).toBeNull();
     act(() => result.current.navigate(-1));
     expect(result.current.location.pathname).toBe('/');
+  });
+});
+
+describe('useOpenListing · fechar com passos da reserva abertos (P19)', () => {
+  const open = (url: string) => {
+    window.history.pushState(null, '', '/');
+    window.history.pushState(null, '', url);
+    return renderHook(
+      () => ({
+        listing: useOpenListing({ items: [TOUR], events: [EVENT], catalogReady: true }),
+        location: useLocation(),
+      }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BrowserRouter>{children}</BrowserRouter>
+        ),
+      }
+    );
+  };
+  const addSteps = () => {
+    const steps = createPageStack<string>('booking-o1');
+    act(() => steps.push('details'));
+    act(() => steps.push('checkout'));
+  };
+
+  it('aberto por um toque: sai o anúncio com os passos', async () => {
+    const { result } = open('/passeios');
+    act(() => result.current.listing.setSelectedItem(TOUR));
+    addSteps();
+    act(() => result.current.listing.setSelectedItem(null));
+    await waitFor(() => expect(result.current.location.search).toBe(''));
+    expect(result.current.location.pathname).toBe('/passeios');
+    expect(result.current.listing.selectedItem).toBeNull();
+  });
+
+  it('aberto por link: tira os passos e depois o anúncio', async () => {
+    const { result } = open('/passeios?item=i1&type=item');
+    addSteps();
+    act(() => result.current.listing.setSelectedItem(null));
+    await waitFor(() => expect(result.current.location.search).toBe(''));
+    expect(result.current.listing.selectedItem).toBeNull();
+    expect((window.history.state as { ugPages?: string[] } | null)?.ugPages).toBeUndefined();
   });
 });
 

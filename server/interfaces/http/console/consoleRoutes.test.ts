@@ -110,6 +110,7 @@ class FakeIdentity {
   async deleteAccount(uid: string) {
     this.deleted.push(uid);
   }
+  async removeOwnerClaim() {}
   async ensureOwnerAccount() {
     return 'owner';
   }

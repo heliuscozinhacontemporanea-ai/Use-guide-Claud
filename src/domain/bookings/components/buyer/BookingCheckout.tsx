@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AttemptKey } from '../../../../shared/utils/attemptKey';
 import { ListError, ListLoading } from '../../../../ui/components/ListState';
 import type { PurchasePayingFrame } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 import { StatusText } from '../../../../ui/components/StatusText';
@@ -14,6 +15,9 @@ interface BookingCheckoutProps {
   onViewMyBookings: () => void;
   onViewPurchases: () => void;
   onRestart: () => void;
+  attempt: AttemptKey;
+  /** Compra encerrada: some o voltar para o passo anterior. */
+  onFinal: () => void;
 }
 
 function formatRemaining(ms: number): string {
@@ -59,9 +63,11 @@ export function BookingCheckout({
   onViewMyBookings,
   onViewPurchases,
   onRestart,
+  attempt,
+  onFinal,
 }: BookingCheckoutProps) {
   const { t } = useTranslation();
-  const { status, error, checkout, start, reset } = useBookingCheckout();
+  const { status, error, checkout, start, reset } = useBookingCheckout(attempt);
 
   useEffect(() => {
     if (status === 'idle') void start(request);
@@ -75,6 +81,7 @@ export function BookingCheckout({
     <BookingPaymentOutcome
       bookingId={checkout.bookingId}
       framed={false}
+      onFinal={onFinal}
       initialClientSecret={
         checkout.status === 'pending_payment' ? checkout.clientSecret : undefined
       }

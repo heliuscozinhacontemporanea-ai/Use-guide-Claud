@@ -1,6 +1,5 @@
 import {
   closePayoutDisputeUseCase,
-  holdPayoutForDisputeUseCase,
   markAccountDebtPaidUseCase,
   settleSaleClaimRefundUseCase,
   syncPaymentAccountFromWebhookUseCase,
@@ -10,6 +9,11 @@ import {
 import { activatePaidPlanApplicationUseCase } from './activatePaidPlanApplicationUseCase';
 import { reconcileBookingWebhookApplicationUseCase } from './bookings/reconcileBookingWebhookApplicationUseCase';
 import { disputeOutcomeApplicationUseCase } from './payouts/disputeOutcomeApplicationUseCase';
+import {
+  openDisputeApplicationUseCase,
+  reapplyOpenDisputeApplicationUseCase,
+} from './payouts/openDisputeApplicationUseCase';
+import { REFUND_WEBHOOK_EVENTS } from './purchases/paymentIntentFacts';
 import {
   PLAN_SUBSCRIPTION_WEBHOOK_EVENTS,
   reconcilePlanSubscriptionWebhookApplicationUseCase,
@@ -22,9 +26,9 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
 ): Promise<{ processed: boolean; eventType: string }> {
   const obj = event.dataObject || {};
 
-  // Contestação segura o repasse de qualquer venda, antes do tratamento de cada produto (D14).
-  if (event.type === 'charge.dispute.created' && obj.payment_intent) {
-    await holdPayoutForDisputeUseCase(String(obj.payment_intent));
+  if (event.type === 'charge.dispute.created') {
+    if (obj.payment_intent) await openDisputeApplicationUseCase(String(obj.payment_intent));
+    return { processed: true, eventType: event.type };
   }
   if (event.type === 'charge.dispute.closed') {
     if (obj.payment_intent) {
@@ -40,6 +44,9 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
     (await reconcileBookingWebhookApplicationUseCase(event)) ||
     (await reconcileTicketOrderWebhookApplicationUseCase(event))
   ) {
+    if (event.type === 'payment_intent.succeeded') {
+      await reapplyOpenDisputeApplicationUseCase(String(obj.id || ''));
+    }
     return { processed: true, eventType: event.type };
   }
 
@@ -82,7 +89,7 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
     return { processed: true, eventType: event.type };
   }
 
-  if (event.type === 'refund.updated' || event.type === 'refund.created') {
+  if (REFUND_WEBHOOK_EVENTS.has(event.type)) {
     const metadata = (obj.metadata as Record<string, string> | undefined) || {};
     if (metadata.referenceType === 'claim_refund' && metadata.claimId) {
       await settleSaleClaimRefundUseCase(
@@ -98,13 +105,6 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
     const paymentIntentId = String(obj.payment_intent || '');
     if (paymentIntentId && obj.refunded === true) {
       await updatePaymentTransactionStatusUseCase(paymentIntentId, 'refunded');
-    }
-    return { processed: true, eventType: event.type };
-  }
-
-  if (event.type === 'charge.dispute.created') {
-    if (obj.payment_intent) {
-      await updatePaymentTransactionStatusUseCase(String(obj.payment_intent), 'disputed');
     }
     return { processed: true, eventType: event.type };
   }

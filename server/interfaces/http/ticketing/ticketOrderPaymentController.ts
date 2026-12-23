@@ -4,6 +4,7 @@ import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../appli
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
 import { expireTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/expireTicketOrderApplicationUseCase';
 import { getTicketOrderPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase';
+import { PaymentDomainError } from '../../../domain/payment';
 import { ticketingHttpError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { sendError } from '../../../infrastructure/http/sendError';
@@ -24,6 +25,9 @@ function getActor(req: AuthenticatedRequest) {
 function handleTicketingError(res: Response, error: unknown): Response {
   const known = ticketingHttpError(error);
   if (known) return sendError(res, known.status, known.code, known.message);
+  if (error instanceof PaymentDomainError) {
+    return sendError(res, error.statusCode, error.code, error.message);
+  }
   console.error({ domain: 'ticketing', operation: 'ticketOrderPayment' }, 'falhou', {
     name: error instanceof Error ? error.name : 'UnknownError',
   });

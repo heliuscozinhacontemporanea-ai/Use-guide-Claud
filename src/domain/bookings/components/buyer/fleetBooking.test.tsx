@@ -263,6 +263,13 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
       driverLicenseDeclared: true,
       contactPhone: '+5588999990000',
     });
+
+    // Voltar do pagamento mantém o que foi preenchido, e seguir de novo reabre a mesma reserva (P19).
+    fireEvent.click(await screen.findByRole('button', { name: 'Voltar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ir para o pagamento' }));
+    await waitFor(() => expect(createBookingUseCase).toHaveBeenCalledTimes(2));
+    const [first, second] = vi.mocked(createBookingUseCase).mock.calls.map(([sent]) => sent);
+    expect(second?.idempotencyKey).toBe(first?.idempotencyKey);
   });
 
   it('abre no primeiro dia que ainda tem horário (resposta 17, 2026-11-22)', async () => {

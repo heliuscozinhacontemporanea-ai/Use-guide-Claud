@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUYER_TERMS_VERSION } from '../../../shared/kernel/legalTerms';
 import type { TicketingPort } from '../ports/ticketingPort';
-import type { TicketType } from '../types/ticketingTypes';
+import type { TicketOrder, TicketType } from '../types/ticketingTypes';
 import { CheckInService } from './checkInService';
 import { TicketHolderService } from './ticketHolderService';
 import { TicketingReportService } from './ticketingReportService';
@@ -360,6 +360,55 @@ describe('serviços de ticketing', () => {
       )
     ).rejects.toThrow('esgotou');
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_1');
+  });
+
+  it('repetir a mesma tentativa devolve o pedido já criado, mesmo com o lote esgotado', async () => {
+    vi.mocked(mockPort.getOrderByIdempotencyKey).mockResolvedValueOnce({
+      id: 'ord_1',
+      status: 'pending_payment',
+    } as TicketOrder);
+    vi.mocked(mockPort.listTicketTypesByOccurrenceId).mockResolvedValue([]);
+    const res = await services.orders.createTicketOrder(
+      { uid: 'buyer_1' },
+      {
+        occurrenceId: 'occ_1',
+        items: [{ ticketTypeId: 'tt_1', quantity: 1 }],
+        buyer: { name: 'Quem compra' },
+        idempotencyKey: 'idem_igual',
+        acceptedTermsVersion: BUYER_TERMS_VERSION,
+      }
+    );
+    expect(res).toMatchObject({ order: { id: 'ord_1' }, isIdempotentReplay: true });
+    expect(mockPort.reserveInventoryAndCreateOrderAtomic).not.toHaveBeenCalled();
+  });
+
+  it('dois toques ao mesmo tempo com cupom: o uso do segundo volta', async () => {
+    vi.mocked(mockPort.reserveInventoryAndCreateOrderAtomic).mockResolvedValueOnce({
+      order: { id: 'ord_1', totalMinor: 0, status: 'pending_payment' } as TicketOrder,
+      items: [],
+      reservations: [],
+      issuedTickets: [],
+      isIdempotentReplay: true,
+    });
+    vi.mocked(getPromoCodeForCheckoutUseCase).mockResolvedValueOnce({
+      promo: { id: 'pc1', type: 'fixed', valueMinor: 2000 } as never,
+      optionIds: null,
+    });
+    vi.mocked(computePromoDiscount).mockReturnValueOnce([2000]);
+    vi.mocked(reservePromoUseUseCase).mockResolvedValueOnce('red_segundo');
+    vi.mocked(releasePromoUseUseCase).mockClear();
+    await services.orders.createTicketOrder(
+      { uid: 'buyer_1' },
+      {
+        occurrenceId: 'occ_1',
+        items: [{ ticketTypeId: 'tt_1', quantity: 2 }],
+        buyer: { name: 'Quem compra' },
+        promoCode: 'verao10',
+        idempotencyKey: 'idem_dois_toques',
+        acceptedTermsVersion: BUYER_TERMS_VERSION,
+      }
+    );
+    expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_segundo');
   });
 
   it('a carteira diz até quando cada ingresso pode ser transferido (D54)', async () => {

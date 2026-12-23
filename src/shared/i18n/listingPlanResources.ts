@@ -123,7 +123,7 @@ export const listingPlanPtBR: ListingPlanTranslation = {
     trialName: 'Teste grátis de 7 dias',
     trialHint: 'Uma vez por conta, no estabelecimento que você escolher.',
     free: 'Grátis',
-    perMonth: '{{amount}}/mês',
+    perMonth: '{{amount}}\u200b/mês',
     empty: 'Nenhum plano disponível no momento.',
   },
   actions: {

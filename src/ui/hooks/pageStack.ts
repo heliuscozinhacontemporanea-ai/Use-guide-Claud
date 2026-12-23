@@ -8,6 +8,11 @@ function markers(): string[] {
   return Array.isArray(value) ? (value as string[]) : [];
 }
 
+/** Quantas páginas ou passos estão abertos por cima da tela atual, em qualquer pilha. */
+export function openPageCount(): number {
+  return markers().length;
+}
+
 /** Páginas abertas por cima de uma tela, guardadas fora do React (`usePageStack` lê). */
 export interface PageStack<T> {
   push: (page: T) => void;

@@ -81,7 +81,7 @@ describe('ApiPaymentAdapter — assinatura do plano', () => {
   });
 
   it('Pix avulso lança o code do topo do corpo', async () => {
-    mockResponse(false, { error: 'Verifique antes.', code: 'LISTING_PENDING_VERIFICATION' });
+    mockResponse(false, { error: { code: 'LISTING_PENDING_VERIFICATION', message: 'x' } });
     await expect(
       new ApiPaymentAdapter().createPlanPaymentIntent({
         itemId: 'item-1',

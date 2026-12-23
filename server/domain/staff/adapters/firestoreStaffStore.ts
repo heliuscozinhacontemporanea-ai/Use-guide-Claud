@@ -156,13 +156,28 @@ export class FirestoreStaffStore implements StaffStorePort {
     });
   }
 
+  private activeOwners() {
+    return col(MEMBERS).where('isOwner', '==', true).where('status', '==', 'active');
+  }
+
   async listActiveOwners(limit: number): Promise<StaffMember[]> {
-    const snap = await col(MEMBERS)
-      .where('isOwner', '==', true)
-      .where('status', '==', 'active')
-      .limit(limit)
-      .get();
+    const snap = await this.activeOwners().limit(limit).get();
     return snap.docs.map((doc) => memberFromDoc(doc.id, doc.data()));
+  }
+
+  updateOwner(
+    uid: string,
+    mutate: (member: StaffMember, activeOwnerUids: readonly string[]) => StaffMember
+  ): Promise<StaffMember> {
+    return adminDb.runTransaction(async (tx) => {
+      const owners = await tx.get(this.activeOwners());
+      const next = mutate(
+        await memberInTx(tx, uid),
+        owners.docs.map((doc) => doc.id)
+      );
+      tx.set(col(MEMBERS).doc(uid), memberToDoc(next));
+      return next;
+    });
   }
 
   updateMember(uid: string, mutate: (member: StaffMember) => StaffMember): Promise<StaffMember> {

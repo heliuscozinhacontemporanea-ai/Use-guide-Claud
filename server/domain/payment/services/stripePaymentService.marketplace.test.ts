@@ -164,10 +164,12 @@ describe('StripePaymentService — vendas de marketplace', () => {
     ['failed', 'succeeded', true],
     ['succeeded', 'refund_requested', true],
     ['disputed', 'refunded', true],
+    ['disputed', 'succeeded', false],
+    ['succeeded', 'disputed', true],
   ])('de %s para %s: muda = %s (os eventos chegam fora de ordem)', async (from, to, changes) => {
     const { service, repo } = setup();
-    vi.mocked(repo.getTransaction).mockResolvedValue({ id: 'pi_1', status: from } as never);
     await service.updateTransactionStatus('pi_1', to);
-    expect(vi.mocked(repo.updateTransactionStatus).mock.calls.length > 0).toBe(changes);
+    const canReplace = vi.mocked(repo.updateTransactionStatus).mock.calls[0]?.[2];
+    expect(canReplace?.(from)).toBe(changes);
   });
 });

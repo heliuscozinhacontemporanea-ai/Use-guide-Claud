@@ -102,6 +102,7 @@ export { resolveStaffActorUseCase } from './usecases/resolveStaffActorUseCase';
 export { revokeOwnStaffSessionsUseCase } from './usecases/revokeOwnStaffSessionsUseCase';
 export { revokeStaffGrantUseCase } from './usecases/revokeStaffGrantUseCase';
 export { revokeStaffInviteUseCase } from './usecases/revokeStaffInviteUseCase';
+export { revokeStaffOwnerUseCase } from './usecases/revokeStaffOwnerUseCase';
 export { updateStaffGroupUseCase } from './usecases/updateStaffGroupUseCase';
 export type { StaffOwnerGap, StaffOwnerGapCause } from './utils/groupOwnerGap';
 export {

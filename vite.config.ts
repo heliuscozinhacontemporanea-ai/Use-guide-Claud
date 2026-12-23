@@ -46,7 +46,6 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'robots.txt',
-          'site.webmanifest',
           'favicon.svg',
           'favicon.ico',
           'favicon-32x32.png',
@@ -59,10 +58,9 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Use Guide - Jericoacoara, Preá & Barrinha',
+          name: 'Use Guide',
           short_name: 'Use Guide',
-          description:
-            'Guia de luxo e turismo para Jericoacoara, Preá e Barrinha de Baixo com condições de vento em tempo real.',
+          description: 'Passeios, eventos, hospedagem e restaurantes, com reserva pelo app.',
           start_url: '/',
           scope: '/',
           display: 'standalone',

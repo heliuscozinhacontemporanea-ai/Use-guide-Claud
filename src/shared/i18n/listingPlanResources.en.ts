@@ -45,7 +45,7 @@ export const listingPlanEn: ListingPlanTranslation = {
     trialName: '7-day free trial',
     trialHint: 'Once per account, on the business you choose.',
     free: 'Free',
-    perMonth: '{{amount}}/month',
+    perMonth: '{{amount}}\u200b/month',
     empty: 'No plans available right now.',
   },
   actions: {

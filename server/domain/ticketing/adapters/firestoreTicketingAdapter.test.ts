@@ -221,4 +221,48 @@ describe('FirestoreTicketingAdapter.updateRefundStatus', () => {
     expect(result.status).toBe('failed');
     expect(txUpdate).toHaveBeenCalledWith(ticketRef, expect.objectContaining({ status: 'issued' }));
   });
+
+  const approvedRefund = (over: Record<string, unknown> = {}) => {
+    const refundRef = { id: 'ref_1' };
+    mockCollection.mockImplementation(() => ({ doc: () => refundRef, where: vi.fn() }));
+    const txUpdate = vi.fn();
+    mockRunTransaction.mockImplementation(async (cb: (tx: unknown) => unknown) =>
+      cb({
+        update: txUpdate,
+        get: async () => ({
+          exists: true,
+          id: 'ref_1',
+          data: () => ({
+            orderId: 'order_1',
+            status: 'approved',
+            completedAt: '2026-12-01T00:00:00.000Z',
+            providerRefundId: 're_1',
+            ...over,
+          }),
+        }),
+      })
+    );
+    return { refundRef, txUpdate };
+  };
+
+  it('o banco recusa um reembolso já feito: só o reembolso vira falho, o ingresso não volta', async () => {
+    const { refundRef, txUpdate } = approvedRefund();
+    const result = await adapter.updateRefundStatus('ref_1', 'failed', 're_1');
+    expect(result.status).toBe('failed');
+    expect(txUpdate.mock.calls).toEqual([
+      [refundRef, { status: 'failed', providerRefundId: 're_1' }],
+    ]);
+  });
+
+  it('falha nossa depois de aprovado (sem o reembolso do Stripe) não desfaz a aprovação', async () => {
+    const { txUpdate } = approvedRefund();
+    expect((await adapter.updateRefundStatus('ref_1', 'failed')).status).toBe('approved');
+    expect(txUpdate).not.toHaveBeenCalled();
+  });
+
+  it('aviso de "feito" que chega atrasado não esconde a recusa do banco', async () => {
+    const { txUpdate } = approvedRefund({ status: 'failed' });
+    expect((await adapter.updateRefundStatus('ref_1', 'approved', 're_1')).status).toBe('failed');
+    expect(txUpdate).not.toHaveBeenCalled();
+  });
 });

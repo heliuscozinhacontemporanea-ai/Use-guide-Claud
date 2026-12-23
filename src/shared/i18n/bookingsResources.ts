@@ -41,7 +41,8 @@ export interface BookingsTranslation {
     quantityLegend: string;
     increase: string;
     decrease: string;
-    maxParticipants: string;
+    maxParticipants_one: string;
+    maxParticipants_other: string;
     totalLabel: string;
     participantsLegend: string;
     participantName: string;
@@ -267,6 +268,8 @@ export interface BookingsTranslation {
     CONTACT_UNAVAILABLE: string;
     CONTACT_IN_TEXT: string;
     INTERNAL_ERROR: string;
+    SERVICE_UNAVAILABLE: string;
+    PAYMENT_DISPUTED: string;
     PROMO_INVALID: string;
     PROMO_NOT_STARTED: string;
     PROMO_EXPIRED: string;
@@ -321,7 +324,8 @@ export const bookingsPtBR: BookingsTranslation = {
     quantityLegend: 'Participantes',
     increase: 'Adicionar {{label}}',
     decrease: 'Remover {{label}}',
-    maxParticipants: 'Máximo de {{count}} participantes por reserva.',
+    maxParticipants_one: 'Máximo de {{count}} participante por reserva.',
+    maxParticipants_other: 'Máximo de {{count}} participantes por reserva.',
     totalLabel: 'Total',
     participantsLegend: 'Nome dos participantes',
     participantName: 'Participante {{index}}',
@@ -568,6 +572,8 @@ export const bookingsPtBR: BookingsTranslation = {
     CONTACT_IN_TEXT:
       'Tire telefone, e-mail, links, @ e chave Pix do texto. O contato com o cliente acontece depois da compra, pelo pedido.',
     INTERNAL_ERROR: 'Não foi possível concluir agora. Tente de novo em instantes.',
+    SERVICE_UNAVAILABLE: 'O pagamento está indisponível agora. Tente de novo em alguns minutos.',
+    PAYMENT_DISPUTED: 'Esta compra foi contestada no banco. O reembolso depende da resposta dele.',
     PROMO_INVALID: 'Cupom inválido para esta oferta.',
     PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',
     PROMO_EXPIRED: 'Este cupom já encerrou.',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AUDIT_AREAS } from '../../../server/domain/audit/types/auditEntry';
 import { RECORD_READ_REASONS } from '../../../server/application/usecases/support/desk/openPurchaseRecordApplicationUseCase';
+import { AUDIT_AREAS } from '../../../server/domain/audit/types/auditEntry';
 import type { CaseworkErrorCode } from '../../../server/domain/casework/errors/caseworkError';
 import { READY_REPLY_IDS } from '../../../server/domain/casework/i18n/readyReplies';
 import { CASE_CAUSE_CODES } from '../../../server/domain/casework/types/caseCauses';
@@ -138,8 +138,9 @@ describe('erros do servidor', () => {
     REASON_REQUIRED: true,
     SUBJECT_NOT_FOUND: true,
   };
-  // Record exaustivo: código novo no servidor sem texto aqui quebra o typecheck.
-  const staffCodes: Record<StaffErrorCode, true> = {
+  // Record exaustivo: código novo no servidor sem texto aqui quebra o typecheck. `LAST_OWNER` só sai no
+  // script do Responsável, nunca na tela.
+  const staffCodes: Record<Exclude<StaffErrorCode, 'LAST_OWNER'>, true> = {
     STAFF_UNAVAILABLE: true,
     FORBIDDEN: true,
     NOT_FOUND: true,

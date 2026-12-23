@@ -4,6 +4,7 @@
  */
 export const ticketErrorsPtBR = {
   SERVICE_UNAVAILABLE: 'O serviço está indisponível agora. Tente de novo em alguns minutos.',
+  PAYMENT_DISPUTED: 'Esta compra foi contestada no banco. O reembolso depende da resposta dele.',
   TERMS_NOT_ACCEPTED: 'Aceite os termos para continuar.',
   EVENT_DATE_NOT_ON_SALE: 'Esta data não está à venda. Escolha outra.',
   SALES_NOT_STARTED: 'As vendas desta data ainda não começaram.',

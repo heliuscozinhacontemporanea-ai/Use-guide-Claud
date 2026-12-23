@@ -973,6 +973,7 @@ export const consoleEn: ConsoleTranslation = {
     'staff.declarations.update': 'Updated declared accounts',
     'staff.sessions.revoke': 'Signed out of every device',
     'staff.owner.bootstrap': 'Product Owner account created',
+    'staff.owner.revoke': 'Removed the Product Owner role',
     'staff.onboarding.confidentiality': 'Accepted the agreement',
     'staff.onboarding.lgpdTraining': 'Completed the LGPD',
     'staff.onboarding.roleTraining': 'Completed the training',

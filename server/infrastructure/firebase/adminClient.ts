@@ -40,9 +40,13 @@ function lazyInstance<T extends object>(create: () => T): T {
   });
 }
 
-export const adminDb: Firestore = lazyInstance(() =>
-  getFirestore(getFirebaseAdminApp(), requiredEnv('FIRESTORE_DATABASE_ID'))
-);
+export const adminDb: Firestore = lazyInstance(() => {
+  const db = getFirestore(getFirebaseAdminApp(), requiredEnv('FIRESTORE_DATABASE_ID'));
+  // Campo opcional em branco chega como `undefined`; sem isto o Firestore recusa a gravação inteira.
+  // Referência: https://firebase.google.com/docs/reference/admin/node/firebase-admin.firestore.settings
+  db.settings({ ignoreUndefinedProperties: true });
+  return db;
+});
 export const adminAuth: Auth = lazyInstance(() => getAuth(getFirebaseAdminApp()));
 export const adminStorage: Storage = lazyInstance(() => getStorage(getFirebaseAdminApp()));
 export const adminMessaging: Messaging = lazyInstance(() => getMessaging(getFirebaseAdminApp()));

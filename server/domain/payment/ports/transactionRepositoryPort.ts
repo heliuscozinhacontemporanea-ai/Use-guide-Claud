@@ -20,9 +20,11 @@ export interface TransactionRecord {
 export type WebhookEventClaimResult = 'claimed' | 'already_processed' | 'in_progress';
 
 export interface TransactionRepositoryPort {
+  /** `canReplace` recebe a situação gravada, na mesma transação da escrita: dois avisos podem chegar juntos. */
   updateTransactionStatus(
     transactionId: string,
     status: string,
+    canReplace: (current: string) => boolean,
     statusDetail?: string
   ): Promise<boolean>;
   getTransaction(transactionId: string): Promise<TransactionRecord | null>;

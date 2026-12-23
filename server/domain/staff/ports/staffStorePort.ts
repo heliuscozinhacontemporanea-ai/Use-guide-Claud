@@ -34,6 +34,11 @@ export interface StaffStorePort {
   listMembersInGroups(groupIds: readonly string[], limit: number): Promise<StaffMember[]>;
   listActiveOwners(limit: number): Promise<StaffMember[]>;
   updateMember(uid: string, mutate: (member: StaffMember) => StaffMember): Promise<StaffMember>;
+  /** Como `updateMember`, com os Responsáveis ativos lidos na mesma transação. */
+  updateOwner(
+    uid: string,
+    mutate: (member: StaffMember, activeOwnerUids: readonly string[]) => StaffMember
+  ): Promise<StaffMember>;
   /** Grava a pessoa nova ou muda a que já existe, na mesma transação (script do Responsável). */
   upsertMember(
     created: StaffMember,

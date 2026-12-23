@@ -1,7 +1,8 @@
 import QRCode from 'qrcode';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../shared/constants/legalTerms';
+import { createAttemptKey } from '../../../shared/utils/attemptKey';
 import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { openEmailVerificationPromptUseCase, useAuthContext } from '../../auth';
 import { createTicketOrderUseCase } from '../application/usecases/createTicketOrderUseCase';
@@ -83,6 +84,7 @@ export function useTicketCheckout({
   const [order, setOrder] = useState<TicketOrder | null>(null);
   const [serverNow, setServerNow] = useState(() => new Date().toISOString());
   const [issuedTickets, setIssuedTickets] = useState<IssuedTicketView[]>([]);
+  const attemptRef = useRef(createAttemptKey());
 
   useEffect(() => {
     if (!buyerName && user?.displayName) setBuyerName(user.displayName);
@@ -131,7 +133,7 @@ export function useTicketCheckout({
     setError(null);
     try {
       const promoterLink = readPromoterLink();
-      const result = await createTicketOrderUseCase({
+      const choice = {
         occurrenceId,
         items: selectedItems.map(({ ticketType, quantity }) => ({
           ticketTypeId: ticketType.id,
@@ -143,8 +145,11 @@ export function useTicketCheckout({
         buyer: { name: buyerName.trim() },
         ...(promoCode.trim() ? { promoCode: promoCode.trim().toUpperCase() } : {}),
         ...(promoterLink ? { promoterCode: promoterLink } : {}),
-        idempotencyKey: `ord_${occurrenceId}_${user.uid}_${crypto.randomUUID()}`,
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+      };
+      const result = await createTicketOrderUseCase({
+        ...choice,
+        idempotencyKey: attemptRef.current.keyFor(choice),
       });
       setOrder(result.order);
       setServerNow(result.serverNow || new Date().toISOString());
@@ -171,6 +176,7 @@ export function useTicketCheckout({
   };
 
   const reset = () => {
+    attemptRef.current.renew();
     setOrder(null);
     setIssuedTickets([]);
     setQuantities({});

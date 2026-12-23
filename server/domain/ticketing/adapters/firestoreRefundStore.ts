@@ -135,6 +135,15 @@ export class FirestoreRefundStore {
         (refundSnap.data() || {}) as Record<string, unknown>
       );
 
+      // O banco pode recusar um reembolso que o Stripe já tinha dado como feito. O ingresso continua
+      // devolvido (a vaga pode ter sido vendida); só o reembolso passa a constar como falho, e isso é final.
+      // Referência: https://docs.stripe.com/refunds#failed-refunds
+      if (refund.completedAt && refund.status === 'failed') return refund;
+      if (refund.status === 'approved' && status === 'failed' && providerRefundId) {
+        tx.update(refundRef, { status, providerRefundId });
+        return { ...refund, status, providerRefundId };
+      }
+
       // Idempotência: se o reembolso já atingiu estado aprovado ou já está no mesmo status
       // (com o mesmo providerRefundId), encerra sem duplicar efeitos colaterais (estoque/pedido).
       if (

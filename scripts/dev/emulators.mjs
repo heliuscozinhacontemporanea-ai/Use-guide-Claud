@@ -41,8 +41,17 @@ function devKeys() {
   return merged;
 }
 
+// Taxas da plataforma (D14): sem elas o servidor recusa vendas. O valor vem do .env.example, a fonte única.
+function platformFees() {
+  const example = readFileSync(path.join(root, '.env.example'), 'utf8');
+  return Object.fromEntries(
+    [...example.matchAll(/^(\w*_FEE_(?:BPS|MINOR))=(\d+)$/gm)].map(([, name, value]) => [name, value])
+  );
+}
+
 const env = {
   ...devKeys(),
+  ...platformFees(),
   VITE_USE_EMULATORS: 'true',
   VITE_FIREBASE_API_KEY: 'demo-api-key',
   VITE_FIREBASE_AUTH_DOMAIN: `${PROJECT}.firebaseapp.com`,

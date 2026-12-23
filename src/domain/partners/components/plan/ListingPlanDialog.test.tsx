@@ -72,7 +72,7 @@ describe('ListingPlanDialog (D11)', () => {
   it('verificado escolhe o período pago e segue para o pagamento com o itemId', async () => {
     m.getVerification.mockResolvedValue({ itemId: 'item-1', status: 'approved' });
     const props = renderDialog();
-    fireEvent.click(await screen.findByRole('button', { name: /Anual/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Anual/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Seguir para o pagamento' }));
     expect(props.onSelectPaidPlan).toHaveBeenCalledWith({
       itemId: 'item-1',
@@ -86,7 +86,7 @@ describe('ListingPlanDialog (D11)', () => {
     m.getVerification.mockResolvedValue({ itemId: 'item-1', status: 'approved' });
     m.trial.mockResolvedValue({ ...NO_PLAN, planType: 'trial', planActive: true });
     renderDialog();
-    fireEvent.click(await screen.findByRole('button', { name: /Teste grátis de 7 dias/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Teste grátis de 7 dias/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ativar 7 dias grátis' }));
     await screen.findByText(/Plano Teste grátis em vigor/);
     expect(m.trial).toHaveBeenCalledWith('item-1');

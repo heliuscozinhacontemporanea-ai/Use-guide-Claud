@@ -1,9 +1,9 @@
-import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { isCurrentBuyerTermsVersion } from '../../../shared/kernel/legalTerms';
 import {
   PlatformFeeConfigError,
   resolvePlatformFeeConfig,
 } from '../../../shared/kernel/platformFees';
+import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import {
   createEventAuditLogUseCase,
   getEventListingByIdUseCase,
@@ -20,14 +20,14 @@ import {
   type WalletTicket,
 } from '../types/ticketingTypes';
 import { generateOpaqueTicketQrToken } from '../utils/qrToken';
-import { assertBuyerWithinTicketLimit, loadOccurrenceOnSale } from './orders/orderSaleGuards';
+import { assertPaymentBelongsToOrder } from './orders/orderPayment';
 import {
   loadCheckoutPromo,
   releaseOrderPromo,
   restoreOrderPromo,
   withPromoUse,
 } from './orders/orderPromo';
-import { assertPaymentBelongsToOrder } from './orders/orderPayment';
+import { assertBuyerWithinTicketLimit, loadOccurrenceOnSale } from './orders/orderSaleGuards';
 import { prepareOrderItems } from './orders/prepareOrderItems';
 import { isActorAdmin, type TicketingActorContext } from './ticketingAccess';
 import { transferDeadline } from './transferEligibility';
@@ -92,22 +92,32 @@ export class TicketOrderService {
         'Aceite os termos de compra para continuar.'
       );
     }
+    // Repetição da mesma tentativa: devolve o pedido já criado antes de olhar estoque e limites, que
+    // já contam este pedido.
+    const existing = await this.port.getOrderByIdempotencyKey(actor.uid, input.idempotencyKey);
+    if (existing) {
+      const [items, tickets] = await Promise.all([
+        this.port.listOrderItemsByOrderId(existing.id),
+        this.port.listTicketsByOrderId(existing.id),
+      ]);
+      return {
+        order: existing,
+        items,
+        issuedTickets: tickets.map((ticket) => ({ ticket })),
+        isIdempotentReplay: true,
+        serverNow: new Date().toISOString(),
+      };
+    }
+
     const nowMs = Date.now();
     const { occurrence, listing } = await loadOccurrenceOnSale(input.occurrenceId, nowMs);
-
-    const existingReplayOrder = await this.port.getOrderByIdempotencyKey(
-      actor.uid,
-      input.idempotencyKey
-    );
-    if (!existingReplayOrder) {
-      await assertBuyerWithinTicketLimit(this.port, {
-        buyerUid: actor.uid,
-        occurrenceId: occurrence.id,
-        requested: input.items.reduce((sum, item) => sum + item.quantity, 0),
-        max: listing.maxTicketsPerUserPerOccurrence ?? 5,
-        nowMs,
-      });
-    }
+    await assertBuyerWithinTicketLimit(this.port, {
+      buyerUid: actor.uid,
+      occurrenceId: occurrence.id,
+      requested: input.items.reduce((sum, item) => sum + item.quantity, 0),
+      max: listing.maxTicketsPerUserPerOccurrence ?? 5,
+      nowMs,
+    });
 
     const allTypes = await this.port.listTicketTypesByOccurrenceId(occurrence.id);
     const typeMap = new Map(allTypes.map((t) => [t.id, t]));
@@ -141,7 +151,7 @@ export class TicketOrderService {
     );
     const expiresAt = new Date(nowMs + CHECKOUT_RESERVATION_MINUTES * 60 * 1000).toISOString();
     const issueImmediately = totalMinor === 0;
-    const promoId = promo && discountMinor > 0 && !existingReplayOrder ? promo.promo.id : null;
+    const promoId = promo && discountMinor > 0 ? promo.promo.id : null;
 
     const result = await withPromoUse({ promoId, buyerUid: actor.uid }, (promoUse) =>
       this.port.reserveInventoryAndCreateOrderAtomic({

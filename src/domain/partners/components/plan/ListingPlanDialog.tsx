@@ -177,7 +177,7 @@ function PlanSkeleton({ label }: { label: string }) {
       <Skeleton className="h-28 rounded-card" />
       <Skeleton className="h-16 rounded-card" />
       <Skeleton className="h-16 rounded-card" />
-      <Skeleton className="h-12 rounded-xl" />
+      <Skeleton className="h-12 rounded-control" />
     </div>
   );
 }

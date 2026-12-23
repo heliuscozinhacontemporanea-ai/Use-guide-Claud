@@ -1,35 +1,24 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Request, Response } from 'express';
-import { PaymentController } from './paymentController';
-import { getPlanForPaymentApplicationUseCase } from '../../../application/usecases/getPlanForPaymentApplicationUseCase';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reconcileStripeWebhookEventApplicationUseCase } from '../../../application/usecases/reconcileStripeWebhookEventApplicationUseCase';
+import { startPlanPixPaymentApplicationUseCase } from '../../../application/usecases/startPlanPixPaymentApplicationUseCase';
+import { PaymentDomainError } from '../../../domain/payment/errors/paymentDomainError';
 import { claimStripeWebhookEventUseCase } from '../../../domain/payment/usecases/claimStripeWebhookEventUseCase';
 import { completeStripeWebhookEventUseCase } from '../../../domain/payment/usecases/completeStripeWebhookEventUseCase';
 import { constructStripeWebhookEventUseCase } from '../../../domain/payment/usecases/constructStripeWebhookEventUseCase';
-import { createPlanPaymentIntentUseCase } from '../../../domain/payment/usecases/createPlanPaymentIntentUseCase';
 import { releaseStripeWebhookEventUseCase } from '../../../domain/payment/usecases/releaseStripeWebhookEventUseCase';
 import { retrievePaymentIntentUseCase } from '../../../domain/payment/usecases/retrievePaymentIntentUseCase';
-import { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import { PaymentController } from './paymentController';
 
-vi.mock('../../../application/usecases/getPlanForPaymentApplicationUseCase', () => ({
-  getPlanForPaymentApplicationUseCase: vi.fn(),
+vi.mock('../../../application/usecases/startPlanPixPaymentApplicationUseCase', () => ({
+  startPlanPixPaymentApplicationUseCase: vi.fn(),
 }));
 
 vi.mock('../../../application/usecases/reconcileStripeWebhookEventApplicationUseCase', () => ({
   reconcileStripeWebhookEventApplicationUseCase: vi.fn(),
 }));
 
-vi.mock('../../../domain/payment/usecases/createPlanPaymentIntentUseCase', () => ({
-  createPlanPaymentIntentUseCase: vi.fn(),
-}));
-vi.mock(
-  '../../../application/usecases/listingPlans/assertListingPlanPurchasableApplicationUseCase',
-  () => ({
-    assertListingPlanPurchasableApplicationUseCase: vi
-      .fn()
-      .mockResolvedValue({ currentPlanUntil: null }),
-  })
-);
 vi.mock('../../../domain/payment/usecases/constructStripeWebhookEventUseCase', () => ({
   constructStripeWebhookEventUseCase: vi.fn(),
 }));
@@ -47,7 +36,6 @@ vi.mock('../../../domain/payment/usecases/retrievePaymentIntentUseCase', () => (
 }));
 
 describe('PaymentController', () => {
-  let req: Partial<AuthenticatedRequest>;
   let res: Response & { status: ReturnType<typeof vi.fn>; json: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -58,82 +46,59 @@ describe('PaymentController', () => {
     } as unknown as typeof res;
   });
 
-  it('rejects unauthenticated request with 401', async () => {
-    req = {
-      body: {},
-    };
+  const partner = {
+    uid: 'user-123',
+    email: 'user@example.com',
+    admin: false,
+    emailVerified: true,
+    authTime: 1700000000,
+  };
+  const PLAN = { itemId: 'item-1', planId: 'monthly', idempotencyKey: 'unique-key-12345' };
+  const createPlan = (body: unknown, user: typeof partner | undefined = partner) =>
+    PaymentController.createPlanPaymentIntent({ user, body } as AuthenticatedRequest, res);
 
-    await PaymentController.createPlanPaymentIntent(req as AuthenticatedRequest, res);
+  it('plano: sem login, 401 no formato padrão', async () => {
+    await PaymentController.createPlanPaymentIntent({ body: PLAN } as AuthenticatedRequest, res);
     expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: { code: 'UNAUTHENTICATED', message: 'Não autenticado.' },
+    });
   });
 
-  it('rejects invalid payload with 400', async () => {
-    req = {
-      user: {
-        uid: 'user-123',
-        email: 'user@example.com',
-        admin: false,
-        emailVerified: true,
-        authTime: 1700000000,
-      },
-      body: {
-        planId: '',
-      },
-    };
-
-    await PaymentController.createPlanPaymentIntent(req as AuthenticatedRequest, res);
+  it('plano: preço mandado pelo cliente é recusado', async () => {
+    await createPlan({ ...PLAN, amountMinor: 1 });
     expect(res.status).toHaveBeenCalledWith(400);
+    expect(startPlanPixPaymentApplicationUseCase).not.toHaveBeenCalled();
   });
 
-  it('creates plan PaymentIntent using plan price from backend in minor units', async () => {
-    req = {
-      user: {
-        uid: 'user-123',
-        email: 'user@example.com',
-        admin: false,
-        emailVerified: true,
-        authTime: 1700000000,
-      },
-      body: {
-        itemId: 'item-1',
-        planId: 'monthly',
-        idempotencyKey: 'unique-key-12345',
-      },
-    };
-
-    vi.mocked(getPlanForPaymentApplicationUseCase).mockResolvedValueOnce({
-      id: 'monthly',
-      name: 'Plano Profissional',
-      priceMinor: 9900,
-      isActive: true,
-    } as never);
-    vi.mocked(createPlanPaymentIntentUseCase).mockResolvedValueOnce({
+  it('plano: cria a cobrança com o preço do servidor', async () => {
+    vi.mocked(startPlanPixPaymentApplicationUseCase).mockResolvedValueOnce({
       paymentIntentId: 'pi_123',
       clientSecret: 'pi_123_secret_abc',
-      status: 'pending',
-      transactionId: 'pi_123',
     });
+    await createPlan(PLAN);
+    expect(startPlanPixPaymentApplicationUseCase).toHaveBeenCalledWith({ uid: 'user-123' }, PLAN);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.json).toHaveBeenCalledWith({
+      paymentIntentId: 'pi_123',
+      clientSecret: 'pi_123_secret_abc',
+    });
+  });
 
-    await PaymentController.createPlanPaymentIntent(req as AuthenticatedRequest, res);
-
-    expect(createPlanPaymentIntentUseCase).toHaveBeenCalledWith(
-      expect.objectContaining({
-        buyerId: 'user-123',
-        itemId: 'item-1',
-        planId: 'monthly',
-        planName: 'Plano Profissional',
-        amountMinor: 9900,
-        idempotencyKey: 'unique-key-12345',
-      })
-    );
-
-    expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        paymentIntentId: 'pi_123',
-        clientSecret: 'pi_123_secret_abc',
-      })
-    );
+  it('plano: recusa do domínio mantém o código; falha do Stripe vira 503 sem detalhe interno', async () => {
+    vi.mocked(startPlanPixPaymentApplicationUseCase)
+      .mockRejectedValueOnce(new PaymentDomainError('PLAN_INACTIVE', 'Plano indisponível.', 422))
+      .mockRejectedValueOnce(new Error('Invalid API Key provided'));
+    await createPlan(PLAN);
+    expect(res.status).toHaveBeenLastCalledWith(422);
+    await createPlan(PLAN);
+    expect(res.status).toHaveBeenLastCalledWith(503);
+    expect(res.json).toHaveBeenLastCalledWith({
+      error: {
+        code: 'BILLING_UNAVAILABLE',
+        message: 'Não foi possível iniciar o pagamento no momento.',
+      },
+    });
   });
 
   describe('stripeWebhook', () => {
@@ -153,6 +118,18 @@ describe('PaymentController', () => {
       await PaymentController.stripeWebhook(webhookReq, res);
 
       expect(res.status).toHaveBeenCalledWith(400);
+    });
+
+    it('sem o segredo configurado, 503: o Stripe reenvia depois', async () => {
+      vi.mocked(constructStripeWebhookEventUseCase).mockImplementationOnce(() => {
+        throw new PaymentDomainError('WEBHOOK_NOT_CONFIGURED', 'STRIPE_WEBHOOK_SECRET', 503);
+      });
+      await PaymentController.stripeWebhook(
+        { headers: { 'stripe-signature': 'sig' }, body: Buffer.from('{}') } as unknown as Request,
+        res
+      );
+      expect(res.status).toHaveBeenCalledWith(503);
+      expect(JSON.stringify(vi.mocked(res.json).mock.calls)).not.toContain('STRIPE_WEBHOOK_SECRET');
     });
 
     it('retorna 200 com duplicate: true quando claim for already_processed e não chama reconcile', async () => {

@@ -5,9 +5,11 @@ import { appAboutFr } from './appAboutResources.fr';
 import { arrivalNoticeFr } from './arrivalNoticeResources.fr';
 import { authFr } from './authResources.fr';
 import { bookingsFr } from './bookingsResources.fr';
+import { claimFr } from './claimResources.fr';
 import { courtesyFr } from './courtesyResources.fr';
 import { emailVerificationFr } from './emailVerificationResources.fr';
 import { eventSessionsFr } from './eventSessionsResources.fr';
+import { exploreFr } from './exploreResources.fr';
 import { fleetFr } from './fleetResources.fr';
 import { gateModeFr } from './gateModeResources.fr';
 import { gateStaffFr } from './gateStaffResources.fr';
@@ -29,7 +31,6 @@ import { partnersFr } from './partnersResources.fr';
 import { partnerTourFr } from './partnerTourResources.fr';
 import { paymentAccountsFr } from './paymentAccountsResources.fr';
 import { placeTimeFr } from './placeTimeResources.fr';
-import { searchFr } from './searchResources.fr';
 import { myReviewsFr, profileFr } from './profileResources.fr';
 import { promoCodeFr } from './promoCodeResources.fr';
 import { promoterFr } from './promoterResources.fr';
@@ -40,9 +41,10 @@ import type { TranslationResource } from './resources';
 import { reviewReportsFr } from './reviewReportsResources.fr';
 import { reviewsUiFr } from './reviewsUiResources.fr';
 import { saleClaimsFr } from './saleClaimsResources.fr';
-import { supportCasesFr } from './supportCasesResources.fr';
 import { salesPolicyFr } from './salesPolicyResources.fr';
+import { searchFr } from './searchResources.fr';
 import { serviceProofFr } from './serviceProofResources.fr';
+import { supportCasesFr } from './supportCasesResources.fr';
 import { ticketCheckoutFr } from './ticketCheckoutResources.fr';
 import { ticketErrorsFr } from './ticketErrorsResources.fr';
 import { ticketGateFr } from './ticketGateResources.fr';
@@ -51,10 +53,8 @@ import { ticketManagerFr } from './ticketManagerResources.fr';
 import { ticketSessionsFr } from './ticketSessionsResources.fr';
 import { ticketWalletFr } from './ticketWalletResources.fr';
 import { usernameFr } from './usernameResources.fr';
-import { claimFr } from './claimResources.fr';
 import { verificationFr } from './verificationResources.fr';
 import { windFr } from './windResources.fr';
-import { exploreFr } from './exploreResources.fr';
 
 export const fr: TranslationResource = {
   bookings: bookingsFr,
@@ -139,7 +139,7 @@ export const fr: TranslationResource = {
     seal: {
       label: 'Voir ce que signifie le badge Use Guide Vérifié',
       title: 'Use Guide Vérifié',
-      explanation: "Responsable vérifié par Use Guide · abonné à l'offre Use Guide Vérifié.",
+      explanation: 'Responsable vérifié par Use Guide · abonné à la formule Use Guide Vérifié.',
     },
     locales: {
       ptBR: 'Português (Brasil)',
@@ -210,7 +210,7 @@ export const fr: TranslationResource = {
     payment: {
       SUBSCRIPTION_ALREADY_ACTIVE: 'Vous avez déjà un abonnement actif.',
       SUBSCRIPTION_NOT_FOUND: 'Aucun abonnement actif trouvé.',
-      PLAN_INACTIVE: 'Ce forfait n’est pas disponible pour le moment.',
+      PLAN_INACTIVE: 'Cette formule n’est pas disponible pour le moment.',
       VALIDATION_ERROR: 'Une information est incorrecte. Vérifiez et réessayez.',
       FORBIDDEN: 'Terminez votre inscription de partenaire avant de vous abonner.',
       BILLING_UNAVAILABLE:
@@ -218,8 +218,8 @@ export const fr: TranslationResource = {
       PAYMENT_FAILED:
         'Le paiement n’a pas été approuvé. Vérifiez les informations ou utilisez un autre moyen de paiement.',
       NOT_FOUND: 'Établissement introuvable.',
-      LISTING_PENDING_VERIFICATION: "L'équipe doit vérifier l'établissement avant l'offre.",
-      PLAN_ALREADY_ACTIVE: 'Cet établissement a déjà une offre active.',
+      LISTING_PENDING_VERIFICATION: "L'équipe doit vérifier l'établissement avant la formule.",
+      PLAN_ALREADY_ACTIVE: 'Cet établissement a déjà une formule active.',
       PARTNER_SUSPENDED: 'Votre compte est suspendu. Contactez l’Assistance, dans Paramètres.',
       SUBSCRIPTION_PAST_DUE: 'Mettez à jour votre moyen de paiement avant de changer de période.',
     },
@@ -233,13 +233,13 @@ export const fr: TranslationResource = {
       preparing: 'Préparation du paiement…',
       processingTitle: 'Paiement en cours',
       processingDescription:
-        'En attente de la confirmation du paiement pour activer votre forfait.',
+        'En attente de la confirmation du paiement pour activer votre formule.',
       secureFooter:
         'Paiement traité par Stripe. Les données de carte ne passent jamais par Use Guide.',
       methodLegend: 'Moyen de paiement',
       methodSubscription: 'Carte, avec renouvellement automatique',
       methodSubscriptionHint:
-        'Prélèvement récurrent sur la carte. Résiliable à tout moment ; le forfait reste actif jusqu’à la fin de la période payée.',
+        'Prélèvement récurrent sur la carte. Résiliable à tout moment ; la formule reste active jusqu’à la fin de la période payée.',
       methodOneTime: 'Paiement unique, par Pix ou carte',
       methodOneTimeHint:
         'Sans renouvellement automatique. Pour garder le badge, payez à nouveau à la fin de la période.',
@@ -251,11 +251,11 @@ export const fr: TranslationResource = {
       activatingTitle: 'Confirmation de votre abonnement',
       activatingDescription: 'Confirmation du paiement. Cela prend quelques secondes.',
       activationDelayed:
-        'La confirmation prend plus de temps que d’habitude. Votre forfait est activé dès que le paiement est confirmé ; vous pouvez fermer cette fenêtre.',
+        'La confirmation prend plus de temps que d’habitude. Votre formule est activée dès que le paiement est confirmé ; vous pouvez fermer cette fenêtre.',
       successTitle: 'Abonnement actif',
-      successDescription: 'Votre forfait {{plan}} est actif et se renouvelle automatiquement.',
+      successDescription: 'Votre formule {{plan}} est active et se renouvelle automatiquement.',
       oneTimeTitle: 'Paiement confirmé',
-      oneTimeDescription: 'Votre forfait {{plan}} est actif, sans renouvellement automatique.',
+      oneTimeDescription: 'Votre formule {{plan}} est active, sans renouvellement automatique.',
     },
     period: {
       monthly: 'par mois',
@@ -277,11 +277,11 @@ export const fr: TranslationResource = {
       holdKept: 'Votre place reste réservée jusqu’à la fin du délai.',
     },
     subscription: {
-      title: 'Abonnement au forfait',
+      title: 'Abonnement à la formule',
       loading: 'Chargement de l’abonnement…',
       statusActive: 'Actif. Prochain prélèvement le {{date}}.',
       statusTrialing: 'Actif. Premier prélèvement le {{date}}.',
-      statusCancelScheduled: 'Renouvellement annulé. Le forfait est valable jusqu’au {{date}}.',
+      statusCancelScheduled: 'Renouvellement annulé. La formule est valable jusqu’au {{date}}.',
       statusPastDue:
         'Nous n’avons pas pu débiter votre carte. Mettez à jour votre moyen de paiement pour garder le badge.',
       statusCanceled: 'Abonnement terminé.',
@@ -290,7 +290,7 @@ export const fr: TranslationResource = {
       cancelRenewal: 'Annuler le renouvellement',
       resumeRenewal: 'Reprendre le renouvellement',
       confirmCancel:
-        'Annuler le renouvellement automatique ? Le forfait reste actif jusqu’au {{date}}.',
+        'Annuler le renouvellement automatique ? La formule reste active jusqu’au {{date}}.',
       loadFailed: 'Impossible de charger l’abonnement.',
       retry: 'Réessayer',
       changePeriod: 'Changer de période',
@@ -300,7 +300,7 @@ export const fr: TranslationResource = {
       changeConfirm: 'Changer au prochain renouvellement ({{date}})',
       changeBack: 'Retour',
       currentPeriod: 'Actuelle',
-      pendingChange: 'À partir du {{date}}, le forfait passe à {{plan}} ({{amount}}).',
+      pendingChange: 'À partir du {{date}}, la formule passe à {{plan}} ({{amount}}).',
       keepCurrent: 'Garder la période actuelle',
     },
   },
@@ -392,7 +392,7 @@ export const fr: TranslationResource = {
     itemUnavailable: 'Cet élément n’est plus disponible.',
     backHome: 'Retour à l’accueil',
     checkoutResultMissing: 'Nous n’avons pas trouvé la commande de ce paiement.',
-    planPaymentTitle: 'Paiement du forfait en cours',
+    planPaymentTitle: 'Paiement de la formule en cours',
     planPaymentDescription:
       'Dès que le paiement est confirmé, le badge apparaît dans votre espace partenaire.',
     openPartnerArea: 'Ouvrir l’espace partenaire',

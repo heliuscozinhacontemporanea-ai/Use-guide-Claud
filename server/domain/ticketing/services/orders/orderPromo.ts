@@ -12,17 +12,21 @@ export function loadCheckoutPromo(code: string | undefined, eventId: string, buy
 }
 
 /**
- * Guarda o uso do cupom antes de criar o pedido e o devolve se o pedido não for criado. Sem desconto,
- * ou na repetição de um pedido já criado, nenhum uso é guardado.
+ * Guarda o uso do cupom antes de criar o pedido e o devolve se o pedido não for criado, ou se outro
+ * toque simultâneo já tiver criado o mesmo pedido. Sem desconto, nenhum uso é guardado.
  */
-export async function withPromoUse<T>(
+export async function withPromoUse<T extends { isIdempotentReplay: boolean }>(
   params: { promoId: string | null; buyerUid: string },
   create: (use: { promoCodeId?: string; promoRedemptionId?: string }) => Promise<T>
 ): Promise<T> {
   if (!params.promoId) return create({});
   const promoRedemptionId = await reservePromoUseUseCase(params.promoId, params.buyerUid);
   try {
-    return await create({ promoCodeId: params.promoId, promoRedemptionId });
+    const result = await create({ promoCodeId: params.promoId, promoRedemptionId });
+    if (result.isIdempotentReplay) {
+      await releasePromoUseUseCase(promoRedemptionId).catch(() => undefined);
+    }
+    return result;
   } catch (error) {
     await releasePromoUseUseCase(promoRedemptionId).catch(() => undefined);
     throw error;
