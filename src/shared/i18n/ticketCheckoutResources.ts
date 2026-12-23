@@ -16,8 +16,8 @@ export interface TicketCheckoutTranslation {
     available_one: string;
     available_other: string;
   };
-  buyer: { title: string; name: string; email: string };
-  holders: { title: string; label: string; name: string; email: string };
+  buyer: { title: string; name: string };
+  holders: { title: string; label: string; name: string };
   promoCode: string;
   policy: {
     title: string;
@@ -45,10 +45,8 @@ export interface TicketCheckoutTranslation {
   issued: {
     freeTitle: string;
     paidTitle: string;
-    order: string;
     qrAlt: string;
     defaultType: string;
-    ticketId: string;
     buyMore: string;
   };
   payment: {
@@ -81,13 +79,11 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   buyer: {
     title: 'Dados do comprador',
     name: 'Nome completo',
-    email: 'E-mail para receber os ingressos',
   },
   holders: {
     title: 'Titulares dos ingressos ({{count}})',
     label: 'Titular {{number}} · {{ticket}}',
     name: 'Nome do titular',
-    email: 'E-mail do titular',
   },
   promoCode: 'Cupom de desconto (opcional)',
   policy: {
@@ -103,7 +99,7 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     emailNotVerified: 'Confirme seu e-mail para comprar ingressos.',
     selectSession: 'Selecione uma data do evento.',
     selectTicket: 'Selecione ao menos 1 ingresso.',
-    buyerRequired: 'Preencha o nome e o e-mail do comprador.',
+    buyerRequired: 'Preencha o nome do comprador.',
     createFailed: 'Não foi possível reservar os ingressos. Tente de novo.',
     promo: {
       PROMO_INVALID: 'Cupom inválido para este evento.',
@@ -116,14 +112,12 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   issued: {
     freeTitle: 'Inscrição confirmada',
     paidTitle: 'Ingressos emitidos',
-    order: 'Pedido #{{id}} · {{event}}',
-    qrAlt: 'QR Code do ingresso {{id}}',
+    qrAlt: 'QR Code do ingresso {{number}}',
     defaultType: 'Ingresso',
-    ticketId: 'Ingresso #{{id}} · QR {{version}}',
     buyMore: 'Comprar mais ingressos',
   },
   payment: {
-    reservation: 'Reserva #{{id}}',
+    reservation: 'Compra {{number}}',
     remaining: 'Ingressos reservados por {{time}}',
     subtotal: 'Subtotal',
     discount: 'Desconto',

@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { capitalizeFirst } from '../../../../shared/utils/formatters';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import { rescheduleRefundDeadline } from '../../../../shared/utils/rescheduleRefundDeadline';
+import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import { StatusText } from '../../../../ui/components/StatusText';
 import type { BookingSummary } from '../../types/bookings';
-import { bookingReference } from '../../utils/bookingReference';
 import { formatSlotDateTime, placeDateKey } from '../../utils/dates';
 import { formatMinor } from '../../utils/money';
 import { serviceInProgress } from '../../utils/serviceInProgress';
@@ -17,7 +17,7 @@ const CARD = 'rounded-card bg-surface border border-line';
 
 /**
  * "Minha reserva" (print aprovado em 2026-11-10): situação, quando, o que foi reservado, ponto de
- * encontro, código de check-in (só no dia, com o aviso) e o contato com o parceiro (C2/B37). Abre
+ * encontro, Código de segurança (só no dia, com o aviso) e o contato com o parceiro (C2/B37). Abre
  * como página interna da folha do perfil, com o `<` e o título na barra fixa (D33).
  */
 export function MyBookingDetail({ booking }: { booking: BookingSummary }) {
@@ -80,6 +80,7 @@ export function MyBookingDetail({ booking }: { booking: BookingSummary }) {
         <h3 className="font-display text-heading font-bold text-ink break-words">
           {booking.offer.title}
         </h3>
+        <PurchaseNumber number={booking.code} />
         {booking.businessName && booking.businessName !== booking.offer.title && (
           <p className="text-control text-ink-muted">{booking.businessName}</p>
         )}
@@ -111,7 +112,7 @@ export function MyBookingDetail({ booking }: { booking: BookingSummary }) {
             bookingId={booking.id}
             label={t('bookings.contact.partnerButton')}
             message={t('bookings.contact.toPartner', {
-              code: bookingReference(booking.id),
+              code: booking.code,
               title: booking.offer.title,
               when: formatSlotDateTime(booking.offer.startsAt, i18n.language, tz),
             })}

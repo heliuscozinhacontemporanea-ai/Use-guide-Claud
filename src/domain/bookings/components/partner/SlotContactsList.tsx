@@ -6,11 +6,10 @@ import { ListError, ListLoading } from '../../../../ui/components/ListState';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { listSlotContactsUseCase } from '../../application/usecases/listSlotContactsUseCase';
 import type { SlotContact } from '../../types/bookings';
-import { bookingReference } from '../../utils/bookingReference';
 import { formatSlotTime } from '../../utils/dates';
 
 const ICON_BUTTON =
-  'press shrink-0 size-12 rounded-2xl bg-ink/[0.07] text-ink flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50';
+  'press shrink-0 size-12 rounded-control bg-ink/[0.07] text-ink flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50';
 
 /**
  * Contatos de quem ainda não chegou, depois do "Cheguei" (p42, D27). Cada leitura fica na auditoria
@@ -54,11 +53,11 @@ export function SlotContactsList({
   if (contacts.length === 0) return null;
 
   return (
-    <ul className="rounded-2xl bg-ink/[0.04] border border-line divide-y divide-line overflow-hidden">
+    <ul className="rounded-card bg-ink/[0.04] border border-line divide-y divide-line overflow-hidden">
       {contacts.map((contact) => {
         const name = contact.buyerName ?? t('partnerAgora.contacts.noName');
-        // Mensagem pronta com o número da reserva (C2/B37); o telefone não aparece escrito.
-        const code = bookingReference(contact.bookingId);
+        // Mensagem pronta com o número da compra (C2/B37); o telefone não aparece escrito.
+        const { code } = contact;
         const whatsapp = whatsAppUrl(
           contact.phone,
           contact.buyerUsername
@@ -70,10 +69,10 @@ export function SlotContactsList({
           <li key={contact.bookingId} className="px-4 py-3.5 space-y-2">
             <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[16px] font-semibold text-ink break-words">
+                <p className="text-body font-semibold text-ink break-words">
                   {name} · {t('partnerAgora.contacts.people', { count: contact.units })}
                 </p>
-                <p className="text-[14px] text-ink/70">{t('partnerAgora.contacts.noCode')}</p>
+                <p className="text-control text-ink-muted">{t('partnerAgora.contacts.noCode')}</p>
               </div>
               <a
                 href={`tel:${contact.phone}`}

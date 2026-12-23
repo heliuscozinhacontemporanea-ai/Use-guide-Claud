@@ -16,16 +16,11 @@ export interface IssuedTicketView {
   qrDataUrl?: string;
 }
 
-export interface HolderDraft {
-  name: string;
-  email: string;
-}
-
 interface UseTicketCheckoutParams {
   occurrenceId: string;
   ticketTypes: PublicTicketTypeProjection[];
   maxTicketsPerUser: number;
-  initialBuyer: { name?: string; email?: string };
+  initialBuyerName?: string;
   reloadTicketTypes: () => Promise<void> | void;
   onRequireLogin?: () => void;
 }
@@ -72,16 +67,15 @@ export function useTicketCheckout({
   occurrenceId,
   ticketTypes,
   maxTicketsPerUser,
-  initialBuyer,
+  initialBuyerName,
   reloadTicketTypes,
   onRequireLogin,
 }: UseTicketCheckoutParams) {
   const { t, i18n } = useTranslation();
   const { user } = useAuthContext();
   const [chosenQuantities, setQuantities] = useState<Record<string, number>>({});
-  const [buyerName, setBuyerName] = useState(initialBuyer.name || user?.displayName || '');
-  const [buyerEmail, setBuyerEmail] = useState(initialBuyer.email || user?.email || '');
-  const [holders, setHolders] = useState<Record<string, HolderDraft>>({});
+  const [buyerName, setBuyerName] = useState(initialBuyerName || user?.displayName || '');
+  const [holders, setHolders] = useState<Record<string, string>>({});
   const [promoCode, setPromoCode] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -91,10 +85,8 @@ export function useTicketCheckout({
   const [issuedTickets, setIssuedTickets] = useState<IssuedTicketView[]>([]);
 
   useEffect(() => {
-    if (!user) return;
-    if (!buyerName && user.displayName) setBuyerName(user.displayName);
-    if (!buyerEmail && user.email) setBuyerEmail(user.email);
-  }, [user, buyerName, buyerEmail]);
+    if (!buyerName && user?.displayName) setBuyerName(user.displayName);
+  }, [user, buyerName]);
 
   const quantities = availableQuantities(chosenQuantities, ticketTypes);
   const selectedItems = ticketTypes
@@ -126,9 +118,7 @@ export function useTicketCheckout({
     }
     if (!occurrenceId) return setError(t('ticketCheckout.errors.selectSession'));
     if (selectedItems.length === 0) return setError(t('ticketCheckout.errors.selectTicket'));
-    if (!buyerName.trim() || !buyerEmail.trim()) {
-      return setError(t('ticketCheckout.errors.buyerRequired'));
-    }
+    if (!buyerName.trim()) return setError(t('ticketCheckout.errors.buyerRequired'));
     if (!termsAccepted) return setError(t('legal.accept.required'));
     // O servidor também recusa (AGENTS.md §7.10); aqui só evita a viagem e abre o aviso (D22).
     if (!user.emailVerified) {
@@ -146,15 +136,11 @@ export function useTicketCheckout({
         items: selectedItems.map(({ ticketType, quantity }) => ({
           ticketTypeId: ticketType.id,
           quantity,
-          holders: Array.from({ length: quantity }, (_, index) => {
-            const custom = holders[`${ticketType.id}_${index}`];
-            return {
-              name: custom?.name?.trim() || buyerName.trim(),
-              email: custom?.email?.trim() || buyerEmail.trim(),
-            };
-          }),
+          holders: Array.from({ length: quantity }, (_, index) => ({
+            name: holders[`${ticketType.id}_${index}`]?.trim() || buyerName.trim(),
+          })),
         })),
-        buyer: { name: buyerName.trim(), email: buyerEmail.trim() },
+        buyer: { name: buyerName.trim() },
         ...(promoCode.trim() ? { promoCode: promoCode.trim().toUpperCase() } : {}),
         ...(promoterLink ? { promoterCode: promoterLink } : {}),
         idempotencyKey: `ord_${occurrenceId}_${user.uid}_${crypto.randomUUID()}`,
@@ -201,10 +187,9 @@ export function useTicketCheckout({
     effectiveMaxPerUser,
     changeQuantity,
     clearQuantities: () => setQuantities({}),
-    buyer: { name: buyerName, email: buyerEmail, setName: setBuyerName, setEmail: setBuyerEmail },
+    buyer: { name: buyerName, setName: setBuyerName },
     holders,
-    setHolder: (key: string, holder: HolderDraft) =>
-      setHolders((prev) => ({ ...prev, [key]: holder })),
+    setHolder: (key: string, name: string) => setHolders((prev) => ({ ...prev, [key]: name })),
     promoCode,
     setPromoCode,
     termsAccepted,

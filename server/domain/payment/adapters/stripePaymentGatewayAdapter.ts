@@ -34,7 +34,12 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       automatic_payment_methods: {
         enabled: true,
       },
-      description: input.description,
+      description: input.orderReference
+        ? `${input.description} · ${input.orderReference}`
+        : input.description,
+      ...(input.orderReference
+        ? { payment_details: { order_reference: input.orderReference } }
+        : {}),
       metadata: input.metadata,
       ...(input.transferGroup ? { transfer_group: input.transferGroup } : {}),
       // Mantém os métodos dinâmicos (AGENTS.md §8.3) e só tira o Pix quando ele não é aceito.

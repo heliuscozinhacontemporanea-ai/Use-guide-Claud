@@ -1,4 +1,4 @@
-import { Ticket } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../../../../ui/components/ConfirmDialog';
@@ -12,7 +12,7 @@ import { formatSlotDateTime } from '../../utils/dates';
 import { BookingCheckInPass } from './BookingCheckInPass';
 
 /**
- * Aviso "chegou" no topo de Minhas reservas (p45, D27): "Seu código" abre o código e as respostas
+ * Aviso "chegou" no topo de Minhas reservas (p45, D27): "Código de segurança" abre o código e as respostas
  * aparecem no cartão do parceiro. "Não vou mais" confirma num alerta que diz que é ausência (p46, D38).
  */
 export function ArrivalNoticeCard({
@@ -61,7 +61,7 @@ export function ArrivalNoticeCard({
         onClick={() => setShowCode(true)}
         className="press min-h-11 px-4 rounded-card bg-accent-soft text-accent text-body font-semibold inline-flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-teal-400/50"
       >
-        <Ticket size={18} aria-hidden="true" />
+        <Lock size={18} aria-hidden="true" />
         {t('arrivalNotice.yourCode')}
       </button>
       {coming ? <StatusText tone="info">{t('arrivalNotice.comingSent')}</StatusText> : null}

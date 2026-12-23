@@ -48,14 +48,7 @@ export interface GuideItemOperationalInfo {
 
 /** `producer`: perfil de produtor de eventos; não aparece nas listagens do guia (decisão D9). */
 export type GuideItemCategory =
-  | 'restaurant'
-  | 'sight'
-  | 'tour'
-  | 'tips'
-  | 'hotel'
-  | 'transfer'
-  | 'rental'
-  | 'producer';
+  'restaurant' | 'sight' | 'tour' | 'tips' | 'hotel' | 'transfer' | 'rental' | 'producer';
 
 export type GuideContentType = 'item' | 'event';
 

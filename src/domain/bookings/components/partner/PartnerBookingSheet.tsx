@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../../ui/components/Dialog';
 import { StatusText } from '../../../../ui/components/StatusText';
 import type { PartnerSlotDetail } from '../../types/bookings';
-import { bookingReference } from '../../utils/bookingReference';
 import { formatMinor } from '../../utils/money';
 import { BookingWhatsAppButton } from '../BookingWhatsAppButton';
 
@@ -36,7 +35,7 @@ export function PartnerBookingSheet({
       : 'bookings.bookingsList.participants',
     { count: booking.units }
   );
-  const code = bookingReference(booking.id);
+  const code = booking.code;
   const rows: Array<[string, string]> = [
     [t('bookings.contact.bookingRef'), code],
     [t('bookings.contact.situation'), t(`bookings.bookingStatus.${booking.status}`)],

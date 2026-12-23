@@ -33,7 +33,7 @@ function setup(ownerUserId = 'buyer') {
     }),
     getOrderById: vi.fn().mockResolvedValue({
       buyerId: 'buyer',
-      salesPolicySnapshot: { allowTicketTransfer: true, ticketTransferCutoffHours: 4 },
+      salesPolicySnapshot: { allowTicketTransfer: true },
     }),
     createTransferLink: vi.fn(async (link: Omit<TicketTransferLink, 'id'>) => {
       links.set('lnk_1', { ...link, id: 'lnk_1' });

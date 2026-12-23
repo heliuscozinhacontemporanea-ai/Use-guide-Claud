@@ -4,13 +4,7 @@
  * paridade: o servidor devolve os segmentos na abertura do painel e o app os usa até os anúncios chegarem.
  */
 export type PartnerSegment =
-  | 'tours'
-  | 'rentals'
-  | 'transfers'
-  | 'attraction'
-  | 'events'
-  | 'lodging'
-  | 'restaurant';
+  'tours' | 'rentals' | 'transfers' | 'attraction' | 'events' | 'lodging' | 'restaurant';
 
 export const PARTNER_SEGMENT_ORDER: readonly PartnerSegment[] = [
   'tours',

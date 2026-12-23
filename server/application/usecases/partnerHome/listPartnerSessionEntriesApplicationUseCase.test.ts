@@ -42,7 +42,6 @@ describe('listPartnerSessionEntriesApplicationUseCase', () => {
       {
         id: 't1',
         ownerUserId: 'u1',
-        holderEmail: 'segredo@x.com',
         holderName: 'Nome Completo',
         ticketTypeSnapshot: { name: 'Pista' },
       },

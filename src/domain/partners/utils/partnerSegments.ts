@@ -7,13 +7,7 @@ import { PARTNER_HOME_CARD_IDS, type PartnerHomeCardId } from '../types/partnerH
  * mostra no guia. Saem do que ele cadastrou; outro segmento entra pelo "Também trabalha com…?".
  */
 export type PartnerSegment =
-  | 'tours'
-  | 'rentals'
-  | 'transfers'
-  | 'attraction'
-  | 'events'
-  | 'lodging'
-  | 'restaurant';
+  'tours' | 'rentals' | 'transfers' | 'attraction' | 'events' | 'lodging' | 'restaurant';
 
 const ORDER: readonly PartnerSegment[] = [
   'tours',
@@ -92,12 +86,7 @@ export function offersLabel(segments: readonly PartnerSegment[]): PartnerSegment
 
 /** Linha da folha "Também trabalha com…?" (S3): hospedagem e restaurante dividem uma ("vitrine"). */
 export type AddSegmentOption =
-  | 'tours'
-  | 'rentals'
-  | 'transfers'
-  | 'attraction'
-  | 'events'
-  | 'showcase';
+  'tours' | 'rentals' | 'transfers' | 'attraction' | 'events' | 'showcase';
 
 const ADD_OPTIONS: ReadonlyArray<{
   id: AddSegmentOption;

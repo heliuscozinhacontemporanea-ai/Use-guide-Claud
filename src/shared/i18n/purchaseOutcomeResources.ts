@@ -1,6 +1,5 @@
 interface OutcomeCopy {
   item: string;
-  order: string;
   confirmedText: string;
   confirmedAction: string;
   declinedText: string;
@@ -8,7 +7,6 @@ interface OutcomeCopy {
   expiredAction: string;
   lateRefundText: string;
   lateRefundAction: string;
-  payTitle: string;
   hold: string;
 }
 
@@ -28,6 +26,7 @@ export interface PurchaseOutcomeTranslation {
   total: string;
   payTotal: string;
   pay: string;
+  payTitle: string;
   payLoading: string;
   close: string;
   signIn: { title: string; text: string };
@@ -57,6 +56,7 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
   total: 'Total',
   payTotal: 'Total: {{amount}}',
   pay: 'Pagar {{amount}}',
+  payTitle: 'Concluir pagamento',
   payLoading: 'Carregando o pagamento…',
   close: 'Fechar',
   signIn: {
@@ -65,7 +65,6 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
   },
   tickets: {
     item: 'Evento',
-    order: 'Pedido',
     confirmedText: 'Seus ingressos estão no menu, em Ingressos.',
     confirmedAction: 'Ver ingressos',
     declinedText:
@@ -75,12 +74,10 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
     lateRefundText:
       'Os ingressos já tinham sido vendidos. A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
     lateRefundAction: 'Ver o evento',
-    payTitle: 'Concluir pagamento do pedido #{{id}}',
     hold: 'Seus ingressos ficam guardados até {{time}}.',
   },
   booking: {
     item: 'Reserva',
-    order: 'Código',
     confirmedText: 'Sua reserva está no menu, em Minhas reservas.',
     confirmedAction: 'Ver minhas reservas',
     declinedText:
@@ -90,7 +87,6 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
     lateRefundText:
       'A vaga já tinha sido vendida. A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
     lateRefundAction: 'Ver o anúncio',
-    payTitle: 'Concluir pagamento da reserva #{{id}}',
     hold: 'Sua vaga fica guardada até {{time}}.',
   },
 };

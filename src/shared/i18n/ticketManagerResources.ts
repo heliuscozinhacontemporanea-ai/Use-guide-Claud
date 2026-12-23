@@ -23,7 +23,6 @@ export interface TicketManagerTranslation {
   };
   orders: {
     empty: string;
-    ref: string;
     status: {
       pending_payment: string;
       payment_processing: string;
@@ -72,7 +71,6 @@ export const ticketManagerPtBR: TicketManagerTranslation = {
   },
   orders: {
     empty: 'Nenhum pedido neste evento ainda.',
-    ref: 'Pedido #{{id}}',
     status: {
       pending_payment: 'Aguardando pagamento',
       payment_processing: 'Pagamento em processamento',

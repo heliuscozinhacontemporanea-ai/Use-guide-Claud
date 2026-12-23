@@ -38,14 +38,13 @@ export class FirestoreTicketPrivacyStore {
       refsWhere('ticketTransferLinks', 'fromUserId', uid),
     ]);
     await writeInBatches(orders, (batch, ref) =>
-      batch.update(ref, { buyerSnapshot: { name: '', email: '' }, anonymizedAt: at })
+      batch.update(ref, { buyerSnapshot: { name: '' }, anonymizedAt: at })
     );
     await writeInBatches(tickets, (batch, ref) =>
-      batch.update(ref, { holderName: '', holderEmail: '', anonymizedAt: at })
+      batch.update(ref, { holderName: '', anonymizedAt: at })
     );
     await writeInBatches(transfers, (batch, ref) =>
       batch.update(ref, {
-        recipientEmail: '',
         recipientName: FieldValue.delete(),
         anonymizedAt: at,
       })

@@ -8,15 +8,20 @@ import {
   searchEventOrders,
 } from './pageEventOrders';
 
-function row(id: string, createdAt: string, status: PartnerOrderStatus = 'paid'): EventOrderRow {
+function row(
+  id: string,
+  createdAt: string,
+  status: PartnerOrderStatus = 'paid',
+  code = 'UG-2222-2222'
+): EventOrderRow {
   return {
     buyerId: `buyer-${id}`,
-    view: { id, code: id.slice(0, 6), createdAt, status } as EventOrderRow['view'],
+    view: { id, code, createdAt, status } as EventOrderRow['view'],
   };
 }
 
 const rows = [
-  row('Xa12bc99', '2026-11-05T12:00:00.000Z', 'refund_requested'),
+  row('Xa12bc99', '2026-11-05T12:00:00.000Z', 'refund_requested', 'UG-7K4M-9XWR'),
   row('Yb34', '2026-11-04T12:00:00.000Z'),
   row('Zc56', '2026-11-04T12:00:00.000Z', 'refunded'),
   row('Ab78', '2026-11-03T12:00:00.000Z', 'partially_refunded'),
@@ -55,17 +60,29 @@ describe('pageEventOrders', () => {
     expect(filterEventOrders(sorted, 'all')).toHaveLength(5);
   });
 
-  it('busca pelo começo do código, com ou sem "#", e pelo nome sem acento', () => {
+  it('busca pelo número da compra ou do ingresso, e pelo nome sem acento', () => {
     const names = new Map<string, string | null>([
       ['buyer-Yb34', 'João Silva'],
       ['buyer-Zc56', 'Ana'],
       ['buyer-Ab78', null],
     ]);
-    expect(searchEventOrders(sorted, '#xa12', names).map((r) => r.view.id)).toEqual(['Xa12bc99']);
+    // Inteiro, sem UG, sem traços, em minúscula, com # e com a posição do ingresso.
+    for (const text of [
+      'UG-7K4M-9XWR',
+      '7k4m9xwr',
+      '#ug 7k4m 9xwr',
+      'UG-7K4M-9XWR-2',
+      'ug-7k4',
+      '7K4M',
+    ]) {
+      expect(searchEventOrders(sorted, text, names).map((r) => r.view.id)).toEqual(['Xa12bc99']);
+    }
     expect(searchEventOrders(sorted, 'joao', names).map((r) => r.view.id)).toEqual(['Yb34']);
     expect(searchEventOrders(sorted, 'SILV', names).map((r) => r.view.id)).toEqual(['Yb34']);
-    // "a1" só no meio do código não conta.
-    expect(searchEventOrders(sorted, '12', names)).toEqual([]);
+    // O fim do número, o ID interno e um número que não é daqui não trazem nada.
+    for (const text of ['9XWR', 'xa12', 'UG-7K4M-9XWF']) {
+      expect(searchEventOrders(sorted, text, names)).toEqual([]);
+    }
     expect(searchEventOrders(sorted, '  ', names)).toHaveLength(5);
   });
 });

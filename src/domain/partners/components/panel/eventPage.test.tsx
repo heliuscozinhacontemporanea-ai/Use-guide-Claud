@@ -261,9 +261,12 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
 
     vi.useFakeTimers();
     m.orders.mockResolvedValueOnce({ data: [], nextCursor: null, total: 0 });
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar por nome ou nº do pedido' }), {
-      target: { value: ' joao ' },
-    });
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: 'Buscar por nome ou número da compra' }),
+      {
+        target: { value: ' joao ' },
+      }
+    );
     await act(async () => {
       await vi.advanceTimersByTimeAsync(300);
     });

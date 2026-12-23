@@ -22,6 +22,7 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
   total: 'Total',
   payTotal: 'Total: {{amount}}',
   pay: 'Pay {{amount}}',
+  payTitle: 'Complete payment',
   payLoading: 'Loading payment…',
   close: 'Close',
   signIn: {
@@ -30,7 +31,6 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
   },
   tickets: {
     item: 'Event',
-    order: 'Order',
     confirmedText: 'Your tickets are in the menu, under Tickets.',
     confirmedAction: 'View tickets',
     declinedText:
@@ -40,12 +40,10 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
     lateRefundText:
       'The tickets had already been sold. A refund of {{amount}} has been requested and will go back to the same payment method.',
     lateRefundAction: 'View event',
-    payTitle: 'Complete payment for order #{{id}}',
     hold: 'Your tickets are held until {{time}}.',
   },
   booking: {
     item: 'Booking',
-    order: 'Code',
     confirmedText: 'Your booking is in the menu, under My bookings.',
     confirmedAction: 'View my bookings',
     declinedText:
@@ -55,7 +53,6 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
     lateRefundText:
       'The spot had already been sold. A refund of {{amount}} has been requested and will go back to the same payment method.',
     lateRefundAction: 'View listing',
-    payTitle: 'Complete payment for booking #{{id}}',
     hold: 'Your spot is held until {{time}}.',
   },
 };

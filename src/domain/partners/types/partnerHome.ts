@@ -100,13 +100,7 @@ export interface PartnerWeekDay {
 }
 
 export type FirstStepSegment =
-  | 'tours'
-  | 'rentals'
-  | 'transfers'
-  | 'events'
-  | 'attraction'
-  | 'lodging'
-  | 'restaurant';
+  'tours' | 'rentals' | 'transfers' | 'events' | 'attraction' | 'lodging' | 'restaurant';
 
 export interface PartnerFirstStep {
   id: 'verify' | 'account' | 'offer' | 'slots' | 'event';
@@ -187,11 +181,7 @@ export interface PartnerCatalogEvent {
 }
 
 export type PartnerOrderStatus =
-  | 'paid'
-  | 'refund_requested'
-  | 'partially_refunded'
-  | 'refunded'
-  | 'disputed';
+  'paid' | 'refund_requested' | 'partially_refunded' | 'refunded' | 'disputed';
 
 /** Pedido na página do evento (p11, p12): sem e-mail nem documento do comprador. */
 export interface PartnerEventOrder {

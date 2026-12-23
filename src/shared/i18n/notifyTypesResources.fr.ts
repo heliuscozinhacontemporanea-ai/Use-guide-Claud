@@ -77,7 +77,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} est arrivé',
     titleGeneric: 'Votre guide est arrivé',
-    body: 'On vous attend au point de rendez-vous. Montrez votre code.',
+    body: 'On vous attend au point de rendez-vous. Montrez le code de sécurité.',
   },
   booking_no_show_marked: {
     title: 'Absence enregistrée',
@@ -224,7 +224,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Réservation confirmée',
-    body: '{{offer}}, {{date}}. Votre code apparaît le jour même.',
+    body: '{{offer}}, {{date}}. Le code de sécurité apparaît le jour même.',
   },
   purchase_expired: {
     title: 'Achat non finalisé',
@@ -240,7 +240,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
-    body: '{{event}}, {{date}}. Le code du billet apparaît à partir de minuit.',
+    body: '{{event}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',
   },
   ticket_reminder_soon: {
     title: 'Ça commence bientôt',
@@ -248,11 +248,11 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Votre réservation, c’est demain',
-    body: '{{offer}}, {{date}}. Votre code apparaît à partir de minuit.',
+    body: '{{offer}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',
   },
   booking_reminder_soon: {
     title: 'C’est bientôt',
-    body: '{{offer}} commence dans moins de 2 heures. Votre code est dans Réservations.',
+    body: '{{offer}} commence dans moins de 2 heures. Le code de sécurité est dans Réservations.',
   },
   review_request: {
     title: 'C’était comment ?',

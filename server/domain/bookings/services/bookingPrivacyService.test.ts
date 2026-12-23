@@ -6,6 +6,7 @@ import { BookingPrivacyService } from './bookingPrivacyService';
 function booking(id: string, overrides: Partial<Booking> = {}): Booking {
   return {
     id,
+    code: 'UG-7K4M-9XWR',
     offerId: 'offer-1',
     slotId: 'slot-1',
     guideItemId: 'item-1',

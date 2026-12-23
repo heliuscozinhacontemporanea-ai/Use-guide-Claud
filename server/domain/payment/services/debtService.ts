@@ -132,7 +132,6 @@ export class DebtService {
       throw new PaymentDomainError('DEBT_ALREADY_SETTLED', 'Esta dívida já foi quitada.', 409);
     }
     const intent = await this.gateway.createPaymentIntent({
-      orderId: debt.id,
       amountMinor: remaining,
       currency: 'BRL',
       description: 'Use Guide — dívida do parceiro',

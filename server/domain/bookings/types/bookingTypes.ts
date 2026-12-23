@@ -206,6 +206,8 @@ export interface BookingDeadline {
 
 export interface Booking {
   id: string;
+  /** Número da compra (§9.6), o único mostrado às pessoas. Quem grava a reserva sorteia. */
+  code: string;
   offerId: string;
   slotId: string;
   guideItemId: string;
@@ -273,6 +275,9 @@ export interface Booking {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Reserva ainda sem número: ele sai na mesma transação que ocupa a vaga. */
+export type NewBooking = Omit<Booking, 'code'>;
 
 /**
  * Pessoa de uma unidade, só quando a oferta pede nomes (entrada nominal, D20). O nome pode ser dado na

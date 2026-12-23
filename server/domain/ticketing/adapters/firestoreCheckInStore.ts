@@ -1,4 +1,5 @@
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import { publicCodeWithPosition } from '../../../shared/kernel/publicCode';
 import {
   EventCheckInPersistenceMapper,
   OfflineCheckInSessionPersistenceMapper,
@@ -68,6 +69,7 @@ export class FirestoreCheckInStore {
       const source = params.source || 'online';
       const checkInDoc: Record<string, unknown> = {
         ticketId: params.ticketId,
+        ticketCode: publicCodeWithPosition(ticket.purchaseCode, ticket.position),
         occurrenceId: params.occurrenceId,
         eventListingId: ticket.eventListingId,
         checkedInBy: params.checkedInBy,
@@ -215,6 +217,7 @@ export class FirestoreCheckInStore {
 
           const checkInDoc: Record<string, unknown> = {
             ticketId: ev.ticketId,
+            ticketCode: publicCodeWithPosition(ticket.purchaseCode, ticket.position),
             occurrenceId: params.session.occurrenceId,
             eventListingId: params.session.eventListingId,
             checkedInBy: params.checkedInBy,

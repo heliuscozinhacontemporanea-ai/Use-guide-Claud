@@ -11,6 +11,7 @@ const NOW = new Date('2026-11-01T12:00:00.000Z');
 function booking(overrides: Partial<BookingSummary> = {}): BookingSummary {
   return {
     id: 'bk_0123456789xyz',
+    code: 'UG-7K4M-9XWR',
     offerId: 'of_1',
     slotId: 'sl_1',
     guideItemId: 'it_1',
@@ -90,7 +91,8 @@ describe('folha da reserva em Compras', () => {
 
   it('a folha não mostra o valor do reembolso; a confirmação mostra valor, motivo e prazo', () => {
     const src = renderDetails(booking());
-    expect(screen.getByText(/#bk_0123456 · comprado em/)).toBeTruthy();
+    expect(screen.getByText('UG-7K4M-9XWR')).toBeTruthy();
+    expect(screen.getByText(/^Comprada em/)).toBeTruthy();
     expect(screen.queryByText('Reembolso')).toBeNull();
     expect(screen.queryByText(/Vale até/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar compra' }));

@@ -481,6 +481,15 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    it('número da compra (D54): publicCodes negado para comprador, dono e admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const buyerDb = testEnv.authenticatedContext('user-1').firestore();
+      for (const db of [adminDb, buyerDb, testEnv.unauthenticatedContext().firestore()]) {
+        await assertFails(getDoc(doc(db, 'publicCodes/UG-7K4M-9XWR')));
+        await assertFails(setDoc(doc(db, 'publicCodes/UG-7K4M-9XWR'), { kind: 'order' }));
+      }
+    });
+
     it('dívida (D16): accountDebts negado até para o dono e admin', async () => {
       const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
       const ownerDb = testEnv.authenticatedContext('partner-1').firestore();

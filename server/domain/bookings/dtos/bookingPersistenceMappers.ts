@@ -68,6 +68,7 @@ export const BookingPersistenceMapper = {
     return {
       ...(data as unknown as Booking),
       id,
+      code: str(data.code),
       participantsCount: int(data.participantsCount),
       subtotalMinor: int(data.subtotalMinor),
       ...(typeof data.discountMinor === 'number' ? { discountMinor: int(data.discountMinor) } : {}),

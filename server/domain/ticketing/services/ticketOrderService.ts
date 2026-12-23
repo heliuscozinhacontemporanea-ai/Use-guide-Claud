@@ -17,6 +17,7 @@ import {
   type TicketOrder,
   type TicketOrderItem,
   type TicketPaymentMethod,
+  type WalletTicket,
 } from '../types/ticketingTypes';
 import { generateOpaqueTicketQrToken } from '../utils/qrToken';
 import { assertBuyerWithinTicketLimit, loadOccurrenceOnSale } from './orders/orderSaleGuards';
@@ -29,6 +30,7 @@ import {
 import { assertPaymentBelongsToOrder } from './orders/orderPayment';
 import { prepareOrderItems } from './orders/prepareOrderItems';
 import { isActorAdmin, type TicketingActorContext } from './ticketingAccess';
+import { transferDeadline } from './transferEligibility';
 
 function loadFeeConfig() {
   try {
@@ -64,9 +66,9 @@ export class TicketOrderService {
       items: Array<{
         ticketTypeId: string;
         quantity: number;
-        holders?: Array<{ name: string; email: string }>;
+        holders?: Array<{ name: string }>;
       }>;
-      buyer: { name: string; email: string };
+      buyer: { name: string };
       promoCode?: string;
       promoterCode?: string;
       idempotencyKey: string;
@@ -153,10 +155,7 @@ export class TicketOrderService {
         totalMinor,
         ...promoUse,
         promoterId: promoterId ?? undefined,
-        buyerSnapshot: {
-          name: input.buyer.name.trim(),
-          email: input.buyer.email.trim(),
-        },
+        buyerSnapshot: { name: input.buyer.name.trim() },
         eventSnapshot: {
           title: listing.title,
           startsAt: occurrence.startsAt,
@@ -232,7 +231,6 @@ export class TicketOrderService {
         orderItemId: item.id,
         ticketTypeId: item.ticketTypeId,
         holderName: item.holders[index]?.name || order.buyerSnapshot.name,
-        holderEmail: item.holders[index]?.email || order.buyerSnapshot.email,
         qrTokenHash: generateOpaqueTicketQrToken().qrTokenHash,
         ticketTypeSnapshot: {
           name: item.ticketTypeSnapshot.name,
@@ -361,7 +359,27 @@ export class TicketOrderService {
     return this.port.listOrdersByBuyerId(actor.uid);
   }
 
-  async listUserTickets(actor: TicketingActorContext): Promise<Ticket[]> {
-    return this.port.listTicketsByOwnerUserId(actor.uid);
+  /** Ingressos da pessoa; nos que ainda valem, até quando podem passar para outra (D54). */
+  async listUserTickets(actor: TicketingActorContext): Promise<WalletTicket[]> {
+    const tickets = await this.port.listTicketsByOwnerUserId(actor.uid);
+    const nowMs = Date.now();
+    const open = tickets.filter(
+      (ticket) =>
+        ticket.status === 'issued' && Date.parse(ticket.eventSnapshot?.startsAt ?? '') > nowMs
+    );
+    const occurrenceIds = [...new Set(open.map((ticket) => ticket.occurrenceId))];
+    const deadlines = new Map(
+      await Promise.all(
+        occurrenceIds.map(async (id) => {
+          const occurrence = await getEventOccurrenceByIdUseCase(id);
+          return [id, occurrence ? transferDeadline(occurrence) : null] as const;
+        })
+      )
+    );
+    return tickets.map((ticket) => ({
+      ...ticket,
+      transferUntil:
+        ticket.status === 'issued' ? (deadlines.get(ticket.occurrenceId) ?? null) : null,
+    }));
   }
 }

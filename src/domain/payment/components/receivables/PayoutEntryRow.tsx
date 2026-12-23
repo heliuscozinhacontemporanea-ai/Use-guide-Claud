@@ -14,8 +14,8 @@ function AmountLine({
   strong?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 text-xs">
-      <dt className="text-ink/70">{label}</dt>
+    <div className="flex items-center justify-between gap-3 text-meta">
+      <dt className="text-ink-muted">{label}</dt>
       <dd className={strong ? 'font-bold text-ink' : 'text-ink'}>{value}</dd>
     </div>
   );
@@ -37,16 +37,17 @@ export function PayoutEntryRow({ entry }: { entry: PayoutEntryView }) {
   const settled = status === 'fully_refunded' || status === 'dispute_lost';
 
   return (
-    <li className="p-4 rounded-2xl bg-surface border border-line space-y-3">
+    <li className="p-4 rounded-card bg-surface border border-line space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0 space-y-0.5">
-          <p className="text-sm font-bold text-ink break-words">{title}</p>
-          <p className="text-xs text-ink/70">
+          <p className="text-body font-semibold text-ink break-words">{title}</p>
+          <p className="text-meta text-ink-muted">{entry.code}</p>
+          <p className="text-meta text-ink-muted">
             {t('receivables.statement.serviceEnd', { date: date(entry.serviceEndsAt) })}
           </p>
         </div>
         <span
-          className={`shrink-0 max-w-[50%] px-2.5 py-1 rounded-full border text-[11px] font-bold text-center ${payoutStatusTone(status)}`}
+          className={`shrink-0 max-w-[50%] px-2.5 py-1 rounded-full border text-caption font-bold text-center ${payoutStatusTone(status)}`}
         >
           {t(`receivables.statement.status.${status}`)}
         </span>
@@ -90,7 +91,7 @@ export function PayoutEntryRow({ entry }: { entry: PayoutEntryView }) {
         )}
       </dl>
       {!settled && (
-        <p className="text-[11px] text-ink/70">
+        <p className="text-caption text-ink-muted">
           {entry.releasedAt
             ? t('receivables.statement.releasedOn', { date: date(entry.releasedAt) })
             : t('receivables.statement.releaseOn', { date: date(entry.releaseAt) })}

@@ -12,6 +12,7 @@ function status(outcome: PaymentOutcome, minutesLeft = 10): PurchasePaymentStatu
   const serverNow = new Date();
   return {
     id: 'ord_1',
+    code: 'UG-7K4M-9XWR',
     outcome,
     itemId: 'ev_1',
     title: 'Luau',

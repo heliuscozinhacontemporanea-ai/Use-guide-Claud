@@ -8,6 +8,7 @@ const BUYER = { uid: 'buyer-1', admin: false };
 function booking(overrides: Partial<Booking> = {}): Booking {
   return {
     id: 'bk_1',
+    code: 'UG-7K4M-9XWR',
     offerId: 'offer-1',
     slotId: 'slot-1',
     guideItemId: 'item-1',

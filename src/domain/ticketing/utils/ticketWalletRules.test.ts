@@ -9,6 +9,7 @@ import {
 } from './ticketWalletRules';
 
 const STARTS = '2026-12-20T22:00:00.000Z';
+const SALES_END = new Date(Date.parse(STARTS) - 2 * 3_600_000).toISOString();
 
 function order(overrides: Partial<TicketOrder> = {}): TicketOrder {
   return {
@@ -24,13 +25,14 @@ function order(overrides: Partial<TicketOrder> = {}): TicketOrder {
     paymentFeeMinor: 0,
     serviceFeeMinor: 600,
     totalMinor: 10600,
-    buyerSnapshot: { name: 'Ana', email: 'ana@example.com' },
+    code: 'UG-7K4M-9XWR',
+    ticketCount: 2,
+    buyerSnapshot: { name: 'Ana' },
     eventSnapshot: { title: 'Show', startsAt: STARTS, endsAt: STARTS },
     salesPolicySnapshot: {
       cancellationPolicy: 'moderate',
       serviceFeeMode: 'pass_to_buyer',
       allowTicketTransfer: true,
-      ticketTransferCutoffHours: 4,
     },
     paidAt: '2026-10-01T12:00:00.000Z',
     idempotencyKey: 'k',
@@ -41,7 +43,13 @@ function order(overrides: Partial<TicketOrder> = {}): TicketOrder {
 }
 
 const ticket = (status: Ticket['status']) =>
-  ({ id: 't1', orderId: 'ord_1', status, eventSnapshot: { startsAt: STARTS } }) as Ticket;
+  ({
+    id: 't1',
+    orderId: 'ord_1',
+    status,
+    eventSnapshot: { startsAt: STARTS },
+    transferUntil: SALES_END,
+  }) as Ticket;
 const daysBefore = (days: number) => new Date(new Date(STARTS).getTime() - days * 86_400_000);
 
 describe('regras da carteira de ingressos', () => {
@@ -55,12 +63,12 @@ describe('regras da carteira de ingressos', () => {
     expect(previewOrderRefundMinor(recent, daysBefore(3))).toBe(10600);
   });
 
-  it('ingresso utilizado impede o reembolso; transferência respeita o prazo', () => {
+  it('ingresso utilizado impede o reembolso; transferência vale até o prazo do servidor (D54)', () => {
     expect(canRequestRefund(order(), [ticket('checked_in')], daysBefore(10))).toBe(false);
     expect(canRequestRefund(order(), [ticket('issued')], daysBefore(10))).toBe(true);
-    const lastHours = new Date(new Date(STARTS).getTime() - 2 * 3_600_000);
-    expect(canTransferTicket(ticket('issued'), order(), lastHours)).toBe(false);
-    expect(canTransferTicket(ticket('issued'), order(), daysBefore(1))).toBe(true);
+    const salesEnd = Date.parse(SALES_END);
+    expect(canTransferTicket(ticket('issued'), order(), new Date(salesEnd - 1))).toBe(true);
+    expect(canTransferTicket(ticket('issued'), order(), new Date(salesEnd))).toBe(false);
   });
 });
 

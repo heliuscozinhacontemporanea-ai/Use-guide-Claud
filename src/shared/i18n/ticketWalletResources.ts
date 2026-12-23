@@ -18,9 +18,9 @@ export interface TicketWalletTranslation {
   emptyUpcoming: string;
   emptyPast: string;
   session: string;
-  /** Titular e e-mail; `<email/>` é o e-mail que só quebra antes do "@". */
-  holderLine: string;
-  code: { label: string; hint: string; warning: string; notYet: string };
+  /** Página do ingresso: QR, código de segurança, nome e data. */
+  pass: { title: string; position: string; name: string; date: string; loading: string };
+  code: { title: string; label: string; warning: string; notYet: string };
   order: string;
   actions: { showQr: string; transfer: string; return: string };
   swap: { action: string; title: string; message: string; confirm: string };
@@ -41,15 +41,20 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
   emptyUpcoming: 'Nenhum ingresso por vir. Os ingressos que você comprar aparecem aqui.',
   emptyPast: 'Nenhum ingresso de eventos passados.',
   session: 'Data e hora: {{date}}',
-  holderLine: '{{name}} · <email/>',
-  code: {
-    label: 'Código {{code}}',
-    hint: 'Mostre o QR Code na entrada. Se a leitura falhar, informe o código.',
-    warning:
-      'Nunca informe o código por telefone ou mensagem. Ninguém do Use Guide pede este código.',
-    notYet: 'O código aparece no dia do evento, a partir de {{date}}.',
+  pass: {
+    title: 'Ingresso',
+    position: 'Ingresso {{number}} de {{total}}',
+    name: 'Nome',
+    date: 'Data',
+    loading: 'Carregando o QR Code…',
   },
-  order: 'Pedido #{{id}}',
+  code: {
+    title: 'Código de segurança',
+    label: 'Código de segurança {{code}}',
+    warning: 'Mostre só na entrada. Não envie este código a ninguém.',
+    notYet: 'O código de segurança aparece no dia do evento, a partir de {{date}}.',
+  },
+  order: 'Compra {{number}}',
   actions: {
     showQr: 'Ver QR',
     transfer: 'Transferir',

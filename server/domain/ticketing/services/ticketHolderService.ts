@@ -51,7 +51,6 @@ export class TicketHolderService {
     actor: TicketingActorContext,
     params: {
       ticketId: string;
-      recipientEmail?: string;
       recipientName?: string;
       toUserId?: string;
       /** De quem o destinatário recebeu, para ele saber a quem devolver (D21). */
@@ -77,7 +76,6 @@ export class TicketHolderService {
       ticketId: params.ticketId,
       fromUserId: actor.uid,
       toUserId: recipient.toUserId,
-      recipientEmail: recipient.email,
       recipientName: recipient.name,
       newQrTokenHash: qrTokenHash,
       ...(recipient.receivedFrom ? { receivedFrom: recipient.receivedFrom } : {}),
@@ -162,22 +160,21 @@ export class TicketHolderService {
 
   /**
    * Ingresso comprado vai para quem o comprador escolher; ingresso recebido só volta para quem
-   * comprou (D21), com o e-mail e o nome do pedido, sem o "recebido de".
+   * comprou (D21), com o nome do pedido e sem o "recebido de".
    */
   private resolveRecipient(
     ticket: Ticket,
     order: TicketOrder | null,
     params: {
       toUserId?: string;
-      recipientEmail?: string;
       recipientName?: string;
       receivedFrom?: Ticket['receivedFrom'];
       returnToBuyer?: boolean;
     }
-  ): { toUserId: string; email: string; name?: string; receivedFrom?: Ticket['receivedFrom'] } {
+  ): { toUserId: string; name?: string; receivedFrom?: Ticket['receivedFrom'] } {
     const received = !!order && ticket.ownerUserId !== order.buyerId;
     if (params.returnToBuyer) {
-      if (!received || !order?.buyerSnapshot.email) {
+      if (!received || !order) {
         throw new TicketingDomainError(
           'TRANSFER_NOT_RECEIVED',
           'Este ingresso não foi recebido por transferência.'
@@ -185,7 +182,6 @@ export class TicketHolderService {
       }
       return {
         toUserId: order.buyerId,
-        email: order.buyerSnapshot.email,
         name: order.buyerSnapshot.name || undefined,
       };
     }
@@ -195,12 +191,11 @@ export class TicketHolderService {
         'Ingresso recebido só pode ser devolvido para quem comprou.'
       );
     }
-    if (!params.toUserId || !params.recipientEmail?.trim()) {
+    if (!params.toUserId) {
       throw new TicketingDomainError('INVALID_ARGUMENT', 'Destinatário obrigatório.');
     }
     return {
       toUserId: params.toUserId,
-      email: params.recipientEmail.trim(),
       name: params.recipientName?.trim(),
       receivedFrom: params.receivedFrom,
     };

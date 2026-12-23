@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
 import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import { useOfferBookings } from '../../hooks/useOfferBookings';
-import { bookingReference } from '../../utils/bookingReference';
 import { formatSlotDateTime, placeDateKey } from '../../utils/dates';
 import { formatMinor } from '../../utils/money';
 import { BookingWhatsAppButton } from '../BookingWhatsAppButton';
@@ -21,7 +20,7 @@ export function PartnerBookingsList({ offerId }: { offerId: string }) {
   return (
     <section className="space-y-3" aria-label={t('bookings.bookingsList.title')}>
       {notice && (
-        <p role="status" className="text-[13px] text-accent">
+        <p role="status" className="text-meta text-accent">
           {notice}
         </p>
       )}
@@ -35,20 +34,21 @@ export function PartnerBookingsList({ offerId }: { offerId: string }) {
           return (
             <li
               key={booking.id}
-              className="p-4 rounded-[20px] bg-surface border border-line space-y-3"
+              className="p-4 rounded-card bg-surface border border-line space-y-3"
             >
               <div>
-                <p className="text-[15px] font-semibold text-ink">
+                <p className="text-body font-semibold text-ink">
                   {formatSlotDateTime(booking.offer.startsAt, i18n.language)}
                 </p>
-                <p className="text-[13px] text-ink/70">
+                <p className="text-meta text-ink-muted">{booking.code}</p>
+                <p className="text-meta text-ink-muted">
                   {t('bookings.bookingsList.participants', { count: booking.participantsCount })} ·{' '}
                   {formatMinor(booking.totalMinor, i18n.language)} ·{' '}
                   {t(`bookings.bookingStatus.${booking.status}`)}
                 </p>
               </div>
               {booking.pickupAddress && (
-                <p className="flex items-start gap-1.5 text-[13px] text-ink/80">
+                <p className="flex items-start gap-1.5 text-meta text-ink-muted">
                   <MapPin size={15} className="shrink-0 mt-px" aria-hidden="true" />
                   {t('serviceProof.partner.pickupAt', { address: booking.pickupAddress })}
                 </p>
@@ -62,7 +62,7 @@ export function PartnerBookingsList({ offerId }: { offerId: string }) {
                     label={t('bookings.contact.buyerButton')}
                     message={t('bookings.contact.toBuyerNoName', {
                       title: booking.offer.title,
-                      code: bookingReference(booking.id),
+                      code: booking.code,
                       when: formatSlotDateTime(booking.offer.startsAt, i18n.language),
                     })}
                     onError={setNotice}

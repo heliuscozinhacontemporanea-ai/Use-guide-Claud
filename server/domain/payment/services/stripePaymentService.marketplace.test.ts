@@ -16,6 +16,7 @@ function setup(existingTx: unknown = null) {
   const accounts = {
     assertReady: vi.fn().mockResolvedValue({ accountKey: 'key-cnpj-1', stripeAccountId: 'acct_1' }),
   };
+  const numbers = { numberFor: vi.fn().mockResolvedValue('UG-PC4T-8KNQ') };
   const repo = {
     getTransactionByIdempotencyKey: vi.fn().mockResolvedValue(existingTx),
     saveTransactionRecord: vi.fn().mockResolvedValue({ id: 'pi_1' }),
@@ -28,16 +29,18 @@ function setup(existingTx: unknown = null) {
     updateTransactionStatus: vi.fn().mockResolvedValue(true),
   } as unknown as TransactionRepositoryPort;
   return {
-    service: new StripePaymentService(gateway, repo, accounts, () => NOW),
+    service: new StripePaymentService(gateway, repo, accounts, numbers, () => NOW),
     gateway,
     repo,
     accounts,
+    numbers,
   };
 }
 
 const PARAMS = {
   referenceType: 'booking',
   referenceId: 'bk_1',
+  orderReference: 'UG-7K4M-9XWR',
   buyerId: 'buyer-1',
   sellerPartnerId: 'p1',
   sellerAccountKey: 'key-cnpj-1',
@@ -92,6 +95,7 @@ describe('StripePaymentService — vendas de marketplace', () => {
     const { service, gateway } = setup();
     await service.createTicketOrderPaymentIntent({
       orderId: 'order-1',
+      orderReference: 'UG-7K4M-9XWR',
       buyerId: 'buyer-1',
       sellerPartnerId: 'p1',
       sellerAccountKey: 'key-cnpj-1',
@@ -106,6 +110,7 @@ describe('StripePaymentService — vendas de marketplace', () => {
     expect(gateway.createPaymentIntent).toHaveBeenCalledWith(
       expect.objectContaining({
         description: 'Use Guide — Show',
+        orderReference: 'UG-7K4M-9XWR',
         // Mais de 80 dias até o evento: sem Pix (o reembolso de Pix só vale até 90 dias).
         paymentMethodTypes: ['card'],
         metadata: {

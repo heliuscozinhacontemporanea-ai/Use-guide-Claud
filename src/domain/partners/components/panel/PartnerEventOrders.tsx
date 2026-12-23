@@ -37,13 +37,13 @@ export function PartnerEventOrders({
 
   return (
     <section className="space-y-3">
-      <h3 className="px-1 text-[18px] font-display font-bold text-ink">
+      <h3 className="px-1 text-title font-semibold text-ink">
         {t('partnerCatalog.event.ordersTitle')}
       </h3>
       <div className="relative">
         <Search
           size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/60"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
           aria-hidden="true"
         />
         <input
@@ -66,7 +66,7 @@ export function PartnerEventOrders({
             type="button"
             onClick={() => orders.setQuery('')}
             aria-label={t('partnerCatalog.event.ordersClear')}
-            className="press absolute right-1 top-1/2 -translate-y-1/2 size-11 rounded-full inline-flex items-center justify-center text-ink/70 hover:text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className="press absolute right-1 top-1/2 -translate-y-1/2 size-11 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -94,7 +94,7 @@ export function PartnerEventOrders({
       ) : (
         <>
           {filtered && (
-            <p className="px-1 text-[13px] text-ink/70" aria-live="polite">
+            <p className="px-1 text-meta text-ink-muted" aria-live="polite">
               {t('partnerCatalog.event.ordersFound', { count: orders.total })}
             </p>
           )}
@@ -107,7 +107,7 @@ export function PartnerEventOrders({
                   { count: row.tickets }
                 )}`}
                 sub={[
-                  `#${row.code}`,
+                  row.code,
                   row.promoterUsername
                     ? t('partnerCatalog.event.viaPromoter', { username: row.promoterUsername })
                     : when(row.createdAt),

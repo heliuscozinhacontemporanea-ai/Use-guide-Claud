@@ -37,10 +37,7 @@ export interface ReserveOrderTransactionInput {
   /** Uso do cupom guardado para este pedido (domínio promotions). */
   promoRedemptionId?: string;
   promoterId?: string;
-  buyerSnapshot: {
-    name: string;
-    email: string;
-  };
+  buyerSnapshot: { name: string };
   eventSnapshot: {
     title: string;
     startsAt: string;
@@ -65,7 +62,6 @@ export interface ReserveOrderTransactionInput {
     };
     holders: Array<{
       name: string;
-      email: string;
       qrTokenHash: string;
       rawQrToken: string;
     }>;
@@ -92,7 +88,6 @@ export interface ConfirmOrderPaymentInput {
     orderItemId: string;
     ticketTypeId: string;
     holderName: string;
-    holderEmail: string;
     qrTokenHash: string;
     ticketTypeSnapshot: {
       name: string;
@@ -245,7 +240,6 @@ export interface TicketingPort {
     ticketId: string;
     fromUserId: string;
     toUserId?: string;
-    recipientEmail: string;
     recipientName?: string;
     newQrTokenHash: string;
     receivedFrom?: Ticket['receivedFrom'];

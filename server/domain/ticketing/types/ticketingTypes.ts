@@ -90,11 +90,14 @@ export interface TicketOrderSalesPolicySnapshot {
   cancellationPolicy: EventCancellationPolicy;
   serviceFeeMode: ServiceFeeMode;
   allowTicketTransfer: boolean;
-  ticketTransferCutoffHours: number;
 }
 
 export interface TicketOrder {
   id: string;
+  /** Número da compra mostrado às pessoas (§9.6); o `id` nunca aparece em tela. */
+  code: string;
+  /** Quantos ingressos foram comprados, mesmo que depois mudem de dono. */
+  ticketCount: number;
   buyerId: string;
   eventListingId: string;
   occurrenceId: string;
@@ -116,10 +119,7 @@ export interface TicketOrder {
   promoRedemptionId?: string;
   /** Divulgador do link usado na compra (D27), conferido no servidor. */
   promoterId?: string;
-  buyerSnapshot: {
-    name: string;
-    email: string;
-  };
+  buyerSnapshot: { name: string };
   eventSnapshot?: {
     title: string;
     startsAt: string;
@@ -159,7 +159,7 @@ export interface TicketOrderItem {
     kind: TicketTypeKind;
   };
   /** Quem usa cada ingresso, digitado na compra; vai para o ingresso emitido. */
-  holders: Array<{ name: string; email: string }>;
+  holders: Array<{ name: string }>;
 }
 
 export type TicketStatus =
@@ -176,12 +176,16 @@ export type TicketStatus =
 export interface Ticket {
   id: string;
   orderId: string;
+  /** Número da compra e posição nela (`UG-7K4M-9XWR-2`): não mudam na transferência (§9.6). */
+  purchaseCode: string;
+  position: number;
+  /** Quantos ingressos a compra tem ("Ingresso 2 de 3"). */
+  purchaseSize: number;
   eventListingId: string;
   occurrenceId: string;
   ticketTypeId: string;
   ownerUserId: string;
   holderName: string;
-  holderEmail: string;
   qrTokenHash: string;
   qrVersion: number;
   status: TicketStatus;
@@ -250,12 +254,16 @@ export interface TicketTransferLink {
   acceptedAt?: string;
 }
 
+/** Ingresso na carteira: `transferUntil` é o prazo da transferência e da devolução (D54). */
+export interface WalletTicket extends Ticket {
+  transferUntil: string | null;
+}
+
 export interface TicketTransfer {
   id: string;
   ticketId: string;
   fromUserId: string;
   toUserId?: string;
-  recipientEmail: string;
   recipientName?: string;
   status: 'pending' | 'accepted' | 'rejected' | 'expired' | 'completed';
   expiresAt: string;
@@ -277,6 +285,8 @@ export interface EventWaitlistEntry {
 export interface EventCheckIn {
   id: string;
   ticketId: string;
+  /** Número do ingresso (AGENTS.md §9.6). */
+  ticketCode: string;
   occurrenceId: string;
   checkedInBy: string;
   source: 'online' | 'offline';

@@ -32,7 +32,7 @@ export function TicketOrderPaymentStep({
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <p className="text-meta text-ink-muted">
-            {t('ticketCheckout.payment.reservation', { id: order.id.slice(0, 8) })}
+            {t('ticketCheckout.payment.reservation', { number: order.code })}
           </p>
           <p className="text-title font-bold text-ink tabular-nums">
             {t('purchaseOutcome.payTotal', { amount: money(order.totalMinor) })}

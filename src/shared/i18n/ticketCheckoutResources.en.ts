@@ -20,13 +20,11 @@ export const ticketCheckoutEn: TicketCheckoutTranslation = {
   buyer: {
     title: 'Buyer details',
     name: 'Full name',
-    email: 'Email to receive the tickets',
   },
   holders: {
     title: 'Ticket holders ({{count}})',
     label: 'Holder {{number}} · {{ticket}}',
     name: 'Holder name',
-    email: 'Holder email',
   },
   promoCode: 'Promo code (optional)',
   policy: {
@@ -42,7 +40,7 @@ export const ticketCheckoutEn: TicketCheckoutTranslation = {
     emailNotVerified: 'Confirm your email to buy tickets.',
     selectSession: 'Select an event date.',
     selectTicket: 'Select at least 1 ticket.',
-    buyerRequired: 'Fill in the buyer name and email.',
+    buyerRequired: 'Fill in the buyer name.',
     createFailed: 'Could not reserve the tickets. Try again.',
     promo: {
       PROMO_INVALID: 'Invalid promo code for this event.',
@@ -55,14 +53,12 @@ export const ticketCheckoutEn: TicketCheckoutTranslation = {
   issued: {
     freeTitle: 'Registration confirmed',
     paidTitle: 'Tickets issued',
-    order: 'Order #{{id}} · {{event}}',
-    qrAlt: 'QR code of ticket {{id}}',
+    qrAlt: 'QR code of ticket {{number}}',
     defaultType: 'Ticket',
-    ticketId: 'Ticket #{{id}} · QR {{version}}',
     buyMore: 'Buy more tickets',
   },
   payment: {
-    reservation: 'Reservation #{{id}}',
+    reservation: 'Purchase {{number}}',
     remaining: 'Tickets held for {{time}}',
     subtotal: 'Subtotal',
     discount: 'Discount',

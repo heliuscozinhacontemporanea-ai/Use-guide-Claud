@@ -29,6 +29,7 @@ export async function getBookingPaymentStatusApplicationUseCase(
   }
   return {
     id: booking.id,
+    code: booking.code,
     outcome: await resolvePaymentOutcome({
       phase: PHASE[booking.status],
       expiresAt: booking.expiresAt,

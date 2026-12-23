@@ -19,9 +19,7 @@ const MEMBER_SCAN = 2000;
 
 /** De quem são os grupos a passar: quem sai (EQ3b), quem perde o papel (EQ3c, EQ11b) ou nenhum (EQ5b). */
 export type StaffHandoverSubject =
-  | { kind: 'offboard'; uid: string }
-  | { kind: 'revoke'; grantId: string }
-  | { kind: 'owner' };
+  { kind: 'offboard'; uid: string } | { kind: 'revoke'; grantId: string } | { kind: 'owner' };
 
 /** Quem pode passar a cuidar: o papel que permite, ou o Responsável. */
 export interface StaffOwnerCandidate {

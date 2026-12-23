@@ -26,6 +26,7 @@ export async function getTicketOrderPaymentStatusApplicationUseCase(
   const expiresAt = order.expiresAt ?? null;
   return {
     id: order.id,
+    code: order.code,
     outcome: await resolvePaymentOutcome({
       phase: PHASE[order.status],
       expiresAt,

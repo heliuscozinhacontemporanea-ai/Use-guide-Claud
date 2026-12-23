@@ -23,7 +23,6 @@ interface EventTicketingPurchasePanelProps {
   eventId?: string;
   occurrenceId?: string;
   eventTitle: string;
-  userEmail?: string;
   userName?: string;
   onRequireLogin?: () => void;
   maxTicketsPerUser?: number;
@@ -37,7 +36,6 @@ export function EventTicketingPurchasePanel({
   eventId,
   occurrenceId: initialOccurrenceId,
   eventTitle,
-  userEmail,
   userName,
   onRequireLogin,
   maxTicketsPerUser = 5,
@@ -68,7 +66,7 @@ export function EventTicketingPurchasePanel({
     occurrenceId,
     ticketTypes,
     maxTicketsPerUser,
-    initialBuyer: { name: userName, email: userEmail },
+    initialBuyerName: userName,
     reloadTicketTypes: reload,
     onRequireLogin,
   });

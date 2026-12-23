@@ -141,7 +141,6 @@ function SignedInResult({
         <PurchaseOutcomeCard
           step="confirming"
           copy={copy}
-          code=""
           status={null}
           actions={actions}
           heading="h1"

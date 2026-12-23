@@ -9,15 +9,20 @@ export const ticketWalletFr: TicketWalletTranslation = {
   emptyUpcoming: 'Aucun billet à venir. Les billets que vous achetez apparaissent ici.',
   emptyPast: 'Aucun billet pour les événements passés.',
   session: 'Date et heure : {{date}}',
-  holderLine: '{{name}} · <email/>',
-  code: {
-    label: 'Code {{code}}',
-    hint: 'Montrez le QR code à l’entrée. Si la lecture échoue, donnez le code.',
-    warning:
-      'Ne communiquez jamais le code par téléphone ou par message. Personne chez Use Guide ne vous le demande.',
-    notYet: 'Le code apparaît le jour de l’événement, à partir de {{date}}.',
+  pass: {
+    title: 'Billet',
+    position: 'Billet {{number}} sur {{total}}',
+    name: 'Nom',
+    date: 'Date',
+    loading: 'Chargement du QR code…',
   },
-  order: 'Commande n° {{id}}',
+  code: {
+    title: 'Code de sécurité',
+    label: 'Code de sécurité {{code}}',
+    warning: 'Montrez-le seulement à l’entrée. N’envoyez ce code à personne.',
+    notYet: 'Le code de sécurité apparaît le jour de l’événement, à partir de {{date}}.',
+  },
+  order: 'Achat {{number}}',
   actions: {
     showQr: 'Voir le QR',
     transfer: 'Transférer',

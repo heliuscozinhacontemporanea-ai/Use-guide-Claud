@@ -23,6 +23,8 @@ export interface PayoutEntry {
   /** Quem vendeu o quê ('ticket_order', 'booking'); o payment não interpreta o valor. */
   referenceType: string;
   referenceId: string;
+  /** Número da compra (AGENTS.md §9.6), para o extrato do parceiro. */
+  code: string;
   /** Nome do evento ou da oferta na compra, para o extrato do parceiro (classe pública). */
   title?: string;
   accountKey: string;
@@ -54,6 +56,7 @@ export interface PayoutEntryView {
   id: string;
   referenceType: string;
   referenceId: string;
+  code: string;
   title: string | null;
   accountKey: string;
   grossMinor: number;

@@ -3,6 +3,8 @@ import type { PaymentOutcome } from './resolvePaymentOutcome';
 /** Resposta da tela do resultado, montada campo a campo (AGENTS.md §7.9 regra 4). */
 export interface PurchasePaymentStatus {
   id: string;
+  /** Número da compra (AGENTS.md §9.6). */
+  code: string;
   outcome: PaymentOutcome;
   /** Evento ou local da compra, para "Ver o evento" e "Escolher de novo". */
   itemId: string;

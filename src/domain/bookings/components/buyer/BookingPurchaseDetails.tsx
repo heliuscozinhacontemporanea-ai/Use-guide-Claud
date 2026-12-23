@@ -7,7 +7,7 @@ import {
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import { TextButton } from '../../../../ui/components/TextButton';
-import { BOOKING_CODE_LENGTH, type BookingPurchasesSource } from '../../hooks/useBookingPurchases';
+import type { BookingPurchasesSource } from '../../hooks/useBookingPurchases';
 import type { BookingSummary } from '../../types/bookings';
 import { getBookingErrorMessage } from '../../utils/bookingErrorMessage';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
@@ -186,7 +186,7 @@ export function BookingPurchaseDetails({
         open
         onClose={onClose}
         title={booking.offer.title}
-        code={booking.id.slice(0, BOOKING_CODE_LENGTH)}
+        code={booking.code}
         purchasedAt={booking.createdAt}
         serviceLine={[
           booking.offer.meetingPoint,

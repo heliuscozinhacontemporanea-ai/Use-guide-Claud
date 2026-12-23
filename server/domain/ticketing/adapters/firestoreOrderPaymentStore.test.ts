@@ -84,7 +84,6 @@ const ticket = (ticketTypeId: string) => ({
   orderItemId: `it-${ticketTypeId}`,
   ticketTypeId,
   holderName: 'Quem vai',
-  holderEmail: 'vai@exemplo.test',
   qrTokenHash: 'hash',
   ticketTypeSnapshot: {
     name: 'Pista',

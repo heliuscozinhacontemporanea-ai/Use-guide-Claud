@@ -277,21 +277,21 @@ export const bookingsPtBR: BookingsTranslation = {
   contact: {
     partnerButton: 'Falar com o parceiro',
     partnerHint:
-      'Abre o WhatsApp com uma mensagem pronta com o número da reserva. Disponível até o fim do serviço.',
+      'Abre o WhatsApp com uma mensagem pronta com o número da compra. Disponível até o fim do serviço.',
     buyerHint:
-      'Mensagem pronta com o número da reserva, para avisar mudança de ponto, atraso ou clima. Fica registrado; some depois do serviço.',
-    bookingRef: 'Reserva',
+      'Mensagem pronta com o número da compra, para avisar mudança de ponto, atraso ou clima. Fica registrado; some depois do serviço.',
+    bookingRef: 'Número da compra',
     situation: 'Situação',
     paid: 'Pago',
     buyerButton: 'WhatsApp do cliente',
     noPhone: 'Não há telefone para esta reserva.',
     toBuyer:
-      'Olá, {{name}}! Aqui é do {{title}}, sobre a sua reserva {{code}} no Use Guide para {{when}}.',
+      'Olá, {{name}}! Aqui é do {{title}}, sobre a sua compra {{code}} no Use Guide para {{when}}.',
     toBuyerNoName:
-      'Olá! Aqui é do {{title}}, sobre a sua reserva {{code}} no Use Guide para {{when}}.',
-    toPartner: 'Olá! Tenho a reserva {{code}} no Use Guide: {{title}}, {{when}}.',
-    arrived: 'Olá, {{name}}! Já cheguei ao ponto de encontro. Reserva {{code}} no Use Guide.',
-    arrivedNoName: 'Olá! Já cheguei ao ponto de encontro. Reserva {{code}} no Use Guide.',
+      'Olá! Aqui é do {{title}}, sobre a sua compra {{code}} no Use Guide para {{when}}.',
+    toPartner: 'Olá! Tenho a compra {{code}} no Use Guide: {{title}}, {{when}}.',
+    arrived: 'Olá, {{name}}! Já cheguei ao ponto de encontro. Compra {{code}} no Use Guide.',
+    arrivedNoName: 'Olá! Já cheguei ao ponto de encontro. Compra {{code}} no Use Guide.',
     afterBooking: 'Depois da reserva, você fala com o parceiro pelo seu pedido.',
   },
   buyer: {

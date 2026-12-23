@@ -144,7 +144,7 @@ export interface ServiceProofTranslation {
 
 export const serviceProofPtBR: ServiceProofTranslation = {
   pass: {
-    codeTitle: 'Código de check-in',
+    codeTitle: 'Código de segurança',
     entryTitle: 'Sua entrada',
     codeHint: 'Informe este código pessoalmente, na hora do serviço.',
     entryHint: 'Mostre o QR Code na portaria. Se a leitura falhar, informe o código.',
@@ -152,12 +152,12 @@ export const serviceProofPtBR: ServiceProofTranslation = {
       'Este código é a sua entrada. Mostre só pessoalmente, na hora do serviço: não envie por mensagem, foto ou ligação. O Use Guide nunca pede o seu código.',
     entryWarning:
       'Este código é a sua entrada. Mostre só pessoalmente, na portaria: não envie por mensagem, foto ou ligação. O Use Guide nunca pede o seu código.',
-    notYet: 'Seu código aparece no dia do serviço, a partir de {{date}}.',
+    notYet: 'O código de segurança aparece no dia do serviço, a partir de {{date}}.',
     checkedIn: 'Check-in feito em {{date}}.',
     loadError: 'Não foi possível carregar o código.',
     retry: 'Tentar de novo',
     qrAlt: 'QR Code da entrada',
-    copyLabel: 'Código {{code}}',
+    copyLabel: 'Código de segurança {{code}}',
     unitsLabel: 'Escolha a entrada',
     unitOf: '{{n}} de {{total}}',
     addName: 'Adicionar nome',
@@ -215,8 +215,8 @@ export const serviceProofPtBR: ServiceProofTranslation = {
     entry: 'Portaria',
     sheetTitle: 'Check-in',
     entrySheetTitle: 'Portaria',
-    codeLabel: 'Código do cliente',
-    entryCodeLabel: 'Código da entrada',
+    codeLabel: 'Código de segurança',
+    entryCodeLabel: 'Código de segurança',
     character: 'Caractere {{n}} de {{total}}',
     submit: 'Confirmar check-in',
     scan: 'Ler QR Code',

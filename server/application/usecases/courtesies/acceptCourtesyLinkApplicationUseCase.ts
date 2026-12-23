@@ -25,7 +25,6 @@ export async function acceptCourtesyLinkApplicationUseCase(
     username: profile?.username ?? null,
     displayName: fullName || null,
     holderName: fullName || profile?.username || '',
-    holderEmail: profile?.email ?? '',
   });
   await createNotificationUseCase({
     recipientUid: courtesy.invitedBy,

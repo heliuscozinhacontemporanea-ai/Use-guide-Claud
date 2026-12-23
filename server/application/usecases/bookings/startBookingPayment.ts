@@ -28,6 +28,7 @@ export async function startBookingPayment(booking: Booking): Promise<{ clientSec
   const { clientSecret, paymentIntentId } = await createMarketplacePaymentIntentUseCase({
     referenceType: 'booking',
     referenceId: booking.id,
+    orderReference: booking.code,
     buyerId: booking.buyerId,
     sellerPartnerId: booking.sellerPartnerId,
     sellerAccountKey: accountKey,

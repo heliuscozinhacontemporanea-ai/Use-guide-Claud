@@ -3,14 +3,7 @@ export type GuideVerificationType = 'trial' | 'monthly' | 'semi-annual' | 'annua
 
 /** `producer`: perfil de produtor de eventos, sem endereço fixo; não aparece nas listagens do guia. */
 export type GuideItemCategory =
-  | 'restaurant'
-  | 'sight'
-  | 'tour'
-  | 'tips'
-  | 'hotel'
-  | 'transfer'
-  | 'rental'
-  | 'producer';
+  'restaurant' | 'sight' | 'tour' | 'tips' | 'hotel' | 'transfer' | 'rental' | 'producer';
 
 export interface GuideOperationalInfo {
   tags?: string[];

@@ -32,7 +32,6 @@ export interface PurchaseOutcomeActions {
 interface PurchaseOutcomeCardProps {
   step: PurchaseOutcomeStep;
   copy: PurchaseCopy;
-  code: string;
   status: PurchasePaymentStatus | null;
   actions: PurchaseOutcomeActions;
   onRetryPayment: () => void;
@@ -45,7 +44,6 @@ interface PurchaseOutcomeCardProps {
 export function PurchaseOutcomeCard({
   step,
   copy,
-  code,
   status,
   actions,
   onRetryPayment,
@@ -143,8 +141,8 @@ export function PurchaseOutcomeCard({
               : []),
             {
               key: 'order',
-              label: t(`${own}.order`),
-              value: `#${code}`,
+              label: t('purchases.number.label'),
+              value: status.code,
             },
             { key: 'total', label: t('purchaseOutcome.total'), value: amount },
           ]}

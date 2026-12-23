@@ -132,7 +132,7 @@ export function TransferTicketForm({
         {t('username.transfer.title')}
         <span className="text-ink-muted">
           {' '}
-          · {ticket.eventSnapshot?.title ?? ticket.id.slice(0, 8)}
+          · {ticket.eventSnapshot?.title ?? ticket.purchaseCode}
         </span>
       </h4>
 

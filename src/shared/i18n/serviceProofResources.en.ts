@@ -2,7 +2,7 @@ import type { ServiceProofTranslation } from './serviceProofResources';
 
 export const serviceProofEn: ServiceProofTranslation = {
   pass: {
-    codeTitle: 'Check-in code',
+    codeTitle: 'Security code',
     entryTitle: 'Your entry',
     codeHint: 'Tell this code in person, when the service starts.',
     entryHint: 'Show the QR code at the entrance. If it cannot be read, tell them the code.',
@@ -10,12 +10,12 @@ export const serviceProofEn: ServiceProofTranslation = {
       'This code is your entry. Show it only in person, at the time of the service: never send it by message, photo or call. Use Guide never asks for your code.',
     entryWarning:
       'This code is your entry. Show it only in person, at the entrance: never send it by message, photo or call. Use Guide never asks for your code.',
-    notYet: 'Your code appears on the day of the service, from {{date}}.',
+    notYet: 'The security code appears on the day of the service, from {{date}}.',
     checkedIn: 'Checked in on {{date}}.',
     loadError: 'Could not load the code.',
     retry: 'Try again',
     qrAlt: 'Entry QR code',
-    copyLabel: 'Code {{code}}',
+    copyLabel: 'Security code {{code}}',
     unitsLabel: 'Choose the entry',
     unitOf: '{{n}} of {{total}}',
     addName: 'Add name',
@@ -74,8 +74,8 @@ export const serviceProofEn: ServiceProofTranslation = {
     entry: 'Entrance',
     sheetTitle: 'Check-in',
     entrySheetTitle: 'Entrance',
-    codeLabel: "Customer's code",
-    entryCodeLabel: 'Entry code',
+    codeLabel: 'Security code',
+    entryCodeLabel: 'Security code',
     character: 'Character {{n}} of {{total}}',
     submit: 'Confirm check-in',
     scan: 'Scan QR code',

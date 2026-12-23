@@ -1,4 +1,5 @@
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import { drawPublicCode } from '../../../infrastructure/firebase/publicCodes';
 import {
   InventoryReservationPersistenceMapper,
   TicketOrderItemPersistenceMapper,
@@ -82,11 +83,15 @@ export class FirestoreOrderReservationStore {
         }
       }
 
+      const number = await drawPublicCode(tx);
       const nowIso = new Date().toISOString();
       const orderRef = adminDb.collection('ticketOrders').doc();
       const orderStatus: TicketOrderStatus = input.issueImmediately ? 'paid' : 'pending_payment';
 
+      number.claim('ticket_order', orderRef.id, nowIso);
       const orderDoc: Record<string, unknown> = {
+        code: number.code,
+        ticketCount: requestedTotalQty,
         buyerId: input.buyerId,
         eventListingId: input.eventListingId,
         occurrenceId: input.occurrenceId,
@@ -162,7 +167,6 @@ export class FirestoreOrderReservationStore {
           ticketTypeSnapshot: item.ticketTypeSnapshot,
           holders: item.holders.map((h) => ({
             name: h.name,
-            email: h.email,
             qrTokenHash: h.qrTokenHash,
           })),
         };
@@ -179,9 +183,11 @@ export class FirestoreOrderReservationStore {
               eventListingId: input.eventListingId,
               occurrenceId: input.occurrenceId,
               ticketTypeId: item.ticketTypeId,
+              purchaseCode: number.code,
+              position: issuedTickets.length + 1,
+              purchaseSize: requestedTotalQty,
               ownerUserId: input.buyerId,
               holderName: holder.name,
-              holderEmail: holder.email,
               qrTokenHash: holder.qrTokenHash,
               qrVersion: 1,
               status: 'issued',

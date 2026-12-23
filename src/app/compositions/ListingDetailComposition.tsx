@@ -119,7 +119,6 @@ export function ListingDetailComposition({
                 eventId={item.id}
                 eventTitle={item.name}
                 place={{ timeZone: item.timeZone, city: item.city }}
-                userEmail={user?.email || undefined}
                 userName={user?.displayName || undefined}
                 onRequireLogin={openLoginModal}
                 onViewTickets={() => openMenu('tickets', { closeItem: true })}

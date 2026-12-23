@@ -73,7 +73,7 @@ export const fleetFr: FleetTranslation = {
     busyKind_other: '{{start}}–{{end}} · {{count}} véhicules ({{kind}})',
     kind: { period: 'période', departure: 'départ', custom: 'personnalisé' },
     footnote:
-      'Chaque réservation a son horaire dans l’Agenda, avec code d’enregistrement, « Je suis arrivé » et versement.',
+      'Chaque réservation a son horaire dans l’Agenda, avec code de sécurité, « Je suis arrivé » et versement.',
     free: 'Libre',
     closed: 'Fermé',
     invalidRange: 'Choisissez les dates et au moins un jour de la semaine.',

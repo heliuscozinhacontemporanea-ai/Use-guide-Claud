@@ -80,9 +80,9 @@ export interface TicketingPort {
     items: Array<{
       ticketTypeId: string;
       quantity: number;
-      holders?: Array<{ name: string; email: string }>;
+      holders?: Array<{ name: string }>;
     }>;
-    buyer: { name: string; email: string };
+    buyer: { name: string };
     promoCode?: string;
     /** `d` do link do divulgador (D27); o servidor decide se vale. */
     promoterCode?: string;

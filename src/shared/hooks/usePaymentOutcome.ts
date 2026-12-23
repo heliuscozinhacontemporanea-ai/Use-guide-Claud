@@ -16,6 +16,8 @@ export type PaymentOutcome =
 /** Resposta de `GET /api/…/:id/payment-status`, igual para ingressos e reservas. */
 export interface PurchasePaymentStatus {
   id: string;
+  /** Número da compra (AGENTS.md §9.6). */
+  code: string;
   outcome: PaymentOutcome;
   itemId: string;
   title: string;

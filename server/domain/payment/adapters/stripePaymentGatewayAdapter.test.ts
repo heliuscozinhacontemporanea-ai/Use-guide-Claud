@@ -44,6 +44,21 @@ describe('StripePaymentGatewayAdapter (D52)', () => {
     });
   });
 
+  it('leva o número da compra na descrição e na referência do pedido, nunca na metadata', async () => {
+    const { create, adapter } = setup();
+    await adapter.createPaymentIntent({
+      ...INPUT,
+      orderReference: 'UG-7K4M-9XWR',
+      paymentMethodTypes: ['card'],
+    } as never);
+    const sent = create.mock.calls[0]?.[0];
+    expect(sent).toMatchObject({
+      description: 'Use Guide — Show · UG-7K4M-9XWR',
+      payment_details: { order_reference: 'UG-7K4M-9XWR' },
+    });
+    expect(JSON.stringify(sent.metadata)).not.toContain('UG-');
+  });
+
   it('sem Pix na compra, nada de Pix vai para o Stripe', async () => {
     const { create, adapter } = setup();
     await adapter.createPaymentIntent({ ...INPUT, paymentMethodTypes: ['card'] } as never);

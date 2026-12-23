@@ -3,7 +3,7 @@ import {
   CalendarClock,
   Check,
   Download,
-  KeyRound,
+  Lock,
   type LucideIcon,
   MapPin,
   Play,
@@ -21,14 +21,14 @@ import type { AgoraOfflineState } from '../../types/partnerAgora';
 
 const ICON: Record<AgoraCard['type'], LucideIcon> = {
   arrive: MapPin,
-  code: KeyRound,
+  code: Lock,
   start: Play,
   gate: ScanLine,
   offline: Download,
 };
 
 const LINK =
-  'press min-h-11 px-2 rounded-xl text-[14px] font-semibold text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50';
+  'press min-h-11 px-2 rounded-control text-control font-semibold text-ink-muted focus-visible:ring-2 focus-visible:ring-teal-400/50';
 
 function CardShell({
   type,
@@ -51,23 +51,26 @@ function CardShell({
   return (
     <li
       className={cn(
-        'rounded-[20px] bg-surface border p-4 space-y-4',
-        tone === 'warn' ? 'border-warn-line' : 'border-teal-400/30'
+        'rounded-card bg-surface border p-4 space-y-4',
+        tone === 'warn' ? 'border-warn-line' : 'border-accent-line'
       )}
     >
       <div className="flex items-start gap-3.5">
         <span
           className={cn(
-            'shrink-0 size-12 rounded-2xl flex items-center justify-center',
-            tone === 'warn' ? 'bg-warn-soft text-warn' : 'bg-teal-400/10 text-accent'
+            'shrink-0 size-12 rounded-control flex items-center justify-center',
+            tone === 'warn' ? 'bg-warn-soft text-warn' : 'bg-accent-soft text-accent'
           )}
         >
           <Icon size={24} aria-hidden="true" />
         </span>
         <div className="min-w-0 pt-0.5">
-          <h3 className="text-[17px] leading-snug font-semibold text-ink break-words">{title}</h3>
+          <h3 className="text-title font-semibold text-ink break-words">{title}</h3>
           <p
-            className={cn('text-[14px] break-words', tone === 'warn' ? 'text-warn' : 'text-ink/70')}
+            className={cn(
+              'text-control break-words',
+              tone === 'warn' ? 'text-warn' : 'text-ink-muted'
+            )}
           >
             {sub}
           </p>
@@ -128,7 +131,7 @@ function OfflineCard({
             {t(state.busy ? 'partnerAgora.offline.downloading' : 'partnerAgora.offline.refresh')}
           </button>
         ) : (
-          <p className="text-[13px] text-ink/70">{t('partnerAgora.offline.readyNoConnection')}</p>
+          <p className="text-meta text-ink-muted">{t('partnerAgora.offline.readyNoConnection')}</p>
         ))
       ) : (
         <button
@@ -170,7 +173,7 @@ function GateOfflineLine({ state, timeZone }: { state: AgoraOfflineState; timeZo
   const canAct = !blocked && state.online && (list || !ready);
   return (
     <div className="space-y-1">
-      <p className={cn('text-[13px]', ready ? 'text-ink/70' : 'text-warn')}>
+      <p className={cn('text-meta', ready ? 'text-ink-muted' : 'text-warn')}>
         {t(`${key}.gateLine`, { detail })}
       </p>
       {canAct && (
@@ -290,7 +293,7 @@ export function AgoraCardItem({
             </div>
           )}
           {card.arrived && (
-            <p className="px-1 text-[14px] text-ink/70">
+            <p className="px-1 text-control text-ink-muted">
               {t('partnerAgora.code.contactsHint')}
               {card.noShowAt && !noShow
                 ? ` ${t('partnerAgora.code.noShowAt', { time: time(card.noShowAt) })}`
@@ -342,7 +345,7 @@ export function AgoraCardItem({
             {t('partnerAgora.gate.button')}
           </button>
           {card.listAt ? (
-            <p className="text-[13px] text-ink/70">
+            <p className="text-meta text-ink-muted">
               {t('partnerAgora.offline.gateAt', { time: time(card.listAt) })}
             </p>
           ) : (

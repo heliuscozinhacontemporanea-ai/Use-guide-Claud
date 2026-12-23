@@ -162,6 +162,8 @@ export type BookingStatus =
 
 export interface BookingSummary {
   id: string;
+  /** Número da compra (AGENTS.md §9.6). */
+  code: string;
   offerId: string;
   slotId: string;
   guideItemId: string;
@@ -350,6 +352,8 @@ export interface EstablishmentCheckInResult extends UnitCheckInResult {
 /** Cliente que ainda não chegou, com o telefone liberado depois do "Cheguei" (D27, p42). */
 export interface SlotContact {
   bookingId: string;
+  /** Número da compra (AGENTS.md §9.6). */
+  code: string;
   buyerName: string | null;
   /** @ público do cliente, sem o "@": o nome da mensagem pronta (C2). */
   buyerUsername: string | null;
@@ -374,6 +378,7 @@ export interface PartnerSlotDetail {
   offer: { id: string; title: string; kind: OfferKind; meetingPoint: string | null };
   bookings: Array<{
     id: string;
+    code: string;
     buyerName: string | null;
     /** @ público do cliente, sem o "@": o nome da mensagem pronta (C2). */
     buyerUsername: string | null;

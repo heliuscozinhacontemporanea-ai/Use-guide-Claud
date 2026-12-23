@@ -15,7 +15,7 @@ export const gateModeFr: GateModeTranslation = {
   enterCode: 'Saisir le code',
   torch: 'Lampe',
   next: 'Suivant',
-  codeTitle: 'Code du billet',
+  codeTitle: 'Code de sécurité',
   codeLabel: 'Code affiché sous le QR code',
   character: 'Caractère {{n}} sur {{total}}',
   confirmCode: 'Autoriser l’entrée',

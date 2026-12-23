@@ -77,7 +77,7 @@ export const notifyTypesEn: NotificationTypeTexts = {
   booking_provider_arrived: {
     title: '{{business}} has arrived',
     titleGeneric: 'Your guide has arrived',
-    body: 'They’re waiting for you at the meeting point. Show your code.',
+    body: 'They’re waiting for you at the meeting point. Show the security code.',
   },
   booking_no_show_marked: {
     title: 'Marked as no-show',
@@ -217,7 +217,7 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   purchase_booking_paid: {
     title: 'Booking confirmed',
-    body: '{{offer}}, {{date}}. Your code appears on the day.',
+    body: '{{offer}}, {{date}}. The security code appears on the day.',
   },
   purchase_expired: {
     title: 'Purchase not completed',
@@ -232,7 +232,7 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
-    body: '{{event}}, {{date}}. Your ticket code appears from midnight.',
+    body: '{{event}}, {{date}}. The security code appears from midnight.',
   },
   ticket_reminder_soon: {
     title: 'Starting soon',
@@ -240,11 +240,11 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   booking_reminder_day: {
     title: 'Your booking is tomorrow',
-    body: '{{offer}}, {{date}}. Your code appears from midnight.',
+    body: '{{offer}}, {{date}}. The security code appears from midnight.',
   },
   booking_reminder_soon: {
     title: 'Almost time',
-    body: '{{offer}} starts in less than 2 hours. Your code is in Bookings.',
+    body: '{{offer}} starts in less than 2 hours. The security code is in Bookings.',
   },
   review_request: {
     title: 'How was it?',

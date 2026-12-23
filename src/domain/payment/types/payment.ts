@@ -1,11 +1,5 @@
 export type PaymentStatus =
-  | 'pending'
-  | 'processing'
-  | 'succeeded'
-  | 'failed'
-  | 'canceled'
-  | 'refunded'
-  | 'disputed';
+  'pending' | 'processing' | 'succeeded' | 'failed' | 'canceled' | 'refunded' | 'disputed';
 
 export type PaidPlanId = 'monthly' | 'semi-annual' | 'annual';
 

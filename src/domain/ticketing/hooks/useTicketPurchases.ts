@@ -10,9 +10,6 @@ import { isOrderPayable, ticketPurchaseSection } from '../utils/ticketPurchaseSe
 import { useTicketWalletActions } from './useTicketWalletActions';
 import { useUserTicketsAndOrders } from './useUserTickets';
 
-// Código curto do pedido para o atendimento; o ID completo continua no backend.
-export const ORDER_CODE_LENGTH = 10;
-
 const STATUS: Record<TicketOrder['status'], { tone: StatusTone; key: string }> = {
   paid: { tone: 'success', key: 'paid' },
   partially_refunded: { tone: 'muted', key: 'partiallyRefunded' },
@@ -46,8 +43,8 @@ export function useTicketPurchases() {
       key: `ticket:${order.id}`,
       section,
       icon: createElement(TicketIcon, { size: 18, 'aria-hidden': true }),
-      title: event?.title ?? t('ticketWallet.order', { id: order.id.slice(0, ORDER_CODE_LENGTH) }),
-      code: order.id.slice(0, ORDER_CODE_LENGTH),
+      title: event?.title ?? t('ticketWallet.title'),
+      code: order.code,
       purchasedAt: order.createdAt,
       serviceLine: event
         ? t('purchases.service.event', {

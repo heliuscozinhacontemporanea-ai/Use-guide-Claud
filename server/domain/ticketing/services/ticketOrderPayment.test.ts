@@ -24,7 +24,7 @@ const ORDER = {
   status: 'pending_payment',
   totalMinor: 11000,
   paymentIntentId: 'pi_1',
-  buyerSnapshot: { name: 'Quem comprou', email: 'compra@exemplo.test' },
+  buyerSnapshot: { name: 'Quem comprou' },
 };
 const ITEM = {
   id: 'it-1',
@@ -33,7 +33,7 @@ const ITEM = {
   unitPriceMinor: 5500,
   totalMinor: 11000,
   ticketTypeSnapshot: { name: 'Pista', kind: 'paid' },
-  holders: [{ name: 'Quem vai', email: 'vai@exemplo.test' }],
+  holders: [{ name: 'Quem vai' }],
 };
 const PAID = { orderId: 'ord-1', paymentIntentId: 'pi_1', amountMinor: 11000 };
 
@@ -97,8 +97,8 @@ describe('pagamento do pedido de ingresso (D52)', () => {
     const input = port.confirmOrderPaymentAndIssueTicketsAtomic.mock.calls[0]?.[0];
     expect(input).toMatchObject({ paymentMethod: 'pix', occurrenceCapacity: 100 });
     expect(input.ticketsToIssue).toEqual([
-      expect.objectContaining({ holderName: 'Quem vai', holderEmail: 'vai@exemplo.test' }),
-      expect.objectContaining({ holderName: 'Quem comprou', holderEmail: 'compra@exemplo.test' }),
+      expect.objectContaining({ holderName: 'Quem vai' }),
+      expect.objectContaining({ holderName: 'Quem comprou' }),
     ]);
   });
 

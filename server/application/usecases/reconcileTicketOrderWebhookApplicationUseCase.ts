@@ -80,6 +80,7 @@ async function handlePaymentSucceeded(
   await recordPaidSalePayoutApplicationUseCase(paymentIntent, {
     referenceType: 'ticket_order',
     referenceId: order.id,
+    code: order.code,
     grossMinor: order.totalMinor,
     serviceFeeMinor: order.serviceFeeMinor,
     platformFeeMinor: order.platformFeeMinor,

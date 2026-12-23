@@ -7,6 +7,8 @@ export interface PayoutEntryView {
   id: string;
   referenceType: 'ticket_order' | 'booking' | string;
   referenceId: string;
+  /** Número da compra (§9.6). */
+  code: string;
   title: string | null;
   accountKey: string;
   grossMinor: number;

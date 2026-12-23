@@ -7,6 +7,7 @@ import type { TicketOrder } from '../types/ticketingTypes';
 export function toPartnerOrderView(order: TicketOrder) {
   return {
     id: order.id,
+    code: order.code,
     eventListingId: order.eventListingId,
     occurrenceId: order.occurrenceId,
     status: order.status,

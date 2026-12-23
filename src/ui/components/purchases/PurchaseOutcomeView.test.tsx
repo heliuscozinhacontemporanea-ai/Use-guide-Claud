@@ -17,6 +17,7 @@ function status(outcome: PaymentOutcome, minutesLeft = 10): PurchasePaymentStatu
   const now = Date.now();
   return {
     id: ID,
+    code: 'UG-7K4M-9XWR',
     outcome,
     itemId: 'ev_1',
     title: 'Luau na Duna',
@@ -50,7 +51,6 @@ function setup(
   render(
     <PurchaseOutcomeView
       copy="tickets"
-      code="ord_1234"
       source={source}
       actions={actions}
       renderForm={(next) => {
@@ -86,7 +86,7 @@ describe('PurchaseOutcomeView (D52)', () => {
     await wait(3_000);
     expect(screen.getByRole('heading', { name: 'Pagamento confirmado' })).toBeTruthy();
     expect(screen.getByText('Luau na Duna')).toBeTruthy();
-    expect(screen.getByText('#ord_1234')).toBeTruthy();
+    expect(screen.getByText('UG-7K4M-9XWR')).toBeTruthy();
     await click('Ver ingressos');
     expect(actions.viewPurchase).toHaveBeenCalled();
   });
@@ -129,7 +129,7 @@ describe('PurchaseOutcomeView (D52)', () => {
     await click('Tentar de novo');
     expect(source.resume).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/formulário Pagar R\$\s?106,00/)).toBeTruthy();
-    expect(document.activeElement).toHaveTextContent('Concluir pagamento do pedido #ord_1234');
+    expect(document.activeElement).toHaveTextContent('Concluir pagamento');
 
     act(() => form().onFailed('Cartão recusado'));
     expect(screen.getByRole('alert')).toHaveTextContent('Cartão recusado');
@@ -199,7 +199,6 @@ describe('PurchaseOutcomeView (D52)', () => {
     render(
       <PurchaseOutcomeView
         copy="booking"
-        code="ord_1234"
         source={source}
         startPaying
         actions={{
@@ -215,6 +214,6 @@ describe('PurchaseOutcomeView (D52)', () => {
     expect(screen.getByText('Não foi possível abrir o pagamento')).toBeTruthy();
     await click('Tentar de novo');
     expect(screen.getByText('formulário')).toBeTruthy();
-    expect(screen.getByText('Concluir pagamento da reserva #ord_1234')).toBeTruthy();
+    expect(screen.getByText('Concluir pagamento')).toBeTruthy();
   });
 });

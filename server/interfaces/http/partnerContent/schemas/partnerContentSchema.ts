@@ -10,7 +10,6 @@ const eventSalesPolicySchema = z
     cancellationPolicy: z.enum(EVENT_CANCELLATION_POLICIES),
     serviceFeeMode: z.enum(['pass_to_buyer', 'absorb']),
     allowTicketTransfer: z.boolean(),
-    ticketTransferCutoffHours: z.number().int().min(0).max(720),
   })
   .strict();
 

@@ -10,9 +10,6 @@ import { bookingPurchaseSection, isBookingAwaitingPayment } from '../utils/booki
 import { formatMinor } from '../utils/money';
 import { useMyBookings } from './useMyBookings';
 
-// Código curto da reserva para o atendimento; o ID completo continua no backend.
-export const BOOKING_CODE_LENGTH = 10;
-
 const DONE_STATUS: Partial<Record<BookingSummary['status'], { tone: StatusTone; key: string }>> = {
   confirmed: { tone: 'success', key: 'paid' },
   completed: { tone: 'success', key: 'paid' },
@@ -72,7 +69,7 @@ export function useBookingPurchases() {
         'aria-hidden': true,
       }),
       title: booking.offer.title,
-      code: booking.id.slice(0, BOOKING_CODE_LENGTH),
+      code: booking.code,
       purchasedAt: booking.createdAt,
       serviceLine: t(`purchases.service.${booking.kind}`, {
         date: formatBusinessDay(

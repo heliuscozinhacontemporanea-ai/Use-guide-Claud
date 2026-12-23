@@ -86,7 +86,6 @@ export const createTicketOrderSchema = z
                 z
                   .object({
                     name: z.string().trim().min(1).max(120),
-                    email: z.string().email(),
                   })
                   .strict()
               )
@@ -98,7 +97,6 @@ export const createTicketOrderSchema = z
     buyer: z
       .object({
         name: z.string().trim().min(1).max(120),
-        email: z.string().email(),
       })
       .strict(),
     promoCode: z.string().trim().max(80).optional(),

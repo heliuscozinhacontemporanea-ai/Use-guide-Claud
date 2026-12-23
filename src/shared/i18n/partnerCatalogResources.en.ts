@@ -133,7 +133,7 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
     sessionSold: '{{sold}} of {{capacity}}',
     ordersTitle: 'Orders',
     ordersEmpty: 'No orders yet.',
-    ordersSearch: 'Search by name or order no.',
+    ordersSearch: 'Search by name or purchase number',
     ordersClear: 'Clear search',
     ordersFilter: 'Show orders',
     ordersAll: 'All',
@@ -162,7 +162,7 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
     },
   },
   order: {
-    bought: '#{{code}} · bought on {{date}}',
+    bought: 'Bought on {{date}}',
     ticket: 'Ticket',
     serviceFee: 'Service fee',
     paidWith: 'Paid with',

@@ -5,7 +5,6 @@ import {
   PurchaseOutcomeView,
 } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 import { useBookingPaymentSource } from '../../hooks/useBookingPaymentSource';
-import { bookingReference } from '../../utils/bookingReference';
 import type { RenderPaymentElement } from './types';
 
 interface BookingPaymentOutcomeProps {
@@ -30,7 +29,6 @@ export function BookingPaymentOutcome({
     <PurchaseOutcomeView
       {...view}
       copy="booking"
-      code={bookingReference(bookingId)}
       source={source}
       renderForm={({ clientSecret, submitLabel, onSucceeded, onFailed }) =>
         renderPaymentElement({

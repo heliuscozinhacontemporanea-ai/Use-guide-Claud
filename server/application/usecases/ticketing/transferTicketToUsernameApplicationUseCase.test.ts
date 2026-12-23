@@ -35,7 +35,7 @@ describe('transferência pelo @ (D21)', () => {
     } as never);
   });
 
-  it('transfere para a conta do @ com o e-mail dela e avisa o destinatário', async () => {
+  it('transfere para a conta do @ e avisa o destinatário', async () => {
     const result = await transferTicketToUsernameApplicationUseCase(
       { uid: 'u1', admin: false },
       'tkt_1',
@@ -46,7 +46,6 @@ describe('transferência pelo @ (D21)', () => {
       {
         ticketId: 'tkt_1',
         toUserId: 'u2',
-        recipientEmail: 'bruno@exemplo.com',
         recipientName: 'Bruno Lima',
         receivedFrom: { username: 'ana', displayName: 'Ana Souza' },
       }

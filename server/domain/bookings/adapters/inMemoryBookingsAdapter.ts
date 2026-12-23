@@ -5,6 +5,7 @@ import {
   type AvailabilitySlotStatus,
   type BookableOffer,
   type Booking,
+  type NewBooking,
   type BookingCancellation,
   type BookingCheckIn,
   type BookingParticipant,
@@ -177,9 +178,13 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     return slot.capacityTotal - slot.capacityReserved - slot.capacitySold;
   }
 
-  async reserveCapacityAndCreateBooking(booking: Booking, participants: BookingParticipant[]) {
-    const existing = this.bookings.get(booking.id);
+  async reserveCapacityAndCreateBooking(draft: NewBooking, participants: BookingParticipant[]) {
+    const existing = this.bookings.get(draft.id);
     if (existing) return existing;
+    const booking: Booking = {
+      ...draft,
+      code: `UG-7K4M-${String(9000 + this.bookings.size).replace(/[01]/g, 'X')}`,
+    };
     if (booking.fleet) {
       const day = this.fleetDays.get(booking.fleet.dayId) ?? null;
       const key = fleetSlotKey(booking.offerSnapshot.startsAt, fleetServiceEndsAt(booking));

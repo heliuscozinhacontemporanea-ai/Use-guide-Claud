@@ -37,8 +37,15 @@ export const purchasesFr: PurchasesTranslation = {
     canceledByPartner: 'Annulé par l’établissement',
   },
   pay: 'Payer',
+  number: {
+    label: 'Numéro d’achat',
+    copy: 'Copier le numéro {{number}}',
+    copied: 'Numéro copié',
+    copyFailed: 'Copie impossible',
+  },
   receipt: {
-    boughtAt: '#{{code}} · acheté le {{date}}',
+    title: 'Achat',
+    boughtAt: 'Acheté le {{date}}',
     tickets_one: '{{count}} billet',
     tickets_other: '{{count}} billets',
     participants_one: '{{count}} participant',
@@ -49,7 +56,10 @@ export const purchasesFr: PurchasesTranslation = {
     refund: 'Remboursement',
     finalAmount: 'Montant final',
     policy: 'Politique d’annulation : {{title}}. {{description}}',
-    viewTickets: 'Voir les billets',
+    ticketsTitle: 'Billets',
+    ticketRow: 'Billet {{number}} · {{name}}',
+    transferredTickets_one: '{{count}} billet est avec une autre personne.',
+    transferredTickets_other: '{{count}} billets sont avec d’autres personnes.',
     viewBooking: 'Voir la réservation',
     cancel: 'Annuler l’achat',
     cancelEndedTickets:

@@ -4,22 +4,21 @@ export const bookingsFr: BookingsTranslation = {
   contact: {
     partnerButton: 'Écrire au partenaire',
     partnerHint:
-      'Ouvre WhatsApp avec un message prêt indiquant le numéro de réservation. Disponible jusqu’à la fin de la prestation.',
+      'Ouvre WhatsApp avec un message prêt indiquant le numéro d’achat. Disponible jusqu’à la fin de la prestation.',
     buyerHint:
-      'Message prêt avec le numéro de réservation, pour prévenir d’un changement de lieu, d’un retard ou de la météo. C’est enregistré et disparaît après la prestation.',
-    bookingRef: 'Réservation',
+      'Message prêt avec le numéro d’achat, pour prévenir d’un changement de lieu, d’un retard ou de la météo. C’est enregistré et disparaît après la prestation.',
+    bookingRef: 'Numéro d’achat',
     situation: 'Statut',
     paid: 'Payé',
     buyerButton: 'WhatsApp du client',
     noPhone: 'Aucun téléphone pour cette réservation.',
     toBuyer:
-      'Bonjour {{name}} ! Ici {{title}}, au sujet de votre réservation {{code}} sur Use Guide pour le {{when}}.',
+      'Bonjour {{name}} ! Ici {{title}}, au sujet de votre achat {{code}} sur Use Guide pour le {{when}}.',
     toBuyerNoName:
-      'Bonjour ! Ici {{title}}, au sujet de votre réservation {{code}} sur Use Guide pour le {{when}}.',
-    toPartner: 'Bonjour ! J’ai la réservation {{code}} sur Use Guide : {{title}}, {{when}}.',
-    arrived:
-      'Bonjour {{name}} ! Je suis au point de rendez-vous. Réservation {{code}} sur Use Guide.',
-    arrivedNoName: 'Bonjour ! Je suis au point de rendez-vous. Réservation {{code}} sur Use Guide.',
+      'Bonjour ! Ici {{title}}, au sujet de votre achat {{code}} sur Use Guide pour le {{when}}.',
+    toPartner: 'Bonjour ! J’ai l’achat {{code}} sur Use Guide : {{title}}, {{when}}.',
+    arrived: 'Bonjour {{name}} ! Je suis au point de rendez-vous. Achat {{code}} sur Use Guide.',
+    arrivedNoName: 'Bonjour ! Je suis au point de rendez-vous. Achat {{code}} sur Use Guide.',
     afterBooking: 'Après la réservation, vous contactez le partenaire depuis votre commande.',
   },
   buyer: {

@@ -52,13 +52,7 @@ function knownFields(info: PartnerOperationalInfo | undefined): PartnerOperation
 
 /** Páginas do guia de passos que gravam algo no anúncio (D34). */
 export type ListingStepEdit =
-  | 'name'
-  | 'photos'
-  | 'about'
-  | 'where'
-  | 'details'
-  | 'contacts'
-  | 'phone';
+  'name' | 'photos' | 'about' | 'where' | 'details' | 'contacts' | 'phone';
 
 /** Listas de múltipla escolha que aceitam "Nenhuma destas" (D34). */
 const NONE_LISTS = [

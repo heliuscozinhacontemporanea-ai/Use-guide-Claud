@@ -54,7 +54,6 @@ describe('updatePartnerEventApplicationUseCase', () => {
       cancellationPolicy: 'flexible',
       serviceFeeMode: 'pass_to_buyer',
       allowTicketTransfer: true,
-      ticketTransferCutoffHours: 4,
     },
     createdAt: '2026-06-01T12:00:00.000Z',
     updatedAt: '2026-06-01T12:00:00.000Z',

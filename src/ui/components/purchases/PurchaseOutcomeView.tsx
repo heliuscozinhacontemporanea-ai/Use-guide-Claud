@@ -41,8 +41,6 @@ export interface PurchasePayingFrame {
 
 interface PurchaseOutcomeViewProps {
   copy: PurchaseCopy;
-  /** Código curto da compra, o mesmo que a pessoa vê nas outras telas daquele domínio. */
-  code: string;
   source: PurchasePaymentSource;
   actions: PurchaseOutcomeActions;
   renderForm: (props: PurchasePaymentFormProps) => ReactNode;
@@ -85,7 +83,6 @@ function stepOf(
  */
 export function PurchaseOutcomeView({
   copy,
-  code,
   source,
   actions,
   renderForm,
@@ -189,7 +186,6 @@ export function PurchaseOutcomeView({
     return (
       <PurchasePaymentCard
         copy={copy}
-        code={code}
         status={status}
         form={form}
         error={formError}
@@ -210,7 +206,6 @@ export function PurchaseOutcomeView({
         <PurchaseOutcomeCard
           step={step}
           copy={copy}
-          code={code}
           status={status}
           actions={actions}
           heading={heading}

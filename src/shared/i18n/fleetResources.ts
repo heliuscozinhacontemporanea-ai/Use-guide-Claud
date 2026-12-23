@@ -202,7 +202,7 @@ export const fleetPtBR: FleetTranslation = {
     busyKind_other: '{{start}}–{{end}} · {{count}} veículos ({{kind}})',
     kind: { period: 'período', departure: 'saída', custom: 'personalizado' },
     footnote:
-      'Cada reserva tem o seu horário na Agenda, com código de check-in, “Cheguei” e repasse.',
+      'Cada reserva tem o seu horário na Agenda, com código de segurança, “Cheguei” e repasse.',
     free: 'Livre',
     closed: 'Fechado',
     invalidRange: 'Escolha as datas e ao menos um dia da semana.',

@@ -87,16 +87,18 @@ export class FirestoreOrderPaymentStore {
       };
       tx.update(orderRef, paid);
 
-      const tickets = params.ticketsToIssue.map((input) => {
+      const tickets = params.ticketsToIssue.map((input, index) => {
         const ticketRef = adminDb.collection('tickets').doc();
         const ticketDoc: Record<string, unknown> = {
           orderId: order.id,
           eventListingId: order.eventListingId,
           occurrenceId: order.occurrenceId,
           ticketTypeId: input.ticketTypeId,
+          purchaseCode: order.code,
+          position: index + 1,
+          purchaseSize: params.ticketsToIssue.length,
           ownerUserId: order.buyerId,
           holderName: input.holderName,
-          holderEmail: input.holderEmail,
           qrTokenHash: input.qrTokenHash,
           qrVersion: 1,
           status: 'issued',

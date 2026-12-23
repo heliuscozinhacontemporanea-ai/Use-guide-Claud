@@ -22,6 +22,7 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
   total: 'Total',
   payTotal: 'Total : {{amount}}',
   pay: 'Payer {{amount}}',
+  payTitle: 'Finaliser le paiement',
   payLoading: 'Chargement du paiement…',
   close: 'Fermer',
   signIn: {
@@ -30,7 +31,6 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
   },
   tickets: {
     item: 'Événement',
-    order: 'Commande',
     confirmedText: 'Vos billets sont dans le menu, sous Billets.',
     confirmedAction: 'Voir les billets',
     declinedText:
@@ -40,12 +40,10 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
     lateRefundText:
       'Les billets avaient déjà été vendus. Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
     lateRefundAction: 'Voir l’événement',
-    payTitle: 'Finaliser le paiement de la commande n° {{id}}',
     hold: 'Vos billets sont réservés jusqu’à {{time}}.',
   },
   booking: {
     item: 'Réservation',
-    order: 'Code',
     confirmedText: 'Votre réservation est dans le menu, sous Mes réservations.',
     confirmedAction: 'Voir mes réservations',
     declinedText:
@@ -55,7 +53,6 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
     lateRefundText:
       'La place avait déjà été vendue. Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
     lateRefundAction: 'Voir l’annonce',
-    payTitle: 'Finaliser le paiement de la réservation n° {{id}}',
     hold: 'Votre place est réservée jusqu’à {{time}}.',
   },
 };

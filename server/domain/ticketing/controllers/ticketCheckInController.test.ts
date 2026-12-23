@@ -20,7 +20,6 @@ describe('TicketCheckInController.checkInTicket (§7.9, C1)', () => {
         id: 't1',
         status: 'checked_in',
         holderName: 'Ana Souza',
-        holderEmail: 'ana@exemplo.com',
         ownerUserId: 'buyer-1',
         orderId: 'o1',
         qrTokenHash: 'hash-secreto',

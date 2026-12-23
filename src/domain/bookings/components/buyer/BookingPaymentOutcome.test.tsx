@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PurchasePaymentStatus } from '../../../../shared/hooks/usePaymentOutcome';
 import { i18n } from '../../../../shared/i18n';
 import type { PurchasePaymentSource } from '../../../../ui/components/purchases/PurchaseOutcomeView';
-import { bookingReference } from '../../utils/bookingReference';
 import { BookingPaymentOutcome } from './BookingPaymentOutcome';
 
 const BOOKING_ID = 'kX92mPq7LtR4vB8z';
@@ -14,11 +13,12 @@ vi.mock('../../hooks/useBookingPaymentSource', () => ({
 }));
 
 describe('BookingPaymentOutcome (D52)', () => {
-  it('mostra o mesmo código que Minhas reservas e o painel do parceiro', async () => {
+  it('mostra o número da compra, o mesmo de Minhas reservas e do painel do parceiro', async () => {
     await i18n.changeLanguage('pt-BR');
     const now = Date.now();
     const status: PurchasePaymentStatus = {
       id: BOOKING_ID,
+      code: 'UG-7K4M-9XWR',
       outcome: 'confirmed',
       itemId: 'item_1',
       title: 'Passeio de buggy ao Litoral Leste',
@@ -45,7 +45,7 @@ describe('BookingPaymentOutcome (D52)', () => {
         }}
       />
     );
-    expect(await screen.findByText(`#${bookingReference(BOOKING_ID)}`)).toBeTruthy();
+    expect(await screen.findByText('UG-7K4M-9XWR')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ver minhas reservas' })).toBeTruthy();
   });
 });

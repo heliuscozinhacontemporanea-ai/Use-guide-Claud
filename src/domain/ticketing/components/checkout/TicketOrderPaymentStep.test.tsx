@@ -16,7 +16,6 @@ const ORDER = {
     cancellationPolicy: 'moderate',
     serviceFeeMode: 'pass_to_buyer',
     allowTicketTransfer: true,
-    ticketTransferCutoffHours: 4,
   },
 } as TicketOrder;
 

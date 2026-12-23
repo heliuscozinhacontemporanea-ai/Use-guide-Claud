@@ -8,6 +8,8 @@ import type { CreatePaymentIntentResult } from '../ports/paymentGatewayPort';
 export async function createMarketplacePaymentIntentUseCase(params: {
   referenceType: string;
   referenceId: string;
+  /** Número da compra (§9.6). */
+  orderReference: string;
   buyerId: string;
   sellerPartnerId: string;
   sellerAccountKey: string;

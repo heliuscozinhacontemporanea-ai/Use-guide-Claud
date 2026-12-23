@@ -31,7 +31,6 @@ export async function acceptTicketTransferLinkApplicationUseCase(
       {
         ticketId: link.ticketId,
         toUserId: actor.uid,
-        recipientEmail: recipient?.email ?? '',
         recipientName: recipientName || recipient?.username || undefined,
         receivedFrom: link.receivedFrom,
       }

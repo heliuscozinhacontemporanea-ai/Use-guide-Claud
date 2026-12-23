@@ -1,3 +1,4 @@
+import type { PlanNumberPort } from '../ports/planNumberPort';
 import type {
   CreatePaymentIntentResult,
   PaymentGatewayPort,
@@ -21,11 +22,14 @@ export class StripePaymentService {
     private readonly paymentGateway: PaymentGatewayPort,
     private readonly transactionRepo: TransactionRepositoryPort,
     private readonly paymentAccounts: Pick<PaymentAccountService, 'assertReady'>,
+    private readonly planNumbers: PlanNumberPort,
     private readonly now: () => Date = () => new Date()
   ) {}
 
   async createTicketOrderPaymentIntent(params: {
     orderId: string;
+    /** Número da compra (§9.6). */
+    orderReference: string;
     buyerId: string;
     sellerPartnerId: string;
     sellerAccountKey: string;
@@ -42,6 +46,7 @@ export class StripePaymentService {
     return this.createPlatformChargeIntent({
       referenceType: 'ticket_order',
       referenceId: params.orderId,
+      orderReference: params.orderReference,
       buyerId: params.buyerId,
       sellerPartnerId: params.sellerPartnerId,
       sellerAccountKey: params.sellerAccountKey,
@@ -64,6 +69,7 @@ export class StripePaymentService {
   async createMarketplacePaymentIntent(params: {
     referenceType: string;
     referenceId: string;
+    orderReference: string;
     buyerId: string;
     sellerPartnerId: string;
     sellerAccountKey: string;
@@ -98,6 +104,7 @@ export class StripePaymentService {
   private async createPlatformChargeIntent(params: {
     referenceType: string;
     referenceId: string;
+    orderReference: string;
     buyerId: string;
     sellerPartnerId: string;
     /** Conta Stripe do CNPJ do estabelecimento que vende (D14). */
@@ -131,7 +138,7 @@ export class StripePaymentService {
     await this.paymentAccounts.assertReady(params.sellerAccountKey);
 
     const result = await this.paymentGateway.createPaymentIntent({
-      orderId: params.referenceId,
+      orderReference: params.orderReference,
       amountMinor: params.totalMinor,
       currency: 'BRL',
       description: params.description,
@@ -203,8 +210,9 @@ export class StripePaymentService {
       };
     }
 
+    const orderReference = await this.planNumbers.numberFor(params.itemId, params.idempotencyKey);
     const result = await this.paymentGateway.createPaymentIntent({
-      orderId: params.planId,
+      orderReference,
       amountMinor: params.amountMinor,
       currency: 'BRL',
       description: `Use Guide — Plano ${params.planName}`,

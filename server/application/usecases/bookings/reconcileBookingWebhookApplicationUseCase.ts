@@ -69,6 +69,7 @@ async function handlePaymentSucceeded(
     await recordPaidSalePayoutApplicationUseCase(paymentIntent, {
       referenceType: 'booking',
       referenceId: booking.id,
+      code: booking.code,
       grossMinor: booking.totalMinor,
       serviceFeeMinor: 0,
       platformFeeMinor: booking.platformFeeMinor,

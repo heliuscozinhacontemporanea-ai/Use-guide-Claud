@@ -6,11 +6,11 @@ import { formatMoneyMinor } from '../../../shared/utils/money';
 import { GlassCard } from '../GlassCard';
 import { StatusText } from '../StatusText';
 import { TextButton } from '../TextButton';
+import { PurchaseNumber } from './PurchaseNumber';
 import type { PurchaseCopy } from './PurchaseOutcomeCard';
 
 interface PurchasePaymentCardProps {
   copy: PurchaseCopy;
-  code: string;
   status: PurchasePaymentStatus | null;
   form: ReactNode;
   error: string | null;
@@ -20,7 +20,6 @@ interface PurchasePaymentCardProps {
 /** Pagar uma compra que já existe: valor, até quando a vaga fica guardada e o formulário. */
 export function PurchasePaymentCard({
   copy,
-  code,
   status,
   form,
   error,
@@ -39,10 +38,9 @@ export function PurchasePaymentCard({
           tabIndex={-1}
           className="text-body font-semibold text-ink break-words focus:outline-none"
         >
-          {t(`purchaseOutcome.${copy}.payTitle`, {
-            id: code,
-          })}
+          {t('purchaseOutcome.payTitle')}
         </h2>
+        {status && <PurchaseNumber number={status.code} />}
         {status && (
           <p className="text-control text-ink-muted tabular-nums">
             {t('purchaseOutcome.payTotal', {

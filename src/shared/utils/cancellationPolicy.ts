@@ -8,8 +8,7 @@ export const TRANSFER_CANCELLATION_POLICIES = ['transfer_flexible', 'transfer_st
 
 export type EventCancellationPolicy = (typeof EVENT_CANCELLATION_POLICIES)[number];
 export type BookingCancellationPolicy =
-  | (typeof BOOKING_CANCELLATION_POLICIES)[number]
-  | (typeof TRANSFER_CANCELLATION_POLICIES)[number];
+  (typeof BOOKING_CANCELLATION_POLICIES)[number] | (typeof TRANSFER_CANCELLATION_POLICIES)[number];
 export type CancellationPolicyId = EventCancellationPolicy | BookingCancellationPolicy;
 
 /** Eventos, reservas (passeio, aluguel, entrada) e translados têm listas próprias. */

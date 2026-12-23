@@ -4,20 +4,20 @@ export const bookingsEn: BookingsTranslation = {
   contact: {
     partnerButton: 'Message the partner',
     partnerHint:
-      'Opens WhatsApp with a ready message quoting your booking number. Available until the service ends.',
+      'Opens WhatsApp with a ready message quoting your purchase number. Available until the service ends.',
     buyerHint:
-      'Ready message with the booking number, to let them know about a new meeting point, a delay or the weather. It is logged and disappears after the service.',
-    bookingRef: 'Booking',
+      'Ready message with the purchase number, to let them know about a new meeting point, a delay or the weather. It is logged and disappears after the service.',
+    bookingRef: 'Purchase number',
     situation: 'Status',
     paid: 'Paid',
     buyerButton: "Customer's WhatsApp",
     noPhone: 'There is no phone for this booking.',
     toBuyer:
-      'Hi, {{name}}! This is {{title}}, about your booking {{code}} on Use Guide for {{when}}.',
-    toBuyerNoName: 'Hi! This is {{title}}, about your booking {{code}} on Use Guide for {{when}}.',
-    toPartner: 'Hi! I have booking {{code}} on Use Guide: {{title}}, {{when}}.',
-    arrived: "Hi, {{name}}! I'm at the meeting point. Booking {{code}} on Use Guide.",
-    arrivedNoName: "Hi! I'm at the meeting point. Booking {{code}} on Use Guide.",
+      'Hi, {{name}}! This is {{title}}, about your purchase {{code}} on Use Guide for {{when}}.',
+    toBuyerNoName: 'Hi! This is {{title}}, about your purchase {{code}} on Use Guide for {{when}}.',
+    toPartner: 'Hello! I have purchase {{code}} on Use Guide: {{title}}, {{when}}.',
+    arrived: "Hi, {{name}}! I'm at the meeting point. Purchase {{code}} on Use Guide.",
+    arrivedNoName: "Hi! I'm at the meeting point. Purchase {{code}} on Use Guide.",
     afterBooking: 'After booking, you can contact the partner from your order.',
   },
   buyer: {

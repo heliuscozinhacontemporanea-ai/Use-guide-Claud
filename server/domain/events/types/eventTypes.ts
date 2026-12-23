@@ -24,14 +24,12 @@ export interface EventSalesPolicy {
   cancellationPolicy: EventCancellationPolicy;
   serviceFeeMode: ServiceFeeMode;
   allowTicketTransfer: boolean;
-  ticketTransferCutoffHours: number;
 }
 
 export const DEFAULT_EVENT_SALES_POLICY: EventSalesPolicy = {
   cancellationPolicy: 'flexible',
   serviceFeeMode: 'pass_to_buyer',
   allowTicketTransfer: true,
-  ticketTransferCutoffHours: 4,
 };
 
 export interface EventListing {

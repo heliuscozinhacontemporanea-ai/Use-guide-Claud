@@ -1,3 +1,4 @@
+import { parsePublicCode } from '../../../shared/kernel/publicCode';
 import type { EventOrderRow, PartnerOrderStatus } from './buildEventSales';
 
 export type EventOrdersFilter = 'all' | 'refunds';
@@ -8,21 +9,25 @@ const WITH_REFUND = new Set<PartnerOrderStatus>([
   'refunded',
 ]);
 
-/** Minúsculas e sem acento, para "joão" achar "Joao"; o "#" do código é opcional na busca. */
+/** Minúsculas e sem acento, para "joão" achar "Joao". */
 export function normalizeOrderSearch(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
-    .trim()
-    .replace(/^#/, '');
+    .trim();
 }
 
 export function filterEventOrders(rows: EventOrderRow[], filter: EventOrdersFilter) {
   return filter === 'refunds' ? rows.filter((row) => WITH_REFUND.has(row.view.status)) : rows;
 }
 
-/** Código do pedido pelo começo; nome público em qualquer parte. */
+const alphanumeric = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Número da compra inteiro (com ou sem "UG" e traços, e também o do ingresso) ou o começo dele; nome
+ * público em qualquer parte.
+ */
 export function searchEventOrders(
   rows: EventOrderRow[],
   query: string,
@@ -30,9 +35,15 @@ export function searchEventOrders(
 ) {
   const term = normalizeOrderSearch(query);
   if (!term) return rows;
+  const number = parsePublicCode(query);
+  if (number?.kind === 'purchase') return rows.filter((row) => row.view.code === number.code);
+  const start = alphanumeric(query);
   return rows.filter(
     (row) =>
-      row.view.code.toLowerCase().startsWith(term) ||
+      (start.length > 2 &&
+        [alphanumeric(row.view.code), alphanumeric(row.view.code).slice(2)].some((code) =>
+          code.startsWith(start)
+        )) ||
       normalizeOrderSearch(names.get(row.buyerId) ?? '').includes(term)
   );
 }

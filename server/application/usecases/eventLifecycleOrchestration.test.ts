@@ -80,7 +80,9 @@ describe('eventLifecycleOrchestrationUseCases', () => {
     paymentFeeMinor: 0,
     serviceFeeMinor: 0,
     totalMinor: 10000,
-    buyerSnapshot: { name: 'João', email: 'joao@example.com' },
+    code: 'UG-7K4M-9XWR',
+    ticketCount: 1,
+    buyerSnapshot: { name: 'João' },
     eventSnapshot: {
       title: 'Festival de Verão',
       startsAt: '2026-09-10T20:00:00.000Z',
@@ -90,7 +92,6 @@ describe('eventLifecycleOrchestrationUseCases', () => {
       cancellationPolicy: 'flexible',
       serviceFeeMode: 'pass_to_buyer',
       allowTicketTransfer: true,
-      ticketTransferCutoffHours: 4,
     },
     idempotencyKey: 'idem-1',
     createdAt: '2026-06-02T10:00:00.000Z',

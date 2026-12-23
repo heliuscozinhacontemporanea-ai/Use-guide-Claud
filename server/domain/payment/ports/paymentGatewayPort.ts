@@ -31,7 +31,8 @@ export interface PaymentTransaction {
 }
 
 export interface CreatePaymentIntentInput {
-  orderId: string;
+  /** Número da compra (§9.6): vai na descrição e na referência do pedido no Stripe, nunca na metadata. */
+  orderReference?: string;
   amountMinor: number;
   currency: 'BRL';
   description: string;

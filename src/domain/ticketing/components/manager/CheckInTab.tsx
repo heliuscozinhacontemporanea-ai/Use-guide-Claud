@@ -60,7 +60,7 @@ export function CheckInTab({
                 className="p-3 rounded-control bg-surface border border-line flex flex-wrap items-center justify-between gap-2 text-meta"
               >
                 <span className="text-ink">
-                  {t('ticketGate.ticketRef', { id: checkIn.ticketId.slice(0, 8) })}
+                  {t('ticketGate.ticketRef', { number: checkIn.ticketCode })}
                   <span className="text-ink-muted">
                     {' · '}
                     {t(

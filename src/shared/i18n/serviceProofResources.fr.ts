@@ -2,7 +2,7 @@ import type { ServiceProofTranslation } from './serviceProofResources';
 
 export const serviceProofFr: ServiceProofTranslation = {
   pass: {
-    codeTitle: 'Code d’enregistrement',
+    codeTitle: 'Code de sécurité',
     entryTitle: 'Votre entrée',
     codeHint: 'Donnez ce code en personne, au moment du service.',
     entryHint: 'Montrez le QR code à l’entrée. Si la lecture échoue, donnez le code.',
@@ -10,12 +10,12 @@ export const serviceProofFr: ServiceProofTranslation = {
       'Ce code est votre entrée. Montrez-le uniquement en personne, au moment de la prestation : ne l’envoyez jamais par message, photo ou appel. Use Guide ne demande jamais votre code.',
     entryWarning:
       'Ce code est votre entrée. Montrez-le uniquement en personne, à l’entrée : ne l’envoyez jamais par message, photo ou appel. Use Guide ne demande jamais votre code.',
-    notYet: 'Votre code apparaît le jour du service, à partir de {{date}}.',
+    notYet: 'Le code de sécurité apparaît le jour du service, à partir de {{date}}.',
     checkedIn: 'Enregistrement fait le {{date}}.',
     loadError: 'Impossible de charger le code.',
     retry: 'Réessayer',
     qrAlt: 'QR code de l’entrée',
-    copyLabel: 'Code {{code}}',
+    copyLabel: 'Code de sécurité {{code}}',
     unitsLabel: 'Choisissez l’entrée',
     unitOf: '{{n}} sur {{total}}',
     addName: 'Ajouter un nom',
@@ -75,8 +75,8 @@ export const serviceProofFr: ServiceProofTranslation = {
     entry: 'Entrée',
     sheetTitle: 'Enregistrement',
     entrySheetTitle: 'Entrée',
-    codeLabel: 'Code du client',
-    entryCodeLabel: 'Code de l’entrée',
+    codeLabel: 'Code de sécurité',
+    entryCodeLabel: 'Code de sécurité',
     character: 'Caractère {{n}} sur {{total}}',
     submit: 'Confirmer l’enregistrement',
     scan: 'Lire le QR code',

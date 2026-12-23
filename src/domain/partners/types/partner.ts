@@ -6,13 +6,7 @@ export interface PartnerBusiness {
 
 /** Categoria do primeiro cadastro na inscrição; `producer` cria o perfil de produtor de eventos. */
 export type PartnerSignupCategory =
-  | 'sight'
-  | 'hotel'
-  | 'restaurant'
-  | 'tour'
-  | 'transfer'
-  | 'rental'
-  | 'producer';
+  'sight' | 'hotel' | 'restaurant' | 'tour' | 'transfer' | 'rental' | 'producer';
 
 /** Status da conta só serve para suspensão; a verificação é por estabelecimento (D12). */
 export type PartnerAccountStatus = 'active' | 'suspended';

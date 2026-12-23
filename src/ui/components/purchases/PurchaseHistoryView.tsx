@@ -120,8 +120,9 @@ function PurchaseRow({ entry, onOpen }: { entry: PurchaseEntry; onOpen: () => vo
               {formatMoneyMinor(entry.amountMinor, i18n.language)}
             </span>
           </span>
+          <span className="block text-meta text-ink-muted">{entry.code}</span>
           <span className="block text-meta text-ink-muted">
-            #{entry.code} · {formatBusinessDateTime(entry.purchasedAt, i18n.language)}
+            {formatBusinessDateTime(entry.purchasedAt, i18n.language)}
           </span>
           <span className="block text-meta text-ink-muted">{entry.serviceLine}</span>
           <span className="mt-1 flex items-center justify-between gap-3">

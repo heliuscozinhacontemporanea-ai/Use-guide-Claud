@@ -28,7 +28,6 @@ export function TicketPaymentOutcome({
     <PurchaseOutcomeView
       {...view}
       copy="tickets"
-      code={orderId.slice(0, 8)}
       source={source}
       renderForm={({ clientSecret, submitLabel, onSucceeded, onFailed }) => (
         <StripePaymentElement

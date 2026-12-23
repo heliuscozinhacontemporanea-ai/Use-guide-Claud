@@ -4,6 +4,7 @@ import type {
   ProviderSubscriptionStatus,
   SubscriptionSnapshot,
 } from '../ports/billingGatewayPort';
+import type { PlanNumberPort } from '../ports/planNumberPort';
 import type {
   PlanSubscriptionRecord,
   PlanSubscriptionRepositoryPort,
@@ -58,6 +59,7 @@ export class BillingService {
   constructor(
     private readonly gateway: BillingGatewayPort,
     private readonly repository: PlanSubscriptionRepositoryPort,
+    private readonly planNumbers: PlanNumberPort,
     private readonly now: () => Date = () => new Date()
   ) {}
 
@@ -92,7 +94,9 @@ export class BillingService {
       nickname: input.planName,
     });
 
+    const code = await this.planNumbers.numberFor(input.itemId, input.idempotencyKey);
     const created = await this.gateway.createSubscription({
+      description: `Use Guide — ${input.planName} · ${code}`,
       customerId,
       priceId,
       trialEndUnixSeconds: this.resolveTrialEnd(input.currentVerifiedUntil),
@@ -107,6 +111,7 @@ export class BillingService {
 
     await this.repository.save({
       itemId: input.itemId,
+      code,
       partnerId: input.partnerId,
       stripeCustomerId: customerId,
       stripeSubscriptionId: created.subscriptionId,
@@ -301,6 +306,7 @@ export class BillingService {
   ): PlanSubscriptionRecord {
     return {
       itemId,
+      code: existing?.code ?? '',
       partnerId,
       stripeCustomerId: snapshot.customerId,
       stripeSubscriptionId: snapshot.subscriptionId,

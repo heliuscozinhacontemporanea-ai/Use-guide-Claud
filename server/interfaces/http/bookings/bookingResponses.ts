@@ -11,6 +11,7 @@ import type {
 export function toBuyerBooking(booking: Booking, serviceStartedAt: string | null = null) {
   return {
     id: booking.id,
+    code: booking.code,
     offerId: booking.offerId,
     slotId: booking.slotId,
     guideItemId: booking.guideItemId,

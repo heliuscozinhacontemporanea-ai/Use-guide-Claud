@@ -189,7 +189,7 @@ export function PartnerEventTicketingManager({
           reloadSales={reloadSales}
         />
       ) : activeTab === 'refunds' ? (
-        <RefundsTab refunds={refunds} timeZone={tz} />
+        <RefundsTab refunds={refunds} orders={orders} timeZone={tz} />
       ) : (
         financePanel
       )}

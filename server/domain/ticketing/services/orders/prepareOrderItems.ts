@@ -12,7 +12,7 @@ import { generateOpaqueTicketQrToken } from '../../utils/qrToken';
 export interface OrderItemRequest {
   ticketTypeId: string;
   quantity: number;
-  holders?: Array<{ name: string; email: string }>;
+  holders?: Array<{ name: string }>;
 }
 
 /**
@@ -27,7 +27,7 @@ export function prepareOrderItems(params: {
   nowMs: number;
   /** Cupom que vale para o evento e os lotes que levam desconto (B1). */
   promo: { promo: PromoCode; optionIds: string[] | null } | null;
-  buyer: { name: string; email: string };
+  buyer: { name: string };
   feeConfig: PlatformFeeConfig;
   serviceFeeMode: ServiceFeeMode;
 }) {
@@ -43,7 +43,6 @@ export function prepareOrderItems(params: {
     lineNetAfterDiscount: number;
     holders: Array<{
       name: string;
-      email: string;
       qrTokenHash: string;
       rawQrToken: string;
     }>;
@@ -96,7 +95,6 @@ export function prepareOrderItems(params: {
 
     const holders: Array<{
       name: string;
-      email: string;
       qrTokenHash: string;
       rawQrToken: string;
     }> = [];
@@ -106,7 +104,6 @@ export function prepareOrderItems(params: {
       const { rawQrToken, qrTokenHash } = generateOpaqueTicketQrToken();
       holders.push({
         name: customHolder?.name?.trim() || params.buyer.name.trim(),
-        email: customHolder?.email?.trim() || params.buyer.email.trim(),
         qrTokenHash,
         rawQrToken,
       });

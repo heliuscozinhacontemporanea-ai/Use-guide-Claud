@@ -94,6 +94,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
 
   const paymentResult = await createPaymentForTicketOrderUseCase({
     orderId: order.id,
+    orderReference: order.code,
     buyerId: order.buyerId,
     sellerPartnerId: partnerId,
     sellerAccountKey,

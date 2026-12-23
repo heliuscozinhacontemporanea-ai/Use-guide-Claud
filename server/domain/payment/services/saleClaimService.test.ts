@@ -31,6 +31,7 @@ async function setup(now = '2026-12-21T10:00:00.000Z', refundStatus = 'succeeded
   await payouts.recordSale({
     referenceType: 'ticket_order',
     referenceId: 'ord_1',
+    code: 'UG-7K4M-9XWR',
     accountKey: 'key-1',
     paymentIntentId: 'pi_1',
     chargeId: 'ch_1',

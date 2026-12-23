@@ -7,6 +7,7 @@ import { useTicketWalletActions } from '../hooks/useTicketWalletActions';
 import { useUserTicketsAndOrders } from '../hooks/useUserTickets';
 import type { Ticket } from '../types/ticketing';
 import { canTransferTicket } from '../utils/ticketWalletRules';
+import { TicketPassSheet } from './wallet/TicketPassSheet';
 import { TransferTicketForm } from './wallet/TransferTicketForm';
 import { WalletTicketCard } from './wallet/WalletTicketCard';
 
@@ -26,6 +27,7 @@ export function UserTicketsHistoryView() {
   const { tickets, orders, loading, error, reload } = wallet;
   const actions = useTicketWalletActions(wallet);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
+  const [openTicketId, setOpenTicketId] = useState<string | null>(null);
   const now = new Date();
   const upcoming = tickets.filter((ticket) => endsAtOf(ticket) > now.getTime());
   const past = tickets.filter((ticket) => endsAtOf(ticket) <= now.getTime());
@@ -82,20 +84,25 @@ export function UserTicketsHistoryView() {
             <WalletTicketCard
               key={ticket.id}
               ticket={ticket}
-              qr={actions.qrPreview?.ticketId === ticket.id ? actions.qrPreview : undefined}
               canTransfer={canTransferTicket(
                 ticket,
                 orders.find((order) => order.id === ticket.orderId),
                 now
               )}
               busy={actions.busy}
-              onShowQr={() => void actions.showQr(ticket)}
+              onOpen={() => setOpenTicketId(ticket.id)}
               onSwapQr={() => void actions.swapQr(ticket)}
               onTransfer={() => actions.setTransferTicket(ticket)}
             />
           ))}
         </div>
       )}
+
+      <TicketPassSheet
+        ticket={tickets.find((ticket) => ticket.id === openTicketId) ?? null}
+        actions={actions}
+        onClose={() => setOpenTicketId(null)}
+      />
 
       {actions.transferTicket && (
         <TransferTicketForm
