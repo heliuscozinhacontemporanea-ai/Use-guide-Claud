@@ -1129,3 +1129,4 @@ Propostas: `propostas/codigo-da-compra.md` e `propostas/casos-do-atendimento.md`
 * O reembolso por falha do app exige a segunda etapa feita há menos de 1 h, segue as alçadas do atendimento e, acima delas, a aprovação de outra pessoa em até 24 h. O aviso à Operação técnica é obrigatório e sai antes do dinheiro.
 * Atrasos de reembolso (C5) e de repasse (P1) começam no Atendimento 1, que vê a causa e passa para o Financeiro quando for o caso.
 * Na Busca, a consulta só sai ao tocar em buscar ou no Enter, porque a procura por pessoa fica na Auditoria.
+* **Ícones sem fundo (pedido do responsável em 2026-12-23):** ícone que só ilustra não tem fundo nem borda, no app, no painel e no console, porque parecia um botão dentro de outro. Continuam com fundo os botões de verdade (ligar, copiar, favoritar), os avatares com letra ou foto, os sinais sobre foto, os contadores e as marcas de etapa. O texto para o DESIGN.md §6.1 aguarda autorização.
