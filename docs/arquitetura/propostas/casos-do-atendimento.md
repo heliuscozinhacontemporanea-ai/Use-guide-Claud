@@ -1,6 +1,6 @@
 # Casos do atendimento: o que pode ser relatado e como se resolve
 
-> 2026-12-23 · Aprovado pelo responsável no mesmo dia, menos a decisão 5 da §7 (recibo e nota fiscal), que está em aberto. No PR #56, a publicar (D54).
+> 2026-12-23 · Aprovado pelo responsável no mesmo dia, menos a decisão 5 da §7 (recibo e nota fiscal), que está em aberto. Publicado em 2026-12-23, no PR #56 (D54).
 > Usa os papéis, alçadas e prazos já aprovados no console (D44, [`painel-admin.md`](painel-admin.md) §4.6 e §5.1).
 > Telas: [`3-caso-resolvido.png`](codigo-da-compra/3-caso-resolvido.png). Fluxos: [`07`](../fluxogramas/07-atendimento-no-console.md) e [`08`](../fluxogramas/08-ingresso-nao-aparece.md).
 

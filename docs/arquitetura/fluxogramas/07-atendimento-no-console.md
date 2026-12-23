@@ -1,6 +1,6 @@
 # Atendimento, do pedido à solução
 
-PR #56, a publicar (D44 e D54).
+Como é hoje (D44 e D54).
 
 ```mermaid
 flowchart TD

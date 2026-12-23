@@ -1096,7 +1096,7 @@ O responsável aprovou as 6 telas, os textos nos 3 idiomas e as 8 regras de `doc
 
 A página do resultado se atualiza sozinha, e o botão dos ingressos só aparece com o pagamento confirmado (B123).
 
-**Como ficou (PR #56, 2026-12-22):**
+**Como ficou (PR #56, 2026-12-22; publicado em 2026-12-23, a830b9d):**
 * Uma peça só para ingresso e reserva: na volta do banco, na página do anúncio e em Compras, que ganhou "Pagar" também para reservas. A página própria sem login mostra "Entre para ver seu pagamento".
 * A tela pergunta ao servidor em `GET …/payment-status`. A situação vem do que o webhook gravou; o Stripe só é consultado antes de dizer "recusado" ou "nada foi cobrado".
 * A transação ganhou a situação `refund_requested`: devolução aceita pelo Stripe e ainda não concluída.
@@ -1110,7 +1110,7 @@ A página do resultado se atualiza sozinha, e o botão dos ingressos só aparece
 
 ## D54 — Número da compra, atendimento e devolução contestada (aprovada em 2026-12-23)
 
-Propostas: `propostas/codigo-da-compra.md` e `propostas/casos-do-atendimento.md`. O responsável pediu para fazer no PR #56, que já estava aberto.
+Propostas: `propostas/codigo-da-compra.md` e `propostas/casos-do-atendimento.md`. O responsável pediu para fazer no PR #56, que já estava aberto. Publicado em 2026-12-23 com "aprovado, pode publicar" (merge a830b9d), junto da D52.
 
 1. **Modelo aprovado:** as 12 telas, o formato `UG-XXXX-XXXX` (e `AT-XXXX-XXXX` no atendimento) e os textos. O código da porta passa a se chamar **Código de segurança**, com cadeado (B130).
 2. **Casos aprovados:** C1 a C20 e P1 a P10, com a causa automática. "Pedir ajuda" e a busca pelo número passam da fase 3 para a fase 1 do console.

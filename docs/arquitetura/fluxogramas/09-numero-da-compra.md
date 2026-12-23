@@ -1,6 +1,6 @@
 # Número da compra, do sorteio à busca
 
-PR #56, a publicar (B130, D54).
+Como é hoje (B130, D54).
 
 ```mermaid
 flowchart TD

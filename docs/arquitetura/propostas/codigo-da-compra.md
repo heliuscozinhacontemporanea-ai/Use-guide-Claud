@@ -1,6 +1,6 @@
 # Número único da compra (B130, D54)
 
-> 2026-12-22, revista e aprovada em 2026-12-23 (D54) · No PR #56, a publicar.
+> 2026-12-22, revista e aprovada em 2026-12-23 (D54) · Publicado em 2026-12-23, no PR #56.
 > Telas: [`1-app.png`](codigo-da-compra/1-app.png), [`2-parceiro-e-console.png`](codigo-da-compra/2-parceiro-e-console.png) e [`3-caso-resolvido.png`](codigo-da-compra/3-caso-resolvido.png).
 > Casos e soluções: [`casos-do-atendimento.md`](casos-do-atendimento.md). Fluxo: [`09-numero-da-compra.md`](../fluxogramas/09-numero-da-compra.md).
 >

@@ -314,4 +314,4 @@ O item 3 (branch de documentação) também passa a citar o `DESIGN.md`: "só do
 
 ## S20 — §9.6 (número da compra) e §15 (três olhares e fluxogramas)
 
-**Status:** autorizada em 2026-12-23 (D54) e aplicada nas branches de documentação e `claude/agents/useguide`; chega à `main` pelo PR #56. Texto atual, texto proposto e motivo: `propostas/codigo-da-compra.md` §10.
+**Status:** autorizada em 2026-12-23 (D54) e aplicada nas branches de documentação e `claude/agents/useguide`; chegou à `main` em 2026-12-23 pelo PR #56. Texto atual, texto proposto e motivo: `propostas/codigo-da-compra.md` §10.

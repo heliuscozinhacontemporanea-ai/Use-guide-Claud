@@ -1,6 +1,6 @@
 # Compra e pagamento
 
-Como fica com o PR #56 (D52), que ainda espera a publicação.
+Como é hoje (D52, publicado em 2026-12-23).
 
 ```mermaid
 flowchart TD

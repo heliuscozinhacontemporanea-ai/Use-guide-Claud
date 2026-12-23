@@ -1,6 +1,6 @@
 # Transferência de ingresso
 
-PR #56, a publicar (D21, com o prazo e a devolução da D54).
+Como é hoje (D21, com o prazo e a devolução da D54).
 
 ```mermaid
 flowchart TD

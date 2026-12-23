@@ -1,6 +1,6 @@
 # Caso: o ingresso não aparece
 
-PR #56, a publicar (D54). O sistema faz estas perguntas sozinho, no app e no console.
+Como é hoje (D54). O sistema faz estas perguntas sozinho, no app e no console.
 
 ```mermaid
 flowchart TD
