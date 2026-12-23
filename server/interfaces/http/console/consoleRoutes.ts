@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimitByIp } from '../../../infrastructure/http/rateLimitByIp';
 import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { ConsoleAccessController } from './consoleAccessController';
+import { ConsoleCaseController } from './consoleCaseController';
 import { rateLimitByStaff } from './consoleHttp';
 import { ConsoleSelfController } from './consoleSelfController';
 import { ConsoleTeamController } from './consoleTeamController';
@@ -96,6 +97,60 @@ consoleRouter.post(
   requireStaff('group.manage'),
   rateLimitByStaff('console-review', 300, HOUR),
   ConsoleAccessController.keep
+);
+
+// Atendimento (D54). Ver, assumir, devolver à fila e passar adiante dependem da fila de cada papel: quem
+// confere é o serviço, porque a Operação técnica e o Aprovador financeiro não têm `case.claim`.
+consoleRouter.post(
+  '/searches',
+  requireStaff('record.read'),
+  rateLimitByStaff('console-search', 120, HOUR),
+  ConsoleCaseController.search
+);
+consoleRouter.post(
+  '/record-openings',
+  requireStaff('record.read'),
+  rateLimitByStaff('console-record', 120, HOUR),
+  ConsoleCaseController.openRecord
+);
+consoleRouter.get('/cases', requireStaff('ready'), ConsoleCaseController.list);
+consoleRouter.post(
+  '/cases',
+  requireStaff('case.recordContact'),
+  rateLimitByStaff('console-contact', 60, HOUR),
+  ConsoleCaseController.contact
+);
+consoleRouter.get('/cases/:id', requireStaff('ready'), ConsoleCaseController.detail);
+consoleRouter.post('/cases/:id/claim', requireStaff('ready'), ConsoleCaseController.claim);
+consoleRouter.post('/cases/:id/release', requireStaff('ready'), ConsoleCaseController.release);
+consoleRouter.post('/cases/:id/forward', requireStaff('ready'), ConsoleCaseController.forward);
+consoleRouter.post('/cases/:id/replies', requireStaff('case.reply'), ConsoleCaseController.reply);
+consoleRouter.post('/cases/:id/reopen', requireStaff('case.reopen'), ConsoleCaseController.reopen);
+consoleRouter.post(
+  '/cases/:id/return-requests',
+  requireStaff('case.requestInfo'),
+  ConsoleCaseController.askReturn
+);
+consoleRouter.post(
+  '/cases/:id/manual-return',
+  requireStaff('ticket.returnManually'),
+  ConsoleCaseController.returnByTeam
+);
+consoleRouter.post(
+  '/cases/:id/incidents',
+  requireStaff('case.decide'),
+  ConsoleCaseController.reportFailure
+);
+consoleRouter.post(
+  '/cases/:id/fix',
+  requireStaff('incident.manage'),
+  ConsoleCaseController.fixIncident
+);
+consoleRouter.post(
+  '/cases/:id/app-failure-refunds',
+  requireStaff('refund.decide'),
+  rateLimitByStaff('console-refund', 60, HOUR),
+  ConsoleCaseController.refundAppFailure
 );
 
 consoleRouter.get('/audit', requireStaff('audit.read.own'), ConsoleTeamController.audit);

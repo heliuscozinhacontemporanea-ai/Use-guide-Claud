@@ -13,12 +13,12 @@ import {
   type StaffActionMode,
   staffActionFailure,
 } from '../../utils/staffActionLink';
-import { StaffFormError } from '../fields/StaffFormError';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
 import { StaffPasswordRules } from '../fields/StaffPasswordRules';
 import { StaffConsoleMark } from '../layout/StaffConsoleMark';
 import { StaffEmail } from '../layout/StaffEmail';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 const FORM_ID = 'staff-new-password-form';
 const MODE: StaffActionMode = 'resetPassword';
@@ -66,7 +66,7 @@ export function StaffNewPasswordPage({
   }, clearError);
 
   return (
-    <StaffPage
+    <ConsoleScreen
       navBar={false}
       footer={
         <button
@@ -102,7 +102,7 @@ export function StaffNewPasswordPage({
         />
       </form>
       <StaffPasswordRules password={password} workEmail={email} />
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

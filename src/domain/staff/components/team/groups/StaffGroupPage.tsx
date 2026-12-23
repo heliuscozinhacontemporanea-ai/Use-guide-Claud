@@ -15,9 +15,9 @@ import type { ConsoleMe, StaffGroupView } from '../../../types/staffConsole';
 import { staffCan, staffManagesAllGroups } from '../../../utils/staffCan';
 import { formatStaffShortDate } from '../../../utils/staffDates';
 import { staffDestinationsText, staffLocalesText, staffMemberName } from '../../../utils/staffText';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
-import { StaffSection } from '../../layout/StaffSection';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
+import { ConsoleSection } from '../../../../../ui/console/ConsoleSection';
 import { StaffPeopleTable } from '../people/StaffPeopleTable';
 import { staffConsolePages } from '../staffConsolePages';
 import { groupMembers, ownerGapText, ownerRoleName } from './staffGroupFacts';
@@ -32,7 +32,7 @@ export function StaffGroupPage({ me, groupId }: { me: ConsoleMe; groupId: string
   const group = groups.data?.find((item) => item.id === groupId);
   if (group) return <GroupDetail me={me} group={group} />;
   return (
-    <StaffPage>
+    <ConsoleScreen>
       {groups.loading ? (
         <ListLoading label={t('common.loading')} />
       ) : (
@@ -43,7 +43,7 @@ export function StaffGroupPage({ me, groupId }: { me: ConsoleMe; groupId: string
           onRetry={groups.retry}
         />
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }
 
@@ -192,7 +192,7 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
   );
 
   return (
-    <StaffPage wide footer={wide ? undefined : actions}>
+    <ConsoleScreen wide footer={wide ? undefined : actions}>
       <h2 className="font-display text-heading font-bold text-ink break-words">{group.name}</h2>
       {gap ? (
         <>
@@ -200,10 +200,10 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
             <StatusText tone="warn">{t('groups.noOwner')}</StatusText>
           </p>
           <div className="mt-3">
-            <StaffNote tone="warn" icon={TriangleAlert}>
+            <ConsoleNote tone="warn" icon={TriangleAlert}>
               {ownerGapText(gap, nameOf(group.ownerUid), t, locale)}{' '}
               {t(canChoose ? 'group.gapRule' : 'group.gapRuleViewer')}
-            </StaffNote>
+            </ConsoleNote>
           </div>
         </>
       ) : (
@@ -214,14 +214,14 @@ function GroupDetail({ me, group }: { me: ConsoleMe; group: StaffGroupView }) {
         </p>
       )}
       <div className="lg:mt-2 lg:grid lg:grid-cols-[340px_1fr] lg:gap-8">
-        <StaffSection title={t('group.roleSection')} className="lg:mt-4">
+        <ConsoleSection title={t('group.roleSection')} className="lg:mt-4">
           {facts}
           {wide && actions}
-        </StaffSection>
-        <StaffSection title={t('group.people', { count: people.length })} className="lg:mt-4">
+        </ConsoleSection>
+        <ConsoleSection title={t('group.people', { count: people.length })} className="lg:mt-4">
           {peopleList()}
-        </StaffSection>
+        </ConsoleSection>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

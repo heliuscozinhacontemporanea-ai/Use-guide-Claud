@@ -25,6 +25,9 @@ export function notificationPath(link: NotificationLink | null | undefined): str
   if (!link) return '/';
   const fixed = FIXED_PATHS[link.screen];
   if (fixed) return fixed;
+  if (link.screen === 'support_case') {
+    return `/?${new URLSearchParams({ menu: 'support-cases', ...(link.id ? { sub: link.id } : {}) })}`;
+  }
   const query = new URLSearchParams({ partner: '1' });
   if (link.screen === 'partner_offer_bookings') {
     if (link.id) query.set('offer', link.id);

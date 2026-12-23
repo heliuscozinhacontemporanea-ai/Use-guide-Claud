@@ -7,7 +7,6 @@ export const bookingsFr: BookingsTranslation = {
       'Ouvre WhatsApp avec un message prêt indiquant le numéro d’achat. Disponible jusqu’à la fin de la prestation.',
     buyerHint:
       'Message prêt avec le numéro d’achat, pour prévenir d’un changement de lieu, d’un retard ou de la météo. C’est enregistré et disparaît après la prestation.',
-    bookingRef: 'Numéro d’achat',
     situation: 'Statut',
     paid: 'Payé',
     buyerButton: 'WhatsApp du client',
@@ -63,6 +62,9 @@ export const bookingsFr: BookingsTranslation = {
       bookingTitle: 'Ma réservation',
       notFound: "Nous n'avons pas trouvé cette réservation. Elle a peut-être été annulée.",
       whenLabel: 'Quand',
+      pickupLabel: 'Retrait',
+      returnLabel: 'Retour',
+      totalLabel: 'Total payé',
       bookingLabel: 'Réservation',
       meetingLabel: 'Point de rendez-vous',
       today: 'aujourd’hui',

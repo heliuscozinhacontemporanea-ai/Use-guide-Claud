@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import type { TicketWalletActions } from '../../hooks/useTicketWalletActions';
@@ -20,16 +20,27 @@ const TICKET = {
   },
 } as Ticket;
 
-function setup(ticket: Ticket, actions: Partial<TicketWalletActions> = {}) {
+function setup(ticket: Ticket, actions: Partial<TicketWalletActions> = {}, canTransfer = false) {
   const showQr = vi.fn();
+  const setTransferTicket = vi.fn();
   render(
     <TicketPassSheet
       ticket={ticket}
-      actions={{ busy: false, feedback: null, qrPreview: null, showQr, ...actions } as never}
+      actions={
+        {
+          busy: false,
+          feedback: null,
+          qrPreview: null,
+          showQr,
+          setTransferTicket,
+          ...actions,
+        } as never
+      }
+      canTransfer={canTransfer}
       onClose={vi.fn()}
     />
   );
-  return { showQr };
+  return { showQr, setTransferTicket };
 }
 
 const qrPreview = {
@@ -71,5 +82,21 @@ describe('TicketPassSheet (D54)', () => {
     const { showQr } = setup({ ...TICKET, status: 'checked_in' } as Ticket);
     expect(showQr).not.toHaveBeenCalled();
     expect(screen.getByText(i18n.t('ticketWallet.ticketStatus.checked_in'))).toBeTruthy();
+  });
+
+  it('oferece transferir só dentro do prazo', () => {
+    const { setTransferTicket } = setup(TICKET, { qrPreview }, true);
+    fireEvent.click(screen.getByRole('button', { name: 'Transferir' }));
+    expect(setTransferTicket).toHaveBeenCalledWith(TICKET);
+  });
+
+  it('depois de transferido, a página diz para quem foi, sem QR Code', () => {
+    const { showQr } = setup(
+      { ...TICKET, status: 'transferred' },
+      { feedback: { type: 'success', message: 'Ingresso enviado para @rafa.c.' } }
+    );
+    expect(screen.getByText('Ingresso enviado para @rafa.c.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Transferir' })).toBeNull();
+    expect(showQr).not.toHaveBeenCalled();
   });
 });

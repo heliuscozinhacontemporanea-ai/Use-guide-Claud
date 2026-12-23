@@ -18,6 +18,7 @@ export const STAFF_PERMISSIONS = [
   'record.reveal',
   'record.readAccessLog',
   'refund.decide',
+  'ticket.returnManually',
   'refund.retry',
   'debt.forgive',
   'penalty.waive',

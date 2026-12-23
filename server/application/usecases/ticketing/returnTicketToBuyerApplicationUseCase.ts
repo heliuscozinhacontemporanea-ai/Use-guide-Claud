@@ -1,3 +1,4 @@
+import { recordTicketReturnedUseCase } from '../../../domain/casework';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import { type TicketingActorContext, transferTicketUseCase } from '../../../domain/ticketing';
 
@@ -7,6 +8,8 @@ export async function returnTicketToBuyerApplicationUseCase(
   ticketId: string
 ): Promise<{ ticketId: string }> {
   const { newTicket } = await transferTicketUseCase(actor, { ticketId, returnToBuyer: true });
+  // Havia um pedido da equipe por este ingresso: o caso termina junto (D54).
+  await recordTicketReturnedUseCase(ticketId).catch(() => null);
   // Aviso não pode desfazer a devolução já gravada.
   await createNotificationUseCase({
     recipientUid: newTicket.ownerUserId,

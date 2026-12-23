@@ -22,7 +22,7 @@ import {
 } from '../../utils/staffDates';
 import { staffMemberName } from '../../utils/staffText';
 import { StaffNavRow } from '../layout/StaffNavRow';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { openStaffConsolePage, staffConsolePages } from '../team/staffConsolePages';
 
 /** "Atendimento 1 · Atendimento 2 até 31 de mar.": só o acesso temporário mostra o fim (D45). */
@@ -77,7 +77,7 @@ export function StaffAccountPage({ me }: { me: ConsoleMe }) {
   };
 
   return (
-    <StaffPage>
+    <ConsoleScreen>
       <div className="flex items-center gap-3">
         <LetterAvatar name={me.member.displayName} size="lg" />
         <div className="min-w-0">
@@ -149,6 +149,6 @@ export function StaffAccountPage({ me }: { me: ConsoleMe }) {
         <LogOut size={18} aria-hidden="true" />
         {t('account.signOut')}
       </button>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

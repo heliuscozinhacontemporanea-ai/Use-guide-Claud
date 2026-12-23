@@ -4,6 +4,8 @@ export type { UsernameOwner } from './ports/usernamePort';
 export type { UsernameProfile } from './services/usernameService';
 export { claimUsernameUseCase } from './usecases/claimUsernameUseCase';
 export { deleteUserAccountUseCase } from './usecases/deleteUserAccountUseCase';
+export type { ExactUserQuery } from './ports/userPort';
+export { findUserUidsByExactUseCase } from './usecases/findUserUidsByExactUseCase';
 export { findUserByUsernameUseCase } from './usecases/findUserByUsernameUseCase';
 export {
   getUserAuthorizationSnapshotUseCase,

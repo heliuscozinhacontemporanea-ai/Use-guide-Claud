@@ -44,9 +44,9 @@ export function ConsoleToolHeader({
   description: string;
 }) {
   return (
-    <header className="flex items-center gap-3">
+    <header className="flex flex-wrap items-center gap-3">
       <BrandIcon icon={icon} />
-      <div className="min-w-0">
+      <div className="min-w-0 grow basis-40">
         <h1 className="font-display text-display font-bold tracking-tight text-ink break-words">
           {title}
         </h1>

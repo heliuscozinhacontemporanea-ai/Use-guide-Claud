@@ -1,0 +1,36 @@
+/** Motivos de lista fechada (AGENTS.md §7.10 A09); a tela traduz pelo código. */
+export const CASE_FORWARD_REASONS = [
+  'above_limit',
+  'parties_disagree',
+  'fraud_suspected',
+  'money',
+  'legal',
+  'no_return',
+  'other',
+] as const;
+export type CaseForwardReason = (typeof CASE_FORWARD_REASONS)[number];
+
+export const RETURN_REQUEST_REASONS = ['wrong_person', 'not_recognized', 'other'] as const;
+export type ReturnRequestReason = (typeof RETURN_REQUEST_REASONS)[number];
+
+export const MANUAL_RETURN_REASONS = [
+  'no_answer',
+  'answer_without_ground',
+  'account_taken',
+] as const;
+export type ManualReturnReason = (typeof MANUAL_RETURN_REASONS)[number];
+
+export const APP_FAILURE_REASONS = [
+  'ticket_not_issued',
+  'ticket_wrong_data',
+  'app_unavailable',
+  'other',
+] as const;
+export type AppFailureReason = (typeof APP_FAILURE_REASONS)[number];
+
+export const CASE_REOPEN_REASONS = ['new_information', 'wrong_decision', 'requested'] as const;
+export type CaseReopenReason = (typeof CASE_REOPEN_REASONS)[number];
+
+/** Por onde a pessoa falou quando a equipe registrou o contato. */
+export const CASE_CONTACT_CHANNELS = ['whatsapp', 'email', 'phone'] as const;
+export type CaseContactChannel = (typeof CASE_CONTACT_CHANNELS)[number];

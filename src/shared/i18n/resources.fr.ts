@@ -40,6 +40,7 @@ import type { TranslationResource } from './resources';
 import { reviewReportsFr } from './reviewReportsResources.fr';
 import { reviewsUiFr } from './reviewsUiResources.fr';
 import { saleClaimsFr } from './saleClaimsResources.fr';
+import { supportCasesFr } from './supportCasesResources.fr';
 import { salesPolicyFr } from './salesPolicyResources.fr';
 import { serviceProofFr } from './serviceProofResources.fr';
 import { ticketCheckoutFr } from './ticketCheckoutResources.fr';
@@ -63,6 +64,7 @@ export const fr: TranslationResource = {
   paymentAccounts: paymentAccountsFr,
   receivables: receivablesFr,
   saleClaims: saleClaimsFr,
+  supportCases: supportCasesFr,
   purchases: purchasesFr,
   purchaseOutcome: purchaseOutcomeFr,
   profile: profileFr,

@@ -362,6 +362,38 @@ describe('serviços de ticketing', () => {
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_1');
   });
 
+  it('a carteira diz até quando cada ingresso pode ser transferido (D54)', async () => {
+    const ticket = (id: string, over: object = {}) => ({
+      id,
+      occurrenceId: 'occ_1',
+      status: 'issued',
+      eventSnapshot: { startsAt: '2026-12-20T20:00:00.000Z' },
+      ...over,
+    });
+    vi.mocked(mockPort.listTicketsByOwnerUserId).mockResolvedValueOnce([
+      ticket('t1'),
+      ticket('t2'),
+      ticket('used', { status: 'checked_in' }),
+      ticket('past', {
+        occurrenceId: 'occ_0',
+        eventSnapshot: { startsAt: '2026-11-20T20:00:00.000Z' },
+      }),
+    ] as never);
+    vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValue({
+      startsAt: '2026-12-20T20:00:00.000Z',
+      salesEndsAt: '2026-12-20T19:00:00.000Z',
+    } as never);
+    const wallet = await services.orders.listUserTickets({ uid: 'buyer' } as never);
+    expect(wallet.map((item) => [item.id, item.transferUntil])).toEqual([
+      ['t1', '2026-12-20T19:00:00.000Z'],
+      ['t2', '2026-12-20T19:00:00.000Z'],
+      ['used', null],
+      ['past', null],
+    ]);
+    // Uma leitura por data, e nenhuma para o que já passou.
+    expect(getEventOccurrenceByIdUseCase).toHaveBeenCalledTimes(1);
+  });
+
   it('pedido que expira sem pagar devolve o uso do cupom', async () => {
     vi.mocked(mockPort.listExpiredPendingOrders).mockResolvedValue([{ id: 'o1' } as never]);
     vi.mocked(mockPort.expireOrderAndReleaseInventoryAtomic).mockResolvedValue({
@@ -715,5 +747,49 @@ describe('serviços de ticketing', () => {
         { ticketId: 'tkt_own', returnToBuyer: true }
       )
     ).rejects.toMatchObject({ code: 'TRANSFER_NOT_RECEIVED' });
+  });
+
+  it('devolução pedida pela equipe (D54): vale até o evento começar, mesmo com a transferência fechada', async () => {
+    const received = {
+      id: 'tkt_recv',
+      orderId: 'ord_1',
+      eventListingId: 'evt_1',
+      occurrenceId: 'occ_1',
+      ownerUserId: 'user_to',
+      holderName: 'User To',
+      status: 'issued',
+    };
+    vi.mocked(mockPort.getTicketById).mockResolvedValue(received as never);
+    vi.mocked(mockPort.getOrderById).mockResolvedValue({
+      id: 'ord_1',
+      buyerId: 'user_buyer',
+      buyerSnapshot: { name: 'Buyer' },
+      salesPolicySnapshot: { allowTicketTransfer: false },
+    } as never);
+    vi.mocked(mockPort.transferTicketAtomic).mockResolvedValue({
+      oldTicket: { ...received, status: 'transferred' },
+      newTicket: { ...received, id: 'tkt_back', ownerUserId: 'user_buyer' },
+    } as never);
+    const occurrence = (startsInMs: number) =>
+      vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValueOnce({
+        id: 'occ_1',
+        status: 'scheduled',
+        startsAt: new Date(Date.now() + startsInMs).toISOString(),
+      } as never);
+    const ask = { ticketId: 'tkt_recv', actorUid: 'user_to', actorType: 'user' as const };
+
+    occurrence(10 * 60_000);
+    await expect(services.holders.returnRequestedTicket(ask)).resolves.toMatchObject({
+      newTicket: { ownerUserId: 'user_buyer' },
+      previousOwnerUid: 'user_to',
+    });
+    // Ingresso que não é de quem pede responde como se não existisse.
+    await expect(
+      services.holders.returnRequestedTicket({ ...ask, actorUid: 'user_x' })
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    occurrence(-60_000);
+    await expect(services.holders.returnRequestedTicket(ask)).rejects.toMatchObject({
+      code: 'TRANSFER_EVENT_CLOSED',
+    });
   });
 });

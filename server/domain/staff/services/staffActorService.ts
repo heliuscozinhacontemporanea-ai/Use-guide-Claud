@@ -1,13 +1,22 @@
 import { StaffError } from '../errors/staffError';
 import type { StaffStorePort } from '../ports/staffStorePort';
 import type { StaffPermission } from '../types/staffPermissions';
+import type { StaffRoleId } from '../types/staffRoles';
 import type { StaffSessionClaims, StaffStage } from '../types/staffSession';
 import type { StaffActor } from '../types/staffTypes';
-import { isStaffMemberReady, staffPermissionsOf } from '../utils/staffAccess';
+import {
+  isStaffMemberReady,
+  memberHoldsRole,
+  staffPermissionsOf,
+  staffRoleIdsOf,
+} from '../utils/staffAccess';
 import { type StaffClock, systemClock } from './staffClock';
 
 /** Aprovar sozinho pede a segunda etapa feita há no máximo 5 minutos (§7.11). */
 export const STAFF_STEP_UP_SECONDS = 300;
+/** Decisão de dinheiro pede a segunda etapa de novo quando a entrada tem mais de 1 h (§7.10, A07). */
+export const STAFF_MONEY_STEP_UP_SECONDS = 3_600;
+const ROLE_SCAN = 20;
 
 /** Monta quem está agindo a partir do token e do documento da pessoa (D44, `requireStaff`). */
 export class StaffActorService {
@@ -40,11 +49,29 @@ export class StaffActorService {
     }
     const nowSeconds = Math.floor(now.getTime() / 1000);
     const age = nowSeconds - claims.authTime;
+    const within = (seconds: number) => claims.secondFactor && age >= 0 && age <= seconds;
     return {
       member,
       permissions,
-      recentSecondFactor: claims.secondFactor && age >= 0 && age <= STAFF_STEP_UP_SECONDS,
+      roleIds: staffRoleIdsOf(member, now),
+      recentSecondFactor: within(STAFF_STEP_UP_SECONDS),
+      secondFactorForMoney: within(STAFF_MONEY_STEP_UP_SECONDS),
     };
+  }
+
+  /**
+   * Outra pessoa ativa tem o papel agora? Enquanto só uma tiver, ela aprova a própria proposta com nova
+   * segunda etapa (§7.11).
+   */
+  async hasOtherInRole(roleId: StaffRoleId, exceptUids: readonly string[]): Promise<boolean> {
+    const now = this.now();
+    const [owners, holders] = await Promise.all([
+      this.store.listActiveOwners(ROLE_SCAN),
+      this.store.listActiveMembersWithRole(roleId, ROLE_SCAN),
+    ]);
+    return [...owners, ...holders].some(
+      (member) => !exceptUids.includes(member.uid) && memberHoldsRole(member, roleId, now)
+    );
   }
 }
 

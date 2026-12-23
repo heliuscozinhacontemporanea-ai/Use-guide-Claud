@@ -150,6 +150,10 @@ service cloud.firestore {
     match /publicCodes/{code} {
       allow read, write: if false;
     }
+    // Atendimentos e a conversa de cada um (D54): o app e o console leem pela API.
+    match /cases/{document=**} {
+      allow read, write: if false;
+    }
     match /stripeWebhookEvents/{eventId} {
       allow read, write: if false;
     }

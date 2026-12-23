@@ -7,8 +7,8 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls
 import { completeStaffOnboardingStepUseCase } from '../../application/usecases/completeStaffOnboardingStepUseCase';
 import { useStaffSession } from '../../context/StaffSessionContext';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffReadingPart } from './StaffReadingPart';
 
 /** EN4b: a LGPD para a equipe em partes; a última grava a conclusão da versão vigente. */
@@ -46,7 +46,7 @@ export function StaffLgpdPage({ me, onDone }: { me: ConsoleMe; onDone: () => voi
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <div className="flex gap-2">
           {index > 0 && (
@@ -91,7 +91,7 @@ export function StaffLgpdPage({ me, onDone }: { me: ConsoleMe; onDone: () => voi
           headingRef={heading}
         />
       )}
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

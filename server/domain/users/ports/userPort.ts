@@ -10,9 +10,16 @@ export interface UserProfileUpdate {
   useTerms?: TermsAcceptance;
 }
 
+export type ExactUserQuery =
+  | { by: 'email'; value: string }
+  | { by: 'phone'; value: string }
+  | { by: 'name'; firstName: string; lastName: string };
+
 export interface UserPort {
   getUserProfile(uid: string): Promise<UserProfileDto | null>;
   getUserProfilesBatch(uids: string[]): Promise<Record<string, UserProfileDto>>;
+  /** Contas com exatamente este e-mail, telefone (E.164) ou nome e sobrenome (busca do console). */
+  findUidsByExact(query: ExactUserQuery, limit: number): Promise<string[]>;
   updateUserProfile(uid: string, data: UserProfileUpdate): Promise<UserProfileDto>;
   updateUserPreferences(uid: string, data: UpdateUserPreferencesInput): Promise<void>;
   uploadUserPhoto(uid: string, image: Buffer, contentType: string): Promise<string>;

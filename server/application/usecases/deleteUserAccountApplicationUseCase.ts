@@ -1,4 +1,5 @@
 import { anonymizeBuyerBookingsUseCase, archiveOffersByOwnerUseCase } from '../../domain/bookings';
+import { eraseCasePersonUseCase } from '../../domain/casework';
 import { deleteResourcesByOwnerUseCase } from '../../domain/guide';
 import { deleteUserNotificationsUseCase } from '../../domain/notifications';
 import {
@@ -43,6 +44,8 @@ export interface UserDeletionCoordinatorDependencies {
   anonymizeBuyerBookings?: (uid: string) => Promise<void>;
   /** Pedidos, ingressos, transferências e lista de espera: sai nome e e-mail, fica o registro (§7.5). */
   anonymizeTicketing?: (uid: string) => Promise<void>;
+  /** Conversas com o atendimento: apagadas; o caso fica sem a pessoa (D54, §7.5). */
+  eraseSupportCases?: (uid: string) => Promise<void>;
   /** Avisos e escolhas de notificação (D25, §7.5). */
   deleteNotifications?: (uid: string) => Promise<void>;
   /** O @ fica reservado por 14 dias e depois é liberado (D21). */
@@ -78,6 +81,9 @@ export async function deleteUserAccountApplicationUseCase(
       // A equipe da portaria guarda @ e nome públicos de quem foi convidado (C1).
       await anonymizeGateStaffUseCase(id);
     },
+    eraseSupportCases: async (id) => {
+      await eraseCasePersonUseCase(id);
+    },
     deleteNotifications: (id) => deleteUserNotificationsUseCase(id),
     releaseUsernames: (id) => releaseUsernamesUseCase(id),
     deleteUserAccount: (id) => deleteUserAccountUseCase(id),
@@ -112,6 +118,9 @@ export async function deleteUserAccountApplicationUseCase(
   }
   if (deps.anonymizeTicketing) {
     await deps.anonymizeTicketing(uid);
+  }
+  if (deps.eraseSupportCases) {
+    await deps.eraseSupportCases(uid);
   }
   if (deps.deleteNotifications) {
     await deps.deleteNotifications(uid);

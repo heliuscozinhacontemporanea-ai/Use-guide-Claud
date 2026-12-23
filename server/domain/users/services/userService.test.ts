@@ -16,6 +16,7 @@ describe('UserService', () => {
     userPortMock = {
       getUserProfile: vi.fn(),
       getUserProfilesBatch: vi.fn(),
+      findUidsByExact: vi.fn(),
       updateUserProfile: vi.fn(),
       updateUserPreferences: vi.fn(),
       uploadUserPhoto: vi.fn(),

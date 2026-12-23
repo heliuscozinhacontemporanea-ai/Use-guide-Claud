@@ -1,7 +1,8 @@
-import { Lock } from 'lucide-react';
+import { Lock, Send } from 'lucide-react';
 import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDate } from '../../../../shared/utils/businessDateTime';
+import { cn } from '../../../../shared/utils/cn';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
 import { PLATFORM_TIME_ZONE } from '../../../../shared/utils/timeZones';
@@ -10,6 +11,7 @@ import { KeyValueList } from '../../../../ui/components/KeyValueList';
 import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import { Skeleton } from '../../../../ui/components/Skeleton';
 import { StatusText } from '../../../../ui/components/StatusText';
+import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import type { TicketWalletActions } from '../../hooks/useTicketWalletActions';
 import type { Ticket } from '../../types/ticketing';
 import { TICKET_CODE_PREFIX } from '../../utils/ticketCode';
@@ -17,11 +19,13 @@ import { TICKET_CODE_PREFIX } from '../../utils/ticketCode';
 interface TicketPassSheetProps {
   ticket: Ticket | null;
   actions: TicketWalletActions;
+  /** Dentro do prazo e das regras do evento; o backend confere de novo. */
+  canTransfer: boolean;
   onClose: () => void;
 }
 
-/** Página de um ingresso (D54): número, QR Code, Código de segurança, nome e data. */
-export function TicketPassSheet({ ticket, actions, onClose }: TicketPassSheetProps) {
+/** Página de um ingresso (D54): número, QR Code, Código de segurança, nome, data e transferir. */
+export function TicketPassSheet({ ticket, actions, canTransfer, onClose }: TicketPassSheetProps) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -32,12 +36,18 @@ export function TicketPassSheet({ ticket, actions, onClose }: TicketPassSheetPro
       }}
       title={t('ticketWallet.pass.title')}
     >
-      {ticket && <TicketPass key={ticket.id} ticket={ticket} actions={actions} />}
+      {ticket && (
+        <TicketPass key={ticket.id} ticket={ticket} actions={actions} canTransfer={canTransfer} />
+      )}
     </Dialog>
   );
 }
 
-function TicketPass({ ticket, actions }: { ticket: Ticket; actions: TicketWalletActions }) {
+function TicketPass({
+  ticket,
+  actions,
+  canTransfer,
+}: Omit<TicketPassSheetProps, 'ticket' | 'onClose'> & { ticket: Ticket }) {
   const { t, i18n } = useTranslation();
   const usable = ticket.status === 'issued';
   const loadQr = useEffectEvent(() => void actions.showQr(ticket));
@@ -76,9 +86,13 @@ function TicketPass({ ticket, actions }: { ticket: Ticket; actions: TicketWallet
       </header>
 
       {!usable && (
-        <StatusText tone={ticket.status === 'checked_in' ? 'success' : 'muted'}>
-          {t(`ticketWallet.ticketStatus.${ticket.status}`)}
-        </StatusText>
+        <p role="status">
+          <StatusText tone={ticket.status === 'checked_in' ? 'success' : 'muted'}>
+            {ticket.status === 'transferred' && actions.feedback?.type === 'success'
+              ? actions.feedback.message
+              : t(`ticketWallet.ticketStatus.${ticket.status}`)}
+          </StatusText>
+        </p>
       )}
 
       {usable && (
@@ -140,6 +154,20 @@ function TicketPass({ ticket, actions }: { ticket: Ticket; actions: TicketWallet
             : []),
         ]}
       />
+
+      {canTransfer && (
+        <button
+          type="button"
+          onClick={() => actions.setTransferTicket(ticket)}
+          className={cn(
+            BUTTON_SECONDARY,
+            'w-full min-h-12 inline-flex items-center justify-center gap-2'
+          )}
+        >
+          <Send size={18} aria-hidden="true" />
+          {t(ticket.receivedFrom ? 'ticketWallet.actions.return' : 'ticketWallet.actions.transfer')}
+        </button>
+      )}
     </div>
   );
 }

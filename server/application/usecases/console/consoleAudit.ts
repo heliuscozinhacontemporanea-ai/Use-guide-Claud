@@ -1,4 +1,9 @@
-import { type AuditFlag, recordAuditEntryUseCase } from '../../../domain/audit';
+import {
+  type AuditArea,
+  type AuditFlag,
+  type AuditRetention,
+  recordAuditEntryUseCase,
+} from '../../../domain/audit';
 import {
   type GroupHandedOver,
   STAFF_SYSTEM_UID,
@@ -13,16 +18,33 @@ export interface ConsoleAuditInput {
   actor: StaffMember | typeof STAFF_SYSTEM_UID;
   /** Código estável, ex.: `staff.grant.approve`. */
   action: string;
-  target: { type: 'staffMember' | 'staffInvite' | 'staffGroup' | 'staffGrant'; id: string };
+  /**
+   * Equipe e acesso pelo id; atendimento e compra pelo número mostrado às pessoas (§9.6), que é como a
+   * Auditoria os escreve.
+   */
+  target: {
+    type:
+      | 'staffMember'
+      | 'staffInvite'
+      | 'staffGroup'
+      | 'staffGrant'
+      | 'case'
+      | 'purchase'
+      | 'search';
+    id: string;
+  };
+  /** Sem área, é Acesso. */
+  area?: AuditArea;
+  /** Leitura de ficha fica 1 ano; sem isto, a entrada é de decisão e fica 5 (§7.5). */
+  retention?: AuditRetention;
   reason?: string;
   note?: string;
   flags?: AuditFlag[];
 }
 
 /**
- * Registro da ação na Auditoria, área Acesso (fase 0 da D44), depois da ação, com o de onde da
- * requisição (IP, sessão e aparelho). Se a gravação falhar, a ação continua valendo e o erro vai para o
- * Error Reporting.
+ * Registro da ação na Auditoria, depois da ação, com o de onde da requisição (IP, sessão e aparelho).
+ * Se a gravação falhar, a ação continua valendo e o erro vai para o Error Reporting.
  */
 export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void> {
   const actor =
@@ -40,14 +62,14 @@ export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void
     await recordAuditEntryUseCase({
       actor,
       action: input.action,
-      area: 'access',
+      area: input.area ?? 'access',
       target: input.target,
       ...(input.reason ? { reason: input.reason } : {}),
       ...(input.note ? { note: input.note } : {}),
       ...(input.flags?.length ? { flags: input.flags } : {}),
       ...(requestId ? { requestId } : {}),
       ...(origin ? { origin } : {}),
-      retention: 'decision',
+      retention: input.retention ?? 'decision',
     });
   } catch (error) {
     console.error(

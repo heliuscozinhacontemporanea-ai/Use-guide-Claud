@@ -6,7 +6,7 @@ import { ScreenFallback } from '../../../../ui/lazy/DelayedFallback';
 import { lazyNamed } from '../../../../ui/lazy/lazyNamed';
 import { prefetchChunk } from '../../../../ui/lazy/loadChunk';
 import type { ConsoleMe } from '../../types/staffConsole';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import {
   type StaffConsolePage,
   type StaffConsoleStackActions,
@@ -94,9 +94,9 @@ export function useStaffConsoleStack(
       render: () => (
         <Suspense
           fallback={
-            <StaffPage>
+            <ConsoleScreen>
               <ScreenFallback className="pt-2" />
-            </StaffPage>
+            </ConsoleScreen>
           }
         >
           <StaffConsolePageView page={page} me={me} actions={actions} />

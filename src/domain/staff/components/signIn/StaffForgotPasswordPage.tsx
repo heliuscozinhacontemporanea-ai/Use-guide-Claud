@@ -14,9 +14,9 @@ import {
   staffForgotPasswordSchema,
 } from '../../schemas/staffAccessSchemas';
 import { StaffField } from '../fields/StaffField';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 const FORM_ID = 'staff-forgot-form';
 
@@ -44,7 +44,7 @@ export function StaffForgotPasswordPage({ onDone }: { onDone: () => void }) {
   }, clearError);
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="submit"
@@ -80,10 +80,10 @@ export function StaffForgotPasswordPage({ onDone }: { onDone: () => void }) {
           enterKeyHint="send"
         />
       </form>
-      <StaffFormError code={error} />
+      <ConsoleFormError code={error} />
       <div className="mt-4">
-        <StaffNote icon={CircleExclamationPoint}>{t('forgot.note')}</StaffNote>
+        <ConsoleNote icon={CircleExclamationPoint}>{t('forgot.note')}</ConsoleNote>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

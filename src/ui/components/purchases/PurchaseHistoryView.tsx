@@ -103,14 +103,16 @@ function PurchaseRow({ entry, onOpen }: { entry: PurchaseEntry; onOpen: () => vo
       <button
         type="button"
         onClick={onOpen}
-        className="w-full px-4 py-3.5 flex gap-3 text-left hover:bg-ink/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        className="w-full px-4 py-3.5 flex flex-wrap gap-3 text-left hover:bg-ink/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         <span className="w-10 h-10 shrink-0 rounded-control bg-accent-soft text-accent flex items-center justify-center">
           {entry.icon}
         </span>
-        <span className="flex-1 min-w-0">
-          <span className="flex items-start justify-between gap-3">
-            <span className="text-body font-semibold text-ink break-words">{entry.title}</span>
+        <span className="grow basis-40 min-w-0">
+          <span className="flex flex-wrap items-start justify-between gap-x-3">
+            <span className="grow basis-28 min-w-0 text-body font-semibold text-ink break-words">
+              {entry.title}
+            </span>
             <span
               className={cn(
                 'text-control font-semibold tabular-nums shrink-0',
@@ -125,7 +127,7 @@ function PurchaseRow({ entry, onOpen }: { entry: PurchaseEntry; onOpen: () => vo
             {formatBusinessDateTime(entry.purchasedAt, i18n.language)}
           </span>
           <span className="block text-meta text-ink-muted">{entry.serviceLine}</span>
-          <span className="mt-1 flex items-center justify-between gap-3">
+          <span className="mt-1 flex flex-wrap items-center justify-between gap-3">
             <StatusText tone={entry.status.tone}>{entry.status.text}</StatusText>
             {!entry.quickAction && (
               <ChevronRight size={20} className="text-ink-subtle shrink-0" aria-hidden="true" />

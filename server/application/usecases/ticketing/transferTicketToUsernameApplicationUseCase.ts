@@ -1,3 +1,4 @@
+import { recordTicketTransferredUseCase } from '../../../domain/casework';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import { type TicketingActorContext, transferTicketUseCase } from '../../../domain/ticketing';
 import { getUserProfileUseCase, resolveUsernameOwnerUseCase } from '../../../domain/users';
@@ -41,7 +42,13 @@ export async function transferTicketToUsernameApplicationUseCase(
     recipientName: recipient.displayName ?? recipient.username,
     receivedFrom: { username: sender?.username ?? null, displayName: senderName || null },
   });
-  // Aviso não pode desfazer a transferência já gravada.
+  // Nem o histórico do atendimento nem o aviso podem desfazer a transferência já gravada.
+  await recordTicketTransferredUseCase({
+    orderId: newTicket.orderId,
+    position: newTicket.position,
+    toUid: recipient.uid,
+    username: recipient.username,
+  }).catch(() => undefined);
   await createNotificationUseCase({
     recipientUid: recipient.uid,
     type: 'ticket_received',

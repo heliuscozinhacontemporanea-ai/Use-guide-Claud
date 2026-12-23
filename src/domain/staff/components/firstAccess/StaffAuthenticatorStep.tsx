@@ -22,8 +22,8 @@ import {
 } from '../../schemas/staffAccessSchemas';
 import type { AuthenticatorSetup } from '../../types/staffSession';
 import { StaffField } from '../fields/StaffField';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffAuthenticatorTotpSetup } from './StaffAuthenticatorTotpSetup';
 import { StaffStepCaption } from './StaffStepCaption';
 
@@ -112,7 +112,7 @@ export function StaffAuthenticatorStep() {
   const canActivate = setup !== null && (!sms || smsSent);
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         canActivate ? (
           <button
@@ -193,7 +193,7 @@ export function StaffAuthenticatorStep() {
           />
         </form>
       )}
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

@@ -9,6 +9,7 @@ import { stableErrorCode } from '../../../../../shared/utils/stableErrorCode';
 import { KeyValueList } from '../../../../../ui/components/KeyValueList';
 import { ListError, ListLoading } from '../../../../../ui/components/ListState';
 import { SegmentedControl } from '../../../../../ui/components/SegmentedControl';
+import { afterSheetsClose } from '../../../../../ui/components/sheet/useSheetHistory';
 import { BUTTON_DANGER, BUTTON_PRIMARY } from '../../../../../ui/styles/controls';
 import { decideStaffGrantUseCase } from '../../../application/usecases/decideStaffGrantUseCase';
 import { useStaffNames } from '../../../hooks/useStaffNames';
@@ -27,16 +28,16 @@ import {
   type GrantRejectionReason,
   type StaffGrantView,
 } from '../../../types/staffConsole';
-import { formatStaffWhen } from '../../../utils/formatStaffWhen';
+import { formatConsoleWhen } from '../../../../../shared/utils/consoleTime';
 import { formatStaffDate } from '../../../utils/staffDates';
 import { staffScopeText } from '../../../utils/staffText';
-import { StaffChoiceChips } from '../../fields/StaffChoiceChips';
-import { StaffFormError } from '../../fields/StaffFormError';
-import { StaffNoteField } from '../../fields/StaffNoteField';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ChoiceChips } from '../../../../../ui/console/ChoiceChips';
+import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
+import { NoteField } from '../../../../../ui/console/NoteField';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { staffConsolePages } from '../staffConsolePages';
-import { StaffSelfApproveSheet } from './StaffSelfApproveSheet';
+import { StaffStepUpSheet } from '../../stepUp/StaffStepUpSheet';
 
 type Choice = 'approve' | 'reject';
 
@@ -50,7 +51,7 @@ export function StaffDecidePage({ me, grantId }: { me: ConsoleMe; grantId: strin
   const grant = pending.data?.find((item) => item.id === grantId);
   if (grant) return <Decide me={me} grant={grant} />;
   return (
-    <StaffPage>
+    <ConsoleScreen>
       {pending.loading ? (
         <ListLoading label={t('common.loading')} />
       ) : (
@@ -61,7 +62,7 @@ export function StaffDecidePage({ me, grantId }: { me: ConsoleMe; grantId: strin
           onRetry={pending.retry}
         />
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }
 
@@ -86,7 +87,8 @@ function Decide({ me, grant }: { me: ConsoleMe; grant: StaffGrantView }) {
     await decideStaffGrantUseCase(grant.id, input);
     toast.success(t(input.approve ? 'decide.approved' : 'decide.rejected'));
     await refreshStaffTeam(me, ['grants', 'directory']);
-    staffConsolePages.back();
+    // A folha da senha e do código sai do histórico antes; senão o voltar tira a folha e deixa a página.
+    afterSheetsClose(() => staffConsolePages.back());
   };
 
   const submit = form.handleSubmit(async (values) => {
@@ -134,7 +136,7 @@ function Decide({ me, grant }: { me: ConsoleMe; grant: StaffGrantView }) {
           label: t('decide.proposedBy'),
           value: t('decide.proposedValue', {
             name: nameOf(grant.proposedBy),
-            when: formatStaffWhen(grant.proposedAt, t, locale),
+            when: formatConsoleWhen(grant.proposedAt, t, locale),
           }),
         },
         {
@@ -148,17 +150,17 @@ function Decide({ me, grant }: { me: ConsoleMe; grant: StaffGrantView }) {
 
   if (!grant.canDecide) {
     return (
-      <StaffPage>
+      <ConsoleScreen>
         {facts}
         <div className="mt-4">
-          <StaffNote icon={LockKeyhole}>{t('decide.cannotDecide')}</StaffNote>
+          <ConsoleNote icon={LockKeyhole}>{t('decide.cannotDecide')}</ConsoleNote>
         </div>
-      </StaffPage>
+      </ConsoleScreen>
     );
   }
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="submit"
@@ -190,7 +192,7 @@ function Decide({ me, grant }: { me: ConsoleMe; grant: StaffGrantView }) {
         />
       </div>
       <form id={formId} noValidate onSubmit={submit}>
-        <StaffChoiceChips
+        <ChoiceChips
           legend={t('common.reason')}
           options={reasons.map((value) => ({
             value,
@@ -200,20 +202,22 @@ function Decide({ me, grant }: { me: ConsoleMe; grant: StaffGrantView }) {
           onToggle={(value) => reason.field.onChange(value)}
           error={form.formState.errors.reason?.message}
         />
-        <StaffNoteField
+        <NoteField
           registration={form.register('note')}
           error={form.formState.errors.note?.message}
         />
-        <StaffFormError code={error} />
+        <ConsoleFormError code={error} />
       </form>
-      <StaffSelfApproveSheet
+      <StaffStepUpSheet
         open={stepUp !== null}
-        role={role}
+        title={t('selfApprove.heading')}
+        description={t('selfApprove.body', { role })}
+        submitLabel={t('selfApprove.submit')}
         onOpenChange={(open) => !open && setStepUp(null)}
         onConfirmed={async () => {
           if (stepUp) await decide(stepUp);
         }}
       />
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

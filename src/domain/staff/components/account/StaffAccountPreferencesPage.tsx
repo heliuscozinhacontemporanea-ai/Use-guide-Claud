@@ -3,8 +3,8 @@ import { toast } from 'sonner';
 import { type Theme, useTheme } from '../../../../shared/context/ThemeContext';
 import { chooseConsoleLocale } from '../../../../shared/i18n/consoleI18n';
 import { type Locale, normalizeLocale, SUPPORTED_LOCALES } from '../../../../shared/i18n/locale';
-import { StaffChoiceChips } from '../fields/StaffChoiceChips';
-import { StaffPage } from '../layout/StaffPage';
+import { ChoiceChips } from '../../../../ui/console/ChoiceChips';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 const THEMES: readonly Theme[] = ['dark', 'light', 'system'];
 
@@ -22,8 +22,8 @@ export function StaffAccountPreferencesPage() {
   };
 
   return (
-    <StaffPage>
-      <StaffChoiceChips
+    <ConsoleScreen>
+      <ChoiceChips
         legend={t('account.language')}
         options={SUPPORTED_LOCALES.map((value) => ({
           value,
@@ -32,12 +32,12 @@ export function StaffAccountPreferencesPage() {
         selected={[active]}
         onToggle={chooseLocale}
       />
-      <StaffChoiceChips
+      <ChoiceChips
         legend={t('account.theme')}
         options={THEMES.map((value) => ({ value, label: t(`account.themes.${value}`) }))}
         selected={[theme]}
         onToggle={setTheme}
       />
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

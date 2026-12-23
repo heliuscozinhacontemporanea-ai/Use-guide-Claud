@@ -13,10 +13,10 @@ import {
   staffInviteNameSchema,
 } from '../../schemas/staffAccessSchemas';
 import { StaffField } from '../fields/StaffField';
-import { StaffFormError } from '../fields/StaffFormError';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffBrandHeader } from '../layout/StaffBrandHeader';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 const FORM_ID = 'staff-invite-form';
 const TOKEN = /^[A-Za-z0-9_-]{32,128}$/;
@@ -62,7 +62,7 @@ export function StaffAcceptInviteScreen() {
   }, clearError);
 
   const page = (
-    <StaffPage
+    <ConsoleScreen
       navBar={false}
       footer={
         token ? (
@@ -95,21 +95,21 @@ export function StaffAcceptInviteScreen() {
             maxLength={40}
             enterKeyHint="go"
           />
-          <StaffFormError code={error} />
+          <ConsoleFormError code={error} />
           <div className="mt-4">
-            <StaffNote icon={LockKeyhole} tone="info">
+            <ConsoleNote icon={LockKeyhole} tone="info">
               {t('invite.note')}
-            </StaffNote>
+            </ConsoleNote>
           </div>
         </form>
       ) : (
         <div className="mt-7">
-          <StaffNote icon={LockKeyhole} tone="info">
+          <ConsoleNote icon={LockKeyhole} tone="info">
             {t('invite.missingToken')}
-          </StaffNote>
+          </ConsoleNote>
         </div>
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
   return (
     <PushStack

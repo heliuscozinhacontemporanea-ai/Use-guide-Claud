@@ -8,7 +8,13 @@ const AT = '2026-12-01T12:00:00.000Z';
 
 function actorOf(store: InMemoryStaffStore, uid: string): StaffActor {
   const member = store.members.get(uid) as StaffMember;
-  return { member, permissions: staffPermissionsOf(member, NOW), recentSecondFactor: false };
+  return {
+    member,
+    permissions: staffPermissionsOf(member, NOW),
+    recentSecondFactor: false,
+    roleIds: [],
+    secondFactorForMoney: false,
+  };
 }
 
 function grantOf(id: string, patch: Partial<StaffGrant>): StaffGrant {

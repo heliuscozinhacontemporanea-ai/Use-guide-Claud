@@ -7,9 +7,9 @@ import type { StaffHandover } from '../../../hooks/useStaffHandover';
 import type { ConsoleMe } from '../../../types/staffConsole';
 import { staffOwnerOptions } from '../../../utils/staffOwnerOptions';
 import { joinStaffList } from '../../../utils/staffText';
-import { StaffSelectField } from '../../fields/StaffSelectField';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffSection } from '../../layout/StaffSection';
+import { SelectField } from '../../../../../ui/console/SelectField';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleSection } from '../../../../../ui/console/ConsoleSection';
 
 /**
  * Grupos de quem sai ou perde o papel e quem passa a cuidar de cada um (EQ3b, EQ3c, EQ11b; D46). Nada
@@ -58,13 +58,13 @@ export function StaffHandoverSection({
     <>
       {conflictText && (
         <div role="alert" className="mt-4">
-          <StaffNote tone="danger" icon={TriangleAlert}>
+          <ConsoleNote tone="danger" icon={TriangleAlert}>
             {conflictText}
-          </StaffNote>
+          </ConsoleNote>
         </div>
       )}
       {groups.length > 0 && (
-        <StaffSection title={t('handover.title', { name, count: groups.length })}>
+        <ConsoleSection title={t('handover.title', { name, count: groups.length })}>
           <p className="-mt-0.5 mb-2.5 px-1 text-meta text-ink-muted break-words">
             {mode === 'offboard' ? t('handover.offboardBody') : t('handover.roleBody', { name })}
           </p>
@@ -99,7 +99,7 @@ export function StaffHandoverSection({
                       </span>
                     )}
                   </div>
-                  <StaffSelectField
+                  <SelectField
                     id={handover.fieldId(group.id)}
                     label={t('handover.label')}
                     aria-label={t('handover.labelFor', { group: group.name })}
@@ -116,12 +116,12 @@ export function StaffHandoverSection({
                         {option.label}
                       </option>
                     ))}
-                  </StaffSelectField>
+                  </SelectField>
                 </li>
               );
             })}
           </ul>
-        </StaffSection>
+        </ConsoleSection>
       )}
     </>
   );

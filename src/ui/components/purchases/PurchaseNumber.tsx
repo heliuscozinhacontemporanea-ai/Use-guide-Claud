@@ -30,18 +30,18 @@ export function PurchaseNumber({ number, className }: { number: string; classNam
 
   const Icon = feedback === 'copied' ? Check : Copy;
   return (
-    // A área de toque tem 44 px; a margem negativa mantém o número junto do título e da descrição.
-    <div className={cn('-my-2.5 flex flex-wrap items-center gap-x-2', className)}>
+    <div className={cn('flex flex-wrap items-center gap-x-2', className)}>
       <button
         type="button"
         onClick={() => void copy()}
         aria-label={t('purchases.number.copy', { number })}
-        className="press -mx-1 min-h-11 px-1 inline-flex items-center gap-2 rounded-control text-control font-semibold text-ink tabular-nums focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        // A área de toque (44 px) passa da linha do número sem afastar o título nem a descrição.
+        className="press relative inline-flex items-center gap-2 rounded-control text-left text-control font-semibold text-ink tabular-nums after:absolute after:-inset-x-2 after:-inset-y-[12px] focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         {number}
         <Icon
           size={18}
-          className={feedback === 'copied' ? 'text-success' : 'text-ink-muted'}
+          className={cn('shrink-0', feedback === 'copied' ? 'text-success' : 'text-ink-muted')}
           aria-hidden="true"
         />
       </button>

@@ -1,4 +1,6 @@
+import { consoleCaseworkFr } from './consoleCasework.fr';
 import type { ConsoleTranslation } from './consoleResources';
+import { placeTimeFr } from './placeTimeResources.fr';
 
 // Espace insécable avant « : ? ! » (typographie française) : la ponctuation ne passe jamais seule à la ligne.
 export const consoleFr: ConsoleTranslation = {
@@ -30,6 +32,7 @@ export const consoleFr: ConsoleTranslation = {
     yesterdayAt: 'hier, {{time}}',
     yesterday: 'hier',
     tomorrow: 'demain',
+    tomorrowAt: 'demain, {{time}}',
     inMinutes: 'dans {{count}} min',
     inHours: 'dans {{count}} h',
     inDays_one: 'dans {{count}} jour',
@@ -70,9 +73,20 @@ export const consoleFr: ConsoleTranslation = {
   },
   tools: {
     inicio: { name: 'Accueil', description: 'Ce qui vous revient maintenant' },
+    casos: { name: 'Dossiers', description: 'Demandes d’aide et files' },
+    busca: { name: 'Recherche', description: 'Achats et personnes' },
     equipe: { name: 'Équipe', description: 'Personnes, groupes, rôles et accès' },
     auditoria: { name: 'Audit', description: 'Tout ce que l’équipe fait et consulte' },
   },
+  purchases: {
+    number: {
+      copy: 'Copier le numéro {{number}}',
+      copied: 'Numéro copié',
+      copyFailed: 'Copie impossible',
+    },
+  },
+  casework: consoleCaseworkFr,
+  placeTime: placeTimeFr,
   signIn: {
     email: 'E-mail professionnel',
     password: 'Mot de passe',
@@ -674,6 +688,7 @@ export const consoleFr: ConsoleTranslation = {
     'record.reveal': 'révéler un champ masqué, avec un motif, pendant 5 minutes',
     'record.readAccessLog': 'voir qui a ouvert chaque fiche',
     'refund.decide': 'décider des remboursements dans le seuil',
+    'ticket.returnManually': 'rendre un billet au nom de l’équipe',
     'refund.retry': 'relancer un remboursement qui a échoué',
     'debt.forgive': 'annuler une dette dans le seuil',
     'penalty.waive': 'annuler une pénalité pour force majeure dans le seuil',
@@ -933,6 +948,22 @@ export const consoleFr: ConsoleTranslation = {
     from: 'Provenance',
   },
   auditActions: {
+    'case.open': 'A ouvert un dossier',
+    'case.claim': 'A pris un dossier',
+    'case.release': 'A remis un dossier dans la file',
+    'case.reply': 'A répondu à un dossier',
+    'case.forward': 'A transmis un dossier',
+    'case.reopen': 'A rouvert un dossier',
+    'case.incident': 'A signalé une panne',
+    'case.incident.fixed': 'A corrigé une panne',
+    'case.return.ask': 'A demandé la restitution d’un billet',
+    'case.return.manual': 'A rendu un billet pour l’équipe',
+    'case.refund.request': 'A demandé l’approbation d’un remboursement',
+    'case.refund.appFailure': 'A remboursé pour panne de l’application',
+    'case.contact': 'A enregistré un contact',
+    'record.search': 'A cherché une personne',
+    'record.open': 'A ouvert la fiche d’un achat',
+    'record.open.blocked': 'A tenté d’ouvrir une fiche liée à son compte',
     'staff.invite.create': 'A créé une invitation',
     'staff.invite.accept': 'A accepté l’invitation',
     'staff.invite.revoke': 'A annulé une invitation',
@@ -979,7 +1010,11 @@ export const consoleFr: ConsoleTranslation = {
     staffGrant: 'attribution',
     staffGroup: 'groupe',
     staffInvite: 'invitation',
+    case: 'dossier',
+    purchase: 'achat',
+    search: 'recherche',
   },
+  auditSearch: { username: 'par @', email: 'par e-mail', phone: 'par téléphone', name: 'par nom' },
   auditAreas: {
     access: 'Accès',
     support: 'Support',
@@ -1029,8 +1064,32 @@ export const consoleFr: ConsoleTranslation = {
       other: 'Autre',
     },
     review: { stillNeeded: 'Encore nécessaire', notReviewed: 'Pas revu à temps' },
+    recordBlocked: { conflict: 'Compte lié à la personne qui a ouvert' },
   },
   errors: {
+    CASE_NOT_FOUND: 'Dossier introuvable.',
+    CASE_FORBIDDEN: 'Ce dossier est dans une autre file.',
+    CONFLICT_OF_INTEREST:
+      'Ce dossier est lié à l’un de vos comptes. Une autre personne doit s’en occuper.',
+    CASE_NOT_YOURS: 'Prenez le dossier en charge avant d’agir.',
+    CASE_ALREADY_CLAIMED: 'Une autre personne a pris ce dossier.',
+    CASE_RESOLVED: 'Ce dossier est déjà résolu.',
+    CASE_REOPEN_ENDED: 'Le délai de 7 jours pour rouvrir est passé.',
+    CASE_QUEUE_INVALID: 'Le dossier ne peut pas aller dans cette file.',
+    RETURN_ALREADY_ASKED: 'La restitution de ce billet a déjà été demandée.',
+    RETURN_NOT_ASKED: 'Aucune demande de restitution dans ce dossier.',
+    RETURN_STILL_OPEN: 'Le délai de la personne qui a reçu le billet n’est pas terminé.',
+    RETURN_TOO_LATE: 'L’événement a commencé : la restitution n’est plus possible.',
+    RETURN_SAME_PERSON:
+      'La personne qui a demandé la restitution ne peut pas l’exécuter. Remettez le dossier dans la file.',
+    REFUND_ABOVE_LIMIT: 'Le montant dépasse votre seuil. Transmettez le dossier.',
+    REFUND_NOT_AVAILABLE:
+      'Cet achat ne peut pas être remboursé en totalité : il a déjà été utilisé, remboursé ou versé.',
+    REFUND_SAME_PERSON: 'Une autre personne doit approuver ce remboursement.',
+    REFUND_FAILED: 'La banque a refusé le remboursement. Réessayez.',
+    RECORD_NEEDS_CASE: 'Cet achat n’a pas de dossier. Enregistrez le contact pour ouvrir la fiche.',
+    REASON_REQUIRED: 'Choisissez le motif pour ouvrir la fiche.',
+    SUBJECT_NOT_FOUND: 'Achat introuvable.',
     INVITE_ALREADY_PENDING: 'Une invitation est déjà ouverte pour cet e-mail.',
     SEPARATION_OF_DUTIES: 'Ce rôle ne peut pas s’ajouter à un autre rôle que la personne a déjà.',
     VERSION_OUTDATED: 'Le texte a changé de version. Actualisez la page et relisez-le.',
@@ -1044,7 +1103,7 @@ export const consoleFr: ConsoleTranslation = {
     INVALID_INPUT: 'Vérifiez les champs et réessayez.',
     INVALID_CURSOR: 'La liste a changé. Actualisez la page.',
     INVALID_STATE: 'Cela a changé pendant que vous regardiez. Actualisez et réessayez.',
-    STEP_UP_REQUIRED: 'Pour approuver seul, confirmez à nouveau la connexion.',
+    STEP_UP_REQUIRED: 'Confirmez à nouveau votre connexion pour continuer.',
     SELF_APPROVAL: 'Personne n’approuve sa propre proposition.',
     APPROVAL_EXPIRED: 'La proposition a expiré (24 h) et est revenue à la personne qui l’a faite.',
     GRANT_ALREADY_ACTIVE: 'La personne a déjà ce rôle.',

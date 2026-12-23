@@ -55,6 +55,34 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     body: 'O ingresso para {{event}} voltou para a sua carteira.',
     bodyGeneric: 'Um ingresso voltou para a sua carteira.',
   },
+  ticket_return_requested: {
+    title: 'Pediram um ingresso de volta',
+    body: 'Quem comprou o ingresso para {{event}} diz que ele foi enviado para a pessoa errada. Devolva ou responda até {{due}}.',
+    bodyGeneric:
+      'Quem comprou um ingresso que você recebeu pede de volta. Devolva ou responda até {{due}}.',
+  },
+  ticket_returned_by_team: {
+    title: 'O ingresso saiu da sua conta',
+    body: 'O ingresso para {{event}} voltou para quem comprou. Toque para ver o atendimento.',
+    bodyGeneric: 'Um ingresso voltou para quem comprou. Toque para ver o atendimento.',
+  },
+  case_reply: {
+    title: 'O atendimento respondeu',
+    body: 'Você tem uma resposta sobre {{event}}. Toque para ler.',
+    bodyGeneric: 'Você tem uma resposta do atendimento. Toque para ler.',
+  },
+  purchase_refunded_app_failure: {
+    title: 'Devolvemos o valor inteiro',
+    body: 'Tivemos uma falha com {{event}} e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+    bodyGeneric:
+      'Tivemos uma falha e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+  },
+  sale_refunded_app_failure: {
+    title: 'Venda cancelada por falha do app',
+    body: 'Uma compra de {{event}} foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
+    bodyGeneric:
+      'Uma venda foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
+  },
   ticket_link_accepted: {
     title: 'Ingresso entregue',
     body: '{{username}} recebeu o ingresso que você enviou.',

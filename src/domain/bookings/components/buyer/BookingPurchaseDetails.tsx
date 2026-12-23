@@ -27,6 +27,15 @@ export interface BookingClaimSale {
   serviceEndsAt: string;
 }
 
+/** A compra de que o "Pedir ajuda" fala (D54). */
+export interface BookingHelpSubject {
+  type: 'booking';
+  id: string;
+  code: string;
+  title: string;
+  timeZone?: string;
+}
+
 // Mesmos estados que o backend aceita para reclamar; `no_show` permite contestar a falta.
 const CLAIMABLE = new Set(['confirmed', 'completed', 'no_show']);
 const PAID = new Set(['confirmed', 'completed', 'no_show', 'disputed']);
@@ -57,6 +66,8 @@ interface BookingPurchaseDetailsProps {
   onNotice: (message: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: BookingClaimSale) => ReactNode;
+  /** Slot da composição para "Pedir ajuda" (D54). */
+  renderHelpAction?: (subject: BookingHelpSubject) => ReactNode;
 }
 
 /**
@@ -72,6 +83,7 @@ export function BookingPurchaseDetails({
   renderPaymentElement,
   onNotice,
   renderClaimAction,
+  renderHelpAction,
 }: BookingPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
   const [confirm, setConfirm] = useState<ConfirmDialogData | null>(null);
@@ -213,6 +225,13 @@ export function BookingPurchaseDetails({
               : undefined
         }
         footer={footer}
+        help={renderHelpAction?.({
+          type: 'booking',
+          id: booking.id,
+          code: booking.code,
+          title: booking.offer.title,
+          timeZone: booking.offer.timeZone ?? undefined,
+        })}
       />
     );
   }

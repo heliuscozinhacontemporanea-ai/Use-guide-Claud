@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuditConsoleStack } from '../../domain/audit';
+import { MyCasesHomeRow, useCaseworkConsoleStack, useMyOpenCases } from '../../domain/casework';
 import {
   type ConsoleMe,
   openStaffConsolePage,
@@ -15,7 +16,13 @@ import { PushStack } from '../../ui/layouts/stack/PushStack';
 import type { StackEntry } from '../../ui/layouts/stack/stackTypes';
 import { ScreenFallback } from '../../ui/lazy/DelayedFallback';
 import { CONSOLE_PATHS } from '../consolePaths';
-import { AuditToolContent, StaffTeamRoot } from '../lazy/consoleScreens';
+import {
+  AuditToolContent,
+  CasesToolContent,
+  SearchToolContent,
+  StaffStepUpSheet,
+  StaffTeamRoot,
+} from '../lazy/consoleScreens';
 import { useNewConsoleVersion } from '../version/useNewConsoleVersion';
 import { ConsoleHomeHeader, ConsoleToolHeader, ConsoleTopBar } from './ConsoleHeaders';
 import { ConsolePage } from './ConsolePage';
@@ -23,15 +30,22 @@ import { ConsoleRail } from './ConsoleRail';
 import { ConsoleTiles } from './ConsoleTiles';
 import { ConsoleToday } from './ConsoleToday';
 import { ConsoleVersionBar } from './ConsoleVersionBar';
-import { CONSOLE_TOOLS, type ConsoleTool, canOpenTool, consoleToolOf } from './consoleTools';
+import {
+  CASE_PERMISSIONS,
+  CONSOLE_TOOLS,
+  type ConsoleTool,
+  type ConsoleToolId,
+  canOpenTool,
+  consoleToolOf,
+} from './consoleTools';
 
 /** Com a faixa da versão nova embaixo, a área segura do aparelho é dela, não do pé da página. */
 const BAR_TAKES_SAFE_AREA = { '--page-safe-bottom': '0px' } as CSSProperties;
 
 /**
- * O console por dentro (IN0, EQ1, AU1; PC0, PC4, PC5 no computador). No celular, o Início é a base e
+ * O console por dentro (IN0, EQ1, AU1 e as telas da D54; PC0, PC4, PC5 no computador). No celular, o Início é a base e
  * cada ferramenta entra por cima, com o `<`; no computador, o trilho fica parado à esquerda e a
- * ferramenta ocupa o resto. As páginas (Equipe, Minha conta, entrada da Auditoria) entram por cima nos
+ * ferramenta ocupa o resto. As páginas (atendimento, ficha, Equipe, Minha conta, Auditoria) entram por cima nos
  * dois, pelo histórico. Ferramenta fora do papel mostra o EN5. A faixa da versão nova (D47) fica
  * embaixo da pilha, fora dela: as páginas encolhem e o botão de cada uma sobe acima da faixa.
  */
@@ -46,14 +60,22 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     openBefore: () => void closePages().then(() => navigate(CONSOLE_PATHS.before)),
   });
   const auditStack = useAuditConsoleStack();
-  const badges = { equipe: useStaffTeamBadge(me) };
+  const caseworkSession = useMemo(
+    () => ({ permissions, StepUpSheet: StaffStepUpSheet }),
+    [permissions]
+  );
+  const caseworkStack = useCaseworkConsoleStack(caseworkSession);
+  const worksCases = CASE_PERMISSIONS.some((permission) => permissions.has(permission));
+  const myCases = useMyOpenCases(worksCases ? me.member.uid : null);
+  const badges = { casos: myCases.length, equipe: useStaffTeamBadge(me) };
   const outdated = useNewConsoleVersion();
   const name = me.member.displayName ?? me.member.workEmail ?? '';
   const tool = consoleToolOf(location.pathname);
 
-  // A Equipe fica por cima da Auditoria quando as duas têm página aberta: fecha de cima para baixo.
+  // A Equipe fica por cima quando mais de uma tem página aberta: fecha de cima para baixo.
   async function closePages() {
     await staffStack.closeAll();
+    await caseworkStack.closeAll();
     await auditStack.closeAll();
   }
 
@@ -64,20 +86,50 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     if (next.id === tool.id) return;
     void closePages().then(() => navigate(next.path));
   };
+  const openToolById = (id: ConsoleToolId) => {
+    const next = CONSOLE_TOOLS.find((item) => item.id === id);
+    if (next) openTool(next);
+  };
   const openAccount = () => openStaffConsolePage({ view: 'account' });
   const back = () => {
     if (staffStack.entries.length > 0) staffStack.back();
+    else if (caseworkStack.entries.length > 0) caseworkStack.back();
     else if (auditStack.entries.length > 0) auditStack.back();
     // Aberto direto por um link, não há para onde voltar no histórico do console.
     else if (location.key === 'default') navigate(CONSOLE_PATHS.home, { replace: true });
     else navigate(-1);
   };
 
+  const home = (isWide: boolean) => (
+    <StaffHomeContent
+      me={me}
+      wide={isWide}
+      onOpenAccount={openAccount}
+      casework={
+        myCases.length > 0 && (
+          <MyCasesHomeRow cases={myCases} onOpen={() => openToolById('casos')} />
+        )
+      }
+    />
+  );
+
   const body = (isWide: boolean): ReactNode => {
     if (!allowed) return <StaffNoAccessContent me={me} />;
     switch (tool.id) {
       case 'inicio':
-        return <StaffHomeContent me={me} wide={isWide} onOpenAccount={openAccount} />;
+        return home(isWide);
+      case 'casos':
+        return (
+          <Suspense fallback={<ScreenFallback className="pt-2" />}>
+            <CasesToolContent wide={isWide} />
+          </Suspense>
+        );
+      case 'busca':
+        return (
+          <Suspense fallback={<ScreenFallback className="pt-2" />}>
+            <SearchToolContent permissions={permissions} />
+          </Suspense>
+        );
       case 'equipe':
         return (
           <Suspense fallback={<ScreenFallback className="pt-2" />}>
@@ -93,7 +145,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     }
   };
 
-  const pages = [...auditStack.entries, ...staffStack.entries];
+  const pages = [...auditStack.entries, ...caseworkStack.entries, ...staffStack.entries];
   const entries: StackEntry[] = wide
     ? [
         {
@@ -131,11 +183,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
                 onOpen={openTool}
               />
               {/* A base continua sendo o Início, inclusive embaixo da ferramenta aberta. */}
-              {allowed ? (
-                <StaffHomeContent me={me} wide={false} onOpenAccount={openAccount} />
-              ) : (
-                <StaffNoAccessContent me={me} />
-              )}
+              {allowed ? home(false) : <StaffNoAccessContent me={me} />}
             </ConsolePage>
           ),
         },

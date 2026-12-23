@@ -24,10 +24,11 @@ export interface NotificationLink {
     | 'partner_agenda'
     | 'partner_slot'
     | 'partner_gate'
-    | 'partner_offer_bookings';
+    | 'partner_offer_bookings'
+    | 'support_case';
   /**
    * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
-   * `partner_offer_bookings`: a oferta.
+   * `partner_offer_bookings`: a oferta; `support_case`: o atendimento.
    */
   id?: string;
   /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */

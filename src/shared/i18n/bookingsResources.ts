@@ -4,7 +4,6 @@ export interface BookingsTranslation {
     partnerButton: string;
     partnerHint: string;
     buyerHint: string;
-    bookingRef: string;
     situation: string;
     paid: string;
     buyerButton: string;
@@ -57,6 +56,9 @@ export interface BookingsTranslation {
       bookingTitle: string;
       notFound: string;
       whenLabel: string;
+      pickupLabel: string;
+      returnLabel: string;
+      totalLabel: string;
       bookingLabel: string;
       meetingLabel: string;
       today: string;
@@ -280,7 +282,6 @@ export const bookingsPtBR: BookingsTranslation = {
       'Abre o WhatsApp com uma mensagem pronta com o número da compra. Disponível até o fim do serviço.',
     buyerHint:
       'Mensagem pronta com o número da compra, para avisar mudança de ponto, atraso ou clima. Fica registrado; some depois do serviço.',
-    bookingRef: 'Número da compra',
     situation: 'Situação',
     paid: 'Pago',
     buyerButton: 'WhatsApp do cliente',
@@ -335,6 +336,9 @@ export const bookingsPtBR: BookingsTranslation = {
       bookingTitle: 'Minha reserva',
       notFound: 'Não encontramos esta reserva. Ela pode ter sido cancelada.',
       whenLabel: 'Quando',
+      pickupLabel: 'Retirada',
+      returnLabel: 'Devolução',
+      totalLabel: 'Total pago',
       bookingLabel: 'Reserva',
       meetingLabel: 'Ponto de encontro',
       today: 'hoje',

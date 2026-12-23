@@ -3,7 +3,7 @@ import { CardRow } from '../../../../../ui/components/CardRow';
 import { LetterAvatar } from '../../../../../ui/components/LetterAvatar';
 import { ListCard } from '../../../../../ui/components/ListRows';
 import type { StaffReviewItemView } from '../../../types/staffConsole';
-import { StaffSection } from '../../layout/StaffSection';
+import { ConsoleSection } from '../../../../../ui/console/ConsoleSection';
 import { StaffReviewButtons } from './StaffReviewButtons';
 import { staffReviewLine } from './staffReviewLine';
 import { reviewGroups } from './staffReviewOrder';
@@ -29,7 +29,7 @@ export function StaffReviewList({
           role: t(`roleNames.${first.roleId}`),
         });
         return (
-          <StaffSection
+          <ConsoleSection
             key={groupId}
             title={label}
             aside={left > 0 ? t('review.left', { count: left }) : undefined}
@@ -45,7 +45,7 @@ export function StaffReviewList({
                 />
               ))}
             </ListCard>
-          </StaffSection>
+          </ConsoleSection>
         );
       })}
     </>

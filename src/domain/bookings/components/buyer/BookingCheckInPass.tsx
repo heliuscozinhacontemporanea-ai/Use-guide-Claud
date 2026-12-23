@@ -1,4 +1,4 @@
-import { ShieldAlert } from 'lucide-react';
+import { Lock, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
@@ -32,12 +32,12 @@ export function BookingCheckInPass({ booking }: { booking: BookingSummary }) {
 
   if (loading && !data) {
     return (
-      <div className="h-16 rounded-2xl bg-ink/[0.04] animate-pulse motion-reduce:animate-none" />
+      <div className="h-16 rounded-card bg-ink/[0.04] animate-pulse motion-reduce:animate-none" />
     );
   }
   if (error) {
     return (
-      <div className="flex items-center justify-between gap-2 text-[13px] text-ink/70">
+      <div className="flex items-center justify-between gap-2 text-meta text-ink-muted">
         <span>{t('serviceProof.pass.loadError')}</span>
         <TextButton tone="accent" onClick={() => void reload()}>
           {t('serviceProof.pass.retry')}
@@ -68,34 +68,39 @@ export function BookingCheckInPass({ booking }: { booking: BookingSummary }) {
         />
       )}
       {booking.sellingUnit === 'group' && booking.groupMaxPeople && (
-        <p className="px-1 text-[13px] text-ink/70">
+        <p className="px-1 text-meta text-ink-muted">
           {t('serviceProof.units.group', { max: booking.groupMaxPeople })}
         </p>
       )}
 
       {booking.requiresParticipantNames && (
         <div className="flex items-center justify-between gap-2 min-h-11">
-          <p className="text-[15px] font-semibold text-ink truncate">{label}</p>
+          <p className="text-body font-semibold text-ink truncate">{label}</p>
           {editable ? (
             <TextButton tone="accent" onClick={() => setEditing(true)}>
               {t(pass.name ? 'serviceProof.pass.changeName' : 'serviceProof.pass.addName')}
             </TextButton>
           ) : (
             pass.nameChanged && (
-              <span className="text-[12px] text-ink/70">{t('serviceProof.pass.nameLocked')}</span>
+              <span className="text-caption text-ink-muted">
+                {t('serviceProof.pass.nameLocked')}
+              </span>
             )
           )}
         </div>
       )}
 
       {pass.checkedInAt ? (
-        <p className="text-[13px] text-success">
+        <p className="text-meta text-success">
           {t('serviceProof.pass.checkedIn', { date: date(pass.checkedInAt) })}
         </p>
       ) : !pass.code ? (
-        <div className="rounded-[20px] bg-surface border border-line p-4 space-y-1">
-          <p className="text-[15px] font-semibold text-ink">{title}</p>
-          <p className="text-[14px] text-ink/70">
+        <div className="rounded-card bg-surface border border-line p-4 space-y-1">
+          <p className="flex items-center gap-2 text-body font-semibold text-ink">
+            <Lock size={18} aria-hidden="true" className="shrink-0" />
+            {title}
+          </p>
+          <p className="text-control text-ink-muted">
             {t('serviceProof.pass.notYet', { date: date(data.visibleFrom) })}
           </p>
         </div>
@@ -104,19 +109,22 @@ export function BookingCheckInPass({ booking }: { booking: BookingSummary }) {
           {entry && pass.qrToken && (
             <EntryQrImage value={pass.qrToken} alt={t('serviceProof.pass.qrAlt')} />
           )}
-          <div className="rounded-[20px] bg-surface border border-line p-4 text-center space-y-1">
-            <p className="text-[13px] text-ink/70">{title}</p>
+          <div className="rounded-card bg-surface border border-line p-4 text-center space-y-1">
+            <p className="flex items-center justify-center gap-2 text-meta text-ink-muted">
+              <Lock size={16} aria-hidden="true" className="shrink-0" />
+              {title}
+            </p>
             <p
-              className="font-display text-[30px] font-bold tracking-[0.14em] tabular-nums text-ink select-all break-all"
+              className="font-display text-display font-bold tabular-nums text-ink select-all break-all"
               aria-label={t('serviceProof.pass.copyLabel', { code: pass.code.split('').join(' ') })}
             >
               {checkInPrefix(booking.kind)}:{pass.code}
             </p>
-            <p className="text-[13px] text-ink/70">
+            <p className="text-meta text-ink-muted">
               {t(entry ? 'serviceProof.pass.entryHint' : 'serviceProof.pass.codeHint')}
             </p>
           </div>
-          <p className="flex items-start gap-2 rounded-2xl border border-warn-line bg-warn-soft p-3 text-[13px] leading-relaxed text-warn">
+          <p className="flex items-start gap-2 rounded-card border border-warn-line bg-warn-soft p-3 text-meta text-warn">
             <ShieldAlert size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             {t(entry ? 'serviceProof.pass.entryWarning' : 'serviceProof.pass.warning')}
           </p>

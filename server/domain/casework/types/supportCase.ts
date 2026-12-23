@@ -1,0 +1,180 @@
+import type { Locale } from '../../../shared/kernel/locale';
+import type { CaseCauseCode } from './caseCauses';
+
+/** Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe. */
+export const CASE_TOPICS = [
+  'ticket_missing',
+  'payment',
+  'refund',
+  'partner_problem',
+  'other',
+  'payout',
+  'app_failure',
+] as const;
+export type CaseTopic = (typeof CASE_TOPICS)[number];
+
+/** Filas (D44 §5.2). Cada papel da equipe atende as suas; a tabela papel → fila fica na aplicação. */
+export const CASE_QUEUES = [
+  'support1',
+  'support2',
+  'supportLead',
+  'finance',
+  'financeApprover',
+  'trust',
+  'partnerships',
+  'legal',
+  'ops',
+] as const;
+export type CaseQueue = (typeof CASE_QUEUES)[number];
+
+export type CaseState = 'queued' | 'claimed' | 'waiting' | 'resolved';
+
+/** A compra, a reserva ou o repasse de que o caso trata. O nome é o público, guardado na abertura. */
+export interface CaseSubject {
+  type: 'ticket_order' | 'booking';
+  id: string;
+  /** Número da compra (§9.6). */
+  code: string;
+  title: string;
+  startsAt: string | null;
+  timeZone: string | null;
+  city: string | null;
+}
+
+/**
+ * O que o sistema encontrou, como código e fatos sem dado pessoal (o @ é público). A tela traduz; a causa
+ * não decide nada.
+ */
+export interface CaseCause {
+  code: CaseCauseCode;
+  facts: Record<string, string | number>;
+}
+
+export type ReturnRequestStatus = 'asked' | 'answered' | 'returned' | 'expired' | 'kept';
+
+/** Pedido de devolução a quem recebeu o ingresso (D54, decisão 4). */
+export interface CaseReturnRequest {
+  /** Documento do ingresso com quem recebeu; muda a cada transferência. */
+  ticketId: string;
+  position: number;
+  receiverUid: string;
+  reason: string;
+  askedBy: string;
+  askedAt: string;
+  dueAt: string;
+  status: ReturnRequestStatus;
+}
+
+export type CaseOutcome =
+  'guidance' | 'returned' | 'returned_by_team' | 'app_failure_refund' | 'fixed';
+
+/** Reembolso à espera da segunda pessoa (a partir de R$ 20.000, D44 §4.6). */
+export interface CaseRefundApproval {
+  requestedBy: string;
+  requestedAt: string;
+  expiresAt: string;
+  /** Centavos (§1). */
+  amountMinor: number;
+  reason: string;
+}
+
+/**
+ * `cases/{id}`: classe Interna, só o servidor lê e grava. Não guarda nome, e-mail nem o que a pessoa
+ * escreveu; a conversa fica na subcoleção `messages` (Confidencial).
+ */
+export interface SupportCase {
+  id: string;
+  /** Protocolo `AT-XXXX-XXXX` (§9.6). */
+  code: string;
+  topic: CaseTopic;
+  subject: CaseSubject;
+  /** Quem pediu ajuda; `null` no incidente técnico, que é da equipe, e depois da exclusão da conta. */
+  requesterUid: string | null;
+  /** Quem lê a conversa no app: quem pediu e, na devolução, quem recebeu o ingresso. */
+  participantUids: string[];
+  /** Contas ligadas ao caso (comprador, parceiro, quem recebeu): conflito de interesse (§7.11). */
+  relatedUids: string[];
+  locale: Locale;
+  queue: CaseQueue;
+  /** Fila de onde o caso veio: quem não responde ao comprador devolve o caso para lá. */
+  previousQueue: CaseQueue | null;
+  state: CaseState;
+  waitingFor: 'requester' | 'receiver' | 'ops' | null;
+  assigneeUid: string | null;
+  cause: CaseCause | null;
+  /** Prazo interno da primeira resposta: 24 h, ou o início do serviço se vier antes. Nunca para. */
+  dueAt: string;
+  firstReplyAt: string | null;
+  returnRequest: CaseReturnRequest | null;
+  refundApproval: CaseRefundApproval | null;
+  outcome: CaseOutcome | null;
+  resolvedAt: string | null;
+  /** Até quando uma mensagem de quem pediu reabre o caso. */
+  reopenUntil: string | null;
+  /** Incidente técnico aberto por este caso, e o caso que abriu o incidente. */
+  incidentId: string | null;
+  parentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** `cases/{id}/events`: o que aconteceu, na ordem. Classe Interna. */
+export interface CaseEvent {
+  id: string;
+  type: CaseEventType;
+  at: string;
+  /** `null`: o sistema ou quem pediu ajuda. */
+  staffUid: string | null;
+  params: Record<string, string | number>;
+}
+
+export type CaseEventType =
+  | 'opened'
+  | 'contact'
+  | 'cause'
+  | 'claimed'
+  | 'released'
+  | 'replied'
+  | 'message'
+  | 'forwarded'
+  | 'transferred'
+  | 'return_asked'
+  | 'return_answered'
+  | 'return_expired'
+  | 'returned'
+  | 'returned_by_team'
+  | 'incident_opened'
+  | 'incident_fixed'
+  | 'refund_requested'
+  | 'refunded'
+  | 'resolved'
+  | 'reopened';
+
+export type NewCaseEvent = Omit<CaseEvent, 'id'>;
+
+/** De quem é a conversa: quem pediu ajuda e quem recebeu o ingresso não leem um ao outro. */
+export type CaseThread = 'requester' | 'receiver';
+
+/** `cases/{id}/messages`: Confidencial. A equipe aparece só pelo primeiro nome. */
+export interface CaseMessage {
+  id: string;
+  thread: CaseThread;
+  from: 'person' | 'team';
+  authorUid: string;
+  /** Primeiro nome da pessoa da equipe. */
+  teamName: string | null;
+  text: string;
+  at: string;
+}
+
+export type NewCaseMessage = Omit<CaseMessage, 'id'>;
+
+export const CASE_MESSAGE_MAX_LENGTH = 1000;
+export const CASE_NOTE_MAX_LENGTH = 300;
+/** Prazos do pedido de devolução (CA11 aprovada): sempre antes do início do serviço. */
+export const RETURN_REQUEST_HOURS = [12, 24, 48] as const;
+export type ReturnRequestHours = (typeof RETURN_REQUEST_HOURS)[number];
+export const FIRST_REPLY_HOURS = 24;
+export const REOPEN_DAYS = 7;
+export const REFUND_APPROVAL_HOURS = 24;
+export const CASE_LIST_MAX = 30;

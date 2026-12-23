@@ -4,8 +4,8 @@ import { ListError, ListLoading } from '../../../../../ui/components/ListState';
 import { useStaffRoles } from '../../../hooks/useStaffRoles';
 import type { StaffRoleId, StaffRoleView } from '../../../types/staffConsole';
 import { joinStaffList } from '../../../utils/staffText';
-import { StaffPage } from '../../layout/StaffPage';
-import { StaffSection } from '../../layout/StaffSection';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
+import { ConsoleSection } from '../../../../../ui/console/ConsoleSection';
 
 /** EQ7: o que o papel pode, para quem passa adiante, quem concede, quem aprova e por quanto tempo. */
 export function StaffRolePage({ roleId }: { roleId: StaffRoleId }) {
@@ -14,7 +14,7 @@ export function StaffRolePage({ roleId }: { roleId: StaffRoleId }) {
   const role = roles.data?.find((item) => item.id === roleId);
   if (!role) {
     return (
-      <StaffPage>
+      <ConsoleScreen>
         {roles.data || roles.error ? (
           <ListError
             message={t(`errors.${roles.error ?? 'NOT_FOUND'}`, {
@@ -25,7 +25,7 @@ export function StaffRolePage({ roleId }: { roleId: StaffRoleId }) {
         ) : (
           <ListLoading label={t('common.loading')} />
         )}
-      </StaffPage>
+      </ConsoleScreen>
     );
   }
   return <RoleDetail role={role} />;
@@ -37,7 +37,7 @@ function RoleDetail({ role }: { role: StaffRoleView }) {
     id === 'owner' ? t('ownerRoleShort') : t(`roleNames.${id}`)
   );
   return (
-    <StaffPage wide>
+    <ConsoleScreen wide>
       <h2 className="font-display text-heading font-bold text-ink break-words">
         {t(`roleNames.${role.id}`)}
       </h2>
@@ -71,7 +71,7 @@ function RoleDetail({ role }: { role: StaffRoleView }) {
             ]}
           />
         </div>
-        <StaffSection title={t('role.can')} className="lg:mt-4">
+        <ConsoleSection title={t('role.can')} className="lg:mt-4">
           <ul className="rounded-card border border-line bg-surface px-4 py-2">
             {role.permissions.map((permission) => (
               <li
@@ -82,8 +82,8 @@ function RoleDetail({ role }: { role: StaffRoleView }) {
               </li>
             ))}
           </ul>
-        </StaffSection>
+        </ConsoleSection>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

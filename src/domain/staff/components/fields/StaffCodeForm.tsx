@@ -4,7 +4,7 @@ import { cn } from '../../../../shared/utils/cn';
 import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { CodeBoxesInput } from '../../../../ui/components/CodeBoxesInput';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
-import { StaffFormError } from './StaffFormError';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 
 const DIGITS = '0123456789';
 const CODE_LENGTH = 6;
@@ -61,7 +61,7 @@ export function StaffCodeForm({
         boxLabel={(index) => t('code.digit', { n: index + 1 })}
         disabled={sending}
       />
-      <StaffFormError code={error} />
+      <ConsoleFormError code={error} />
       <button
         type="submit"
         disabled={sending || code.length !== CODE_LENGTH}

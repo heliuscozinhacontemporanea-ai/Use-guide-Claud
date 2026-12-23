@@ -8,7 +8,13 @@ const AT = '2026-12-01T12:00:00.000Z';
 
 function actorOf(store: InMemoryStaffStore, uid: string, recentSecondFactor = false): StaffActor {
   const member = store.members.get(uid) as StaffMember;
-  return { member, permissions: staffPermissionsOf(member, NOW), recentSecondFactor };
+  return {
+    member,
+    permissions: staffPermissionsOf(member, NOW),
+    recentSecondFactor,
+    roleIds: [],
+    secondFactorForMoney: false,
+  };
 }
 
 describe('StaffGrantService', () => {

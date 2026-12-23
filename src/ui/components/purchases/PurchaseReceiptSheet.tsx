@@ -28,6 +28,8 @@ interface PurchaseReceiptSheetProps {
   items?: ReactNode;
   /** Cancelar, relatar ou o aviso de prazo encerrado; montado pelo domínio. */
   footer?: ReactNode;
+  /** "Pedir ajuda" e os atendimentos da compra (D54), no fim da tela. */
+  help?: ReactNode;
 }
 
 /**
@@ -46,6 +48,7 @@ export function PurchaseReceiptSheet({
   primaryAction,
   items,
   footer,
+  help,
 }: PurchaseReceiptSheetProps) {
   const { t, i18n } = useTranslation();
   return (
@@ -57,7 +60,7 @@ export function PurchaseReceiptSheet({
       }}
       title={t('purchases.receipt.title')}
     >
-      <div className="space-y-4">
+      <div className="flex flex-1 flex-col gap-4">
         <header className="space-y-1">
           <h3 className="font-display text-heading font-bold text-ink break-words">{title}</h3>
           <PurchaseNumber number={code} />
@@ -74,14 +77,14 @@ export function PurchaseReceiptSheet({
               <div
                 key={`${line.label}-${index}`}
                 className={cn(
-                  'flex justify-between gap-3 text-body',
+                  'flex flex-wrap justify-between gap-x-3 text-body',
                   line.emphasis === 'total' && 'border-t border-line pt-2'
                 )}
               >
                 <dt className="text-ink-muted">{line.label}</dt>
                 <dd
                   className={cn(
-                    'tabular-nums',
+                    'min-w-0 grow basis-32 text-right tabular-nums',
                     (line.emphasis === 'total' || line.emphasis === 'strong') &&
                       'font-semibold text-ink',
                     line.emphasis === 'credit' && 'text-success',
@@ -106,6 +109,7 @@ export function PurchaseReceiptSheet({
           </button>
         )}
         {footer && <div className="pt-1">{footer}</div>}
+        {help && <div className="mt-auto pt-2">{help}</div>}
       </div>
     </Dialog>
   );

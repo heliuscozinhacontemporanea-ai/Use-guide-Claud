@@ -41,6 +41,7 @@ import {
 } from '../../domain/payment';
 import { PromoCodesPage } from '../../domain/promotions';
 import { RecentItemReviews } from '../../domain/reviews';
+import { MySupportCasesProvider } from '../../domain/support';
 import {
   EventGuestsPanel,
   EventPromotersPanel,
@@ -55,6 +56,7 @@ import { PANEL_LINK_PARAMS, readPanelTarget } from '../panelDeepLink';
 import { EventPaymentAccountCard } from './EventPaymentAccountCard';
 import { PartnerBookingsComposition } from './PartnerBookingsComposition';
 import { PartnerEventTicketingComposition } from './PartnerEventTicketingComposition';
+import { PayoutHelpAction } from './PayoutHelpAction';
 
 export function PartnerPortalComposition() {
   const openClaim = useClaimStore((state) => state.open);
@@ -319,7 +321,11 @@ export function PartnerPortalComposition() {
       )}
       renderEventSessionsField={(props) => <EventSessionsField {...props} />}
       renderEarnings={{
-        renderStatement: () => <PartnerStatementPanel />,
+        renderStatement: () => (
+          <MySupportCasesProvider>
+            <PartnerStatementPanel renderHelp={(entry) => <PayoutHelpAction entry={entry} />} />
+          </MySupportCasesProvider>
+        ),
         renderDebts: () => <PartnerDebtsPanel />,
         renderAccounts: ({ onOpenAccount }) => (
           <PartnerPaymentAccountsPage

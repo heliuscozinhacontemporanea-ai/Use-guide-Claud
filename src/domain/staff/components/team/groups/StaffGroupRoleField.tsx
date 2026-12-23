@@ -1,7 +1,7 @@
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { StaffRoleId, StaffRoleView } from '../../../types/staffConsole';
-import { StaffSelectField } from '../../fields/StaffSelectField';
+import { SelectField } from '../../../../../ui/console/SelectField';
 
 const LAYERS = [1, 2, 3, 4] as const;
 
@@ -31,7 +31,7 @@ export function StaffGroupRoleField({
     );
   }
   return (
-    <StaffSelectField id={id} label={t('groupForm.role')} registration={registration} error={error}>
+    <SelectField id={id} label={t('groupForm.role')} registration={registration} error={error}>
       <option value="" disabled>
         {t('groupForm.rolePlaceholder')}
       </option>
@@ -46,6 +46,6 @@ export function StaffGroupRoleField({
             ))}
         </optgroup>
       ))}
-    </StaffSelectField>
+    </SelectField>
   );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatBusinessDate } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { Dialog } from '../../../../ui/components/Dialog';
+import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import { StatusText } from '../../../../ui/components/StatusText';
 import type { PartnerEventOrder } from '../../types/partnerHome';
 import { ORDER_TONE, sessionLabel } from '../../utils/eventSalesFormat';
@@ -51,40 +52,47 @@ export function PartnerOrderSheet({
       open
       onOpenChange={(open) => !open && onClose()}
       title={`${order.buyerName ?? t('partnerCatalog.event.buyer')} · ${t('partnerCatalog.event.tickets', { count: order.tickets })}`}
-      description={t('partnerCatalog.order.bought', {
-        code: order.code,
-        date: date(order.createdAt),
-      })}
     >
       <div className="space-y-4">
+        <header>
+          <PurchaseNumber number={order.code} />
+          <p className="mt-1 text-control text-ink-muted">
+            {t('partnerCatalog.order.bought', { date: date(order.createdAt) })}
+          </p>
+        </header>
         <dl className={`${BLOCK} px-4 py-3 space-y-2 text-body`}>
           {order.lines.map((line) => (
-            <div key={`${line.name}-${line.unitPriceMinor}`} className="flex justify-between gap-3">
+            <div
+              key={`${line.name}-${line.unitPriceMinor}`}
+              className="flex flex-wrap justify-between gap-x-3"
+            >
               <dt className="text-ink-muted">{t('partnerCatalog.order.ticket')}</dt>
-              <dd className="font-semibold text-ink text-right">
+              <dd className="min-w-0 grow basis-32 text-right font-semibold text-ink">
                 {line.quantity > 1 ? `${line.quantity} × ` : ''}
                 {line.name} · {money(line.unitPriceMinor)}
               </dd>
             </div>
           ))}
           {order.serviceFeeMinor > 0 && (
-            <div className="flex justify-between gap-3">
+            <div className="flex flex-wrap justify-between gap-x-3">
               <dt className="text-ink-muted">{t('partnerCatalog.order.serviceFee')}</dt>
-              <dd className="font-semibold text-ink">{money(order.serviceFeeMinor)}</dd>
+              <dd className="min-w-0 grow basis-32 text-right font-semibold text-ink">
+                {money(order.serviceFeeMinor)}
+              </dd>
             </div>
           )}
           {order.paymentMethod && (
-            <div className="flex justify-between gap-3">
+            <div className="flex flex-wrap justify-between gap-x-3">
               <dt className="text-ink-muted">{t('partnerCatalog.order.paidWith')}</dt>
-              <dd className="font-semibold text-ink">
+              <dd className="min-w-0 grow basis-32 text-right font-semibold text-ink">
                 {t(`partnerCatalog.order.method.${order.paymentMethod}`)}
               </dd>
             </div>
           )}
           {session && (
-            <div className="flex justify-between gap-3">
+            <div className="flex flex-wrap justify-between gap-x-3">
               <dt className="text-ink-muted">{t('partnerCatalog.order.session')}</dt>
-              <dd className="font-semibold text-ink text-right">
+              <dd className="min-w-0 grow basis-32 text-right font-semibold text-ink">
                 {sessionLabel(session.startsAt, locale)}
               </dd>
             </div>

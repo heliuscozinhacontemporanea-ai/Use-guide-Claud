@@ -4,8 +4,8 @@ import { CardRow, CardRowIcon } from '../../../../../ui/components/CardRow';
 import { ListCard } from '../../../../../ui/components/ListRows';
 import { ListError, ListLoading } from '../../../../../ui/components/ListState';
 import { useStaffRoles } from '../../../hooks/useStaffRoles';
-import { StaffPage } from '../../layout/StaffPage';
-import { StaffSection } from '../../layout/StaffSection';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
+import { ConsoleSection } from '../../../../../ui/console/ConsoleSection';
 import { staffConsolePages } from '../staffConsolePages';
 
 const LAYERS = [1, 2, 3, 4] as const;
@@ -16,7 +16,7 @@ export function StaffRolesPage() {
   const roles = useStaffRoles();
   if (!roles.data) {
     return (
-      <StaffPage>
+      <ConsoleScreen>
         {roles.error ? (
           <ListError
             message={t(`errors.${roles.error}`, { defaultValue: t('errors.INTERNAL_ERROR') })}
@@ -25,18 +25,18 @@ export function StaffRolesPage() {
         ) : (
           <ListLoading label={t('common.loading')} />
         )}
-      </StaffPage>
+      </ConsoleScreen>
     );
   }
   const all = roles.data;
   return (
-    <StaffPage wide>
+    <ConsoleScreen wide>
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-8">
         {LAYERS.map((layer) => {
           const inLayer = all.filter((role) => role.layer === layer);
           if (inLayer.length === 0) return null;
           return (
-            <StaffSection key={layer} title={t(`roles.layers.${layer}`)} className="first:mt-0">
+            <ConsoleSection key={layer} title={t(`roles.layers.${layer}`)} className="first:mt-0">
               <ListCard label={t(`roles.layers.${layer}`)}>
                 {inLayer.map((role) => (
                   <CardRow
@@ -47,11 +47,11 @@ export function StaffRolesPage() {
                   />
                 ))}
               </ListCard>
-            </StaffSection>
+            </ConsoleSection>
           );
         })}
       </div>
       <p className="mt-3 px-1 text-caption text-ink-muted">{t('roles.footer')}</p>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

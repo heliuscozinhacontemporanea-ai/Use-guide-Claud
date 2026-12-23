@@ -49,6 +49,7 @@ export {
 export { anonymizeBuyerBookingsUseCase } from './usecases/anonymizeBuyerBookingsUseCase';
 export { archiveOffersByOwnerUseCase } from './usecases/archiveOffersByOwnerUseCase';
 export { archiveOffersOfGuideItemUseCase } from './usecases/archiveOffersOfGuideItemUseCase';
+export { cancelBookingForAppFailureUseCase } from './usecases/cancelBookingForAppFailureUseCase';
 export { cancelBookingForCanceledSlotUseCase } from './usecases/cancelBookingForCanceledSlotUseCase';
 export { cancelPendingBookingUseCase } from './usecases/cancelPendingBookingUseCase';
 export { cancelSlotByPartnerUseCase } from './usecases/cancelSlotByPartnerUseCase';

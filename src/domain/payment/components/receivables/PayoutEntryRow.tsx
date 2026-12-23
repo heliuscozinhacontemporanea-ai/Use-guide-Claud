@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
@@ -21,7 +22,7 @@ function AmountLine({
   );
 }
 
-export function PayoutEntryRow({ entry }: { entry: PayoutEntryView }) {
+export function PayoutEntryRow({ entry, help }: { entry: PayoutEntryView; help?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const money = (value: number) => formatMoneyMinor(value, i18n.language);
   const date = (iso: string) => formatBusinessDateTime(iso, i18n.language);
@@ -97,6 +98,7 @@ export function PayoutEntryRow({ entry }: { entry: PayoutEntryView }) {
             : t('receivables.statement.releaseOn', { date: date(entry.releaseAt) })}
         </p>
       )}
+      {help}
     </li>
   );
 }

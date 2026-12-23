@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 import { formatBusinessDate } from '../../../../../shared/utils/businessDateTime';
 import { cn } from '../../../../../shared/utils/cn';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../../ui/styles/controls';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { staffConsolePages } from '../staffConsolePages';
 
 /**
@@ -39,7 +39,7 @@ export function StaffInviteCreatedPage({
     }
   };
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <button
           type="button"
@@ -79,10 +79,10 @@ export function StaffInviteCreatedPage({
         {t('inviteCreated.copy')}
       </button>
       <div className="mt-4">
-        <StaffNote icon={TriangleAlert} tone="warn">
+        <ConsoleNote icon={TriangleAlert} tone="warn">
           {t('inviteCreated.warn')}
-        </StaffNote>
+        </ConsoleNote>
       </div>
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

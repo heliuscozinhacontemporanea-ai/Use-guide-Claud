@@ -7,8 +7,8 @@ vi.mock('../../events', () => ({
 }));
 
 import type { TicketingPort } from '../ports/ticketingPort';
-import type { Ticket } from '../types/ticketingTypes';
-import { loadTransferContext, transferDeadline } from './transferEligibility';
+import type { Ticket, TicketOrder } from '../types/ticketingTypes';
+import { loadTransferContext, readTransferWindow, transferDeadline } from './transferEligibility';
 
 const STARTS = '2026-12-31T23:00:00.000Z';
 const port = { getOrderById: vi.fn().mockResolvedValue(null) } as unknown as TicketingPort;
@@ -47,5 +47,16 @@ describe('prazo da transferência (D54)', () => {
     await expect(
       loadTransferContext(port, ticket, Date.parse('2026-12-31T21:00:00.000Z'))
     ).rejects.toMatchObject({ code: 'TRANSFER_TOO_LATE' });
+  });
+
+  it('o atendimento lê o mesmo prazo, e nenhum quando a data foi cancelada', async () => {
+    const order = {
+      occurrenceId: 'd1',
+      salesPolicySnapshot: { allowTicketTransfer: true },
+    } as TicketOrder;
+    events.occurrence.mockResolvedValue({ status: 'scheduled', startsAt: STARTS });
+    expect(await readTransferWindow(order)).toEqual({ allowed: true, until: STARTS });
+    events.occurrence.mockResolvedValue({ status: 'canceled', startsAt: STARTS });
+    expect(await readTransferWindow(order)).toEqual({ allowed: true, until: null });
   });
 });

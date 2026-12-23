@@ -9,8 +9,8 @@ import { completeStaffOnboardingStepUseCase } from '../../application/usecases/c
 import { useStaffSession } from '../../context/StaffSessionContext';
 import { useStaffRoles } from '../../hooks/useStaffRoles';
 import type { ConsoleMe, StaffRoleId, StaffRoleView } from '../../types/staffConsole';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 function Section({ title, items }: { title: string; items: string[] }) {
   return (
@@ -93,7 +93,7 @@ export function StaffRoleTrainingPage({
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         role ? (
           <button
@@ -122,9 +122,9 @@ export function StaffRoleTrainingPage({
           onRetry={roles.retry}
         />
       )}
-      {roles.data && !role && <StaffFormError code="NOT_FOUND" />}
+      {roles.data && !role && <ConsoleFormError code="NOT_FOUND" />}
       {role && <RoleTrainingContent role={role} />}
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

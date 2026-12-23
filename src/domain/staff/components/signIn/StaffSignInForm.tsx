@@ -12,11 +12,11 @@ import { useStaffSession } from '../../context/StaffSessionContext';
 import { type StaffSignInForm as Form, staffSignInSchema } from '../../schemas/staffAccessSchemas';
 import type { SecondFactorMethod } from '../../types/staffSession';
 import { StaffField } from '../fields/StaffField';
-import { StaffFormError } from '../fields/StaffFormError';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
 import { StaffBrandHeader } from '../layout/StaffBrandHeader';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffSecondFactorSheet } from './StaffSecondFactorSheet';
 
 /** EN1: só e-mail e senha da conta da equipe; a segunda etapa vem na folha (EN2). */
@@ -56,7 +56,7 @@ export function StaffSignInForm({
   }, clearError);
 
   return (
-    <StaffPage navBar={false}>
+    <ConsoleScreen navBar={false}>
       <StaffBrandHeader
         icon={BriefcaseBusiness}
         title={t('brand.product')}
@@ -65,9 +65,9 @@ export function StaffSignInForm({
       <form noValidate onSubmit={submit} className="mt-8">
         {notice && (
           <div className="mb-2">
-            <StaffNote icon={Info} tone="info">
+            <ConsoleNote icon={Info} tone="info">
               {t(notice)}
-            </StaffNote>
+            </ConsoleNote>
           </div>
         )}
         <StaffField
@@ -91,7 +91,7 @@ export function StaffSignInForm({
           error={errors.password?.message}
           autoComplete="current-password"
         />
-        <StaffFormError code={error} />
+        <ConsoleFormError code={error} />
         <button
           type="submit"
           disabled={isSubmitting}
@@ -106,11 +106,11 @@ export function StaffSignInForm({
         </div>
       </form>
       <div className="mt-2.5">
-        <StaffNote icon={LockKeyhole} tone="info">
+        <ConsoleNote icon={LockKeyhole} tone="info">
           {t('signIn.note')}
-        </StaffNote>
+        </ConsoleNote>
       </div>
       <StaffSecondFactorSheet method={challenge} onClose={() => setChallenge(null)} />
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

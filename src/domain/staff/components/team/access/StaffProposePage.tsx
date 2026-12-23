@@ -22,11 +22,11 @@ import {
   type GrantProposalReason,
 } from '../../../types/staffConsole';
 import { StaffAccessFields } from '../../fields/StaffAccessFields';
-import { StaffChoiceChips } from '../../fields/StaffChoiceChips';
-import { StaffFormError } from '../../fields/StaffFormError';
-import { StaffNoteField } from '../../fields/StaffNoteField';
-import { StaffNote } from '../../layout/StaffNote';
-import { StaffPage } from '../../layout/StaffPage';
+import { ChoiceChips } from '../../../../../ui/console/ChoiceChips';
+import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
+import { NoteField } from '../../../../../ui/console/NoteField';
+import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
 import { StaffDecisionIntro } from '../StaffDecisionPage';
 import { staffConsolePages } from '../staffConsolePages';
 import { StaffGroupChoice } from './StaffGroupChoice';
@@ -82,7 +82,7 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
     if ((groups.data ?? []).length === 0) {
       return (
         <div className="mt-4">
-          <StaffNote icon={KeyRound}>{t('propose.noGroups')}</StaffNote>
+          <ConsoleNote icon={KeyRound}>{t('propose.noGroups')}</ConsoleNote>
         </div>
       );
     }
@@ -102,7 +102,7 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
           }
           error={errors.groupId?.message}
         />
-        <StaffChoiceChips
+        <ChoiceChips
           legend={t('common.reason')}
           options={GRANT_PROPOSAL_REASONS.map((value) => ({
             value,
@@ -119,15 +119,15 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
           endsOn={form.register('endsOn')}
           endsOnError={errors.endsOn?.message}
         />
-        <StaffNoteField registration={form.register('note')} error={errors.note?.message} />
-        <StaffFormError code={error} />
+        <NoteField registration={form.register('note')} error={errors.note?.message} />
+        <ConsoleFormError code={error} />
       </form>
     );
   };
 
   const ready = (groups.data ?? []).length > 0;
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         ready && (
           <button
@@ -143,6 +143,6 @@ export function StaffProposePage({ me, uid, name }: { me: ConsoleMe; uid: string
     >
       <StaffDecisionIntro heading={name} />
       {content()}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

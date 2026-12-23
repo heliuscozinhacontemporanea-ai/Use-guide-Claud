@@ -14,6 +14,13 @@ import { BookingWhatsAppButton } from '../BookingWhatsAppButton';
 import { BookingCheckInPass } from './BookingCheckInPass';
 
 const CARD = 'rounded-card bg-surface border border-line';
+const PAID: ReadonlySet<BookingSummary['status']> = new Set([
+  'confirmed',
+  'completed',
+  'no_show',
+  'disputed',
+  'refunded',
+]);
 
 /**
  * "Minha reserva" (print aprovado em 2026-11-10): situação, quando, o que foi reservado, ponto de
@@ -56,14 +63,33 @@ export function MyBookingDetail({ booking }: { booking: BookingSummary }) {
       : 'bookings.bookingsList.participants',
     { count: booking.participantsCount }
   );
+  const rental = booking.kind === 'rental';
+  const returnAt =
+    rental && booking.offer.durationMinutes ? new Date(serviceEndMs).toISOString() : null;
   const rows: Array<[string, string]> = [
     [
-      t('bookings.buyer.detail.whenLabel'),
+      t(rental ? 'bookings.buyer.detail.pickupLabel' : 'bookings.buyer.detail.whenLabel'),
       `${when}${placeTimeSuffix(t, place, booking.offer.startsAt)}`,
     ],
+    ...(returnAt
+      ? [
+          [
+            t('bookings.buyer.detail.returnLabel'),
+            `${formatSlotDateTime(returnAt, i18n.language, tz)}${placeTimeSuffix(t, place, returnAt)}`,
+          ] as [string, string],
+        ]
+      : []),
     [t('bookings.buyer.detail.bookingLabel'), units],
     ...(booking.offer.meetingPoint
       ? [[t('bookings.buyer.detail.meetingLabel'), booking.offer.meetingPoint] as [string, string]]
+      : []),
+    ...(PAID.has(booking.status) && booking.totalMinor > 0
+      ? [
+          [
+            t('bookings.buyer.detail.totalLabel'),
+            formatMinor(booking.totalMinor, i18n.language),
+          ] as [string, string],
+        ]
       : []),
   ];
 
@@ -88,9 +114,14 @@ export function MyBookingDetail({ booking }: { booking: BookingSummary }) {
 
       <dl className={`${CARD} px-4 divide-y divide-line`}>
         {rows.map(([label, value]) => (
-          <div key={label} className="flex items-start justify-between gap-4 py-3 text-body">
+          <div
+            key={label}
+            className="flex flex-wrap items-start justify-between gap-x-4 py-3 text-body"
+          >
             <dt className="text-ink-muted">{label}</dt>
-            <dd className="text-right text-ink">{value}</dd>
+            <dd className="min-w-0 grow basis-32 text-right font-semibold text-ink break-words">
+              {value}
+            </dd>
           </div>
         ))}
       </dl>

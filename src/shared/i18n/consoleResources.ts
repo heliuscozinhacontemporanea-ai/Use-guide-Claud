@@ -4,6 +4,9 @@
  * versão em `STAFF_ONBOARDING_VERSIONS` do servidor: texto novo sobe a versão.
  */
 
+import { type ConsoleCaseworkTranslation, consoleCaseworkPtBR } from './consoleCasework';
+import { type PlaceTimeTranslation, placeTimePtBR } from './placeTimeResources';
+
 export const CONSOLE_ROLE_IDS = [
   'support1',
   'moderation',
@@ -46,6 +49,7 @@ export const CONSOLE_PERMISSIONS = [
   'record.reveal',
   'record.readAccessLog',
   'refund.decide',
+  'ticket.returnManually',
   'refund.retry',
   'debt.forgive',
   'penalty.waive',
@@ -165,6 +169,7 @@ export interface ConsoleTranslation {
     yesterdayAt: string;
     yesterday: string;
     tomorrow: string;
+    tomorrowAt: string;
     inMinutes: string;
     inHours: string;
     inDays_one: string;
@@ -184,7 +189,14 @@ export interface ConsoleTranslation {
     endsOn: string;
   };
   leave: { title: string; body: string; bodyNoPassword: string; confirm: string };
-  tools: Record<'inicio' | 'equipe' | 'auditoria', { name: string; description: string }>;
+  tools: Record<
+    'inicio' | 'casos' | 'busca' | 'equipe' | 'auditoria',
+    { name: string; description: string }
+  >;
+  /** Peça compartilhada com o app (`PurchaseNumber`): as mesmas chaves. */
+  purchases: { number: { copy: string; copied: string; copyFailed: string } };
+  casework: ConsoleCaseworkTranslation;
+  placeTime: PlaceTimeTranslation;
   signIn: { email: string; password: string; submit: string; forgot: string; note: string };
   forgot: {
     title: string;
@@ -759,7 +771,12 @@ export interface ConsoleTranslation {
     withId: string;
     groupOwner: string;
   };
-  auditTargetTypes: Record<'staffMember' | 'staffGrant' | 'staffGroup' | 'staffInvite', string>;
+  auditTargetTypes: Record<
+    'staffMember' | 'staffGrant' | 'staffGroup' | 'staffInvite' | 'case' | 'purchase' | 'search',
+    string
+  >;
+  /** Por qual dado a pessoa foi buscada; o que foi digitado não fica no registro. */
+  auditSearch: Record<'username' | 'email' | 'phone' | 'name', string>;
   auditAreas: Record<ConsoleAuditArea, string>;
   reasons: {
     proposal: Record<'newMember' | 'roleChange' | 'coverage' | 'project' | 'other', string>;
@@ -778,6 +795,7 @@ export interface ConsoleTranslation {
     >;
     inviteRevocation: Record<'wrongEmail' | 'notNeeded' | 'security' | 'other', string>;
     review: Record<'stillNeeded' | 'notReviewed', string>;
+    recordBlocked: Record<'conflict', string>;
   };
   errors: Record<string, string>;
 }
@@ -827,6 +845,7 @@ export const consolePtBR: ConsoleTranslation = {
     yesterdayAt: 'ontem, {{time}}',
     yesterday: 'ontem',
     tomorrow: 'amanhã',
+    tomorrowAt: 'amanhã, {{time}}',
     inMinutes: 'em {{count}} min',
     inHours: 'em {{count}} h',
     inDays_one: 'em {{count}} dia',
@@ -850,9 +869,20 @@ export const consolePtBR: ConsoleTranslation = {
   },
   tools: {
     inicio: { name: 'Início', description: 'O que é seu agora' },
+    casos: { name: 'Casos', description: 'Pedidos de ajuda e filas' },
+    busca: { name: 'Busca', description: 'Compras e pessoas' },
     equipe: { name: 'Equipe', description: 'Pessoas, grupos, papéis e acesso' },
     auditoria: { name: 'Auditoria', description: 'Tudo que a equipe faz e lê' },
   },
+  purchases: {
+    number: {
+      copy: 'Copiar número {{number}}',
+      copied: 'Número copiado',
+      copyFailed: 'Não foi possível copiar',
+    },
+  },
+  casework: consoleCaseworkPtBR,
+  placeTime: placeTimePtBR,
   signIn: {
     email: 'E-mail de trabalho',
     password: 'Senha',
@@ -1445,6 +1475,7 @@ export const consolePtBR: ConsoleTranslation = {
     'record.reveal': 'revelar um campo mascarado, com motivo, por 5 minutos',
     'record.readAccessLog': 'ver quem abriu cada ficha',
     'refund.decide': 'decidir reembolso dentro da alçada',
+    'ticket.returnManually': 'devolver ingresso pela equipe',
     'refund.retry': 'tentar de novo um reembolso que falhou',
     'debt.forgive': 'perdoar dívida dentro da alçada',
     'penalty.waive': 'cancelar multa por força maior dentro da alçada',
@@ -1704,6 +1735,22 @@ export const consolePtBR: ConsoleTranslation = {
     from: 'De onde',
   },
   auditActions: {
+    'case.open': 'Abriu atendimento',
+    'case.claim': 'Assumiu atendimento',
+    'case.release': 'Devolveu atendimento à fila',
+    'case.reply': 'Respondeu atendimento',
+    'case.forward': 'Passou atendimento adiante',
+    'case.reopen': 'Reabriu atendimento',
+    'case.incident': 'Avisou falha do app',
+    'case.incident.fixed': 'Corrigiu falha do app',
+    'case.return.ask': 'Pediu a devolução do ingresso',
+    'case.return.manual': 'Devolveu ingresso pela equipe',
+    'case.refund.request': 'Pediu aprovação de reembolso',
+    'case.refund.appFailure': 'Devolveu o valor por falha do app',
+    'case.contact': 'Registrou contato',
+    'record.search': 'Buscou pessoa',
+    'record.open': 'Abriu ficha da compra',
+    'record.open.blocked': 'Tentou abrir ficha ligada à própria conta',
     'staff.invite.create': 'Criou convite',
     'staff.invite.accept': 'Aceitou o convite',
     'staff.invite.revoke': 'Cancelou convite',
@@ -1750,7 +1797,11 @@ export const consolePtBR: ConsoleTranslation = {
     staffGrant: 'concessão',
     staffGroup: 'grupo',
     staffInvite: 'convite',
+    case: 'atendimento',
+    purchase: 'compra',
+    search: 'busca',
   },
+  auditSearch: { username: 'por @', email: 'por e-mail', phone: 'por telefone', name: 'por nome' },
   auditAreas: {
     access: 'Acesso',
     support: 'Atendimento',
@@ -1800,8 +1851,30 @@ export const consolePtBR: ConsoleTranslation = {
       other: 'Outro',
     },
     review: { stillNeeded: 'Ainda precisa', notReviewed: 'Não revisado até o fim' },
+    recordBlocked: { conflict: 'Conta ligada a quem abriu' },
   },
   errors: {
+    CASE_NOT_FOUND: 'Atendimento não encontrado.',
+    CASE_FORBIDDEN: 'Este caso está em outra fila.',
+    CONFLICT_OF_INTEREST: 'Este caso é ligado a uma conta sua. Outra pessoa precisa cuidar dele.',
+    CASE_NOT_YOURS: 'Assuma o caso antes de agir.',
+    CASE_ALREADY_CLAIMED: 'Outra pessoa assumiu este caso.',
+    CASE_RESOLVED: 'Este caso já foi resolvido.',
+    CASE_REOPEN_ENDED: 'O prazo de 7 dias para reabrir terminou.',
+    CASE_QUEUE_INVALID: 'O caso não pode ir para esta fila.',
+    RETURN_ALREADY_ASKED: 'A devolução deste ingresso já foi pedida.',
+    RETURN_NOT_ASKED: 'Não há pedido de devolução neste caso.',
+    RETURN_STILL_OPEN: 'O prazo de quem recebeu ainda não terminou.',
+    RETURN_TOO_LATE: 'O evento já começou: não há como pedir a devolução.',
+    RETURN_SAME_PERSON: 'Quem pediu a devolução não a executa. Devolva o caso à fila.',
+    REFUND_ABOVE_LIMIT: 'O valor passa da sua alçada. Passe o caso adiante.',
+    REFUND_NOT_AVAILABLE:
+      'Esta compra não pode ser devolvida por inteiro: já foi usada, reembolsada ou repassada.',
+    REFUND_SAME_PERSON: 'Outra pessoa precisa aprovar este reembolso.',
+    REFUND_FAILED: 'O banco recusou a devolução. Tente de novo.',
+    RECORD_NEEDS_CASE: 'Esta compra não tem atendimento. Registre o contato para abrir a ficha.',
+    REASON_REQUIRED: 'Escolha o motivo para abrir a ficha.',
+    SUBJECT_NOT_FOUND: 'Compra não encontrada.',
     INVITE_ALREADY_PENDING: 'Já existe um convite aberto para este e-mail.',
     SEPARATION_OF_DUTIES: 'Este papel não pode ser somado a outro que a pessoa já tem.',
     VERSION_OUTDATED: 'O texto mudou de versão. Atualize a página e leia de novo.',
@@ -1814,7 +1887,7 @@ export const consolePtBR: ConsoleTranslation = {
     INVALID_INPUT: 'Confira os campos e tente de novo.',
     INVALID_CURSOR: 'A lista mudou. Atualize a página.',
     INVALID_STATE: 'Isto mudou enquanto você olhava. Atualize e tente de novo.',
-    STEP_UP_REQUIRED: 'Para aprovar sozinho, confirme a entrada de novo.',
+    STEP_UP_REQUIRED: 'Confirme a sua entrada de novo para continuar.',
     SELF_APPROVAL: 'Ninguém aprova a própria proposta.',
     APPROVAL_EXPIRED: 'A proposta venceu (24 h) e voltou para quem propôs.',
     GRANT_ALREADY_ACTIVE: 'A pessoa já tem este papel.',

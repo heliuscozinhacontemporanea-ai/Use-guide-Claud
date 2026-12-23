@@ -1,6 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
 import { AuditError } from '../../../domain/audit';
+import { BookingDomainError } from '../../../domain/bookings';
+import { CaseworkError } from '../../../domain/casework';
+import { PaymentDomainError } from '../../../domain/payment';
 import { type StaffActor, StaffError } from '../../../domain/staff';
+import { ticketingHttpError } from '../../../domain/ticketing';
 import { UsernameError } from '../../../domain/users';
 import { consumeRateLimit } from '../../../infrastructure/firebase/firestoreRateLimiter';
 import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
@@ -31,6 +35,13 @@ function sendConsoleError(res: Response, error: unknown, operation: string): Res
     return sendError(res, 400, 'VALIDATION_ERROR', 'Dados inválidos.');
   }
   if (error instanceof StaffError) return sendError(res, error.status, error.code, error.message);
+  if (error instanceof CaseworkError)
+    return sendError(res, error.status, error.code, error.message);
+  const ticketing = ticketingHttpError(error);
+  if (ticketing) return sendError(res, ticketing.status, ticketing.code, ticketing.message);
+  if (error instanceof BookingDomainError || error instanceof PaymentDomainError) {
+    return sendError(res, error.statusCode, error.code, error.message);
+  }
   if (error instanceof AuditError) return sendError(res, 400, error.code, error.message);
   if (error instanceof UsernameError) {
     const notFound = error.code === 'USERNAME_NOT_FOUND';

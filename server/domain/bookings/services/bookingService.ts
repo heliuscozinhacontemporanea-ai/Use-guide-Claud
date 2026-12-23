@@ -272,6 +272,35 @@ export class BookingService {
     });
   }
 
+  /** Falha do app sem solução (D54, decisão 5): reembolso integral, sem multa, e a vaga volta à venda. */
+  async cancelBookingForAppFailure(bookingId: string, actorUid: string): Promise<Booking> {
+    const booking = await this.port.getBooking(bookingId);
+    if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
+    if (booking.status === 'canceled' && booking.cancellation?.reason === 'app_failure') {
+      return booking;
+    }
+    const used = (booking.checkIns ?? []).length > 0;
+    if (booking.status !== 'confirmed' || used) {
+      throw new BookingDomainError(
+        'CANCELLATION_NOT_ALLOWED',
+        'Só uma reserva confirmada e ainda não usada pode ser reembolsada.'
+      );
+    }
+    return this.port.releaseCapacityAndSetStatus({
+      bookingId,
+      to: 'canceled',
+      actorUid,
+      reason: 'app_failure',
+      cancellation: {
+        by: 'system',
+        refundPercent: 100,
+        refundAmountMinor: booking.totalMinor,
+        reason: 'app_failure',
+        at: this.now().toISOString(),
+      },
+    });
+  }
+
   async markBookingRefunded(bookingId: string): Promise<Booking> {
     return this.port.setBookingStatus({
       bookingId,

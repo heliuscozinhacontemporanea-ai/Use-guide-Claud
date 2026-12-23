@@ -21,7 +21,7 @@ export interface UsernameTranslation {
     failed: string;
   };
   transfer: {
-    title: string;
+    until: string;
     label: string;
     search: string;
     confirmTitle: string;
@@ -29,7 +29,6 @@ export interface UsernameTranslation {
     other: string;
     hint: string;
     done: string;
-    returnTitle: string;
     returnHint: string;
     returnConfirm: string;
     returned: string;
@@ -97,7 +96,7 @@ export const usernamePtBR: UsernameTranslation = {
     failed: 'Não foi possível salvar. Tente de novo.',
   },
   transfer: {
-    title: 'Transferir ingresso',
+    until: 'Você pode transferir até {{date}}.',
     label: '@ de quem vai receber',
     search: 'Procurar',
     confirmTitle: 'Confira quem vai receber',
@@ -105,7 +104,6 @@ export const usernamePtBR: UsernameTranslation = {
     other: 'Procurar outra pessoa',
     hint: 'O ingresso sai da sua carteira, e o QR Code atual deixa de valer.',
     done: 'Ingresso transferido para @{{username}}.',
-    returnTitle: 'Devolver ingresso',
     returnHint:
       'Você recebeu este ingresso de {{name}}. Ingresso recebido só pode voltar para quem comprou.',
     returnConfirm: 'Devolver para {{name}}',

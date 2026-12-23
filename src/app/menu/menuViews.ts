@@ -23,6 +23,7 @@ export const MENU_VIEWS = [
   'notifications',
   'promotions',
   'gate',
+  'support-cases',
 ] as const;
 export type MenuView = (typeof MENU_VIEWS)[number];
 
@@ -49,6 +50,7 @@ const PARENT_VIEW: Record<Exclude<MenuView, 'main'>, MenuView> = {
   notifications: 'settings',
   promotions: 'main',
   gate: 'main',
+  'support-cases': 'support',
 };
 
 /** Sub-telas com dados do próprio usuário: sem login, o menu mostra a tela principal (com o login). */
@@ -64,6 +66,7 @@ const PRIVATE_VIEWS: readonly MenuView[] = [
   'promotions',
   'gate',
   'notifications',
+  'support-cases',
 ];
 
 function isMenuView(value: string): value is MenuView {
@@ -111,6 +114,7 @@ export const FULL_HEIGHT_MENU_VIEWS: readonly MenuView[] = [
   'partner-terms',
   'licenses',
   'notifications',
+  'support-cases',
 ];
 
 /** Título de cada tela na barra fixa da folha do perfil (D33). */
@@ -135,4 +139,5 @@ export const MENU_TITLE_KEYS: Record<MenuView, string> = {
   notifications: 'notify.settingsTitle',
   promotions: 'promoters.user.title',
   gate: 'gateStaff.mine.title',
+  'support-cases': 'supportCases.menuTitle',
 };

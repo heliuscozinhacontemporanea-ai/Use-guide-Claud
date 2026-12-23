@@ -282,6 +282,10 @@ describe('Equipe (EQ1–EQ10c)', () => {
       expect(fakes.api.writes.map((write) => write.method)).toEqual(['decideGrant'])
     );
     expect(fakes.toasts).toEqual(['Concessão aprovada.']);
+    // A folha da senha sai do histórico antes de a página fechar; antes, a página ficava aberta.
+    await waitFor(() =>
+      expect(staffConsolePages.getPages().map((page) => page.view)).not.toContain('decide')
+    );
   });
 
   it('EQ10 → EQ10b: o link do convite aparece uma vez, só na página', async () => {

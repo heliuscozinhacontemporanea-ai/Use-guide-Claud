@@ -65,6 +65,12 @@ export function describeNotification(
     values.time =
       new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(at) + suffix;
   }
+  if (typeof params.dueAt === 'string') {
+    values.due =
+      new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone }).format(
+        new Date(params.dueAt)
+      ) + placeTimeSuffix(t, place, params.dueAt);
+  }
   if (typeof params.gateOpensAt === 'string' && params.gateOpensAt) {
     values.gateTime = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(
       new Date(params.gateOpensAt)

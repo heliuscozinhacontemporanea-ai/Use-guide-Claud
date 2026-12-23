@@ -1,7 +1,7 @@
 import { USE_TERMS_VERSION } from '../../../shared/kernel/legalTerms';
 import { prepareImageForStorageUseCase } from '../../media';
 import { UserProfileDto } from '../dtos/userDto';
-import { UserPort } from '../ports/userPort';
+import type { ExactUserQuery, UserPort } from '../ports/userPort';
 import { UpdateUserPreferencesInput, UpdateUserProfileInput } from '../schemas/userSchema';
 
 export class UserService {
@@ -22,6 +22,11 @@ export class UserService {
       return {};
     }
     return this.userPort.getUserProfilesBatch(uids);
+  }
+
+  /** Busca do console: só contato ou nome completos, nunca parte deles. */
+  findUidsByExact(query: ExactUserQuery, limit: number): Promise<string[]> {
+    return this.userPort.findUidsByExact(query, limit);
   }
 
   async updateProfile(uid: string, input: UpdateUserProfileInput): Promise<UserProfileDto> {

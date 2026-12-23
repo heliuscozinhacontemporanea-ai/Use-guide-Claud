@@ -158,6 +158,24 @@ describe('BookingService', () => {
     expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
   });
 
+  it('falha do app (D54): cancela com 100% e devolve a vaga, uma vez só; pendente é recusada', async () => {
+    const { service, port, pay } = setup();
+    const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
+    await expect(service.cancelBookingForAppFailure(booking.id, 'staff-1')).rejects.toMatchObject({
+      code: 'CANCELLATION_NOT_ALLOWED',
+    });
+    await pay(booking.id);
+    const canceled = await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    expect(canceled).toMatchObject({
+      status: 'canceled',
+      cancellation: { by: 'system', refundPercent: 100, refundAmountMinor: booking.totalMinor },
+    });
+    const freed = port.slots.get('slot-1');
+    await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    expect(port.slots.get('slot-1')).toEqual(freed);
+    expect((freed?.capacitySold ?? 0) + (freed?.capacityReserved ?? 0)).toBe(0);
+  });
+
   it('telefone na compra de passeio (D27): obrigatório, em E.164, apagado com o endereço', async () => {
     const { service } = setup();
     await expect(

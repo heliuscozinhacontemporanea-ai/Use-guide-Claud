@@ -1,3 +1,4 @@
+import { recordTicketTransferredUseCase } from '../../../domain/casework';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import {
   claimTicketTransferLinkUseCase,
@@ -35,6 +36,12 @@ export async function acceptTicketTransferLinkApplicationUseCase(
         receivedFrom: link.receivedFrom,
       }
     );
+    await recordTicketTransferredUseCase({
+      orderId: newTicket.orderId,
+      position: newTicket.position,
+      toUid: actor.uid,
+      username: recipient?.username ?? null,
+    }).catch(() => undefined);
     await createNotificationUseCase({
       recipientUid: link.fromUserId,
       type: 'ticket_link_accepted',

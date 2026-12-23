@@ -490,6 +490,21 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    it('atendimento (D54): o caso, a conversa e o histórico só saem pela API', async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore();
+        await setDoc(doc(db, 'cases/c1'), { requesterUid: 'buyer', participantUids: ['buyer'] });
+        await setDoc(doc(db, 'cases/c1/messages/m1'), { thread: 'requester', text: 'oi' });
+      });
+      for (const token of [{}, { admin: true }]) {
+        const db = testEnv.authenticatedContext('buyer', token).firestore();
+        await assertFails(getDoc(doc(db, 'cases/c1')));
+        await assertFails(getDoc(doc(db, 'cases/c1/messages/m1')));
+        await assertFails(setDoc(doc(db, 'cases/c1/messages/m2'), { text: 'oi' }));
+        await assertFails(setDoc(doc(db, 'cases/c1/events/e1'), { type: 'resolved' }));
+      }
+    });
+
     it('dívida (D16): accountDebts negado até para o dono e admin', async () => {
       const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
       const ownerDb = testEnv.authenticatedContext('partner-1').firestore();

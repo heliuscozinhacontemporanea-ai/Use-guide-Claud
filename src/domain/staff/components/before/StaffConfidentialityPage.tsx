@@ -8,8 +8,8 @@ import { completeStaffOnboardingStepUseCase } from '../../application/usecases/c
 import { useStaffSession } from '../../context/StaffSessionContext';
 import type { ConsoleMe } from '../../types/staffConsole';
 import { StaffCheckbox } from '../fields/StaffCheckbox';
-import { StaffFormError } from '../fields/StaffFormError';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffReadingPart } from './StaffReadingPart';
 
 /** EN4a: o termo da versão vigente; aceitar grava a versão e a hora. */
@@ -37,7 +37,7 @@ export function StaffConfidentialityPage({ me, onDone }: { me: ConsoleMe; onDone
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <>
           <StaffCheckbox
@@ -61,7 +61,7 @@ export function StaffConfidentialityPage({ me, onDone }: { me: ConsoleMe; onDone
       {parts.map((part) => (
         <StaffReadingPart key={part.title} part={part} />
       ))}
-      <StaffFormError code={error} />
-    </StaffPage>
+      <ConsoleFormError code={error} />
+    </ConsoleScreen>
   );
 }

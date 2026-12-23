@@ -1,11 +1,20 @@
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '../../../../shared/utils/cn';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
+import { BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
 import { usePartnerPayouts } from '../../hooks/usePartnerPayouts';
 import type { PartnerPaymentAccount } from '../../types/payment';
+import type { PayoutEntryView } from '../../types/receivables';
 import { PayoutEntryRow } from './PayoutEntryRow';
 
-export function PayoutStatement({ accounts }: { accounts: PartnerPaymentAccount[] }) {
+export function PayoutStatement({
+  accounts,
+  renderHelp,
+}: {
+  accounts: PartnerPaymentAccount[];
+  renderHelp?: (entry: PayoutEntryView) => ReactNode;
+}) {
   const { t } = useTranslation();
   const filterId = useId();
   const [accountKey, setAccountKey] = useState('');
@@ -16,21 +25,21 @@ export function PayoutStatement({ accounts }: { accounts: PartnerPaymentAccount[
   return (
     <section className="space-y-3" aria-labelledby={`${filterId}-title`}>
       <div className="space-y-1">
-        <h5 id={`${filterId}-title`} className="text-sm font-bold text-ink">
+        <h5 id={`${filterId}-title`} className="text-body font-semibold text-ink">
           {t('receivables.statement.title')}
         </h5>
-        <p className="text-xs text-ink/70">{t('receivables.statement.hint')}</p>
+        <p className="text-meta text-ink-muted">{t('receivables.statement.hint')}</p>
       </div>
       {accounts.length > 1 && (
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor={filterId} className="text-xs font-bold text-ink/80">
+          <label htmlFor={filterId} className="text-meta font-semibold text-ink-muted">
             {t('receivables.statement.filterLabel')}
           </label>
           <select
             id={filterId}
             value={accountKey}
             onChange={(event) => setAccountKey(event.target.value)}
-            className="min-h-11 px-3 rounded-xl bg-surface border border-line text-xs text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className={cn(INPUT, 'w-auto text-control')}
           >
             <option value="">{t('receivables.statement.allAccounts')}</option>
             {accounts.map((account) => (
@@ -51,7 +60,7 @@ export function PayoutStatement({ accounts }: { accounts: PartnerPaymentAccount[
         <>
           <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {entries.map((entry) => (
-              <PayoutEntryRow key={entry.id} entry={entry} />
+              <PayoutEntryRow key={entry.id} entry={entry} help={renderHelp?.(entry)} />
             ))}
           </ul>
           {hasMore && (
@@ -59,7 +68,7 @@ export function PayoutStatement({ accounts }: { accounts: PartnerPaymentAccount[
               type="button"
               disabled={loading}
               onClick={() => void loadMore()}
-              className="press w-full min-h-11 rounded-xl border border-line text-xs font-bold text-ink disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-teal-400/50"
+              className={cn(BUTTON_SECONDARY, 'w-full')}
             >
               {t('receivables.statement.loadMore')}
             </button>

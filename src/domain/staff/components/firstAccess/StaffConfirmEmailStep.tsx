@@ -9,10 +9,10 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls
 import { refreshStaffAccountUseCase } from '../../application/usecases/refreshStaffAccountUseCase';
 import { sendStaffEmailVerificationUseCase } from '../../application/usecases/sendStaffEmailVerificationUseCase';
 import { useCountdown } from '../../hooks/useCountdown';
-import { StaffFormError } from '../fields/StaffFormError';
+import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffEmail } from '../layout/StaffEmail';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffStepCaption } from './StaffStepCaption';
 
 /** Espera entre dois envios do link (CV3). */
@@ -62,7 +62,7 @@ export function StaffConfirmEmailStep({
   };
 
   return (
-    <StaffPage
+    <ConsoleScreen
       footer={
         <>
           <button
@@ -100,9 +100,9 @@ export function StaffConfirmEmailStep({
         </p>
       </div>
       <div className="mt-5">
-        <StaffNote icon={CircleExclamationPoint}>{t('email.note')}</StaffNote>
+        <ConsoleNote icon={CircleExclamationPoint}>{t('email.note')}</ConsoleNote>
       </div>
-      <StaffFormError code={error?.code ?? null} textKey={error?.textKey} />
-    </StaffPage>
+      <ConsoleFormError code={error?.code ?? null} textKey={error?.textKey} />
+    </ConsoleScreen>
   );
 }

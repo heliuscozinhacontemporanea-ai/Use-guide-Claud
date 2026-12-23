@@ -24,6 +24,7 @@ export type {
   PromoterRow,
 } from './services/promoterService';
 export type { TicketingActorContext } from './services/ticketingAccess';
+export type { TransferWindow } from './services/transferEligibility';
 export type { TransferLinkPreview } from './services/ticketTransferLinkService';
 export type { EventCourtesy } from './types/courtesyTypes';
 export { isCourtesyTicketTypeId } from './types/courtesyTypes';
@@ -81,6 +82,7 @@ export { getGateCountsUseCase } from './usecases/getGateCountsUseCase';
 export { getPromoterLinkEventUseCase } from './usecases/getPromoterLinkEventUseCase';
 export { getEventPromotersUseCase } from './usecases/getEventPromotersUseCase';
 export { getEventSalesAnalyticsUseCase } from './usecases/getEventSalesAnalyticsUseCase';
+export { getOrderTransferWindowUseCase } from './usecases/getOrderTransferWindowUseCase';
 export { getTicketOrderUseCase } from './usecases/getTicketOrderUseCase';
 export { getTicketQrTokenUseCase } from './usecases/getTicketQrTokenUseCase';
 export { getVerifiedAttendanceForReviewUseCase } from './usecases/getVerifiedAttendanceForReviewUseCase';
@@ -96,6 +98,7 @@ export { listEventRefundsForPartnerOrAdminUseCase } from './usecases/listEventRe
 export { listEventTicketsForPartnerOrAdminUseCase } from './usecases/listEventTicketsForPartnerOrAdminUseCase';
 export { listIssuedTicketsStartingBetweenUseCase } from './usecases/listIssuedTicketsStartingBetweenUseCase';
 export { listMyPromotionsUseCase } from './usecases/listMyPromotionsUseCase';
+export { listOrderRefundsUseCase } from './usecases/listOrderRefundsUseCase';
 export { listPublicTicketTypesByOccurrenceUseCase } from './usecases/listPublicTicketTypesByOccurrenceUseCase';
 export { listTicketTypesForManagementUseCase } from './usecases/listTicketTypesForManagementUseCase';
 export { listUserTicketOrdersUseCase } from './usecases/listUserTicketOrdersUseCase';
@@ -108,6 +111,7 @@ export { previewCourtesyLinkUseCase } from './usecases/previewCourtesyLinkUseCas
 export { previewTicketTransferLinkUseCase } from './usecases/previewTicketTransferLinkUseCase';
 export { releaseTicketTransferLinkUseCase } from './usecases/releaseTicketTransferLinkUseCase';
 export { requestTicketRefundUseCase } from './usecases/requestTicketRefundUseCase';
+export { returnRequestedTicketUseCase } from './usecases/returnRequestedTicketUseCase';
 export { respondPromoterInviteUseCase } from './usecases/respondPromoterInviteUseCase';
 export { summarizeOrderTicketsUseCase } from './usecases/summarizeOrderTicketsUseCase';
 export { swapTicketQrUseCase } from './usecases/swapTicketQrUseCase';

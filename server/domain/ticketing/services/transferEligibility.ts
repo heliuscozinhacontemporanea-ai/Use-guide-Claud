@@ -15,6 +15,21 @@ export function transferDeadline(occurrence: { startsAt: string; salesEndsAt?: s
   return new Date(Math.max(salesEndMs, startsAtMs - MIN_WINDOW_BEFORE_START_MS)).toISOString();
 }
 
+export interface TransferWindow {
+  allowed: boolean;
+  /** Até quando; `null` quando a data não está mais agendada. */
+  until: string | null;
+}
+
+/** A mesma regra de `loadTransferContext`, como informação: o atendimento mostra, não executa (D54). */
+export async function readTransferWindow(order: TicketOrder): Promise<TransferWindow> {
+  const occurrence = await getEventOccurrenceByIdUseCase(order.occurrenceId);
+  return {
+    allowed: order.salesPolicySnapshot.allowTicketTransfer,
+    until: occurrence?.status === 'scheduled' ? transferDeadline(occurrence) : null,
+  };
+}
+
 /**
  * Pedido e evento do ingresso, já conferindo se a transferência é permitida agora: política do evento,
  * data agendada e prazo. Usado pela transferência e pelo link (D21).

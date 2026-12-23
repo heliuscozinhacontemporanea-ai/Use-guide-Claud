@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { cn } from '../../../../shared/utils/cn';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { StaffConsoleMark } from '../layout/StaffConsoleMark';
-import { StaffNote } from '../layout/StaffNote';
-import { StaffPage } from '../layout/StaffPage';
+import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
+import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 
 /**
  * Resultado de um link de e-mail (CA1, CA2b, CA3, CA3b) ou o aviso para tentar de novo: ícone grande,
@@ -27,7 +27,7 @@ export function StaffActionNotice({
 }) {
   const ActionIcon = action.icon;
   return (
-    <StaffPage
+    <ConsoleScreen
       navBar={false}
       footer={
         <button
@@ -60,9 +60,9 @@ export function StaffActionNotice({
       </div>
       {note && (
         <div className="mt-5">
-          <StaffNote icon={LockKeyhole}>{note}</StaffNote>
+          <ConsoleNote icon={LockKeyhole}>{note}</ConsoleNote>
         </div>
       )}
-    </StaffPage>
+    </ConsoleScreen>
   );
 }

@@ -100,6 +100,51 @@ export class TicketHolderService {
     };
   }
 
+  /**
+   * Devolução pedida pela equipe (D54, decisão 4): por quem recebeu ou, sem resposta no prazo, pela
+   * equipe. Vale até o início do evento, porque o pedido pode chegar depois do prazo de transferência.
+   */
+  async returnRequestedTicket(params: {
+    ticketId: string;
+    actorUid: string;
+    actorType: 'user' | 'admin';
+  }): Promise<{ newTicket: Ticket; previousOwnerUid: string }> {
+    const ticket = await this.port.getTicketById(params.ticketId);
+    if (!ticket) throw new TicketingDomainError('NOT_FOUND', 'Ingresso não encontrado.');
+    if (params.actorType === 'user' && ticket.ownerUserId !== params.actorUid) {
+      throw new TicketingDomainError('NOT_FOUND', 'Ingresso não encontrado.');
+    }
+    const [order, occurrence] = await Promise.all([
+      this.port.getOrderById(ticket.orderId),
+      getEventOccurrenceByIdUseCase(ticket.occurrenceId),
+    ]);
+    if (occurrence?.status !== 'scheduled' || Date.now() >= Date.parse(occurrence.startsAt)) {
+      throw new TicketingDomainError(
+        'TRANSFER_EVENT_CLOSED',
+        'O evento já começou ou foi cancelado: o ingresso não muda mais de conta.'
+      );
+    }
+    const recipient = this.resolveRecipient(ticket, order, { returnToBuyer: true });
+    const { qrTokenHash } = generateOpaqueTicketQrToken();
+    const { oldTicket, newTicket } = await this.port.transferTicketAtomic({
+      ticketId: ticket.id,
+      fromUserId: ticket.ownerUserId,
+      toUserId: recipient.toUserId,
+      recipientName: recipient.name,
+      newQrTokenHash: qrTokenHash,
+    });
+    await createEventAuditLogUseCase({
+      actorId: params.actorUid,
+      actorType: params.actorType,
+      resourceType: 'ticket',
+      resourceId: newTicket.id,
+      action: 'ticket.returned_on_request',
+      before: { oldTicketId: oldTicket.id, fromUserId: oldTicket.ownerUserId },
+      after: { newTicketId: newTicket.id, toUserId: recipient.toUserId },
+    });
+    return { newTicket, previousOwnerUid: oldTicket.ownerUserId };
+  }
+
   async moveOrdersAndTicketsToOccurrence(
     actor: TicketingActorContext,
     params: {

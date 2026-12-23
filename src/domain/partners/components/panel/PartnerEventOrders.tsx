@@ -1,12 +1,11 @@
-import { Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '../../../../shared/utils/cn';
+import { parsePublicCode } from '../../../../shared/utils/publicCode';
 import { ListCard, ListRowButton } from '../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
+import { SearchInput } from '../../../../ui/components/SearchInput';
 import { SegmentedControl } from '../../../../ui/components/SegmentedControl';
 import { TextButton } from '../../../../ui/components/TextButton';
-import { INPUT } from '../../../../ui/styles/controls';
 import { usePartnerEventOrders } from '../../hooks/usePartnerEventOrders';
 import type { PartnerEventOrder, PartnerEventSales } from '../../types/partnerHome';
 import { ORDER_TONE } from '../../utils/eventSalesFormat';
@@ -27,10 +26,15 @@ export function PartnerEventOrders({
   const { t } = useTranslation();
   const orders = usePartnerEventOrders(eventId, reloadKey);
   const [order, setOrder] = useState<PartnerEventOrder | null>(null);
+  const hintId = useId();
   const filtered = orders.searching || orders.filter === 'refunds';
 
   const empty = orders.searching
-    ? t('partnerCatalog.event.ordersNoResults')
+    ? t(
+        parsePublicCode(orders.query)
+          ? 'partnerCatalog.event.ordersNoNumber'
+          : 'partnerCatalog.event.ordersNoResults'
+      )
     : orders.filter === 'refunds'
       ? t('partnerCatalog.event.ordersNoRefunds')
       : t('partnerCatalog.event.ordersEmpty');
@@ -40,38 +44,15 @@ export function PartnerEventOrders({
       <h3 className="px-1 text-title font-semibold text-ink">
         {t('partnerCatalog.event.ordersTitle')}
       </h3>
-      <div className="relative">
-        <Search
-          size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
-          aria-hidden="true"
-        />
-        <input
-          type="search"
-          value={orders.query}
-          onChange={(event) => orders.setQuery(event.target.value)}
-          placeholder={t('partnerCatalog.event.ordersSearch')}
-          aria-label={t('partnerCatalog.event.ordersSearch')}
-          maxLength={60}
-          autoCorrect="off"
-          spellCheck={false}
-          className={cn(
-            INPUT,
-            'min-h-12 pl-11 rounded-full [&::-webkit-search-cancel-button]:appearance-none',
-            orders.query && 'pr-12'
-          )}
-        />
-        {orders.query && (
-          <button
-            type="button"
-            onClick={() => orders.setQuery('')}
-            aria-label={t('partnerCatalog.event.ordersClear')}
-            className="press absolute right-1 top-1/2 -translate-y-1/2 size-11 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        )}
-      </div>
+      <SearchInput
+        value={orders.query}
+        onChange={orders.setQuery}
+        label={t('partnerCatalog.event.ordersSearch')}
+        placeholder={t('partnerCatalog.event.ordersSearch')}
+        clearLabel={t('partnerCatalog.event.ordersClear')}
+        maxLength={60}
+        describedBy={orders.searching ? hintId : undefined}
+      />
       <SegmentedControl
         label={t('partnerCatalog.event.ordersFilter')}
         value={orders.filter}
@@ -142,6 +123,11 @@ export function PartnerEventOrders({
             </div>
           )}
         </>
+      )}
+      {orders.searching && (
+        <p id={hintId} className="px-1 text-meta text-ink-muted">
+          {t('partnerCatalog.event.ordersHint')}
+        </p>
       )}
 
       <PartnerOrderSheet

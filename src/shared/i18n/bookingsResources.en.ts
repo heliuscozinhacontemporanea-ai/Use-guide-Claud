@@ -7,7 +7,6 @@ export const bookingsEn: BookingsTranslation = {
       'Opens WhatsApp with a ready message quoting your purchase number. Available until the service ends.',
     buyerHint:
       'Ready message with the purchase number, to let them know about a new meeting point, a delay or the weather. It is logged and disappears after the service.',
-    bookingRef: 'Purchase number',
     situation: 'Status',
     paid: 'Paid',
     buyerButton: "Customer's WhatsApp",
@@ -61,6 +60,9 @@ export const bookingsEn: BookingsTranslation = {
       bookingTitle: 'My booking',
       notFound: "We couldn't find this booking. It may have been canceled.",
       whenLabel: 'When',
+      pickupLabel: 'Pickup',
+      returnLabel: 'Return',
+      totalLabel: 'Total paid',
       bookingLabel: 'Booking',
       meetingLabel: 'Meeting point',
       today: 'today',

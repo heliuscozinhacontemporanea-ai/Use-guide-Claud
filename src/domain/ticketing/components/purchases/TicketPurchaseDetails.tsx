@@ -1,5 +1,5 @@
 import { Ticket as TicketIcon } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import {
@@ -16,12 +16,18 @@ import {
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { TextButton } from '../../../../ui/components/TextButton';
+import { useOpenTicket } from '../../hooks/useOpenTicket';
 import type { TicketPurchasesSource } from '../../hooks/useTicketPurchases';
-import type { TicketOrder } from '../../types/ticketing';
+import type { Ticket, TicketOrder } from '../../types/ticketing';
 import { isOrderPayable } from '../../utils/ticketPurchaseSection';
-import { canRequestRefund, previewOrderRefund } from '../../utils/ticketWalletRules';
+import {
+  canRequestRefund,
+  canTransferTicket,
+  previewOrderRefund,
+} from '../../utils/ticketWalletRules';
 import { TicketPaymentOutcome } from '../checkout/TicketPaymentOutcome';
 import { TicketPassSheet } from '../wallet/TicketPassSheet';
+import { TransferTicketSheet } from '../wallet/TransferTicketSheet';
 
 /** Venda que o comprador pode reclamar; o formato é o de `ClaimableSale` do payment. */
 export interface TicketOrderClaimSale {
@@ -29,6 +35,16 @@ export interface TicketOrderClaimSale {
   referenceId: string;
   serviceStartsAt: string;
   serviceEndsAt: string;
+}
+
+/** O que o "Pedir ajuda" da compra recebe (D54): a compra e o que resolve o ingresso na hora. */
+export interface TicketOrderHelp {
+  subject: { type: 'ticket_order'; id: string; code: string; title: string; timeZone?: string };
+  ticketActions: {
+    /** Abre a transferência; `onDone` roda depois de transferir. */
+    onTransfer: (ticketId: string, onDone: () => void) => void;
+    onViewTicket: (ticketId: string) => void;
+  };
 }
 
 const PAID = new Set<TicketOrder['status']>(['paid', 'partially_refunded', 'chargeback']);
@@ -52,6 +68,8 @@ interface TicketPurchaseDetailsProps {
   onOpenEvent: (eventId: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
+  /** Slot da composição para "Pedir ajuda" (D54). */
+  renderHelpAction?: (help: TicketOrderHelp) => ReactNode;
 }
 
 /**
@@ -65,14 +83,26 @@ export function TicketPurchaseDetails({
   onViewTickets,
   onOpenEvent,
   renderClaimAction,
+  renderHelpAction,
 }: TicketPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
   const [confirm, setConfirm] = useState<ConfirmDialogData | null>(null);
-  const [openTicketId, setOpenTicketId] = useState<string | null>(null);
   const { actions, orders, tickets } = source;
+  const openTicket = useOpenTicket(tickets);
+  const afterTransfer = useRef<(() => void) | null>(null);
   const order = orders.find((candidate) => candidate.id === orderId) ?? null;
   const now = new Date();
   const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
+  const canTransfer = (ticket: Ticket) =>
+    canTransferTicket(
+      ticket,
+      orders.find((candidate) => candidate.id === ticket.orderId),
+      now
+    );
+  const withTicket = (ticketId: string, run: (ticket: Ticket) => void) => {
+    const ticket = tickets.find((candidate) => candidate.id === ticketId);
+    if (ticket) run(ticket);
+  };
 
   const closePayment = () => {
     source.setPayingOrderId(null);
@@ -232,7 +262,7 @@ export function TicketPurchaseDetails({
                       name: ticket.holderName,
                     })}
                     sub={publicCodeWithPosition(ticket.purchaseCode, ticket.position)}
-                    onClick={() => setOpenTicketId(ticket.id)}
+                    onClick={() => openTicket.open(ticket)}
                   />
                 ))}
               </ListCard>
@@ -245,6 +275,23 @@ export function TicketPurchaseDetails({
           )
         }
         footer={footer}
+        help={renderHelpAction?.({
+          subject: {
+            type: 'ticket_order',
+            id: order.id,
+            code: order.code,
+            title: event?.title ?? t('ticketWallet.title'),
+            timeZone: event?.timeZone,
+          },
+          ticketActions: {
+            onTransfer: (ticketId, onDone) =>
+              withTicket(ticketId, (ticket) => {
+                afterTransfer.current = onDone;
+                actions.setTransferTicket(ticket);
+              }),
+            onViewTicket: (ticketId) => withTicket(ticketId, openTicket.open),
+          },
+        })}
       />
     );
   }
@@ -267,9 +314,17 @@ export function TicketPurchaseDetails({
       )}
       {sheet}
       <TicketPassSheet
-        ticket={tickets.find((ticket) => ticket.id === openTicketId) ?? null}
+        ticket={openTicket.ticket}
         actions={actions}
-        onClose={() => setOpenTicketId(null)}
+        canTransfer={openTicket.ticket !== null && canTransfer(openTicket.ticket)}
+        onClose={openTicket.close}
+      />
+      <TransferTicketSheet
+        actions={actions}
+        onDone={() => {
+          afterTransfer.current?.();
+          afterTransfer.current = null;
+        }}
       />
       <ConfirmDialog data={confirm} />
     </>

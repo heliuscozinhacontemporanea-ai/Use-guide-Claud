@@ -53,6 +53,7 @@ import { type ReceivablesTranslation, receivablesPtBR } from './receivablesResou
 import { type ReviewReportsTranslation, reviewReportsPtBR } from './reviewReportsResources';
 import { type ReviewsUiTranslation, reviewsUiPtBR } from './reviewsUiResources';
 import { type SaleClaimsTranslation, saleClaimsPtBR } from './saleClaimsResources';
+import { type SupportCasesTranslation, supportCasesPtBR } from './supportCasesResources';
 import { type SalesPolicyTranslation, salesPolicyPtBR } from './salesPolicyResources';
 import { type ServiceProofTranslation, serviceProofPtBR } from './serviceProofResources';
 import { type TicketCheckoutTranslation, ticketCheckoutPtBR } from './ticketCheckoutResources';
@@ -76,6 +77,7 @@ export interface TranslationResource {
   paymentAccounts: PaymentAccountsTranslation;
   receivables: ReceivablesTranslation;
   saleClaims: SaleClaimsTranslation;
+  supportCases: SupportCasesTranslation;
   purchases: PurchasesTranslation;
   purchaseOutcome: PurchaseOutcomeTranslation;
   profile: ProfileTranslation;
@@ -381,6 +383,7 @@ const ptBR: TranslationResource = {
   paymentAccounts: paymentAccountsPtBR,
   receivables: receivablesPtBR,
   saleClaims: saleClaimsPtBR,
+  supportCases: supportCasesPtBR,
   purchases: purchasesPtBR,
   purchaseOutcome: purchaseOutcomePtBR,
   profile: profilePtBR,
