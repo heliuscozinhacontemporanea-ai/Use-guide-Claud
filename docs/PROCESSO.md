@@ -42,6 +42,8 @@ O PR `claude/agents-md-v2 → main` mostrava tudo o que ainda faltava o AI Studi
 
 ## Regras permanentes
 
+* **Três olhares em toda proposta** (pedido do responsável em 2026-12-23): pensar como comprador, como parceiro e como dono do projeto, e escrever o que melhora, o que pode dar errado e como tratamos.
+* **Fluxogramas em `docs/arquitetura/fluxogramas/`** (2026-12-23): fluxo novo ou alterado é desenhado ou atualizado na mesma tarefa.
 * **AGENTS.md não é alterado** por nenhum prompt nem pelo Claude sem sua autorização (agora também escrito no §15). Propostas ficam em `docs/arquitetura/solicitacoes-agents.md`.
 * **Sem código legado ou de transição** enquanto o app não for liberado para usuários.
 * **Prompt para o AI Studio tem no máximo 150 KB** (regra de 2026-10-19). Acima disso, é dividido em partes que compilam sozinhas, e cada parte é enviada numa mensagem separada.

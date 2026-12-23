@@ -309,3 +309,9 @@ O item 3 (branch de documentação) também passa a citar o `DESIGN.md`: "só do
 2. Edições acima no AGENTS.md, nas três branches.
 3. Registro da S19 em `solicitacoes-agents.md` e da decisão em `decisoes.md`.
 4. As P# aprovadas que mexem em código entram como itens de trabalho, em PR próprio, com prints quando mudarem algo visível.
+
+---
+
+## S20 — §9.6 (número da compra) e §15 (três olhares e fluxogramas)
+
+**Status:** aguardando autorização (pedida em 2026-12-23). Texto atual, texto proposto e motivo: `propostas/codigo-da-compra.md` §10.

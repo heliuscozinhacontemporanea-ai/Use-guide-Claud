@@ -1,0 +1,28 @@
+# Fluxogramas
+
+> Criados em 2026-12-23. Cada arquivo tem o desenho em texto (Mermaid, que o GitHub mostra pronto) e uma imagem em `imagens/`.
+
+| Fluxo | Situação |
+|---|---|
+| [Compra e pagamento](01-compra-e-pagamento.md) | PR #56, a publicar |
+| [Transferência de ingresso](02-transferencia-de-ingresso.md) | como é hoje |
+| [Dia do evento, na portaria](03-dia-do-evento.md) | como é hoje |
+| [Dia do passeio, aluguel ou translado](04-dia-da-reserva.md) | como é hoje |
+| [Cancelamento e reembolso](05-cancelamento-e-reembolso.md) | como é hoje |
+| [Reclamação e repasse ao parceiro](06-reclamacao-e-repasse.md) | como é hoje |
+| [Atendimento, do pedido à solução](07-atendimento-no-console.md) | proposta |
+| [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | proposta |
+| [Número da compra, do sorteio à busca](09-numero-da-compra.md) | proposta |
+
+**Cores:** verde é o comprador, azul é o parceiro, amarelo é a equipe, cinza é o sistema e preto é o fim.
+
+## Regras desta pasta
+
+* Um fluxo por arquivo, com a situação no topo: como é hoje ou proposta.
+* Fluxo que muda no app muda aqui na mesma tarefa. Proposta aprovada e publicada passa a "como é hoje".
+* Prazo e valor vêm do código ou de uma decisão, citados embaixo do desenho.
+* Para gerar as imagens de novo: `node gerar-imagens.cjs <caminho do mermaid.min.js>`.
+
+## Ainda sem desenho
+
+Cadastro do parceiro e do anúncio (há a análise em `../analise-fluxos/fluxo1-parceiro-novo.md`), plano do parceiro, multa e dívida, contestação no cartão, exclusão de conta, acesso da equipe ao console e publicação do app.

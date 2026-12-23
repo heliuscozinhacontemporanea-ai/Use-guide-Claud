@@ -1,0 +1,36 @@
+# Cancelamento e reembolso
+
+Como é hoje (D14, D16 e D18).
+
+```mermaid
+flowchart TD
+  A{Quem cancela?}:::sistema
+  A -- comprador --> B{Quando?}:::comprador
+  B -- até 7 dias da compra<br/>e 48 h antes do início --> C([Volta tudo, com a taxa de serviço]):::fim
+  B -- depois disso --> D{A política da compra<br/>devolve algo?}:::sistema
+  D -- sim --> E([Volta o percentual da política<br/>sem a taxa de serviço]):::fim
+  D -- não --> F([Compra continua valendo]):::fim
+  A -- parceiro --> G[Cancela a data ou o horário]:::parceiro
+  G --> H[Comprador recebe tudo de volta na hora]:::sistema
+  H --> I{Força maior com prova?}:::parceiro
+  I -- não --> J([Multa de 20%<br/>vence em 24 h]):::fim
+  I -- sim --> K[Equipe analisa a prova]:::equipe
+  K -- aceita --> L([Sem multa]):::fim
+  K -- recusa --> J
+  A -- parceiro muda a data --> M[Comprador é avisado]:::sistema
+  M --> N{Pede reembolso em 7 dias?}:::comprador
+  N -- sim --> C
+  N -- não --> O([Vale a nova data]):::fim
+  classDef comprador fill:#dcfce7,stroke:#15803d,color:#14532d
+  classDef parceiro fill:#e0e7ff,stroke:#4338ca,color:#312e81
+  classDef equipe fill:#fef3c7,stroke:#b45309,color:#78350f
+  classDef sistema fill:#f1f5f9,stroke:#475569,color:#1e293b
+  classDef fim fill:#1e293b,stroke:#0f172a,color:#ffffff
+```
+
+* O valor só aparece na confirmação, com o motivo e até quando vale (D18).
+* Translado retém no máximo 5% (Código Civil, art. 740).
+* Reembolso recusado pelo banco devolve o ingresso ao estado válido e vira caso do financeiro (caso C6).
+* Código: `cancellationPolicy.ts`, `chargeCancellationPenaltyApplicationUseCase.ts`, `debtService.ts`.
+
+Imagem: [`imagens/05-cancelamento-e-reembolso.png`](imagens/05-cancelamento-e-reembolso.png)

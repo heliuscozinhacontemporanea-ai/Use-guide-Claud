@@ -1,7 +1,10 @@
 # Número único da compra (proposta para o B130)
 
-> 2026-12-22 · Aguardando aprovação do responsável. Nada foi mudado no código.
-> Telas: [`1-app.png`](codigo-da-compra/1-app.png) e [`2-parceiro-e-console.png`](codigo-da-compra/2-parceiro-e-console.png).
+> 2026-12-22, revista em 2026-12-23 · Aguardando aprovação do responsável. Nada foi mudado no código.
+> Telas: [`1-app.png`](codigo-da-compra/1-app.png), [`2-parceiro-e-console.png`](codigo-da-compra/2-parceiro-e-console.png) e [`3-caso-resolvido.png`](codigo-da-compra/3-caso-resolvido.png).
+> Casos e soluções: [`casos-do-atendimento.md`](casos-do-atendimento.md). Fluxo: [`09-numero-da-compra.md`](../fluxogramas/09-numero-da-compra.md).
+>
+> **Pedido pelo responsável em 2026-12-23:** o número fica sozinho abaixo do título, com o botão de copiar, e a descrição vem embaixo; o código da porta se chama **Código de segurança**, com cadeado no lugar da chave.
 
 ## 1. Em resumo
 
@@ -9,7 +12,7 @@
 * **Cada ingresso é o número da compra mais a posição:** `UG-7K4M-9XWR-1`, `-2`, `-3`.
 * **Cada atendimento ganha um protocolo no mesmo formato:** `AT-5HQ9-W2RD`, já ligado à compra.
 * **Comprador, parceiro e equipe leem o mesmo número**, e a Busca do console vai direto à ficha.
-* **O número identifica, mas não autoriza.** Ele não abre nada sem login e não substitui o QR nem o código de check-in.
+* **O número identifica, mas não autoriza.** Ele não abre nada sem login e não substitui o QR nem o código de segurança.
 
 ## 2. Como está hoje
 
@@ -41,6 +44,39 @@ Só padronizar o pedaço mostrado não resolve:
 | **Stripe** | Cada tipo de objeto tem um prefixo, e quem lê já sabe o que é [12] | `UG` para compra e `AT` para atendimento |
 | **Companhias aéreas** | 6 caracteres que, com o sobrenome, abrem a reserva. Pesquisadores mostraram em 2016 que dá para adivinhar, porque parte é em sequência e não havia limite de tentativas [13] | Sorteado, com limite de tentativas, e nunca como senha |
 
+### 3.1. Sistemas abertos, conferidos no código
+
+Li o código que cada projeto publica para instalação.
+
+| Sistema | Como gera o número | O que aproveitamos |
+|---|---|---|
+| **pretix** 2026.10 | 5 caracteres sorteados. Confere se já existe e sorteia outro; aumenta o tamanho se faltar espaço. Tira `O/0` e `1/I` e deixa **só um** de cada par parecido (2/Z, 4/A, 5/S, 6/G, 8/B). Filtra palavrões [17] | O conjunto de caracteres ficou melhor: ver §4 |
+| **Spree** 4.10 (lojas) | `R` e 9 dígitos sorteados para o pedido; outro prefixo para pagamento, envio e devolução [18] | Confirma prefixo e sorteio. Não seguimos um número por etapa |
+| **Vendure** (lojas) | 16 caracteres sorteados, só maiúsculas e números, "para facilitar ler e ditar" [19] | Mesmo princípio; 16 é longo demais para telefone |
+
+### 3.2. Outros modelos avaliados
+
+| Modelo | Serve para | Por que não aqui |
+|---|---|---|
+| UUID, ULID e TypeID | identificar registros entre sistemas | 26 caracteres ou mais: ninguém dita por telefone |
+| Sqids e Hashids | esconder um número em sequência num código curto | o próprio projeto avisa que o código pode ser revertido e revela a contagem [20] |
+| Nano ID | gerar textos sorteados | é o que fazemos, com o gerador seguro que o servidor já tem, sem dependência nova |
+
+**Conclusão:** nenhum modelo pronto é melhor para o nosso caso. O proposto junta o que os melhores têm em comum: curto, sorteado, sem caracteres parecidos, conferido no banco, com prefixo, e a posição do ingresso dentro da compra, como no pretix.
+
+### 3.3. E o número do Stripe?
+
+O Stripe não fornece um número de pedido. Ele cria os identificadores **dele**:
+
+| No Stripe | Exemplo | Por que não serve como número da compra |
+|---|---|---|
+| ID do pagamento e da cobrança | `ch_3MmlLrLkdIwHu7ix0snN0B15` | longo, com maiúsculas e minúsculas misturadas |
+| Número do recibo (`receipt_number`) | só no recibo por e-mail do Stripe | fica vazio até um recibo ser enviado [21], e o nosso código não pede esse envio |
+
+Ele também não cobre tudo: ingresso gratuito e cortesia não passam pelo Stripe, e o pagamento não sabe quais são os 3 ingressos.
+
+**Não duplica, porque cada um tem uma função:** o ID do Stripe fica no servidor e identifica o *pagamento*; o `UG-` identifica a *compra* e é o único que alguém lê. O Stripe tem um campo próprio para o número da loja, `order_reference`: "um valor único definido pela empresa para identificar a transação" [22], cortado em 25 caracteres no cartão. O nosso, sem traços, tem 10. Assim os dois ficam ligados, e dá para achar o pagamento no Stripe pelo nosso número.
+
 **Não confirmado:** as páginas técnicas do Viator e do Eventbrite não abriram, então os formatos vêm dos resultados da busca. Também não achei se a GetYourGuide sorteia ou numera em sequência.
 
 ## 4. O modelo proposto
@@ -52,8 +88,8 @@ UG - 7K4M - 9XWR - 2
 └ Use Guide (compra)      AT = atendimento
 ```
 
-* **Caracteres:** `23456789BCDFGHJKMNPQRSTVWXYZ` (28). Ficam fora `0`/`O` e `1`/`I`/`L`, que se confundem, e as vogais, para não formar palavras. É o alfabeto dos códigos de check-in (D20) sem `A`, `E` e `U`. A GetYourGuide também tira letras de som parecido. Aqui elas ficam: em português são muitas (B, C, D, G, P, T, V, Z), e tirá-las alongaria o número. O caminho normal é copiar ou chegar pela compra, não ditar.
-* **Capacidade:** 28⁸ = 377 bilhões de combinações. Com 1 milhão de compras, um número digitado errado cai em outra compra em cerca de 3 casos por milhão.
+* **Caracteres:** `23456789CDFHJKMNPQRTVWXY` (24). Ficam fora `0`/`O` e `1`/`I`/`L`, que se confundem; as vogais, para não formar palavras; e `B`, `G`, `S` e `Z`, que parecem 8, 6, 5 e 2 (lição do pretix). Se alguém digitar uma dessas quatro, a busca troca pelo número certo.
+* **Capacidade:** 24⁸ = 110 bilhões de combinações. Com 1 milhão de compras, um número digitado errado cai em outra compra em cerca de 9 casos por milhão.
 * **O prefixo nunca se confunde com o resto:** `UG` e `AT` têm vogal, e o número não tem.
 * **Gravado e permanente:** nasce com a compra e não muda com pagamento, reagendamento, transferência, reembolso ou troca de nome.
 
@@ -73,13 +109,13 @@ UG - 7K4M - 9XWR - 2
 ### 4.2. Regras
 
 1. É o único identificador de compra que alguém lê: app, painel do parceiro, mensagens, avisos e console. O ID interno sai das telas.
-2. O nome na tela é **"Número da compra"**. "Código" fica só para o que se mostra na porta.
-3. Fica logo abaixo do nome do serviço, discreto (D17), com um toque para copiar. Nunca quebra no meio da linha.
-4. A busca aceita minúsculas, sem `UG`, sem traços, com espaços ou com `#`.
+2. O nome é **"Número da compra"**. O que se mostra na porta é o **"Código de segurança"**, com cadeado, em todas as telas do comprador e do parceiro.
+3. Fica sozinho abaixo do nome do serviço, com um toque para copiar (área de 44 px). A descrição vem na linha de baixo. Nunca quebra no meio da linha.
+4. A busca aceita minúsculas, sem `UG`, sem traços, com espaços ou com `#`, e corrige B, G, S e Z.
 5. É sorteado, nunca em sequência: não mostra quanto o Use Guide vende e não dá para adivinhar o próximo.
 6. **Não autoriza nada.** No app, só abre para quem comprou ou para o parceiro que vendeu. No console, exige permissão, motivo ou atendimento ligado, e fica na Auditoria (AGENTS §7.10 A09).
 7. **Não prova quem está falando.** Pedido de ajuda pelo app já vem com a conta. Por e-mail ou WhatsApp, a equipe só passa dado ou muda algo depois que a pessoa confirma dentro da conta dela.
-8. Nunca serve na entrada. O QR e o código de check-in continuam separados e secretos, e não aparecem no console (BU5).
+8. Nunca serve na entrada. O QR e o código de segurança continuam separados e secretos, e não aparecem no console (BU5).
 9. Número errado responde "não encontrado", igual para inexistente e de outra pessoa, com limite de tentativas.
 10. Não contém dado pessoal, então pode ir na descrição do Stripe e nas mensagens (AGENTS §8.5).
 11. Na exclusão de conta, o número continua no registro financeiro anonimizado (AGENTS §7.5).
@@ -112,10 +148,11 @@ A ficha reúne pagamento, ingressos ou serviço, transferências, check-in, reem
 ## 6. No código
 
 * **Gravação:** campo `code` em `ticketOrders`, `bookings`, `planSubscriptions` e `eventCourtesies`; `position` em `tickets`. Classe Interna (AGENTS §7.6).
-* **Número único:** coleção nova `publicCodes/{número}`, só do backend (`allow read, write: if false`, com teste), com o tipo e a data. O próprio número é o ID do documento, então dois iguais são impossíveis: se já existir, o servidor sorteia outro. Sem essa coleção, seria esperado cerca de 1 número repetido a cada milhão de compras.
+* **Número único:** coleção nova `publicCodes/{número}`, só do backend (`allow read, write: if false`, com teste), com o tipo e a data. O próprio número é o ID do documento, então dois iguais são impossíveis: se já existir, o servidor sorteia outro. Sem essa coleção, seriam esperados cerca de 5 números repetidos em 1 milhão de compras.
 * **Busca:** uma leitura descobre o tipo e outra abre a compra, sem varrer nada.
 * **Camadas:** `PublicCodePort` em `server/shared/kernel` e o adapter em `server/infrastructure`, como já é a criptografia de campo. Cada domínio grava e lê só a própria coleção. Nenhuma seta nova entre domínios.
 * **Formato e leitura do que foi digitado:** função pura no kernel, espelhada no app, com teste de paridade.
+* **Stripe:** o número vai na descrição e no `order_reference` do pagamento; os IDs internos continuam no `metadata`.
 * **IDs internos ficam como estão:** o da reserva evita cobrança dupla, e os links não mudam.
 * **Plano:** uma contratação nova hoje grava por cima da anterior. O índice guarda também o anúncio, para o número antigo continuar achando o parceiro.
 * **Sem migração:** o app não foi liberado (AGENTS §2.2 item 8). As compras de teste antigas ficam sem número e podem ser recriadas.
@@ -145,6 +182,7 @@ A ficha reúne pagamento, ingressos ou serviço, transferências, check-in, reem
 |---|---|---|---|
 | Rótulo | Número da compra | Purchase number | Numéro d’achat |
 | Copiar | Copiar número · Número copiado | Copy number · Number copied | Copier le numéro · Numéro copié |
+| Código da porta | Código de segurança | Security code | Code de sécurité |
 | Ingresso | Ingresso 2 de 3 | Ticket 2 of 3 | Billet 2 sur 3 |
 | Busca do parceiro | Buscar por nome ou número da compra | Search by name or purchase number | Rechercher par nom ou numéro d’achat |
 | Não encontrado | Nenhuma compra com esse número. Confira e tente de novo. | No purchase with that number. Check it and try again. | Aucun achat avec ce numéro. Vérifiez-le et réessayez. |
@@ -157,13 +195,28 @@ A ficha reúne pagamento, ingressos ou serviço, transferências, check-in, reem
 
 > ### 9.6. Número da compra
 >
-> * Toda venda (pedido de ingresso, inclusive gratuito, reserva e plano) e toda cortesia nascem com um número `UG-XXXX-XXXX`, e todo atendimento com um protocolo `AT-XXXX-XXXX`: 8 caracteres sorteados de `23456789BCDFGHJKMNPQRSTVWXYZ`, únicos, gravados e permanentes. Ingresso e entrada de atração acrescentam a posição na compra (`-1`, `-2`).
+> * Toda venda (pedido de ingresso, inclusive gratuito, reserva e plano) e toda cortesia nascem com um número `UG-XXXX-XXXX`, e todo atendimento com um protocolo `AT-XXXX-XXXX`: 8 caracteres sorteados de `23456789CDFHJKMNPQRTVWXY`, únicos, gravados e permanentes. Ingresso e entrada de atração acrescentam a posição na compra (`-1`, `-2`).
 > * É o único identificador de compra mostrado a pessoas. O ID interno NÃO DEVE aparecer em tela, mensagem ou e-mail.
-> * O número identifica e não autoriza: NÃO DEVE abrir, alterar ou revelar nada sem login e posse, ou permissão da equipe com registro na Auditoria. Nunca substitui o QR nem o código de check-in.
+> * O número identifica e não autoriza: NÃO DEVE abrir, alterar ou revelar nada sem login e posse, ou permissão da equipe com registro na Auditoria. Nunca substitui o QR nem o código de segurança.
 
 * **Motivo:** sem regra escrita, cada tela nova volta a cortar o ID do seu jeito, que foi o que criou o B130.
 
-## 11. Fontes
+* **Segunda mudança, no §15.** Texto atual: não há regra sobre de quem é o ponto de vista de uma proposta, nem sobre fluxogramas. Texto proposto, como itens novos do §15:
+
+> * Toda proposta de funcionalidade, tela, texto ou regra DEVE ser avaliada por três olhares, comprador, parceiro e dono do produto, dizendo para cada um o que melhora, o que pode dar errado e como isso é tratado. Olhar não afetado é dito em uma linha.
+> * Todo fluxo novo ou alterado DEVE ter o fluxograma em `docs/arquitetura/fluxogramas/` (branch `claude/agents/documentacao`) criado ou atualizado na mesma tarefa.
+
+* **Motivo:** pedido do responsável em 2026-12-23. Olhar o caso do ingresso como comprador mostrou um problema que a leitura do código sozinha não tinha apontado (B131).
+
+## 11. Três olhares
+
+| | O que melhora | O que pode dar errado | Como tratamos |
+|---|---|---|---|
+| **Comprador** | um número só para guardar, copiar ou ditar | confundir o número da compra com o código da porta, ou o Código de segurança com os 3 dígitos do cartão, que os bancos chamam assim | nomes, ícones e lugares diferentes; o código da porta nunca aparece na tela de pagamento e vem sempre com o aviso de não enviar a ninguém |
+| **Parceiro** | busca e conversa pelo mesmo número que o cliente lê | alguém chegar só com o número e querer entrar | o número não vale na entrada; só QR ou código de segurança |
+| **Dono do projeto** | atendimento mais rápido e pagamentos achados no Stripe pelo nosso número | concorrente estimar as vendas pelo número | sorteado, nunca em sequência |
+
+## 12. Fontes
 
 1. GetYourGuide, [The Art of Scaling Booking Reference Numbers](https://www.getyourguide.careers/posts/the-art-of-scaling-booking-reference-numbers-at-getyourguide)
 2. GetYourGuide, [lista de reservas da fatura do parceiro](https://supply.getyourguide.support/hc/en-us/articles/27692036293021-Understanding-Your-Invoice-Booking-list-in-Excel-Format)
@@ -181,3 +234,9 @@ A ficha reúne pagamento, ingressos ou serviço, transferências, check-in, reem
 14. [Decreto nº 7.962/2013](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm)
 15. [Decreto nº 13.135/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D13135.htm)
 16. Stripe, [nome na fatura](https://docs.stripe.com/get-started/account/statement-descriptors) (só pelo resultado da busca)
+17. pretix, [pacote 2026.10.2](https://pypi.org/project/pretix/), `base/models/orders.py`
+18. Spree, [pacote spree_core 4.10.1](https://rubygems.org/gems/spree_core/versions/4.10.1), `number_generator.rb`
+19. Vendure, [pacote @vendure/core 3.9.0](https://www.npmjs.com/package/@vendure/core), `generate-public-id.js`
+20. Sqids, [pacote sqids](https://www.npmjs.com/package/sqids), README, "Not good for"
+21. Stripe, [objeto Charge](https://docs.stripe.com/api/charges/object)
+22. Stripe, [objeto PaymentIntent](https://docs.stripe.com/api/payment_intents/object), `payment_details.order_reference`
