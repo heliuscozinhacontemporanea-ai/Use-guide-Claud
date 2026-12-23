@@ -45,14 +45,11 @@ export function StaffActionNotice({
     >
       <StaffConsoleMark />
       <div className="pt-7 text-center">
-        <span
-          className={cn(
-            'mx-auto flex h-16 w-16 items-center justify-center rounded-card',
-            tone === 'accent' ? 'bg-accent-soft text-accent' : 'bg-surface text-ink-muted'
-          )}
-        >
-          <Icon size={30} aria-hidden="true" />
-        </span>
+        <Icon
+          size={32}
+          className={cn('mx-auto', tone === 'accent' ? 'text-accent' : 'text-ink-muted')}
+          aria-hidden="true"
+        />
         <h1 className="mt-4 font-display text-heading font-bold tracking-tight text-ink break-words">
           {heading}
         </h1>

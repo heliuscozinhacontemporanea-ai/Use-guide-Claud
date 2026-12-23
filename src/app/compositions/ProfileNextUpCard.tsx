@@ -46,11 +46,11 @@ export function ProfileNextUpCard({
         onClick={onOpen}
         className="press w-full p-4 rounded-card bg-surface border border-line flex gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
-        <span className="w-12 h-12 shrink-0 rounded-control bg-accent-soft text-accent flex items-center justify-center">
+        <span className="mt-px shrink-0 text-accent">
           {next.kind === 'ticket' ? (
-            <Ticket size={22} aria-hidden="true" />
+            <Ticket size={20} aria-hidden="true" />
           ) : (
-            <Compass size={22} aria-hidden="true" />
+            <Compass size={20} aria-hidden="true" />
           )}
         </span>
         <span className="flex-1 min-w-0">
@@ -69,7 +69,7 @@ export function ProfileNextUpCard({
           </span>
           {next.place && (
             <span className="mt-1 flex items-center gap-1.5 text-meta text-ink-muted min-w-0">
-              <MapPin size={14} className="shrink-0" aria-hidden="true" />
+              <MapPin size={16} className="shrink-0" aria-hidden="true" />
               <span className="truncate">{next.place}</span>
             </span>
           )}

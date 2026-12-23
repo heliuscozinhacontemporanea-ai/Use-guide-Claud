@@ -68,23 +68,21 @@ export function EmailVerificationWait({
 
   return (
     <div className="flex flex-col items-center text-center gap-4 pt-6">
-      <span className="w-16 h-16 rounded-full bg-partner-soft text-partner flex items-center justify-center">
-        <MailCheck size={28} aria-hidden="true" />
-      </span>
-      <h2 className="text-[21px] font-display font-bold text-ink">
+      <MailCheck size={32} className="text-partner" aria-hidden="true" />
+      <h2 className="text-heading font-display font-bold text-ink">
         {t('emailVerification.title')}
       </h2>
-      <p className="text-[15px] text-ink/75 leading-snug break-words">
+      <p className="text-body text-ink-muted break-words">
         {t('emailVerification.continuesHere', { email: verification.email })}
       </p>
-      <p role="status" className="flex items-center gap-2 text-[13px] text-ink/70">
+      <p role="status" className="flex items-center gap-2 text-meta text-ink-muted">
         <span
           aria-hidden="true"
           className="w-2 h-2 rounded-full bg-partner animate-pulse motion-reduce:animate-none"
         />
         {t('emailVerification.waiting')}
       </p>
-      {note ? <p className="text-[13px] text-ink/70">{note}</p> : null}
+      {note ? <p className="text-meta text-ink-muted">{note}</p> : null}
       {feedback ? (
         <p role={feedback.tone === 'danger' ? 'alert' : 'status'}>
           <StatusText tone={feedback.tone}>
@@ -92,7 +90,7 @@ export function EmailVerificationWait({
           </StatusText>
         </p>
       ) : null}
-      <p className="text-[13px] text-ink/70">{t('emailVerification.spamHint')}</p>
+      <p className="text-meta text-ink-muted">{t('emailVerification.spamHint')}</p>
       <button
         type="button"
         disabled={busy || verification.cooldown > 0}

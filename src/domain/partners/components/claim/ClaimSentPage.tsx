@@ -7,9 +7,7 @@ export function ClaimSentPage({ name, onOpenPanel }: { name: string; onOpenPanel
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center text-center gap-4 pt-10 pb-6">
-      <span className="size-16 grid place-items-center rounded-full bg-partner-soft text-partner">
-        <Check size={30} aria-hidden="true" />
-      </span>
+      <Check size={32} className="text-partner" aria-hidden="true" />
       <h3 className="text-heading font-display font-bold text-ink">{t('claims.sent.title')}</h3>
       <p className="text-meta text-ink-muted">{t('claims.sent.text', { name })}</p>
       <button type="button" onClick={onOpenPanel} className={`${BUTTON_PRIMARY} w-full min-h-12`}>

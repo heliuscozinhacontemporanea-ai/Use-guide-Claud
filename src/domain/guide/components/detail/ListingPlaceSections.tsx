@@ -12,8 +12,7 @@ import {
 import { PLATFORM_TIME_ZONE } from '../../../../shared/utils/timeZones';
 import type { GuideItem } from '../../types/guide';
 
-const CARD = 'rounded-[20px] bg-surface border border-line';
-const ICON = 'size-11 shrink-0 rounded-xl flex items-center justify-center';
+const CARD = 'rounded-card bg-surface border border-line';
 
 /**
  * Horário de funcionamento (aprovado em 2026-11-11): aberto ou fechado agora, na hora do lugar, e a
@@ -51,24 +50,22 @@ export function OpeningHoursRow({ item }: { item: GuideItem }) {
         onClick={() => setOpen((value) => !value)}
         className={`${CARD} press w-full px-4 py-3 min-h-16 flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none`}
       >
-        <span className={cn(ICON, 'bg-accent-soft text-accent')}>
-          <Clock size={20} aria-hidden="true" />
-        </span>
+        <Clock size={20} className="shrink-0 text-accent" aria-hidden="true" />
         <span className="flex-1 min-w-0">
           <span
             className={cn(
-              'block text-[15px] font-semibold',
+              'block text-body font-semibold',
               status.state === 'open' ? 'text-success' : 'text-danger'
             )}
           >
             {title}
           </span>
-          {detail && <span className="block text-[13px] text-ink/70">{detail}</span>}
+          {detail && <span className="block text-meta text-ink-muted">{detail}</span>}
         </span>
         <ChevronDown
-          size={18}
+          size={20}
           aria-hidden="true"
-          className={cn('shrink-0 text-ink/50 transition-transform', open && 'rotate-180')}
+          className={cn('shrink-0 text-ink-subtle transition-transform', open && 'rotate-180')}
         />
       </button>
       {open && (
@@ -85,8 +82,8 @@ export function OpeningHoursRow({ item }: { item: GuideItem }) {
               <li
                 key={key}
                 className={cn(
-                  'flex justify-between gap-3 py-2.5 text-[14px]',
-                  isToday ? 'font-semibold text-ink' : 'text-ink/70'
+                  'flex justify-between gap-3 py-2.5 text-control',
+                  isToday ? 'font-semibold text-ink' : 'text-ink-muted'
                 )}
               >
                 <span>{isToday ? `${name} · ${t('listingDetail.today')}` : name}</span>
@@ -110,13 +107,11 @@ export function StayTimesRow({ item }: { item: GuideItem }) {
   if (!checkIn?.from && !checkOut?.to) return null;
   return (
     <div className={`${CARD} px-4 py-3 min-h-16 flex items-center gap-3`}>
-      <span className={cn(ICON, 'bg-accent-soft text-accent')}>
-        <Clock size={20} aria-hidden="true" />
-      </span>
+      <Clock size={20} className="shrink-0 text-accent" aria-hidden="true" />
       {checkIn?.from && (
         <span className="flex-1 min-w-0">
-          <span className="block text-[13px] text-ink/70">{t('listingDetail.checkIn')}</span>
-          <span className="block text-[15px] font-semibold text-ink">
+          <span className="block text-meta text-ink-muted">{t('listingDetail.checkIn')}</span>
+          <span className="block text-body font-semibold text-ink">
             {checkIn.to
               ? t('listingDetail.checkInRange', { from: checkIn.from, to: checkIn.to })
               : checkIn.from}
@@ -125,8 +120,8 @@ export function StayTimesRow({ item }: { item: GuideItem }) {
       )}
       {checkOut?.to && (
         <span className="ml-auto text-right">
-          <span className="block text-[13px] text-ink/70">{t('listingDetail.checkOut')}</span>
-          <span className="block text-[15px] font-semibold text-ink">
+          <span className="block text-meta text-ink-muted">{t('listingDetail.checkOut')}</span>
+          <span className="block text-body font-semibold text-ink">
             {t('listingDetail.checkOutUntil', { time: checkOut.to })}
           </span>
         </span>
@@ -146,12 +141,10 @@ export function DirectionsRow({ item }: { item: GuideItem }) {
       onClick={() => window.open(link, '_blank', 'noopener,noreferrer')}
       className={`${CARD} press w-full px-4 py-3 min-h-16 flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none`}
     >
-      <span className={cn(ICON, 'bg-accent-soft text-accent')}>
-        <ExternalLink size={20} aria-hidden="true" />
-      </span>
+      <ExternalLink size={20} className="shrink-0 text-accent" aria-hidden="true" />
       <span className="flex-1 min-w-0">
-        <span className="block text-[13px] text-ink/70">{t('listingDetail.directionsHint')}</span>
-        <span className="block text-[15px] font-semibold text-ink">
+        <span className="block text-meta text-ink-muted">{t('listingDetail.directionsHint')}</span>
+        <span className="block text-body font-semibold text-ink">
           {t('listingDetail.directions')}
         </span>
       </span>
@@ -166,13 +159,13 @@ export function EventReviewsCard({ item }: { item: GuideItem }) {
   return (
     <section className={`${CARD} p-4 space-y-1.5`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-[16px] font-semibold text-ink">
-          <ShieldCheck size={18} className="text-accent" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-title font-semibold text-ink">
+          <ShieldCheck size={20} className="text-accent" aria-hidden="true" />
           {t('listingDetail.verifiedReviewsTitle')}
         </h2>
         {rated && (
-          <span className="shrink-0 inline-flex items-center gap-1 text-[14px] text-ink/70">
-            <Star size={14} fill="currentColor" className="text-star" aria-hidden="true" />
+          <span className="shrink-0 inline-flex items-center gap-1 text-control text-ink-muted">
+            <Star size={16} fill="currentColor" className="text-star" aria-hidden="true" />
             <span className="font-bold text-ink">
               {new Intl.NumberFormat(i18n.language, {
                 minimumFractionDigits: 1,
@@ -183,7 +176,7 @@ export function EventReviewsCard({ item }: { item: GuideItem }) {
           </span>
         )}
       </div>
-      <p className="text-[14px] text-ink/75">{t('listingDetail.verifiedReviewsText')}</p>
+      <p className="text-control text-ink-muted">{t('listingDetail.verifiedReviewsText')}</p>
     </section>
   );
 }

@@ -103,9 +103,7 @@ export function TransferLinkReceiverDialog({
         ) : preview ? (
           <>
             <div className="flex items-start gap-3 p-3 rounded-card bg-sheet-card border border-sheet-card-line">
-              <span className="w-11 h-11 shrink-0 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
-                <TicketIcon size={20} aria-hidden="true" />
-              </span>
+              <TicketIcon size={20} className="mt-px shrink-0 text-accent" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-body font-semibold text-ink break-words">{preview.eventTitle}</p>
                 <p className="text-meta text-ink-muted">

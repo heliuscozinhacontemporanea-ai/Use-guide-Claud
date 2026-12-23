@@ -78,16 +78,14 @@ export function CourtesyLinkReceiverPage({
       style={{ zIndex: Z_INDEX.overlay }}
     >
       <div className="mx-auto w-full max-w-[480px] space-y-6">
-        <section className="p-6 rounded-[24px] bg-surface border border-line text-center space-y-4">
-          <span className="mx-auto w-14 h-14 rounded-2xl bg-ink/[0.06] text-ink flex items-center justify-center">
-            <TicketIcon size={26} aria-hidden="true" />
-          </span>
-          <h1 id="courtesy-link-title" className="text-[24px] font-display font-bold text-ink">
+        <section className="p-6 rounded-sheet bg-surface border border-line text-center space-y-4">
+          <TicketIcon size={32} className="mx-auto text-ink" aria-hidden="true" />
+          <h1 id="courtesy-link-title" className="text-heading font-display font-bold text-ink">
             {t('courtesy.receiver.title')}
           </h1>
           {preview ? (
             <>
-              <p className="text-[17px] text-ink/80">
+              <p className="text-body text-ink-muted">
                 <Trans
                   i18nKey={
                     preview.businessName
@@ -98,14 +96,14 @@ export function CourtesyLinkReceiverPage({
                   components={{ strong: <strong className="font-semibold text-ink" /> }}
                 />
               </p>
-              <p className="inline-flex items-center gap-2 text-[15px] text-ink/70">
-                <CalendarClock size={18} aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 text-body text-ink-muted">
+                <CalendarClock size={20} aria-hidden="true" />
                 {when}
               </p>
             </>
           ) : (
             !error && (
-              <div className="h-16 rounded-2xl bg-ink/[0.04] animate-pulse motion-reduce:animate-none" />
+              <div className="h-16 rounded-card bg-ink/[0.04] animate-pulse motion-reduce:animate-none" />
             )
           )}
         </section>
@@ -138,7 +136,7 @@ export function CourtesyLinkReceiverPage({
           )
         )}
         {!accepted && (
-          <p className="text-center text-[15px] text-ink/70">{t('courtesy.receiver.hint')}</p>
+          <p className="text-center text-body text-ink-muted">{t('courtesy.receiver.hint')}</p>
         )}
         <div className="flex justify-center">
           <TextButton tone="ink" onClick={onClose}>

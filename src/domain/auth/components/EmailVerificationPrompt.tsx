@@ -75,9 +75,7 @@ export function EmailVerificationPrompt() {
     >
       <div className="space-y-4">
         <div className="flex items-start gap-3">
-          <span className="w-11 h-11 shrink-0 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
-            <MailCheck size={20} aria-hidden="true" />
-          </span>
+          <MailCheck size={20} className="mt-px shrink-0 text-accent" aria-hidden="true" />
           <p className="text-body text-ink leading-snug break-words">
             {t(
               reason === 'signup'

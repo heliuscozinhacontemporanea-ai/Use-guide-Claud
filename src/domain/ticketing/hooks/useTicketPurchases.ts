@@ -42,7 +42,7 @@ export function useTicketPurchases() {
     return {
       key: `ticket:${order.id}`,
       section,
-      icon: createElement(TicketIcon, { size: 18, 'aria-hidden': true }),
+      icon: createElement(TicketIcon, { size: 20, 'aria-hidden': true }),
       title: event?.title ?? t('ticketWallet.title'),
       code: order.code,
       purchasedAt: order.createdAt,

@@ -57,9 +57,7 @@ export function FavoritesList({ onSelectItem }: FavoritesListProps) {
   if (favorites.length === 0) {
     return (
       <div className="py-8 flex flex-col items-center text-center gap-3">
-        <span className="w-12 h-12 rounded-full bg-accent-soft text-accent flex items-center justify-center">
-          <Heart size={24} aria-hidden="true" />
-        </span>
+        <Heart size={32} className="text-accent" aria-hidden="true" />
         <p className="text-title font-semibold text-ink">{t('favorites.emptyTitle')}</p>
         <p className="max-w-xs text-meta text-ink-muted">{t('favorites.emptyDescription')}</p>
       </div>
@@ -98,7 +96,7 @@ export function FavoritesList({ onSelectItem }: FavoritesListProps) {
                     className="w-16 h-16 rounded-control object-cover shrink-0"
                   />
                 ) : (
-                  <span className="w-16 h-16 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                  <span className="w-16 h-16 text-accent flex items-center justify-center shrink-0">
                     <Heart size={20} aria-hidden="true" />
                   </span>
                 )}

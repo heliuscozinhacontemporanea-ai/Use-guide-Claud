@@ -139,9 +139,9 @@ export function GateModeScreen({
           <p className="text-body font-semibold truncate">{title}</p>
           <p className="text-meta text-ink-muted flex items-center gap-1.5">
             {online ? (
-              <Wifi size={14} aria-hidden="true" />
+              <Wifi size={16} aria-hidden="true" />
             ) : (
-              <WifiOff size={14} className="text-warn" aria-hidden="true" />
+              <WifiOff size={16} className="text-warn" aria-hidden="true" />
             )}
             <span>{t(online ? 'gateMode.online' : 'gateMode.offline')}</span>
             {stats && <span>· {stats}</span>}
@@ -151,21 +151,21 @@ export function GateModeScreen({
           type="button"
           onClick={onClose}
           aria-label={t('gateMode.close')}
-          className="press w-11 h-11 rounded-xl bg-surface flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className="press w-11 h-11 rounded-control bg-surface flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50"
         >
           <X size={20} aria-hidden="true" />
         </button>
       </header>
 
       {lowBattery && (
-        <p className="mx-4 mb-2 px-3 py-2 rounded-xl bg-warn-soft text-warn text-meta flex items-center gap-2">
+        <p className="mx-4 mb-2 px-3 py-2 rounded-control bg-warn-soft text-warn text-meta flex items-center gap-2">
           <BatteryLow size={16} aria-hidden="true" />
           {t('gateMode.lowBattery')}
         </p>
       )}
 
       <div
-        className="relative flex-1 min-h-0 mx-4 rounded-3xl overflow-hidden bg-surface"
+        className="relative flex-1 min-h-0 mx-4 rounded-sheet overflow-hidden bg-surface"
         style={{ containerType: 'size' }}
       >
         <video
@@ -236,7 +236,7 @@ export function GateModeScreen({
             codeHint && 'border-accent-line bg-accent-soft text-accent'
           )}
         >
-          <Keyboard size={18} aria-hidden="true" />
+          <Keyboard size={20} aria-hidden="true" />
           {t('gateMode.enterCode')}
         </button>
         {scanner.torchAvailable && (
@@ -246,7 +246,7 @@ export function GateModeScreen({
             aria-pressed={scanner.torchOn}
             aria-label={t('gateMode.torch')}
             className={cn(
-              'press w-12 h-12 rounded-xl flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50',
+              'press w-12 h-12 rounded-control flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-400/50',
               scanner.torchOn ? 'bg-ink text-app' : 'bg-surface text-ink'
             )}
           >
@@ -264,13 +264,11 @@ export function GateModeScreen({
           )}
         >
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-            <span className="w-24 h-24 rounded-full bg-[#ffffff]/20 flex items-center justify-center">
-              {outcome.tone === 'success' ? (
-                <Check size={56} strokeWidth={3} aria-hidden="true" />
-              ) : (
-                <X size={56} strokeWidth={3} aria-hidden="true" />
-              )}
-            </span>
+            {outcome.tone === 'success' ? (
+              <Check size={56} strokeWidth={3} aria-hidden="true" />
+            ) : (
+              <X size={56} strokeWidth={3} aria-hidden="true" />
+            )}
             <p className="text-display font-display font-bold leading-tight">{outcome.headline}</p>
             {outcome.detail && <p className="text-title leading-snug">{outcome.detail}</p>}
           </div>

@@ -105,9 +105,7 @@ function PurchaseRow({ entry, onOpen }: { entry: PurchaseEntry; onOpen: () => vo
         onClick={onOpen}
         className="w-full px-4 py-3.5 flex flex-wrap gap-3 text-left hover:bg-ink/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
-        <span className="w-10 h-10 shrink-0 rounded-control bg-accent-soft text-accent flex items-center justify-center">
-          {entry.icon}
-        </span>
+        <span className="mt-px shrink-0 text-accent">{entry.icon}</span>
         <span className="grow basis-40 min-w-0">
           <span className="flex flex-wrap items-start justify-between gap-x-3">
             <span className="grow basis-28 min-w-0 text-body font-semibold text-ink break-words">

@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { cn } from '../../shared/utils/cn';
 
 /**
- * Ícone da linha num quadrado de 36 px; `done` deixa verde (passo feito, EN4) e `warn`, âmbar (o que pede
- * atenção, como um grupo sem quem cuida).
+ * Ícone da linha, sem fundo: num quadrado ele parecia um botão dentro da linha. `done` deixa verde
+ * (passo feito, EN4) e `warn`, âmbar (o que pede atenção, como um grupo sem quem cuida).
  */
 export function CardRowIcon({
   icon: Icon,
@@ -16,14 +16,11 @@ export function CardRowIcon({
   warn?: boolean;
 }) {
   return (
-    <span
-      className={cn(
-        'flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-app',
-        done ? 'text-success' : warn ? 'text-warn' : 'text-ink-muted'
-      )}
-    >
-      <Icon size={18} aria-hidden="true" />
-    </span>
+    <Icon
+      size={20}
+      aria-hidden="true"
+      className={cn('shrink-0', done ? 'text-success' : warn ? 'text-warn' : 'text-ink-muted')}
+    />
   );
 }
 
@@ -71,7 +68,7 @@ export function CardRow({
         )}
       >
         {body}
-        <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-subtle" />
+        <ChevronRight size={20} aria-hidden="true" className="shrink-0 text-ink-subtle" />
       </button>
     </li>
   );

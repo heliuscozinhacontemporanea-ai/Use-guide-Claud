@@ -135,9 +135,7 @@ export function PartnerSlotSheet({
           </dl>
           {slot.startedAt && (
             <div className={`${BLOCK} px-4 py-3 flex items-center gap-3`}>
-              <span className="shrink-0 size-11 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
-                <Play size={20} aria-hidden="true" />
-              </span>
+              <Play size={20} className="shrink-0 text-accent" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-body font-semibold text-ink">
                   {t('bookings.slotSheet.startedAt', { time: timeOf(slot.startedAt) })}
@@ -176,7 +174,7 @@ export function PartnerSlotSheet({
                       <StatusText tone="muted">{t('bookings.slotSheet.statusWaiting')}</StatusText>
                     )}
                     <ChevronRight
-                      size={18}
+                      size={20}
                       className="shrink-0 text-ink-subtle"
                       aria-hidden="true"
                     />

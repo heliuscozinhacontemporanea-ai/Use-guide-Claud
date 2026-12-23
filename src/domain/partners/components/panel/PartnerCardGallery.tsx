@@ -50,12 +50,7 @@ export function PartnerCardGallery({
                 <span className="text-caption text-ink-muted shrink-0">
                   {t(`partnerPanel.cards.size.${PARTNER_HOME_CARD_SIZE[id]}`)}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="w-9 h-9 shrink-0 rounded-full bg-accent-soft text-accent flex items-center justify-center"
-                >
-                  <Plus size={18} />
-                </span>
+                <Plus size={20} className="shrink-0 text-accent" aria-hidden="true" />
               </button>
             </li>
           ))}

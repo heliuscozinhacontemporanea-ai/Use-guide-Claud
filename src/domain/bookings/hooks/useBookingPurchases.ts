@@ -65,7 +65,7 @@ export function useBookingPurchases() {
       key: `booking:${booking.id}`,
       section,
       icon: createElement(booking.kind === 'private_entry' ? Ticket : Compass, {
-        size: 18,
+        size: 20,
         'aria-hidden': true,
       }),
       title: booking.offer.title,

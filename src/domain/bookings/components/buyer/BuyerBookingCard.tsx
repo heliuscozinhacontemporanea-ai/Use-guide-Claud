@@ -56,8 +56,8 @@ export function BuyerBookingCard({
     <StatusText tone="success">{t('bookings.buyer.detail.inProgress')}</StatusText>
   ) : upcoming ? (
     booking.offer.meetingPoint && (
-      <span className="min-w-0 inline-flex items-center gap-1.5 text-[13px] text-ink/70">
-        <MapPin size={15} className="shrink-0" aria-hidden="true" />
+      <span className="min-w-0 inline-flex items-center gap-1.5 text-meta text-ink-muted">
+        <MapPin size={16} className="shrink-0" aria-hidden="true" />
         <span className="truncate">{booking.offer.meetingPoint}</span>
       </span>
     )
@@ -71,20 +71,16 @@ export function BuyerBookingCard({
         type="button"
         onClick={onOpen}
         aria-label={t('bookings.buyer.detail.openDetails', { title: booking.offer.title })}
-        className="press w-full text-left p-4 rounded-[20px] bg-surface border border-line focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        className="press w-full text-left p-4 rounded-card bg-surface border border-line focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         <div className="flex gap-3">
-          <div className="w-12 h-12 shrink-0 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
-            <Icon size={22} aria-hidden="true" />
-          </div>
+          <Icon size={20} className="mt-px shrink-0 text-accent" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <p className="text-[15px] font-semibold text-ink leading-snug break-words">
-              {booking.offer.title}
-            </p>
+            <p className="text-body font-semibold text-ink break-words">{booking.offer.title}</p>
             {booking.businessName && (
-              <p className="text-[13px] text-ink/70 truncate">{booking.businessName}</p>
+              <p className="text-meta text-ink-muted truncate">{booking.businessName}</p>
             )}
-            <p className="text-sm text-ink/70 mt-0.5">
+            <p className="text-control text-ink-muted mt-0.5">
               {upcoming
                 ? `${formatSlotDateTime(booking.offer.startsAt, i18n.language, tz)}${placeTimeSuffix(t, place, booking.offer.startsAt)} · ${t(
                     booking.sellingUnit === 'group'
@@ -97,7 +93,7 @@ export function BuyerBookingCard({
           </div>
         </div>
         {refundUntil && (
-          <p className="mt-3 flex items-start gap-2 text-[13px] text-info">
+          <p className="mt-3 flex items-start gap-2 text-meta text-info">
             <CalendarClock size={16} className="shrink-0 mt-px" aria-hidden="true" />
             {t('bookings.buyer.rescheduledNotice', {
               date: formatBusinessWeekday(refundUntil, i18n.language, tz),

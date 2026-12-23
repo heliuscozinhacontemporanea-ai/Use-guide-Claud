@@ -86,9 +86,7 @@ export function StaffConfirmEmailStep({
     >
       <StaffStepCaption step={2} />
       <div className="pt-7 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-control border border-line bg-surface text-ink">
-          <MailCheck size={26} aria-hidden="true" />
-        </span>
+        <MailCheck size={32} className="mx-auto text-ink" aria-hidden="true" />
         <h2 className="mt-3.5 font-display text-heading font-bold tracking-tight text-ink">
           {t('email.heading')}
         </h2>

@@ -25,9 +25,7 @@ export function ConsoleRail({
       style={{ zIndex: Z_INDEX.header }}
       className="fixed inset-y-0 left-0 flex w-[76px] flex-col items-center gap-1 border-r border-line bg-surface py-3.5"
     >
-      <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-control border border-line bg-app text-ink">
-        <BriefcaseBusiness size={22} aria-hidden="true" />
-      </span>
+      <BriefcaseBusiness size={24} className="mt-2.5 mb-5 shrink-0 text-ink" aria-hidden="true" />
       {tools.map((tool) => {
         const on = tool.id === active;
         const count = badges[tool.id] ?? 0;

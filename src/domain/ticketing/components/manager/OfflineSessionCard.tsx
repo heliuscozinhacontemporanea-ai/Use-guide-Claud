@@ -1,6 +1,5 @@
 import { CloudOff, Download, Wifi } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '../../../../shared/utils/cn';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
@@ -18,18 +17,11 @@ export function OfflineSessionCard({
   return (
     <section className="p-4 rounded-card bg-surface border border-line space-y-3">
       <div className="flex items-start gap-3">
-        <div
-          className={cn(
-            'size-10 shrink-0 rounded-control flex items-center justify-center',
-            isOnline ? 'bg-success-soft text-success' : 'bg-warn-soft text-warn'
-          )}
-        >
-          {isOnline ? (
-            <Wifi size={18} aria-hidden="true" />
-          ) : (
-            <CloudOff size={18} aria-hidden="true" />
-          )}
-        </div>
+        {isOnline ? (
+          <Wifi size={20} className="shrink-0 text-success" aria-hidden="true" />
+        ) : (
+          <CloudOff size={20} className="shrink-0 text-warn" aria-hidden="true" />
+        )}
         <div className="min-w-0 space-y-0.5">
           <p className="text-control font-semibold text-ink">
             {t(isOnline ? 'ticketGate.online' : 'ticketGate.offlineMode')}

@@ -13,9 +13,7 @@ function Summary({ icon: Icon, label, value }: { icon: LucideIcon; label: string
   const { i18n } = useTranslation();
   return (
     <div className={`${CARD} p-5 flex flex-col items-center text-center gap-2`}>
-      <span className="w-11 h-11 rounded-control bg-ink/[0.06] flex items-center justify-center text-ink-muted">
-        <Icon size={20} aria-hidden="true" />
-      </span>
+      <Icon size={20} className="text-ink-muted" aria-hidden="true" />
       <span className="text-heading font-display font-bold text-ink tabular-nums">
         {new Intl.NumberFormat(i18n.language).format(value)}
       </span>

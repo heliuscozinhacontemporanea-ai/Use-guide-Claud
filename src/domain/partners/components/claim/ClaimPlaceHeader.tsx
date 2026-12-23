@@ -11,11 +11,9 @@ export function ClaimPlaceHeader({ target }: { target: ClaimTarget }) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-card bg-surface border border-line">
       {target.image ? (
-        <img src={target.image} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+        <img src={target.image} alt="" className="size-12 shrink-0 rounded-control object-cover" />
       ) : (
-        <span className="size-12 shrink-0 grid place-items-center rounded-xl bg-partner-soft text-partner">
-          <Store size={20} aria-hidden="true" />
-        </span>
+        <Store size={20} className="shrink-0 text-partner" aria-hidden="true" />
       )}
       <div className="min-w-0">
         <p className="text-body font-semibold text-ink truncate">{target.name}</p>

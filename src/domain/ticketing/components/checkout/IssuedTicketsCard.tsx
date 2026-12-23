@@ -54,7 +54,7 @@ export function IssuedTicketsCard({
                   className="size-28 rounded-control bg-white p-1.5 shrink-0"
                 />
               ) : (
-                <div className="size-28 rounded-control bg-ink/[0.06] flex items-center justify-center text-accent">
+                <div className="size-28 shrink-0 flex items-center justify-center text-ink-muted">
                   <QrCode size={28} aria-hidden="true" />
                 </div>
               )}

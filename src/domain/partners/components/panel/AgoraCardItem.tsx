@@ -56,15 +56,12 @@ function CardShell({
       )}
     >
       <div className="flex items-start gap-3.5">
-        <span
-          className={cn(
-            'shrink-0 size-12 rounded-control flex items-center justify-center',
-            tone === 'warn' ? 'bg-warn-soft text-warn' : 'bg-accent-soft text-accent'
-          )}
-        >
-          <Icon size={24} aria-hidden="true" />
-        </span>
-        <div className="min-w-0 pt-0.5">
+        <Icon
+          size={20}
+          className={cn('mt-0.5 shrink-0', tone === 'warn' ? 'text-warn' : 'text-accent')}
+          aria-hidden="true"
+        />
+        <div className="min-w-0">
           <h3 className="text-title font-semibold text-ink break-words">{title}</h3>
           <p
             className={cn(

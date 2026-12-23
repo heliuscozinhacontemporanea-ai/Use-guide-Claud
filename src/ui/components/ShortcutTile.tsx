@@ -16,9 +16,7 @@ export function ShortcutTile({ icon, label, summary, onClick }: ShortcutTileProp
       onClick={onClick}
       className="press p-4 min-h-[116px] rounded-card bg-surface border border-line text-left flex flex-col gap-3 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
     >
-      <span className="w-10 h-10 rounded-control bg-accent-soft text-accent flex items-center justify-center">
-        {icon}
-      </span>
+      <span className="text-accent">{icon}</span>
       <span className="min-w-0">
         <span className="block text-body font-semibold text-ink break-words">{label}</span>
         <span className="block text-meta text-ink-muted">

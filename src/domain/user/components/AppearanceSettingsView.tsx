@@ -45,9 +45,12 @@ export function AppearanceSettingsView() {
               </span>
             </span>
             {isSelected && (
-              <span className="w-6 h-6 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-              </span>
+              <Check
+                size={20}
+                strokeWidth={2.5}
+                className="shrink-0 text-accent"
+                aria-hidden="true"
+              />
             )}
           </button>
         );

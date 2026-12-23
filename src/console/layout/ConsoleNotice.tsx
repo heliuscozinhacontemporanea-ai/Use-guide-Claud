@@ -15,9 +15,7 @@ export function ConsoleNotice({
 }) {
   return (
     <div className="px-3 py-7 text-center">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-control border border-line bg-surface text-ink">
-        <Icon size={26} aria-hidden="true" />
-      </span>
+      <Icon size={32} className="mx-auto text-ink" aria-hidden="true" />
       <h2 className="mt-3.5 text-title font-semibold text-ink break-words">{title}</h2>
       <p className="mt-1.5 text-meta text-ink-muted break-words">{body}</p>
       {children}
