@@ -29,6 +29,9 @@ flowchart TD
 ```
 
 * O aviso do Stripe (webhook) é a fonte da verdade (AGENTS §8.6); a tela só mostra.
+* Voltar do pagamento da reserva não perde os dados. Seguir de novo com a mesma escolha abre a mesma reserva; mudar a escolha cria outra, e a vaga antiga volta em até 15 min (B127, B137).
+* Dois toques em "Pagar" abrem o mesmo pedido.
+* Stripe fora do ar: a tela avisa que o pagamento está indisponível, e nada é cobrado.
 * Pix só aparece quando o serviço acontece em até 80 dias.
 * Código: `resolvePaymentOutcome.ts`, `CHECKOUT_RESERVATION_MINUTES`, `PAYMENT_WINDOW_MS`, `expireTicketingOrders` e `expireBookings` (a cada 5 min).
 

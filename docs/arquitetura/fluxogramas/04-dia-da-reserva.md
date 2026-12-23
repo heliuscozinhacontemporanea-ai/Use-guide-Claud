@@ -30,7 +30,7 @@ flowchart TD
   classDef fim fill:#1e293b,stroke:#0f172a,color:#ffffff
 ```
 
-* A D20 prevê 60 min de espera depois do pouso no translado de aeroporto, mas o app ainda usa 30 min para todos (B132).
+* A D20 prevê 60 min de espera depois do pouso no translado de aeroporto, mas o app ainda usa 30 min para todos (B132; proposta em [`voo-no-translado-b132.md`](../propostas/voo-no-translado-b132.md)).
 * Código: `reportProviderAbsentApplicationUseCase.ts`, `answerServiceConfirmationApplicationUseCase.ts`, `runBookingCompletionJobApplicationUseCase.ts`, `checkInWindow.ts`.
 
 Imagem: [`imagens/04-dia-da-reserva.png`](imagens/04-dia-da-reserva.png)

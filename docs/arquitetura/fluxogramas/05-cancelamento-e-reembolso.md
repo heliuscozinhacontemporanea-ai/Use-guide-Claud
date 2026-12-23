@@ -30,7 +30,7 @@ flowchart TD
 
 * O valor só aparece na confirmação, com o motivo e até quando vale (D18).
 * Translado retém no máximo 5% (Código Civil, art. 740).
-* Reembolso recusado pelo banco devolve o ingresso ao estado válido e vira caso do financeiro (caso C6).
+* Reembolso recusado pelo banco: veja [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md).
 * Código: `cancellationPolicy.ts`, `chargeCancellationPenaltyApplicationUseCase.ts`, `debtService.ts`.
 
 Imagem: [`imagens/05-cancelamento-e-reembolso.png`](imagens/05-cancelamento-e-reembolso.png)

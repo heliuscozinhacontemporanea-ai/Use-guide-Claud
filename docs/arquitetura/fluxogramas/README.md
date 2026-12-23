@@ -13,6 +13,8 @@
 | [Atendimento, do pedido à solução](07-atendimento-no-console.md) | como é hoje |
 | [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | como é hoje |
 | [Número da compra, do sorteio à busca](09-numero-da-compra.md) | como é hoje |
+| [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md) | no PR dos débitos B100 a B134 |
+| [Dar e tirar o papel de Responsável](11-responsavel-do-produto.md) | no PR dos débitos B100 a B134 |
 
 **Cores:** verde é o comprador, azul é o parceiro, amarelo é a equipe, cinza é o sistema e preto é o fim.
 
@@ -25,4 +27,4 @@
 
 ## Ainda sem desenho
 
-Cadastro do parceiro e do anúncio (há a análise em `../analise-fluxos/fluxo1-parceiro-novo.md`), plano do parceiro, multa e dívida, contestação no cartão, exclusão de conta, acesso da equipe ao console e publicação do app.
+Cadastro do parceiro e do anúncio (há a análise em `../analise-fluxos/fluxo1-parceiro-novo.md`), plano do parceiro, multa e dívida, exclusão de conta, acesso da equipe ao console e publicação do app.

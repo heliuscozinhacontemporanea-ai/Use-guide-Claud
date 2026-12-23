@@ -1,0 +1,33 @@
+# Contestação no cartão e reembolso recusado pelo banco
+
+Como fica com o PR dos débitos B100 a B134 (os pontos em aberto estão marcados: B135 e B136).
+
+```mermaid
+flowchart TD
+  A[Comprador contesta a compra no banco]:::comprador --> B[Stripe avisa o app]:::sistema
+  B --> C{O pagamento já foi confirmado no app?}:::sistema
+  C -- não, a contestação chegou antes --> D[Guarda a contestação<br/>e aplica quando a compra confirmar]:::sistema
+  C -- sim --> E[Compra suspensa: sem check-in,<br/>sem repasse e sem reembolso pelo app]:::sistema
+  D --> E
+  E --> F{O que o banco decidiu?}:::sistema
+  F -- a favor do Use Guide --> G[O repasse volta a andar]:::sistema
+  G --> G2([Compra continua marcada como contestada<br/>em aberto: B136]):::fim
+  F -- contra, com check-in --> H([O Use Guide paga e o parceiro recebe]):::fim
+  F -- contra, sem check-in --> I([Repasse cancelado<br/>ou vira dívida do parceiro]):::fim
+  J[Reembolso aprovado no app]:::sistema --> K{O banco aceitou devolver?}:::sistema
+  K -- sim --> L([Dinheiro volta ao comprador]):::fim
+  K -- recusou na hora --> P([Ingresso continua valendo;<br/>na reserva, dá para tentar de novo]):::fim
+  K -- recusou dias depois --> M{É ingresso ou reserva?}:::sistema
+  M -- ingresso --> N([Fica registrado como falha<br/>e aparece como causa no atendimento]):::fim
+  M -- reserva --> O([Só o registro técnico<br/>em aberto: B135]):::fim
+  classDef comprador fill:#dcfce7,stroke:#15803d,color:#14532d
+  classDef parceiro fill:#e0e7ff,stroke:#4338ca,color:#312e81
+  classDef equipe fill:#fef3c7,stroke:#b45309,color:#78350f
+  classDef sistema fill:#f1f5f9,stroke:#475569,color:#1e293b
+  classDef fim fill:#1e293b,stroke:#0f172a,color:#ffffff
+```
+
+* O Stripe não garante a ordem dos avisos (AGENTS §8.6 item 4): por isso a contestação é aplicada de novo depois de confirmar o pagamento.
+* Código: `openDisputeApplicationUseCase.ts`, `reconcileStripeWebhookEventApplicationUseCase.ts`, `firestoreRefundStore.ts`, `paymentIntentFacts.ts`.
+
+Imagem: [`imagens/10-contestacao-e-reembolso-recusado.png`](imagens/10-contestacao-e-reembolso-recusado.png)
