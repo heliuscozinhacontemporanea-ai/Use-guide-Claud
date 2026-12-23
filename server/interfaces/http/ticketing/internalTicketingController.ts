@@ -10,7 +10,7 @@ export class InternalTicketingController {
       const escalatedReturns = await escalateOverdueReturnsApplicationUseCase();
       return res.status(200).json({ status: 'success', ...result, escalatedReturns });
     } catch (error) {
-      console.error('[InternalTicketingController.expireOrders]', {
+      console.error({ domain: 'ticketing', operation: 'orders.expire' }, 'falhou', {
         name: error instanceof Error ? error.name : 'UnknownError',
       });
       // 500 de propósito: o Scheduler registra a falha e a próxima rodada tenta de novo.

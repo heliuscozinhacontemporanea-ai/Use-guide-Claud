@@ -346,7 +346,7 @@ export class PayoutService {
       } catch (error) {
         // Uma entrada com problema não pode travar as outras; a próxima rodada tenta de novo.
         summary.failed += 1;
-        console.error('[PayoutService.releaseDue]', {
+        console.error({ domain: 'payment', operation: 'payout.release' }, 'falhou', {
           entryId: entry.id,
           name: error instanceof Error ? error.name : 'UnknownError',
         });

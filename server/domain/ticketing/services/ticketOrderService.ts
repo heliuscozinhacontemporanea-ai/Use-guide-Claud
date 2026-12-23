@@ -38,7 +38,11 @@ function loadFeeConfig() {
   } catch (error) {
     if (error instanceof PlatformFeeConfigError) {
       // Sem taxa configurada a venda para (AGENTS.md §2.2.5); o nome da variável fica só no log.
-      console.error('[ticketing] taxas da plataforma não configuradas', { message: error.message });
+      console.error(
+        { domain: 'ticketing', operation: 'order.fees' },
+        'taxas da plataforma não configuradas',
+        { reason: error.message }
+      );
       throw new TicketingDomainError('SERVICE_UNAVAILABLE', 'Vendas indisponíveis no momento.');
     }
     throw error;

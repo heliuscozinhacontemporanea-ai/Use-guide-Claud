@@ -126,7 +126,10 @@ async function handleRefundUpdate(
   }
   if (providerStatus === 'failed' || providerStatus === 'canceled') {
     // TODO: notificar admin quando notifications tiver destinatário admin (débito B13).
-    console.error('[reconcileBookingWebhook] refund failed', { bookingId, providerStatus });
+    console.error({ domain: 'bookings', operation: 'refund.webhook' }, 'reembolso não concluído', {
+      bookingId,
+      providerStatus,
+    });
   }
   // 'pending' e 'requires_action' não são reembolso aprovado (AGENTS.md §8.6 item 6).
 }

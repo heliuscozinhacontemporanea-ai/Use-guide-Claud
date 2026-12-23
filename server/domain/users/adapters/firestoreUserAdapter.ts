@@ -130,8 +130,9 @@ export class FirestoreUserAdapter implements UserPort {
       });
     } catch (error) {
       console.error(
-        '[FirestoreUserAdapter.deleteUserAccount] Falha ao remover foto do Storage:',
-        error
+        { domain: 'users', operation: 'account.delete.photo' },
+        'foto não removida do Storage',
+        { name: error instanceof Error ? error.name : 'UnknownError' }
       );
       throw error;
     }
