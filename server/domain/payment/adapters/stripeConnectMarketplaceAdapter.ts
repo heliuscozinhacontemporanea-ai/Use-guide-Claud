@@ -4,6 +4,7 @@ import type {
   CreateConnectedAccountInput,
   MarketplaceAccountPort,
 } from '../ports/marketplaceAccountPort';
+import { publicLegalName } from '../utils/publicLegalName';
 import { deriveAccountStatus } from './stripeAccountStatus';
 import { callStripe, lazyStripe } from './stripeClient';
 
@@ -100,6 +101,7 @@ export class StripeConnectMarketplaceAdapter implements MarketplaceAccountPort {
         detailsSubmitted: false,
         requirementsCurrentlyDue: [],
         requirementsPastDue: [],
+        legalName: null,
         status: 'disabled',
       };
     }
@@ -111,6 +113,7 @@ export class StripeConnectMarketplaceAdapter implements MarketplaceAccountPort {
       detailsSubmitted: Boolean(account.details_submitted),
       requirementsCurrentlyDue: account.requirements?.currently_due ?? [],
       requirementsPastDue: account.requirements?.past_due ?? [],
+      legalName: publicLegalName(account.company?.name),
       status: deriveAccountStatus(account),
     };
   }

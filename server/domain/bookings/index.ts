@@ -13,6 +13,8 @@ export type { EntryCheckInInput, EntryPass, EntryPassView } from './services/boo
 export type {
   BookingContactTarget,
   BookingDetails,
+  BookingQuote,
+  BookingSelection,
   BuyerCancellationResult,
   CreatePendingBookingInput,
 } from './services/bookingService';
@@ -102,6 +104,7 @@ export { markBookingRefundedUseCase } from './usecases/markBookingRefundedUseCas
 export { restoreDisputedBookingUseCase } from './usecases/restoreDisputedBookingUseCase';
 export { openBookingContactUseCase } from './usecases/openBookingContactUseCase';
 export { openFleetDaysUseCase } from './usecases/openFleetDaysUseCase';
+export { quoteBookingUseCase } from './usecases/quoteBookingUseCase';
 export { recordProviderAbsenceUseCase } from './usecases/recordProviderAbsenceUseCase';
 export { recordProviderArrivalUseCase } from './usecases/recordProviderArrivalUseCase';
 export { recordSlotArrivalUseCase } from './usecases/recordSlotArrivalUseCase';

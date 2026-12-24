@@ -26,6 +26,7 @@ vi.mock('../refunds/refundRecoveryStarted', () => ({
 }));
 vi.mock('../../../domain/payment', () => ({
   createMarketplacePaymentIntentUseCase: vi.fn(),
+  getSellerIdentityUseCase: vi.fn().mockResolvedValue({ ownerUid: 'p1', legalName: null }),
   processProviderRefundUseCase: vi.fn().mockResolvedValue({}),
   releasePayoutHoldUseCase: vi.fn().mockResolvedValue(null),
   reschedulePayoutUseCase: vi.fn().mockResolvedValue(null),
@@ -34,7 +35,10 @@ vi.mock('../payouts/chargeCancellationPenaltyApplicationUseCase', () => ({
   chargeCancellationPenaltyApplicationUseCase: vi.fn().mockResolvedValue(0),
 }));
 vi.mock('../isPartnerSuspended', () => ({ isPartnerSuspended: vi.fn().mockResolvedValue(false) }));
-vi.mock('../../../domain/partners', () => ({ assertListingCanSellUseCase: vi.fn() }));
+vi.mock('../../../domain/partners', () => ({
+  assertListingCanSellUseCase: vi.fn(),
+  getOwnerSalesDocumentUseCase: vi.fn().mockResolvedValue('12345678000190'),
+}));
 
 import {
   cancelBookingForCanceledSlotUseCase,
@@ -70,7 +74,26 @@ const BOOKING = {
   platformFeeMinor: 2000,
   expiresAt: '2099-11-01T12:15:00.000Z',
   paymentIntentId: 'pi_1',
-  offerSnapshot: { title: 'Passeio' },
+  kind: 'tour',
+  participantsCount: 2,
+  subtotalMinor: 20000,
+  createdAt: '2026-10-28T12:00:00.000Z',
+  lines: [
+    {
+      priceOptionId: 'adult',
+      label: { 'pt-BR': 'Adulto' },
+      quantity: 2,
+      unitAmountMinor: 10000,
+    },
+  ],
+  offerSnapshot: {
+    title: 'Passeio',
+    businessName: 'Jeri Tur',
+    startsAt: '2026-11-20T11:00:00.000Z',
+    durationMinutes: 240,
+    cancellationPolicy: 'moderate',
+    sellingUnit: 'person',
+  },
 };
 const INPUT = {
   offerId: 'offer-1',
@@ -126,6 +149,17 @@ describe('createBookingApplicationUseCase', () => {
       clientSecret: 'secret',
       totalMinor: 20000,
       expiresAt: '2099-11-01T12:15:00.000Z',
+      // Resumo da tela de pagar (D56); sem razão social no Stripe, aparece o nome do estabelecimento.
+      checkout: expect.objectContaining({
+        title: 'Passeio',
+        startsAt: '2026-11-20T11:00:00.000Z',
+        endsAt: '2026-11-20T15:00:00.000Z',
+        unit: 'person',
+        quantity: 2,
+        lines: [{ label: { 'pt-BR': 'Adulto' }, quantity: 2, unitAmountMinor: 10000 }],
+        totalMinor: 20000,
+        seller: { name: 'Jeri Tur', cnpj: '12345678000190' },
+      }),
     });
   });
 

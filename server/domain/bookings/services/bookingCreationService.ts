@@ -30,15 +30,30 @@ const CONTACT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 // Telefone em E.164 (§12.4): +, código do país e até 15 dígitos.
 const E164 = /^\+[1-9]\d{7,14}$/;
 
-export interface CreatePendingBookingInput {
+/** O que o comprador escolheu: oferta, quando, quantos e o cupom. */
+export interface BookingSelection {
   offerId: string;
   /** Horário com vagas (passeio, entrada, translado compartilhado). */
   slotId?: string;
   /** Aluguel e translado privativo: período, saída ou horário escolhido (F3b). */
   fleet?: FleetBookingRequest;
+  lines: Array<{ priceOptionId: string; quantity: number }>;
+  /** Cupom digitado na compra (B1c). */
+  promoCode?: string;
+}
+
+/** Preço de uma escolha, antes da reserva. */
+export interface BookingQuote {
+  subtotalMinor: number;
+  discountMinor: number;
+  totalMinor: number;
+  /** Cupom que deu desconto nesta escolha; `percentage` nulo é valor fixo. */
+  promo: { code: string; percentage: number | null } | null;
+}
+
+export interface CreatePendingBookingInput extends BookingSelection {
   /** Aluguel com CNH: o comprador declara que quem dirige tem CNH válida. */
   driverLicenseDeclared?: boolean;
-  lines: Array<{ priceOptionId: string; quantity: number }>;
   participants: Array<{ name: string }>;
   idempotencyKey: string;
   locale: Locale;
@@ -47,8 +62,6 @@ export interface CreatePendingBookingInput {
   pickupAddress?: string;
   /** Telefone do cliente em E.164; obrigatório em passeio, aluguel e translado (D27). */
   contactPhone?: string;
-  /** Cupom digitado na compra (B1c). */
-  promoCode?: string;
 }
 
 /** Criação da reserva: preço no servidor, cupom, nomes, contatos e as vagas por 15 min. */
@@ -62,7 +75,7 @@ export class BookingCreationService {
   /** Onde e quando: o horário com vagas ou, na venda por veículo, o dia e o intervalo (F3b). */
   private async placeOf(
     offer: BookableOffer,
-    input: CreatePendingBookingInput
+    input: BookingSelection
   ): Promise<{
     startsAt: string;
     durationMinutes?: number;
@@ -93,18 +106,12 @@ export class BookingCreationService {
     };
   }
 
-  async create(
+  /** Oferta à venda e o preço da escolha, com o cupom: o mesmo cálculo para conferir e para reservar. */
+  private async priceSelection(
     actor: BookingActor,
-    input: CreatePendingBookingInput,
+    input: BookingSelection,
     feeConfig: PlatformFeeConfig
-  ): Promise<Booking> {
-    // D15: sem o aceite da versão atual dos termos não há compra.
-    if (!isCurrentBuyerTermsVersion(input.acceptedTermsVersion)) {
-      throw new BookingDomainError(
-        'TERMS_NOT_ACCEPTED',
-        'Aceite os termos de compra para continuar.'
-      );
-    }
+  ) {
     const offer = await this.port.getOffer(input.offerId);
     if (offer?.status !== 'published') {
       throw new BookingDomainError('NOT_FOUND', 'Oferta não encontrada.');
@@ -112,12 +119,6 @@ export class BookingCreationService {
     // Rascunho do anúncio não vende (D34, B68), mesmo com a oferta publicada antes.
     if (!(await this.items.getItem(offer.guideItemId))?.published) {
       throw new BookingDomainError('NOT_FOUND', 'Oferta não encontrada.');
-    }
-    if (offer.requiresDriverLicense && input.driverLicenseDeclared !== true) {
-      throw new BookingDomainError(
-        'DRIVER_LICENSE_REQUIRED',
-        'Confirme que quem vai dirigir tem CNH válida.'
-      );
     }
     const place = await this.placeOf(offer, input);
     // Venda por veículo: uma linha só, com o preço do período, da hora ou do veículo (F3b).
@@ -131,6 +132,47 @@ export class BookingCreationService {
     // Cupom (B1c): desconto sobre o valor da reserva; a taxa da plataforma incide no valor com desconto.
     const promo = await loadBookingPromo(input.promoCode, offer.id, actor.uid);
     const priced = promo ? applyBookingPromo(listed, promo, feeConfig) : listed;
+    return { offer, place, priced, promo };
+  }
+
+  /** Preço da escolha, com o cupom conferido, antes de reservar (D56). Não guarda vaga nem gasta cupom. */
+  async quote(
+    actor: BookingActor,
+    input: BookingSelection,
+    feeConfig: PlatformFeeConfig
+  ): Promise<BookingQuote> {
+    const { priced, promo } = await this.priceSelection(actor, input, feeConfig);
+    const discountMinor = priced.discountMinor ?? 0;
+    return {
+      subtotalMinor: priced.subtotalMinor,
+      discountMinor,
+      totalMinor: priced.totalMinor,
+      promo:
+        promo && discountMinor > 0
+          ? { code: promo.promo.code, percentage: promo.promo.percentage }
+          : null,
+    };
+  }
+
+  async create(
+    actor: BookingActor,
+    input: CreatePendingBookingInput,
+    feeConfig: PlatformFeeConfig
+  ): Promise<Booking> {
+    // D15: sem o aceite da versão atual dos termos não há compra.
+    if (!isCurrentBuyerTermsVersion(input.acceptedTermsVersion)) {
+      throw new BookingDomainError(
+        'TERMS_NOT_ACCEPTED',
+        'Aceite os termos de compra para continuar.'
+      );
+    }
+    const { offer, place, priced, promo } = await this.priceSelection(actor, input, feeConfig);
+    if (offer.requiresDriverLicense && input.driverLicenseDeclared !== true) {
+      throw new BookingDomainError(
+        'DRIVER_LICENSE_REQUIRED',
+        'Confirme que quem vai dirigir tem CNH válida.'
+      );
+    }
 
     // Entrada nominal (D20): os nomes podem vir agora ou depois da compra, até o dia; venda por grupo
     // não tem nomes, porque o cliente decide quem leva.

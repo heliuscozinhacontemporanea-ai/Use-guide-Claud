@@ -96,6 +96,54 @@ export function canChangeCancellationPolicy(
   return toIndex !== -1 && (fromIndex === -1 || toIndex <= fromIndex);
 }
 
+export interface CancellationTerms {
+  /** Até quando volta o valor inteiro do serviço: a data mais tardia entre a política e o arrependimento (D56). */
+  fullUntil: string | null;
+  /** Até quando volta também a taxa de serviço, devolvida só no arrependimento (CDC art. 49). */
+  withFeeUntil: string | null;
+  /** O que a política ainda devolve depois de `fullUntil`. */
+  partial: { percent: number; until: string } | null;
+}
+
+/** Os prazos de cancelamento de uma compra em datas, para mostrar antes de pagar (AGENTS.md §8.7). */
+export function cancellationTermsOf(params: {
+  family: CancellationPolicyFamily;
+  policy: string;
+  purchasedAt: string;
+  startsAt: string;
+}): CancellationTerms {
+  const purchasedAtMs = new Date(params.purchasedAt).getTime();
+  const startsAtMs = new Date(params.startsAt).getTime();
+  const afterPurchase = (ms: number) => (ms > purchasedAtMs ? ms : null);
+  const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
+  const withdrawalMs = afterPurchase(
+    Math.min(
+      purchasedAtMs + WITHDRAWAL_DAYS * 24 * HOUR_MS,
+      startsAtMs - WITHDRAWAL_MIN_HOURS_BEFORE_START * HOUR_MS
+    )
+  );
+  const tiers = refundTiersOf(params.family, params.policy).map((tier) => ({
+    percent: tier.percent,
+    untilMs: afterPurchase(startsAtMs - tier.hoursBefore * HOUR_MS),
+  }));
+  const policyFullMs = tiers.find((tier) => tier.percent === 100)?.untilMs ?? null;
+  const fullMs =
+    withdrawalMs === null || policyFullMs === null
+      ? (withdrawalMs ?? policyFullMs)
+      : Math.max(withdrawalMs, policyFullMs);
+  const partial = tiers.find(
+    (tier) => tier.percent < 100 && tier.untilMs !== null && tier.untilMs > (fullMs ?? 0)
+  );
+  return {
+    fullUntil: iso(fullMs),
+    withFeeUntil: iso(withdrawalMs),
+    partial:
+      partial?.untilMs != null
+        ? { percent: partial.percent, until: new Date(partial.untilMs).toISOString() }
+        : null,
+  };
+}
+
 export interface BuyerRefund {
   reason: 'withdrawal' | 'reschedule' | 'policy' | 'none';
   percent: number;

@@ -3,9 +3,18 @@ import type { PlatformFeeConfig } from '../../../shared/kernel/platformFees';
 import { BookingDomainError } from '../errors/bookingDomainError';
 import type { BookableItemLookupPort } from '../ports/bookableItemLookupPort';
 import type { BookingsPort, PageRequest } from '../ports/bookingsPort';
-import { BookingCreationService, type CreatePendingBookingInput } from './bookingCreationService';
+import {
+  BookingCreationService,
+  type BookingQuote,
+  type BookingSelection,
+  type CreatePendingBookingInput,
+} from './bookingCreationService';
 
-export type { CreatePendingBookingInput } from './bookingCreationService';
+export type {
+  BookingQuote,
+  BookingSelection,
+  CreatePendingBookingInput,
+} from './bookingCreationService';
 
 import {
   type Booking,
@@ -55,6 +64,19 @@ export class BookingService {
     feeConfig: PlatformFeeConfig
   ): Promise<Booking> {
     return new BookingCreationService(this.port, this.items, this.now).create(
+      actor,
+      input,
+      feeConfig
+    );
+  }
+
+  /** Quanto custa a escolha, com o cupom conferido (D56). */
+  quoteBooking(
+    actor: BookingActor,
+    input: BookingSelection,
+    feeConfig: PlatformFeeConfig
+  ): Promise<BookingQuote> {
+    return new BookingCreationService(this.port, this.items, this.now).quote(
       actor,
       input,
       feeConfig

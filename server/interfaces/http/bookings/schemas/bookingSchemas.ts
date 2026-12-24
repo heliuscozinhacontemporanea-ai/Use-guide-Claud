@@ -174,23 +174,38 @@ export const OpenFleetDaysSchema = z
 export const FleetDaysQuerySchema = z.object({ from: dateOnly, to: dateOnly }).strict();
 export const FleetDateParamSchema = dateOnly;
 
+const bookingSelection = {
+  offerId: documentId,
+  slotId: documentId.optional(),
+  fleet: fleetBookingRequest.optional(),
+  lines: z
+    .array(
+      z
+        .object({
+          priceOptionId: z.string().min(1).max(40),
+          quantity: z.number().int().min(1).max(50),
+        })
+        .strict()
+    )
+    .min(1)
+    .max(10),
+  // Cupom (B1c): o servidor confere e calcula o desconto; aqui só o formato.
+  promoCode: z.string().trim().min(3).max(20).optional(),
+};
+const slotOrFleet = (value: { slotId?: string; fleet?: unknown }) =>
+  Boolean(value.slotId) !== Boolean(value.fleet);
+const SLOT_OR_FLEET = { message: 'Escolha um horário ou um dia.' };
+
+/** Preço da escolha, com o cupom conferido, antes de reservar (D56). */
+export const QuoteBookingSchema = z
+  .object(bookingSelection)
+  .strict()
+  .refine(slotOrFleet, SLOT_OR_FLEET);
+
 export const CreateBookingSchema = z
   .object({
-    offerId: documentId,
-    slotId: documentId.optional(),
-    fleet: fleetBookingRequest.optional(),
+    ...bookingSelection,
     driverLicenseDeclared: z.boolean().optional(),
-    lines: z
-      .array(
-        z
-          .object({
-            priceOptionId: z.string().min(1).max(40),
-            quantity: z.number().int().min(1).max(50),
-          })
-          .strict()
-      )
-      .min(1)
-      .max(10),
     participants: z
       .array(z.object({ name: z.string().max(80) }).strict())
       .max(50)
@@ -205,13 +220,9 @@ export const CreateBookingSchema = z
       .trim()
       .regex(/^\+[1-9]\d{7,14}$/)
       .optional(),
-    // Cupom (B1c): o servidor confere e calcula o desconto; aqui só o formato.
-    promoCode: z.string().trim().min(3).max(20).optional(),
   })
   .strict()
-  .refine((value) => Boolean(value.slotId) !== Boolean(value.fleet), {
-    message: 'Escolha um horário ou um dia.',
-  });
+  .refine(slotOrFleet, SLOT_OR_FLEET);
 
 export const RescheduleSlotSchema = z
   .object({

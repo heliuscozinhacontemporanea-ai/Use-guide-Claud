@@ -106,6 +106,24 @@ export const createTicketOrderSchema = z
   })
   .strict();
 
+export const quoteTicketOrderSchema = z
+  .object({
+    occurrenceId: z.string().trim().min(1).max(128),
+    items: z
+      .array(
+        z
+          .object({
+            ticketTypeId: z.string().trim().min(1).max(128),
+            quantity: z.number().int().positive().max(50),
+          })
+          .strict()
+      )
+      .min(1)
+      .max(50),
+    promoCode: z.string().trim().max(80).optional(),
+  })
+  .strict();
+
 export const checkInTicketSchema = z
   .object({
     occurrenceId: z.string().trim().min(1),

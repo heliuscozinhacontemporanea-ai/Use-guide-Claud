@@ -365,6 +365,42 @@ describe('serviços de ticketing', () => {
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_1');
   });
 
+  it('conferir o cupom (D56): mesmo preço da compra, sem reservar ingresso nem gastar o cupom', async () => {
+    vi.mocked(getPromoCodeForCheckoutUseCase).mockResolvedValue({
+      promo: { id: 'pc1', code: 'VERAO10', type: 'percentage', percentage: 10 } as never,
+      optionIds: null,
+    });
+    vi.mocked(computePromoDiscount).mockReturnValue([1000]);
+    vi.mocked(reservePromoUseUseCase).mockClear();
+    const input = { occurrenceId: 'occ_1', items: [{ ticketTypeId: 'tt_1', quantity: 2 }] };
+
+    await expect(
+      services.orders.quoteTicketOrder({ uid: 'buyer_1' }, { ...input, promoCode: 'verao10' })
+    ).resolves.toEqual({
+      subtotalMinor: 10000,
+      discountMinor: 1000,
+      serviceFeeMinor: 600,
+      totalMinor: 9600,
+      promo: { code: 'VERAO10', percentage: 10 },
+    });
+    // Cupom que vale para o evento, mas não para os lotes escolhidos.
+    vi.mocked(computePromoDiscount).mockReturnValue([0]);
+    await expect(
+      services.orders.quoteTicketOrder({ uid: 'buyer_1' }, { ...input, promoCode: 'verao10' })
+    ).resolves.toMatchObject({ discountMinor: 0, promo: null });
+    expect(reservePromoUseUseCase).not.toHaveBeenCalled();
+    expect(mockPort.reserveInventoryAndCreateOrderAtomic).not.toHaveBeenCalled();
+  });
+
+  it('a lista pública traz a taxa de serviço por ingresso, só nos pagos (D56)', async () => {
+    vi.mocked(mockPort.listTicketTypesByOccurrenceId).mockResolvedValue([
+      createMockTicketType(),
+      createMockTicketType({ id: 'tt_free', kind: 'free', priceMinor: 0 }),
+    ]);
+    const types = await services.types.listPublicTicketTypesByOccurrence('occ_1');
+    expect(types.map((type) => type.serviceFeeMinor)).toEqual([300, 0]);
+  });
+
   it('repetir a mesma tentativa devolve o pedido já criado, mesmo com o lote esgotado', async () => {
     vi.mocked(mockPort.getOrderByIdempotencyKey).mockResolvedValueOnce({
       id: 'ord_1',

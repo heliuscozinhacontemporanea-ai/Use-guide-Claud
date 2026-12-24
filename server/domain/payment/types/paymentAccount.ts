@@ -14,6 +14,8 @@ export interface PaymentAccountRecord {
   detailsSubmitted: boolean;
   requirementsCurrentlyDue: string[];
   requirementsPastDue: string[];
+  /** Razão social, sem o CPF que alguns MEI trazem no nome. Pública: aparece para quem compra (D56). */
+  legalName?: string | null;
   createdAt: string;
   updatedAt: string;
 }

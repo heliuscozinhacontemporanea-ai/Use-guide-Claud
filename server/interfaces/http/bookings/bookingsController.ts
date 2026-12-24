@@ -4,6 +4,7 @@ import { cancelBookingByBuyerApplicationUseCase } from '../../../application/use
 import { createBookingApplicationUseCase } from '../../../application/usecases/bookings/createBookingApplicationUseCase';
 import { getBookingContactApplicationUseCase } from '../../../application/usecases/bookings/getBookingContactApplicationUseCase';
 import { markBookingNoShowApplicationUseCase } from '../../../application/usecases/bookings/markBookingNoShowApplicationUseCase';
+import { quoteBookingApplicationUseCase } from '../../../application/usecases/bookings/quoteBookingApplicationUseCase';
 import { reportProviderAbsentApplicationUseCase } from '../../../application/usecases/bookings/reportProviderAbsentApplicationUseCase';
 import { respondToArrivalApplicationUseCase } from '../../../application/usecases/bookings/respondToArrivalApplicationUseCase';
 import {
@@ -26,6 +27,7 @@ import {
   IdempotencyKeyHeaderSchema,
   PageQuerySchema,
   ParticipantNameSchema,
+  QuoteBookingSchema,
   ServiceConfirmationAnswerSchema,
   SlotWindowQuerySchema,
 } from './schemas/bookingSchemas';
@@ -46,6 +48,20 @@ export class BookingsController {
       return res.status(200).json({ data: slots });
     } catch (error) {
       return handleBookingError(res, 'listSlots', error);
+    }
+  }
+
+  /** Cupom conferido na hora: preço da escolha, sem reservar (D56). */
+  static async quote(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    const actor = actorOf(req);
+    if (!actor) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
+    const parsed = QuoteBookingSchema.safeParse(req.body);
+    if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', 'Dados inválidos.');
+    try {
+      const quote = await quoteBookingApplicationUseCase(actor, parsed.data);
+      return res.status(200).json(quote);
+    } catch (error) {
+      return handleBookingError(res, 'quote', error);
     }
   }
 

@@ -22,6 +22,13 @@ bookingsRouter.post(
   rateLimitByUser('booking-create', 30, TEN_MINUTES),
   BookingsController.create
 );
+// O limite também impede tentar cupons um a um.
+bookingsRouter.post(
+  '/quotes',
+  verifyAuthToken,
+  rateLimitByUser('booking-quote', 30, TEN_MINUTES),
+  BookingsController.quote
+);
 bookingsRouter.get('/me', verifyAuthToken, BookingsController.listMine);
 bookingsRouter.get('/:bookingId', verifyAuthToken, BookingsController.get);
 bookingsRouter.get(

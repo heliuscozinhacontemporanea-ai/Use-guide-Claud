@@ -48,6 +48,8 @@ export interface PublicTicketTypeProjection {
   description?: string;
   kind: 'paid' | 'free';
   priceMinor: MoneyMinor;
+  /** Taxa de serviço que o comprador paga por ingresso; zero quando o parceiro a absorve (D14). */
+  serviceFeeMinor: MoneyMinor;
   currency: 'BRL';
   availableQuantity: number;
   minPerOrder: number;

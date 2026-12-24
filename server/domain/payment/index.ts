@@ -80,6 +80,7 @@ export { decideSaleClaimUseCase } from './usecases/decideSaleClaimUseCase';
 export { declareForceMajeureUseCase } from './usecases/declareForceMajeureUseCase';
 export { getForceMajeureProofPathUseCase } from './usecases/getForceMajeureProofPathUseCase';
 export { getPaymentAccountOwnersUseCase } from './usecases/getPaymentAccountOwnersUseCase';
+export { getSellerIdentityUseCase } from './usecases/getSellerIdentityUseCase';
 export { getPaymentReferenceUseCase } from './usecases/getPaymentReferenceUseCase';
 export { getPayoutEntryForReferenceUseCase } from './usecases/getPayoutEntryForReferenceUseCase';
 export { getSaleClaimUseCase } from './usecases/getSaleClaimUseCase';

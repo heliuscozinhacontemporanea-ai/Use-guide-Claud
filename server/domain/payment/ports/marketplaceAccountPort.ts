@@ -14,6 +14,8 @@ export interface ConnectedAccountStatus {
   detailsSubmitted: boolean;
   requirementsCurrentlyDue: string[];
   requirementsPastDue: string[];
+  /** Razão social conferida pelo Stripe no cadastro; `null` enquanto não foi informada. */
+  legalName: string | null;
   status: 'pending' | 'restricted' | 'enabled' | 'disabled';
 }
 

@@ -67,6 +67,14 @@ export class PaymentAccountService {
     return record;
   }
 
+  /** Dono e razão social do CNPJ que vende, para quem está comprando (D56). */
+  async getSeller(
+    accountKey: string
+  ): Promise<{ ownerUid: string; legalName: string | null } | null> {
+    const record = await this.repository.get(accountKey);
+    return record ? { ownerUid: record.ownerUid, legalName: record.legalName ?? null } : null;
+  }
+
   /** Conta Stripe que recebe o repasse, ou `null` enquanto o CNPJ não pode receber (D14). */
   async getPayoutDestination(accountKey: string): Promise<string | null> {
     // Sem consultar o Stripe a cada entrada: `account.updated` mantém o registro atualizado.
@@ -120,7 +128,10 @@ export class PaymentAccountService {
 }
 
 function withStatus(
-  base: Pick<PaymentAccountRecord, 'accountKey' | 'ownerUid' | 'stripeAccountId' | 'createdAt'>,
+  base: Pick<
+    PaymentAccountRecord,
+    'accountKey' | 'ownerUid' | 'stripeAccountId' | 'createdAt' | 'legalName'
+  >,
   status: ConnectedAccountStatus,
   updatedAt: string
 ): PaymentAccountRecord {
@@ -134,6 +145,7 @@ function withStatus(
     detailsSubmitted: status.detailsSubmitted,
     requirementsCurrentlyDue: status.requirementsCurrentlyDue,
     requirementsPastDue: status.requirementsPastDue,
+    legalName: status.legalName ?? base.legalName ?? null,
     createdAt: base.createdAt,
     updatedAt,
   };

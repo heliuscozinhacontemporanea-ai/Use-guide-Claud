@@ -10,6 +10,8 @@ import {
 } from '../../domain/ticketing';
 import { isPartnerSuspended } from './isPartnerSuspended';
 import { OrchestrationActor } from './orchestrationActor';
+import { describePurchaseSeller } from './purchases/describePurchaseSeller';
+import { type PurchaseCheckout, ticketCheckoutOf } from './purchases/purchaseCheckout';
 
 export async function createTicketOrderPaymentIntentApplicationUseCase(
   actor: OrchestrationActor,
@@ -20,8 +22,10 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
   clientSecret: string;
   status: string;
   orderStatus: TicketOrder['status'];
+  /** Resumo da tela de pagar; `null` quando já não há o que pagar. */
+  checkout: PurchaseCheckout | null;
 }> {
-  const { order } = await getTicketOrderUseCase(actor, input.orderId);
+  const { order, items } = await getTicketOrderUseCase(actor, input.orderId);
   if (order.buyerId !== actor.uid && actor.admin !== true) {
     throw new TicketingDomainError('FORBIDDEN', 'Acesso negado a este pedido.');
   }
@@ -33,6 +37,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
       clientSecret: '',
       status: 'succeeded',
       orderStatus: 'paid',
+      checkout: null,
     };
   }
 
@@ -59,6 +64,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
       clientSecret: '',
       status: 'succeeded',
       orderStatus: confirmed.order.status,
+      checkout: null,
     };
   }
 
@@ -110,6 +116,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     idempotencyKey: `pi_order_${order.id}`,
   });
   await registerTicketOrderPaymentUseCase(order.id, paymentResult.paymentIntentId);
+  const seller = await describePurchaseSeller(sellerAccountKey, listing.title);
 
   return {
     orderId: order.id,
@@ -117,5 +124,6 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     clientSecret: paymentResult.clientSecret,
     status: paymentResult.status,
     orderStatus: order.status,
+    checkout: ticketCheckoutOf(order, items, seller),
   };
 }

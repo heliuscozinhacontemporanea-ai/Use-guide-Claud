@@ -6,9 +6,13 @@ import {
 import { assertListingCanSellUseCase } from '../../../domain/partners';
 import { createMarketplacePaymentIntentUseCase } from '../../../domain/payment';
 import { isPartnerSuspended } from '../isPartnerSuspended';
+import { describePurchaseSeller } from '../purchases/describePurchaseSeller';
+import { bookingCheckoutOf, type PurchaseCheckout } from '../purchases/purchaseCheckout';
 
 /** Cobrança da reserva: uma só, reaproveitada em toda nova tentativa (D52). */
-export async function startBookingPayment(booking: Booking): Promise<{ clientSecret: string }> {
+export async function startBookingPayment(
+  booking: Booking
+): Promise<{ clientSecret: string; checkout: PurchaseCheckout }> {
   const timeIsUp =
     booking.expiresAt !== null && new Date(booking.expiresAt).getTime() <= Date.now();
   if (booking.status !== 'pending_payment' || timeIsUp) {
@@ -40,5 +44,9 @@ export async function startBookingPayment(booking: Booking): Promise<{ clientSec
     idempotencyKey: `pi_booking_${booking.id}`,
   });
   await registerBookingPaymentUseCase(booking.id, paymentIntentId);
-  return { clientSecret };
+  const seller = await describePurchaseSeller(
+    accountKey,
+    booking.offerSnapshot.businessName ?? booking.offerSnapshot.title
+  );
+  return { clientSecret, checkout: bookingCheckoutOf(booking, seller) };
 }

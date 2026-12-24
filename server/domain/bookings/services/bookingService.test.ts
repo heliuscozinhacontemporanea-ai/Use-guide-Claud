@@ -217,6 +217,33 @@ describe('BookingService', () => {
     expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
   });
 
+  it('conferir o cupom (D56): preço da escolha, sem guardar vaga nem gastar o cupom', async () => {
+    const { service, port } = setup();
+    vi.mocked(getPromoCodeForCheckoutUseCase).mockResolvedValue({
+      promo: {
+        id: 'pc1',
+        code: 'VERAO10',
+        type: 'percentage',
+        percentage: 10,
+        valueMinor: null,
+        maxTicketsPerOrder: null,
+      },
+      optionIds: null,
+    } as never);
+    vi.mocked(reservePromoUseUseCase).mockClear();
+    const { offerId, slotId, lines } = INPUT;
+    await expect(
+      service.quoteBooking(BUYER, { offerId, slotId, lines, promoCode: 'verao10' }, FEES)
+    ).resolves.toEqual({
+      subtotalMinor: 20000,
+      discountMinor: 2000,
+      totalMinor: 18000,
+      promo: { code: 'VERAO10', percentage: 10 },
+    });
+    expect(reservePromoUseUseCase).not.toHaveBeenCalled();
+    expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
+  });
+
   it('falha do app (D54): cancela com 100% e devolve a vaga, uma vez só; pendente é recusada', async () => {
     const { service, port, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);

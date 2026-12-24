@@ -1,10 +1,15 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
-import { createTicketOrderSchema, joinWaitlistSchema } from '../schemas/ticketingSchema';
+import {
+  createTicketOrderSchema,
+  joinWaitlistSchema,
+  quoteTicketOrderSchema,
+} from '../schemas/ticketingSchema';
 import { createTicketOrderUseCase } from '../usecases/createTicketOrderUseCase';
 import { getTicketOrderUseCase } from '../usecases/getTicketOrderUseCase';
 import { joinEventWaitlistUseCase } from '../usecases/joinEventWaitlistUseCase';
 import { listUserTicketOrdersUseCase } from '../usecases/listUserTicketOrdersUseCase';
+import { quoteTicketOrderUseCase } from '../usecases/quoteTicketOrderUseCase';
 import { toPartnerOrderView } from '../utils/partnerOrderView';
 import { getActor, handleTicketingError, sendError } from './ticketingHttp';
 
@@ -24,6 +29,21 @@ export class TicketOrderController {
         serverNow: result.serverNow,
         data: result,
       });
+    } catch (error) {
+      return handleTicketingError(res, error);
+    }
+  }
+
+  /** Cupom conferido na hora: preço da escolha, sem criar pedido (D56). */
+  static async quoteOrder(req: AuthenticatedRequest, res: Response) {
+    try {
+      if (!req.user) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
+      const parsed = quoteTicketOrderSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(res, 400, 'VALIDATION_ERROR', 'Dados inválidos.');
+      }
+      const quote = await quoteTicketOrderUseCase(getActor(req), parsed.data);
+      return res.status(200).json(quote);
     } catch (error) {
       return handleTicketingError(res, error);
     }

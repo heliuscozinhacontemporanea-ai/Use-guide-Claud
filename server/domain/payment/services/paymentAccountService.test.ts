@@ -29,6 +29,7 @@ const ENABLED: Omit<ConnectedAccountStatus, 'accountId'> = {
   detailsSubmitted: true,
   requirementsCurrentlyDue: [],
   requirementsPastDue: [],
+  legalName: 'Duna Eventos Ltda.',
   status: 'enabled',
 };
 const PENDING: Omit<ConnectedAccountStatus, 'accountId'> = {
@@ -37,6 +38,7 @@ const PENDING: Omit<ConnectedAccountStatus, 'accountId'> = {
   detailsSubmitted: false,
   requirementsCurrentlyDue: ['company.tax_id', 'external_account'],
   requirementsPastDue: [],
+  legalName: null,
   status: 'pending',
 };
 

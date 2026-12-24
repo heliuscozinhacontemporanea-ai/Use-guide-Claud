@@ -135,6 +135,8 @@ export type BookingStatus =
 
 export interface BookingLine {
   priceOptionId: string;
+  /** Nome da opção na hora da compra ("Adulto"): o resumo não muda se o parceiro editar a oferta. */
+  label?: LocalizedText;
   quantity: number;
   unitAmountMinor: number;
 }
