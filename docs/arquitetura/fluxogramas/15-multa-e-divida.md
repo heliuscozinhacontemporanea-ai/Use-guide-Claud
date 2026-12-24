@@ -1,15 +1,21 @@
 # Multa e dívida do parceiro
 
-Como é hoje (D14 e D16).
+Como é hoje (D14 e D16). A multa em venda contestada entra no PR seguinte ao #57 (B145, D56).
 
 ```mermaid
 flowchart TD
   A[Parceiro cancela o que já vendeu]:::parceiro --> B[Vendas param na hora e o comprador<br/>recebe tudo de volta, com a taxa]:::sistema
-  B --> C{Declarou força maior com prova?}:::parceiro
+  C{Declarou força maior com prova?}:::parceiro
   C -- sim --> D{A equipe aceita a prova?}:::equipe
   D -- sim --> D1([Sem multa quando remarca.<br/>Quem não quer a data nova recebe tudo]):::fim
   D -- não --> E
   C -- não --> E[Multa de 20% do valor vendido,<br/>com 24 h para pagar]:::sistema
+  V{A venda está contestada<br/>no banco?}:::sistema
+  B --> V
+  V -- não --> C
+  V -- sim --> V1[A multa desta venda espera<br/>a decisão do banco]:::sistema
+  V1 -- a favor do Use Guide --> E
+  V1 -- contra --> V2([Sem multa nesta venda:<br/>vale a regra da contestação]):::fim
   F[Reembolso depois do repasse]:::sistema --> G
   H[Contestação perdida<br/>sem prova de check-in]:::sistema --> G[Vira dívida do CNPJ,<br/>com 24 h para pagar]:::sistema
   E --> I{Pagou em 24 h?}:::parceiro

@@ -1,6 +1,6 @@
 # Dia do passeio, aluguel ou translado
 
-Como é hoje (D20).
+Como é hoje (D20). A parada por contestação entra no PR seguinte ao #57 (D56).
 
 ```mermaid
 flowchart TD
@@ -8,6 +8,7 @@ flowchart TD
   B --> C{O que aconteceu?}:::sistema
   C -- mostrou o código --> D[Check-in e início do serviço]:::parceiro
   D --> E([Repasse 48 h depois do fim]):::fim
+  C -- compra contestada no banco --> X([Não liberar: o serviço não começa<br/>enquanto o banco decide]):::fim
   C -- comprador não apareceu<br/>30 min de espera --> F[Marca a ausência]:::parceiro
   F --> G{Comprador contesta?}:::comprador
   G -- não --> E

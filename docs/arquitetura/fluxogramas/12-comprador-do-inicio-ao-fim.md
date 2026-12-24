@@ -1,29 +1,30 @@
 # Comprador, da busca ao pós-venda
 
-**Proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`). As caixas em vermelho são o que muda; o resto é como já funciona.
+Como fica com o PR seguinte ao #57 (D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
 
 ```mermaid
 flowchart TD
   A[Acha o anúncio no Explorar,<br/>no Google ou por um link]:::comprador --> B[Vê fotos, o que inclui, onde é,<br/>política e nota]:::comprador
-  B --> B2[Preço completo desde o anúncio,<br/>com a taxa de serviço · 1.1]:::novo
+  B --> B2[Preço completo desde o anúncio,<br/>com a taxa de serviço · 1.1]:::comprador
   B2 --> C[Escolhe data, horário e quantidade]:::comprador
   C --> D{Já entrou na conta?}:::sistema
   D -- sim --> E
-  D -- não --> D2[Entra só agora, com Google<br/>ou código por e-mail,<br/>e a escolha continua lá · 2.1]:::novo
+  D -- não --> D2[Entra só agora, com Google<br/>ou código por e-mail,<br/>e a escolha continua lá · 2.1]:::comprador
   D2 --> E[Servidor confere o preço<br/>e segura a vaga]:::sistema
-  E --> F[Uma tela só: resumo, total,<br/>até quando cancela grátis<br/>e quem vende · 1.2]:::novo
+  E --> F[Uma tela só: resumo, total,<br/>até quando cancela grátis<br/>e quem vende · 1.2]:::comprador
   F --> G{Como quer pagar?}:::comprador
-  G -- um toque --> G1[Apple Pay ou Google Pay<br/>no topo · 2.2]:::novo
+  G -- um toque --> G1[Apple Pay ou Google Pay<br/>no topo · 2.2]:::comprador
   G -- Pix --> G2[Copia o código<br/>e paga no banco]:::comprador
-  G -- cartão --> G3[Digita o cartão ou usa<br/>o cartão salvo · 5.1]:::novo
+  G -- cartão --> G3[Digita o cartão]:::comprador
+  G3 -.-> G4[Usar o cartão salvo · 5.1]:::novo
   G1 & G2 & G3 --> H{O que o Stripe avisou?}:::sistema
   H -- recusado --> I[Motivo em palavras simples<br/>e outra forma de pagar,<br/>com a vaga guardada]:::comprador
   I --> G
-  H -- saiu sem pagar --> J[Um aviso enquanto a vaga<br/>está guardada, com o botão<br/>para continuar · 2.3]:::novo
+  H -- saiu sem pagar --> J[Um aviso enquanto a vaga<br/>está guardada, com o botão<br/>para continuar · 2.3]:::sistema
   J --> G
   J -- não voltou --> K([Vaga volta à venda.<br/>Nada foi cobrado]):::fim
   H -- pago --> L[Compra confirmada na tela<br/>e em Compras]:::sistema
-  L --> M[E-mail com o comprovante, as regras<br/>e o ingresso ou a reserva · 1.3]:::novo
+  L --> M[E-mail com o comprovante e as regras,<br/>sem o QR nem o código · 1.3]:::sistema
   M --> N[Lembretes na véspera<br/>e perto da hora]:::sistema
   N --> O{Precisa de ajuda?}:::comprador
   O -- cancelar --> O1[Cancela em Compras e vê<br/>quanto volta e quando]:::comprador
@@ -41,6 +42,6 @@ flowchart TD
 ```
 
 * Os números (1.1, 2.2…) são os itens da proposta.
-* Detalhes de cada trecho como é hoje: [compra](01-compra-e-pagamento.md), [dia do evento](03-dia-do-evento.md), [dia da reserva](04-dia-da-reserva.md), [cancelamento](05-cancelamento-e-reembolso.md) e [reclamação](06-reclamacao-e-repasse.md).
+* Detalhes de cada trecho: [entrada com código](17-entrar-com-codigo.md), [compra](01-compra-e-pagamento.md), [dia do evento](03-dia-do-evento.md), [dia da reserva](04-dia-da-reserva.md), [cancelamento](05-cancelamento-e-reembolso.md) e [reclamação](06-reclamacao-e-repasse.md).
 
 Imagem: [`imagens/12-comprador-do-inicio-ao-fim.png`](imagens/12-comprador-do-inicio-ao-fim.png)

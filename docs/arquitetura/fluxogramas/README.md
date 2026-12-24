@@ -4,22 +4,25 @@
 
 | Fluxo | Situação |
 |---|---|
-| [Compra e pagamento](01-compra-e-pagamento.md) | como é hoje |
+| [Compra e pagamento](01-compra-e-pagamento.md) | no PR seguinte ao #57 |
 | [Transferência de ingresso](02-transferencia-de-ingresso.md) | como é hoje |
-| [Dia do evento, na portaria](03-dia-do-evento.md) | como é hoje |
-| [Dia do passeio, aluguel ou translado](04-dia-da-reserva.md) | como é hoje |
-| [Cancelamento e reembolso](05-cancelamento-e-reembolso.md) | como é hoje |
-| [Reclamação e repasse ao parceiro](06-reclamacao-e-repasse.md) | como é hoje |
+| [Dia do evento, na portaria](03-dia-do-evento.md) | como é hoje; contestação no PR seguinte ao #57 |
+| [Dia do passeio, aluguel ou translado](04-dia-da-reserva.md) | como é hoje; contestação no PR seguinte ao #57 |
+| [Cancelamento e reembolso](05-cancelamento-e-reembolso.md) | como é hoje; devolução recusada no PR seguinte ao #57 |
+| [Reclamação e repasse ao parceiro](06-reclamacao-e-repasse.md) | como é hoje; datas e depósito no PR seguinte ao #57 |
 | [Atendimento, do pedido à solução](07-atendimento-no-console.md) | como é hoje |
 | [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | como é hoje |
 | [Número da compra, do sorteio à busca](09-numero-da-compra.md) | como é hoje |
-| [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md) | no PR seguinte ao #57 |
+| [Contestação no banco e reembolso recusado](10-contestacao-e-reembolso-recusado.md) | no PR seguinte ao #57 |
 | [Dar e tirar o papel de Responsável](11-responsavel-do-produto.md) | no PR dos débitos B100 a B134 |
-| [Comprador, da busca ao pós-venda](12-comprador-do-inicio-ao-fim.md) | proposta |
-| [Parceiro, do cadastro ao dinheiro na conta](13-parceiro-do-cadastro-ao-recebimento.md) | proposta |
+| [Comprador, da busca ao pós-venda](12-comprador-do-inicio-ao-fim.md) | no PR seguinte ao #57; uma parte é proposta |
+| [Parceiro, do cadastro ao dinheiro na conta](13-parceiro-do-cadastro-ao-recebimento.md) | no PR seguinte ao #57; uma parte é proposta |
 | [Plano do parceiro](14-plano-do-parceiro.md) | como é hoje |
-| [Multa e dívida do parceiro](15-multa-e-divida.md) | como é hoje |
-| [Console: problema de pagamento, do sinal à solução](16-console-problemas-de-pagamento.md) | proposta |
+| [Multa e dívida do parceiro](15-multa-e-divida.md) | como é hoje; venda contestada no PR seguinte ao #57 |
+| [Console: problema de pagamento, do sinal à solução](16-console-problemas-de-pagamento.md) | no PR seguinte ao #57 |
+| [Entrar com código por e-mail](17-entrar-com-codigo.md) | no PR seguinte ao #57 |
+| [Exclusão de conta](18-exclusao-de-conta.md) | no PR seguinte ao #57 |
+| [E-mails da compra](19-emails-da-compra.md) | no PR seguinte ao #57 |
 
 **Cores:** verde é o comprador, azul é o parceiro, amarelo é a equipe, cinza é o sistema e preto é o fim. Nas propostas, vermelho é o que muda.
 
@@ -32,4 +35,4 @@
 
 ## Ainda sem desenho
 
-Exclusão de conta, acesso da equipe ao console e publicação do app.
+Acesso da equipe ao console e publicação do app.

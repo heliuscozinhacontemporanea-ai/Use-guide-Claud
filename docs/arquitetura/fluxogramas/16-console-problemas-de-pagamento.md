@@ -1,38 +1,46 @@
 # Console: problema de pagamento, do sinal à solução
 
-**Proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`). As caixas em vermelho são o que muda. Hoje a equipe só sabe quando alguém pede ajuda.
+Como fica com o PR seguinte ao #57 (D56).
 
 ```mermaid
 flowchart TD
-  A1[Reembolso falhou · 1.4]:::novo --> B
-  A2[Contestação aberta · 1.6]:::novo --> B
-  A3[Banco do parceiro recusou<br/>o depósito · 3.3]:::novo --> B
-  A4[Pago no Stripe e sem compra<br/>no app, ou o contrário · 4.1]:::novo --> B
-  A5[Avisos do Stripe parados · 4.2]:::novo --> B
+  A1[Banco recusou um reembolso]:::sistema --> B
+  A2[Contestação aberta no banco]:::sistema --> B
+  A3[Banco do parceiro<br/>recusou o depósito]:::sistema --> B
   A6[Alguém pediu ajuda]:::comprador --> B
+  V[De 5 em 5 min: há aviso no Stripe<br/>que não chegou ao app?]:::sistema -- sim --> V1[O app trata o aviso que faltou:<br/>confirma a compra ou devolve<br/>o que chegou fora do prazo]:::sistema
+  V1 --> V2{10 min sem receber avisos<br/>ou sem conseguir tratar?}:::sistema
+  V2 -- não --> V3([Ninguém percebe nada]):::fim
+  V2 -- sim --> A5[Avisos do Stripe parados]:::sistema
+  A5 --> B
+  W[Todo dia, às 6h10: o que está no Stripe<br/>bate com as compras do app?]:::sistema --> W1{O que apareceu?}:::sistema
+  W1 -- pago e dentro das regras --> W2([Confirma a compra]):::fim
+  W1 -- pago e sem compra<br/>que aceite --> A4[Pagamento sem compra]:::sistema
+  W1 -- valor devolvido<br/>fora do app --> A7[Repasse parado<br/>e caso no Financeiro]:::sistema
+  A4 & A7 --> B
   B[Caso com protocolo AT, causa,<br/>valor e prazo, na fila certa]:::sistema --> C{Qual é o problema?}:::equipe
-  C -- reembolso sem saldo --> D[Financeiro põe saldo<br/>e tenta de novo]:::equipe
-  C -- banco devolveu o reembolso --> E[Comprador informa uma chave Pix<br/>no app, nunca o CPF]:::comprador
-  E --> E1[Financeiro propõe, outra pessoa aprova<br/>e o comprovante fica no caso]:::equipe
-  C -- contestação de cartão --> F[O app monta a prova: check-in,<br/>aceite dos termos e mensagens]:::sistema
-  F --> F1[Financeiro envia antes do prazo<br/>do banco: 7 a 21 dias]:::equipe
-  C -- contestação de Pix --> G[Sem defesa possível:<br/>registra e aplica a regra]:::sistema
-  C -- depósito recusado --> H[Parceiro corrige a conta<br/>bancária no Stripe]:::parceiro
-  C -- pago e sem compra --> I{Ainda há vaga?}:::sistema
-  I -- sim --> I1[Confirma a compra]:::sistema
-  I -- não --> I2[Devolve tudo]:::sistema
-  D & E1 & F1 & G & H & I1 & I2 --> J[Comprador e parceiro recebem<br/>o que aconteceu e o que vem]:::sistema
-  J --> K([Caso resolvido, com a causa<br/>registrada e tudo na Auditoria]):::fim
+  C -- reembolso ou contestação --> D([Fluxo 10]):::fim
+  C -- depósito recusado --> H[Parceiro corrige a conta bancária<br/>e o caso termina sozinho]:::parceiro
+  C -- pagamento sem compra --> I[Analista confere e devolve inteiro<br/>ao comprador]:::equipe
+  C -- devolvido fora do app --> G{O que ainda dá para fazer?}:::sistema
+  G -- voltou tudo e ninguém usou --> G1[Cancela a compra:<br/>a vaga volta e o parceiro não paga multa]:::equipe
+  G -- voltou parte, e o que sobrou<br/>paga o parceiro --> G2[Mantém a compra:<br/>o Use Guide paga a diferença]:::equipe
+  G -- voltou tudo depois do serviço --> G3([Sem saída no app: B148.<br/>O repasse fica parado]):::fim
+  C -- avisos parados --> S[Operação técnica segue o passo a passo.<br/>O caso termina sozinho quando<br/>o Stripe volta a avisar]:::equipe
+  H & I & G1 & G2 & S --> K([Resolvido, com a causa registrada<br/>e tudo na Auditoria]):::fim
   K --> L[Causa repetida vira tarefa<br/>da Operação técnica]:::equipe
   classDef comprador fill:#dcfce7,stroke:#15803d,color:#14532d
   classDef parceiro fill:#e0e7ff,stroke:#4338ca,color:#312e81
   classDef equipe fill:#fef3c7,stroke:#b45309,color:#78350f
   classDef sistema fill:#f1f5f9,stroke:#475569,color:#1e293b
   classDef fim fill:#1e293b,stroke:#0f172a,color:#ffffff
-  classDef novo fill:#ffe4e6,stroke:#be123c,color:#881337,stroke-width:3px
 ```
 
-* Decisão de dinheiro segue as alçadas da D44 e a segunda pessoa do AGENTS §7.11.
-* Como é hoje: [Atendimento no console](07-atendimento-no-console.md) e [Contestação e reembolso recusado](10-contestacao-e-reembolso-recusado.md).
+* **Nunca devolver pelo painel do Stripe.** O app só descobre no dia seguinte, e no Brasil o Stripe não transfere ao parceiro o que já voltou ao comprador (B148).
+* Manter uma compra que teve parte devolvida: até R$ 200 com o Analista; acima, com o Aprovador.
+* A busca não vê os avisos das contas dos parceiros, e a conferência diária não inclui as mensalidades de plano no cartão.
+* A equipe acompanha em Financeiro (conferência de cada dia) e em Sistema (avisos do Stripe).
+* Código: `watchStripeEventsApplicationUseCase.ts`, `stripeWatchRules.ts`, `runPaymentCheckApplicationUseCase.ts`, `support/desk/paymentCheck/`, `watchStripeEvents` e `runDailyPayments` (Functions).
+* Como é o atendimento: [Atendimento no console](07-atendimento-no-console.md).
 
 Imagem: [`imagens/16-console-problemas-de-pagamento.png`](imagens/16-console-problemas-de-pagamento.png)

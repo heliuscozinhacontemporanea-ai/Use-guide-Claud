@@ -1,6 +1,6 @@
 # Dia do evento, na portaria
 
-Como é hoje (D20 e D21). Vale também para a entrada de atração, com a janela dela.
+Como é hoje (D20 e D21). A parada por contestação entra no PR seguinte ao #57 (D56). Vale também para a entrada de atração, com a janela dela.
 
 ```mermaid
 flowchart TD
@@ -11,6 +11,7 @@ flowchart TD
   E --> D
   D -- sim --> F([Tela verde: entrou]):::fim
   D -- já usado, trocado,<br/>cancelado ou de outra data --> G[Tela vermelha com o motivo]:::sistema
+  D -- compra contestada no banco --> X([Tela vermelha: Não liberar.<br/>Quem resolve é o comprador,<br/>com o banco ou em Compras]):::fim
   G --> H{O problema é o QR?}:::comprador
   H -- foi copiado --> I[Troca o QR Code<br/>uma vez, no próprio ingresso]:::comprador
   I --> B
@@ -25,6 +26,7 @@ flowchart TD
 ```
 
 * O ingresso vale de 6 h antes do início até 6 h depois do fim. Sem internet, só o QR vale.
+* Na contestação, a portaria vê só "Não liberar" e o motivo, sem o nome da pessoa. A lista para uso sem internet também traz esses ingressos.
 * Não existe entrada por lista de nomes, de propósito (D20).
 * Código: `checkInService.ts`, `offlineCheckInService.ts`, `ticketCheckInWindow.ts`.
 

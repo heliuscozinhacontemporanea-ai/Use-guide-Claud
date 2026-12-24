@@ -1,15 +1,18 @@
 # Cancelamento e reembolso
 
-Como é hoje (D14, D16 e D18).
+Como é hoje (D14, D16 e D18). O caminho da devolução recusada pelo banco e os e-mails entram no PR seguinte ao #57 (D56).
 
 ```mermaid
 flowchart TD
   A{Quem cancela?}:::sistema
   A -- comprador --> B{Quando?}:::comprador
-  B -- até 7 dias da compra<br/>e 48 h antes do início --> C([Volta tudo, com a taxa de serviço]):::fim
+  B -- até 7 dias da compra<br/>e 48 h antes do início --> C[Volta tudo, com a taxa de serviço]:::sistema
   B -- depois disso --> D{A política da compra<br/>devolve algo?}:::sistema
-  D -- sim --> E([Volta o percentual da política<br/>sem a taxa de serviço]):::fim
+  D -- sim --> E[Volta o percentual da política<br/>sem a taxa de serviço]:::sistema
   D -- não --> F([Compra continua valendo]):::fim
+  C & E --> Z{O banco aceitou devolver?}:::sistema
+  Z -- sim --> Z1([Pix em alguns minutos;<br/>cartão em 5 a 10 dias úteis]):::fim
+  Z -- não --> Z2([Vira caso no Financeiro:<br/>veja o fluxo 10]):::fim
   A -- parceiro --> G[Cancela a data ou o horário]:::parceiro
   G --> H[Comprador recebe tudo de volta na hora]:::sistema
   H --> I{Força maior com prova?}:::parceiro
@@ -29,6 +32,7 @@ flowchart TD
 ```
 
 * O valor só aparece na confirmação, com o motivo e até quando vale (D18).
+* O comprador recebe aviso no app e e-mail em cada cancelamento, mudança de data e devolução.
 * Translado retém no máximo 5% (Código Civil, art. 740).
 * Reembolso recusado pelo banco: veja [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md).
 * Código: `cancellationPolicy.ts`, `chargeCancellationPenaltyApplicationUseCase.ts`, `debtService.ts`.
