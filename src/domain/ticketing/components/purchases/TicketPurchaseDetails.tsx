@@ -68,6 +68,8 @@ interface TicketPurchaseDetailsProps {
   onOpenEvent: (eventId: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
+  /** Slot da composição para o reembolso que não chegou (D56). */
+  renderRefundStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
   /** Slot da composição para "Pedir ajuda" (D54). */
   renderHelpAction?: (help: TicketOrderHelp) => ReactNode;
 }
@@ -83,6 +85,7 @@ export function TicketPurchaseDetails({
   onViewTickets,
   onOpenEvent,
   renderClaimAction,
+  renderRefundStatus,
   renderHelpAction,
 }: TicketPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -225,6 +228,7 @@ export function TicketPurchaseDetails({
                 .join(' · ')
             : ''
         }
+        alert={renderRefundStatus?.({ referenceType: 'ticket_order', referenceId: order.id })}
         lines={lines}
         policy={
           policy

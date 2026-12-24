@@ -19,6 +19,8 @@ export interface PurchaseEntry {
   /** Valor riscado: a compra não foi cobrada ou voltou inteira. */
   struck: boolean;
   status: { tone: StatusTone; text: string };
+  /** Falta algo que só a pessoa resolve: a lista abre em Pendentes. */
+  needsAction?: boolean;
   /** Ação rápida na própria linha, como "Pagar" numa compra pendente. */
   quickAction?: { label: string; onClick: () => void; disabled?: boolean };
 }

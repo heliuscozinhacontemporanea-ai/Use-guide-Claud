@@ -43,7 +43,9 @@ export function PurchaseHistoryView({
   footer,
 }: PurchaseHistoryViewProps) {
   const { t, i18n } = useTranslation();
-  const [section, setSection] = useState<PurchaseSection>('done');
+  const [chosen, setChosen] = useState<PurchaseSection | null>(null);
+  // Quem chega pelo aviso encontra a compra que espera por ele, até escolher outra aba.
+  const section = chosen ?? (entries.some((entry) => entry.needsAction) ? 'pending' : 'done');
   const pendingCount = entries.filter((entry) => entry.section === 'pending').length;
   const shown = entries
     .filter((entry) => entry.section === section)
@@ -55,7 +57,7 @@ export function PurchaseHistoryView({
       <SegmentedControl
         label={t('purchases.tabsLabel')}
         value={section}
-        onChange={setSection}
+        onChange={setChosen}
         options={[
           { value: 'done', label: t('purchases.tabs.done') },
           {

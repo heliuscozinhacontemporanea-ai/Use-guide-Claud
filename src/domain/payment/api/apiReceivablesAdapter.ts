@@ -1,6 +1,7 @@
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { ReceivablesApiPort } from '../ports/receivablesApiPort';
 import type { AccountDebtView, PayoutPage } from '../types/receivables';
+import type { BuyerRefundRecovery, PixKeyKind } from '../types/refundRecovery';
 import type { BuyerSaleClaim, SaleClaimReason } from '../types/saleClaims';
 
 const API_OPTIONS = { requireAuth: true, requireAppCheck: true } as const;
@@ -77,6 +78,26 @@ export class ApiReceivablesAdapter implements ReceivablesApiPort {
       API_OPTIONS
     );
     return (await readJsonOrThrow<{ data: BuyerSaleClaim[] }>(response)).data;
+  }
+
+  async listMyRefundRecoveries(): Promise<BuyerRefundRecovery[]> {
+    const response = await firebaseApiFetch(
+      '/api/refund-recoveries/mine',
+      { method: 'GET' },
+      API_OPTIONS
+    );
+    return (await readJsonOrThrow<{ data: BuyerRefundRecovery[] }>(response)).data;
+  }
+
+  async informRefundPixKey(
+    id: string,
+    key: { kind: PixKeyKind; value: string }
+  ): Promise<BuyerRefundRecovery> {
+    const response = await postJson(
+      `/api/refund-recoveries/${encodeURIComponent(id)}/pix-key`,
+      key
+    );
+    return (await readJsonOrThrow<{ data: BuyerRefundRecovery }>(response)).data;
   }
 
   async openSaleClaim(input: {
