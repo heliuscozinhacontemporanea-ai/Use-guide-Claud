@@ -76,7 +76,7 @@ export function LoginModal({
           onOpenTerms={() => setShowTerms(true)}
           note={
             note ? (
-              <p className="flex items-start gap-2.5 p-3 rounded-xl bg-partner-soft border border-partner-line text-meta text-ink">
+              <p className="flex items-start gap-2.5 p-3 rounded-control bg-partner-soft border border-partner-line text-meta text-ink">
                 <Store size={18} className="shrink-0 text-partner" aria-hidden="true" />
                 <span>{t(note.key, note.values ?? {})}</span>
               </p>

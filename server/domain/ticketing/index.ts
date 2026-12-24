@@ -11,6 +11,7 @@ export {
   type TicketingHttpError,
   ticketingHttpError,
 } from './errors/ticketingHttpError';
+export { compareLots } from './utils/compareLots';
 export { type PartnerOrderView, toPartnerOrderView } from './utils/partnerOrderView';
 export type {
   CourtesyLinkPreview,

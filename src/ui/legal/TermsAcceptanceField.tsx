@@ -79,7 +79,7 @@ export function TermsAcceptanceField({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="press mt-6 w-full min-h-11 rounded-xl bg-surface border border-line text-control font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
+          className="press mt-6 w-full min-h-11 rounded-control bg-surface border border-line text-control font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
         >
           {t('legal.accept.close')}
         </button>

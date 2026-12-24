@@ -111,7 +111,7 @@ export function MainMenuView({
               <button
                 type="button"
                 onClick={onPartnersOpen}
-                className="shrink-0 min-h-11 px-4 rounded-xl bg-partner-soft border border-partner-line text-meta font-semibold text-partner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                className="shrink-0 min-h-11 px-4 rounded-control bg-partner-soft border border-partner-line text-meta font-semibold text-partner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
               >
                 {t('profile.partnerProgram')}
               </button>

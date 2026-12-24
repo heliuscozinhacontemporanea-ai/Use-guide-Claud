@@ -66,7 +66,7 @@ export function PartnerStripeConnectPortal({ bare = false }: { bare?: boolean } 
         void debtsState.reload();
       }}
       aria-label={t('paymentAccounts.refresh')}
-      className="press w-11 h-11 shrink-0 rounded-xl border border-line text-ink flex items-center justify-center hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-teal-400/50"
+      className="press w-11 h-11 shrink-0 rounded-control border border-line text-ink flex items-center justify-center hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-teal-400/50"
     >
       <RefreshCw size={16} aria-hidden="true" />
     </button>
@@ -77,8 +77,8 @@ export function PartnerStripeConnectPortal({ bare = false }: { bare?: boolean } 
       {!bare && (
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <h4 className="text-sm font-bold text-ink">{t('paymentAccounts.title')}</h4>
-            <p className="text-xs text-ink/70">{t('paymentAccounts.subtitle')}</p>
+            <h4 className="text-title font-semibold text-ink">{t('paymentAccounts.title')}</h4>
+            <p className="text-meta text-ink-muted">{t('paymentAccounts.subtitle')}</p>
           </div>
           {refreshButton}
         </div>
@@ -87,7 +87,7 @@ export function PartnerStripeConnectPortal({ bare = false }: { bare?: boolean } 
       {blocked && (
         <p
           role="alert"
-          className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger-line text-xs text-danger"
+          className="flex items-start gap-2 p-3 rounded-control bg-danger-soft border border-danger-line text-meta text-danger"
         >
           <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           {t('receivables.blockedBanner')}
@@ -107,20 +107,20 @@ export function PartnerStripeConnectPortal({ bare = false }: { bare?: boolean } 
       )}
 
       {loading && !accounts ? (
-        <p className="flex items-center gap-2 text-xs text-ink/70" role="status">
+        <p className="flex items-center gap-2 text-meta text-ink-muted" role="status">
           <Loader2 size={16} className="animate-spin text-accent" aria-hidden="true" />
           {t('paymentAccounts.loading')}
         </p>
       ) : error ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-danger-soft border border-danger-line"
+          className="flex flex-wrap items-center gap-3 p-3 rounded-control bg-danger-soft border border-danger-line"
         >
-          <p className="text-xs text-danger">{t(error)}</p>
+          <p className="text-meta text-danger">{t(error)}</p>
           <button
             type="button"
             onClick={() => void load()}
-            className="press min-h-11 px-4 rounded-xl border border-line text-xs font-bold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className="press min-h-11 px-4 rounded-control border border-line text-control font-semibold text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50"
           >
             {t('paymentAccounts.retry')}
           </button>
@@ -148,7 +148,7 @@ export function PartnerStripeConnectPortal({ bare = false }: { bare?: boolean } 
           ))}
         </div>
       ) : (
-        <p className="py-8 text-center text-xs text-ink/70 border-2 border-dashed border-line rounded-2xl">
+        <p className="py-8 text-center text-meta text-ink-muted border-2 border-dashed border-line rounded-card">
           {t('paymentAccounts.empty')}
         </p>
       )}

@@ -354,8 +354,13 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('{"entry":"/assets/console-new.js"}'));
+    const listening = vi.spyOn(document, 'addEventListener');
     try {
       await renderAt('/');
+      // A tela aparece antes de o React registrar quem escuta a volta da aba.
+      await waitFor(() =>
+        expect(listening).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
+      );
       expect(screen.queryByText('Versão nova do console')).not.toBeInTheDocument();
       await act(async () => {
         document.dispatchEvent(new Event('visibilitychange'));
@@ -376,6 +381,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
       expect(String(fetchSpy.mock.calls[0]?.[0])).toMatch(/^\/console-version\.json\?t=/);
     } finally {
       entry.remove();
+      listening.mockRestore();
       fetchSpy.mockRestore();
     }
   });
