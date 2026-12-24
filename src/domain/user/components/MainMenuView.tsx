@@ -103,15 +103,17 @@ export function MainMenuView({
           {highlights}
           {/* Quem ainda não é parceiro vê o convite abaixo dos atalhos (D35, item 9). */}
           {isAdmin || isPartner ? null : (
-            <div className="flex items-center gap-3 p-4 rounded-card bg-surface border border-line">
-              <div className="flex-1 min-w-0">
-                <p className="text-body font-semibold text-ink">{t('profile.partnerCard.title')}</p>
+            <div className="flex flex-wrap items-center gap-3 p-4 rounded-card bg-surface border border-line">
+              <div className="flex-1 min-w-[min(10rem,100%)]">
+                <p className="text-body font-semibold text-ink break-words hyphens-auto">
+                  {t('profile.partnerCard.title')}
+                </p>
                 <p className="text-meta text-ink-muted">{t('profile.partnerCard.text')}</p>
               </div>
               <button
                 type="button"
                 onClick={onPartnersOpen}
-                className="shrink-0 min-h-11 px-4 rounded-control bg-partner-soft border border-partner-line text-meta font-semibold text-partner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
+                className="max-w-full min-h-11 px-[min(1rem,8%)] py-2 break-words rounded-control bg-partner-soft border border-partner-line text-meta font-semibold text-partner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/50"
               >
                 {t('profile.partnerProgram')}
               </button>
