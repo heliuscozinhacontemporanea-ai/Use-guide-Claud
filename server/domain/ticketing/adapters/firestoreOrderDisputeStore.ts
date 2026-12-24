@@ -24,6 +24,14 @@ export class FirestoreOrderDisputeStore {
     );
   }
 
+  async endDisputedOrder(orderId: string): Promise<TicketOrder> {
+    return this.change(orderId, 'disputed', 'refunded', (order) =>
+      order.status === 'chargeback'
+        ? { ...order, status: 'refunded', disputedFrom: undefined }
+        : null
+    );
+  }
+
   private async change(
     orderId: string,
     from: TicketStatus,

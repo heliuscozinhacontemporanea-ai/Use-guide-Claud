@@ -71,7 +71,7 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
   status: { scheduled: 'Programado', held: 'Segurado até a decisão', paid: 'Pago' },
   hold: {
     claim: 'Cliente abriu reclamação',
-    dispute: 'Contestação no cartão',
+    dispute: 'Contestação no banco',
     service_proof: 'Aguardando a confirmação do serviço',
     refund: 'Reembolso ao cliente em andamento',
   },

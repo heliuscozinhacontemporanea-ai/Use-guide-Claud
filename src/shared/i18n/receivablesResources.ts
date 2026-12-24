@@ -128,7 +128,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
     status: {
       pending: 'Aguardando liberação',
       claim: 'Retido: reclamação em análise',
-      dispute: 'Retido: contestação no cartão',
+      dispute: 'Retido: contestação no banco',
       service_proof: 'Retido: aguardando o check-in ou a confirmação do comprador',
       refund: 'Retido: reembolso ao comprador em andamento',
       released: 'Repassado',

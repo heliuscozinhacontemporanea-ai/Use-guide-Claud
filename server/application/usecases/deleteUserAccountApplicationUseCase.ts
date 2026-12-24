@@ -10,6 +10,7 @@ import {
 } from '../../domain/partners';
 import {
   cancelPartnerPlanSubscriptionsUseCase,
+  eraseDisputePersonUseCase,
   eraseRefundRecoveryPersonUseCase,
 } from '../../domain/payment';
 import { anonymizeGateStaffUseCase } from '../../domain/gateStaff';
@@ -51,6 +52,8 @@ export interface UserDeletionCoordinatorDependencies {
   eraseSupportCases?: (uid: string) => Promise<void>;
   /** Reembolsos recusados: sai a pessoa e a chave Pix; fica o registro financeiro (D56, §7.5). */
   eraseRefundRecoveries?: (uid: string) => Promise<void>;
+  /** Contestações no banco: sai a pessoa, fica o registro financeiro (D56, §7.5). */
+  eraseDisputes?: (uid: string) => Promise<void>;
   /** Avisos e escolhas de notificação (D25, §7.5). */
   deleteNotifications?: (uid: string) => Promise<void>;
   /** O @ fica reservado por 14 dias e depois é liberado (D21). */
@@ -92,6 +95,7 @@ export async function deleteUserAccountApplicationUseCase(
     eraseRefundRecoveries: async (id) => {
       await eraseRefundRecoveryPersonUseCase(id);
     },
+    eraseDisputes: (id) => eraseDisputePersonUseCase(id),
     deleteNotifications: (id) => deleteUserNotificationsUseCase(id),
     releaseUsernames: (id) => releaseUsernamesUseCase(id),
     deleteUserAccount: (id) => deleteUserAccountUseCase(id),
@@ -132,6 +136,9 @@ export async function deleteUserAccountApplicationUseCase(
   }
   if (deps.eraseRefundRecoveries) {
     await deps.eraseRefundRecoveries(uid);
+  }
+  if (deps.eraseDisputes) {
+    await deps.eraseDisputes(uid);
   }
   if (deps.deleteNotifications) {
     await deps.deleteNotifications(uid);

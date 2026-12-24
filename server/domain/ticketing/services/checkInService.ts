@@ -32,10 +32,13 @@ export class CheckInService {
     private readonly now: () => number = () => Date.now()
   ) {}
 
-  /** Prova de uso numa contestação: algum ingresso do pedido passou pelo check-in (D14). */
-  async orderHasCheckIn(orderId: string): Promise<boolean> {
+  /** Prova de uso numa contestação: a primeira entrada registrada no pedido (D14). */
+  async firstCheckInOfOrder(orderId: string): Promise<string | null> {
     const tickets = await this.port.listTicketsByOrderId(orderId);
-    return tickets.some((ticket) => ticket.status === 'checked_in');
+    const entries = tickets.flatMap((ticket) =>
+      ticket.status === 'checked_in' ? [ticket.checkedInAt ?? ticket.issuedAt] : []
+    );
+    return entries.sort()[0] ?? null;
   }
 
   async generateTicketPresentationQr(

@@ -13,6 +13,9 @@ import { CaseIncidentPage } from './decisions/CaseIncidentPage';
 import { CaseManualReturnPage } from './decisions/CaseManualReturnPage';
 import { CaseRefundPage } from './decisions/CaseRefundPage';
 import { CaseReopenPage } from './decisions/CaseReopenPage';
+import { DisputeAcceptPage } from './decisions/DisputeAcceptPage';
+import { DisputeConcludePage } from './decisions/DisputeConcludePage';
+import { DisputeDefensePage } from './decisions/DisputeDefensePage';
 import { OpenRecordReasonPage } from './decisions/OpenRecordReasonPage';
 import { PixApprovalPage } from './decisions/PixApprovalPage';
 import { PixDeclinePage } from './decisions/PixDeclinePage';
@@ -83,6 +86,10 @@ function CaseDecision({
     case 'declinePix':
     case 'pixKeyProblem':
       return <RecoveryDecision view={view} supportCase={supportCase} session={session} />;
+    case 'defendDispute':
+    case 'acceptDispute':
+    case 'concludeDispute':
+      return <DisputeDecision view={view} supportCase={supportCase} session={session} />;
   }
 }
 
@@ -108,4 +115,24 @@ function RecoveryDecision({
     case 'pixKeyProblem':
       return <PixKeyProblemPage supportCase={supportCase} session={session} />;
   }
+}
+
+/** Passos da compra contestada no banco (D56); o servidor só manda a contestação neste tipo de caso. */
+function DisputeDecision({
+  view,
+  supportCase,
+  session,
+}: {
+  view: Extract<CaseDecisionView, 'defendDispute' | 'acceptDispute' | 'concludeDispute'>;
+  supportCase: CaseDetail;
+  session: CaseworkSession;
+}) {
+  const { dispute } = supportCase;
+  if (!dispute) return null;
+  const Page = {
+    defendDispute: DisputeDefensePage,
+    acceptDispute: DisputeAcceptPage,
+    concludeDispute: DisputeConcludePage,
+  }[view];
+  return <Page id={supportCase.id} dispute={dispute} session={session} />;
 }

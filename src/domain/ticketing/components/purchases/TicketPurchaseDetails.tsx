@@ -15,6 +15,7 @@ import {
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import { ListCard } from '../../../../ui/components/ListRows';
+import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { useOpenTicket } from '../../hooks/useOpenTicket';
 import type { TicketPurchasesSource } from '../../hooks/useTicketPurchases';
@@ -68,8 +69,8 @@ interface TicketPurchaseDetailsProps {
   onOpenEvent: (eventId: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
-  /** Slot da composição para o reembolso que não chegou (D56). */
-  renderRefundStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
+  /** Slot da composição para o reembolso que não chegou e a contestação no banco (D56). */
+  renderMoneyStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
   /** Slot da composição para "Pedir ajuda" (D54). */
   renderHelpAction?: (help: TicketOrderHelp) => ReactNode;
 }
@@ -85,7 +86,7 @@ export function TicketPurchaseDetails({
   onViewTickets,
   onOpenEvent,
   renderClaimAction,
-  renderRefundStatus,
+  renderMoneyStatus,
   renderHelpAction,
 }: TicketPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -183,7 +184,10 @@ export function TicketPurchaseDetails({
     const policy = order.salesPolicySnapshot?.cancellationPolicy;
     const payable = isOrderPayable(order, now);
     let footer: ReactNode = null;
-    if (PAID.has(order.status) && upcoming) {
+    // Em disputa, o cartão do alto já diz o que acontece: cancelar ou relatar não vale aqui.
+    if (order.status === 'chargeback') {
+      footer = null;
+    } else if (PAID.has(order.status) && upcoming) {
       footer = canRequestRefund(order, tickets, now) ? (
         <div className="flex justify-center">
           <TextButton tone="danger" disabled={actions.busy} onClick={() => askCancel(order)}>
@@ -228,7 +232,7 @@ export function TicketPurchaseDetails({
                 .join(' · ')
             : ''
         }
-        alert={renderRefundStatus?.({ referenceType: 'ticket_order', referenceId: order.id })}
+        alert={renderMoneyStatus?.({ referenceType: 'ticket_order', referenceId: order.id })}
         lines={lines}
         policy={
           policy
@@ -266,6 +270,13 @@ export function TicketPurchaseDetails({
                       name: ticket.holderName,
                     })}
                     sub={publicCodeWithPosition(ticket.purchaseCode, ticket.position)}
+                    aside={
+                      ticket.status === 'disputed' && (
+                        <StatusText tone="warn">
+                          {t('ticketWallet.ticketStatus.disputed')}
+                        </StatusText>
+                      )
+                    }
                     onClick={() => openTicket.open(ticket)}
                   />
                 ))}

@@ -7,6 +7,8 @@ import type {
   CaseView,
   ConsoleSearchResult,
   ContactInput,
+  DisputeAcceptInput,
+  DisputeConcludeInput,
   ForwardInput,
   ManualReturnInput,
   PixDecision,
@@ -50,5 +52,9 @@ export interface CaseworkApiPort {
   revealPixKey(id: string): Promise<RevealedPixKey>;
   askAnotherPixKey(id: string, reason: PixKeyProblem): CaseActionResult;
   markPaidByPix(id: string, transactionCode: string): CaseActionResult;
+  /** Contestação no banco (D56): `addition` vai junto da prova que o sistema montou. */
+  sendDisputeDefense(id: string, addition: string): CaseActionResult;
+  acceptDispute(id: string, input: DisputeAcceptInput): CaseActionResult;
+  concludeDispute(id: string, input: DisputeConcludeInput): CaseActionResult;
   recordContact(ref: PurchaseRef, input: ContactInput): Promise<CaseSummary>;
 }

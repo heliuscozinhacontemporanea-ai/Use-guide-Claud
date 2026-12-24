@@ -3,7 +3,8 @@ import type { CaseCauseCode } from './caseCauses';
 
 /**
  * Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe.
- * `refund_rejected` é aberto pelo sistema quando um reembolso não chega ao comprador (D56).
+ * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, e `dispute`, quando o
+ * comprador contesta a compra no banco (D56).
  */
 export const CASE_TOPICS = [
   'ticket_missing',
@@ -14,6 +15,7 @@ export const CASE_TOPICS = [
   'payout',
   'app_failure',
   'refund_rejected',
+  'dispute',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
 
@@ -77,11 +79,14 @@ export type CaseOutcome =
   | 'fixed'
   | 'refund_sent'
   | 'paid_by_pix'
-  | 'settled_by_dispute';
+  | 'settled_by_dispute'
+  | 'dispute_won'
+  | 'dispute_platform_pays'
+  | 'dispute_partner_pays';
 
 /** O que o caso trata em outro domínio, por código: o atendimento não o interpreta. */
 export interface CaseLink {
-  type: 'refund_recovery';
+  type: 'refund_recovery' | 'dispute';
   id: string;
 }
 
@@ -174,6 +179,10 @@ export type CaseEventType =
   | 'pix_declined'
   | 'pix_paid'
   | 'refund_retried'
+  | 'dispute_opened'
+  | 'dispute_defended'
+  | 'dispute_accepted'
+  | 'dispute_returned'
   | 'resolved'
   | 'reopened';
 

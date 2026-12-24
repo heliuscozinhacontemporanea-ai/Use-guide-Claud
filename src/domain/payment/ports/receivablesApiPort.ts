@@ -1,4 +1,5 @@
 import type { AccountDebtView, PayoutPage } from '../types/receivables';
+import type { BuyerDispute, SellerDispute } from '../types/paymentDispute';
 import type { BuyerRefundRecovery, PixKeyKind } from '../types/refundRecovery';
 import type { BuyerSaleClaim, SaleClaimReason } from '../types/saleClaims';
 
@@ -16,6 +17,9 @@ export interface ReceivablesApiPort {
     id: string,
     key: { kind: PixKeyKind; value: string }
   ): Promise<BuyerRefundRecovery>;
+  /** Contestações no banco: das próprias compras e das próprias vendas (D56). */
+  listBuyerDisputes(): Promise<BuyerDispute[]>;
+  listSellerDisputes(): Promise<SellerDispute[]>;
   openSaleClaim(input: {
     referenceType: 'ticket_order' | 'booking';
     referenceId: string;

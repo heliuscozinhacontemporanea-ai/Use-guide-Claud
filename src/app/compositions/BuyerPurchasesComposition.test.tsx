@@ -6,14 +6,17 @@ import type { PurchaseEntry } from '../../ui/components/purchases/purchaseEntry'
 const m = vi.hoisted(() => ({
   entries: [] as PurchaseEntry[],
   refund: vi.fn(),
+  disputeRow: vi.fn(),
   Pass: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock('../../domain/payment', () => ({
   MySaleClaimsProvider: m.Pass,
   MyRefundRecoveriesProvider: m.Pass,
   RefundRecoveryStatus: () => null,
+  PurchaseDisputeStatus: () => null,
   SaleClaimAction: () => null,
   useRefundRowStatus: () => m.refund,
+  useBuyerDisputes: () => ({ disputeOf: () => undefined, rowStatusOf: m.disputeRow }),
 }));
 vi.mock('../../domain/support', () => ({
   MySupportCasesProvider: m.Pass,
@@ -62,6 +65,7 @@ describe('Compras com reembolso que não chegou (D56)', () => {
   beforeEach(async () => {
     m.entries = [canceled];
     m.refund.mockReset().mockReturnValue(null);
+    m.disputeRow.mockReset().mockReturnValue(null);
     await i18n.changeLanguage('pt-BR');
   });
 
@@ -92,5 +96,25 @@ describe('Compras com reembolso que não chegou (D56)', () => {
     act(() => screen.getByRole('button', { name: 'Canceladas' }).click());
     expect(screen.getByText('Reembolso em andamento')).toBeTruthy();
     expect(screen.queryByText('Reembolsado')).toBeNull();
+  });
+
+  it('o banco devolveu: a linha diz isso, e o reembolso que ainda anda continua mandando', () => {
+    m.disputeRow.mockReturnValue({ tone: 'muted', text: 'Devolvido pelo banco' });
+    const { unmount } = show();
+    act(() => screen.getByRole('button', { name: 'Canceladas' }).click());
+    expect(m.disputeRow).toHaveBeenCalledWith({
+      referenceType: 'ticket_order',
+      referenceId: 'ord-1',
+    });
+    expect(screen.getByText('Devolvido pelo banco')).toBeTruthy();
+    unmount();
+
+    m.refund.mockReturnValue({
+      status: { tone: 'info', text: 'Reembolso em andamento' },
+      needsAction: false,
+    });
+    show();
+    act(() => screen.getByRole('button', { name: 'Canceladas' }).click());
+    expect(screen.queryByText('Devolvido pelo banco')).toBeNull();
   });
 });

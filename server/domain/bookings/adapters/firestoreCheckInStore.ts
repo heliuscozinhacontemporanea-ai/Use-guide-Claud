@@ -3,7 +3,7 @@ import {
   BookingPersistenceMapper,
   ParticipantPersistenceMapper,
 } from '../dtos/bookingPersistenceMappers';
-import { BookingDomainError } from '../errors/bookingDomainError';
+import { BookingDomainError, bookingDisputedError } from '../errors/bookingDomainError';
 import type { Booking, BookingCheckIn, BookingParticipant } from '../types/bookingTypes';
 import { newCheckIns } from '../utils/serviceProof';
 import {
@@ -22,6 +22,7 @@ export class FirestoreCheckInStore {
       const booking = await readBooking(tx, bookingId);
       const added = newCheckIns(booking, checkIns);
       if (added.length === 0) return booking;
+      if (booking.status === 'disputed') throw bookingDisputedError();
       if (booking.status !== 'confirmed' && booking.status !== 'completed') {
         throw new BookingDomainError('INVALID_TRANSITION', 'Esta reserva não aceita check-in.');
       }

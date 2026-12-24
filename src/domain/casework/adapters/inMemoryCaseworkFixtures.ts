@@ -1,5 +1,6 @@
 import type {
   CaseDetail,
+  DisputeDesk,
   CaseSummary,
   PurchaseRecord,
   PurchaseRow,
@@ -118,6 +119,7 @@ export function caseDetail(overrides: Partial<CaseDetail> = {}): CaseDetail {
     ],
     receiverMessages: [],
     refundRecovery: null,
+    dispute: null,
     events: [
       { id: 'event-1', type: 'opened', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
       { id: 'event-2', type: 'cause', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
@@ -177,6 +179,58 @@ export function refundRecoveryCase(
         at: '2026-12-09T21:02:00.000Z',
         staffUid: null,
         params: {},
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Compra contestada no cartão, com a defesa por enviar. */
+export function disputeDesk(overrides: Partial<DisputeDesk> = {}): DisputeDesk {
+  return {
+    method: 'card',
+    amountMinor: 12_000,
+    reason: 'fraudulent',
+    inquiry: false,
+    status: 'open',
+    openedAt: '2026-12-02T12:00:00.000Z',
+    responseDueAt: '2026-12-13T02:59:00.000Z',
+    partnerReplyDueAt: '2026-12-12T02:59:00.000Z',
+    usedAt: '2026-11-29T01:41:00.000Z',
+    defense: null,
+    accepted: null,
+    bankDecision: null,
+    outcome: null,
+    seller: { amountMinor: 10_800, paidOut: false },
+    terms: { version: '2026-11-07', acceptedAt: '2026-11-20T17:03:00.000Z' },
+    partnerNotifiedAt: '2026-12-02T12:00:00.000Z',
+    partnerRepliedAt: null,
+    coverLimitMinor: 20_000,
+    ...overrides,
+  };
+}
+
+/** O caso que o sistema abre no Financeiro quando o comprador contesta no banco (D56). */
+export function disputeCase(
+  dispute: Partial<DisputeDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  return caseDetail({
+    topic: 'dispute',
+    queue: 'finance',
+    cause: null,
+    messages: [],
+    readyReplies: [],
+    forwardTo: ['financeApprover'],
+    dispute: disputeDesk(dispute),
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-02T12:00:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'dispute_opened',
+        at: '2026-12-02T12:00:00.000Z',
+        staffUid: null,
+        params: { amountMinor: 12_000 },
       },
     ],
     ...overrides,

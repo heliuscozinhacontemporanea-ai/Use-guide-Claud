@@ -1,3 +1,4 @@
+import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResponse';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { BookingsApiPort } from '../ports/bookingsApiPort';
@@ -42,7 +43,9 @@ async function call<T>(
   const response = await firebaseApiFetch(path, init, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(typeof data?.error?.code === 'string' ? data.error.code : 'INTERNAL_ERROR');
+    throw new ApiRequestError(
+      typeof data?.error?.code === 'string' ? data.error.code : 'INTERNAL_ERROR'
+    );
   }
   return data as T;
 }

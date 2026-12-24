@@ -1,7 +1,6 @@
 import {
   type CaseDetail,
   type CaseQueue,
-  CaseworkError,
   caseForwardQueues,
   movesByStep,
   type ReadyReply,
@@ -10,8 +9,9 @@ import {
 } from '../../../../domain/casework';
 import { getStaffMemberNamesUseCase, type StaffActor } from '../../../../domain/staff';
 import { getUserProfilesBatchUseCase, type UserProfileDto } from '../../../../domain/users';
-import { loadSupportPurchase, type SupportPurchase } from '../supportPurchase';
+import { findSupportPurchase, type SupportPurchase } from '../supportPurchase';
 import { caseAgentOf, forwardQueuesOf } from './caseAccess';
+import { type DisputeDeskView, toDisputeDeskView } from './dispute/disputeDeskView';
 import {
   type RefundRecoveryDeskView,
   toRefundRecoveryDeskView,
@@ -48,6 +48,8 @@ export interface CaseDeskView extends CaseDetail {
   forwardTo: CaseQueue[];
   /** Só no caso de reembolso recusado (D56). */
   refundRecovery: RefundRecoveryDeskView | null;
+  /** Só no caso de compra contestada no banco (D56). */
+  dispute: DisputeDeskView | null;
 }
 
 /** "Ana Souza" → "Ana S.": basta para a equipe reconhecer a pessoa (§7.6). */
@@ -78,10 +80,10 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
     ...events.flatMap((event) => event.staffUid ?? []),
     ...(supportCase.assigneeUid ? [supportCase.assigneeUid] : []),
   ];
-  const purchase = await existingPurchase(supportCase);
+  const purchase = await findSupportPurchase(supportCase.subject.type, supportCase.subject.id);
   const transferred = transferredTickets(purchase);
   const mine = supportCase.assigneeUid === actor.member.uid;
-  const [profiles, names, refundRecovery] = await Promise.all([
+  const [profiles, names, refundRecovery, dispute] = await Promise.all([
     getUserProfilesBatchUseCase(
       [
         supportCase.requesterUid,
@@ -92,6 +94,7 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
     ),
     getStaffMemberNamesUseCase(staffUids),
     toRefundRecoveryDeskView(supportCase, mine),
+    toDisputeDeskView(actor, supportCase, purchase),
   ]);
   return {
     ...detail,
@@ -114,16 +117,8 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
       supportCase.state === 'queued' && caseAgentOf(actor).queues.includes(supportCase.queue),
     forwardTo: forwardTargets(actor, supportCase),
     refundRecovery,
+    dispute,
   };
-}
-
-async function existingPurchase({ subject }: SupportCase): Promise<SupportPurchase | null> {
-  try {
-    return await loadSupportPurchase(subject);
-  } catch (error) {
-    if (error instanceof CaseworkError && error.code === 'SUBJECT_NOT_FOUND') return null;
-    throw error;
-  }
 }
 
 function transferredTickets(purchase: SupportPurchase | null) {

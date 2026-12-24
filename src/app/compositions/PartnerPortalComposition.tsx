@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { getActiveSubscriptionPlansUseCase } from '../../domain/admin';
-import { UserRole } from '../../domain/auth';
 import {
   EntryOfflineKeys,
   EstablishmentCodeSheet,
@@ -20,12 +19,10 @@ import { AboutTermsView, SupportView } from '../../domain/content';
 import { EventSessionsField } from '../../domain/events';
 import { MonthVisitsTile, ReportsView } from '../../domain/insights';
 import { NotificationSettingsView, SalesAlertsSummary } from '../../domain/notifications';
-import type { PartnerProfile, SubscriptionPlan } from '../../domain/partners';
+import type { SubscriptionPlan } from '../../domain/partners';
 import {
-  getPartnerProfileUseCase,
   localizePlanNames,
   MyListingClaimsCards,
-  openPartnerPanelUseCase,
   PartnerPanel,
   PartnerPanelFrame,
 } from '../../domain/partners';
@@ -39,10 +36,12 @@ import {
   PartnerStatementPanel,
   type PlanPeriodOption,
   PlanSubscriptionCard,
+  SaleDisputeSheet,
+  type SaleRef,
 } from '../../domain/payment';
 import { PromoCodesPage } from '../../domain/promotions';
 import { RecentItemReviews } from '../../domain/reviews';
-import { MySupportCasesProvider } from '../../domain/support';
+import { MySupportCasesProvider, SupportCaseAction } from '../../domain/support';
 import {
   EventGuestsPanel,
   EventPromotersPanel,
@@ -53,6 +52,7 @@ import {
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
 import { useUI } from '../../shared/stores/useUIStore';
 import { MessagePage } from '../../ui/components/MessagePage';
+import { usePartnerPortalProfile } from '../usePartnerPortalProfile';
 import { PANEL_LINK_PARAMS, readPanelTarget } from '../panelDeepLink';
 import { EventPaymentAccountCard } from './EventPaymentAccountCard';
 import { PartnerBookingsComposition } from './PartnerBookingsComposition';
@@ -66,7 +66,7 @@ export function PartnerPortalComposition() {
   const { openLoginModal } = useUI();
   const { goTo } = useLocalizedRouting();
   const arriveAtSlot = useSlotArrival();
-  // Destino de um aviso do dia (D41), vindo do push ou da central pela URL.
+  // Destino de um aviso (D41, D56), vindo do push ou da central pela URL.
   const [searchParams, setSearchParams] = useSearchParams();
   const openAt = useMemo(() => readPanelTarget(searchParams), [searchParams]);
   const clearOpenAt = useCallback(
@@ -82,15 +82,20 @@ export function PartnerPortalComposition() {
     [setSearchParams]
   );
 
-  const [profile, setProfile] = useState<PartnerProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [profileError, setProfileError] = useState<string | null>(null);
+  const {
+    profile,
+    loading: profileLoading,
+    error: profileError,
+    version: profileVersion,
+    reload: reloadProfile,
+  } = usePartnerPortalProfile(user, loading);
+  /** Venda contestada aberta pelo extrato ou por um aviso (D56). */
+  const [sale, setSale] = useState<SaleRef | null>(null);
   const [catalogPlans, setPlans] = useState<SubscriptionPlan[]>([]);
   const plans = useMemo(
     () => localizePlanNames(catalogPlans, i18n.language, (id) => t(`listingPlan.planNames.${id}`)),
     [catalogPlans, i18n.language, t]
   );
-  const [profileVersion, setProfileVersion] = useState(0);
   const periodOptions = useMemo<PlanPeriodOption[]>(
     () =>
       plans.flatMap((plan) =>
@@ -116,61 +121,6 @@ export function PartnerPortalComposition() {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (loading) {
-      return;
-    }
-    if (!user) {
-      setProfileLoading(false);
-      return;
-    }
-
-    if (user.role !== UserRole.PARTNER) {
-      setProfileError('pages.partnerOnly');
-      setProfileLoading(false);
-      return;
-    }
-
-    let active = true;
-    // Recarga depois da compra de plano: mantém o painel na tela em vez do carregamento inicial.
-    setProfileLoading(profileVersion === 0);
-    setProfileError(null);
-
-    // A primeira abertura reaproveita o que o toque no botão já começou a buscar (D40).
-    (profileVersion === 0
-      ? openPartnerPanelUseCase(user.uid).profile
-      : getPartnerProfileUseCase(user.uid)
-    )
-      .then((result) => {
-        if (!active) {
-          return;
-        }
-        if (!result) {
-          setProfileError('pages.partnerProfileNotFound');
-          setProfile(null);
-          return;
-        }
-        setProfile(result);
-      })
-      .catch((error: unknown) => {
-        if (!active) {
-          return;
-        }
-        console.error('[PartnerPortalComposition]', error);
-        setProfileError('pages.partnerProfileLoadError');
-        setProfile(null);
-      })
-      .finally(() => {
-        if (active) {
-          setProfileLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [user, loading, profileVersion]);
 
   // Moldura do painel enquanto o login e o perfil chegam, nunca spinner (D40, DESIGN.md P13).
   if (loading || profileLoading) {
@@ -219,13 +169,14 @@ export function PartnerPortalComposition() {
     );
   }
 
-  return (
+  const panel = (
     <PartnerPanel
       key={profileVersion}
       profile={profile}
-      onPlanPurchased={() => setProfileVersion((version) => version + 1)}
+      onPlanPurchased={reloadProfile}
       openAt={openAt}
       onOpenAtDone={clearOpenAt}
+      onOpenSale={setSale}
       subscriptionPlans={plans}
       renderReports={({ items, events, unansweredReviews, itemId, onOpenItem }) => (
         <ReportsView
@@ -328,7 +279,10 @@ export function PartnerPortalComposition() {
       renderEarnings={{
         renderStatement: () => (
           <MySupportCasesProvider>
-            <PartnerStatementPanel renderHelp={(entry) => <PayoutHelpAction entry={entry} />} />
+            <PartnerStatementPanel
+              renderHelp={(entry) => <PayoutHelpAction entry={entry} />}
+              onOpenDispute={setSale}
+            />
           </MySupportCasesProvider>
         ),
         renderDebts: () => <PartnerDebtsPanel />,
@@ -399,5 +353,16 @@ export function PartnerPortalComposition() {
         )
       }
     />
+  );
+
+  return (
+    <>
+      {panel}
+      <SaleDisputeSheet
+        sale={sale}
+        onClose={() => setSale(null)}
+        renderConversation={(conversation) => <SupportCaseAction {...conversation} />}
+      />
+    </>
   );
 }

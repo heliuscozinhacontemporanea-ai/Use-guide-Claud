@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { resolveInitialLocale } from './initialLocale';
 import { DEFAULT_LOCALE, normalizeLocale, resolvePreferredLocale } from './locale';
 import { ptBR } from './resources';
+import { singlePeriod } from './singlePeriod';
 
 const LOCALE_LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
   en: () => import('./resources.en').then((module) => ({ ...module.en })),
@@ -46,6 +47,7 @@ const initialLocale =
 /** Resolve quando o idioma inicial está pronto; o app só pinta depois, para não piscar em português. */
 export const i18nReady = i18n
   .use(lazyLocaleBackend)
+  .use(singlePeriod)
   .use(initReactI18next)
   .init({
     resources: { 'pt-BR': { translation: ptBR } },
@@ -54,6 +56,7 @@ export const i18nReady = i18n
     fallbackLng: DEFAULT_LOCALE,
     supportedLngs: ['pt-BR', 'en', 'fr'],
     defaultNS: 'translation',
+    postProcess: singlePeriod.name,
     interpolation: {
       escapeValue: false,
     },

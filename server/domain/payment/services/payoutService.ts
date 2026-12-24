@@ -1,5 +1,6 @@
 import type { PayoutEntryRepositoryPort } from '../ports/payoutEntryRepositoryPort';
 import type { PayoutTransferPort } from '../ports/payoutTransferPort';
+import type { DisputeOutcome } from '../types/paymentDispute';
 import type { PayoutEntry, PayoutEntryView, PayoutHoldReason } from '../types/payoutEntry';
 import {
   computeReleaseAt,
@@ -31,9 +32,6 @@ export interface ReleaseSummary {
   waitingAccount: number;
   failed: number;
 }
-
-/** Contestação encerrada, do ponto de vista do repasse (D14, D16). */
-export type DisputeOutcome = 'won' | 'lost_platform_absorbs' | 'lost_partner_pays';
 
 /** Consulta só o que o repasse precisa da conta do CNPJ (evita depender do serviço inteiro). */
 export interface PayoutDestinationLookup {

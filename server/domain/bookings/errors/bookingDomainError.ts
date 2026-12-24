@@ -27,6 +27,7 @@ export type BookingErrorCode =
   | 'NOTHING_TO_ANSWER'
   | 'SERVICE_NOT_VERIFIED'
   | 'INVALID_ENTRY_PASS'
+  | 'BOOKING_DISPUTED'
   | 'NAME_CHANGE_NOT_ALLOWED'
   | 'CONTACT_UNAVAILABLE'
   | 'CONTACT_IN_TEXT';
@@ -60,6 +61,7 @@ const STATUS_BY_CODE: Record<BookingErrorCode, number> = {
   NOTHING_TO_ANSWER: 409,
   SERVICE_NOT_VERIFIED: 422,
   INVALID_ENTRY_PASS: 422,
+  BOOKING_DISPUTED: 422,
   NAME_CHANGE_NOT_ALLOWED: 422,
   CONTACT_UNAVAILABLE: 422,
   CONTACT_IN_TEXT: 422,
@@ -76,4 +78,12 @@ export class BookingDomainError extends Error {
     this.name = 'BookingDomainError';
     this.statusCode = STATUS_BY_CODE[code];
   }
+}
+
+/** Compra contestada no banco: a entrada fica travada até a decisão (AGENTS.md §8.7). */
+export function bookingDisputedError(): BookingDomainError {
+  return new BookingDomainError(
+    'BOOKING_DISPUTED',
+    'Esta reserva foi contestada no banco e fica suspensa até a decisão.'
+  );
 }

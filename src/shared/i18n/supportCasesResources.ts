@@ -23,6 +23,7 @@ export interface SupportCasesTranslation {
     payout: string;
     other: string;
     app_failure: string;
+    dispute: string;
   };
   choose: { title: string; another: string };
   searching: string;
@@ -42,6 +43,8 @@ export interface SupportCasesTranslation {
     team: string;
     teamPerson: string;
     received: string;
+    disputeStart: string;
+    disputeReceived: string;
     field: string;
     send: string;
     reopens: string;
@@ -116,6 +119,7 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     payout: 'Repasse não chegou',
     other: 'Outro assunto',
     app_failure: 'Falha no app',
+    dispute: 'Venda contestada no banco',
   },
   choose: { title: 'Qual ingresso não aparece?', another: 'Escolher outro ingresso' },
   searching: 'Procurando a causa…',
@@ -142,6 +146,9 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     team: 'Use Guide',
     teamPerson: '{{name}}, do Use Guide',
     received: 'Recebemos seu pedido. A resposta chega aqui, com um aviso no app.',
+    disputeStart:
+      'O comprador contestou esta venda no banco. Conte o que aconteceu: se ele usou, quando e quem o atendeu.',
+    disputeReceived: 'Recebemos o que você contou. O resultado chega com um aviso no app.',
     field: 'Escreva uma mensagem',
     send: 'Enviar mensagem',
     reopens: 'Resolvido. Se você escrever aqui até {{date}}, o atendimento reabre.',
@@ -241,7 +248,7 @@ export const supportCasesPtBR: SupportCasesTranslation = {
       text: 'O repasse de {{amount}} espera a decisão, que sai em até 5 dias.',
     },
     payout_dispute: {
-      title: 'O comprador contestou no cartão',
+      title: 'O comprador contestou no banco',
       text: 'O repasse de {{amount}} depende da resposta do banco. Se a entrada foi registrada no app, o Use Guide contesta e arca com a perda.',
     },
     payout_proof: {

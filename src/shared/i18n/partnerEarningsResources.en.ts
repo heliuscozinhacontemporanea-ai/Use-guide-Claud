@@ -13,7 +13,7 @@ export const partnerEarningsEn: PartnerEarningsTranslation = {
   status: { scheduled: 'Scheduled', held: 'Held until a decision', paid: 'Paid' },
   hold: {
     claim: 'Customer opened a claim',
-    dispute: 'Card dispute',
+    dispute: 'Disputed with the bank',
     service_proof: 'Waiting for service confirmation',
     refund: 'Refund to the customer in progress',
   },

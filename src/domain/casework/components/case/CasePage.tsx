@@ -21,7 +21,7 @@ import { requesterRole } from '../../utils/caseText';
 import { caseworkPages, openRecordPage } from '../caseworkPages';
 import { purchaseIcon } from '../topicIcon';
 import { CaseFindings } from './CaseFindings';
-import { CaseFooter, hasMainAction } from './CaseFooter';
+import { CaseFooter, DisputeFooter, disputeStepsOf, hasMainAction } from './CaseFooter';
 import { CaseHeader } from './CaseHeader';
 import { CaseNotices } from './CaseNotices';
 import { CaseOtherActions } from './CaseOtherActions';
@@ -70,10 +70,13 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
     }
   };
 
+  const disputeSteps = disputeStepsOf(actions);
   return (
     <ConsoleScreen
       footer={
-        hasMainAction(actions) ? (
+        disputeSteps.length > 0 ? (
+          <DisputeFooter id={id} steps={disputeSteps} />
+        ) : hasMainAction(actions) ? (
           <CaseFooter
             id={id}
             actions={actions}
@@ -96,6 +99,7 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
       <CaseOtherActions
         id={id}
         actions={actions}
+        replyIsMain={disputeSteps.length === 0}
         onRelease={() => void run(() => releaseCaseUseCase(id), t('casework.actions.released'))}
       />
       <CaseTimeline supportCase={supportCase} />

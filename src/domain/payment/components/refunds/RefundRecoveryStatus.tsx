@@ -20,6 +20,7 @@ import {
   refundRecoveryCard,
   refundTimeline,
 } from '../../utils/refundRecoveryView';
+import { MoneyNoticeCard } from '../MoneyNoticeCard';
 import { RefundPixKeySheet } from './RefundPixKeySheet';
 
 const LOOK: Record<RefundRecoveryCard, { icon: LucideIcon; tone: string }> = {
@@ -52,21 +53,19 @@ function RecoveryBlock({ recovery }: { recovery: BuyerRefundRecovery }) {
   const { t, i18n } = useTranslation();
   const [asking, setAsking] = useState(false);
   const card = refundRecoveryCard(recovery);
-  const { icon: Icon, tone } = LOOK[card];
   const title = t('refundRecovery.title');
   return (
     <section aria-label={title} className="space-y-4">
-      <div className="rounded-card border border-sheet-card-line bg-sheet-card p-4">
-        <h4 className={cn('flex items-start gap-2 text-title font-bold', tone)}>
-          <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
-          <span className="min-w-0 break-words">{t(`refundRecovery.card.${card}.title`)}</span>
-        </h4>
-        <p className="mt-1.5 text-body text-ink-muted [overflow-wrap:anywhere]">
-          {t(`refundRecovery.card.${card}.text`, {
+      <MoneyNoticeCard
+        {...LOOK[card]}
+        title={t(`refundRecovery.card.${card}.title`)}
+        lines={[
+          t(`refundRecovery.card.${card}.text`, {
             amount: formatMoneyMinor(recovery.amountMinor, i18n.language),
             key: recovery.pixKey?.masked,
-          })}
-        </p>
+          }),
+        ]}
+      >
         {recovery.status === 'needs_key' && (
           <button
             type="button"
@@ -76,7 +75,7 @@ function RecoveryBlock({ recovery }: { recovery: BuyerRefundRecovery }) {
             {t('refundRecovery.inform')}
           </button>
         )}
-      </div>
+      </MoneyNoticeCard>
       <div className="space-y-2">
         <h4 className="px-1 text-meta font-semibold text-ink-muted">{title}</h4>
         <Timeline items={refundTimeline(recovery, t, i18n.language)} />

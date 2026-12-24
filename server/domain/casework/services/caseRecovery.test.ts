@@ -133,4 +133,15 @@ describe('caso do reembolso recusado (D56)', () => {
     await store.update(id, (current) => ({ next: { ...current, linked: null } }));
     await expect(cases.held(agent(), id)).rejects.toMatchObject({ code: 'CASE_QUEUE_INVALID' });
   });
+
+  it('termina com a decisão do dinheiro: responder não resolve, e o texto não é gravado', async () => {
+    const { id } = await cases.open({ ...REFUSAL, needsKey: false });
+    await desk.claim(agent(), id);
+    const reply = { text: 'Resolvido.', thread: 'requester' } as const;
+    await expect(desk.reply(agent(), id, { ...reply, after: 'resolve' })).rejects.toMatchObject({
+      code: 'CASE_QUEUE_INVALID',
+    });
+    expect(await store.get(id)).toMatchObject({ state: 'claimed', assigneeUid: 'bia' });
+    expect((await store.listEvents(id, 50)).map((event) => event.type)).not.toContain('replied');
+  });
 });

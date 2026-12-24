@@ -35,6 +35,8 @@ const REASON_KEYS: Record<string, string> = {
   'case.pix.paid': 'casework.recovery.causes',
   'case.pix.decline': 'casework.pixDeclineReasons',
   'case.pix.askAnother': 'casework.pixKeyProblems',
+  'case.dispute.accept': 'casework.dispute.acceptReasons',
+  'case.dispute.conclude': 'casework.dispute.conclusions',
   'case.contact': 'casework.channels',
   // Com atendimento, o motivo é o protocolo dele, e aparece como veio.
   'record.open': 'casework.recordReasons',

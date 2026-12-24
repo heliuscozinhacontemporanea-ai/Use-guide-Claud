@@ -420,7 +420,7 @@ export function canTransitionOrderStatus(from: TicketOrderStatus, to: TicketOrde
     refunded: [],
     expired: [],
     canceled: [],
-    chargeback: ['paid', 'partially_refunded'],
+    chargeback: ['paid', 'partially_refunded', 'refunded'],
   };
   return allowed[from]?.includes(to) ?? false;
 }
@@ -438,7 +438,7 @@ export function canTransitionTicketStatus(from: TicketStatus, to: TicketStatus):
       'canceled',
       'void',
     ],
-    disputed: ['issued'],
+    disputed: ['issued', 'refunded'],
     refund_pending: ['refunded', 'issued', 'canceled'],
     checked_in: ['void'],
     transferred: ['void'],

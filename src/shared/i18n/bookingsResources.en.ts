@@ -285,6 +285,8 @@ export const bookingsEn: BookingsTranslation = {
       'You can report it 30 min after the start time, if no check-in was done.',
     NOTHING_TO_ANSWER: 'There is nothing to answer in this booking.',
     INVALID_ENTRY_PASS: 'This QR code is not valid for this time slot.',
+    BOOKING_DISPUTED:
+      'This booking was disputed with the bank and is suspended until the decision.',
     NAME_CHANGE_NOT_ALLOWED:
       'The name on this entry was already changed or changes are closed (up to 24 h before).',
     CLAIM_ALREADY_EXISTS: 'There is already a claim for this purchase.',

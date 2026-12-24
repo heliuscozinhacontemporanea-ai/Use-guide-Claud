@@ -27,9 +27,9 @@ export function caseTopicText(topic: CaseTopic, type: CaseSubject['type'], t: Tr
   return t(`casework.topics.${event ? 'partner_problem_event' : topic}`);
 }
 
-/** Quem pediu ajuda: o parceiro fala do repasse; o resto é de quem comprou. */
+/** Com quem a equipe conversa: o parceiro fala do repasse e da venda contestada; o resto é de quem comprou. */
 export function requesterRole(topic: CaseTopic, t: Translate): string {
-  return t(`casework.who.${topic === 'payout' ? 'partner' : 'buyer'}`);
+  return t(`casework.who.${topic === 'payout' || topic === 'dispute' ? 'partner' : 'buyer'}`);
 }
 
 /** Data de um registro ou prazo do serviço, na hora do lugar dele (AGENTS.md §1). */
@@ -75,8 +75,9 @@ export function caseStatus(
   const left = Date.parse(supportCase.dueAt) - now.getTime();
   if (left < 0) return { tone: 'danger', text: t('casework.status.late', { when }) };
   const deadline = supportCase.firstReplyAt ? 'due' : 'replyBy';
-  // Ninguém espera resposta de um reembolso recusado: o prazo é o da decisão (D56).
-  const label = supportCase.topic === 'refund_rejected' ? 'decideBy' : deadline;
+  // Num caso que o sistema abriu ninguém espera resposta: o prazo é o da decisão (D56).
+  const opened = supportCase.topic === 'refund_rejected' || supportCase.topic === 'dispute';
+  const label = opened ? 'decideBy' : deadline;
   return {
     tone: left <= 24 * HOUR_MS ? 'warn' : 'muted',
     text: t(`casework.status.${label}`, { when }),

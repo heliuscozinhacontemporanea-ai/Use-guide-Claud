@@ -4,6 +4,7 @@ import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin
 import { ConsoleAccessController } from './consoleAccessController';
 import { ConsoleCaseController } from './consoleCaseController';
 import { ConsoleRefundRecoveryController } from './consoleRefundRecoveryController';
+import { ConsoleDisputeController } from './consoleDisputeController';
 import { rateLimitByStaff } from './consoleHttp';
 import { ConsoleSelfController } from './consoleSelfController';
 import { ConsoleTeamController } from './consoleTeamController';
@@ -186,6 +187,24 @@ consoleRouter.post(
   '/cases/:id/pix-payments',
   requireStaff('refund.retry'),
   ConsoleRefundRecoveryController.markPaid
+);
+
+// Contestação no banco (D56). Concluir depende da alçada: quem confere é o caso de uso, porque o Aprovador
+// financeiro não tem `dispute.evidence`.
+consoleRouter.post(
+  '/cases/:id/dispute-defenses',
+  requireStaff('dispute.evidence'),
+  ConsoleDisputeController.defend
+);
+consoleRouter.post(
+  '/cases/:id/dispute-acceptances',
+  requireStaff('dispute.evidence'),
+  ConsoleDisputeController.accept
+);
+consoleRouter.post(
+  '/cases/:id/dispute-conclusions',
+  requireStaff('ready'),
+  ConsoleDisputeController.conclude
 );
 
 consoleRouter.get('/audit', requireStaff('audit.read.own'), ConsoleTeamController.audit);

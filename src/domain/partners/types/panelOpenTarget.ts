@@ -1,4 +1,4 @@
-/** Onde o painel abre ao tocar num aviso do dia do parceiro (D41). */
+/** Onde o painel abre ao tocar num aviso do parceiro (D41, D56). */
 export interface PanelOpenTarget {
   /** Dia da Agenda, "AAAA-MM-DD" na hora do estabelecimento. */
   date?: string;
@@ -8,4 +8,6 @@ export interface PanelOpenTarget {
   gate?: boolean;
   /** Reservas da oferta (aluguel e translado por veículo). */
   offerId?: string;
+  /** Venda contestada no banco: Ganhos, com a folha da venda por cima (D56). */
+  sale?: { referenceType: 'ticket_order' | 'booking'; referenceId: string };
 }

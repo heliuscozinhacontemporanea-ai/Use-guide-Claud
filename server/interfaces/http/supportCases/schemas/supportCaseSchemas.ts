@@ -8,8 +8,8 @@ const id = z
   .regex(/^[A-Za-z0-9_-]{1,128}$/);
 const message = z.string().trim().min(1).max(CASE_MESSAGE_MAX_LENGTH);
 
-/** Os assuntos que uma pessoa escolhe; `app_failure` é só da equipe. */
-const topic = z.enum(CASE_TOPICS).exclude(['app_failure', 'refund_rejected']);
+/** Os assuntos que uma pessoa escolhe; os outros são abertos pelo app ou pela equipe. */
+const topic = z.enum(CASE_TOPICS).exclude(['app_failure', 'refund_rejected', 'dispute']);
 const purchase = {
   type: z.enum(['ticket_order', 'booking']),
   id,

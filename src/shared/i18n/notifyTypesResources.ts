@@ -283,6 +283,48 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     body: 'Enviamos {{amount}} de {{offer}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
     bodyGeneric: 'Enviamos {{amount}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
   },
+  purchase_disputed: {
+    title: 'Compra em disputa',
+    body: '{{offer}}: você ou o titular do cartão contestou a compra no banco. Ela fica suspensa até a decisão.',
+    bodyGeneric:
+      'Você ou o titular do cartão contestou a compra no banco. Ela fica suspensa até a decisão.',
+  },
+  purchase_dispute_kept: {
+    title: 'Sua compra voltou a valer',
+    body: 'O banco encerrou a contestação de {{offer}}. Está tudo como antes.',
+    bodyGeneric: 'O banco encerrou a contestação. Está tudo como antes.',
+  },
+  purchase_dispute_returned: {
+    title: 'O banco devolveu a sua compra',
+    body: '{{amount}} de {{offer}} voltaram pelo banco, e a compra foi encerrada.',
+    bodyGeneric: '{{amount}} voltaram pelo banco, e a compra foi encerrada.',
+  },
+  sale_disputed: {
+    title: 'Venda contestada no banco',
+    body: '{{offer}} · {{amount}}. Veja o que acontece agora.',
+    bodyGeneric: '{{amount}}. Veja o que acontece agora.',
+  },
+  sale_dispute_won: {
+    title: 'O banco decidiu a seu favor',
+    body: 'A venda de {{offer}} volta a valer, e os {{amount}} são seus.',
+    bodyGeneric: 'A venda volta a valer, e os {{amount}} são seus.',
+  },
+  sale_dispute_penalty: {
+    title: 'Multa de uma data cancelada',
+    body: 'O banco manteve a venda de {{offer}}. Como você cancelou a data, a multa de 20%, {{amount}}, foi cobrada.',
+    bodyGeneric:
+      'O banco manteve a venda. Como você cancelou a data, a multa de 20%, {{amount}}, foi cobrada.',
+  },
+  sale_dispute_covered: {
+    title: 'O Use Guide cobriu a venda contestada',
+    body: 'Os {{amount}} de {{offer}} continuam seus: o uso estava provado.',
+    bodyGeneric: 'Os {{amount}} continuam seus: o uso estava provado.',
+  },
+  sale_dispute_lost: {
+    title: 'Contestação perdida',
+    body: 'Os {{amount}} de {{offer}} voltaram ao comprador. Toque para ver a venda.',
+    bodyGeneric: 'Os {{amount}} voltaram ao comprador. Toque para ver a venda.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',

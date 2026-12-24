@@ -7,9 +7,9 @@ import {
   requireConsoleAudit,
 } from '../../console/consoleAudit';
 
-/** Reembolso recusado é do Financeiro em qualquer fila: quem lê essa área acompanha as duas pessoas. */
+/** Dinheiro que voltou ou foi contestado é do Financeiro em qualquer fila: a área acompanha as duas pessoas. */
 function areaOf({ topic, queue }: SupportCase): AuditArea {
-  if (topic === 'refund_rejected') return 'finance';
+  if (topic === 'refund_rejected' || topic === 'dispute') return 'finance';
   return queue === 'ops' ? 'ops' : 'support';
 }
 

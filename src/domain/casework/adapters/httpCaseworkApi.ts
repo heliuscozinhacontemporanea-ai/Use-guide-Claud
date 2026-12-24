@@ -9,6 +9,8 @@ import type {
   CaseView,
   ConsoleSearchResult,
   ContactInput,
+  DisputeAcceptInput,
+  DisputeConcludeInput,
   ForwardInput,
   ManualReturnInput,
   PixDecision,
@@ -111,6 +113,18 @@ export class HttpCaseworkApi implements CaseworkApiPort {
 
   markPaidByPix(id: string, transactionCode: string): CaseActionResult {
     return post(casePath(id, 'pix-payments'), { transactionCode });
+  }
+
+  sendDisputeDefense(id: string, addition: string): CaseActionResult {
+    return post(casePath(id, 'dispute-defenses'), { addition });
+  }
+
+  acceptDispute(id: string, input: DisputeAcceptInput): CaseActionResult {
+    return post(casePath(id, 'dispute-acceptances'), input);
+  }
+
+  concludeDispute(id: string, input: DisputeConcludeInput): CaseActionResult {
+    return post(casePath(id, 'dispute-conclusions'), input);
   }
 
   recordContact({ type, id }: PurchaseRef, input: ContactInput): Promise<CaseSummary> {

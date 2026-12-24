@@ -80,7 +80,7 @@ export { getPublicOfferSummaryUseCase } from './usecases/getPublicOfferSummaryUs
 export { getVerifiedServiceForReviewUseCase } from './usecases/getVerifiedServiceForReviewUseCase';
 export { hasActiveBookingsForGuideItemUseCase } from './usecases/hasActiveBookingsForGuideItemUseCase';
 export { hasActiveBookingsForOwnerUseCase } from './usecases/hasActiveBookingsForOwnerUseCase';
-export { hasCheckedInBookingUseCase } from './usecases/hasCheckedInBookingUseCase';
+export { getServiceProofAtUseCase } from './usecases/getServiceProofAtUseCase';
 export { listAvailableSlotsUseCase } from './usecases/listAvailableSlotsUseCase';
 export { listBookingsWithDueDeadlineUseCase } from './usecases/listBookingsWithDueDeadlineUseCase';
 export { listConfirmedBookingsStartingBetweenUseCase } from './usecases/listConfirmedBookingsStartingBetweenUseCase';
@@ -93,6 +93,7 @@ export { listOwnerAgendaUseCase } from './usecases/listOwnerAgendaUseCase';
 export { listPartnerOffersUseCase } from './usecases/listPartnerOffersUseCase';
 export { listSlotBookingsForOwnerUseCase } from './usecases/listSlotBookingsForOwnerUseCase';
 export { listSlotContactsUseCase } from './usecases/listSlotContactsUseCase';
+export { endDisputedBookingUseCase } from './usecases/endDisputedBookingUseCase';
 export { markBookingDisputedUseCase } from './usecases/markBookingDisputedUseCase';
 export { markBookingNoShowUseCase } from './usecases/markBookingNoShowUseCase';
 export { markBookingPaymentFailedUseCase } from './usecases/markBookingPaymentFailedUseCase';

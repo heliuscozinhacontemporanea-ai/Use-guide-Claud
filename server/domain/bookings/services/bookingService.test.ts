@@ -139,6 +139,18 @@ describe('contestação no banco (B136)', () => {
     expect(slotCanceledBy).toBeNull();
   });
 
+  it('perdida: termina como reembolsada, e repetir ou encerrar uma que vale não muda nada', async () => {
+    const { service, port, id } = await disputed();
+    await service.endDisputedBooking(id);
+    expect(port.bookings.get(id)?.status).toBe('refunded');
+    await service.endDisputedBooking(id);
+    expect(port.bookings.get(id)?.status).toBe('refunded');
+    const active = await disputed();
+    await active.service.restoreDisputedBooking(active.id);
+    await active.service.endDisputedBooking(active.id);
+    expect(active.port.bookings.get(active.id)?.status).toBe('confirmed');
+  });
+
   it.each(['partner', 'admin'] as const)(
     'horário cancelado (%s) durante a contestação: avisa até o reembolso sair',
     async (by) => {

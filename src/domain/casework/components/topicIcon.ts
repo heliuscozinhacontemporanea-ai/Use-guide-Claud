@@ -6,6 +6,7 @@ import {
   HandCoins,
   type LucideIcon,
   RotateCcw,
+  Scale,
   Store,
   Ticket,
   Wrench,
@@ -22,6 +23,7 @@ export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
   other: CircleHelp,
   app_failure: Wrench,
   refund_rejected: Ban,
+  dispute: Scale,
 };
 
 /** O mesmo ícone de ingresso e de reserva do perfil no app. */

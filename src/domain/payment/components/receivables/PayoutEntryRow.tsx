@@ -2,7 +2,10 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { TextButton } from '../../../../ui/components/TextButton';
+import type { SaleRef } from '../../types/paymentDispute';
 import type { PayoutEntryView } from '../../types/receivables';
+import { disputedSaleOf } from '../../utils/disputeView';
 import { payoutStatusKey, payoutStatusTone } from './payoutStatus';
 
 function AmountLine({
@@ -22,7 +25,15 @@ function AmountLine({
   );
 }
 
-export function PayoutEntryRow({ entry, help }: { entry: PayoutEntryView; help?: ReactNode }) {
+export function PayoutEntryRow({
+  entry,
+  help,
+  onOpenDispute,
+}: {
+  entry: PayoutEntryView;
+  help?: ReactNode;
+  onOpenDispute?: (sale: SaleRef) => void;
+}) {
   const { t, i18n } = useTranslation();
   const money = (value: number) => formatMoneyMinor(value, i18n.language);
   const date = (iso: string) => formatBusinessDateTime(iso, i18n.language);
@@ -35,6 +46,7 @@ export function PayoutEntryRow({ entry, help }: { entry: PayoutEntryView; help?:
         ? 'receivables.statement.fallbackBooking'
         : 'receivables.statement.fallbackTicket'
     );
+  const disputed = onOpenDispute ? disputedSaleOf(entry) : null;
   const settled = status === 'fully_refunded' || status === 'dispute_lost';
 
   return (
@@ -97,6 +109,9 @@ export function PayoutEntryRow({ entry, help }: { entry: PayoutEntryView; help?:
             ? t('receivables.statement.releasedOn', { date: date(entry.releasedAt) })
             : t('receivables.statement.releaseOn', { date: date(entry.releaseAt) })}
         </p>
+      )}
+      {disputed && (
+        <TextButton onClick={() => onOpenDispute?.(disputed)}>{t('disputes.sale.see')}</TextButton>
       )}
       {help}
     </li>

@@ -3,7 +3,7 @@ import {
   listSubjectCasesUseCase,
   type SupportCase,
 } from '../../../../domain/casework';
-import type { SupportPurchase } from '../supportPurchase';
+import { type SupportPurchase, unitsOf } from '../supportPurchase';
 import type { DeskPerson } from './caseDeskView';
 
 export interface CaseRow {
@@ -62,10 +62,7 @@ export function purchaseRowOf(
     startsAt: subject.startsAt,
     timeZone: subject.timeZone,
     status: purchase.type === 'ticket_order' ? purchase.order.status : purchase.booking.status,
-    units:
-      purchase.type === 'ticket_order'
-        ? purchase.order.ticketCount
-        : purchase.booking.participantsCount,
+    units: unitsOf(purchase),
     matchedTicket,
     cases,
   };

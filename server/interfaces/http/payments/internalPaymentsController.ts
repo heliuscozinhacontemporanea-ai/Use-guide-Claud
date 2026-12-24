@@ -1,15 +1,19 @@
 import type { Request, Response } from 'express';
+import { settleOverdueDisputesApplicationUseCase } from '../../../application/usecases/disputes/settleOverdueDisputesApplicationUseCase';
 import { eraseExpiredRefundPixKeysUseCase } from '../../../domain/payment';
 import { sendError } from '../../../infrastructure/http/sendError';
 
 /** Rotina diária dos pagamentos (Cloud Scheduler, `X-Internal-Job-Key`). */
 export class InternalPaymentsController {
-  /** A chave Pix some 30 dias depois do envio (AGENTS.md §7.6). */
+  /**
+   * A chave Pix some 30 dias depois do envio (AGENTS.md §7.6), e a contestação perdida em que o parceiro
+   * não respondeu a tempo termina (D56).
+   */
   static async daily(_req: Request, res: Response): Promise<Response> {
     try {
-      return res
-        .status(200)
-        .json({ data: { erasedKeys: await eraseExpiredRefundPixKeysUseCase() } });
+      const erasedKeys = await eraseExpiredRefundPixKeysUseCase();
+      const disputes = await settleOverdueDisputesApplicationUseCase();
+      return res.status(200).json({ data: { erasedKeys, disputes } });
     } catch (error) {
       console.error(
         { domain: 'payment', operation: 'payments.daily' },

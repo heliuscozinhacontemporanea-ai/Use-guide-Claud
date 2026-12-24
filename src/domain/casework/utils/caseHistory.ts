@@ -23,9 +23,14 @@ const REASON_GROUP: Record<string, string> = {
   refund_refused: 'recovery.causes',
   pix_declined: 'pixDeclineReasons',
   pix_key_asked_again: 'pixKeyProblems',
+  dispute_accepted: 'dispute.acceptReasons',
+  // Só a contestação termina com motivo: os outros casos dizem o desfecho.
+  resolved: 'dispute.conclusions',
 };
 
 /** Feitos por quem pediu ajuda ou recebeu o ingresso, e não pelo sistema, quando não há `staffUid`. */
+/** Casos que o sistema abre: ninguém pediu ajuda (D56). */
+const BY_SYSTEM: ReadonlySet<CaseDetail['topic']> = new Set(['refund_rejected', 'dispute']);
 const BY_REQUESTER = new Set(['opened', 'message', 'reopened']);
 const BY_RECEIVER = new Set(['return_answered', 'returned']);
 
@@ -33,7 +38,7 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
   const { params } = event;
   switch (event.type) {
     case 'opened':
-      if (supportCase.topic === 'refund_rejected') return t('casework.events.openedBySystem');
+      if (BY_SYSTEM.has(supportCase.topic)) return t('casework.events.openedBySystem');
       return params.from
         ? t('casework.events.incident', { from: params.from })
         : t('casework.events.opened');
@@ -60,6 +65,8 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
     case 'refunded':
     case 'pix_requested':
     case 'pix_paid':
+    case 'dispute_opened':
+    case 'dispute_returned':
       return t(`casework.events.${event.type}`, {
         amount: formatMoneyMinor(Number(params.amountMinor), locale),
       });
@@ -81,11 +88,10 @@ function eventActor(event: CaseEvent, supportCase: CaseDetail, t: Translate): st
     return t('casework.events.transferredTo', { username: params.username });
   }
   if (staffUid) return supportCase.staffNames[staffUid] ?? t('casework.who.deleted');
-  if (supportCase.topic === 'refund_rejected') {
-    return event.type === 'pix_key_received'
-      ? deskPersonName(supportCase.purchase?.buyer ?? null, t)
-      : t('casework.who.system');
+  if (event.type === 'pix_key_received') {
+    return deskPersonName(supportCase.purchase?.buyer ?? null, t);
   }
+  if (event.type === 'opened' && BY_SYSTEM.has(supportCase.topic)) return t('casework.who.system');
   if (BY_REQUESTER.has(event.type)) return deskPersonName(supportCase.requester, t);
   if (BY_RECEIVER.has(event.type)) return deskPersonName(supportCase.receiver, t);
   return t('casework.who.system');

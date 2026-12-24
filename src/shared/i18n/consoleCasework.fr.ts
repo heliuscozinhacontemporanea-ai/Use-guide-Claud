@@ -24,6 +24,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     other: 'Autre sujet',
     app_failure: 'Panne de l’application',
     refund_rejected: 'Remboursement refusé',
+    dispute: 'Contestation bancaire',
     refund_rejected_bank: 'Remboursement refusé par la banque',
   },
   queues: {
@@ -113,6 +114,10 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     refundHint: 'Montant total, sans pénalité pour le partenaire',
     fix: 'Marquer comme corrigé',
     reopen: 'Rouvrir',
+    replyHint: 'Parler au partenaire dans l’application',
+    defendDispute: 'Envoyer la défense à la banque',
+    acceptDispute: 'Accepter la contestation',
+    concludeDispute: 'Conclure le dossier',
   },
   causes: {
     ticket_with_you: {
@@ -254,6 +259,10 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     pix_approved: 'Paiement par Pix approuvé',
     pix_declined: 'Paiement par Pix refusé',
     pix_paid: '{{amount}} payés par Pix',
+    dispute_opened: '{{amount}} contestés auprès de la banque',
+    dispute_defended: 'Défense envoyée à la banque',
+    dispute_accepted: 'Contestation acceptée',
+    dispute_returned: 'La banque a rendu {{amount}} à l’acheteur',
     refund_retried: 'Remboursement renvoyé à la banque',
     reopened: 'Dossier rouvert',
     unknown: 'Mise à jour',
@@ -266,6 +275,9 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     fixed: 'Panne corrigée',
     refund_sent: 'Résolu avec le remboursement envoyé',
     paid_by_pix: 'Résolu avec un Pix à l’acheteur',
+    dispute_won: 'Résolu : la banque a maintenu la vente',
+    dispute_platform_pays: 'Résolu : Use Guide a pris le montant en charge',
+    dispute_partner_pays: 'Résolu : le montant a été retiré au partenaire',
     settled_by_dispute: 'Résolu : la banque a rendu l’argent via la contestation',
   },
   reply: {
@@ -536,6 +548,88 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
   pixKeyProblems: {
     other_name: 'La banque affiche un autre nom',
     key_not_found: 'La clé n’existe pas',
+  },
+  dispute: {
+    titleCard: 'Contestation de carte',
+    titlePix: 'Contestation de Pix',
+    sendBy: 'envoyer la défense avant {{when}}',
+    sendLate: 'le délai de la banque a pris fin le {{when}}',
+    pixDecided: 'pas de défense : la banque a déjà décidé',
+    returnedStatus: 'la banque a donné raison à l’acheteur',
+    proof: 'Preuves réunies par le système',
+    disputed: '{{amount}} contestés',
+    returned: 'La banque a rendu {{amount}} à l’acheteur',
+    used: 'Entrée enregistrée',
+    notUsed: 'Aucune entrée enregistrée',
+    scheduled: 'Date prévue : {{date}}',
+    terms: 'Conditions et annulation acceptées',
+    termsLine: 'Version du {{version}} · {{when}}',
+    partnerReplied: 'Le partenaire a répondu',
+    partnerNever: 'Le partenaire n’a pas répondu',
+    partnerSilent: 'Rien du partenaire pour l’instant',
+    partnerUntil: 'Averti le {{when}}. Peut répondre jusqu’au {{until}}.',
+    partnerLate: 'Le délai de réponse a pris fin le {{until}}.',
+    defenseSent: 'Défense envoyée à la banque',
+    accepted: 'Contestation acceptée',
+    byWhen: '{{name}} · {{when}}',
+    ifLost: 'En cas de perte',
+    money: 'Ce qui se passe avec l’argent',
+    withProof:
+      'L’entrée est prouvée : Use Guide paie {{amount}} et le partenaire reçoit son versement.',
+    withoutProof: 'Sans preuve d’utilisation, {{amount}} sont retirés du versement du partenaire.',
+    withoutProofPaid:
+      'Le versement a déjà été envoyé. Sans preuve d’utilisation, {{amount}} deviennent une dette du partenaire, déduite des prochains versements.',
+    partnerCan: 'Le partenaire a été averti et peut présenter une preuve jusqu’au {{until}}.',
+    won: 'La banque a maintenu la vente. L’argent suit son cours comme avant la contestation.',
+    platformPaid: 'Use Guide a pris {{amount}} en charge. Le partenaire reçoit sa part.',
+    partnerPaid: '{{amount}} ont été retirés de la part du partenaire.',
+    reasons: {
+      fraudulent: 'L’acheteur ne reconnaît pas l’achat',
+      duplicate: 'L’acheteur dit avoir été débité deux fois',
+      product_not_received: 'L’acheteur dit ne pas l’avoir reçu',
+      product_unacceptable: 'L’acheteur dit que ce n’était pas conforme à l’annonce',
+      credit_not_processed: 'L’acheteur dit qu’il manque un remboursement',
+      unknown: 'La banque n’a pas donné de motif',
+    },
+    defend: {
+      title: 'Envoyer la défense à la banque',
+      intro:
+        'La banque reçoit les preuves réunies par le système. Une fois envoyée, la défense ne change plus.',
+      note: 'Quelque chose à ajouter (facultatif)',
+      placeholder: 'Transmis à la banque. N’écrivez ni nom, ni téléphone, ni e-mail.',
+      submit: 'Envoyer la défense',
+      done: 'Défense envoyée. Le dossier attend la banque.',
+    },
+    accept: {
+      title: 'Accepter la contestation',
+      intro: 'La banque garde {{amount}} pour l’acheteur. C’est irréversible.',
+      submit: 'Accepter la contestation',
+      done: 'Contestation acceptée.',
+    },
+    acceptReasons: {
+      buyer_right: 'L’acheteur a raison',
+      no_evidence: 'Pas assez de preuves pour se défendre',
+      other: 'Autre',
+    },
+    conclude: {
+      title: 'Conclure le dossier',
+      intro:
+        'Y a-t-il une preuve que l’achat a été utilisé ? C’est ce qui décide qui perd le montant.',
+      covers:
+        'Avec une preuve hors de l’application, Use Guide prend {{amount}} en charge. Décrivez la preuve dans la note.',
+      aboveLimit:
+        'Avec une preuve hors de l’application, le montant dépasse votre plafond : transmettez le dossier à l’approbateur financier.',
+      waits:
+        'Le partenaire peut répondre jusqu’au {{until}}. D’ici là, le dossier ne se conclut qu’avec une preuve.',
+      nothingYet:
+        'Le dossier ne peut pas encore être conclu : le partenaire peut répondre jusqu’au {{until}}.',
+      submit: 'Conclure le dossier',
+      done: 'Dossier conclu.',
+    },
+    conclusions: {
+      no_proof: 'Aucune preuve d’utilisation',
+      proof_outside_app: 'Preuve hors de l’application',
+    },
   },
   units: {
     ticket_order_one: '{{count}} billet',

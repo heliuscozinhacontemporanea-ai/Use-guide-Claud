@@ -99,6 +99,10 @@ service cloud.firestore {
     match /refundRecoveries/{recoveryId} {
       allow read, write: if false;
     }
+    // Compra contestada no banco: prazo, defesa e decisão (D56). Só backend.
+    match /paymentDisputes/{disputeId} {
+      allow read, write: if false;
+    }
     match /planSubscriptions/{itemId} {
       allow read, write: if false;
     }

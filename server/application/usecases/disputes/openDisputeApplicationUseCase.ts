@@ -22,13 +22,3 @@ export async function openDisputeApplicationUseCase(paymentIntentId: string): Pr
     });
   }
 }
-
-/**
- * O Stripe não garante a ordem dos avisos: a contestação pode chegar antes do pagamento, quando ainda não
- * há repasse a segurar nem compra paga a travar. Depois de confirmar a compra, ela é aplicada de novo.
- * Referência: https://docs.stripe.com/webhooks#event-ordering
- */
-export async function reapplyOpenDisputeApplicationUseCase(paymentIntentId: string): Promise<void> {
-  const reference = await getPaymentReferenceUseCase(paymentIntentId);
-  if (reference?.status === 'disputed') await openDisputeApplicationUseCase(paymentIntentId);
-}

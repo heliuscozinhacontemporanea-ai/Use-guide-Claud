@@ -37,9 +37,24 @@ export function purchaseNotFound(): CaseworkError {
   return new CaseworkError('SUBJECT_NOT_FOUND', 'Compra não encontrada.');
 }
 
+/** Ingressos do pedido ou pessoas da reserva. */
+export function unitsOf(purchase: SupportPurchase): number {
+  return purchase.type === 'ticket_order'
+    ? purchase.order.ticketCount
+    : purchase.booking.participantsCount;
+}
+
+/** `null`: não é compra (ex.: plano) ou não existe mais. */
+export async function findSupportPurchase(
+  type: string,
+  id: string
+): Promise<SupportPurchase | null> {
+  if (type === 'ticket_order') return ticketPurchase(id);
+  return type === 'booking' ? bookingPurchase(id) : null;
+}
+
 export async function loadSupportPurchase(ref: SupportPurchaseRef): Promise<SupportPurchase> {
-  const purchase =
-    ref.type === 'ticket_order' ? await ticketPurchase(ref.id) : await bookingPurchase(ref.id);
+  const purchase = await findSupportPurchase(ref.type, ref.id);
   if (!purchase) throw purchaseNotFound();
   return purchase;
 }

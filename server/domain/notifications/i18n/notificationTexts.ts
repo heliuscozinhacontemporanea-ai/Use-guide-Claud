@@ -286,6 +286,48 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: 'Enviamos {{amount}} de {{offer}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
     bodyGeneric: 'Enviamos {{amount}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
   },
+  purchase_disputed: {
+    title: 'Compra em disputa',
+    body: '{{offer}}: você ou o titular do cartão contestou a compra no banco. Ela fica suspensa até a decisão.',
+    bodyGeneric:
+      'Você ou o titular do cartão contestou a compra no banco. Ela fica suspensa até a decisão.',
+  },
+  purchase_dispute_kept: {
+    title: 'Sua compra voltou a valer',
+    body: 'O banco encerrou a contestação de {{offer}}. Está tudo como antes.',
+    bodyGeneric: 'O banco encerrou a contestação. Está tudo como antes.',
+  },
+  purchase_dispute_returned: {
+    title: 'O banco devolveu a sua compra',
+    body: '{{amount}} de {{offer}} voltaram pelo banco, e a compra foi encerrada.',
+    bodyGeneric: '{{amount}} voltaram pelo banco, e a compra foi encerrada.',
+  },
+  sale_disputed: {
+    title: 'Venda contestada no banco',
+    body: '{{offer}} · {{amount}}. Veja o que acontece agora.',
+    bodyGeneric: '{{amount}}. Veja o que acontece agora.',
+  },
+  sale_dispute_won: {
+    title: 'O banco decidiu a seu favor',
+    body: 'A venda de {{offer}} volta a valer, e os {{amount}} são seus.',
+    bodyGeneric: 'A venda volta a valer, e os {{amount}} são seus.',
+  },
+  sale_dispute_penalty: {
+    title: 'Multa de uma data cancelada',
+    body: 'O banco manteve a venda de {{offer}}. Como você cancelou a data, a multa de 20%, {{amount}}, foi cobrada.',
+    bodyGeneric:
+      'O banco manteve a venda. Como você cancelou a data, a multa de 20%, {{amount}}, foi cobrada.',
+  },
+  sale_dispute_covered: {
+    title: 'O Use Guide cobriu a venda contestada',
+    body: 'Os {{amount}} de {{offer}} continuam seus: o uso estava provado.',
+    bodyGeneric: 'Os {{amount}} continuam seus: o uso estava provado.',
+  },
+  sale_dispute_lost: {
+    title: 'Contestação perdida',
+    body: 'Os {{amount}} de {{offer}} voltaram ao comprador. Toque para ver a venda.',
+    bodyGeneric: 'Os {{amount}} voltaram ao comprador. Toque para ver a venda.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',
@@ -605,6 +647,48 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     title: 'Your refund went through',
     body: 'We sent {{amount}} for {{offer}} again and the bank accepted it. No Pix key is needed anymore.',
     bodyGeneric: 'We sent {{amount}} again and the bank accepted it. No Pix key is needed anymore.',
+  },
+  purchase_disputed: {
+    title: 'Purchase in dispute',
+    body: '{{offer}}: you or the cardholder disputed this purchase with the bank. It is on hold until the decision.',
+    bodyGeneric:
+      'You or the cardholder disputed this purchase with the bank. It is on hold until the decision.',
+  },
+  purchase_dispute_kept: {
+    title: 'Your purchase is valid again',
+    body: 'The bank closed the dispute about {{offer}}. Everything is as it was.',
+    bodyGeneric: 'The bank closed the dispute. Everything is as it was.',
+  },
+  purchase_dispute_returned: {
+    title: 'The bank refunded your purchase',
+    body: '{{amount}} for {{offer}} came back through the bank, and the purchase was closed.',
+    bodyGeneric: '{{amount}} came back through the bank, and the purchase was closed.',
+  },
+  sale_disputed: {
+    title: 'Sale disputed with the bank',
+    body: '{{offer}} · {{amount}}. See what happens now.',
+    bodyGeneric: '{{amount}}. See what happens now.',
+  },
+  sale_dispute_won: {
+    title: 'The bank decided in your favor',
+    body: 'The sale of {{offer}} is valid again, and the {{amount}} are yours.',
+    bodyGeneric: 'The sale is valid again, and the {{amount}} are yours.',
+  },
+  sale_dispute_penalty: {
+    title: 'Penalty for a canceled date',
+    body: 'The bank upheld the sale of {{offer}}. Because you canceled the date, the 20% penalty, {{amount}}, was charged.',
+    bodyGeneric:
+      'The bank upheld the sale. Because you canceled the date, the 20% penalty, {{amount}}, was charged.',
+  },
+  sale_dispute_covered: {
+    title: 'Use Guide covered the disputed sale',
+    body: 'The {{amount}} for {{offer}} are still yours: the visit was on record.',
+    bodyGeneric: 'The {{amount}} are still yours: the visit was on record.',
+  },
+  sale_dispute_lost: {
+    title: 'Dispute lost',
+    body: 'The {{amount}} for {{offer}} went back to the buyer. Tap to see the sale.',
+    bodyGeneric: 'The {{amount}} went back to the buyer. Tap to see the sale.',
   },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
@@ -934,6 +1018,48 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Nous avons renvoyé {{amount}} pour {{offer}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
     bodyGeneric:
       'Nous avons renvoyé {{amount}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
+  },
+  purchase_disputed: {
+    title: 'Achat contesté',
+    body: '{{offer}} : vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+    bodyGeneric:
+      'Vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+  },
+  purchase_dispute_kept: {
+    title: 'Votre achat est de nouveau valable',
+    body: 'La banque a clos la contestation de {{offer}}. Tout est comme avant.',
+    bodyGeneric: 'La banque a clos la contestation. Tout est comme avant.',
+  },
+  purchase_dispute_returned: {
+    title: 'La banque a remboursé votre achat',
+    body: '{{amount}} pour {{offer}} vous ont été rendus par la banque, et l’achat est clos.',
+    bodyGeneric: '{{amount}} vous ont été rendus par la banque, et l’achat est clos.',
+  },
+  sale_disputed: {
+    title: 'Vente contestée auprès de la banque',
+    body: '{{offer}} · {{amount}}. Voyez ce qui se passe maintenant.',
+    bodyGeneric: '{{amount}}. Voyez ce qui se passe maintenant.',
+  },
+  sale_dispute_won: {
+    title: 'La banque a tranché en votre faveur',
+    body: 'La vente de {{offer}} est de nouveau valable, et les {{amount}} sont à vous.',
+    bodyGeneric: 'La vente est de nouveau valable, et les {{amount}} sont à vous.',
+  },
+  sale_dispute_penalty: {
+    title: 'Pénalité pour une date annulée',
+    body: 'La banque a maintenu la vente de {{offer}}. Comme vous avez annulé la date, la pénalité de 20 %, {{amount}}, a été facturée.',
+    bodyGeneric:
+      'La banque a maintenu la vente. Comme vous avez annulé la date, la pénalité de 20 %, {{amount}}, a été facturée.',
+  },
+  sale_dispute_covered: {
+    title: 'Use Guide a couvert la vente contestée',
+    body: 'Les {{amount}} de {{offer}} restent à vous : l’utilisation était prouvée.',
+    bodyGeneric: 'Les {{amount}} restent à vous : l’utilisation était prouvée.',
+  },
+  sale_dispute_lost: {
+    title: 'Contestation perdue',
+    body: 'Les {{amount}} de {{offer}} sont retournés à l’acheteur. Touchez pour voir la vente.',
+    bodyGeneric: 'Les {{amount}} sont retournés à l’acheteur. Touchez pour voir la vente.',
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',

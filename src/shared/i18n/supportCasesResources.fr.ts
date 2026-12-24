@@ -20,6 +20,7 @@ export const supportCasesFr: SupportCasesTranslation = {
     payout: 'Versement non reçu',
     other: 'Autre sujet',
     app_failure: 'Panne de l’app',
+    dispute: 'Vente contestée auprès de la banque',
   },
   choose: { title: 'Quel billet n’apparaît pas ?', another: 'Choisir un autre billet' },
   searching: 'Recherche de la cause…',
@@ -46,6 +47,10 @@ export const supportCasesFr: SupportCasesTranslation = {
     team: 'Use Guide',
     teamPerson: '{{name}}, de Use Guide',
     received: 'Nous avons reçu votre demande. La réponse arrive ici, avec une notification.',
+    disputeStart:
+      'L’acheteur a contesté cette vente auprès de la banque. Racontez ce qui s’est passé : s’il en a profité, quand et qui l’a accueilli.',
+    disputeReceived:
+      'Nous avons bien reçu votre message. Le résultat arrive avec une notification.',
     field: 'Écrivez un message',
     send: 'Envoyer le message',
     reopens: 'Résolue. Si vous écrivez ici avant le {{date}}, la demande est rouverte.',
@@ -145,7 +150,7 @@ export const supportCasesFr: SupportCasesTranslation = {
       text: 'Le versement de {{amount}} attend la décision, sous 5 jours.',
     },
     payout_dispute: {
-      title: 'L’acheteur a contesté le débit',
+      title: 'L’acheteur a contesté auprès de la banque',
       text: 'Le versement de {{amount}} dépend de la banque. Si l’entrée est enregistrée dans l’app, Use Guide conteste et assume la perte.',
     },
     payout_proof: {

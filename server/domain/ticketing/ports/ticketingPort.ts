@@ -143,6 +143,8 @@ export interface TicketingPort {
   markOrderDisputed(orderId: string): Promise<TicketOrder>;
   /** Contestação ganha: pedido e ingressos voltam ao que eram. Pedido sem contestação volta como está. */
   restoreDisputedOrder(orderId: string): Promise<TicketOrder>;
+  /** Contestação perdida: o banco já devolveu tudo, e o pedido e os ingressos não usados terminam. */
+  endDisputedOrder(orderId: string): Promise<TicketOrder>;
 
   getTicketById(ticketId: string): Promise<Ticket | null>;
   getTicketByQrTokenHash(qrTokenHash: string): Promise<Ticket | null>;

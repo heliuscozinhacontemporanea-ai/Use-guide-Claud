@@ -280,6 +280,48 @@ export const notifyTypesEn: NotificationTypeTexts = {
     body: 'We sent {{amount}} for {{offer}} again and the bank accepted it. No Pix key is needed anymore.',
     bodyGeneric: 'We sent {{amount}} again and the bank accepted it. No Pix key is needed anymore.',
   },
+  purchase_disputed: {
+    title: 'Purchase in dispute',
+    body: '{{offer}}: you or the cardholder disputed this purchase with the bank. It is on hold until the decision.',
+    bodyGeneric:
+      'You or the cardholder disputed this purchase with the bank. It is on hold until the decision.',
+  },
+  purchase_dispute_kept: {
+    title: 'Your purchase is valid again',
+    body: 'The bank closed the dispute about {{offer}}. Everything is as it was.',
+    bodyGeneric: 'The bank closed the dispute. Everything is as it was.',
+  },
+  purchase_dispute_returned: {
+    title: 'The bank refunded your purchase',
+    body: '{{amount}} for {{offer}} came back through the bank, and the purchase was closed.',
+    bodyGeneric: '{{amount}} came back through the bank, and the purchase was closed.',
+  },
+  sale_disputed: {
+    title: 'Sale disputed with the bank',
+    body: '{{offer}} · {{amount}}. See what happens now.',
+    bodyGeneric: '{{amount}}. See what happens now.',
+  },
+  sale_dispute_won: {
+    title: 'The bank decided in your favor',
+    body: 'The sale of {{offer}} is valid again, and the {{amount}} are yours.',
+    bodyGeneric: 'The sale is valid again, and the {{amount}} are yours.',
+  },
+  sale_dispute_penalty: {
+    title: 'Penalty for a canceled date',
+    body: 'The bank upheld the sale of {{offer}}. Because you canceled the date, the 20% penalty, {{amount}}, was charged.',
+    bodyGeneric:
+      'The bank upheld the sale. Because you canceled the date, the 20% penalty, {{amount}}, was charged.',
+  },
+  sale_dispute_covered: {
+    title: 'Use Guide covered the disputed sale',
+    body: 'The {{amount}} for {{offer}} are still yours: the visit was on record.',
+    bodyGeneric: 'The {{amount}} are still yours: the visit was on record.',
+  },
+  sale_dispute_lost: {
+    title: 'Dispute lost',
+    body: 'The {{amount}} for {{offer}} went back to the buyer. Tap to see the sale.',
+    bodyGeneric: 'The {{amount}} went back to the buyer. Tap to see the sale.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
     body: '{{event}}, {{date}}. The security code appears from midnight.',

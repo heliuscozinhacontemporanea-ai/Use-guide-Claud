@@ -46,12 +46,16 @@ vi.mock('../../../domain/casework/factory', async () => {
   const { CaseRecoveryService } = await import(
     '../../../domain/casework/services/caseRecoveryService'
   );
+  const { CaseDisputeService } = await import(
+    '../../../domain/casework/services/caseDisputeService'
+  );
   return {
     getCaseService: () => new CaseService(world.cases),
     getCaseDeskService: () => new CaseDeskService(world.cases),
     getCaseReturnService: () => new CaseReturnService(world.cases),
     getCaseRefundService: () => new CaseRefundService(world.cases),
     getCaseRecoveryService: () => new CaseRecoveryService(world.cases),
+    getCaseDisputeService: () => new CaseDisputeService(world.cases),
   };
 });
 vi.mock('../../../infrastructure/firebase/firestoreRateLimiter', () => ({
@@ -334,6 +338,40 @@ describe('Casos e Busca pela API do console (D54)', () => {
       ['approver', 'pix-decisions', { approve: 'true' }],
     ] as const) {
       const refused = await call(uid, 'POST', `/cases/case-1/${path}`, body);
+      expect(refused, JSON.stringify(body)).toMatchObject({
+        status: 400,
+        body: { error: { code: 'VALIDATION_ERROR' } },
+      });
+    }
+  });
+
+  it('contestação: só quem cuida do caso no Financeiro defende, aceita ou conclui', async () => {
+    const id = await openCase();
+    const routes = [
+      ['dispute-defenses', { addition: '' }],
+      ['dispute-acceptances', { reason: 'no_evidence', note: '' }],
+      ['dispute-conclusions', { reason: 'no_proof', note: '' }],
+    ] as const;
+    for (const [path, body] of routes) {
+      const denied = await call('support', 'POST', `/cases/${id}/${path}`, body);
+      expect(denied, path).toMatchObject({ status: 403, body: { error: { code: 'FORBIDDEN' } } });
+      // Com a permissão, o caso ainda precisa ser da pessoa (IDOR).
+      const other = await call('analyst', 'POST', `/cases/${id}/${path}`, body);
+      expect(other, path).toMatchObject({
+        status: 403,
+        body: { error: { code: 'CASE_FORBIDDEN' } },
+      });
+    }
+  });
+
+  it('contestação: motivo fora da lista e campo a mais param no servidor', async () => {
+    for (const [path, body] of [
+      ['dispute-defenses', { addition: '', amountMinor: 1 }],
+      ['dispute-acceptances', { reason: 'porque sim', note: '' }],
+      ['dispute-conclusions', { reason: 'no_proof', note: '', outcome: 'won' }],
+      ['dispute-conclusions', { reason: 'porque sim', note: '' }],
+    ] as const) {
+      const refused = await call('analyst', 'POST', `/cases/case-1/${path}`, body);
       expect(refused, JSON.stringify(body)).toMatchObject({
         status: 400,
         body: { error: { code: 'VALIDATION_ERROR' } },

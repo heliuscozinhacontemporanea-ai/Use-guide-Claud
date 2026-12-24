@@ -76,6 +76,17 @@ describe('contestação no pedido de ingressos (AGENTS.md §8.7, B136)', () => {
     }
   );
 
+  it('perdida: o pedido e os ingressos não usados terminam como reembolsados', async () => {
+    await store.markOrderDisputed('ord-1');
+    expect(await store.endDisputedOrder('ord-1')).toMatchObject({ status: 'refunded' });
+    expect(status('ticketOrders/ord-1')).toBe('refunded');
+    expect(status('tickets/novo')).toBe('refunded');
+    expect(status('tickets/usado')).toBe('checked_in');
+    // Repetida, ou sem contestação, não encerra uma compra que vale.
+    rows.set('ticketOrders/ord-1', { status: 'paid' });
+    expect(await store.endDisputedOrder('ord-1')).toMatchObject({ status: 'paid' });
+  });
+
   it.each(['pending_payment', 'refunded', 'canceled'])('pedido %s não muda', async (current) => {
     rows.set('ticketOrders/ord-1', { status: current });
     await store.markOrderDisputed('ord-1');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caseDetail, refundRecoveryCase } from '../adapters/inMemoryCaseworkFixtures';
+import { caseDetail, disputeCase, refundRecoveryCase } from '../adapters/inMemoryCaseworkFixtures';
 import type { CaseDetail, CaseReturnRequest } from '../types/casework';
 import { type CaseActions, caseActionsOf } from './caseActions';
 
@@ -115,5 +115,46 @@ describe('caseActionsOf no reembolso recusado (D56)', () => {
     expect(steps({ checks: { ...checks, returnedToBalance: false } })).toEqual(['retryRefund']);
     // O Stripe não respondeu: o servidor confere de novo antes de mexer no dinheiro.
     expect(steps({ checks: null })).toEqual(['retryRefund', 'requestPix']);
+  });
+});
+
+describe('caseActionsOf na compra contestada (D56)', () => {
+  const FINANCE = new Set([
+    'case.read',
+    'case.reply',
+    'case.requestInfo',
+    'case.decide',
+    'refund.decide',
+    'dispute.evidence',
+  ]);
+  const steps = (
+    dispute: Parameters<typeof disputeCase>[0],
+    overrides: Partial<CaseDetail> = {},
+    permissions: ReadonlySet<string> = FINANCE
+  ) =>
+    Object.entries(caseActionsOf(disputeCase(dispute, overrides), permissions, NOW))
+      .filter(([name, can]) => can && name !== 'release' && name !== 'forward')
+      .map(([name]) => name);
+
+  it('aberta: defende, aceita ou fala com o parceiro, e nunca devolve o valor por aqui', () => {
+    expect(steps({})).toEqual(['reply', 'defendDispute', 'acceptDispute']);
+    expect(steps({ inquiry: true })).toEqual(['reply', 'defendDispute']);
+    expect(steps({}, {}, new Set(['case.read', 'case.reply']))).toEqual(['reply']);
+    expect(steps({}, { mine: false })).toEqual([]);
+  });
+
+  it('a defesa vai uma vez e só no prazo do banco', () => {
+    const defense = { sentBy: 'staff-lia', sentAt: '2026-12-05T12:00:00.000Z' };
+    expect(steps({ defense })).toEqual(['reply']);
+    expect(steps({ accepted: { by: 'staff-lia', at: defense.sentAt } })).toEqual(['reply']);
+    expect(steps({ responseDueAt: '2026-12-10T11:00:00.000Z' })).toEqual(['reply']);
+    expect(steps({ method: 'pix', responseDueAt: null })).toEqual(['reply']);
+  });
+
+  it('conclui só depois da decisão do banco, e quem tem alçada', () => {
+    expect(steps({ status: 'deciding' })).toEqual(['reply', 'concludeDispute']);
+    expect(steps({ status: 'deciding', coverLimitMinor: null })).toContain('concludeDispute');
+    expect(steps({ status: 'deciding', coverLimitMinor: 0 })).toEqual(['reply']);
+    expect(steps({ status: 'closed' }, { state: 'resolved' })).toEqual([]);
   });
 });

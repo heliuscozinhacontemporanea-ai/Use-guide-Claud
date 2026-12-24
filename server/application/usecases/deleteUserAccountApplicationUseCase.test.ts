@@ -19,6 +19,7 @@ vi.mock('../../domain/partners', () => ({
 }));
 vi.mock('../../domain/payment', () => ({
   cancelPartnerPlanSubscriptionsUseCase: vi.fn(),
+  eraseDisputePersonUseCase: vi.fn(),
   eraseRefundRecoveryPersonUseCase: vi.fn(),
 }));
 vi.mock('../../domain/reviews', () => ({ deleteReviewsByUserUseCase: vi.fn() }));
@@ -45,6 +46,7 @@ describe('deleteUserAccountApplicationUseCase', () => {
       anonymizeBuyerBookings: step('bookings'),
       anonymizeTicketing: step('ticketing'),
       eraseRefundRecoveries: step('refunds'),
+      eraseDisputes: step('disputes'),
       deletePartnerProfile: step('partner'),
       deleteUserAccount: step('account'),
     });
@@ -54,6 +56,7 @@ describe('deleteUserAccountApplicationUseCase', () => {
       'bookings',
       'ticketing',
       'refunds',
+      'disputes',
       'partner',
       'account',
     ]);

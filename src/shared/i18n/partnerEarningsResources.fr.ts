@@ -13,7 +13,7 @@ export const partnerEarningsFr: PartnerEarningsTranslation = {
   status: { scheduled: 'Programmé', held: "Retenu jusqu'à la décision", paid: 'Payé' },
   hold: {
     claim: 'Le client a ouvert une réclamation',
-    dispute: 'Contestation de carte',
+    dispute: 'Contestée auprès de la banque',
     service_proof: 'En attente de la confirmation du service',
     refund: 'Remboursement au client en cours',
   },

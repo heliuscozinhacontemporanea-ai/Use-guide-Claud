@@ -66,8 +66,8 @@ interface BookingPurchaseDetailsProps {
   onNotice: (message: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: BookingClaimSale) => ReactNode;
-  /** Slot da composição para o reembolso que não chegou (D56). */
-  renderRefundStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
+  /** Slot da composição para o reembolso que não chegou e a contestação no banco (D56). */
+  renderMoneyStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
   /** Slot da composição para "Pedir ajuda" (D54). */
   renderHelpAction?: (subject: BookingHelpSubject) => ReactNode;
 }
@@ -85,7 +85,7 @@ export function BookingPurchaseDetails({
   renderPaymentElement,
   onNotice,
   renderClaimAction,
-  renderRefundStatus,
+  renderMoneyStatus,
   renderHelpAction,
 }: BookingPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -209,7 +209,7 @@ export function BookingPurchaseDetails({
         ]
           .filter(Boolean)
           .join(' · ')}
-        alert={renderRefundStatus?.({ referenceType: 'booking', referenceId: booking.id })}
+        alert={renderMoneyStatus?.({ referenceType: 'booking', referenceId: booking.id })}
         lines={lines}
         policy={t('purchases.receipt.policy', {
           title: t(`${policyKey}.title`),

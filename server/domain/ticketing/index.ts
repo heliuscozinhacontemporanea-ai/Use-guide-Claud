@@ -86,7 +86,7 @@ export { getOrderTransferWindowUseCase } from './usecases/getOrderTransferWindow
 export { getTicketOrderUseCase } from './usecases/getTicketOrderUseCase';
 export { getTicketQrTokenUseCase } from './usecases/getTicketQrTokenUseCase';
 export { getVerifiedAttendanceForReviewUseCase } from './usecases/getVerifiedAttendanceForReviewUseCase';
-export { hasCheckedInTicketForOrderUseCase } from './usecases/hasCheckedInTicketForOrderUseCase';
+export { getFirstCheckInOfOrderUseCase } from './usecases/getFirstCheckInOfOrderUseCase';
 export { inviteCourtesyByUsernameUseCase } from './usecases/inviteCourtesyByUsernameUseCase';
 export { invitePromoterUseCase } from './usecases/invitePromoterUseCase';
 export { joinEventWaitlistUseCase } from './usecases/joinEventWaitlistUseCase';
@@ -104,6 +104,7 @@ export { listTicketTypesForManagementUseCase } from './usecases/listTicketTypesF
 export { listUserTicketOrdersUseCase } from './usecases/listUserTicketOrdersUseCase';
 export { listUserTicketsUseCase } from './usecases/listUserTicketsUseCase';
 export { markTicketOrderDisputedUseCase } from './usecases/markTicketOrderDisputedUseCase';
+export { endDisputedTicketOrderUseCase } from './usecases/endDisputedTicketOrderUseCase';
 export { restoreDisputedTicketOrderUseCase } from './usecases/restoreDisputedTicketOrderUseCase';
 export { markTicketOrderPaymentFailedUseCase } from './usecases/markTicketOrderPaymentFailedUseCase';
 export { registerTicketOrderPaymentUseCase } from './usecases/registerTicketOrderPaymentUseCase';

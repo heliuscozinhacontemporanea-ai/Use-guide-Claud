@@ -289,6 +289,48 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Nous avons renvoyé {{amount}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
   },
+  purchase_disputed: {
+    title: 'Achat contesté',
+    body: '{{offer}} : vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+    bodyGeneric:
+      'Vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+  },
+  purchase_dispute_kept: {
+    title: 'Votre achat est de nouveau valable',
+    body: 'La banque a clos la contestation de {{offer}}. Tout est comme avant.',
+    bodyGeneric: 'La banque a clos la contestation. Tout est comme avant.',
+  },
+  purchase_dispute_returned: {
+    title: 'La banque a remboursé votre achat',
+    body: '{{amount}} pour {{offer}} vous ont été rendus par la banque, et l’achat est clos.',
+    bodyGeneric: '{{amount}} vous ont été rendus par la banque, et l’achat est clos.',
+  },
+  sale_disputed: {
+    title: 'Vente contestée auprès de la banque',
+    body: '{{offer}} · {{amount}}. Voyez ce qui se passe maintenant.',
+    bodyGeneric: '{{amount}}. Voyez ce qui se passe maintenant.',
+  },
+  sale_dispute_won: {
+    title: 'La banque a tranché en votre faveur',
+    body: 'La vente de {{offer}} est de nouveau valable, et les {{amount}} sont à vous.',
+    bodyGeneric: 'La vente est de nouveau valable, et les {{amount}} sont à vous.',
+  },
+  sale_dispute_penalty: {
+    title: 'Pénalité pour une date annulée',
+    body: 'La banque a maintenu la vente de {{offer}}. Comme vous avez annulé la date, la pénalité de 20 %, {{amount}}, a été facturée.',
+    bodyGeneric:
+      'La banque a maintenu la vente. Comme vous avez annulé la date, la pénalité de 20 %, {{amount}}, a été facturée.',
+  },
+  sale_dispute_covered: {
+    title: 'Use Guide a couvert la vente contestée',
+    body: 'Les {{amount}} de {{offer}} restent à vous : l’utilisation était prouvée.',
+    bodyGeneric: 'Les {{amount}} restent à vous : l’utilisation était prouvée.',
+  },
+  sale_dispute_lost: {
+    title: 'Contestation perdue',
+    body: 'Les {{amount}} de {{offer}} sont retournés à l’acheteur. Touchez pour voir la vente.',
+    bodyGeneric: 'Les {{amount}} sont retournés à l’acheteur. Touchez pour voir la vente.',
+  },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
     body: '{{event}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',

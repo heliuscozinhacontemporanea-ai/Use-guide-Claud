@@ -1,6 +1,7 @@
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { ReceivablesApiPort } from '../ports/receivablesApiPort';
 import type { AccountDebtView, PayoutPage } from '../types/receivables';
+import type { BuyerDispute, SellerDispute } from '../types/paymentDispute';
 import type { BuyerRefundRecovery, PixKeyKind } from '../types/refundRecovery';
 import type { BuyerSaleClaim, SaleClaimReason } from '../types/saleClaims';
 
@@ -23,6 +24,15 @@ function postJson(path: string, body: unknown) {
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
     API_OPTIONS
   );
+}
+
+async function listDisputes<T>(role: 'buyer' | 'seller'): Promise<T[]> {
+  const response = await firebaseApiFetch(
+    `/api/payment-disputes/mine?role=${role}`,
+    { method: 'GET' },
+    API_OPTIONS
+  );
+  return (await readJsonOrThrow<{ data: T[] }>(response)).data;
 }
 
 export class ApiReceivablesAdapter implements ReceivablesApiPort {
@@ -98,6 +108,14 @@ export class ApiReceivablesAdapter implements ReceivablesApiPort {
       key
     );
     return (await readJsonOrThrow<{ data: BuyerRefundRecovery }>(response)).data;
+  }
+
+  listBuyerDisputes(): Promise<BuyerDispute[]> {
+    return listDisputes<BuyerDispute>('buyer');
+  }
+
+  listSellerDisputes(): Promise<SellerDispute[]> {
+    return listDisputes<SellerDispute>('seller');
   }
 
   async openSaleClaim(input: {

@@ -292,6 +292,8 @@ export const bookingsFr: BookingsTranslation = {
       'Le signalement est possible 30 min après l’horaire, sans enregistrement fait.',
     NOTHING_TO_ANSWER: 'Il n’y a rien à répondre pour cette réservation.',
     INVALID_ENTRY_PASS: 'Ce QR code n’est pas valable pour ce créneau.',
+    BOOKING_DISPUTED:
+      'Cette réservation a été contestée auprès de la banque. Elle est suspendue jusqu’à la décision.',
     NAME_CHANGE_NOT_ALLOWED:
       'Le nom de cette entrée a déjà été changé ou le délai est passé (jusqu’à 24 h avant).',
     CLAIM_ALREADY_EXISTS: 'Une réclamation existe déjà pour cet achat.',

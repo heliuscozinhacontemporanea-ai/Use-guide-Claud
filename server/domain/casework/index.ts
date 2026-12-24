@@ -3,6 +3,7 @@ export type { ReadyReply } from './i18n/readyReplies';
 export { readyRepliesOf } from './i18n/readyReplies';
 export type { CasePage } from './ports/caseStorePort';
 export { CASE_VIEWS, type CaseDetail, type CaseView } from './services/caseDeskService';
+export type { DisputeCaseStart } from './services/caseDisputeService';
 export type { RefundRefusal } from './services/caseRecoveryService';
 export { type RefundStep, SECOND_PERSON_FROM_MINOR } from './services/caseRefundService';
 export type { AskReturnInput } from './services/caseReturnService';
@@ -19,6 +20,10 @@ export {
   CASE_REOPEN_REASONS,
   type CaseForwardReason,
   type CaseReopenReason,
+  DISPUTE_ACCEPT_REASONS,
+  DISPUTE_CONCLUSIONS,
+  type DisputeAcceptReason,
+  type DisputeConclusion,
   MANUAL_RETURN_REASONS,
   type ManualReturnReason,
   PIX_DECLINE_REASONS,
@@ -82,3 +87,10 @@ export { recordCasePixKeyAskedAgainUseCase } from './usecases/recordCasePixKeyAs
 export { recordCasePixKeyReceivedUseCase } from './usecases/recordCasePixKeyReceivedUseCase';
 export { recordCasePixRequestedUseCase } from './usecases/recordCasePixRequestedUseCase';
 export { recordCaseRefundRetriedUseCase } from './usecases/recordCaseRefundRetriedUseCase';
+export { openDisputeCaseUseCase } from './usecases/openDisputeCaseUseCase';
+export { getPartnerRepliedAtUseCase } from './usecases/getPartnerRepliedAtUseCase';
+export { getHeldDisputeCaseUseCase } from './usecases/getHeldDisputeCaseUseCase';
+export { recordCaseDisputeDefendedUseCase } from './usecases/recordCaseDisputeDefendedUseCase';
+export { recordCaseDisputeAcceptedUseCase } from './usecases/recordCaseDisputeAcceptedUseCase';
+export { recordCaseDisputeReturnedUseCase } from './usecases/recordCaseDisputeReturnedUseCase';
+export { finishDisputeCaseUseCase } from './usecases/finishDisputeCaseUseCase';

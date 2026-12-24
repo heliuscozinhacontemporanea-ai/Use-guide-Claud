@@ -18,7 +18,7 @@ export type {
 } from './services/billingService';
 export type { CreateDebtInput } from './services/debtService';
 export type { EnsurePaymentAccountInput } from './services/paymentAccountService';
-export type { DisputeOutcome, RecordSaleInput, ReleaseSummary } from './services/payoutService';
+export type { RecordSaleInput, ReleaseSummary } from './services/payoutService';
 export type { RefundFailure, RefundRetryResult } from './services/refundRecoveryService';
 export type { OpenSaleClaimInput, SaleClaimDecision } from './services/saleClaimService';
 export { PaymentDomainError } from './errors/paymentDomainError';
@@ -134,3 +134,25 @@ export {
   refundRecoveryId,
   toBuyerRecoveryView,
 } from './utils/refundRecoveryRules';
+export type { DisputeDefense } from './ports/disputeGatewayPort';
+export type {
+  BuyerDisputeView,
+  DisputeMethod,
+  DisputeOutcome,
+  DisputeResult,
+  PaymentDispute,
+  SellerDisputeView,
+} from './types/paymentDispute';
+export { trackDisputeUseCase } from './usecases/trackDisputeUseCase';
+export { attachDisputeCaseUseCase } from './usecases/attachDisputeCaseUseCase';
+export { getDisputeUseCase } from './usecases/getDisputeUseCase';
+export { sendDisputeDefenseUseCase } from './usecases/sendDisputeDefenseUseCase';
+export { acceptDisputeUseCase } from './usecases/acceptDisputeUseCase';
+export { recordDisputeBankDecisionUseCase } from './usecases/recordDisputeBankDecisionUseCase';
+export { settleDisputeUseCase } from './usecases/settleDisputeUseCase';
+export { assertCanConcludeDisputeUseCase } from './usecases/assertCanConcludeDisputeUseCase';
+export { listOpenDisputesOfPaymentUseCase } from './usecases/listOpenDisputesOfPaymentUseCase';
+export { listOverdueDisputeRepliesUseCase } from './usecases/listOverdueDisputeRepliesUseCase';
+export { listBuyerDisputesUseCase } from './usecases/listBuyerDisputesUseCase';
+export { listSellerDisputesUseCase } from './usecases/listSellerDisputesUseCase';
+export { eraseDisputePersonUseCase } from './usecases/eraseDisputePersonUseCase';

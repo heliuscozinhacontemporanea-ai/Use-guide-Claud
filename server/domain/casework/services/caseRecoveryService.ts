@@ -1,5 +1,4 @@
 import type { Locale } from '../../../shared/kernel/locale';
-import { CaseworkError } from '../errors/caseworkError';
 import type { CaseStorePort } from '../ports/caseStorePort';
 import type { CaseAgent } from '../types/caseAgent';
 import type { PixDeclineReason, PixKeyProblem } from '../types/caseReasons';
@@ -12,9 +11,9 @@ import {
   type SupportCase,
 } from '../types/supportCase';
 import { caseEvent } from '../utils/caseEvent';
-import { assertHolds, backToWork, refundRecoveryDueAt } from '../utils/caseRules';
+import { backToWork, refundRecoveryDueAt } from '../utils/caseRules';
+import { assertHoldsLink, finishLinkedCase } from '../utils/linkedCase';
 import { newCase } from '../utils/newCase';
-import { resolvedFields } from './caseDeskService';
 
 export interface RefundRefusal {
   linked: CaseLink;
@@ -166,35 +165,14 @@ export class CaseRecoveryService {
     events: Pick<NewCaseEvent, 'type' | 'params'>[] = []
   ): Promise<SupportCase> {
     const now = this.now();
-    const at = now.toISOString();
     return this.store.update(id, (current) =>
-      current.state === 'resolved'
-        ? null
-        : {
-            next: {
-              ...current,
-              ...resolvedFields(outcome, now),
-              // Quem reabre é outra recusa do banco, não uma pessoa.
-              reopenUntil: null,
-              updatedAt: at,
-            },
-            events: [
-              ...events.map(({ type, params }) => caseEvent(type, at, staffUid, params)),
-              caseEvent('resolved', at, staffUid, { outcome }),
-            ],
-          }
+      finishLinkedCase(current, now, { outcome, staffUid, events })
     );
   }
 
   /** Quem age num caso destes: com ele assumido, e só no assunto certo. */
   async held(agent: CaseAgent, id: string): Promise<{ supportCase: SupportCase; linkId: string }> {
-    const supportCase = await this.store.get(id);
-    if (!supportCase) throw new CaseworkError('CASE_NOT_FOUND', 'Atendimento não encontrado.');
-    assertHolds(supportCase, agent);
-    if (supportCase.linked?.type !== 'refund_recovery') {
-      throw new CaseworkError('CASE_QUEUE_INVALID', 'Este caso não é de reembolso recusado.');
-    }
-    return { supportCase, linkId: supportCase.linked.id };
+    return assertHoldsLink(await this.store.get(id), agent, 'refund_recovery');
   }
 
   /** Sem `agent`, quem move é o sistema. O dinheiro já mudou: aqui não se recusa por posse do caso. */

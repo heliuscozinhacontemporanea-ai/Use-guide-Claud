@@ -346,6 +346,18 @@ export class BookingService {
     return { booking, slotCanceledBy: slot.canceledBy ?? 'admin' };
   }
 
+  /** Contestação perdida: o banco já devolveu tudo. Só encerra a reserva que ainda está em disputa. */
+  async endDisputedBooking(bookingId: string): Promise<void> {
+    const booking = await this.port.getBooking(bookingId);
+    if (booking?.status !== 'disputed') return;
+    await this.port.setBookingStatus({
+      bookingId,
+      to: 'refunded',
+      actorUid: 'system:webhook',
+      reason: 'dispute_lost',
+    });
+  }
+
   async markBookingNoShow(actor: BookingActor, bookingId: string): Promise<Booking> {
     const booking = await this.port.getBooking(bookingId);
     if (!booking || (!actor.admin && booking.sellerPartnerId !== actor.uid)) {

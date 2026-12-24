@@ -11,6 +11,9 @@ export const NOTIFICATION_TYPES = {
   refund_pix_key_again: 'purchases',
   refund_pix_sent: 'purchases',
   refund_accepted: 'purchases',
+  purchase_disputed: 'purchases',
+  purchase_dispute_kept: 'purchases',
+  purchase_dispute_returned: 'purchases',
   ticket_reminder_day: 'tickets',
   ticket_reminder_soon: 'tickets',
   booking_reminder_day: 'bookings',
@@ -43,6 +46,11 @@ export const NOTIFICATION_TYPES = {
   sale_ticket: 'sales',
   sale_booking: 'sales',
   sale_claim_opened: 'operations',
+  sale_disputed: 'operations',
+  sale_dispute_won: 'operations',
+  sale_dispute_penalty: 'operations',
+  sale_dispute_covered: 'operations',
+  sale_dispute_lost: 'operations',
   sale_refunded_app_failure: 'operations',
   courtesy_link_accepted: 'operations',
   promoter_accepted: 'operations',
@@ -93,10 +101,12 @@ export interface NotificationLink {
     | 'partner_slot'
     | 'partner_gate'
     | 'partner_offer_bookings'
+    | 'partner_sale'
     | 'support_case';
   /**
    * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
-   * `partner_offer_bookings`: a oferta; `support_case`: o atendimento.
+   * `partner_offer_bookings`: a oferta; `partner_sale`: `ticket_order:<pedido>` ou `booking:<reserva>`;
+   * `support_case`: o atendimento.
    */
   id?: string;
   /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */

@@ -57,6 +57,14 @@ export function policiesOf(family: CancellationPolicyFamily): string[] {
   return Object.keys(POLICY_TIERS[family]);
 }
 
+/** As faixas da política, da mais cedo para a mais perto do início. */
+export function refundTiersOf(
+  family: CancellationPolicyFamily,
+  policy: string
+): readonly Readonly<RefundTier>[] {
+  return POLICY_TIERS[family][policy] ?? [];
+}
+
 export function isCancellationPolicyAllowed(
   family: CancellationPolicyFamily,
   policy: string

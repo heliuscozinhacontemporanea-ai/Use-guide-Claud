@@ -181,6 +181,14 @@ describe('erros do servidor', () => {
     'RECOVERY_SAME_PERSON',
     'RECOVERY_CODE_USED',
   ];
+  // Da compra contestada no banco (D56).
+  const disputeCodes = [
+    'DISPUTE_NOT_FOUND',
+    'DISPUTE_WRONG_STEP',
+    'DISPUTE_DEFENSE_CLOSED',
+    'DISPUTE_WAITS_PARTNER',
+    'DISPUTE_ABOVE_LIMIT',
+  ];
   const httpCodes = [
     'VALIDATION_ERROR',
     'UNAUTHENTICATED',
@@ -198,6 +206,7 @@ describe('erros do servidor', () => {
       ...Object.keys(staffCodes),
       ...Object.keys(caseworkCodes),
       ...recoveryCodes,
+      ...disputeCodes,
       ...httpCodes,
     ]) {
       expect(consolePtBR.errors[code], code).toBeTruthy();

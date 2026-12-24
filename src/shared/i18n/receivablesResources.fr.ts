@@ -33,7 +33,7 @@ export const receivablesFr: ReceivablesTranslation = {
     status: {
       pending: 'En attente de déblocage',
       claim: 'Retenu : réclamation en cours',
-      dispute: 'Retenu : contestation de carte',
+      dispute: 'Retenu : contestée auprès de la banque',
       service_proof: 'Retenu : en attente de l’enregistrement ou de la confirmation de l’acheteur',
       refund: 'Retenu : remboursement de l’acheteur en cours',
       released: 'Versé',

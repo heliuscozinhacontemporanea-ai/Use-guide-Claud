@@ -6,11 +6,8 @@ import {
 } from '../../domain/payment';
 import { activatePaidPlanApplicationUseCase } from './activatePaidPlanApplicationUseCase';
 import { reconcileBookingWebhookApplicationUseCase } from './bookings/reconcileBookingWebhookApplicationUseCase';
-import { closeDisputeApplicationUseCase } from './payouts/closeDisputeApplicationUseCase';
-import {
-  openDisputeApplicationUseCase,
-  reapplyOpenDisputeApplicationUseCase,
-} from './payouts/openDisputeApplicationUseCase';
+import { reapplyOpenDisputeApplicationUseCase } from './disputes/reapplyOpenDisputeApplicationUseCase';
+import { reconcileDisputeApplicationUseCase } from './disputes/reconcileDisputeApplicationUseCase';
 import { reconcileClaimRefundApplicationUseCase } from './payouts/reconcileClaimRefundApplicationUseCase';
 import { REFUND_WEBHOOK_EVENTS } from './purchases/paymentIntentFacts';
 import {
@@ -19,19 +16,22 @@ import {
 } from './reconcilePlanSubscriptionWebhookApplicationUseCase';
 import { reconcileTicketOrderWebhookApplicationUseCase } from './reconcileTicketOrderWebhookApplicationUseCase';
 
+// `updated`: muda o prazo do banco, ou a consulta vira contestação com a retirada do dinheiro.
+const DISPUTE_WEBHOOK_EVENTS: ReadonlySet<string> = new Set([
+  'charge.dispute.created',
+  'charge.dispute.updated',
+  'charge.dispute.closed',
+]);
+
 /** Porta de entrada dos eventos do Stripe: cada produto trata os seus, e o resto fica aqui. */
 export async function reconcileStripeWebhookEventApplicationUseCase(
   event: VerifiedWebhookEvent
 ): Promise<{ processed: boolean; eventType: string }> {
   const obj = event.dataObject || {};
 
-  if (event.type === 'charge.dispute.created') {
-    if (obj.payment_intent) await openDisputeApplicationUseCase(String(obj.payment_intent));
-    return { processed: true, eventType: event.type };
-  }
-  if (event.type === 'charge.dispute.closed') {
-    if (obj.payment_intent) {
-      await closeDisputeApplicationUseCase(String(obj.payment_intent), String(obj.status || ''));
+  if (DISPUTE_WEBHOOK_EVENTS.has(event.type)) {
+    if (obj.id && obj.payment_intent) {
+      await reconcileDisputeApplicationUseCase(String(obj.id), String(obj.payment_intent));
     }
     return { processed: true, eventType: event.type };
   }

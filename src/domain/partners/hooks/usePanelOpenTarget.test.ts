@@ -18,6 +18,7 @@ function setup(initial: { target: PanelOpenTarget | null; ready: boolean; hasAge
     openAgenda: vi.fn(),
     openItem: vi.fn(),
     openOfferBookings: vi.fn(),
+    openSale: vi.fn(),
   };
   const hook = renderHook(
     (props: { target: PanelOpenTarget | null; ready: boolean; hasAgenda?: boolean }) =>
@@ -63,6 +64,15 @@ describe('destino do aviso no painel (D41)', () => {
     });
     expect(noAgenda.actions.openAgenda).not.toHaveBeenCalled();
     await waitFor(() => expect(noAgenda.actions.openItem).toHaveBeenCalledWith(SESSION, false));
+  });
+
+  it('venda contestada abre a folha dela, sem passar pela Agenda (D56)', () => {
+    const sale = { referenceType: 'ticket_order', referenceId: 'ord-1' } as const;
+    const { actions } = setup({ target: { sale }, ready: true });
+    expect(actions.openSale).toHaveBeenCalledWith(sale);
+    expect(actions.onDone).toHaveBeenCalledTimes(1);
+    expect(actions.openAgenda).not.toHaveBeenCalled();
+    expect(m.find).not.toHaveBeenCalled();
   });
 
   it('o mesmo aviso tocado de novo volta a abrir; item que sumiu deixa o dia aberto', async () => {

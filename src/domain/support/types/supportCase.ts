@@ -8,7 +8,7 @@ export const SUPPORT_TOPICS = [
   'payout',
   'other',
 ] as const;
-/** Os assuntos que a pessoa escolhe; `app_failure` é aberto só pela equipe. */
+/** Os assuntos que a pessoa escolhe; `app_failure` só a equipe abre, e `dispute`, só o sistema (D56). */
 export type SupportTopic = (typeof SUPPORT_TOPICS)[number];
 
 /** A compra sobre a qual a pessoa pede ajuda (D54): ela já vai junto, sem digitar número. */
@@ -52,7 +52,7 @@ export interface SupportCase {
   id: string;
   /** Protocolo `AT-` (§9.6). */
   code: string;
-  topic: SupportTopic | 'app_failure';
+  topic: SupportTopic | 'app_failure' | 'dispute';
   /** `receiver`: recebeu um ingresso que quem comprou pediu de volta. */
   role: 'requester' | 'receiver';
   progress: 'received' | 'answered' | 'resolved';

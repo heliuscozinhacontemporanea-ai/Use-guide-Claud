@@ -166,6 +166,8 @@ describe('atendimento no app (D54)', () => {
     for (const body of [
       { ...MISSING, uid: 'outra' },
       { ...PURCHASE, topic: 'app_failure' },
+      { ...PURCHASE, topic: 'refund_rejected' },
+      { ...PURCHASE, topic: 'dispute' },
       { ...MISSING, id: 'a/b' },
     ]) {
       const answer = await call('buyer', 'POST', '/diagnoses', body);

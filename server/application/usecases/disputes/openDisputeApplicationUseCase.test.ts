@@ -18,10 +18,7 @@ import {
   updatePaymentTransactionStatusUseCase,
 } from '../../../domain/payment';
 import { markTicketOrderDisputedUseCase } from '../../../domain/ticketing';
-import {
-  openDisputeApplicationUseCase,
-  reapplyOpenDisputeApplicationUseCase,
-} from './openDisputeApplicationUseCase';
+import { openDisputeApplicationUseCase } from './openDisputeApplicationUseCase';
 
 const reference = (referenceType: string, status = 'succeeded') =>
   vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
@@ -55,18 +52,5 @@ describe('contestação aberta', () => {
     await expect(openDisputeApplicationUseCase('pi_1')).resolves.toBeUndefined();
     vi.mocked(markBookingDisputedUseCase).mockRejectedValueOnce(new Error('banco fora'));
     await expect(openDisputeApplicationUseCase('pi_1')).rejects.toThrow('banco fora');
-  });
-
-  it('contestação que chegou antes do pagamento é aplicada de novo depois de confirmar', async () => {
-    reference('ticket_order', 'disputed');
-    await reapplyOpenDisputeApplicationUseCase('pi_1');
-    expect(holdPayoutForDisputeUseCase).toHaveBeenCalledWith('pi_1');
-    expect(markTicketOrderDisputedUseCase).toHaveBeenCalledWith('ref_1');
-  });
-
-  it('pagamento sem contestação não muda nada', async () => {
-    reference('ticket_order');
-    await reapplyOpenDisputeApplicationUseCase('pi_1');
-    expect(holdPayoutForDisputeUseCase).not.toHaveBeenCalled();
   });
 });

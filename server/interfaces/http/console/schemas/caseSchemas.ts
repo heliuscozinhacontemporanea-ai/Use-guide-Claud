@@ -10,6 +10,8 @@ import {
   CASE_REOPEN_REASONS,
   CASE_TOPICS,
   CASE_VIEWS,
+  DISPUTE_ACCEPT_REASONS,
+  DISPUTE_CONCLUSIONS,
   MANUAL_RETURN_REASONS,
   PIX_DECLINE_REASONS,
   PIX_KEY_PROBLEMS,
@@ -34,7 +36,7 @@ export const recordOpeningSchema = z
 export const caseContactSchema = z
   .object({
     ...purchase,
-    topic: z.enum(CASE_TOPICS).exclude(['app_failure', 'payout', 'refund_rejected']),
+    topic: z.enum(CASE_TOPICS).exclude(['app_failure', 'payout', 'refund_rejected', 'dispute']),
     channel: z.enum(CASE_CONTACT_CHANNELS),
     note: requiredNote,
   })
@@ -89,5 +91,16 @@ export const casePixPaidSchema = z
   .strict();
 
 export const casePixKeyProblemSchema = z.object({ reason: z.enum(PIX_KEY_PROBLEMS) }).strict();
+
+/** O que vai ao banco além do que o sistema juntou; a tela avisa para não pôr dado pessoal. */
+export const caseDisputeDefenseSchema = z.object({ addition: note }).strict();
+
+export const caseDisputeAcceptSchema = z
+  .object({ reason: z.enum(DISPUTE_ACCEPT_REASONS), note })
+  .strict();
+
+export const caseDisputeConclusionSchema = z
+  .object({ reason: z.enum(DISPUTE_CONCLUSIONS), note })
+  .strict();
 
 export const caseIncidentSchema = z.object({ note: requiredNote }).strict();

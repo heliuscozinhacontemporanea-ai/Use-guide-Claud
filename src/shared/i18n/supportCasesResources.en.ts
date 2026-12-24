@@ -19,6 +19,7 @@ export const supportCasesEn: SupportCasesTranslation = {
     payout: 'Payout has not arrived',
     other: 'Something else',
     app_failure: 'App failure',
+    dispute: 'Sale disputed at the bank',
   },
   choose: { title: 'Which ticket is not showing?', another: 'Choose another ticket' },
   searching: 'Looking for the cause…',
@@ -45,6 +46,9 @@ export const supportCasesEn: SupportCasesTranslation = {
     team: 'Use Guide',
     teamPerson: '{{name}}, from Use Guide',
     received: 'We got your request. The reply arrives here, with a notification in the app.',
+    disputeStart:
+      'The buyer disputed this sale with the bank. Tell us what happened: whether they used it, when and who served them.',
+    disputeReceived: 'We got what you told us. The result comes with a notification in the app.',
     field: 'Write a message',
     send: 'Send message',
     reopens: 'Resolved. If you write here by {{date}}, the request reopens.',
@@ -144,7 +148,7 @@ export const supportCasesEn: SupportCasesTranslation = {
       text: 'The payout of {{amount}} waits for the decision, within 5 days.',
     },
     payout_dispute: {
-      title: 'The buyer disputed the card charge',
+      title: 'The buyer disputed it with the bank',
       text: 'The payout of {{amount}} depends on the bank. If the entry was recorded in the app, Use Guide disputes it and covers the loss.',
     },
     payout_proof: {

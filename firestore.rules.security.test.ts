@@ -533,6 +533,17 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    it('contestação no banco (D56): paymentDisputes negado até para as pessoas da venda e admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const buyerDb = testEnv.authenticatedContext('buyer-1').firestore();
+      const sellerDb = testEnv.authenticatedContext('partner-1').firestore();
+      const path = 'paymentDisputes/dp_1';
+      for (const db of [adminDb, buyerDb, sellerDb]) {
+        await assertFails(getDoc(doc(db, path)));
+        await assertFails(setDoc(doc(db, path), { buyerUid: 'buyer-1', sellerUid: 'partner-1' }));
+      }
+    });
+
     it('denúncia de resposta (D19): reviewReports negado até para o autor e admin', async () => {
       const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
       const authorDb = testEnv.authenticatedContext('user-1').firestore();

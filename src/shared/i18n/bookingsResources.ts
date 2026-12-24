@@ -264,6 +264,7 @@ export interface BookingsTranslation {
     ABSENCE_REPORT_NOT_ALLOWED: string;
     NOTHING_TO_ANSWER: string;
     INVALID_ENTRY_PASS: string;
+    BOOKING_DISPUTED: string;
     NAME_CHANGE_NOT_ALLOWED: string;
     CLAIM_ALREADY_EXISTS: string;
     CONTACT_UNAVAILABLE: string;
@@ -567,6 +568,7 @@ export const bookingsPtBR: BookingsTranslation = {
       'Só é possível relatar 30 min depois do horário, se o check-in não foi feito.',
     NOTHING_TO_ANSWER: 'Não há nada para responder nesta reserva.',
     INVALID_ENTRY_PASS: 'QR Code inválido para este horário.',
+    BOOKING_DISPUTED: 'Esta reserva foi contestada no banco e fica suspensa até a decisão.',
     NAME_CHANGE_NOT_ALLOWED:
       'O nome desta entrada já foi trocado ou a troca fechou (até 24 h antes).',
     CLAIM_ALREADY_EXISTS: 'Já existe uma reclamação para esta compra.',

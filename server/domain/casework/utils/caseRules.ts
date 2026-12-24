@@ -21,7 +21,10 @@ export function firstReplyDueAt(now: Date, startsAt: string | null): string {
   return new Date(start > now.getTime() ? Math.min(limit, start) : limit).toISOString();
 }
 
-/** Reembolso que voltou: 2 dias úteis, o prazo que o comprador vê ao informar a chave Pix (D56). */
+/**
+ * Dinheiro parado à espera da equipe: 2 dias úteis, o prazo que o comprador vê ao informar a chave Pix
+ * (D56).
+ */
 export function refundRecoveryDueAt(now: Date): string {
   return addBusinessDays(now, REFUND_RECOVERY_BUSINESS_DAYS).toISOString();
 }

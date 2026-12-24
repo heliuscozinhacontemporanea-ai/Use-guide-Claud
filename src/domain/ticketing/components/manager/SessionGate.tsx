@@ -42,14 +42,17 @@ export function SessionGateScreen({
   const { t } = useTranslation();
   const toOutcome = (result: Awaited<ReturnType<typeof gate.evaluate>>): GateOutcome => ({
     tone: result.tone,
-    headline: t(
-      result.tone === 'success'
-        ? 'gateMode.allowed'
-        : result.tone === 'warn'
-          ? 'gateMode.attention'
-          : 'gateMode.denied'
-    ),
+    headline:
+      result.hold?.headline ??
+      t(
+        result.tone === 'success'
+          ? 'gateMode.allowed'
+          : result.tone === 'warn'
+            ? 'gateMode.attention'
+            : 'gateMode.denied'
+      ),
     detail: result.detail ?? result.message,
+    hint: result.hold?.hint,
   });
   return (
     <GateModeScreen

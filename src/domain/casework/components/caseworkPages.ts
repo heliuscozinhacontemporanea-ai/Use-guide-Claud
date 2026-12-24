@@ -15,7 +15,11 @@ export type CaseDecisionView =
   | 'decidePix'
   | 'declinePix'
   | 'payPix'
-  | 'pixKeyProblem';
+  | 'pixKeyProblem'
+  // Compra contestada no banco (D56).
+  | 'defendDispute'
+  | 'acceptDispute'
+  | 'concludeDispute';
 
 export type CaseworkPage =
   | { view: 'case'; id: string }

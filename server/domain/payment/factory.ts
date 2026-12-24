@@ -1,6 +1,7 @@
 import { fieldEncryption } from '../../infrastructure/crypto/fieldEncryptionFactory';
 import { FirebaseAdminTransactionAdapter } from './adapters/firebaseAdminTransactionAdapter';
 import { FirestoreAccountDebtAdapter } from './adapters/firestoreAccountDebtAdapter';
+import { FirestoreDisputeAdapter } from './adapters/firestoreDisputeAdapter';
 import { FirestorePaymentAccountAdapter } from './adapters/firestorePaymentAccountAdapter';
 import { FirestorePayoutEntryAdapter } from './adapters/firestorePayoutEntryAdapter';
 import { FirestorePlanNumberAdapter } from './adapters/firestorePlanNumberAdapter';
@@ -9,6 +10,7 @@ import { FirestoreRefundRecoveryAdapter } from './adapters/firestoreRefundRecove
 import { FirestoreSaleClaimAdapter } from './adapters/firestoreSaleClaimAdapter';
 import { StripeBillingGatewayAdapter } from './adapters/stripeBillingGatewayAdapter';
 import { StripeConnectMarketplaceAdapter } from './adapters/stripeConnectMarketplaceAdapter';
+import { StripeDisputeGatewayAdapter } from './adapters/stripeDisputeGatewayAdapter';
 import { StripePaymentGatewayAdapter } from './adapters/stripePaymentGatewayAdapter';
 import { StripePayoutTransferAdapter } from './adapters/stripePayoutTransferAdapter';
 import type { MarketplaceAccountPort } from './ports/marketplaceAccountPort';
@@ -17,6 +19,7 @@ import type { TransactionRepositoryPort } from './ports/transactionRepositoryPor
 import { BillingService } from './services/billingService';
 import { CheckoutService } from './services/checkoutService';
 import { DebtService } from './services/debtService';
+import { DisputeService } from './services/disputeService';
 import { PaymentAccountService } from './services/paymentAccountService';
 import { PayoutService } from './services/payoutService';
 import { RefundPixPaymentService } from './services/refundPixPaymentService';
@@ -81,6 +84,11 @@ export const refundPixPaymentService = new RefundPixPaymentService(
   refundRecoveryRepository,
   refundRecoveryInspector,
   fieldEncryption
+);
+
+export const disputeService = new DisputeService(
+  new FirestoreDisputeAdapter(),
+  new StripeDisputeGatewayAdapter()
 );
 
 export const checkoutService = new CheckoutService(stripePaymentService, transactionRepository);

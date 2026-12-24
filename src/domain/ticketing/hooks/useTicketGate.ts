@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import type { GateCheckInResult } from '../types/ticketing';
 import { verifyAndConsumeOfflineQrToken } from '../utils/offlineTicketVerifier';
 import { ticketErrorText } from '../utils/ticketErrorText';
@@ -9,6 +10,8 @@ export interface GateResult {
   message: string;
   /** Nome e tipo do ingresso, em destaque na tela verde do modo portaria. */
   detail?: string;
+  /** Compra contestada no banco: a tela diz "Não liberar" e o que a pessoa pode fazer. */
+  hold?: { headline: string; hint: string };
 }
 
 type GateInput = { qrToken: string } | { code: string };
@@ -73,6 +76,9 @@ export function useTicketGate({
         return {
           tone: 'danger',
           message: ticketErrorText(error, t('ticketGate.failed'), i18n.language),
+          ...(stableErrorCode(error) === 'TICKET_DISPUTED'
+            ? { hold: { headline: t('gateMode.hold'), hint: t('gateMode.disputedTicketHint') } }
+            : {}),
         };
       }
     },

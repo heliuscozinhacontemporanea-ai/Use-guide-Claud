@@ -1,4 +1,4 @@
-import { BookingDomainError } from '../errors/bookingDomainError';
+import { BookingDomainError, bookingDisputedError } from '../errors/bookingDomainError';
 import type { BookingsPort, FleetDayChange, PageRequest } from '../ports/bookingsPort';
 import {
   type AvailabilitySlot,
@@ -311,6 +311,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
     const added = newCheckIns(booking, checkIns);
     if (added.length === 0) return booking;
+    if (booking.status === 'disputed') throw bookingDisputedError();
     if (booking.status !== 'confirmed' && booking.status !== 'completed') {
       throw new BookingDomainError('INVALID_TRANSITION', 'Esta reserva não aceita check-in.');
     }

@@ -57,6 +57,7 @@ export class FirestoreTicketingAdapter implements TicketingPort {
   readonly transitionOrderStatus = this.orderQuery.transitionOrderStatus.bind(this.orderQuery);
   readonly markOrderDisputed = this.orderDispute.markOrderDisputed.bind(this.orderDispute);
   readonly restoreDisputedOrder = this.orderDispute.restoreDisputedOrder.bind(this.orderDispute);
+  readonly endDisputedOrder = this.orderDispute.endDisputedOrder.bind(this.orderDispute);
   readonly getTicketById = this.ticket.getTicketById.bind(this.ticket);
   readonly getTicketByQrTokenHash = this.ticket.getTicketByQrTokenHash.bind(this.ticket);
   readonly listTicketsByOrderId = this.ticket.listTicketsByOrderId.bind(this.ticket);

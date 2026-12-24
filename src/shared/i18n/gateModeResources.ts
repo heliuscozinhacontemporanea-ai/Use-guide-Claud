@@ -21,6 +21,9 @@ export interface GateModeTranslation {
   failed: string;
   allowed: string;
   denied: string;
+  hold: string;
+  disputedTicketHint: string;
+  disputedBookingHint: string;
   attention: string;
 }
 
@@ -46,5 +49,9 @@ export const gateModePtBR: GateModeTranslation = {
   failed: 'Não foi possível validar. Tente de novo.',
   allowed: 'Entrada liberada',
   denied: 'Entrada recusada',
+  hold: 'Não liberar',
+  disputedTicketHint:
+    'Quem quiser entrar pode comprar outro ingresso ou falar com o Use Guide pelo app.',
+  disputedBookingHint: 'Quem quiser ir pode fazer outra reserva ou falar com o Use Guide pelo app.',
   attention: 'Atenção',
 };

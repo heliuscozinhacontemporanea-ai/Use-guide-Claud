@@ -301,6 +301,11 @@ export class TicketOrderService {
     return this.port.restoreDisputedOrder(orderId);
   }
 
+  /** Contestação perdida: a compra acabou, com o dinheiro devolvido pelo banco. Repetir não muda nada. */
+  endDisputedOrder(orderId: string): Promise<TicketOrder> {
+    return this.port.endDisputedOrder(orderId);
+  }
+
   async expireTicketOrder(
     orderId: string,
     actor?: TicketingActorContext

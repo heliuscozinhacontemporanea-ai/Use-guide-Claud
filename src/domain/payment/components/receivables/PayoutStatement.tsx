@@ -5,15 +5,18 @@ import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/Lis
 import { BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
 import { usePartnerPayouts } from '../../hooks/usePartnerPayouts';
 import type { PartnerPaymentAccount } from '../../types/payment';
+import type { SaleRef } from '../../types/paymentDispute';
 import type { PayoutEntryView } from '../../types/receivables';
 import { PayoutEntryRow } from './PayoutEntryRow';
 
 export function PayoutStatement({
   accounts,
   renderHelp,
+  onOpenDispute,
 }: {
   accounts: PartnerPaymentAccount[];
   renderHelp?: (entry: PayoutEntryView) => ReactNode;
+  onOpenDispute?: (sale: SaleRef) => void;
 }) {
   const { t } = useTranslation();
   const filterId = useId();
@@ -60,7 +63,12 @@ export function PayoutStatement({
         <>
           <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {entries.map((entry) => (
-              <PayoutEntryRow key={entry.id} entry={entry} help={renderHelp?.(entry)} />
+              <PayoutEntryRow
+                key={entry.id}
+                entry={entry}
+                help={renderHelp?.(entry)}
+                onOpenDispute={onOpenDispute}
+              />
             ))}
           </ul>
           {hasMore && (

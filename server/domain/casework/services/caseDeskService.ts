@@ -182,6 +182,10 @@ export class CaseDeskService {
         throw new CaseworkError('RETURN_NOT_ASKED', 'Ninguém recebeu pedido de devolução.');
       }
       const resolving = input.after === 'resolve' && input.thread === 'requester';
+      // Caso aberto pelo sistema só termina com a decisão do dinheiro.
+      if (resolving && current.linked) {
+        throw new CaseworkError('CASE_QUEUE_INVALID', 'Este caso termina com a decisão, não aqui.');
+      }
       return {
         next: {
           ...current,

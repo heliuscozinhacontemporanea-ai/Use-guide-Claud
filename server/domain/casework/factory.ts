@@ -1,6 +1,7 @@
 import { FirestoreCaseStore } from './adapters/firestoreCaseStore';
 import type { CaseStorePort } from './ports/caseStorePort';
 import { CaseDeskService } from './services/caseDeskService';
+import { CaseDisputeService } from './services/caseDisputeService';
 import { CaseRecoveryService } from './services/caseRecoveryService';
 import { CaseRefundService } from './services/caseRefundService';
 import { CaseReturnService } from './services/caseReturnService';
@@ -12,6 +13,7 @@ let desk: CaseDeskService | null = null;
 let returns: CaseReturnService | null = null;
 let refunds: CaseRefundService | null = null;
 let recoveries: CaseRecoveryService | null = null;
+let disputes: CaseDisputeService | null = null;
 
 /** Composição interna (lazy): nada abre conexão na importação (§2.2). */
 function caseStore(): CaseStorePort {
@@ -42,4 +44,9 @@ export function getCaseRefundService(): CaseRefundService {
 export function getCaseRecoveryService(): CaseRecoveryService {
   recoveries ??= new CaseRecoveryService(caseStore());
   return recoveries;
+}
+
+export function getCaseDisputeService(): CaseDisputeService {
+  disputes ??= new CaseDisputeService(caseStore());
+  return disputes;
 }

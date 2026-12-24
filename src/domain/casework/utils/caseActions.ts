@@ -16,6 +16,10 @@ export interface CaseActions {
   requestPix: boolean;
   decidePix: boolean;
   payPix: boolean;
+  /** Compra contestada no banco (D56). */
+  defendDispute: boolean;
+  acceptDispute: boolean;
+  concludeDispute: boolean;
 }
 
 const RETRYABLE: ReadonlySet<string> = new Set(['retry', 'awaiting_key', 'key_received']);
@@ -30,8 +34,17 @@ export function caseActionsOf(
   const can = (permission: string) => mine && permissions.has(permission);
   const incident = supportCase.topic === 'app_failure';
   const recovery = supportCase.refundRecovery;
-  /** Nestes dois não há pedido de ajuda: quem abre é a equipe ou o sistema. */
+  const dispute = supportCase.dispute;
+  /** Nestes dois não há com quem falar: quem abre é a equipe ou o sistema. */
   const internal = incident || supportCase.topic === 'refund_rejected';
+  /** Só o pedido de ajuda de alguém pode terminar em devolução do ingresso ou do valor. */
+  const helpRequest = !internal && !dispute;
+  const defensible =
+    dispute?.status === 'open' &&
+    !dispute.defense &&
+    !dispute.accepted &&
+    dispute.responseDueAt !== null &&
+    dispute.responseDueAt > now.toISOString();
   // Sem resposta do Stripe a tela não trava: o servidor confere antes de mexer no dinheiro.
   const undisputed = recovery?.checks?.notDisputed ?? true;
   const payable =
@@ -54,18 +67,21 @@ export function caseActionsOf(
     release: mine,
     askReturn:
       can('case.requestInfo') &&
-      !internal &&
+      helpRequest &&
       !asking &&
       request?.status !== 'expired' &&
       (purchase?.transferred.length ?? 0) > 0,
     manualReturn:
       can('ticket.returnManually') &&
       (request?.status === 'answered' || request?.status === 'expired'),
-    incident: can('case.decide') && !internal && supportCase.incidentId === null,
-    refund: can('refund.decide') && !internal && (purchase?.totalMinor ?? 0) > 0,
+    incident: can('case.decide') && helpRequest && supportCase.incidentId === null,
+    refund: can('refund.decide') && helpRequest && (purchase?.totalMinor ?? 0) > 0,
     retryRefund: can('refund.retry') && undisputed && RETRYABLE.has(recovery?.status ?? ''),
     requestPix: can('refund.retry') && payable && recovery?.status === 'key_received',
     decidePix: can('money.approve') && recovery?.status === 'approval_pending',
     payPix: can('refund.retry') && recovery?.status === 'approved',
+    defendDispute: can('dispute.evidence') && defensible,
+    acceptDispute: can('dispute.evidence') && defensible && !dispute.inquiry,
+    concludeDispute: mine && dispute?.status === 'deciding' && dispute.coverLimitMinor !== 0,
   };
 }
