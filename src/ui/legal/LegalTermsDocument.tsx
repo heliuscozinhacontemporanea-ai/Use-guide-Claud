@@ -1,9 +1,11 @@
 import { PLATFORM_TIME_ZONE } from '../../shared/utils/timeZones';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { COMPANY } from '../../shared/constants/company';
 import { BUYER_TERMS_VERSION } from '../../shared/constants/legalTerms';
 import { type CancellationPolicyFamily, policiesOf } from '../../shared/utils/cancellationPolicy';
 import { formatMoneyMinor } from '../../shared/utils/money';
+import { CompanyIdentityList } from './CompanyIdentity';
 
 export type LegalSectionKey = 'use' | 'purchases' | 'partner' | 'privacy';
 
@@ -54,10 +56,10 @@ export function LegalTermsDocument({
   }).format(new Date(`${version}T12:00:00-03:00`));
 
   return (
-    <article className="space-y-6 text-sm text-ink/80 leading-relaxed">
+    <article className="space-y-6 text-control text-ink leading-relaxed">
       <header className="space-y-1">
-        <p className="text-xs text-ink/70">{t('legal.version', { date })}</p>
-        <p className="text-xs text-ink/70">{t('legal.prevailing')}</p>
+        <p className="text-meta text-ink-muted">{t('legal.version', { date })}</p>
+        <p className="text-meta text-ink-muted">{t('legal.prevailing')}</p>
       </header>
       {sections.map((key) => (
         <section
@@ -69,7 +71,7 @@ export function LegalTermsDocument({
         >
           <h3
             id={`legal-${key}-title`}
-            className={showSectionTitles ? 'text-base font-bold text-ink' : 'sr-only'}
+            className={showSectionTitles ? 'text-title font-semibold text-ink' : 'sr-only'}
           >
             {t(`legal.${key}.title`)}
           </h3>
@@ -88,12 +90,20 @@ export function LegalTermsDocument({
           {paragraphs(key).map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {key === 'use' && COMPANY && (
+            <div className="space-y-2 pt-1">
+              <h4 className="text-body font-semibold text-ink">{t('legal.company.title')}</h4>
+              <CompanyIdentityList company={COMPANY} />
+            </div>
+          )}
           {key === 'purchases' && (
             <div className="space-y-3 pt-1">
-              <h4 className="text-sm font-bold text-ink">{t('legal.purchases.policiesTitle')}</h4>
+              <h4 className="text-body font-semibold text-ink">
+                {t('legal.purchases.policiesTitle')}
+              </h4>
               {FAMILIES.map((family) => (
                 <div key={family} className="space-y-1">
-                  <p className="text-xs font-semibold text-ink">
+                  <p className="font-semibold text-ink">
                     {t(`legal.purchases.families.${family}`)}
                   </p>
                   <ul className="list-disc pl-5 space-y-0.5">

@@ -89,6 +89,15 @@ export const legalEn: LegalTranslation = {
     accepted: 'Partner terms accepted on {{date}}.',
     error: 'Could not record your acceptance. Try again.',
   },
+  company: {
+    title: 'Who runs the app',
+    legalName: 'Company name',
+    cnpj: 'CNPJ (company ID)',
+    address: 'Address',
+    support: 'Support',
+    missing: 'to be provided',
+    cnpjLine: 'CNPJ {{number}}',
+  },
   about: {
     title: 'About the app',
     back: 'Back',

@@ -28,6 +28,8 @@ describe('AboutView', () => {
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Termos do parceiro' }));
     expect(handlers.onPartner).toHaveBeenCalled();
+    const company = screen.getByLabelText('Quem responde pelo app');
+    expect(company).toHaveTextContent('ajuda@useguide.com.br');
     expect(
       screen.getByText(`© ${new Date().getFullYear()} Use Guide. Todos os direitos reservados.`)
     ).toBeTruthy();

@@ -27,6 +27,15 @@ export interface LegalTranslation {
     accepted: string;
     error: string;
   };
+  company: {
+    title: string;
+    legalName: string;
+    cnpj: string;
+    address: string;
+    support: string;
+    missing: string;
+    cnpjLine: string;
+  };
   about: { title: string; back: string; general: string; licenses: string; terms: string };
 }
 
@@ -118,6 +127,15 @@ export const legalPtBR: LegalTranslation = {
     button: 'Aceitar termos',
     accepted: 'Termos do parceiro aceitos em {{date}}.',
     error: 'Não foi possível registrar o aceite. Tente de novo.',
+  },
+  company: {
+    title: 'Quem responde pelo app',
+    legalName: 'Razão social',
+    cnpj: 'CNPJ',
+    address: 'Endereço',
+    support: 'Atendimento',
+    missing: 'a informar',
+    cnpjLine: 'CNPJ {{number}}',
   },
   about: {
     title: 'Sobre o app',

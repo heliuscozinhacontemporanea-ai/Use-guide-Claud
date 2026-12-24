@@ -89,6 +89,15 @@ export const legalFr: LegalTranslation = {
     accepted: 'Conditions du partenaire acceptées le {{date}}.',
     error: 'Impossible d’enregistrer votre acceptation. Réessayez.',
   },
+  company: {
+    title: 'Responsable de l’application',
+    legalName: 'Raison sociale',
+    cnpj: 'CNPJ (n° d’entreprise)',
+    address: 'Adresse',
+    support: 'Assistance',
+    missing: 'à préciser',
+    cnpjLine: 'CNPJ {{number}}',
+  },
   about: {
     title: 'À propos',
     back: 'Retour',
