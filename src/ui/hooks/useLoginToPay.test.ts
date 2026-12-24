@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useUIStore } from '../../shared/stores/useUIStore';
+import { keepChoice } from '../../shared/utils/keptChoice';
 import { useLoginToPay } from './useLoginToPay';
 
 const CHOICE = { kind: 'booking' as const, title: 'Passeio', details: '' };
@@ -62,6 +63,19 @@ describe('useLoginToPay', () => {
     hook.rerender({ isAuthenticated: true });
     act(() => vi.advanceTimersByTime(2_000));
     expect(resume).not.toHaveBeenCalled();
+  });
+
+  it('escolha guardada: com a pessoa dentro, volta uma vez e sai do aparelho (D56)', () => {
+    keepChoice('oferta-1', { people: 3 });
+    const hook = mount();
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(resume).not.toHaveBeenCalled();
+    hook.rerender({ isAuthenticated: true });
+    act(() => vi.advanceTimersByTime(2_000));
+    ask(hook);
+    close();
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(resume.mock.calls).toEqual([['restore'], ['pay']]);
   });
 
   it('app recarregado no meio: a escolha volta, por 30 minutos', () => {

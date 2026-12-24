@@ -265,6 +265,18 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     title: 'Reserva confirmada',
     body: '{{offer}}, {{date}}. O código de segurança aparece no dia.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Seu ingresso espera até {{until}}',
+    title_other: 'Seus ingressos esperam até {{until}}',
+    body_one: '{{event}} · {{count}} ingresso. Toque para terminar o pagamento.',
+    body_other: '{{event}} · {{count}} ingressos. Toque para terminar o pagamento.',
+    bodyGeneric: 'Toque para terminar o pagamento.',
+  },
+  purchase_waiting_booking: {
+    title: 'Sua reserva espera até {{until}}',
+    body: '{{offer}}. Toque para terminar o pagamento.',
+    bodyGeneric: 'Toque para terminar o pagamento.',
+  },
   purchase_expired: {
     title: 'Compra não concluída',
     body: 'O pagamento de {{offer}} não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
@@ -636,6 +648,18 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   purchase_booking_paid: {
     title: 'Booking confirmed',
     body: '{{offer}}, {{date}}. The security code appears on the day.',
+  },
+  purchase_waiting_tickets: {
+    title_one: 'Your ticket is held until {{until}}',
+    title_other: 'Your tickets are held until {{until}}',
+    body_one: '{{event}} · {{count}} ticket. Tap to finish paying.',
+    body_other: '{{event}} · {{count}} tickets. Tap to finish paying.',
+    bodyGeneric: 'Tap to finish paying.',
+  },
+  purchase_waiting_booking: {
+    title: 'Your booking is held until {{until}}',
+    body: '{{offer}}. Tap to finish paying.',
+    bodyGeneric: 'Tap to finish paying.',
   },
   purchase_expired: {
     title: 'Purchase not completed',
@@ -1016,6 +1040,18 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   purchase_booking_paid: {
     title: 'Réservation confirmée',
     body: '{{offer}}, {{date}}. Le code de sécurité apparaît le jour même.',
+  },
+  purchase_waiting_tickets: {
+    title_one: 'Votre billet vous attend jusqu’à {{until}}',
+    title_other: 'Vos billets vous attendent jusqu’à {{until}}',
+    body_one: '{{event}} · {{count}} billet. Touchez pour terminer le paiement.',
+    body_other: '{{event}} · {{count}} billets. Touchez pour terminer le paiement.',
+    bodyGeneric: 'Touchez pour terminer le paiement.',
+  },
+  purchase_waiting_booking: {
+    title: 'Votre réservation vous attend jusqu’à {{until}}',
+    body: '{{offer}}. Touchez pour terminer le paiement.',
+    bodyGeneric: 'Touchez pour terminer le paiement.',
   },
   purchase_expired: {
     title: 'Achat non finalisé',

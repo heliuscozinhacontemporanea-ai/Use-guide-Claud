@@ -47,6 +47,9 @@ export function nextMorning(now: Date): Date {
   return platformMinuteOfDay(now) < QUIET_END_MIN ? morning : new Date(morning.getTime() + DAY_MS);
 }
 
+/** O aviso ainda vale? Quem conhece a compra responde; a fila não sabe nada dela. */
+export type StillTrue = (entry: OutboxEntry) => Promise<boolean>;
+
 export interface DispatchResult {
   sent: number;
   skipped: number;
@@ -62,11 +65,14 @@ export class PushDispatchService {
     private readonly notifications: NotificationRepositoryPort
   ) {}
 
-  async dispatch(now: Date): Promise<DispatchResult> {
+  async dispatch(
+    now: Date,
+    stillTrue: StillTrue = () => Promise.resolve(true)
+  ): Promise<DispatchResult> {
     const result: DispatchResult = { sent: 0, skipped: 0, deferred: 0, failed: 0 };
     for (const entry of await this.outbox.claimDue(now, BATCH, LEASE_MS)) {
       try {
-        result[await this.deliver(entry, now)] += 1;
+        result[await this.deliver(entry, now, stillTrue)] += 1;
       } catch {
         result.failed += 1;
         if (entry.attempts + 1 >= MAX_ATTEMPTS) {
@@ -84,7 +90,11 @@ export class PushDispatchService {
     return result;
   }
 
-  private async deliver(entry: OutboxEntry, now: Date): Promise<'sent' | 'skipped' | 'deferred'> {
+  private async deliver(
+    entry: OutboxEntry,
+    now: Date,
+    stillTrue: StillTrue
+  ): Promise<'sent' | 'skipped' | 'deferred'> {
     const preferences = {
       ...DEFAULT_NOTIFICATION_PREFERENCES,
       ...((await this.notifications.getPreferences(entry.recipientUid)) ?? {}),
@@ -101,6 +111,10 @@ export class PushDispatchService {
     if (optional && isQuietHour(now)) {
       await this.outbox.defer(entry.id, nextMorning(now));
       return 'deferred';
+    }
+    if (!(await stillTrue(entry))) {
+      await this.outbox.complete(entry.id);
+      return 'skipped';
     }
 
     const devices = await this.devices.listForUser(entry.recipientUid);

@@ -5,6 +5,8 @@
 export const NOTIFICATION_TYPES = {
   purchase_ticket_paid: 'purchases',
   purchase_booking_paid: 'purchases',
+  purchase_waiting_tickets: 'purchases',
+  purchase_waiting_booking: 'purchases',
   purchase_expired: 'purchases',
   purchase_late_refund: 'purchases',
   refund_refused: 'purchases',
@@ -108,7 +110,7 @@ export interface NotificationLink {
   /**
    * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
    * `partner_offer_bookings`: a oferta; `partner_sale`: `ticket_order:<pedido>` ou `booking:<reserva>`;
-   * `support_case`: o atendimento.
+   * `support_case`: o atendimento; `purchases`: a compra que espera o pagamento, como em `partner_sale`.
    */
   id?: string;
   /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */
@@ -126,12 +128,15 @@ export interface NewNotification {
 
 /** Escolhas da pessoa (D25, revisão). O resto chega sempre. */
 export interface NotificationPreferences {
+  /** Aviso de que a vaga vai voltar à venda sem o pagamento (D56). */
+  purchaseReminders: boolean;
   reviewRequests: boolean;
   news: boolean;
   salesAlerts: 'each' | 'daily';
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  purchaseReminders: true,
   reviewRequests: true,
   news: false,
   salesAlerts: 'each',
@@ -144,6 +149,16 @@ export const NOTIFICATION_RETENTION_DAYS = 90;
  * Tipos opcionais (D25, revisão): só saem com a escolha ligada e nunca das 23h30 às 5h30 (Fortaleza).
  * Novidades entram aqui quando existirem.
  */
-export const OPTIONAL_TYPES: Partial<Record<NotificationType, 'reviewRequests' | 'news'>> = {
+export const OPTIONAL_TYPES: Partial<
+  Record<NotificationType, 'purchaseReminders' | 'reviewRequests' | 'news'>
+> = {
+  purchase_waiting_tickets: 'purchaseReminders',
+  purchase_waiting_booking: 'purchaseReminders',
   review_request: 'reviewRequests',
 };
+
+/**
+ * Ficam só na central, sem push: a compra por terminar toca o celular uma vez só, antes de a vaga
+ * voltar à venda (D56).
+ */
+export const CENTER_ONLY_TYPES: ReadonlySet<NotificationType> = new Set(['purchase_expired']);

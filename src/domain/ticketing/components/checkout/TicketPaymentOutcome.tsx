@@ -1,3 +1,4 @@
+import type { PaymentOutcome } from '../../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseOutcomeActions } from '../../../../ui/components/purchases/PurchaseOutcomeCard';
 import { PurchaseOutcomeView } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 import { useAuthContext } from '../../../auth';
@@ -11,7 +12,7 @@ interface TicketPaymentOutcomeProps {
   actions: PurchaseOutcomeActions;
   startPaying?: boolean;
   onPayingChange?: (paying: boolean) => void;
-  onFinal?: () => void;
+  onFinal?: (outcome: PaymentOutcome) => void;
   heading?: 'h1' | 'h2';
 }
 

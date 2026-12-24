@@ -1,11 +1,9 @@
 import type { Request, Response } from 'express';
 import { dispatchPurchaseEmailsApplicationUseCase } from '../../../application/usecases/emails/dispatchPurchaseEmailsApplicationUseCase';
+import { dispatchPushNotificationsApplicationUseCase } from '../../../application/usecases/notifications/dispatchPushNotificationsApplicationUseCase';
 import { sendPartnerDayRemindersApplicationUseCase } from '../../../application/usecases/notifications/sendPartnerDayRemindersApplicationUseCase';
 import { sendServiceRemindersApplicationUseCase } from '../../../application/usecases/notifications/sendServiceRemindersApplicationUseCase';
-import {
-  dispatchPushNotificationsUseCase,
-  enqueueDailySalesDigestUseCase,
-} from '../../../domain/notifications';
+import { enqueueDailySalesDigestUseCase } from '../../../domain/notifications';
 import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
 
 function fail(res: Response, operation: string, error: unknown): Response {
@@ -30,7 +28,7 @@ function fail(res: Response, operation: string, error: unknown): Response {
 export class InternalNotificationsController {
   static async dispatch(_req: Request, res: Response): Promise<Response> {
     try {
-      const push = await dispatchPushNotificationsUseCase();
+      const push = await dispatchPushNotificationsApplicationUseCase();
       const emails = await dispatchPurchaseEmailsApplicationUseCase();
       return res.status(200).json({ data: { ...push, emails } });
     } catch (error) {

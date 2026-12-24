@@ -35,6 +35,13 @@ describe('caminho do push (D41)', () => {
     });
   });
 
+  it('a compra que espera abre direto no pagamento (D56)', () => {
+    expect(notificationPath({ screen: 'purchases' })).toBe('/?menu=purchases');
+    expect(notificationPath({ screen: 'purchases', id: 'booking:bk-1' })).toBe(
+      '/?menu=purchases&pay=booking%3Abk-1'
+    );
+  });
+
   it('a venda contestada abre a própria venda (D56)', () => {
     const link: NotificationLink = { screen: 'partner_sale', id: 'ticket_order:ord-1' };
     expect(notificationPath(link)).toBe('/?partner=1&sale=ticket_order%3Aord-1');

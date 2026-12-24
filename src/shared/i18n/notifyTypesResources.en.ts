@@ -258,6 +258,18 @@ export const notifyTypesEn: NotificationTypeTexts = {
     title: 'Booking confirmed',
     body: '{{offer}}, {{date}}. The security code appears on the day.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Your ticket is held until {{until}}',
+    title_other: 'Your tickets are held until {{until}}',
+    body_one: '{{event}} · {{count}} ticket. Tap to finish paying.',
+    body_other: '{{event}} · {{count}} tickets. Tap to finish paying.',
+    bodyGeneric: 'Tap to finish paying.',
+  },
+  purchase_waiting_booking: {
+    title: 'Your booking is held until {{until}}',
+    body: '{{offer}}. Tap to finish paying.',
+    bodyGeneric: 'Tap to finish paying.',
+  },
   purchase_expired: {
     title: 'Purchase not completed',
     body: 'Payment for {{offer}} didn’t arrive in time, so the spot was released. You can buy again.',

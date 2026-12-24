@@ -1,3 +1,4 @@
+import type { PaymentOutcome } from '../../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseOutcomeActions } from '../../../../ui/components/purchases/PurchaseOutcomeCard';
 import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import { TicketPaymentOutcome } from './TicketPaymentOutcome';
@@ -12,7 +13,7 @@ export function TicketPaymentDialog({
   /** `null` fecha a página. */
   orderId: string | null;
   onClose: () => void;
-  onFinal?: () => void;
+  onFinal?: (outcome: PaymentOutcome) => void;
   actions: PurchaseOutcomeActions;
 }) {
   return (

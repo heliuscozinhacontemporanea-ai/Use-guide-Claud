@@ -1,7 +1,11 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import type { NotificationRepositoryPort } from '../ports/notificationRepositoryPort';
-import type { NewNotification, NotificationPreferences } from '../types/notificationTypes';
+import {
+  CENTER_ONLY_TYPES,
+  type NewNotification,
+  type NotificationPreferences,
+} from '../types/notificationTypes';
 
 const NOTIFICATIONS = 'notifications';
 const PREFERENCES = 'notificationPreferences';
@@ -45,7 +49,9 @@ export class FirebaseAdminNotificationAdapter implements NotificationRepositoryP
     const batch = adminDb.batch();
     // `create` falha se o documento já existe: o mesmo aviso nunca sai duas vezes.
     batch.create(ref, toDocument(data, expiresAt));
-    batch.create(adminDb.collection(OUTBOX).doc(ref.id), toOutbox(data));
+    if (!CENTER_ONLY_TYPES.has(data.type)) {
+      batch.create(adminDb.collection(OUTBOX).doc(ref.id), toOutbox(data));
+    }
     try {
       await batch.commit();
       return true;
@@ -96,6 +102,9 @@ export class FirebaseAdminNotificationAdapter implements NotificationRepositoryP
     if (!snap.exists) return null;
     const data = snap.data() ?? {};
     const preferences: Partial<NotificationPreferences> = {};
+    if (typeof data.purchaseReminders === 'boolean') {
+      preferences.purchaseReminders = data.purchaseReminders;
+    }
     if (typeof data.reviewRequests === 'boolean') preferences.reviewRequests = data.reviewRequests;
     if (typeof data.news === 'boolean') preferences.news = data.news;
     if (data.salesAlerts === 'each' || data.salesAlerts === 'daily') {

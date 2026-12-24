@@ -23,6 +23,7 @@ import type {
   SessionEntry,
   Ticket,
   TicketOrder,
+  TicketOrderItem,
   TicketQrPass,
   TicketTransferLinkCreated,
   TicketTransferLinkPreview,
@@ -137,6 +138,14 @@ export class HttpTicketingAdapter implements TicketingPort {
 
   listUserOrders(): Promise<TicketOrder[]> {
     return sendData('/api/ticketing/orders', 'GET');
+  }
+
+  async getOrderItems(orderId: string): Promise<TicketOrderItem[]> {
+    const { items } = await sendData<{ items: TicketOrderItem[] }>(
+      `/api/ticketing/orders/${id(orderId)}`,
+      'GET'
+    );
+    return items;
   }
 
   listUserTickets(): Promise<Ticket[]> {

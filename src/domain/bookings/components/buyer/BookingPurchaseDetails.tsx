@@ -262,7 +262,12 @@ export function BookingPurchaseDetails({
                 viewPurchase: () => leavePayment(onViewBooking),
                 viewPurchases: closePayment,
                 openListing: (itemId) => leavePayment(() => onOpenListing(itemId)),
-                chooseAgain: (itemId) => leavePayment(() => onOpenListing(itemId)),
+                chooseAgain: (itemId) => {
+                  const left = source.data.find(({ id }) => id === source.payingBookingId);
+                  leavePayment(() =>
+                    left ? void source.chooseAgain(left) : onOpenListing(itemId)
+                  );
+                },
                 secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
               }}
             />

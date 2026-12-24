@@ -326,7 +326,10 @@ export function TicketPurchaseDetails({
           viewPurchase: () => leavePayment(onViewTickets),
           viewPurchases: closePayment,
           openListing: (eventId) => leavePayment(() => onOpenEvent(eventId)),
-          chooseAgain: (eventId) => leavePayment(() => onOpenEvent(eventId)),
+          chooseAgain: (eventId) => {
+            const left = orders.find(({ id }) => id === source.payingOrderId);
+            leavePayment(() => (left ? void source.chooseAgain(left) : onOpenEvent(eventId)));
+          },
           secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
         }}
       />

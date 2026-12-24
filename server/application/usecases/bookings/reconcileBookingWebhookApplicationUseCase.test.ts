@@ -14,6 +14,9 @@ vi.mock('../../../domain/bookings', async () => {
     markBookingRefundedUseCase: vi.fn().mockResolvedValue({}),
   };
 });
+vi.mock('../../../domain/insights', () => ({
+  recordPurchaseStepUseCase: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('../../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
   enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
@@ -45,6 +48,7 @@ import {
   getBookingUseCase,
   markBookingRefundedUseCase,
 } from '../../../domain/bookings';
+import { recordPurchaseStepUseCase } from '../../../domain/insights';
 import {
   createNotificationUseCase,
   enqueuePurchaseEmailUseCase,
@@ -74,6 +78,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
   it('pagamento aprovado confirma a reserva, registra o repasse e avisa o parceiro', async () => {
     vi.mocked(confirmBookingPaymentUseCase).mockResolvedValue({
       id: 'bk_1',
+      guideItemId: 'item-1',
       buyerId: 'b1',
       sellerPartnerId: 'p1',
       kind: 'tour',
@@ -90,6 +95,12 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     expect(confirmBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', {
       paymentIntentId: 'pi_1',
       amountMinor: 30000,
+    });
+    expect(recordPurchaseStepUseCase).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      itemCollection: 'items',
+      purchaseId: 'bk_1',
+      step: 'purchase_paid',
     });
     expect(recordSalePayoutUseCase).toHaveBeenCalledWith({
       referenceType: 'booking',

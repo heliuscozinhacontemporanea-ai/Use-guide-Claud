@@ -11,6 +11,7 @@ import { createTicketOrderUseCase } from '../application/usecases/createTicketOr
 import { expireTicketOrderUseCase } from '../application/usecases/expireTicketOrderUseCase';
 import { quoteTicketOrderUseCase } from '../application/usecases/quoteTicketOrderUseCase';
 import type { PublicTicketTypeProjection, TicketOrder } from '../types/ticketing';
+import { type KeptTickets } from '../utils/keptTickets';
 import { type IssuedTicketView, withQrCodes } from '../utils/issuedTicketQr';
 import { readPromoterLink } from '../utils/promoterLinkStorage';
 import { ticketErrorText } from '../utils/ticketErrorText';
@@ -51,16 +52,24 @@ export function useTicketCheckout({
 }: UseTicketCheckoutParams) {
   const { t, i18n } = useTranslation();
   const { user } = useAuthContext();
-  const login = useLoginToPay<Record<string, number>>({
+  const login = useLoginToPay<KeptTickets>({
     scope: loginScope,
     isAuthenticated: Boolean(user),
-    resume: (reason) => void (reason === 'promo' ? promo.apply() : reserve()),
+    resume: (reason) => {
+      if (reason === 'restore') setRestoring(true);
+      else void (reason === 'promo' ? promo.apply() : reserve());
+    },
   });
-  const selection = useTicketSelection(ticketTypes, maxTicketsPerUser, login.kept ?? undefined);
+  const selection = useTicketSelection(
+    ticketTypes,
+    maxTicketsPerUser,
+    login.kept?.occurrenceId === occurrenceId ? login.kept.quantities : undefined
+  );
   const { selectedItems } = selection;
   const [step, setStep] = useState<TicketCheckoutStep>('choose');
   const [buyerName, setBuyerName] = useState(initialBuyerName || user?.displayName || '');
   const [holders, setHolders] = useState<Record<string, string>>({});
+  const [restoring, setRestoring] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +80,14 @@ export function useTicketCheckout({
   useEffect(() => {
     if (!buyerName && user?.displayName) setBuyerName(user.displayName);
   }, [user, buyerName]);
+
+  // Escolha que voltou (compra retomada ou app recarregado na entrada): com os lotes na tela, segue direto
+  // para os dados. Se eles esgotaram, a pessoa escolhe outros aqui.
+  useEffect(() => {
+    if (!restoring || ticketTypes.length === 0) return;
+    setRestoring(false);
+    if (selection.totalQuantity > 0) setStep('details');
+  }, [restoring, ticketTypes, selection.totalQuantity]);
 
   const items = selectedItems.map(({ ticketType, quantity }) => ({
     ticketTypeId: ticketType.id,
@@ -84,7 +101,7 @@ export function useTicketCheckout({
   const requireLogin = (reason: LoginReason) => {
     const openLogin = onRequireLogin;
     if (!openLogin) return setError(t('ticketCheckout.errors.loginRequired'));
-    login.ask(reason, selection.quantities, () =>
+    login.ask(reason, { occurrenceId, quantities: selection.quantities }, () =>
       openLogin(t('checkout.units.ticket', { count: selection.totalQuantity }))
     );
   };
@@ -154,6 +171,15 @@ export function useTicketCheckout({
     }
   };
 
+  /** O tempo de pagar acabou: volta aos dados com a mesma escolha, para guardar os ingressos de novo (D56). */
+  const chooseAgain = () => {
+    attempt.renew();
+    setOrder(null);
+    setStep('details');
+    setError(null);
+    void reloadTicketTypes();
+  };
+
   const reset = () => {
     attempt.renew();
     setStep('choose');
@@ -194,6 +220,7 @@ export function useTicketCheckout({
     order,
     issuedTickets,
     reserve,
+    chooseAgain,
     reset,
   };
 }

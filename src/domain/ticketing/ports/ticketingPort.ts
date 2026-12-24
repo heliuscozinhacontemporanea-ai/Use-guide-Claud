@@ -112,6 +112,8 @@ export interface TicketingPort {
   ): Promise<{ orderStatus: TicketOrder['status']; paymentStatus: string }>;
   expireOrder(orderId: string): Promise<{ orderId: string; expired: boolean }>;
   listUserOrders(): Promise<TicketOrder[]>;
+  /** Lotes e quantidades de um pedido próprio. */
+  getOrderItems(orderId: string): Promise<TicketOrderItem[]>;
   listUserTickets(): Promise<Ticket[]>;
   getTicketQrToken(ticketId: string): Promise<TicketQrPass>;
   /** Troca única do QR pelo titular (D21). */

@@ -1,3 +1,9 @@
+interface ResumeTexts {
+  soldOut: string;
+  tooFew: string;
+  others: string;
+}
+
 /** Textos de Perfil › Compras e pagamentos: o histórico de tudo que a pessoa comprou. pt-BR é a fonte. */
 export interface PurchasesTranslation {
   /** Linha da lista do Perfil (D37). */
@@ -22,6 +28,15 @@ export interface PurchasesTranslation {
     canceledByPartner: string;
   };
   pay: string;
+  /** Compra que ficou pela metade (D56). */
+  resume: {
+    expired: string;
+    checking: string;
+    continue: string;
+    /** `goneTitle`: a vaga acabou entre escolher e reservar. */
+    booking: ResumeTexts & { goneTitle: string };
+    tickets: ResumeTexts;
+  };
   /** Número da compra (§9.6): sozinho na linha, com o botão de copiar. */
   number: { label: string; copy: string; copied: string; copyFailed: string };
   receipt: {
@@ -99,6 +114,22 @@ export const purchasesPtBR: PurchasesTranslation = {
     canceledByPartner: 'Cancelado pelo estabelecimento',
   },
   pay: 'Pagar',
+  resume: {
+    expired: 'O tempo para pagar acabou e nada foi cobrado.',
+    checking: 'Conferindo se ainda há lugar…',
+    continue: 'Continuar a compra',
+    booking: {
+      soldOut: 'Este horário esgotou.',
+      tooFew: 'Este horário não tem mais lugar para todos.',
+      others: 'Ver outros horários',
+      goneTitle: 'Escolha outro horário',
+    },
+    tickets: {
+      soldOut: 'Estes ingressos esgotaram.',
+      tooFew: 'Não há mais ingressos para todos.',
+      others: 'Ver outros ingressos',
+    },
+  },
   number: {
     label: 'Número da compra',
     copy: 'Copiar número {{number}}',

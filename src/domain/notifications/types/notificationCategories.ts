@@ -6,6 +6,8 @@ import type { NotificationLink } from './notification';
  * ou um prazo. Avisos opcionais nunca chegam das 23h30 às 5h30 (Brasília).
  */
 export interface NotificationPreferences {
+  /** Um aviso 5 min antes de a vaga ou o ingresso não pago voltar à venda (D56). */
+  purchaseReminders: boolean;
   /** Pedido de avaliação depois de um passeio, evento ou estadia. */
   reviewRequests: boolean;
   /** Novidades e ofertas. Nascem desligadas (LGPD e Apple HIG: marketing só com aceite). */
@@ -15,6 +17,7 @@ export interface NotificationPreferences {
 }
 
 export const DEFAULT_PREFERENCES: NotificationPreferences = {
+  purchaseReminders: true,
   reviewRequests: true,
   news: false,
   salesAlerts: 'each',

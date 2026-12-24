@@ -1,4 +1,4 @@
-import { PLATFORM_TIME_ZONE } from '../../../shared/kernel/timeZones';
+import { PLATFORM_TIME_ZONE, timeZoneOffsetMs } from '../../../shared/kernel/timeZones';
 import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
 import {
   NOTIFICATION_TEXTS_EN,
@@ -8,6 +8,7 @@ import {
 } from '../i18n/notificationTexts';
 import type { NotificationParams } from '../types/notificationTypes';
 import { daySummaryCounts } from './daySummaryParts';
+import { emailTextsFor } from './emailTextsFor';
 
 const TEXTS: Record<Locale, NotificationTypeTexts> = {
   'pt-BR': NOTIFICATION_TEXTS_PT_BR,
@@ -42,6 +43,20 @@ function daySummary(texts: Record<string, string>, params: NotificationParams, l
     return fill(texts.withDetail ?? '', { part: text, detail });
   });
   return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts);
+}
+
+/**
+ * "11:02": até quando a compra espera, na hora do lugar. O servidor não sabe o fuso do aparelho: a cidade vai
+ * junto quando a hora do lugar não é a de Brasília e para quem lê em outro idioma, que costuma vir de fora.
+ */
+function holdTime(iso: string, params: NotificationParams, timeZone: string, locale: Locale) {
+  const at = new Date(iso);
+  const date = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(at);
+  const otherTime =
+    timeZoneOffsetMs(timeZone, at.getTime()) !== timeZoneOffsetMs(PLATFORM_TIME_ZONE, at.getTime());
+  return (otherTime || locale !== 'pt-BR') && params.city
+    ? fill(emailTextsFor(locale).placeTime, { date, city: params.city })
+    : date;
 }
 
 /**
@@ -88,6 +103,9 @@ export function renderNotificationText(
         new Date(iso)
       );
     }
+  }
+  if (typeof params.payBy === 'string') {
+    values.until = holdTime(params.payBy, params, timeZone, locale);
   }
   if (type === 'partner_day_summary') values.summary = daySummary(texts, params, locale);
   for (const key of COUNT_PARAMS) {

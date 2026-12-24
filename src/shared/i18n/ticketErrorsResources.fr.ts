@@ -18,7 +18,7 @@ export const ticketErrorsFr: TicketErrorsTranslation = {
     'La quantité est hors de la limite par commande de ce billet. Modifiez la quantité.',
   NOT_ENOUGH_TICKETS: 'Il n’y a pas assez de billets pour cette quantité. Choisissez-en moins.',
   TICKET_LIMIT_REACHED:
-    'La quantité dépasse la limite par personne pour cette date, en comptant les billets que vous avez déjà.',
+    'La quantité dépasse la limite par personne pour cette date, en comptant les billets que vous avez déjà et ceux en attente de paiement dans Achats.',
   ORDER_EXPIRED: 'Le délai de paiement est écoulé. Choisissez à nouveau les billets.',
   LATE_PAYMENT_REJECTED: 'Le paiement est arrivé après le délai et sera remboursé.',
   PAYMENT_MISMATCH: 'Ce paiement ne correspond pas à cette commande et sera remboursé.',

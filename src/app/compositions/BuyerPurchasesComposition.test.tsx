@@ -1,10 +1,16 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../shared/i18n';
 import type { PurchaseEntry } from '../../ui/components/purchases/purchaseEntry';
 
 const m = vi.hoisted(() => ({
   entries: [] as PurchaseEntry[],
+  orders: [] as { id: string; status: string }[],
+  bookings: [] as { id: string; status: string }[],
+  loading: false,
+  payOrder: vi.fn(),
+  payBooking: vi.fn(),
   refund: vi.fn(),
   disputeRow: vi.fn(),
   Pass: ({ children }: { children: React.ReactNode }) => children,
@@ -26,7 +32,9 @@ vi.mock('../../domain/ticketing', () => ({
   TicketPurchaseDetails: () => null,
   useTicketPurchases: () => ({
     entries: m.entries,
-    loading: false,
+    orders: m.orders,
+    setPayingOrderId: m.payOrder,
+    loading: m.loading,
     error: null,
     actions: { feedback: null, setFeedback: vi.fn() },
     reload: vi.fn(),
@@ -34,7 +42,14 @@ vi.mock('../../domain/ticketing', () => ({
 }));
 vi.mock('../../domain/bookings', () => ({
   BookingPurchaseDetails: () => null,
-  useBookingPurchases: () => ({ entries: [], loading: false, error: null, reload: vi.fn() }),
+  useBookingPurchases: () => ({
+    entries: [],
+    data: m.bookings,
+    setPayingBookingId: m.payBooking,
+    loading: false,
+    error: null,
+    reload: vi.fn(),
+  }),
 }));
 vi.mock('./renderBookingPayment', () => ({ renderBookingPayment: () => null }));
 
@@ -52,14 +67,19 @@ const canceled: PurchaseEntry = {
   struck: true,
   status: { tone: 'muted', text: 'Reembolsado' },
 };
-const show = () =>
-  render(
-    <BuyerPurchasesComposition
-      onOpenTickets={vi.fn()}
-      onOpenBookings={vi.fn()}
-      onOpenListing={vi.fn()}
-    />
+const show = (search = '') => {
+  const screenOf = () => (
+    <MemoryRouter initialEntries={[`/${search}`]}>
+      <BuyerPurchasesComposition
+        onOpenTickets={vi.fn()}
+        onOpenBookings={vi.fn()}
+        onOpenListing={vi.fn()}
+      />
+    </MemoryRouter>
   );
+  const view = render(screenOf());
+  return { ...view, rerender: () => view.rerender(screenOf()) };
+};
 
 describe('Compras com reembolso que não chegou (D56)', () => {
   beforeEach(async () => {
@@ -116,5 +136,51 @@ describe('Compras com reembolso que não chegou (D56)', () => {
     show();
     act(() => screen.getByRole('button', { name: 'Canceladas' }).click());
     expect(screen.queryByText('Devolvido pelo banco')).toBeNull();
+  });
+});
+
+describe('aviso da compra que espera pagamento (D56)', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    m.refund.mockReturnValue(null);
+    m.disputeRow.mockReturnValue(null);
+    m.entries = [];
+    m.orders = [];
+    m.bookings = [];
+    m.loading = false;
+    await i18n.changeLanguage('pt-BR');
+  });
+  const pending = () => screen.getByRole('button', { name: /^Pendentes/ });
+
+  it('ainda há o que decidir: abre o pagamento, depois de as compras carregarem', async () => {
+    m.loading = true;
+    const { rerender } = show('?menu=purchases&pay=ticket_order:o1');
+    expect(m.payOrder).not.toHaveBeenCalled();
+    m.loading = false;
+    m.orders = [{ id: 'o1', status: 'pending_payment' }];
+    rerender();
+    await waitFor(() => expect(m.payOrder).toHaveBeenCalledExactlyOnceWith('o1'));
+    expect(pending()).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('reserva: abre o pagamento dela', async () => {
+    m.bookings = [{ id: 'b1', status: 'pending_payment' }];
+    show('?pay=booking:b1');
+    await waitFor(() => expect(m.payBooking).toHaveBeenCalledExactlyOnceWith('b1'));
+  });
+
+  it('já venceu ou já foi paga: abre a aba em que a compra está', async () => {
+    m.orders = [{ id: 'ord-1', status: 'expired' }];
+    show('?pay=ticket_order:ord-1');
+    await waitFor(() => expect(pending()).toHaveAttribute('aria-pressed', 'true'));
+    expect(m.payOrder).not.toHaveBeenCalled();
+  });
+
+  it('paga: abre em Finalizadas', async () => {
+    m.orders = [{ id: 'ord-1', status: 'paid' }];
+    m.entries = [{ ...canceled, section: 'done', status: { tone: 'success', text: 'Pago' } }];
+    show('?pay=ticket_order:ord-1');
+    await waitFor(() => expect(screen.getByText('Pago')).toBeTruthy());
+    expect(m.payOrder).not.toHaveBeenCalled();
   });
 });

@@ -2,6 +2,7 @@ import { getTicketOrderUseCase, OrderNotFoundError } from '../../../domain/ticke
 import type { TicketOrderStatus } from '../../../domain/ticketing';
 import type { OrchestrationActor } from '../orchestrationActor';
 import type { PurchasePaymentStatus } from './purchasePaymentStatus';
+import { skipReminderOnScreen } from './purchaseReminder';
 import { type PurchasePaymentState, resolvePaymentOutcome } from './resolvePaymentOutcome';
 
 const PHASE: Record<TicketOrderStatus, PurchasePaymentState['phase']> = {
@@ -24,6 +25,9 @@ export async function getTicketOrderPaymentStatusApplicationUseCase(
   const { order } = await getTicketOrderUseCase(actor, orderId);
   if (order.buyerId !== actor.uid) throw new OrderNotFoundError();
   const expiresAt = order.expiresAt ?? null;
+  if (PHASE[order.status] === 'open') {
+    await skipReminderOnScreen({ type: 'ticket_order', id: order.id }, expiresAt);
+  }
   return {
     id: order.id,
     code: order.code,

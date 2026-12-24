@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { UserRole, useAuthContext } from '../../domain/auth';
 import type { GuideItem } from '../../domain/guide';
+import { trackInteractionUseCase } from '../../domain/insights';
 import { ListingClaimRow } from '../../domain/partners';
 import { useUI } from '../../shared/stores/useUIStore';
 import { DelayedFallback } from '../../ui/lazy/DelayedFallback';
@@ -123,6 +124,7 @@ export function ListingDetailComposition({
                 onRequireLogin={openLoginForChoice}
                 onViewTickets={() => openMenu('tickets', { closeItem: true })}
                 onViewPurchases={() => openMenu('purchases', { closeItem: true })}
+                onChosen={() => void trackInteractionUseCase(item.id, 'purchase_chosen', 'events')}
               />
             </Suspense>
           ) : undefined

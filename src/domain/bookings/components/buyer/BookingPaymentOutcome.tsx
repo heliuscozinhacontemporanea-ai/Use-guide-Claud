@@ -1,3 +1,4 @@
+import type { PaymentOutcome } from '../../../../shared/hooks/usePaymentOutcome';
 import type { PurchasePayment } from '../../../../shared/utils/purchaseCheckout';
 import type { PurchaseOutcomeActions } from '../../../../ui/components/purchases/PurchaseOutcomeCard';
 import { PurchaseOutcomeView } from '../../../../ui/components/purchases/PurchaseOutcomeView';
@@ -12,7 +13,7 @@ interface BookingPaymentOutcomeProps {
   initialPayment?: PurchasePayment;
   onPayingChange?: (paying: boolean) => void;
   heading?: 'h1' | 'h2';
-  onFinal?: () => void;
+  onFinal?: (outcome: PaymentOutcome) => void;
 }
 
 /** Pagamento de uma reserva, do formulário ao resultado (D52). */

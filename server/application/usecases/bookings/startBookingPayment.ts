@@ -7,6 +7,7 @@ import { assertListingCanSellUseCase } from '../../../domain/partners';
 import { createMarketplacePaymentIntentUseCase } from '../../../domain/payment';
 import { isPartnerSuspended } from '../isPartnerSuspended';
 import { describePurchaseSeller } from '../purchases/describePurchaseSeller';
+import { firstPaymentOpened } from '../purchases/firstPaymentOpened';
 import { bookingCheckoutOf, type PurchaseCheckout } from '../purchases/purchaseCheckout';
 
 /** Cobrança da reserva: uma só, reaproveitada em toda nova tentativa (D52). */
@@ -44,6 +45,18 @@ export async function startBookingPayment(
     idempotencyKey: `pi_booking_${booking.id}`,
   });
   await registerBookingPaymentUseCase(booking.id, paymentIntentId);
+  if (!booking.paymentIntentId) {
+    await firstPaymentOpened({
+      type: 'booking',
+      id: booking.id,
+      listingId: booking.guideItemId,
+      buyerId: booking.buyerId,
+      expiresAt: booking.expiresAt,
+      title: booking.offerSnapshot.title,
+      timeZone: booking.offerSnapshot.timeZone,
+      city: booking.offerSnapshot.city,
+    });
+  }
   const seller = await describePurchaseSeller(
     accountKey,
     booking.offerSnapshot.businessName ?? booking.offerSnapshot.title

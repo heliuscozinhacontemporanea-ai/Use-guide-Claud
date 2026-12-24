@@ -18,7 +18,7 @@ export const ticketErrorsPtBR = {
     'A quantidade está fora do limite por pedido deste ingresso. Mude a quantidade.',
   NOT_ENOUGH_TICKETS: 'Não há ingressos suficientes para esta quantidade. Escolha menos ingressos.',
   TICKET_LIMIT_REACHED:
-    'A quantidade passa do limite por pessoa nesta data, contando os ingressos que você já tem.',
+    'A quantidade passa do limite por pessoa nesta data, contando os ingressos que você já tem e os que esperam pagamento em Compras.',
   ORDER_EXPIRED: 'O tempo para pagar acabou. Escolha os ingressos de novo.',
   LATE_PAYMENT_REJECTED: 'O pagamento chegou depois do prazo e será devolvido.',
   PAYMENT_MISMATCH: 'Este pagamento não é deste pedido e será devolvido.',

@@ -14,6 +14,7 @@ import {
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { queuePurchaseConfirmedEmail } from '../emails/queuePurchaseEmail';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
+import { countPurchaseStep } from '../purchases/countPurchaseStep';
 import { REFUND_WEBHOOK_EVENTS, receivedAmountMinor } from '../purchases/paymentIntentFacts';
 import { reconcileLateRefund } from '../purchases/reconcileLateRefund';
 import { returnUnacceptedPaymentApplicationUseCase } from '../purchases/returnUnacceptedPaymentApplicationUseCase';
@@ -80,6 +81,10 @@ async function handlePaymentSucceeded(
       ...(requiresServiceProof(booking.kind) ? { holdReasons: ['service_proof' as const] } : {}),
     });
     await queuePurchaseConfirmedEmail({ type: 'booking', id: booking.id }, booking.buyerId);
+    await countPurchaseStep(
+      { type: 'booking', id: booking.id, listingId: booking.guideItemId },
+      'purchase_paid'
+    );
     await createNotificationUseCase({
       recipientUid: booking.sellerPartnerId,
       type: 'sale_booking',

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
 import { formatSessionLabel } from '../../../../shared/utils/businessDateTime';
@@ -18,6 +18,7 @@ import {
   fleetQuote,
   fleetRequest,
 } from '../../utils/fleetSelection';
+import { bookingChoiceScope, type KeptFleet } from '../../utils/keptBooking';
 import { formatMinor } from '../../utils/money';
 import { BookingCheckoutDialog } from './BookingCheckoutDialog';
 import {
@@ -36,12 +37,6 @@ const DAYS_AHEAD = 14;
 
 type Step = 'select' | 'details';
 
-interface KeptFleet {
-  date: string;
-  selection: FleetSelection;
-  vehicles: number;
-}
-
 /**
  * Reserva de aluguel ou translado privativo (F3b): dia, período ou horário, veículos, CNH, contato e
  * pagamento. O preço mostrado é só exibição; o servidor recalcula (AGENTS.md §8.5).
@@ -52,14 +47,20 @@ export function FleetBookingFlow({
   onRequireLogin,
   onViewMyBookings,
   onViewPurchases,
+  onChosen,
   renderPaymentElement,
 }: Omit<BookingFlowProps, 'offer'> & { offer: PublicOffer & { kind: 'rental' | 'transfer' } }) {
   const { t, i18n } = useTranslation();
-  const scope = `booking-${offer.id}`;
+  const scope = bookingChoiceScope(offer.id);
+  const rootRef = useRef<HTMLDivElement>(null);
   const login = useLoginToPay<KeptFleet>({
     scope,
     isAuthenticated,
-    resume: (reason) => (reason === 'promo' ? void pay.promo.apply() : proceed()),
+    resume: (reason) => {
+      if (reason === 'promo') void pay.promo.apply();
+      else if (reason === 'pay') proceed();
+      else openDetails();
+    },
   });
   const licenseId = useId();
   const timeZone = offer.timeZone;
@@ -124,6 +125,11 @@ export function FleetBookingFlow({
     );
   const pay = useBookingPay(choice, isAuthenticated ? undefined : requireLogin);
   const proceed = () => (isAuthenticated ? void pay.settleThen(pay.open) : requireLogin('pay'));
+  /** Escolha que voltou (compra retomada ou app recarregado na entrada): segue direto para os dados. */
+  const openDetails = () => {
+    go('details');
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView?.({ block: 'start' }));
+  };
   const promoCode = pay.promo.applied?.code;
   const request = useMemo(
     () => ({
@@ -170,6 +176,7 @@ export function FleetBookingFlow({
           type="button"
           disabled={!quote || quote.free < 1}
           onClick={() => {
+            onChosen?.();
             setVehicles((current) => Math.min(Math.max(1, current), Math.max(1, maxVehicles)));
             go('details');
           }}
@@ -196,7 +203,7 @@ export function FleetBookingFlow({
     contactState.ready;
 
   return (
-    <div className="space-y-4">
+    <div ref={rootRef} className="scroll-mt-20 space-y-4">
       {header}
       <FleetStepper
         label={t('fleet.booking.vehicles')}
@@ -237,11 +244,9 @@ export function FleetBookingFlow({
         countLabel={countLabel}
       />
       {quote && !pay.promo.applied && (
-        <p className="flex items-baseline justify-between gap-3 px-1">
-          <span className="text-control text-ink-muted">{t('fleet.booking.totalLabel')}</span>
-          <span className="text-body font-semibold text-ink">
-            {formatMinor(quote.unitAmountMinor * vehicles, i18n.language)}
-          </span>
+        <p className="flex flex-wrap justify-between gap-x-3 text-control font-bold text-ink">
+          <span>{t('fleet.booking.totalLabel')}</span>
+          <span>{formatMinor(quote.unitAmountMinor * vehicles, i18n.language)}</span>
         </p>
       )}
       <button
@@ -265,6 +270,7 @@ export function FleetBookingFlow({
             void day.reload();
           })
         }
+        onChooseAgain={pay.again}
         onPromoRefused={pay.onPromoRefused}
         onViewMyBookings={onViewMyBookings}
         onViewPurchases={onViewPurchases}

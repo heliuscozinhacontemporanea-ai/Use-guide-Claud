@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
 import type { LoginChoice } from '../../../../shared/stores/useUIStore';
@@ -9,6 +9,7 @@ import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { useBookingPay } from '../../hooks/useBookingPay';
 import type { PublicOffer, PublicSlot } from '../../types/bookings';
+import { bookingChoiceScope, type KeptBooking } from '../../utils/keptBooking';
 import { BookingCheckoutDialog } from './BookingCheckoutDialog';
 import {
   BookingContactFields,
@@ -29,15 +30,12 @@ export interface BookingFlowProps {
   onRequireLogin: (choice: LoginChoice) => void;
   onViewMyBookings: () => void;
   onViewPurchases: () => void;
+  /** Escolheu e tocou em Reservar: a contagem por etapa (D56). */
+  onChosen?: () => void;
   renderPaymentElement: RenderPaymentElement;
 }
 
 type Step = 'select' | 'details' | 'participants';
-
-interface KeptBooking {
-  slot: PublicSlot | null;
-  quantities: Record<string, number>;
-}
 
 export function BookingFlow({
   offer,
@@ -45,14 +43,20 @@ export function BookingFlow({
   onRequireLogin,
   onViewMyBookings,
   onViewPurchases,
+  onChosen,
   renderPaymentElement,
 }: BookingFlowProps) {
   const { t, i18n } = useTranslation();
-  const scope = `booking-${offer.id}`;
+  const scope = bookingChoiceScope(offer.id);
+  const rootRef = useRef<HTMLDivElement>(null);
   const login = useLoginToPay<KeptBooking>({
     scope,
     isAuthenticated,
-    resume: (reason) => (reason === 'promo' ? void pay.promo.apply() : proceed()),
+    resume: (reason) => {
+      if (reason === 'promo') void pay.promo.apply();
+      else if (reason === 'pay') proceed();
+      else if (slot && participants > 0) openDetails();
+    },
   });
   const { step, go, back, leave } = useStepHistory<Step>(scope, 'select');
   const [slot, setSlot] = useState<PublicSlot | null>(login.kept?.slot ?? null);
@@ -117,6 +121,12 @@ export function BookingFlow({
     );
   };
 
+  /** Escolha que voltou (compra retomada ou app recarregado na entrada): segue direto para os dados. */
+  const openDetails = () => {
+    go('details');
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView?.({ block: 'start' }));
+  };
+
   const restart = () =>
     pay.restart(() => {
       leave();
@@ -133,6 +143,7 @@ export function BookingFlow({
       renderPaymentElement={renderPaymentElement}
       onClose={pay.close}
       onRestart={restart}
+      onChooseAgain={pay.again}
       onPromoRefused={pay.onPromoRefused}
       onViewMyBookings={onViewMyBookings}
       onViewPurchases={onViewPurchases}
@@ -180,7 +191,10 @@ export function BookingFlow({
         <button
           type="button"
           disabled={!slot}
-          onClick={() => go('details')}
+          onClick={() => {
+            onChosen?.();
+            go('details');
+          }}
           className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-body`}
         >
           {t('bookings.buyer.reserve')}
@@ -190,7 +204,7 @@ export function BookingFlow({
   }
 
   return (
-    <div className="space-y-4">
+    <div ref={rootRef} className="scroll-mt-20 space-y-4">
       {header}
       {slot && (
         <QuantitySelector

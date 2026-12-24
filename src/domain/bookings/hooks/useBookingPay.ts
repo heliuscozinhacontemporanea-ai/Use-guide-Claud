@@ -54,6 +54,11 @@ export function useBookingPay(
       setChecking(false);
       if (settled) next();
     },
+    /** O tempo de pagar acabou: volta aos dados com a mesma escolha, para guardar a vaga de novo (D56). */
+    again: () => {
+      setPaying(false);
+      attempt.renew();
+    },
     /** Compra encerrada: fecha a página, espera ela sair do histórico e limpa a escolha. */
     restart: (clearChoice: () => void) => {
       setPaying(false);

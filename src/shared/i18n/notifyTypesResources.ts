@@ -262,6 +262,18 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     title: 'Reserva confirmada',
     body: '{{offer}}, {{date}}. O código de segurança aparece no dia.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Seu ingresso espera até {{until}}',
+    title_other: 'Seus ingressos esperam até {{until}}',
+    body_one: '{{event}} · {{count}} ingresso. Toque para terminar o pagamento.',
+    body_other: '{{event}} · {{count}} ingressos. Toque para terminar o pagamento.',
+    bodyGeneric: 'Toque para terminar o pagamento.',
+  },
+  purchase_waiting_booking: {
+    title: 'Sua reserva espera até {{until}}',
+    body: '{{offer}}. Toque para terminar o pagamento.',
+    bodyGeneric: 'Toque para terminar o pagamento.',
+  },
   purchase_expired: {
     title: 'Compra não concluída',
     body: 'O pagamento de {{offer}} não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',

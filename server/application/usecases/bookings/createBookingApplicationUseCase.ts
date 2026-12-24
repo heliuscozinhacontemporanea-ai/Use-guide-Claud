@@ -4,6 +4,7 @@ import {
   cancelPendingBookingUseCase,
   createPendingBookingUseCase,
 } from '../../../domain/bookings';
+import { countPurchaseStep } from '../purchases/countPurchaseStep';
 import type { PurchaseCheckout } from '../purchases/purchaseCheckout';
 import { loadBookingFeeConfig } from './loadBookingFeeConfig';
 import { startBookingPayment } from './startBookingPayment';
@@ -37,6 +38,10 @@ export async function createBookingApplicationUseCase(
     { uid: buyer.uid, admin: buyer.admin },
     input,
     loadBookingFeeConfig()
+  );
+  await countPurchaseStep(
+    { type: 'booking', id: booking.id, listingId: booking.guideItemId },
+    'purchase_reserved'
   );
 
   try {

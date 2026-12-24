@@ -16,7 +16,7 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
     'The quantity is outside the limit per order for this ticket. Change the quantity.',
   NOT_ENOUGH_TICKETS: 'There aren’t enough tickets for this quantity. Choose fewer tickets.',
   TICKET_LIMIT_REACHED:
-    'The quantity goes over the limit per person for this date, counting the tickets you already have.',
+    'The quantity goes over the limit per person for this date, counting the tickets you already have and those waiting for payment in Purchases.',
   ORDER_EXPIRED: 'The payment time ran out. Choose the tickets again.',
   LATE_PAYMENT_REJECTED: 'The payment arrived after the deadline and will be refunded.',
   PAYMENT_MISMATCH: 'This payment isn’t for this order and will be refunded.',

@@ -24,7 +24,11 @@ vi.mock('../refunds/recoverBookingRefundApplicationUseCase', async (original) =>
 vi.mock('../refunds/refundRecoveryStarted', () => ({
   refundRecoveryStarted: vi.fn().mockResolvedValue(false),
 }));
+vi.mock('../../../domain/insights', () => ({
+  recordPurchaseStepUseCase: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('../../../domain/notifications', () => ({
+  scheduleReminderPushUseCase: vi.fn().mockResolvedValue(true),
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
   enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
   purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
@@ -55,9 +59,11 @@ import {
   requestCancellationByBuyerUseCase,
   rescheduleSlotByPartnerUseCase,
 } from '../../../domain/bookings';
+import { recordPurchaseStepUseCase } from '../../../domain/insights';
 import {
   createNotificationUseCase,
   enqueuePurchaseEmailUseCase,
+  scheduleReminderPushUseCase,
 } from '../../../domain/notifications';
 import { assertListingCanSellUseCase } from '../../../domain/partners';
 import {
@@ -183,6 +189,27 @@ describe('createBookingApplicationUseCase', () => {
       expect.objectContaining({ payBy: BOOKING.expiresAt })
     );
     expect(registerBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', 'pi_9');
+  });
+
+  it('conta reservou e abriu o pagamento, e marca o aviso único (D56)', async () => {
+    vi.mocked(createPendingBookingUseCase).mockResolvedValue({
+      ...BOOKING,
+      guideItemId: 'item-1',
+      paymentIntentId: undefined,
+    } as never);
+    vi.mocked(createMarketplacePaymentIntentUseCase).mockResolvedValue({
+      clientSecret: 'secret',
+      paymentIntentId: 'pi_9',
+    } as never);
+    await createBookingApplicationUseCase(BUYER, INPUT);
+    expect(vi.mocked(recordPurchaseStepUseCase).mock.calls.map(([input]) => input)).toEqual([
+      expect.objectContaining({ itemId: 'item-1', step: 'purchase_reserved' }),
+      expect.objectContaining({ itemId: 'item-1', step: 'purchase_payment_opened' }),
+    ]);
+    expect(scheduleReminderPushUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({ link: { screen: 'purchases', id: 'booking:bk_1' } }),
+      new Date('2099-11-01T12:10:00.000Z')
+    );
   });
 
   it('tentar de novo: a mesma reserva e a mesma cobrança, só para quem comprou', async () => {

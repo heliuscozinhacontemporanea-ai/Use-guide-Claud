@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   registerPayment: vi.fn(),
   getSeller: vi.fn(),
   getDocument: vi.fn(),
+  step: vi.fn(),
+  remind: vi.fn(),
 }));
 
 vi.mock('../../domain/ticketing', async () => {
@@ -21,6 +23,8 @@ vi.mock('../../domain/ticketing', async () => {
     registerTicketOrderPaymentUseCase: mocks.registerPayment,
   };
 });
+vi.mock('../../domain/insights', () => ({ recordPurchaseStepUseCase: mocks.step }));
+vi.mock('../../domain/notifications', () => ({ scheduleReminderPushUseCase: mocks.remind }));
 vi.mock('../../domain/events', () => ({ getEventListingByIdUseCase: mocks.getListing }));
 vi.mock('../../domain/payment', () => ({
   createPaymentForTicketOrderUseCase: mocks.createPayment,
@@ -68,6 +72,8 @@ const ITEMS = [{ quantity: 2 }];
 describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.step.mockResolvedValue(true);
+    mocks.remind.mockResolvedValue(true);
     mocks.assertCanSell.mockResolvedValue({ accountKey: 'key-cnpj-1' });
     mocks.getOrder.mockResolvedValue({ order: ORDER, items: ITEMS });
     mocks.getSeller.mockResolvedValue({ ownerUid: 'p1', legalName: 'Duna Eventos Ltda.' });
@@ -109,6 +115,34 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
       expect.objectContaining({ idempotencyKey: 'pi_order_ord-1', payBy: expiresAt })
     );
     expect(mocks.registerPayment).toHaveBeenCalledWith('ord-1', 'pi_1');
+  });
+
+  it('o aviso único e a contagem nascem na primeira vez; retomar não repete (D56)', async () => {
+    const waiting = { ...ORDER, expiresAt: '2099-01-01T00:00:00.000Z' };
+    const open = () =>
+      createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' });
+    mocks.getOrder.mockResolvedValue({ order: waiting, items: ITEMS });
+    await open();
+    expect(mocks.remind).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: expect.objectContaining({ event: 'Luau', count: 2 }),
+        link: { screen: 'purchases', id: 'ticket_order:ord-1' },
+      }),
+      new Date('2098-12-31T23:55:00.000Z')
+    );
+    expect(mocks.step).toHaveBeenCalledWith({
+      itemId: 'ev-1',
+      itemCollection: 'events',
+      purchaseId: 'ord-1',
+      step: 'purchase_payment_opened',
+    });
+    mocks.getOrder.mockResolvedValue({
+      order: { ...waiting, paymentIntentId: 'pi_1' },
+      items: ITEMS,
+    });
+    await open();
+    expect(mocks.remind).toHaveBeenCalledOnce();
+    expect(mocks.step).toHaveBeenCalledOnce();
   });
 
   it('a tela de pagar recebe o resumo, o prazo de cancelamento e quem vende (D56)', async () => {

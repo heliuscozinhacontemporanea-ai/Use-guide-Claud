@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const notificationPreferencesPatchSchema = z
   .object({
+    purchaseReminders: z.boolean().optional(),
     reviewRequests: z.boolean().optional(),
     news: z.boolean().optional(),
     salesAlerts: z.enum(['each', 'daily']).optional(),

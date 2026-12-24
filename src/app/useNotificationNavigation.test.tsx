@@ -29,7 +29,15 @@ describe('para onde cada aviso leva (D25, D54)', () => {
   it('compras abrem no menu, sem página interna', () => {
     const { openMenu, result } = setup();
     act(() => result.current.go({ screen: 'purchases' } as NotificationLink));
-    expect(openMenu).toHaveBeenCalledWith('purchases', undefined);
+    expect(openMenu).toHaveBeenCalledWith('purchases', { pay: undefined });
+  });
+
+  it('compra que espera pagamento abre em Compras, já com ela (D56)', () => {
+    const { openMenu, result } = setup();
+    act(() =>
+      result.current.go({ screen: 'purchases', id: 'ticket_order:o1' } as NotificationLink)
+    );
+    expect(openMenu).toHaveBeenCalledWith('purchases', { pay: 'ticket_order:o1' });
   });
 
   it('aviso do parceiro abre o painel e fecha o de administração', () => {

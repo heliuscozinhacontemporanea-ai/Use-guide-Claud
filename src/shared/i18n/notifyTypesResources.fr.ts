@@ -265,6 +265,18 @@ export const notifyTypesFr: NotificationTypeTexts = {
     title: 'Réservation confirmée',
     body: '{{offer}}, {{date}}. Le code de sécurité apparaît le jour même.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Votre billet vous attend jusqu’à {{until}}',
+    title_other: 'Vos billets vous attendent jusqu’à {{until}}',
+    body_one: '{{event}} · {{count}} billet. Touchez pour terminer le paiement.',
+    body_other: '{{event}} · {{count}} billets. Touchez pour terminer le paiement.',
+    bodyGeneric: 'Touchez pour terminer le paiement.',
+  },
+  purchase_waiting_booking: {
+    title: 'Votre réservation vous attend jusqu’à {{until}}',
+    body: '{{offer}}. Touchez pour terminer le paiement.',
+    bodyGeneric: 'Touchez pour terminer le paiement.',
+  },
   purchase_expired: {
     title: 'Achat non finalisé',
     body: 'Le paiement de {{offer}} n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',

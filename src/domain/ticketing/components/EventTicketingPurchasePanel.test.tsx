@@ -294,10 +294,33 @@ describe('compra de ingressos (D56)', () => {
     });
   });
 
-  it('app recarregado enquanto a pessoa entrava: a quantidade escolhida volta', async () => {
-    keepChoice('ticket-ev1', { tt1: 2 });
+  it('compra retomada ou app recarregado: a escolha volta e segue direto para os dados', async () => {
+    keepChoice('ticket-ev1', { occurrenceId: 'oc1', quantities: { tt1: 2 } });
     const { text } = setup();
     expect(text()).toContain('2 ingressosR$ 166,00');
+    expect(within(await details()).getByLabelText('Nome no ingresso 2')).toBeTruthy();
+  });
+
+  it('os ingressos guardados esgotaram: a pessoa escolhe outros na página', async () => {
+    mocks.ticketTypes = [lot({ status: 'sold_out', availableQuantity: 0 })];
+    keepChoice('ticket-ev1', { occurrenceId: 'oc1', quantities: { tt1: 2 } });
+    setup();
+    await act(() => new Promise((done) => setTimeout(done, 500)));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('o tempo acabou em "Pagar": volta aos dados com a mesma escolha e faz outro pedido', async () => {
+    setup();
+    mocks.status.mockResolvedValue(status('expired'));
+    await next(await fillDetails());
+    await press('Escolher ingressos de novo');
+    const sheet = await details();
+    expect(within(sheet).getByLabelText('Nome no ingresso 2')).toBeTruthy();
+    mocks.status.mockResolvedValue(status('confirming'));
+    await next(sheet);
+    const [first, second] = mocks.createOrder.mock.calls.map(([sent]) => sent);
+    expect(second.items).toEqual(first.items);
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
   });
 
   it('e-mail ainda não confirmado: abre o aviso de confirmar, sem reservar nada', async () => {

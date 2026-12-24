@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PaymentOutcome } from '../../../shared/hooks/usePaymentOutcome';
 import type { LoginChoice } from '../../../shared/stores/useUIStore';
 import { formatSessionLabel } from '../../../shared/utils/businessDateTime';
+import { readKeptChoice } from '../../../shared/utils/keptChoice';
 import { formatMoneyMinor } from '../../../shared/utils/money';
 import type { PlaceTime } from '../../../shared/utils/placeTime';
 import { Dialog } from '../../../ui/components/Dialog';
@@ -12,6 +14,7 @@ import { useEventOccurrences } from '../../events';
 import { useEventSalesPolicy } from '../hooks/useEventSalesPolicy';
 import { useTicketCheckout } from '../hooks/useTicketCheckout';
 import { usePublicTicketTypes } from '../hooks/useTicketTypes';
+import { type KeptTickets, ticketChoiceScope } from '../utils/keptTickets';
 import { IssuedTicketsCard } from './checkout/IssuedTicketsCard';
 import { OccurrencePicker } from './checkout/OccurrencePicker';
 import { TicketDetailsStep } from './checkout/TicketDetailsStep';
@@ -27,6 +30,8 @@ interface EventTicketingPurchasePanelProps {
   maxTicketsPerUser?: number;
   onViewTickets: () => void;
   onViewPurchases: () => void;
+  /** Escolheu e tocou em Continuar: a contagem por etapa (D56). */
+  onChosen?: () => void;
   /** Fuso e cidade do evento: as datas aparecem na hora do lugar (D28). */
   place?: PlaceTime;
 }
@@ -44,13 +49,18 @@ export function EventTicketingPurchasePanel({
   maxTicketsPerUser = 5,
   onViewTickets,
   onViewPurchases,
+  onChosen,
   place,
 }: EventTicketingPurchasePanelProps) {
   const { t, i18n } = useTranslation();
   const { occurrences, loading: occurrencesLoading } = useEventOccurrences(
     !initialOccurrenceId && eventId ? eventId : undefined
   );
-  const [selectedOccurrenceId, setSelectedOccurrenceId] = useState(initialOccurrenceId || '');
+  const choiceScope = ticketChoiceScope(eventId ?? initialOccurrenceId ?? '');
+  // A escolha guardada é de uma data: ela volta escolhida, com os ingressos.
+  const [selectedOccurrenceId, setSelectedOccurrenceId] = useState(
+    () => initialOccurrenceId || readKeptChoice<KeptTickets>(choiceScope)?.occurrenceId || ''
+  );
 
   useEffect(() => {
     if (initialOccurrenceId) setSelectedOccurrenceId(initialOccurrenceId);
@@ -71,7 +81,7 @@ export function EventTicketingPurchasePanel({
     maxTicketsPerUser,
     initialBuyerName: userName,
     reloadTicketTypes: reload,
-    loginScope: `ticket-${eventId ?? occurrenceId}`,
+    loginScope: choiceScope,
     onRequireLogin:
       onRequireLogin &&
       ((countLabel) => {
@@ -89,11 +99,20 @@ export function EventTicketingPurchasePanel({
       }),
   });
   const { order, step } = checkout;
-  // Pago, vencido ou encerrado: sair da página de pagar recomeça a compra, sem voltar aos dados.
-  const finished = useRef(false);
+  // Pago ou encerrado: sair da página de pagar recomeça a compra. Vencido: volta aos dados, com a escolha.
+  const finished = useRef<PaymentOutcome | null>(null);
   const restart = () => {
-    finished.current = false;
+    finished.current = null;
     checkout.reset();
+  };
+  const chooseAgain = () => {
+    finished.current = null;
+    checkout.chooseAgain();
+  };
+  const closePayment = () => {
+    if (finished.current === null) checkout.goTo('details');
+    else if (finished.current === 'expired') chooseAgain();
+    else restart();
   };
   const leaveTo = (open: () => void) => {
     restart();
@@ -157,7 +176,10 @@ export function EventTicketingPurchasePanel({
                 : formatMoneyMinor(checkout.totalMinor, i18n.language)
             }
             action={t('checkout.continue')}
-            onAction={() => checkout.goTo('details')}
+            onAction={() => {
+              onChosen?.();
+              checkout.goTo('details');
+            }}
           />
         </div>
       )}
@@ -174,18 +196,15 @@ export function EventTicketingPurchasePanel({
         <TicketDetailsStep checkout={checkout} policy={salesPolicy} />
         <TicketPaymentDialog
           orderId={step === 'pay' ? (order?.id ?? null) : null}
-          onClose={() => {
-            if (finished.current) restart();
-            else checkout.goTo('details');
-          }}
-          onFinal={() => {
-            finished.current = true;
+          onClose={closePayment}
+          onFinal={(outcome) => {
+            finished.current = outcome;
           }}
           actions={{
             viewPurchase: () => leaveTo(onViewTickets),
             viewPurchases: () => leaveTo(onViewPurchases),
             openListing: restart,
-            chooseAgain: restart,
+            chooseAgain,
           }}
         />
       </Dialog>

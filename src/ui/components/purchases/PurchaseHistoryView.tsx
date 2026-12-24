@@ -9,6 +9,7 @@ import { SegmentedControl } from '../SegmentedControl';
 import { StatusText } from '../StatusText';
 import { TextButton } from '../TextButton';
 import type { PurchaseEntry, PurchaseSection } from './purchaseEntry';
+import { ResumePurchaseCard } from './ResumePurchaseCard';
 
 interface PurchaseHistoryViewProps {
   entries: PurchaseEntry[];
@@ -17,6 +18,8 @@ interface PurchaseHistoryViewProps {
   notice?: string | null;
   onRetry: () => void;
   onOpen: (entry: PurchaseEntry) => void;
+  /** Aba em que a lista abre, para quem chega por um aviso. */
+  start?: PurchaseSection | null;
   /** Pagamento em andamento e folhas de detalhe, montados pela composição; ficam no topo. */
   children?: ReactNode;
   /** Fim da lista, como "carregar mais". */
@@ -39,17 +42,21 @@ export function PurchaseHistoryView({
   notice,
   onRetry,
   onOpen,
+  start,
   children,
   footer,
 }: PurchaseHistoryViewProps) {
   const { t, i18n } = useTranslation();
   const [chosen, setChosen] = useState<PurchaseSection | null>(null);
   // Quem chega pelo aviso encontra a compra que espera por ele, até escolher outra aba.
-  const section = chosen ?? (entries.some((entry) => entry.needsAction) ? 'pending' : 'done');
+  const section =
+    chosen ?? start ?? (entries.some((entry) => entry.needsAction) ? 'pending' : 'done');
   const pendingCount = entries.filter((entry) => entry.section === 'pending').length;
-  const shown = entries
+  const inSection = entries
     .filter((entry) => entry.section === section)
     .sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt));
+  const resumable = section === 'pending' ? inSection.filter((entry) => entry.resume) : [];
+  const shown = inSection.filter((entry) => !resumable.includes(entry));
   const months = [...new Set(shown.map((entry) => monthOf(entry.purchasedAt, i18n.language)))];
 
   return (
@@ -78,8 +85,23 @@ export function PurchaseHistoryView({
       {children}
       {error && <ListError message={error} onRetry={onRetry} />}
       {loading && entries.length === 0 && <ListLoading label={t('purchases.loading')} />}
-      {!error && !loading && shown.length === 0 && (
+      {!error && !loading && inSection.length === 0 && (
         <ListEmpty message={t(`purchases.empty.${section}`)} />
+      )}
+      {resumable.length > 0 && (
+        <ul className="space-y-2.5">
+          {resumable.map(
+            (entry) =>
+              entry.resume && (
+                <ResumePurchaseCard
+                  key={entry.key}
+                  entry={entry}
+                  resume={entry.resume}
+                  onOpen={() => onOpen(entry)}
+                />
+              )
+          )}
+        </ul>
       )}
       {months.map((month) => (
         <section key={month} className="space-y-2">

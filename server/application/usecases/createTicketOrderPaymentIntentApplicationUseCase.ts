@@ -11,6 +11,7 @@ import {
 import { isPartnerSuspended } from './isPartnerSuspended';
 import { OrchestrationActor } from './orchestrationActor';
 import { describePurchaseSeller } from './purchases/describePurchaseSeller';
+import { firstPaymentOpened } from './purchases/firstPaymentOpened';
 import { type PurchaseCheckout, ticketCheckoutOf } from './purchases/purchaseCheckout';
 
 export async function createTicketOrderPaymentIntentApplicationUseCase(
@@ -116,6 +117,19 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     idempotencyKey: `pi_order_${order.id}`,
   });
   await registerTicketOrderPaymentUseCase(order.id, paymentResult.paymentIntentId);
+  if (!order.paymentIntentId) {
+    await firstPaymentOpened({
+      type: 'ticket_order',
+      id: order.id,
+      listingId: order.eventListingId,
+      buyerId: order.buyerId,
+      expiresAt: order.expiresAt,
+      title: order.eventSnapshot?.title ?? listing.title,
+      tickets: items.reduce((sum, item) => sum + item.quantity, 0),
+      timeZone: order.eventSnapshot?.timeZone,
+      city: order.eventSnapshot?.city,
+    });
+  }
   const seller = await describePurchaseSeller(sellerAccountKey, listing.title);
 
   return {

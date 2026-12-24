@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'rea
 import { useTranslation } from 'react-i18next';
 import {
   isFinalOutcome,
+  type PaymentOutcome,
   type PaymentOutcomeState,
   type PurchasePaymentStatus,
   usePaymentOutcome,
@@ -53,7 +54,7 @@ interface PurchaseOutcomeViewProps {
   onPayingChange?: (paying: boolean) => void;
   heading?: 'h1' | 'h2';
   /** A compra chegou ao fim (paga, vencida ou encerrada): não há passo para voltar. */
-  onFinal?: () => void;
+  onFinal?: (outcome: PaymentOutcome) => void;
 }
 
 function stepOf(
@@ -166,9 +167,9 @@ export function PurchaseOutcomeView({
   const release = useEffectEvent(() => void source.expire().catch(() => undefined));
   const leave = useEffectEvent(() => actions.viewPurchases({ leaving: true }));
   const current = status?.outcome;
-  const finish = useEffectEvent(() => onFinal?.());
+  const finish = useEffectEvent((outcome: PaymentOutcome) => onFinal?.(outcome));
   useEffect(() => {
-    if (isFinalOutcome(current)) finish();
+    if (current && isFinalOutcome(current)) finish(current);
     if (current === 'expired') release();
     // Reembolsada, cancelada ou contestada: a situação completa está em Compras.
     if (current === 'closed') leave();

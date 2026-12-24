@@ -13,6 +13,7 @@ import {
 } from '../../domain/ticketing';
 import { queuePurchaseConfirmedEmail } from './emails/queuePurchaseEmail';
 import { recordPaidSalePayoutApplicationUseCase } from './payouts/recordPaidSalePayoutApplicationUseCase';
+import { countPurchaseStep } from './purchases/countPurchaseStep';
 import {
   REFUND_WEBHOOK_EVENTS,
   receivedAmountMinor,
@@ -94,6 +95,10 @@ async function handlePaymentSucceeded(
   });
 
   await queuePurchaseConfirmedEmail({ type: 'ticket_order', id: order.id }, order.buyerId);
+  await countPurchaseStep(
+    { type: 'ticket_order', id: order.id, listingId: order.eventListingId },
+    'purchase_paid'
+  );
   // O app pode ter confirmado o pedido antes do webhook; `dedupeKey` garante um aviso só.
   await createNotificationUseCase({
     recipientUid: order.buyerId,

@@ -5,7 +5,11 @@ import { notifyPurchaseExpired } from '../purchases/notifyPurchaseExpired';
 export async function expireUnpaidBookingsApplicationUseCase(limit = 200): Promise<number> {
   const expired = await expireOverdueBookingsUseCase(limit);
   for (const booking of expired) {
-    await notifyPurchaseExpired({ ...booking, title: booking.offerSnapshot.title });
+    await notifyPurchaseExpired({
+      ...booking,
+      type: 'booking',
+      title: booking.offerSnapshot.title,
+    });
   }
   return expired.length;
 }

@@ -1,7 +1,10 @@
 import type { NewNotification, NotificationPreferences } from '../types/notificationTypes';
 
 export interface NotificationRepositoryPort {
-  /** Grava o aviso e a entrada do push juntos. Falso quando o `dedupeKey` já existe. */
+  /**
+   * Grava o aviso e a entrada do push juntos; os de `CENTER_ONLY_TYPES`, só o aviso. Falso quando o
+   * `dedupeKey` já existe.
+   */
   create(notification: NewNotification, expiresAt: Date): Promise<boolean>;
   createMany(
     recipientUids: string[],

@@ -37,6 +37,22 @@ export const purchasesEn: PurchasesTranslation = {
     canceledByPartner: 'Canceled by the business',
   },
   pay: 'Pay',
+  resume: {
+    expired: 'The time to pay ran out and nothing was charged.',
+    checking: 'Checking if there is still room…',
+    continue: 'Continue your purchase',
+    booking: {
+      soldOut: 'This time is sold out.',
+      tooFew: 'This time no longer has room for everyone.',
+      others: 'See other times',
+      goneTitle: 'Choose another time',
+    },
+    tickets: {
+      soldOut: 'These tickets are sold out.',
+      tooFew: 'There aren’t enough tickets left for everyone.',
+      others: 'See other tickets',
+    },
+  },
   number: {
     label: 'Purchase number',
     copy: 'Copy number {{number}}',

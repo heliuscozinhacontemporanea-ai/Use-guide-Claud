@@ -34,5 +34,9 @@ export async function expireTicketOrderApplicationUseCase(
   }
   const { alreadyReleased } = await expireTicketOrderUseCase(orderId);
   if (alreadyReleased || !timeIsUp) return;
-  await notifyPurchaseExpired({ ...order, title: order.eventSnapshot?.title || '' });
+  await notifyPurchaseExpired({
+    ...order,
+    type: 'ticket_order',
+    title: order.eventSnapshot?.title || '',
+  });
 }
