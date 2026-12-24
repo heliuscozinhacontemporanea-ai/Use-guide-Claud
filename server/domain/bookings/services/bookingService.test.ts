@@ -247,17 +247,19 @@ describe('BookingService', () => {
   it('falha do app (D54): cancela com 100% e devolve a vaga, uma vez só; pendente é recusada', async () => {
     const { service, port, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await expect(service.cancelBookingForAppFailure(booking.id, 'staff-1')).rejects.toMatchObject({
+    await expect(
+      service.cancelBookingByTeam(booking.id, 'staff-1', 'app_failure')
+    ).rejects.toMatchObject({
       code: 'CANCELLATION_NOT_ALLOWED',
     });
     await pay(booking.id);
-    const canceled = await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    const canceled = await service.cancelBookingByTeam(booking.id, 'staff-1', 'app_failure');
     expect(canceled).toMatchObject({
       status: 'canceled',
       cancellation: { by: 'system', refundPercent: 100, refundAmountMinor: booking.totalMinor },
     });
     const freed = port.slots.get('slot-1');
-    await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    await service.cancelBookingByTeam(booking.id, 'staff-1', 'app_failure');
     expect(port.slots.get('slot-1')).toEqual(freed);
     expect((freed?.capacitySold ?? 0) + (freed?.capacityReserved ?? 0)).toBe(0);
   });

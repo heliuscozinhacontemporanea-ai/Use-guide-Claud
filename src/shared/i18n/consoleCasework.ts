@@ -28,6 +28,9 @@ export const consoleCaseworkPtBR = {
     refund_rejected: 'Reembolso recusado',
     dispute: 'Contestação no banco',
     deposit_refused: 'Depósito recusado',
+    refund_outside_app: 'Reembolso feito fora do app',
+    payment_unmatched: 'Pagamento sem compra',
+    stripe_events: 'Avisos do Stripe parados',
     refund_rejected_bank: 'Reembolso recusado pelo banco',
   },
   queues: {
@@ -66,12 +69,6 @@ export const consoleCaseworkPtBR = {
     resolved: 'resolvido',
     resolvedIn: 'Resolvido em {{time}}',
   },
-  duration: {
-    minutes: '{{count}} min',
-    hours: '{{count}} h',
-    days_one: '{{count}} dia',
-    days_other: '{{count}} dias',
-  },
   page: {
     title: 'Atendimento',
     reported: 'O que {{who}} relatou',
@@ -85,6 +82,8 @@ export const consoleCaseworkPtBR = {
     amountLine: '{{code}} · {{amount}}',
     purchase: 'Compra',
     account: 'Conta de recebimento',
+    closesWithStripe:
+      'O caso termina sozinho quando os avisos voltarem. O passo a passo está em Sistema.',
     closesAlone: 'O caso termina sozinho quando a conta bancária for corrigida.',
     history: 'O que aconteceu',
     actions: 'Outras ações',
@@ -122,6 +121,9 @@ export const consoleCaseworkPtBR = {
     defendDispute: 'Enviar defesa ao banco',
     acceptDispute: 'Aceitar a contestação',
     concludeDispute: 'Concluir caso',
+    cancelPurchase: 'Cancelar a compra',
+    keepPurchase: 'Manter a compra',
+    returnPayment: 'Devolver ao comprador',
   },
   causes: {
     ticket_with_you: {
@@ -232,6 +234,26 @@ export const consoleCaseworkPtBR = {
       title: 'O banco do parceiro recusou {{amount}}',
       text: 'O dinheiro voltou para a conta dele no Stripe. Ele já foi avisado e precisa corrigir a conta bancária.',
     },
+    refund_outside_app: {
+      title: '{{amount}} devolvidos fora do app',
+      text: 'A compra continua valendo no app, e o repasse está parado até a decisão.',
+    },
+    payment_unmatched_late: {
+      title: '{{amount}} pagos depois do prazo',
+      text: 'A compra já tinha terminado quando o dinheiro entrou. O comprador pagou e está sem a compra.',
+    },
+    payment_unmatched_other: {
+      title: '{{amount}} pagos a mais',
+      text: 'O valor não confere, ou a compra já tinha outro pagamento.',
+    },
+    stripe_silent: {
+      title: 'O Stripe não avisa o app',
+      text: 'Desde {{since}}. O app está buscando os pagamentos direto no Stripe.',
+    },
+    stripe_failing: {
+      title: 'O app falha ao receber os avisos do Stripe',
+      text: 'Desde {{since}}. O app tenta de novo a cada 5 minutos.',
+    },
     payout_refunded: {
       title: 'Venda reembolsada: não há repasse',
       text: '',
@@ -272,6 +294,9 @@ export const consoleCaseworkPtBR = {
     dispute_accepted: 'Contestação aceita',
     dispute_returned: 'O banco devolveu {{amount}} ao comprador',
     deposit_refused: 'Depósito de {{amount}} recusado',
+    outside_refund_found: '{{amount}} devolvidos fora do app',
+    unmatched_payment_found: '{{amount}} pagos sem compra',
+    stripe_alert: 'Alerta da vigia dos avisos',
     refund_retried: 'Devolução enviada de novo ao banco',
     reopened: 'Caso reaberto',
     unknown: 'Atualização',
@@ -288,6 +313,10 @@ export const consoleCaseworkPtBR = {
     dispute_platform_pays: 'Resolvido: o Use Guide cobriu o valor',
     dispute_partner_pays: 'Resolvido: o valor saiu do parceiro',
     bank_account_fixed: 'Resolvido: conta bancária corrigida',
+    purchase_canceled: 'Resolvido com a compra cancelada',
+    purchase_kept: 'Resolvido: a compra continua valendo',
+    payment_returned: 'Resolvido com o valor devolvido',
+    stripe_back: 'Resolvido: os avisos voltaram',
     settled_by_dispute: 'Resolvido: o banco devolveu pela contestação',
   },
   depositReasons: {
@@ -641,6 +670,52 @@ export const consoleCaseworkPtBR = {
     conclusions: {
       no_proof: 'Sem prova de uso',
       proof_outside_app: 'Há prova fora do app',
+    },
+  },
+  outside: {
+    money: 'O que acontece com o dinheiro',
+    part: 'Voltaram {{amount}} de {{paid}}',
+    ifCancel:
+      'Cancelar: a vaga volta à venda. O parceiro não recebe esta venda nem paga multa, e o comprador não recebe outro reembolso.',
+    ifKeep:
+      'Manter: a compra continua valendo, o parceiro recebe inteiro e o Use Guide paga {{amount}}.',
+    cannotKeep:
+      'Manter não dá: o Stripe não repassa ao parceiro o que já voltou ao comprador. Quem ainda quer ir compra de novo.',
+    stuck:
+      'Manter também não dá: o Stripe não repassa ao parceiro o que já voltou ao comprador. O repasse continua parado até o Use Guide combinar o pagamento com ele.',
+    aboveLimit: 'Manter passa da sua alçada: passe o caso ao Aprovador financeiro.',
+    blocked: {
+      partial: 'Só parte do valor voltou: não dá para cancelar a compra por aqui.',
+      used: 'A compra já foi usada ou já tinha uma parte devolvida: não dá para cancelar por aqui.',
+      payout_sent: 'O repasse já foi para o parceiro: não dá para cancelar a compra por aqui.',
+    },
+    reasons: {
+      buyer_asked: 'O comprador pediu',
+      agreement: 'Acordo com o comprador',
+      by_mistake: 'Devolvido por engano',
+      other: 'Outro',
+    },
+    paymentReasons: {
+      payment_late: 'Pago depois do prazo',
+      payment_mismatch: 'Valor que não confere, ou compra já paga',
+    },
+    cancel: {
+      intro:
+        'O dinheiro já voltou ao comprador: a compra termina no app, e nenhum outro reembolso sai.',
+      effects:
+        'A vaga volta à venda. O parceiro não recebe esta venda nem paga multa. Os dois são avisados.',
+      reason: 'Por que o valor foi devolvido',
+      done: 'Compra cancelada.',
+    },
+    keep: {
+      intro: 'A compra continua valendo, e o parceiro recebe inteiro, na data de sempre.',
+      effects: 'O Use Guide paga {{amount}}. Ninguém recebe aviso, porque nada muda para eles.',
+      done: 'Compra mantida.',
+    },
+    return: {
+      intro: '{{amount}} voltam inteiros ao comprador, pelo mesmo meio do pagamento.',
+      submit: 'Devolver {{amount}}',
+      done: 'Devolução enviada ao banco.',
     },
   },
   units: {

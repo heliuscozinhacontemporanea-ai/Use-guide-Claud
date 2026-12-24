@@ -17,6 +17,8 @@ import { DisputeAcceptPage } from './decisions/DisputeAcceptPage';
 import { DisputeConcludePage } from './decisions/DisputeConcludePage';
 import { DisputeDefensePage } from './decisions/DisputeDefensePage';
 import { OpenRecordReasonPage } from './decisions/OpenRecordReasonPage';
+import { OutsideRefundPage } from './decisions/OutsideRefundPage';
+import { PaymentReturnPage } from './decisions/PaymentReturnPage';
 import { PixApprovalPage } from './decisions/PixApprovalPage';
 import { PixDeclinePage } from './decisions/PixDeclinePage';
 import { PixKeyProblemPage } from './decisions/PixKeyProblemPage';
@@ -90,6 +92,18 @@ function CaseDecision({
     case 'acceptDispute':
     case 'concludeDispute':
       return <DisputeDecision view={view} supportCase={supportCase} session={session} />;
+    case 'cancelPurchase':
+    case 'keepPurchase':
+      return supportCase.outsideRefund ? (
+        <OutsideRefundPage
+          id={id}
+          refund={supportCase.outsideRefund}
+          decision={view === 'cancelPurchase' ? 'cancel' : 'keep'}
+          session={session}
+        />
+      ) : null;
+    case 'returnPayment':
+      return <PaymentReturnPage supportCase={supportCase} session={session} />;
   }
 }
 

@@ -82,6 +82,17 @@ export const notifyTypesEn: NotificationTypeTexts = {
     bodyGeneric:
       'A sale was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
   },
+  purchase_canceled_by_team: {
+    title: 'Purchase canceled and refunded',
+    body: 'The Use Guide team refunded {{amount}} and canceled the purchase for {{event}}.',
+    bodyGeneric: 'The Use Guide team refunded {{amount}} and canceled one of your purchases.',
+  },
+  sale_canceled_by_team: {
+    title: 'Sale canceled and refunded',
+    body: 'The Use Guide team canceled a purchase for {{event}} and refunded the buyer. You pay no penalty, and the spot is back on sale.',
+    bodyGeneric:
+      'The Use Guide team canceled a sale and refunded the buyer. You pay no penalty, and the spot is back on sale.',
+  },
   ticket_link_accepted: {
     title: 'Ticket delivered',
     body: '{{username}} got the ticket you sent.',

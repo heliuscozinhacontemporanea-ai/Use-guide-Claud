@@ -3,6 +3,7 @@ import { rateLimitByIp } from '../../../infrastructure/http/rateLimitByIp';
 import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { ConsoleAccessController } from './consoleAccessController';
 import { ConsoleCaseController } from './consoleCaseController';
+import { ConsolePaymentCheckController } from './consolePaymentCheckController';
 import { ConsoleRefundRecoveryController } from './consoleRefundRecoveryController';
 import { ConsoleDisputeController } from './consoleDisputeController';
 import { rateLimitByStaff } from './consoleHttp';
@@ -205,6 +206,34 @@ consoleRouter.post(
   '/cases/:id/dispute-conclusions',
   requireStaff('ready'),
   ConsoleDisputeController.conclude
+);
+
+// Conferência com o Stripe (D56). Decidir depende da alçada do Financeiro: quem confere é o caso de uso.
+consoleRouter.get(
+  '/payment-checks',
+  requireStaff('reconciliation.read'),
+  ConsolePaymentCheckController.checks
+);
+consoleRouter.get(
+  '/stripe-watch',
+  requireStaff('ops.read'),
+  ConsolePaymentCheckController.stripeWatch
+);
+consoleRouter.post(
+  '/cases/:id/outside-refund-cancellations',
+  requireStaff('ready'),
+  ConsolePaymentCheckController.cancelPurchase
+);
+consoleRouter.post(
+  '/cases/:id/outside-refund-coverages',
+  requireStaff('ready'),
+  ConsolePaymentCheckController.keepPurchase
+);
+consoleRouter.post(
+  '/cases/:id/payment-returns',
+  requireStaff('refund.retry'),
+  rateLimitByStaff('console-refund', 60, HOUR),
+  ConsolePaymentCheckController.returnPayment
 );
 
 consoleRouter.get('/audit', requireStaff('audit.read.own'), ConsoleTeamController.audit);

@@ -86,6 +86,17 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     bodyGeneric:
       'Uma venda foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
   },
+  purchase_canceled_by_team: {
+    title: 'Compra cancelada e valor devolvido',
+    body: 'A equipe do Use Guide devolveu {{amount}} e cancelou a compra de {{event}}.',
+    bodyGeneric: 'A equipe do Use Guide devolveu {{amount}} e cancelou uma compra sua.',
+  },
+  sale_canceled_by_team: {
+    title: 'Venda cancelada e valor devolvido',
+    body: 'A equipe do Use Guide cancelou uma compra de {{event}} e devolveu o valor ao comprador. Você não paga multa, e a vaga voltou à venda.',
+    bodyGeneric:
+      'A equipe do Use Guide cancelou uma venda e devolveu o valor ao comprador. Você não paga multa, e a vaga voltou à venda.',
+  },
   ticket_link_accepted: {
     title: 'Ingresso entregue',
     body: '{{username}} recebeu o ingresso que você enviou.',
@@ -492,6 +503,17 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     bodyGeneric:
       'A sale was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
   },
+  purchase_canceled_by_team: {
+    title: 'Purchase canceled and refunded',
+    body: 'The Use Guide team refunded {{amount}} and canceled the purchase for {{event}}.',
+    bodyGeneric: 'The Use Guide team refunded {{amount}} and canceled one of your purchases.',
+  },
+  sale_canceled_by_team: {
+    title: 'Sale canceled and refunded',
+    body: 'The Use Guide team canceled a purchase for {{event}} and refunded the buyer. You pay no penalty, and the spot is back on sale.',
+    bodyGeneric:
+      'The Use Guide team canceled a sale and refunded the buyer. You pay no penalty, and the spot is back on sale.',
+  },
   ticket_link_accepted: {
     title: 'Ticket delivered',
     body: '{{username}} got the ticket you sent.',
@@ -895,6 +917,17 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Un achat pour {{event}} a été remboursé à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
     bodyGeneric:
       'Une vente a été remboursée à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
+  },
+  purchase_canceled_by_team: {
+    title: 'Achat annulé et remboursé',
+    body: 'L’équipe Use Guide a remboursé {{amount}} et annulé l’achat pour {{event}}.',
+    bodyGeneric: 'L’équipe Use Guide a remboursé {{amount}} et annulé un de vos achats.',
+  },
+  sale_canceled_by_team: {
+    title: 'Vente annulée et remboursée',
+    body: 'L’équipe Use Guide a annulé un achat pour {{event}} et remboursé l’acheteur. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
+    bodyGeneric:
+      'L’équipe Use Guide a annulé une vente et remboursé l’acheteur. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
   },
   ticket_link_accepted: {
     title: 'Billet remis',

@@ -1,4 +1,8 @@
-import { type Booking, getBookingUseCase } from '../../../domain/bookings';
+import {
+  type Booking,
+  getBookingUseCase,
+  type TeamCancellationReason,
+} from '../../../domain/bookings';
 import type { CasePurchaseSubject, CasePurchaseType, CaseSubject } from '../../../domain/casework';
 import { CaseworkError } from '../../../domain/casework';
 import { getEventListingByIdUseCase } from '../../../domain/events';
@@ -111,6 +115,22 @@ async function bookingPurchase(id: string): Promise<SupportPurchase | null> {
       city: offerSnapshot.city ?? null,
     },
   };
+}
+
+/** Paga por inteiro, sem uso e sem reembolso anterior: a que a equipe pode cancelar de uma vez. */
+export function isWholeAndUnused(purchase: SupportPurchase): boolean {
+  if (purchase.type === 'ticket_order') {
+    const used = purchase.tickets.some((ticket) => ticket.status === 'checked_in');
+    return purchase.order.status === 'paid' && !used;
+  }
+  const { booking } = purchase;
+  return booking.status === 'confirmed' && (booking.checkIns ?? []).length === 0;
+}
+
+/** Reserva que a equipe já cancelou por este motivo, numa tentativa que não terminou. */
+export function wasCanceledFor(purchase: SupportPurchase, reason: TeamCancellationReason): boolean {
+  if (purchase.type !== 'booking') return false;
+  return purchase.booking.status === 'canceled' && purchase.booking.cancellation?.reason === reason;
 }
 
 export type SupportRequesterRole = 'buyer' | 'seller';

@@ -50,3 +50,7 @@ export type DisputeAcceptReason = (typeof DISPUTE_ACCEPT_REASONS)[number];
 /** Fim da contestação perdida sem entrada registrada (D16): quem fica sem o valor, e por quê. */
 export const DISPUTE_CONCLUSIONS = ['no_proof', 'proof_outside_app'] as const;
 export type DisputeConclusion = (typeof DISPUTE_CONCLUSIONS)[number];
+
+/** Por que o dinheiro saiu pelo painel do Stripe, sem passar pelo app (D56). */
+export const OUTSIDE_REFUND_REASONS = ['buyer_asked', 'agreement', 'by_mistake', 'other'] as const;
+export type OutsideRefundReason = (typeof OUTSIDE_REFUND_REASONS)[number];

@@ -83,6 +83,17 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     bodyGeneric:
       'Uma venda foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
   },
+  purchase_canceled_by_team: {
+    title: 'Compra cancelada e valor devolvido',
+    body: 'A equipe do Use Guide devolveu {{amount}} e cancelou a compra de {{event}}.',
+    bodyGeneric: 'A equipe do Use Guide devolveu {{amount}} e cancelou uma compra sua.',
+  },
+  sale_canceled_by_team: {
+    title: 'Venda cancelada e valor devolvido',
+    body: 'A equipe do Use Guide cancelou uma compra de {{event}} e devolveu o valor ao comprador. Você não paga multa, e a vaga voltou à venda.',
+    bodyGeneric:
+      'A equipe do Use Guide cancelou uma venda e devolveu o valor ao comprador. Você não paga multa, e a vaga voltou à venda.',
+  },
   ticket_link_accepted: {
     title: 'Ingresso entregue',
     body: '{{username}} recebeu o ingresso que você enviou.',

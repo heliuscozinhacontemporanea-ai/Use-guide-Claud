@@ -1,4 +1,5 @@
 import { consoleCaseworkEn } from './consoleCasework.en';
+import { consolePaymentMonitorEn } from './consolePaymentMonitor.en';
 import type { ConsoleTranslation } from './consoleResources';
 import { placeTimeEn } from './placeTimeResources.en';
 
@@ -36,6 +37,10 @@ export const consoleEn: ConsoleTranslation = {
     inHours: 'in {{count}} h',
     inDays_one: 'in {{count}} day',
     inDays_other: 'in {{count}} days',
+    minutes: '{{count}} min',
+    hours: '{{count}} h',
+    days_one: '{{count}} day',
+    days_other: '{{count}} days',
   },
   brand: {
     name: 'Console',
@@ -74,6 +79,8 @@ export const consoleEn: ConsoleTranslation = {
     inicio: { name: 'Home', description: 'What is yours right now' },
     casos: { name: 'Cases', description: 'Help requests and queues' },
     busca: { name: 'Search', description: 'Purchases and people' },
+    financeiro: { name: 'Finance', description: 'Checking payments against Stripe' },
+    sistema: { name: 'System', description: 'Stripe notifications to the app' },
     equipe: { name: 'Team', description: 'People, groups, roles and access' },
     auditoria: { name: 'Audit', description: 'Everything the team does and reads' },
   },
@@ -85,6 +92,7 @@ export const consoleEn: ConsoleTranslation = {
     },
   },
   casework: consoleCaseworkEn,
+  paymentMonitor: consolePaymentMonitorEn,
   placeTime: placeTimeEn,
   signIn: {
     email: 'Work email',
@@ -960,6 +968,9 @@ export const consoleEn: ConsoleTranslation = {
     'case.dispute.defend': 'Sent defense to the bank',
     'case.dispute.accept': 'Accepted dispute',
     'case.dispute.conclude': 'Closed dispute',
+    'case.outsideRefund.cancel': 'Canceled a purchase already refunded outside the app',
+    'case.outsideRefund.keep': 'Kept a purchase refunded outside the app',
+    'case.payment.return': 'Refunded a payment without a purchase',
     'case.refund.retry': 'Tried the refund again',
     'case.contact': 'Recorded a contact',
     'record.search': 'Searched for a person',

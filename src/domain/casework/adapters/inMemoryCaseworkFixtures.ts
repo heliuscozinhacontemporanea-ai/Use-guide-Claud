@@ -1,6 +1,7 @@
 import type {
   CaseDetail,
   DisputeDesk,
+  OutsideRefundDesk,
   CaseSummary,
   PurchaseRecord,
   PurchaseRow,
@@ -120,6 +121,7 @@ export function caseDetail(overrides: Partial<CaseDetail> = {}): CaseDetail {
     receiverMessages: [],
     refundRecovery: null,
     dispute: null,
+    outsideRefund: null,
     events: [
       { id: 'event-1', type: 'opened', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
       { id: 'event-2', type: 'cause', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
@@ -268,4 +270,78 @@ export function depositCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
     ],
     ...overrides,
   });
+}
+
+/** Valor devolvido pelo painel do Stripe, com a compra ainda valendo no app (D56). */
+export function outsideRefundCase(
+  refund: Partial<OutsideRefundDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  const outsideRefund: OutsideRefundDesk = {
+    refundedMinor: 8_300,
+    paidMinor: 8_300,
+    cancelBlock: null,
+    canDecide: true,
+    keepBlock: 'transfer',
+    ...refund,
+  };
+  const { refundedMinor: amountMinor, paidMinor } = outsideRefund;
+  return caseDetail({
+    topic: 'refund_outside_app',
+    queue: 'finance',
+    cause: { code: 'refund_outside_app', facts: { amountMinor, paidMinor } },
+    requester: null,
+    messages: [],
+    readyReplies: [],
+    forwardTo: ['financeApprover'],
+    outsideRefund,
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-24T09:10:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'outside_refund_found',
+        at: '2026-12-24T09:10:00.000Z',
+        staffUid: null,
+        params: { amountMinor },
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Pago no Stripe sem compra que o aceite (D56). */
+export function unmatchedPaymentCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  return outsideRefundCase(
+    {},
+    {
+      topic: 'payment_unmatched',
+      cause: { code: 'payment_unmatched_late', facts: { amountMinor: 8_300 } },
+      outsideRefund: null,
+      ...overrides,
+    }
+  );
+}
+
+/** Alerta da vigia dos avisos: o assunto é o próprio app (D56). */
+export function stripeAlertCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  return outsideRefundCase(
+    {},
+    {
+      topic: 'stripe_events',
+      queue: 'ops',
+      subject: {
+        ...caseDetail().subject,
+        type: 'system',
+        id: 'stripe_events',
+        code: '',
+        title: 'Stripe',
+        startsAt: null,
+      },
+      purchase: null,
+      cause: { code: 'stripe_silent', facts: { since: '2026-12-24T13:07:00.000Z' } },
+      forwardTo: [],
+      outsideRefund: null,
+      ...overrides,
+    }
+  );
 }

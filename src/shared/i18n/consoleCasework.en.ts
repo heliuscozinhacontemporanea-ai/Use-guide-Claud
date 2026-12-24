@@ -26,6 +26,9 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     refund_rejected: 'Refund refused',
     dispute: 'Bank dispute',
     deposit_refused: 'Deposit declined',
+    refund_outside_app: 'Refund made outside the app',
+    payment_unmatched: 'Payment without a purchase',
+    stripe_events: 'Stripe notifications stopped',
     refund_rejected_bank: 'Refund refused by the bank',
   },
   queues: {
@@ -64,12 +67,6 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     resolved: 'resolved',
     resolvedIn: 'Resolved in {{time}}',
   },
-  duration: {
-    minutes: '{{count}} min',
-    hours: '{{count}} h',
-    days_one: '{{count}} day',
-    days_other: '{{count}} days',
-  },
   page: {
     title: 'Case',
     reported: 'What {{who}} reported',
@@ -83,6 +80,8 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     amountLine: '{{code}} · {{amount}}',
     purchase: 'Purchase',
     account: 'Payout account',
+    closesWithStripe:
+      'The case closes on its own once notifications are back. The step-by-step is under System.',
     closesAlone: 'The case closes on its own once the bank account is fixed.',
     history: 'What happened',
     actions: 'Other actions',
@@ -118,6 +117,9 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     defendDispute: 'Send defense to the bank',
     acceptDispute: 'Accept the dispute',
     concludeDispute: 'Close the case',
+    cancelPurchase: 'Cancel the purchase',
+    keepPurchase: 'Keep the purchase',
+    returnPayment: 'Refund the buyer',
   },
   causes: {
     ticket_with_you: {
@@ -228,6 +230,26 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       title: 'The partner’s bank declined {{amount}}',
       text: 'The money went back to their Stripe account. They were notified and need to fix the bank account.',
     },
+    refund_outside_app: {
+      title: '{{amount}} refunded outside the app',
+      text: 'The purchase is still valid in the app, and the payout is on hold until a decision.',
+    },
+    payment_unmatched_late: {
+      title: '{{amount}} paid after the deadline',
+      text: 'The purchase had already ended when the money arrived. The buyer paid and has no purchase.',
+    },
+    payment_unmatched_other: {
+      title: '{{amount}} paid in excess',
+      text: 'The amount does not match, or the purchase already had another payment.',
+    },
+    stripe_silent: {
+      title: 'Stripe is not notifying the app',
+      text: 'Since {{since}}. The app is looking up payments directly in Stripe.',
+    },
+    stripe_failing: {
+      title: 'The app is failing to receive Stripe notifications',
+      text: 'Since {{since}}. The app tries again every 5 minutes.',
+    },
     payout_refunded: {
       title: 'Refunded sale: there is no payout',
       text: '',
@@ -268,6 +290,9 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     dispute_accepted: 'Dispute accepted',
     dispute_returned: 'The bank returned {{amount}} to the buyer',
     deposit_refused: 'Deposit of {{amount}} declined',
+    outside_refund_found: '{{amount}} refunded outside the app',
+    unmatched_payment_found: '{{amount}} paid without a purchase',
+    stripe_alert: 'Notification watch alert',
     refund_retried: 'Refund sent to the bank again',
     reopened: 'Case reopened',
     unknown: 'Update',
@@ -284,6 +309,10 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     dispute_platform_pays: 'Resolved: Use Guide covered the amount',
     dispute_partner_pays: 'Resolved: the partner lost the amount',
     bank_account_fixed: 'Resolved: bank account fixed',
+    purchase_canceled: 'Resolved with the purchase canceled',
+    purchase_kept: 'Resolved: the purchase is still valid',
+    payment_returned: 'Resolved with a full refund',
+    stripe_back: 'Resolved: notifications are back',
     settled_by_dispute: 'Resolved: the bank returned the money through the dispute',
   },
   depositReasons: {
@@ -640,6 +669,52 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     conclusions: {
       no_proof: 'No proof of use',
       proof_outside_app: 'There is proof outside the app',
+    },
+  },
+  outside: {
+    money: 'What happens to the money',
+    part: '{{amount}} of {{paid}} went back',
+    ifCancel:
+      'Cancel: the spot goes back on sale. The partner is not paid for this sale and pays no penalty, and the buyer gets no second refund.',
+    ifKeep:
+      'Keep: the purchase stays valid, the partner is paid in full and Use Guide pays {{amount}}.',
+    cannotKeep:
+      'It cannot be kept: Stripe does not pay the partner what already went back to the buyer. Anyone who still wants to go buys again.',
+    stuck:
+      'It cannot be kept either: Stripe does not pay the partner what already went back to the buyer. The payout stays on hold until Use Guide arranges the payment with them.',
+    aboveLimit: 'Keeping it is above your limit: forward the case to the finance approver.',
+    blocked: {
+      partial: 'Only part of the amount went back: the purchase cannot be canceled here.',
+      used: 'The purchase was already used or partly refunded: it cannot be canceled here.',
+      payout_sent: 'The payout already went to the partner: the purchase cannot be canceled here.',
+    },
+    reasons: {
+      buyer_asked: 'The buyer asked',
+      agreement: 'Agreement with the buyer',
+      by_mistake: 'Refunded by mistake',
+      other: 'Other',
+    },
+    paymentReasons: {
+      payment_late: 'Paid after the deadline',
+      payment_mismatch: 'Amount does not match, or purchase already paid',
+    },
+    cancel: {
+      intro:
+        'The money already went back to the buyer: the purchase ends in the app, and no other refund goes out.',
+      effects:
+        'The spot goes back on sale. The partner is not paid for this sale and pays no penalty. Both are notified.',
+      reason: 'Why the amount was refunded',
+      done: 'Purchase canceled.',
+    },
+    keep: {
+      intro: 'The purchase stays valid, and the partner is paid in full, on the usual date.',
+      effects: 'Use Guide pays {{amount}}. Nobody is notified, because nothing changes for them.',
+      done: 'Purchase kept.',
+    },
+    return: {
+      intro: '{{amount}} go back to the buyer in full, through the same payment method.',
+      submit: 'Refund {{amount}}',
+      done: 'Refund sent to the bank.',
     },
   },
   units: {

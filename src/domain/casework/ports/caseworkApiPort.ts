@@ -13,6 +13,7 @@ import type {
   ManualReturnInput,
   PixDecision,
   PixKeyProblem,
+  OutsideRefundInput,
   PurchaseRecord,
   PurchaseRef,
   RecordReadReason,
@@ -56,5 +57,8 @@ export interface CaseworkApiPort {
   sendDisputeDefense(id: string, addition: string): CaseActionResult;
   acceptDispute(id: string, input: DisputeAcceptInput): CaseActionResult;
   concludeDispute(id: string, input: DisputeConcludeInput): CaseActionResult;
+  cancelRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult;
+  keepRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult;
+  returnPayment(id: string, note: string): CaseActionResult;
   recordContact(ref: PurchaseRef, input: ContactInput): Promise<CaseSummary>;
 }

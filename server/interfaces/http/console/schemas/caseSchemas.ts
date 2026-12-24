@@ -13,6 +13,7 @@ import {
   DISPUTE_ACCEPT_REASONS,
   DISPUTE_CONCLUSIONS,
   MANUAL_RETURN_REASONS,
+  OUTSIDE_REFUND_REASONS,
   PIX_DECLINE_REASONS,
   PIX_KEY_PROBLEMS,
   RETURN_REQUEST_REASONS,
@@ -38,7 +39,7 @@ export const caseContactSchema = z
     ...purchase,
     topic: z
       .enum(CASE_TOPICS)
-      .exclude(['app_failure', 'payout', 'refund_rejected', 'dispute', 'deposit_refused']),
+      .extract(['ticket_missing', 'payment', 'refund', 'partner_problem', 'other']),
     channel: z.enum(CASE_CONTACT_CHANNELS),
     note: requiredNote,
   })
@@ -104,5 +105,11 @@ export const caseDisputeAcceptSchema = z
 export const caseDisputeConclusionSchema = z
   .object({ reason: z.enum(DISPUTE_CONCLUSIONS), note })
   .strict();
+
+export const caseOutsideRefundSchema = z
+  .object({ reason: z.enum(OUTSIDE_REFUND_REASONS), note })
+  .strict();
+
+export const casePaymentReturnSchema = z.object({ note }).strict();
 
 export const caseIncidentSchema = z.object({ note: requiredNote }).strict();

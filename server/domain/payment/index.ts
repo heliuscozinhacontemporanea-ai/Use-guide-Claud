@@ -89,6 +89,7 @@ export { getSellerIdentityUseCase } from './usecases/getSellerIdentityUseCase';
 export { getPaymentReferenceUseCase } from './usecases/getPaymentReferenceUseCase';
 export { getPayoutEntryForReferenceUseCase } from './usecases/getPayoutEntryForReferenceUseCase';
 export { getSaleClaimUseCase } from './usecases/getSaleClaimUseCase';
+export { holdPayoutForRefundUseCase } from './usecases/holdPayoutForRefundUseCase';
 export { holdPayoutForDisputeUseCase } from './usecases/holdPayoutForDisputeUseCase';
 export { listAccountDebtsUseCase } from './usecases/listAccountDebtsUseCase';
 export { listForceMajeureReviewsUseCase } from './usecases/listForceMajeureReviewsUseCase';
@@ -166,3 +167,25 @@ export { listOverdueDisputeRepliesUseCase } from './usecases/listOverdueDisputeR
 export { listBuyerDisputesUseCase } from './usecases/listBuyerDisputesUseCase';
 export { listSellerDisputesUseCase } from './usecases/listSellerDisputesUseCase';
 export { eraseDisputePersonUseCase } from './usecases/eraseDisputePersonUseCase';
+export type {
+  MissedStripeEvents,
+  PaymentCheckDay,
+  ProviderPayment,
+  ProviderRefundActivity,
+  StripeWatchAlert,
+  StripeWatchProblem,
+  StripeWatchSummary,
+  UnsettledStripeEvent,
+} from './types/paymentMonitor';
+export type { WebhookEventSource } from './ports/webhookEventLogPort';
+export type { PaymentActivity } from './services/paymentCheckService';
+export { STRIPE_WATCH_UNSETTLED_MAX } from './utils/stripeWatchRules';
+export { attachStripeWatchCaseUseCase } from './usecases/monitor/attachStripeWatchCaseUseCase';
+export { findMissedStripeEventsUseCase } from './usecases/monitor/findMissedStripeEventsUseCase';
+export { finishStripeWatchRoundUseCase } from './usecases/monitor/finishStripeWatchRoundUseCase';
+export { getProviderPaymentObjectUseCase } from './usecases/monitor/getProviderPaymentObjectUseCase';
+export { getRefundedTotalUseCase } from './usecases/monitor/getRefundedTotalUseCase';
+export { getStripeWatchSummaryUseCase } from './usecases/monitor/getStripeWatchSummaryUseCase';
+export { listNewPaymentActivityUseCase } from './usecases/monitor/listNewPaymentActivityUseCase';
+export { listPaymentChecksUseCase } from './usecases/monitor/listPaymentChecksUseCase';
+export { recordPaymentCheckUseCase } from './usecases/monitor/recordPaymentCheckUseCase';

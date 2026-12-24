@@ -121,6 +121,7 @@ jobs:
           PARTNERS_EXPIRING_PLANS_JOB_URL=$BASE/internal/partners/check-expiring-plans
           PAYOUTS_RELEASE_JOB_URL=$BASE/internal/payouts/release
           PAYMENTS_DAILY_JOB_URL=$BASE/internal/payments/daily
+          STRIPE_WATCH_JOB_URL=$BASE/internal/payments/webhook-watch
           NOTIFICATIONS_DISPATCH_JOB_URL=$BASE/internal/notifications/dispatch
           NOTIFICATIONS_DAILY_DIGEST_JOB_URL=$BASE/internal/notifications/daily-digest
           NOTIFICATIONS_REMINDERS_JOB_URL=$BASE/internal/notifications/reminders

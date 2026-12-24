@@ -1,5 +1,5 @@
 import type { AuditFlag } from '../../../../domain/audit';
-import { cancelBookingForAppFailureUseCase } from '../../../../domain/bookings';
+import { cancelBookingByTeamUseCase } from '../../../../domain/bookings';
 import {
   type AppFailureReason,
   type CaseAgent,
@@ -18,7 +18,12 @@ import { sendBookingRefund } from '../../bookings/sendBookingRefund';
 import { queuePurchaseCanceledEmail } from '../../emails/queuePurchaseEmail';
 import { processTicketRefundApplicationUseCase } from '../../processTicketRefundApplicationUseCase';
 import { notifyAppFailureRefund } from '../supportNotices';
-import { loadSupportPurchase, type SupportPurchase } from '../supportPurchase';
+import {
+  isWholeAndUnused,
+  loadSupportPurchase,
+  type SupportPurchase,
+  wasCanceledFor,
+} from '../supportPurchase';
 import { caseAgentOf, refundLimitOf } from './caseAccess';
 import { recordCaseAudit } from './caseAudit';
 import { assertCanDecideAlone, assertMoneyStepUp } from './moneyStep';
@@ -83,7 +88,8 @@ async function refundableCase(
 ): Promise<{ supportCase: SupportCase; purchase: SupportPurchase }> {
   const { supportCase } = await getDeskCaseUseCase(agent, id);
   const purchase = await loadSupportPurchase(supportCase.subject);
-  if (!isWholeAndUnused(purchase)) {
+  // Cancelada por esta mesma decisão: o Stripe falhou, e a nova tentativa só repete o reembolso.
+  if (!isWholeAndUnused(purchase) && !wasCanceledFor(purchase, 'app_failure')) {
     throw new CaseworkError(
       'REFUND_NOT_AVAILABLE',
       'Só uma compra paga, sem uso e sem reembolso anterior pode ser devolvida por inteiro.'
@@ -95,17 +101,6 @@ async function refundableCase(
     throw new CaseworkError('REFUND_NOT_AVAILABLE', 'O repasse desta venda já foi enviado.');
   }
   return { supportCase, purchase };
-}
-
-function isWholeAndUnused(purchase: SupportPurchase): boolean {
-  if (purchase.type === 'ticket_order') {
-    const used = purchase.tickets.some((ticket) => ticket.status === 'checked_in');
-    return purchase.order.status === 'paid' && !used;
-  }
-  const { booking } = purchase;
-  // Cancelada por esta mesma decisão: o Stripe falhou, e a nova tentativa só repete o reembolso.
-  if (booking.status === 'canceled') return booking.cancellation?.reason === 'app_failure';
-  return booking.status === 'confirmed' && (booking.checkIns ?? []).length === 0;
 }
 
 /**
@@ -128,7 +123,7 @@ async function refundWholePurchase(
     );
     return;
   }
-  const booking = await cancelBookingForAppFailureUseCase(purchase.booking.id, staffUid);
+  const booking = await cancelBookingByTeamUseCase(purchase.booking.id, staffUid, 'app_failure');
   await sendBookingRefund(booking, booking.totalMinor, `refund_booking_${booking.id}`);
   await releaseServiceProofHold(booking.id);
   await queuePurchaseCanceledEmail({ type: 'booking', id: booking.id }, booking.buyerId);

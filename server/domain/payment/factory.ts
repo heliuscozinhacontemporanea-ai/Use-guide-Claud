@@ -3,11 +3,14 @@ import { FirebaseAdminTransactionAdapter } from './adapters/firebaseAdminTransac
 import { FirestoreAccountDebtAdapter } from './adapters/firestoreAccountDebtAdapter';
 import { FirestoreDisputeAdapter } from './adapters/firestoreDisputeAdapter';
 import { FirestorePaymentAccountAdapter } from './adapters/firestorePaymentAccountAdapter';
+import { FirestorePaymentMonitorAdapter } from './adapters/firestorePaymentMonitorAdapter';
 import { FirestorePayoutEntryAdapter } from './adapters/firestorePayoutEntryAdapter';
 import { FirestorePlanNumberAdapter } from './adapters/firestorePlanNumberAdapter';
 import { FirestorePlanSubscriptionAdapter } from './adapters/firestorePlanSubscriptionAdapter';
 import { FirestoreRefundRecoveryAdapter } from './adapters/firestoreRefundRecoveryAdapter';
 import { FirestoreSaleClaimAdapter } from './adapters/firestoreSaleClaimAdapter';
+import { FirestoreWebhookEventLog } from './adapters/firestoreWebhookEventLog';
+import { StripeActivityAdapter } from './adapters/stripeActivityAdapter';
 import { StripeBillingGatewayAdapter } from './adapters/stripeBillingGatewayAdapter';
 import { StripeConnectMarketplaceAdapter } from './adapters/stripeConnectMarketplaceAdapter';
 import { StripeDisputeGatewayAdapter } from './adapters/stripeDisputeGatewayAdapter';
@@ -15,18 +18,22 @@ import { StripePaymentGatewayAdapter } from './adapters/stripePaymentGatewayAdap
 import { StripePayoutTransferAdapter } from './adapters/stripePayoutTransferAdapter';
 import type { MarketplaceAccountPort } from './ports/marketplaceAccountPort';
 import type { PaymentGatewayPort } from './ports/paymentGatewayPort';
+import type { ProviderActivityPort } from './ports/providerActivityPort';
 import type { TransactionRepositoryPort } from './ports/transactionRepositoryPort';
 import { BillingService } from './services/billingService';
 import { CheckoutService } from './services/checkoutService';
 import { DebtService } from './services/debtService';
 import { DisputeService } from './services/disputeService';
 import { PaymentAccountService } from './services/paymentAccountService';
+import { PaymentCheckService } from './services/paymentCheckService';
 import { PayoutService } from './services/payoutService';
 import { RefundPixPaymentService } from './services/refundPixPaymentService';
 import { RefundRecoveryInspector } from './services/refundRecoveryInspector';
 import { RefundRecoveryService } from './services/refundRecoveryService';
 import { SaleClaimService } from './services/saleClaimService';
 import { StripePaymentService } from './services/stripePaymentService';
+import { StripeWatchService } from './services/stripeWatchService';
+import { WebhookEventService } from './services/webhookEventService';
 
 export const paymentGatewayAdapter: PaymentGatewayPort = new StripePaymentGatewayAdapter();
 export const marketplaceAccountAdapter: MarketplaceAccountPort =
@@ -91,6 +98,18 @@ export const disputeService = new DisputeService(
   new FirestoreDisputeAdapter(),
   new StripeDisputeGatewayAdapter()
 );
+
+const webhookEventLog = new FirestoreWebhookEventLog();
+const paymentMonitor = new FirestorePaymentMonitorAdapter();
+export const providerActivity: ProviderActivityPort = new StripeActivityAdapter();
+
+export const webhookEventService = new WebhookEventService(webhookEventLog);
+export const stripeWatchService = new StripeWatchService(
+  paymentMonitor,
+  providerActivity,
+  webhookEventLog
+);
+export const paymentCheckService = new PaymentCheckService(paymentMonitor, providerActivity);
 
 export const checkoutService = new CheckoutService(stripePaymentService, transactionRepository);
 

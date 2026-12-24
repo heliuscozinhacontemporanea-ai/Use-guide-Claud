@@ -10,7 +10,7 @@ import {
 } from '../../../../../domain/payment';
 import { type StaffActor, StaffError } from '../../../../../domain/staff';
 import { settleDisputeApplicationUseCase } from '../../../disputes/settleDisputeApplicationUseCase';
-import { disputeCoverLimitOf } from '../caseAccess';
+import { coverLimitOf } from '../caseAccess';
 import { recordCaseAudit } from '../caseAudit';
 import { assertMoneyStepUp } from '../moneyStep';
 import { heldDispute } from './heldDispute';
@@ -30,7 +30,7 @@ export async function concludeDisputeApplicationUseCase(
   decision: { reason: DisputeConclusion; note: string }
 ): Promise<SupportCase> {
   assertMoneyStepUp(actor);
-  const limit = disputeCoverLimitOf(actor);
+  const limit = coverLimitOf(actor);
   if (limit === undefined) {
     throw new StaffError('FORBIDDEN', 'O seu papel não conclui contestações.');
   }

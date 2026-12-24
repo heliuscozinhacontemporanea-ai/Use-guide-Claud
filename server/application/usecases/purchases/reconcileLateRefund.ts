@@ -1,3 +1,4 @@
+import { settlePaymentCheckCaseUseCase } from '../../../domain/casework';
 import { closeRefundRecoveryApplicationUseCase } from '../refunds/closeRefundRecoveryApplicationUseCase';
 import { completeRefundApplicationUseCase } from '../refunds/completeRefundApplicationUseCase';
 import { recoverLatePaymentApplicationUseCase } from '../refunds/recoverLatePaymentApplicationUseCase';
@@ -19,5 +20,12 @@ export async function reconcileLateRefund(
     const reference = String(refund.id || '');
     await completeRefundApplicationUseCase(source, { reference, amountMinor: 0 });
     await closeRefundRecoveryApplicationUseCase(source, reference);
+    // A conferência do dia pode ter visto o pagamento antes do aviso do Stripe (D56).
+    await settlePaymentCheckCaseUseCase(
+      'payment_unmatched',
+      purchase,
+      paymentIntentId,
+      'payment_returned'
+    );
   }
 }

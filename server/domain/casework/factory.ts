@@ -3,6 +3,7 @@ import type { CaseStorePort } from './ports/caseStorePort';
 import { CaseDepositService } from './services/caseDepositService';
 import { CaseDeskService } from './services/caseDeskService';
 import { CaseDisputeService } from './services/caseDisputeService';
+import { CasePaymentCheckService } from './services/casePaymentCheckService';
 import { CaseRecoveryService } from './services/caseRecoveryService';
 import { CaseRefundService } from './services/caseRefundService';
 import { CaseReturnService } from './services/caseReturnService';
@@ -16,6 +17,7 @@ let refunds: CaseRefundService | null = null;
 let recoveries: CaseRecoveryService | null = null;
 let disputes: CaseDisputeService | null = null;
 let deposits: CaseDepositService | null = null;
+let paymentChecks: CasePaymentCheckService | null = null;
 
 /** Composição interna (lazy): nada abre conexão na importação (§2.2). */
 function caseStore(): CaseStorePort {
@@ -56,4 +58,9 @@ export function getCaseDisputeService(): CaseDisputeService {
 export function getCaseDepositService(): CaseDepositService {
   deposits ??= new CaseDepositService(caseStore());
   return deposits;
+}
+
+export function getCasePaymentCheckService(): CasePaymentCheckService {
+  paymentChecks ??= new CasePaymentCheckService(caseStore());
+  return paymentChecks;
 }

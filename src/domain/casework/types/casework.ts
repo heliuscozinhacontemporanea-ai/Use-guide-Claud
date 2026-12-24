@@ -10,7 +10,10 @@ export type CaseTopic =
   | 'app_failure'
   | 'refund_rejected'
   | 'dispute'
-  | 'deposit_refused';
+  | 'deposit_refused'
+  | 'refund_outside_app'
+  | 'payment_unmatched'
+  | 'stripe_events';
 
 export type CaseQueue =
   | 'support1'
@@ -38,7 +41,11 @@ export type CaseOutcome =
   | 'dispute_won'
   | 'dispute_platform_pays'
   | 'dispute_partner_pays'
-  | 'bank_account_fixed';
+  | 'bank_account_fixed'
+  | 'purchase_canceled'
+  | 'purchase_kept'
+  | 'payment_returned'
+  | 'stripe_back';
 
 export interface PurchaseRef {
   type: 'ticket_order' | 'booking';
@@ -46,8 +53,8 @@ export interface PurchaseRef {
 }
 
 export interface CaseSubject {
-  /** `payment_account`: a conta de recebimento de um parceiro, sem compra nem número. */
-  type: PurchaseRef['type'] | 'payment_account';
+  /** `payment_account`: a conta de recebimento de um parceiro; `system`: o próprio app. Os dois sem número. */
+  type: PurchaseRef['type'] | 'payment_account' | 'system';
   id: string;
   code: string;
   title: string;
@@ -206,6 +213,20 @@ export interface DisputeDesk {
   coverLimitMinor: number | null;
 }
 
+/** Valor devolvido pelo painel do Stripe, com a compra ainda valendo no app (D56). */
+export interface OutsideRefundDesk {
+  refundedMinor: number;
+  paidMinor: number;
+  /** Por que a compra não pode ser cancelada; `null`: pode. */
+  cancelBlock: 'partial' | 'used' | 'payout_sent' | null;
+  canDecide: boolean;
+  /**
+   * Por que a compra não pode ser mantida; `null`: pode. `transfer`: o Stripe não repassa mais a parte do
+   * parceiro. `limit`: o valor passa da alçada de quem lê e é com o Aprovador.
+   */
+  keepBlock: 'transfer' | 'limit' | null;
+}
+
 export interface CaseDetail extends CaseSummary {
   /** O valor pago, quem comprou e os ingressos que estão com outra conta; `null` se a compra não existe mais. */
   purchase: {
@@ -227,6 +248,8 @@ export interface CaseDetail extends CaseSummary {
   refundRecovery: RefundRecoveryDesk | null;
   /** Só no caso de compra contestada no banco (D56). */
   dispute: DisputeDesk | null;
+  /** Só no caso de reembolso feito fora do app (D56). */
+  outsideRefund: OutsideRefundDesk | null;
 }
 
 export interface CasePageView {
@@ -320,6 +343,12 @@ export const APP_FAILURE_REASONS = [
   'other',
 ] as const;
 export type AppFailureReason = (typeof APP_FAILURE_REASONS)[number];
+export const OUTSIDE_REFUND_REASONS = ['buyer_asked', 'agreement', 'by_mistake', 'other'] as const;
+export type OutsideRefundReason = (typeof OUTSIDE_REFUND_REASONS)[number];
+export interface OutsideRefundInput {
+  reason: OutsideRefundReason;
+  note: string;
+}
 export const REOPEN_REASONS = ['new_information', 'wrong_decision', 'requested'] as const;
 export type ReopenReason = (typeof REOPEN_REASONS)[number];
 export const CONTACT_CHANNELS = ['whatsapp', 'email', 'phone'] as const;

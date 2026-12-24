@@ -544,6 +544,17 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    it('conferência com o Stripe (D56): paymentMonitor e paymentChecks negados até para admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const userDb = testEnv.authenticatedContext('user-1').firestore();
+      for (const db of [adminDb, userDb]) {
+        for (const path of ['paymentMonitor/stripeEvents', 'paymentChecks/2026-12-24']) {
+          await assertFails(getDoc(doc(db, path)));
+          await assertFails(setDoc(doc(db, path), { checkedAt: 'agora' }));
+        }
+      }
+    });
+
     it('denúncia de resposta (D19): reviewReports negado até para o autor e admin', async () => {
       const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
       const authorDb = testEnv.authenticatedContext('user-1').firestore();

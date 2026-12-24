@@ -26,6 +26,9 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     refund_rejected: 'Remboursement refusé',
     dispute: 'Contestation bancaire',
     deposit_refused: 'Dépôt refusé',
+    refund_outside_app: 'Remboursement fait hors de l’application',
+    payment_unmatched: 'Paiement sans achat',
+    stripe_events: 'Stripe ne prévient plus',
     refund_rejected_bank: 'Remboursement refusé par la banque',
   },
   queues: {
@@ -64,12 +67,6 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     resolved: 'résolu',
     resolvedIn: 'Résolu en {{time}}',
   },
-  duration: {
-    minutes: '{{count}} min',
-    hours: '{{count}} h',
-    days_one: '{{count}} jour',
-    days_other: '{{count}} jours',
-  },
   page: {
     title: 'Dossier',
     reported: 'Ce que {{who}} a signalé',
@@ -83,6 +80,8 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     amountLine: '{{code}} · {{amount}}',
     purchase: 'Achat',
     account: 'Compte de versement',
+    closesWithStripe:
+      'Le dossier se ferme tout seul au retour des notifications. Les étapes sont dans Système.',
     closesAlone: 'Le dossier se ferme tout seul une fois le compte bancaire corrigé.',
     history: 'Ce qui s’est passé',
     actions: 'Autres actions',
@@ -121,6 +120,9 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     defendDispute: 'Envoyer la défense à la banque',
     acceptDispute: 'Accepter la contestation',
     concludeDispute: 'Conclure le dossier',
+    cancelPurchase: 'Annuler l’achat',
+    keepPurchase: 'Maintenir l’achat',
+    returnPayment: 'Rembourser l’acheteur',
   },
   causes: {
     ticket_with_you: {
@@ -231,6 +233,26 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
       title: 'La banque du partenaire a refusé {{amount}}',
       text: 'L’argent est revenu sur son compte Stripe. Il a été prévenu et doit corriger le compte bancaire.',
     },
+    refund_outside_app: {
+      title: '{{amount}} remboursés hors de l’application',
+      text: 'L’achat reste valable dans l’application, et le versement est bloqué jusqu’à la décision.',
+    },
+    payment_unmatched_late: {
+      title: '{{amount}} payés après le délai',
+      text: 'L’achat était déjà terminé quand l’argent est arrivé. L’acheteur a payé et n’a pas d’achat.',
+    },
+    payment_unmatched_other: {
+      title: '{{amount}} payés en trop',
+      text: 'Le montant ne correspond pas, ou l’achat avait déjà un autre paiement.',
+    },
+    stripe_silent: {
+      title: 'Stripe ne prévient pas l’application',
+      text: 'Depuis : {{since}}. L’application cherche les paiements directement dans Stripe.',
+    },
+    stripe_failing: {
+      title: 'L’application n’arrive pas à recevoir les notifications de Stripe',
+      text: 'Depuis : {{since}}. L’application réessaie toutes les 5 minutes.',
+    },
     payout_refunded: {
       title: 'Vente remboursée : pas de versement',
       text: '',
@@ -271,6 +293,9 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     dispute_accepted: 'Contestation acceptée',
     dispute_returned: 'La banque a rendu {{amount}} à l’acheteur',
     deposit_refused: 'Dépôt de {{amount}} refusé',
+    outside_refund_found: '{{amount}} remboursés hors de l’application',
+    unmatched_payment_found: '{{amount}} payés sans achat',
+    stripe_alert: 'Alerte de la surveillance des notifications',
     refund_retried: 'Remboursement renvoyé à la banque',
     reopened: 'Dossier rouvert',
     unknown: 'Mise à jour',
@@ -287,6 +312,10 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     dispute_platform_pays: 'Résolu : Use Guide a pris le montant en charge',
     dispute_partner_pays: 'Résolu : le montant a été retiré au partenaire',
     bank_account_fixed: 'Résolu : compte bancaire corrigé',
+    purchase_canceled: 'Résolu avec l’annulation de l’achat',
+    purchase_kept: 'Résolu : l’achat reste valable',
+    payment_returned: 'Résolu avec un remboursement total',
+    stripe_back: 'Résolu : les notifications sont de retour',
     settled_by_dispute: 'Résolu : la banque a rendu l’argent via la contestation',
   },
   depositReasons: {
@@ -648,6 +677,55 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     conclusions: {
       no_proof: 'Aucune preuve d’utilisation',
       proof_outside_app: 'Preuve hors de l’application',
+    },
+  },
+  outside: {
+    money: 'Ce qui se passe avec l’argent',
+    part: '{{amount}} sur {{paid}} ont été rendus',
+    ifCancel:
+      'Annuler : la place revient en vente. Le partenaire n’est pas payé pour cette vente et ne paie aucune pénalité, et l’acheteur ne reçoit pas d’autre remboursement.',
+    ifKeep:
+      'Maintenir : l’achat reste valable, le partenaire est payé intégralement et Use Guide paie {{amount}}.',
+    cannotKeep:
+      'L’achat ne peut pas être maintenu : Stripe ne verse pas au partenaire ce qui est déjà revenu à l’acheteur. Qui veut encore y aller achète de nouveau.',
+    stuck:
+      'L’achat ne peut pas être maintenu non plus : Stripe ne verse pas au partenaire ce qui est déjà revenu à l’acheteur. Le versement reste bloqué jusqu’à ce que Use Guide convienne du paiement avec lui.',
+    aboveLimit:
+      'Maintenir dépasse votre plafond : transmettez le dossier à l’approbateur financier.',
+    blocked: {
+      partial: 'Seule une partie du montant a été rendue : l’achat ne peut pas être annulé ici.',
+      used: 'L’achat a déjà été utilisé ou remboursé en partie : il ne peut pas être annulé ici.',
+      payout_sent:
+        'Le versement est déjà parti au partenaire : l’achat ne peut pas être annulé ici.',
+    },
+    reasons: {
+      buyer_asked: 'L’acheteur l’a demandé',
+      agreement: 'Accord avec l’acheteur',
+      by_mistake: 'Remboursé par erreur',
+      other: 'Autre',
+    },
+    paymentReasons: {
+      payment_late: 'Payé après le délai',
+      payment_mismatch: 'Montant non conforme, ou achat déjà payé',
+    },
+    cancel: {
+      intro:
+        'L’argent est déjà revenu à l’acheteur : l’achat se termine dans l’application, sans autre remboursement.',
+      effects:
+        'La place revient en vente. Le partenaire n’est pas payé pour cette vente et ne paie aucune pénalité. Les deux sont prévenus.',
+      reason: 'Pourquoi le montant a été remboursé',
+      done: 'Achat annulé.',
+    },
+    keep: {
+      intro:
+        'L’achat reste valable, et le partenaire est payé intégralement, à la date habituelle.',
+      effects: 'Use Guide paie {{amount}}. Personne n’est prévenu, car rien ne change pour eux.',
+      done: 'Achat maintenu.',
+    },
+    return: {
+      intro: '{{amount}} reviennent intégralement à l’acheteur, par le même moyen de paiement.',
+      submit: 'Rembourser {{amount}}',
+      done: 'Remboursement envoyé à la banque.',
     },
   },
   units: {

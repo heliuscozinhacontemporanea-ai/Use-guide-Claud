@@ -1,4 +1,5 @@
 import { consoleCaseworkFr } from './consoleCasework.fr';
+import { consolePaymentMonitorFr } from './consolePaymentMonitor.fr';
 import type { ConsoleTranslation } from './consoleResources';
 import { placeTimeFr } from './placeTimeResources.fr';
 
@@ -37,6 +38,10 @@ export const consoleFr: ConsoleTranslation = {
     inHours: 'dans {{count}} h',
     inDays_one: 'dans {{count}} jour',
     inDays_other: 'dans {{count}} jours',
+    minutes: '{{count}} min',
+    hours: '{{count}} h',
+    days_one: '{{count}} jour',
+    days_other: '{{count}} jours',
   },
   brand: {
     name: 'Console',
@@ -75,6 +80,8 @@ export const consoleFr: ConsoleTranslation = {
     inicio: { name: 'Accueil', description: 'Ce qui vous revient maintenant' },
     casos: { name: 'Dossiers', description: 'Demandes d’aide et files' },
     busca: { name: 'Recherche', description: 'Achats et personnes' },
+    financeiro: { name: 'Finances', description: 'Vérification des paiements avec Stripe' },
+    sistema: { name: 'Système', description: 'Notifications de Stripe à l’application' },
     equipe: { name: 'Équipe', description: 'Personnes, groupes, rôles et accès' },
     auditoria: { name: 'Audit', description: 'Tout ce que l’équipe fait et consulte' },
   },
@@ -86,6 +93,7 @@ export const consoleFr: ConsoleTranslation = {
     },
   },
   casework: consoleCaseworkFr,
+  paymentMonitor: consolePaymentMonitorFr,
   placeTime: placeTimeFr,
   signIn: {
     email: 'E-mail professionnel',
@@ -969,6 +977,9 @@ export const consoleFr: ConsoleTranslation = {
     'case.dispute.defend': 'A envoyé la défense à la banque',
     'case.dispute.accept': 'A accepté la contestation',
     'case.dispute.conclude': 'A conclu la contestation',
+    'case.outsideRefund.cancel': 'A annulé un achat déjà remboursé hors de l’application',
+    'case.outsideRefund.keep': 'A maintenu un achat remboursé hors de l’application',
+    'case.payment.return': 'A remboursé un paiement sans achat',
     'case.refund.retry': 'A réessayé le remboursement',
     'case.contact': 'A enregistré un contact',
     'record.search': 'A cherché une personne',

@@ -5,6 +5,7 @@ import type {
   CaseState,
   CaseSubject,
   CaseThread,
+  CaseTopic,
   NewCaseEvent,
   NewCaseMessage,
   SupportCase,
@@ -41,6 +42,8 @@ export interface CaseStorePort {
   update(id: string, change: (current: SupportCase) => CaseChange | null): Promise<SupportCase>;
   listByParticipant(uid: string, limit: number): Promise<SupportCase[]>;
   listBySubject(type: CaseSubject['type'], id: string, limit: number): Promise<SupportCase[]>;
+  /** Abertos destes assuntos, sem ordem. */
+  listOpenByTopics(topics: readonly CaseTopic[], limit: number): Promise<SupportCase[]>;
   listForStaff(query: CaseListQuery): Promise<CasePage>;
   /** Pedidos de devolução vencidos e ainda abertos. */
   listOverdueReturns(nowIso: string, limit: number): Promise<SupportCase[]>;

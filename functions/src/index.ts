@@ -9,3 +9,4 @@ export { notificationsDailyDigest } from './notificationsDailyDigest';
 export { releasePayouts } from './releasePayouts';
 export { runDailyPayments } from './runDailyPayments';
 export { sendServiceReminders } from './sendServiceReminders';
+export { watchStripeEvents } from './watchStripeEvents';

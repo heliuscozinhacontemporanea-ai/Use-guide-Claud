@@ -84,6 +84,9 @@ export class InMemoryCaseworkApi implements CaseworkApiPort {
   sendDisputeDefense = this.action('sendDisputeDefense');
   acceptDispute = this.action('acceptDispute');
   concludeDispute = this.action('concludeDispute');
+  cancelRefundedPurchase = this.action('cancelRefundedPurchase');
+  keepRefundedPurchase = this.action('keepRefundedPurchase');
+  returnPayment = this.action('returnPayment');
 
   retryRefund(...args: [string]): Promise<RefundRetry> {
     return this.answer('retryRefund', args, () => ({

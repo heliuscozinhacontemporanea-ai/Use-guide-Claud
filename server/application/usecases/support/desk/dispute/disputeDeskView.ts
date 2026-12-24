@@ -3,7 +3,7 @@ import { getPurchaseEmailSentAtUseCase } from '../../../../../domain/notificatio
 import { getDisputeUseCase, type PaymentDispute } from '../../../../../domain/payment';
 import type { StaffActor } from '../../../../../domain/staff';
 import type { SupportPurchase } from '../../supportPurchase';
-import { disputeCoverLimitOf } from '../caseAccess';
+import { coverLimitOf } from '../caseAccess';
 import { purchaseTermsOf } from './purchaseTerms';
 
 type Shown = Pick<
@@ -45,7 +45,7 @@ export async function toDisputeDeskView(
   if (supportCase.linked?.type !== 'dispute') return null;
   const dispute = await getDisputeUseCase(supportCase.linked.id);
   if (!dispute) return null;
-  const limit = disputeCoverLimitOf(actor);
+  const limit = coverLimitOf(actor);
   return {
     method: dispute.method,
     amountMinor: dispute.amountMinor,

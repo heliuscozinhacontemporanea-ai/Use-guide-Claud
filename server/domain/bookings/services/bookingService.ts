@@ -50,6 +50,9 @@ const SOLD_STATUSES = new Set(['confirmed', 'completed', 'no_show', 'disputed'])
 export type BookingContactTarget =
   { counterpart: 'partner'; guideItemId: string } | { counterpart: 'buyer'; phone: string | null };
 
+/** Falha do app sem solução (D54, decisão 5) ou dinheiro já devolvido fora do app (D56). */
+export type TeamCancellationReason = 'app_failure' | 'outside_refund';
+
 export class BookingService {
   constructor(
     private readonly port: BookingsPort,
@@ -294,13 +297,15 @@ export class BookingService {
     });
   }
 
-  /** Falha do app sem solução (D54, decisão 5): reembolso integral, sem multa, e a vaga volta à venda. */
-  async cancelBookingForAppFailure(bookingId: string, actorUid: string): Promise<Booking> {
+  /** Decisão da equipe: o valor inteiro volta, sem multa, e a vaga volta à venda. Repetir não muda nada. */
+  async cancelBookingByTeam(
+    bookingId: string,
+    actorUid: string,
+    reason: TeamCancellationReason
+  ): Promise<Booking> {
     const booking = await this.port.getBooking(bookingId);
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
-    if (booking.status === 'canceled' && booking.cancellation?.reason === 'app_failure') {
-      return booking;
-    }
+    if (booking.status === 'canceled' && booking.cancellation?.reason === reason) return booking;
     const used = (booking.checkIns ?? []).length > 0;
     if (booking.status !== 'confirmed' || used) {
       throw new BookingDomainError(
@@ -312,12 +317,12 @@ export class BookingService {
       bookingId,
       to: 'canceled',
       actorUid,
-      reason: 'app_failure',
+      reason,
       cancellation: {
         by: 'system',
         refundPercent: 100,
         refundAmountMinor: booking.totalMinor,
-        reason: 'app_failure',
+        reason,
         at: this.now().toISOString(),
       },
     });

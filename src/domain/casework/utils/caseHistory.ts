@@ -1,7 +1,7 @@
 import type { Translate } from '../../../shared/i18n/translate';
 import { formatConsoleWhen } from '../../../shared/utils/consoleTime';
 import { formatMoneyMinor } from '../../../shared/utils/money';
-import type { CaseDetail, CaseEvent } from '../types/casework';
+import type { CaseDetail, CaseEvent, CaseTopic } from '../types/casework';
 import { caseCauseText, deskPersonName, OPENED_BY_SYSTEM } from './caseText';
 
 export interface HistoryLine {
@@ -25,8 +25,12 @@ const REASON_GROUP: Record<string, string> = {
   pix_key_asked_again: 'pixKeyProblems',
   dispute_accepted: 'dispute.acceptReasons',
   deposit_refused: 'depositReasons',
-  // Só a contestação termina com motivo: os outros casos dizem o desfecho.
-  resolved: 'dispute.conclusions',
+};
+
+/** Fim com o motivo de uma decisão; os outros casos dizem só o desfecho. */
+const OUTCOME_REASONS: Partial<Record<CaseTopic, string>> = {
+  dispute: 'dispute.conclusions',
+  refund_outside_app: 'outside.reasons',
 };
 
 /** Feitos por quem pediu ajuda ou recebeu o ingresso, e não pelo sistema, quando não há `staffUid`. */
@@ -67,6 +71,8 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
     case 'dispute_opened':
     case 'dispute_returned':
     case 'deposit_refused':
+    case 'outside_refund_found':
+    case 'unmatched_payment_found':
       return t(`casework.events.${event.type}`, {
         amount: formatMoneyMinor(Number(params.amountMinor), locale),
       });
@@ -107,7 +113,8 @@ export function caseHistory(
 ): HistoryLine[] {
   const separator = t('common.listSeparator');
   return supportCase.events.map((event) => {
-    const group = REASON_GROUP[event.type];
+    const group =
+      event.type === 'resolved' ? OUTCOME_REASONS[supportCase.topic] : REASON_GROUP[event.type];
     const code = event.params.reason ?? event.params.cause;
     const reason = group && code ? t(`casework.${group}.${code}`, { defaultValue: '' }) : '';
     return {

@@ -21,7 +21,7 @@ import { requesterRole } from '../../utils/caseText';
 import { caseworkPages, openRecordPage } from '../caseworkPages';
 import { subjectIcon } from '../topicIcon';
 import { CaseFindings } from './CaseFindings';
-import { CaseFooter, DisputeFooter, disputeStepsOf, hasMainAction } from './CaseFooter';
+import { CaseFooter, DecisionFooter, decisionStepsOf, hasMainAction } from './CaseFooter';
 import { CaseHeader } from './CaseHeader';
 import { CaseNotices } from './CaseNotices';
 import { CaseOtherActions } from './CaseOtherActions';
@@ -70,12 +70,12 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
     }
   };
 
-  const disputeSteps = disputeStepsOf(actions);
+  const decisions = decisionStepsOf(actions);
   return (
     <ConsoleScreen
       footer={
-        disputeSteps.length > 0 ? (
-          <DisputeFooter id={id} steps={disputeSteps} />
+        decisions.length > 0 ? (
+          <DecisionFooter id={id} steps={decisions} />
         ) : hasMainAction(actions) ? (
           <CaseFooter
             id={id}
@@ -99,7 +99,7 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
       <CaseOtherActions
         id={id}
         actions={actions}
-        replyIsMain={disputeSteps.length === 0}
+        replyIsMain={decisions.length === 0}
         onRelease={() => void run(() => releaseCaseUseCase(id), t('casework.actions.released'))}
       />
       <CaseTimeline supportCase={supportCase} />
@@ -119,6 +119,7 @@ function CasePurchase({ supportCase, canOpen }: { supportCase: CaseDetail; canOp
   const { t, i18n } = useTranslation();
   const { subject, purchase } = supportCase;
   const { id, type } = subject;
+  if (type === 'system') return null;
   const title = t(type === 'payment_account' ? 'casework.page.account' : 'casework.page.purchase');
   return (
     <ConsoleSection title={title}>

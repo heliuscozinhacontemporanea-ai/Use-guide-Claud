@@ -5,6 +5,7 @@ export type { CasePage } from './ports/caseStorePort';
 export { CASE_VIEWS, type CaseDetail, type CaseView } from './services/caseDeskService';
 export type { DepositRefusal } from './services/caseDepositService';
 export type { DisputeCaseStart } from './services/caseDisputeService';
+export type { PaymentCheckFinding, PaymentCheckTopic } from './services/casePaymentCheckService';
 export type { RefundRefusal } from './services/caseRecoveryService';
 export { type RefundStep, SECOND_PERSON_FROM_MINOR } from './services/caseRefundService';
 export type { AskReturnInput } from './services/caseReturnService';
@@ -27,6 +28,8 @@ export {
   type DisputeConclusion,
   MANUAL_RETURN_REASONS,
   type ManualReturnReason,
+  OUTSIDE_REFUND_REASONS,
+  type OutsideRefundReason,
   PIX_DECLINE_REASONS,
   PIX_KEY_PROBLEMS,
   type PixDeclineReason,
@@ -99,3 +102,8 @@ export { recordCaseDisputeDefendedUseCase } from './usecases/recordCaseDisputeDe
 export { recordCaseDisputeAcceptedUseCase } from './usecases/recordCaseDisputeAcceptedUseCase';
 export { recordCaseDisputeReturnedUseCase } from './usecases/recordCaseDisputeReturnedUseCase';
 export { finishDisputeCaseUseCase } from './usecases/finishDisputeCaseUseCase';
+export { finishPaymentCheckCaseUseCase } from './usecases/finishPaymentCheckCaseUseCase';
+export { getHeldPaymentCheckCaseUseCase } from './usecases/getHeldPaymentCheckCaseUseCase';
+export { listOpenPaymentCheckCasesUseCase } from './usecases/listOpenPaymentCheckCasesUseCase';
+export { openPaymentCheckCaseUseCase } from './usecases/openPaymentCheckCaseUseCase';
+export { settlePaymentCheckCaseUseCase } from './usecases/settlePaymentCheckCaseUseCase';

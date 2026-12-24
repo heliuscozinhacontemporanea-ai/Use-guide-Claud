@@ -14,11 +14,18 @@ export function hasMainAction(actions: CaseActions): boolean {
   return actions.claim || NEXT.some((view) => actions[view]);
 }
 
-const DISPUTE_STEPS = ['defendDispute', 'acceptDispute', 'concludeDispute'] as const;
+const DECISIONS = [
+  'defendDispute',
+  'acceptDispute',
+  'concludeDispute',
+  'cancelPurchase',
+  'keepPurchase',
+  'returnPayment',
+] as const;
 
-/** Na compra contestada, a decisão vem antes da conversa com o parceiro, que fica em Outras ações (D56). */
-export function disputeStepsOf(actions: CaseActions) {
-  return DISPUTE_STEPS.filter((step) => actions[step]);
+/** Nos casos de dinheiro, a decisão vem antes da conversa com o parceiro, que fica em Outras ações (D56). */
+export function decisionStepsOf(actions: CaseActions) {
+  return DECISIONS.filter((step) => actions[step]);
 }
 
 /** A ação principal do momento: assumir, responder, marcar como corrigido ou reabrir. */
@@ -48,12 +55,12 @@ export function CaseFooter({
   );
 }
 
-export function DisputeFooter({
+export function DecisionFooter({
   id,
   steps,
 }: {
   id: string;
-  steps: ReturnType<typeof disputeStepsOf>;
+  steps: ReturnType<typeof decisionStepsOf>;
 }) {
   const { t } = useTranslation();
   return steps.map((view, index) => (

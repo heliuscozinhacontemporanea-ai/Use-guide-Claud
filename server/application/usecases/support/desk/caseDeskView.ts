@@ -13,6 +13,10 @@ import { findSupportPurchase, type SupportPurchase } from '../supportPurchase';
 import { caseAgentOf, forwardQueuesOf } from './caseAccess';
 import { type DisputeDeskView, toDisputeDeskView } from './dispute/disputeDeskView';
 import {
+  type OutsideRefundDeskView,
+  toOutsideRefundDeskView,
+} from './paymentCheck/paymentCheckDeskView';
+import {
   type RefundRecoveryDeskView,
   toRefundRecoveryDeskView,
 } from './refundRecovery/refundRecoveryDeskView';
@@ -50,6 +54,8 @@ export interface CaseDeskView extends CaseDetail {
   refundRecovery: RefundRecoveryDeskView | null;
   /** Só no caso de compra contestada no banco (D56). */
   dispute: DisputeDeskView | null;
+  /** Só no caso de reembolso feito fora do app (D56). */
+  outsideRefund: OutsideRefundDeskView | null;
 }
 
 /** "Ana Souza" → "Ana S.": basta para a equipe reconhecer a pessoa (§7.6). */
@@ -83,7 +89,7 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
   const purchase = await findSupportPurchase(supportCase.subject.type, supportCase.subject.id);
   const transferred = transferredTickets(purchase);
   const mine = supportCase.assigneeUid === actor.member.uid;
-  const [profiles, names, refundRecovery, dispute] = await Promise.all([
+  const [profiles, names, refundRecovery, dispute, outsideRefund] = await Promise.all([
     getUserProfilesBatchUseCase(
       [
         supportCase.requesterUid,
@@ -95,6 +101,7 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
     getStaffMemberNamesUseCase(staffUids),
     toRefundRecoveryDeskView(supportCase, mine),
     toDisputeDeskView(actor, supportCase, purchase),
+    toOutsideRefundDeskView(actor, supportCase, purchase),
   ]);
   return {
     ...detail,
@@ -118,6 +125,7 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
     forwardTo: forwardTargets(actor, supportCase),
     refundRecovery,
     dispute,
+    outsideRefund,
   };
 }
 

@@ -101,7 +101,7 @@ vi.mock('../../../../domain/payment', () => ({
 vi.mock('../../../../domain/bookings', () => ({
   getBookingUseCase: async () => null,
   listMyBookingsUseCase: async () => ({ data: [], nextCursor: null }),
-  cancelBookingForAppFailureUseCase: vi.fn(),
+  cancelBookingByTeamUseCase: vi.fn(),
 }));
 vi.mock('../../../../domain/notifications', () => ({
   createNotificationUseCase: async (notice: { type: string; recipientUid: string }) => {

@@ -3,7 +3,7 @@ import {
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../domain/payment';
-import { activatePaidPlanApplicationUseCase } from './activatePaidPlanApplicationUseCase';
+import { activatePlanPaymentApplicationUseCase } from './activatePlanPaymentApplicationUseCase';
 import { reconcileBookingWebhookApplicationUseCase } from './bookings/reconcileBookingWebhookApplicationUseCase';
 import { reapplyOpenDisputeApplicationUseCase } from './disputes/reapplyOpenDisputeApplicationUseCase';
 import { reconcileDisputeApplicationUseCase } from './disputes/reconcileDisputeApplicationUseCase';
@@ -57,22 +57,11 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
       await markAccountDebtPaidUseCase(metadata.referenceId, paymentIntentId);
       return { processed: true, eventType: event.type };
     }
-    await updatePaymentTransactionStatusUseCase(paymentIntentId, 'succeeded');
-
-    if (
-      metadata.referenceType === 'plan_payment' &&
-      metadata.partnerId &&
-      metadata.planId &&
-      metadata.itemId
-    ) {
-      await activatePaidPlanApplicationUseCase({
-        itemId: metadata.itemId,
-        partnerId: metadata.partnerId,
-        planId: metadata.planId,
-        paymentReference: paymentIntentId,
-      });
+    if (metadata.referenceType === 'plan_payment') {
+      await activatePlanPaymentApplicationUseCase(paymentIntentId, metadata);
+    } else {
+      await updatePaymentTransactionStatusUseCase(paymentIntentId, 'succeeded');
     }
-
     return { processed: true, eventType: event.type };
   }
 

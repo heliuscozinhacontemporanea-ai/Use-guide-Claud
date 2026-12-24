@@ -63,11 +63,11 @@ export function forwardQueuesOf(actor: StaffActor): CaseQueue[] {
   );
 }
 
-/** Contestação perdida que o Use Guide cobre com prova de fora do app: a alçada de perdoar dívida (D16, D44 §4.6). */
-const DISPUTE_COVER_LIMIT: typeof REFUND_LIMIT = { financeAnalyst: 20_000, financeApprover: null };
+/** Valor de uma venda que o Use Guide decide arcar: a alçada de perdoar dívida (D16, D44 §4.6). */
+const COVER_LIMIT: typeof REFUND_LIMIT = { financeAnalyst: 20_000, financeApprover: null };
 
 export const refundLimitOf = (actor: StaffActor) => limitOf(actor, REFUND_LIMIT);
-export const disputeCoverLimitOf = (actor: StaffActor) => limitOf(actor, DISPUTE_COVER_LIMIT);
+export const coverLimitOf = (actor: StaffActor) => limitOf(actor, COVER_LIMIT);
 
 /** Alçada da pessoa: a maior entre os papéis; `undefined` quando nenhum decide. */
 function limitOf(actor: StaffActor, table: typeof REFUND_LIMIT): number | null | undefined {

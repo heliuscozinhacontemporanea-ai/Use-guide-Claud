@@ -147,6 +147,11 @@ async function startServer() {
   app.post('/internal/payouts/release', verifyInternalJobKey, InternalPayoutsController.release);
   app.post('/internal/payments/daily', verifyInternalJobKey, InternalPaymentsController.daily);
   app.post(
+    '/internal/payments/webhook-watch',
+    verifyInternalJobKey,
+    InternalPaymentsController.webhookWatch
+  );
+  app.post(
     '/internal/bookings/complete',
     verifyInternalJobKey,
     InternalBookingsController.complete

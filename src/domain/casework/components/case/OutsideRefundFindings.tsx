@@ -1,0 +1,59 @@
+import { SearchCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
+import { ListCard } from '../../../../ui/components/ListRows';
+import { ConsoleSection } from '../../../../ui/console/ConsoleSection';
+import type { CaseDetail, OutsideRefundDesk } from '../../types/casework';
+import { caseCauseText } from '../../utils/caseText';
+
+/** O valor que saiu pelo painel do Stripe e o que cada decisão muda para comprador, parceiro e Use Guide (D56). */
+export function OutsideRefundFindings({
+  supportCase,
+  refund,
+}: {
+  supportCase: CaseDetail;
+  refund: OutsideRefundDesk;
+}) {
+  const { t, i18n } = useTranslation();
+  const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
+  const title = t('casework.page.found');
+  const cause = caseCauseText(supportCase, null, t, i18n.language);
+  const amount = money(refund.refundedMinor);
+  const { cancelBlock, keepBlock } = refund;
+  const stuck = cancelBlock !== null && keepBlock === 'transfer';
+  return (
+    <>
+      <ConsoleSection title={title}>
+        <ListCard label={title}>
+          <CardRow
+            leading={<CardRowIcon icon={SearchCheck} />}
+            title={
+              cancelBlock === 'partial'
+                ? t('casework.outside.part', { amount, paid: money(refund.paidMinor) })
+                : cause?.title
+            }
+            sub={cause?.text}
+          />
+        </ListCard>
+      </ConsoleSection>
+      {supportCase.state !== 'resolved' && (
+        <ConsoleSection title={t('casework.outside.money')}>
+          <div className="space-y-2 px-1 text-body text-ink-muted break-words">
+            <p>
+              {cancelBlock
+                ? t(`casework.outside.blocked.${cancelBlock}`)
+                : t('casework.outside.ifCancel')}
+            </p>
+            <p>
+              {keepBlock === 'transfer'
+                ? t(`casework.outside.${stuck ? 'stuck' : 'cannotKeep'}`)
+                : t('casework.outside.ifKeep', { amount })}
+            </p>
+            {refund.canDecide && keepBlock === 'limit' && <p>{t('casework.outside.aboveLimit')}</p>}
+          </div>
+        </ConsoleSection>
+      )}
+    </>
+  );
+}

@@ -82,6 +82,17 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Une vente a été remboursée à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
   },
+  purchase_canceled_by_team: {
+    title: 'Achat annulé et remboursé',
+    body: 'L’équipe Use Guide a remboursé {{amount}} et annulé l’achat pour {{event}}.',
+    bodyGeneric: 'L’équipe Use Guide a remboursé {{amount}} et annulé un de vos achats.',
+  },
+  sale_canceled_by_team: {
+    title: 'Vente annulée et remboursée',
+    body: 'L’équipe Use Guide a annulé un achat pour {{event}} et remboursé l’acheteur. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
+    bodyGeneric:
+      'L’équipe Use Guide a annulé une vente et remboursé l’acheteur. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
+  },
   ticket_link_accepted: {
     title: 'Billet remis',
     body: '{{username}} a reçu le billet que vous avez envoyé.',

@@ -1,4 +1,4 @@
-import type { CaseDetail } from '../types/casework';
+import type { CaseDetail, CaseTopic } from '../types/casework';
 
 export interface CaseActions {
   claim: boolean;
@@ -20,7 +20,20 @@ export interface CaseActions {
   defendDispute: boolean;
   acceptDispute: boolean;
   concludeDispute: boolean;
+  /** O que a conferência com o Stripe achou (D56). */
+  cancelPurchase: boolean;
+  keepPurchase: boolean;
+  returnPayment: boolean;
 }
+
+/** Ninguém pediu ajuda e não há com quem falar: quem abre é a equipe ou o sistema. */
+const NO_REQUESTER: ReadonlySet<CaseTopic> = new Set([
+  'app_failure',
+  'refund_rejected',
+  'refund_outside_app',
+  'payment_unmatched',
+  'stripe_events',
+]);
 
 const RETRYABLE: ReadonlySet<string> = new Set(['retry', 'awaiting_key', 'key_received']);
 
@@ -34,9 +47,8 @@ export function caseActionsOf(
   const can = (permission: string) => mine && permissions.has(permission);
   const incident = supportCase.topic === 'app_failure';
   const recovery = supportCase.refundRecovery;
-  const dispute = supportCase.dispute;
-  /** Nestes dois não há com quem falar: quem abre é a equipe ou o sistema. */
-  const internal = incident || supportCase.topic === 'refund_rejected';
+  const { dispute, outsideRefund } = supportCase;
+  const internal = NO_REQUESTER.has(supportCase.topic);
   /** Só o pedido de ajuda de alguém pode terminar em devolução do ingresso ou do valor. */
   const helpRequest = !internal && !dispute && supportCase.subject.type !== 'payment_account';
   const defensible =
@@ -83,5 +95,9 @@ export function caseActionsOf(
     defendDispute: can('dispute.evidence') && defensible,
     acceptDispute: can('dispute.evidence') && defensible && !dispute.inquiry,
     concludeDispute: mine && dispute?.status === 'deciding' && dispute.coverLimitMinor !== 0,
+    cancelPurchase:
+      mine && (outsideRefund?.canDecide ?? false) && outsideRefund?.cancelBlock === null,
+    keepPurchase: mine && (outsideRefund?.canDecide ?? false) && outsideRefund?.keepBlock === null,
+    returnPayment: can('refund.retry') && supportCase.topic === 'payment_unmatched',
   };
 }

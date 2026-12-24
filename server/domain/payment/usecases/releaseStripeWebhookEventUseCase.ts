@@ -1,8 +1,8 @@
-import { stripePaymentService } from '../factory';
+import { webhookEventService } from '../factory';
 
 export async function releaseStripeWebhookEventUseCase(
   eventId: string,
   errorMessage: string
 ): Promise<void> {
-  return stripePaymentService.releaseWebhookEvent(eventId, errorMessage);
+  return webhookEventService.release(eventId, errorMessage);
 }

@@ -3,7 +3,17 @@ import { formatBusinessDate, formatBusinessDay } from './businessDateTime';
 import { isDeviceInOtherZone } from './placeTime';
 import { PLATFORM_TIME_ZONE, zonedDayKey } from './timeZones';
 
-const DAY_MS = 86_400_000;
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Tempo que passou entre dois momentos: "18 min", "3 h" ou "2 dias". */
+export function elapsedText(from: string, to: string, t: Translate): string {
+  const ms = Math.max(0, Date.parse(to) - Date.parse(from));
+  if (ms < HOUR_MS) return t('time.minutes', { count: Math.max(1, Math.round(ms / MINUTE_MS)) });
+  if (ms < DAY_MS) return t('time.hours', { count: Math.round(ms / HOUR_MS) });
+  return t('time.days', { count: Math.round(ms / DAY_MS) });
+}
 
 /**
  * "hoje, 09:02", "ontem, 18:40", "amanhã, 09:00" (prazo) ou "3 de dez." na hora de Brasília: o console é conta da plataforma

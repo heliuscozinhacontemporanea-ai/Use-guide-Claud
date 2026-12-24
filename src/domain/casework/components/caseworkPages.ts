@@ -19,7 +19,11 @@ export type CaseDecisionView =
   // Compra contestada no banco (D56).
   | 'defendDispute'
   | 'acceptDispute'
-  | 'concludeDispute';
+  | 'concludeDispute'
+  // Conferência com o Stripe (D56).
+  | 'cancelPurchase'
+  | 'keepPurchase'
+  | 'returnPayment';
 
 export type CaseworkPage =
   | { view: 'case'; id: string }

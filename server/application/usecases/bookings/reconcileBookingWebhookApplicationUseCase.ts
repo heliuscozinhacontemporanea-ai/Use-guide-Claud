@@ -1,27 +1,16 @@
-import {
-  BookingDomainError,
-  bookingServiceEndsAt,
-  confirmBookingPaymentUseCase,
-  getBookingUseCase,
-  markBookingPaymentFailedUseCase,
-  requiresServiceProof,
-} from '../../../domain/bookings';
-import { createNotificationUseCase } from '../../../domain/notifications';
+import { getBookingUseCase, markBookingPaymentFailedUseCase } from '../../../domain/bookings';
 import {
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../../domain/payment';
-import { placeTimeOf } from '../../../shared/kernel/timeZones';
-import { queuePurchaseConfirmedEmail } from '../emails/queuePurchaseEmail';
-import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
-import { countPurchaseStep } from '../purchases/countPurchaseStep';
-import { REFUND_WEBHOOK_EVENTS, receivedAmountMinor } from '../purchases/paymentIntentFacts';
+import { REFUND_WEBHOOK_EVENTS } from '../purchases/paymentIntentFacts';
 import { reconcileLateRefund } from '../purchases/reconcileLateRefund';
 import { returnUnacceptedPaymentApplicationUseCase } from '../purchases/returnUnacceptedPaymentApplicationUseCase';
 import { closeRefundRecoveryApplicationUseCase } from '../refunds/closeRefundRecoveryApplicationUseCase';
 import { completeRefundApplicationUseCase } from '../refunds/completeRefundApplicationUseCase';
 import { recoverBookingRefundApplicationUseCase } from '../refunds/recoverBookingRefundApplicationUseCase';
 import { refundAttemptOf, refundOutcomeOf } from '../refunds/refundAttempt';
+import { confirmPaidBookingApplicationUseCase } from './confirmPaidBookingApplicationUseCase';
 
 function readMetadata(obj: Record<string, unknown>): Record<string, string> {
   return (obj.metadata as Record<string, string> | undefined) ?? {};
@@ -61,56 +50,9 @@ async function handlePaymentSucceeded(
   paymentIntent: Record<string, unknown>,
   bookingId: string
 ): Promise<void> {
-  const paymentIntentId = String(paymentIntent.id || '');
-  await updatePaymentTransactionStatusUseCase(paymentIntentId, 'succeeded');
-  try {
-    const booking = await confirmBookingPaymentUseCase(bookingId, {
-      paymentIntentId,
-      amountMinor: receivedAmountMinor(paymentIntent),
-    });
-    await recordPaidSalePayoutApplicationUseCase(paymentIntent, {
-      referenceType: 'booking',
-      referenceId: booking.id,
-      code: booking.code,
-      grossMinor: booking.totalMinor,
-      serviceFeeMinor: 0,
-      platformFeeMinor: booking.platformFeeMinor,
-      title: booking.offerSnapshot.title,
-      serviceStartsAt: booking.offerSnapshot.startsAt,
-      serviceEndsAt: bookingServiceEndsAt(booking),
-      timeZone: booking.offerSnapshot.timeZone ?? null,
-      units: booking.participantsCount,
-      // D20: o repasse espera a prova de que o serviço aconteceu (check-in ou "sim" do comprador).
-      ...(requiresServiceProof(booking.kind) ? { holdReasons: ['service_proof' as const] } : {}),
-    });
-    await queuePurchaseConfirmedEmail({ type: 'booking', id: booking.id }, booking.buyerId);
-    await countPurchaseStep(
-      { type: 'booking', id: booking.id, listingId: booking.guideItemId },
-      'purchase_paid'
-    );
-    await createNotificationUseCase({
-      recipientUid: booking.sellerPartnerId,
-      type: 'sale_booking',
-      params: { offer: booking.offerSnapshot.title, participants: booking.participantsCount },
-      link: { screen: 'partner' },
-      dedupeKey: `sale_booking_${booking.id}`,
-    }).catch(() => undefined);
-    await createNotificationUseCase({
-      recipientUid: booking.buyerId,
-      type: 'purchase_booking_paid',
-      params: {
-        offer: booking.offerSnapshot.title,
-        startsAt: booking.offerSnapshot.startsAt,
-        ...placeTimeOf(booking.offerSnapshot),
-      },
-      link: { screen: 'bookings' },
-      dedupeKey: `purchase_booking_paid_${booking.id}`,
-    }).catch(() => undefined);
-  } catch (error) {
-    const code = error instanceof BookingDomainError ? error.code : null;
-    if (code !== 'LATE_PAYMENT_REJECTED' && code !== 'PAYMENT_MISMATCH') throw error;
-    await returnPayment(bookingId, paymentIntentId, code === 'LATE_PAYMENT_REJECTED');
-  }
+  const result = await confirmPaidBookingApplicationUseCase(paymentIntent, bookingId);
+  if (result === 'confirmed') return;
+  await returnPayment(bookingId, String(paymentIntent.id || ''), result === 'late');
 }
 
 async function handleRefundUpdate(

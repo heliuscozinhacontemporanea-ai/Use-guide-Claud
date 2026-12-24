@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { elapsedText } from '../../../../shared/utils/consoleTime';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import type { CaseDetail } from '../../types/casework';
 import { disputeStatus } from '../../utils/disputeText';
-import { caseDuration, caseHolderText, caseStatus, caseTopicText } from '../../utils/caseText';
+import { caseHolderText, caseStatus, caseTopicText } from '../../utils/caseText';
 
 /** Assunto, protocolo sozinho na linha com o botão de copiar, com quem está e o prazo (D54, telas 8 e 12). */
 export function CaseHeader({ supportCase }: { supportCase: CaseDetail }) {
@@ -29,7 +30,7 @@ export function CaseHeader({ supportCase }: { supportCase: CaseDetail }) {
         <StatusText tone={status.tone}>
           {resolvedAt
             ? t('casework.status.resolvedIn', {
-                time: caseDuration(supportCase.createdAt, resolvedAt, t),
+                time: elapsedText(supportCase.createdAt, resolvedAt, t),
               })
             : status.text}
         </StatusText>

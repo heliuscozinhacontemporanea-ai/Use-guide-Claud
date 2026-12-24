@@ -15,6 +15,7 @@ import type {
   ManualReturnInput,
   PixDecision,
   PixKeyProblem,
+  OutsideRefundInput,
   PurchaseRecord,
   PurchaseRef,
   RecordReadReason,
@@ -125,6 +126,18 @@ export class HttpCaseworkApi implements CaseworkApiPort {
 
   concludeDispute(id: string, input: DisputeConcludeInput): CaseActionResult {
     return post(casePath(id, 'dispute-conclusions'), input);
+  }
+
+  cancelRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult {
+    return post(casePath(id, 'outside-refund-cancellations'), input);
+  }
+
+  keepRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult {
+    return post(casePath(id, 'outside-refund-coverages'), input);
+  }
+
+  returnPayment(id: string, note: string): CaseActionResult {
+    return post(casePath(id, 'payment-returns'), { note });
   }
 
   recordContact({ type, id }: PurchaseRef, input: ContactInput): Promise<CaseSummary> {

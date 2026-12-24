@@ -103,6 +103,13 @@ service cloud.firestore {
     match /paymentDisputes/{disputeId} {
       allow read, write: if false;
     }
+    // Vigia dos avisos do Stripe e conferência do dia (D56): só backend.
+    match /paymentMonitor/{docId} {
+      allow read, write: if false;
+    }
+    match /paymentChecks/{day} {
+      allow read, write: if false;
+    }
     match /planSubscriptions/{itemId} {
       allow read, write: if false;
     }

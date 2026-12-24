@@ -289,18 +289,6 @@ export class StripePaymentService {
     return this.paymentGateway.constructWebhookEvent(payload, signature);
   }
 
-  async claimWebhookEvent(params: { eventId: string; eventType: string }) {
-    return this.transactionRepo.claimWebhookEvent({ ...params, leaseMs: 5 * 60 * 1000 });
-  }
-
-  async completeWebhookEvent(eventId: string): Promise<void> {
-    return this.transactionRepo.completeWebhookEvent(eventId);
-  }
-
-  async releaseWebhookEvent(eventId: string, errorMessage: string): Promise<void> {
-    return this.transactionRepo.releaseWebhookEvent(eventId, errorMessage);
-  }
-
   async updateTransactionStatus(
     paymentIntentId: string,
     status: string,

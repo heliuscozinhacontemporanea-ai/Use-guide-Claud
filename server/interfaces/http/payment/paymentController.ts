@@ -1,12 +1,9 @@
 import type { Request, Response } from 'express';
-import { reconcileStripeWebhookEventApplicationUseCase } from '../../../application/usecases/reconcileStripeWebhookEventApplicationUseCase';
 import { startPlanPixPaymentApplicationUseCase } from '../../../application/usecases/startPlanPixPaymentApplicationUseCase';
+import { processStripeEventApplicationUseCase } from '../../../application/usecases/stripeEvents/processStripeEventApplicationUseCase';
 import {
-  claimStripeWebhookEventUseCase,
-  completeStripeWebhookEventUseCase,
   constructStripeWebhookEventUseCase,
   PaymentDomainError,
-  releaseStripeWebhookEventUseCase,
   retrievePaymentIntentUseCase,
 } from '../../../domain/payment';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
@@ -107,39 +104,21 @@ export class PaymentController {
     }
 
     try {
-      const claim = await claimStripeWebhookEventUseCase({
-        eventId: verifiedEvent.id,
-        eventType: verifiedEvent.type,
-      });
-      if (claim === 'already_processed') {
+      const result = await processStripeEventApplicationUseCase(verifiedEvent, 'delivery');
+      if (result === 'already_processed') {
         return res.status(200).json({ received: true, duplicate: true });
       }
-      if (claim === 'in_progress') {
+      if (result === 'in_progress') {
         // Não-2xx faz o Stripe reenviar depois, quando a reserva atual tiver expirado ou concluído.
         return res.status(409).json({ received: false, inProgress: true });
       }
+      // 500 de propósito: o Stripe reenvia o evento por até 3 dias em live mode.
+      return result === 'processed'
+        ? res.status(200).json({ received: true })
+        : sendError(res, 500, 'WEBHOOK_PROCESSING_FAILED', 'Evento não processado.');
     } catch (error: unknown) {
       logFailure('stripeWebhook.claim', error, { eventId: verifiedEvent.id });
       return sendError(res, 500, 'WEBHOOK_CLAIM_FAILED', 'Falha temporária.');
-    }
-
-    try {
-      await reconcileStripeWebhookEventApplicationUseCase(verifiedEvent);
-      await completeStripeWebhookEventUseCase(verifiedEvent.id);
-      console.info({ domain: 'payment', operation: 'stripeWebhook' }, 'processado', {
-        eventId: verifiedEvent.id,
-        type: verifiedEvent.type,
-      });
-      return res.status(200).json({ received: true });
-    } catch (error: unknown) {
-      logFailure('stripeWebhook.process', error, {
-        eventId: verifiedEvent.id,
-        type: verifiedEvent.type,
-      });
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
-      await releaseStripeWebhookEventUseCase(verifiedEvent.id, message).catch(() => undefined);
-      // 500 de propósito: o Stripe reenvia o evento por até 3 dias em live mode.
-      return sendError(res, 500, 'WEBHOOK_PROCESSING_FAILED', 'Evento não processado.');
     }
   }
 }

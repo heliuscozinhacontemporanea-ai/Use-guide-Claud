@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { caseDetail, disputeCase, refundRecoveryCase } from '../adapters/inMemoryCaseworkFixtures';
+import {
+  caseDetail,
+  disputeCase,
+  outsideRefundCase,
+  refundRecoveryCase,
+  stripeAlertCase,
+  unmatchedPaymentCase,
+} from '../adapters/inMemoryCaseworkFixtures';
 import type { CaseDetail, CaseReturnRequest } from '../types/casework';
 import { type CaseActions, caseActionsOf } from './caseActions';
 
@@ -156,5 +163,28 @@ describe('caseActionsOf na compra contestada (D56)', () => {
     expect(steps({ status: 'deciding', coverLimitMinor: null })).toContain('concludeDispute');
     expect(steps({ status: 'deciding', coverLimitMinor: 0 })).toEqual(['reply']);
     expect(steps({ status: 'closed' }, { state: 'resolved' })).toEqual([]);
+  });
+
+  it('casos da conferência: a decisão segue o servidor, e não há com quem falar (D56)', () => {
+    const analyst = new Set(['case.read', 'case.claim', 'case.reply', 'refund.retry']);
+    expect(allowed(outsideRefundCase(), analyst)).toEqual(['forward', 'release', 'cancelPurchase']);
+    const part = outsideRefundCase({ cancelBlock: 'partial', keepBlock: null });
+    expect(allowed(part, analyst)).toEqual(['forward', 'release', 'keepPurchase']);
+    const blocked = allowed(
+      outsideRefundCase({ cancelBlock: 'used', keepBlock: 'limit' }),
+      analyst
+    );
+    expect(blocked).toEqual(['forward', 'release']);
+    expect(allowed(outsideRefundCase({}, { mine: false }), analyst)).toEqual([]);
+    expect(allowed(unmatchedPaymentCase(), analyst)).toEqual([
+      'forward',
+      'release',
+      'returnPayment',
+    ]);
+    // O Aprovador decide quem arca, mas quem paga é o Analista.
+    expect(allowed(unmatchedPaymentCase(), new Set(['case.read', 'case.claim']))).not.toContain(
+      'returnPayment'
+    );
+    expect(allowed(stripeAlertCase(), analyst)).toEqual(['release']);
   });
 });
