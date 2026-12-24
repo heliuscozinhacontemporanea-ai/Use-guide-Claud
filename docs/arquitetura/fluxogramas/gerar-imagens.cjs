@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const title = text.match(/^# (.+)$/m)[1];
     const code = text.match(/```mermaid\n([\s\S]+?)```/)[1];
     await page.evaluate(async ([title, code, id]) => {
-      window.mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { fontFamily: 'Arial, sans-serif', fontSize: '15px', lineColor: '#64748b', edgeLabelBackground: '#ffffff' }, flowchart: { useMaxWidth: false, nodeSpacing: 34, rankSpacing: 38 } });
+      window.mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { fontFamily: 'Arial, sans-serif', fontSize: '15px', lineColor: '#64748b', edgeLabelBackground: '#ffffff' }, flowchart: { useMaxWidth: false, wrappingWidth: 320, nodeSpacing: 34, rankSpacing: 38 } });
       const { svg } = await window.mermaid.render(id, code);
       const wrap = document.getElementById('w');
       wrap.innerHTML = '<h1></h1>' + svg;

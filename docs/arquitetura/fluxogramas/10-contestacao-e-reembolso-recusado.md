@@ -1,6 +1,6 @@
 # Contestação no cartão e reembolso recusado pelo banco
 
-Como fica com o PR dos débitos B100 a B134 (os pontos em aberto estão marcados: B135 e B136).
+Como fica com o PR dos débitos B100 a B134. O B136 (compra volta a valer) foi aprovado em 2026-12-24 e entra no PR seguinte; o B135 (reembolso de reserva recusado) está em [Console: problema de pagamento](16-console-problemas-de-pagamento.md).
 
 ```mermaid
 flowchart TD
@@ -11,7 +11,7 @@ flowchart TD
   D --> E
   E --> F{O que o banco decidiu?}:::sistema
   F -- a favor do Use Guide --> G[O repasse volta a andar]:::sistema
-  G --> G2([Compra continua marcada como contestada<br/>em aberto: B136]):::fim
+  G --> G2([Compra continua marcada como contestada<br/>B136 aprovado, no próximo PR]):::fim
   F -- contra, com check-in --> H([O Use Guide paga e o parceiro recebe]):::fim
   F -- contra, sem check-in --> I([Repasse cancelado<br/>ou vira dívida do parceiro]):::fim
   J[Reembolso aprovado no app]:::sistema --> K{O banco aceitou devolver?}:::sistema
@@ -19,7 +19,7 @@ flowchart TD
   K -- recusou na hora --> P([Ingresso continua valendo;<br/>na reserva, dá para tentar de novo]):::fim
   K -- recusou dias depois --> M{É ingresso ou reserva?}:::sistema
   M -- ingresso --> N([Fica registrado como falha<br/>e aparece como causa no atendimento]):::fim
-  M -- reserva --> O([Só o registro técnico<br/>em aberto: B135]):::fim
+  M -- reserva --> O([Só o registro técnico<br/>em proposta: B135]):::fim
   classDef comprador fill:#dcfce7,stroke:#15803d,color:#14532d
   classDef parceiro fill:#e0e7ff,stroke:#4338ca,color:#312e81
   classDef equipe fill:#fef3c7,stroke:#b45309,color:#78350f
