@@ -35,7 +35,7 @@ export const refundRecoveryEn: RefundRecoveryTranslation = {
     },
   },
   row: {
-    needs_key: 'Add a Pix key to get your refund',
+    needs_key: 'Add a Pix key',
     in_progress: 'Refund in progress',
     paid_by_pix: 'Refunded by Pix',
   },

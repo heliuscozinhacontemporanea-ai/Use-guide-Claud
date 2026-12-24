@@ -35,7 +35,7 @@ export const refundRecoveryFr: RefundRecoveryTranslation = {
     },
   },
   row: {
-    needs_key: 'Indiquez une clé Pix pour être remboursé',
+    needs_key: 'Indiquez une clé Pix',
     in_progress: 'Remboursement en cours',
     paid_by_pix: 'Remboursé par Pix',
   },

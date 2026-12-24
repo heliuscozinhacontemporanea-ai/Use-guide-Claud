@@ -40,6 +40,8 @@ export interface RefundFailure {
   returnedToBalance: boolean;
   /** `null`: o Stripe nem chegou a criar o reembolso. */
   providerRefundId: string | null;
+  /** Quando o reembolso foi pedido ao banco; `null`: agora mesmo. */
+  requestedAt: string | null;
 }
 
 /** Resposta do Stripe a uma nova tentativa; `failed` já está gravada como nova falha. */
@@ -102,7 +104,7 @@ export class RefundRecoveryService {
         serviceFeeMinor: failure.serviceFeeMinor,
         metadata: failure.metadata,
         ...outcome,
-        requestedAt: at,
+        requestedAt: failure.requestedAt ?? at,
         attempts: 0,
         providerRefundId: null,
         caseId: null,

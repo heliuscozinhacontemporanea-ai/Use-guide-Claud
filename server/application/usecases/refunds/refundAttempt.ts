@@ -3,7 +3,7 @@ import { causeOfFailedRefund, type RefundFailure } from '../../../domain/payment
 /** O que o Stripe disse de um reembolso que não saiu. */
 export type RefundAttempt = Pick<
   RefundFailure,
-  'cause' | 'failureReason' | 'returnedToBalance' | 'providerRefundId'
+  'cause' | 'failureReason' | 'returnedToBalance' | 'providerRefundId' | 'requestedAt'
 >;
 
 /** O pedido nem chegou a virar reembolso: o dinheiro continua no saldo. */
@@ -12,6 +12,7 @@ export const REFUND_NOT_CREATED: RefundAttempt = {
   failureReason: null,
   returnedToBalance: true,
   providerRefundId: null,
+  requestedAt: null,
 };
 
 /** Objeto Refund do webhook (`refund.updated`, `refund.failed`). */
@@ -22,6 +23,9 @@ export function refundAttemptOf(refund: Record<string, unknown>): RefundAttempt 
     failureReason,
     returnedToBalance: Boolean(refund.failure_balance_transaction),
     providerRefundId: String(refund.id || '') || null,
+    // A recusa pode chegar dias depois do pedido.
+    requestedAt:
+      typeof refund.created === 'number' ? new Date(refund.created * 1000).toISOString() : null,
   };
 }
 

@@ -67,7 +67,7 @@ describe('Compras com reembolso que não chegou (D56)', () => {
 
   it('falta a chave Pix: a lista abre em Pendentes, já com a compra que espera pela pessoa', () => {
     m.refund.mockReturnValue({
-      status: { tone: 'warn', text: 'Informe a chave Pix para receber' },
+      status: { tone: 'warn', text: 'Informe a chave Pix' },
       needsAction: true,
     });
     show();
@@ -76,7 +76,7 @@ describe('Compras com reembolso que não chegou (D56)', () => {
       'aria-pressed',
       'true'
     );
-    expect(screen.getByText('Informe a chave Pix para receber')).toBeTruthy();
+    expect(screen.getByText('Informe a chave Pix')).toBeTruthy();
   });
 
   it('com a equipe: a compra segue em Canceladas e diz que o reembolso anda', () => {

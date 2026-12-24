@@ -87,7 +87,7 @@ export const refundRecoveryPtBR: RefundRecoveryTranslation = {
     },
   },
   row: {
-    needs_key: 'Informe a chave Pix para receber',
+    needs_key: 'Informe a chave Pix',
     in_progress: 'Reembolso em andamento',
     paid_by_pix: 'Reembolsado por Pix',
   },

@@ -22,6 +22,7 @@ const FAILURE: RefundFailure = {
   failureReason: 'expired_or_canceled_card',
   returnedToBalance: true,
   providerRefundId: 're_1',
+  requestedAt: '2026-12-20T09:00:00.000Z',
 };
 const ID = 'rr_booking_bk_1';
 const KEY = { kind: 'email', value: 'Ana@Exemplo.com ' } as const;
