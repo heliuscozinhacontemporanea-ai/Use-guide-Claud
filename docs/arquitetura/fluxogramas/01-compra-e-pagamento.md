@@ -29,7 +29,7 @@ flowchart TD
 ```
 
 * O aviso do Stripe (webhook) é a fonte da verdade (AGENTS §8.6); a tela só mostra.
-* Voltar do pagamento da reserva não perde os dados. Seguir de novo com a mesma escolha abre a mesma reserva; mudar a escolha cria outra, e a vaga antiga volta em até 15 min (B127, B137).
+* Voltar do pagamento da reserva não perde os dados. Seguir de novo com a mesma escolha abre a mesma reserva; mudar a escolha cria outra. Hoje a vaga antiga volta em até 15 min; no PR seguinte ao #57 ela volta na hora, com a cobrança anterior cancelada (B127, B137). Se o pagamento anterior já foi feito, o app avisa e não cria a segunda reserva.
 * Dois toques em "Pagar" abrem o mesmo pedido.
 * Stripe fora do ar: a tela avisa que o pagamento está indisponível, e nada é cobrado.
 * Pix só aparece quando o serviço acontece em até 80 dias.

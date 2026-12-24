@@ -13,7 +13,7 @@
 | [Atendimento, do pedido à solução](07-atendimento-no-console.md) | como é hoje |
 | [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | como é hoje |
 | [Número da compra, do sorteio à busca](09-numero-da-compra.md) | como é hoje |
-| [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md) | no PR dos débitos B100 a B134 |
+| [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md) | no PR seguinte ao #57 |
 | [Dar e tirar o papel de Responsável](11-responsavel-do-produto.md) | no PR dos débitos B100 a B134 |
 | [Comprador, da busca ao pós-venda](12-comprador-do-inicio-ao-fim.md) | proposta |
 | [Parceiro, do cadastro ao dinheiro na conta](13-parceiro-do-cadastro-ao-recebimento.md) | proposta |
