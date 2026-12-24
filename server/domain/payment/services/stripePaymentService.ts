@@ -17,6 +17,15 @@ const SETTLED_RANK: Record<string, number> = {
   disputed: 3,
 };
 
+/** O que a plataforma registrou de um pagamento: a compra dele, quem pagou e quanto. */
+export interface PaymentReference {
+  referenceType: string;
+  referenceId: string;
+  status: string | null;
+  payerUid: string | null;
+  amountMinor: number | null;
+}
+
 export class StripePaymentService {
   constructor(
     private readonly paymentGateway: PaymentGatewayPort,
@@ -85,15 +94,15 @@ export class StripePaymentService {
   }
 
   /** Referência gravada na criação do pagamento (o objeto Dispute do Stripe não traz a metadata). */
-  async getPaymentReference(
-    paymentIntentId: string
-  ): Promise<{ referenceType: string; referenceId: string; status: string | null } | null> {
+  async getPaymentReference(paymentIntentId: string): Promise<PaymentReference | null> {
     const record = await this.transactionRepo.getTransaction(paymentIntentId);
     if (!record?.referenceType || !record.referenceId) return null;
     return {
       referenceType: record.referenceType,
       referenceId: record.referenceId,
       status: record.status,
+      payerUid: record.userId,
+      amountMinor: record.amountMinor ?? null,
     };
   }
 

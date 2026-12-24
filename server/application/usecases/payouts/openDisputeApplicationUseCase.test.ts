@@ -24,9 +24,13 @@ import {
 } from './openDisputeApplicationUseCase';
 
 const reference = (referenceType: string, status = 'succeeded') =>
-  vi
-    .mocked(getPaymentReferenceUseCase)
-    .mockResolvedValue({ referenceType, referenceId: 'ref_1', status });
+  vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
+    referenceType,
+    referenceId: 'ref_1',
+    status,
+    payerUid: 'b1',
+    amountMinor: 1,
+  });
 
 describe('contestação aberta', () => {
   beforeEach(() => {

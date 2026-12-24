@@ -7,9 +7,10 @@ export type PayoutEntryStatus = 'pending' | 'on_hold' | 'released' | 'canceled';
 /**
  * Contestação no Stripe e reclamação do comprador (D16) podem reter a mesma venda ao mesmo tempo.
  * `service_proof`: a venda espera a prova de que o serviço aconteceu (D20); quem a define é a camada
- * application, o payment só a respeita.
+ * application, o payment só a respeita. `refund`: um reembolso desta venda ainda não chegou ao comprador, e
+ * o repasse sairia sem o desconto (D56).
  */
-export type PayoutHoldReason = 'dispute' | 'claim' | 'service_proof';
+export type PayoutHoldReason = 'dispute' | 'claim' | 'service_proof' | 'refund';
 
 export interface PayoutRefundApplied {
   amountMinor: number;

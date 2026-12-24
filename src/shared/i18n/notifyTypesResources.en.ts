@@ -258,6 +258,28 @@ export const notifyTypesEn: NotificationTypeTexts = {
     bodyGeneric:
       'A refund of {{amount}} has been requested and will go back to the same payment method.',
   },
+  refund_refused: {
+    title: 'Your bank declined the refund',
+    body: 'The {{amount}} for {{offer}} came back to Use Guide. Tap to tell us where to send it by Pix.',
+    bodyGeneric:
+      'Your {{amount}} refund came back to Use Guide. Tap to tell us where to send it by Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'We need another Pix key',
+    body: 'The key you gave doesn’t exist or isn’t in your name. Tap to give another one and get {{amount}} for {{offer}}.',
+    bodyGeneric:
+      'The key you gave doesn’t exist or isn’t in your name. Tap to give another one and get {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Refund paid by Pix',
+    body: '{{amount}} for {{offer}} went to the key you gave.',
+    bodyGeneric: '{{amount}} went to the key you gave.',
+  },
+  refund_accepted: {
+    title: 'Your refund went through',
+    body: 'We sent {{amount}} for {{offer}} again and the bank accepted it. No Pix key is needed anymore.',
+    bodyGeneric: 'We sent {{amount}} again and the bank accepted it. No Pix key is needed anymore.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
     body: '{{event}}, {{date}}. The security code appears from midnight.',

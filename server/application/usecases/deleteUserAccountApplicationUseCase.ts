@@ -8,7 +8,10 @@ import {
   deleteClaimantListingClaimsUseCase,
   deletePartnerProfileUseCase,
 } from '../../domain/partners';
-import { cancelPartnerPlanSubscriptionsUseCase } from '../../domain/payment';
+import {
+  cancelPartnerPlanSubscriptionsUseCase,
+  eraseRefundRecoveryPersonUseCase,
+} from '../../domain/payment';
 import { anonymizeGateStaffUseCase } from '../../domain/gateStaff';
 import { deleteReviewsByUserUseCase } from '../../domain/reviews';
 import {
@@ -17,7 +20,7 @@ import {
   anonymizeTicketingUserUseCase,
 } from '../../domain/ticketing';
 import { deleteUserAccountUseCase, releaseUsernamesUseCase } from '../../domain/users';
-import { assertAccountCanCloseApplicationUseCase } from './accountClosure/closePartnerApplicationUseCase';
+import { assertAccountCanDeleteApplicationUseCase } from './accountClosure/assertAccountCanDeleteApplicationUseCase';
 import { closeOwnerEventsApplicationUseCase } from './accountClosure/closeOwnerEventsApplicationUseCase';
 import { deleteVerificationFiles } from './listingVerification/deleteVerificationFiles';
 
@@ -46,6 +49,8 @@ export interface UserDeletionCoordinatorDependencies {
   anonymizeTicketing?: (uid: string) => Promise<void>;
   /** Conversas com o atendimento: apagadas; o caso fica sem a pessoa (D54, §7.5). */
   eraseSupportCases?: (uid: string) => Promise<void>;
+  /** Reembolsos recusados: sai a pessoa e a chave Pix; fica o registro financeiro (D56, §7.5). */
+  eraseRefundRecoveries?: (uid: string) => Promise<void>;
   /** Avisos e escolhas de notificação (D25, §7.5). */
   deleteNotifications?: (uid: string) => Promise<void>;
   /** O @ fica reservado por 14 dias e depois é liberado (D21). */
@@ -56,7 +61,7 @@ export interface UserDeletionCoordinatorDependencies {
 export async function deleteUserAccountApplicationUseCase(
   uid: string,
   deps: UserDeletionCoordinatorDependencies = {
-    assertCanClose: (id) => assertAccountCanCloseApplicationUseCase(id),
+    assertCanClose: (id) => assertAccountCanDeleteApplicationUseCase(id),
     deleteReviewsByUser: (id) => deleteReviewsByUserUseCase(id),
     deletePartnerProfile: (id) => deletePartnerProfileUseCase(id),
     deleteResourcesByOwner: (id) => deleteResourcesByOwnerUseCase(id),
@@ -83,6 +88,9 @@ export async function deleteUserAccountApplicationUseCase(
     },
     eraseSupportCases: async (id) => {
       await eraseCasePersonUseCase(id);
+    },
+    eraseRefundRecoveries: async (id) => {
+      await eraseRefundRecoveryPersonUseCase(id);
     },
     deleteNotifications: (id) => deleteUserNotificationsUseCase(id),
     releaseUsernames: (id) => releaseUsernamesUseCase(id),
@@ -121,6 +129,9 @@ export async function deleteUserAccountApplicationUseCase(
   }
   if (deps.eraseSupportCases) {
     await deps.eraseSupportCases(uid);
+  }
+  if (deps.eraseRefundRecoveries) {
+    await deps.eraseRefundRecoveries(uid);
   }
   if (deps.deleteNotifications) {
     await deps.deleteNotifications(uid);

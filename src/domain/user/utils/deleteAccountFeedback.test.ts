@@ -15,6 +15,7 @@ describe('deleteAccountFeedbackKey', () => {
     );
     expect(deleteAccountFeedbackKey(blocked(['debts']))).toBe('account.feedback.closureDebts');
     expect(deleteAccountFeedbackKey(blocked(['payouts']))).toBe('account.feedback.closurePayouts');
+    expect(deleteAccountFeedbackKey(blocked(['refunds']))).toBe('account.feedback.closureRefunds');
     expect(deleteAccountFeedbackKey(blocked([]))).toBe('account.feedback.closureBookings');
   });
 
@@ -35,7 +36,7 @@ describe('deleteAccountFeedbackKey', () => {
   it('as mensagens existem nos 3 idiomas', async () => {
     for (const lng of ['pt-BR', 'en', 'fr']) {
       await i18n.changeLanguage(lng);
-      for (const key of ['Bookings', 'Sessions', 'Debts', 'Payouts']) {
+      for (const key of ['Bookings', 'Sessions', 'Debts', 'Payouts', 'Refunds']) {
         expect(i18n.exists(`account.feedback.closure${key}`)).toBe(true);
       }
     }

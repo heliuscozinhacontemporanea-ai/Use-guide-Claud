@@ -17,7 +17,19 @@ vi.mock('../../../domain/bookings', async () => {
 vi.mock('../../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../../../domain/payment', () => ({
+vi.mock('../refunds/closeRefundRecoveryApplicationUseCase', () => ({
+  closeRefundRecoveryApplicationUseCase: vi.fn(),
+}));
+vi.mock('../refunds/refundRecoveryStarted', () => ({
+  refundRecoveryStarted: vi.fn().mockResolvedValue(false),
+}));
+vi.mock('../refunds/recoverBookingRefundApplicationUseCase', async (original) => ({
+  ...(await original<typeof import('../refunds/recoverBookingRefundApplicationUseCase')>()),
+  recoverBookingRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('../../../domain/payment', async () => ({
+  causeOfFailedRefund: (await import('../../../domain/payment/utils/refundRecoveryRules'))
+    .causeOfFailedRefund,
   applyPayoutRefundUseCase: vi.fn().mockResolvedValue(null),
   recordSalePayoutUseCase: vi.fn().mockResolvedValue({}),
   getPaymentReferenceUseCase: vi.fn(),
@@ -162,7 +174,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     expect(applyPayoutRefundUseCase).toHaveBeenCalledWith({
       referenceType: 'booking',
       referenceId: 'bk_1',
-      refundKey: 're_1',
+      refundKey: 'booking_bk_1',
       amountMinor: 15000,
       serviceFeeMinor: 0,
     });

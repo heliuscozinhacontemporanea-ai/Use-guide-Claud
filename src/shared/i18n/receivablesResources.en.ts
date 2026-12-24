@@ -30,6 +30,7 @@ export const receivablesEn: ReceivablesTranslation = {
       claim: 'On hold: complaint under review',
       dispute: 'On hold: card dispute',
       service_proof: 'On hold: waiting for the check-in or the buyer’s confirmation',
+      refund: 'On hold: refund to the buyer in progress',
       released: 'Paid out',
       fully_refunded: 'Refunded to the buyer',
       dispute_lost: 'Dispute lost',

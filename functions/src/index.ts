@@ -7,4 +7,5 @@ export { expireBookings } from './expireBookings';
 export { expireTicketingOrders } from './expireTicketingOrders';
 export { notificationsDailyDigest } from './notificationsDailyDigest';
 export { releasePayouts } from './releasePayouts';
+export { runDailyPayments } from './runDailyPayments';
 export { sendServiceReminders } from './sendServiceReminders';

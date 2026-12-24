@@ -19,6 +19,7 @@ export type {
 export type { CreateDebtInput } from './services/debtService';
 export type { EnsurePaymentAccountInput } from './services/paymentAccountService';
 export type { DisputeOutcome, RecordSaleInput, ReleaseSummary } from './services/payoutService';
+export type { RefundFailure, RefundRetryResult } from './services/refundRecoveryService';
 export type { OpenSaleClaimInput, SaleClaimDecision } from './services/saleClaimService';
 export { PaymentDomainError } from './errors/paymentDomainError';
 export type {
@@ -44,6 +45,16 @@ export {
   type SaleClaimReason,
   type SaleClaimStatus,
 } from './types/saleClaim';
+export {
+  type BuyerRefundRecoveryView,
+  PIX_KEY_KINDS,
+  type PixKeyKind,
+  type RefundFailureCause,
+  type RefundRecovery,
+  type RefundRecoveryChecks,
+  type RefundRecoveryStatus,
+  type RefundSource,
+} from './types/refundRecovery';
 export { applyPayoutRefundUseCase } from './usecases/applyPayoutRefundUseCase';
 export { assertPaymentAccountReadyUseCase } from './usecases/assertPaymentAccountReadyUseCase';
 export { cancelListingPlanSubscriptionUseCase } from './usecases/billing/cancelListingPlanSubscriptionUseCase';
@@ -93,9 +104,33 @@ export { releaseStripeWebhookEventUseCase } from './usecases/releaseStripeWebhoo
 export { reopenWonDisputeUseCase } from './usecases/reopenWonDisputeUseCase';
 export { reschedulePayoutUseCase } from './usecases/reschedulePayoutUseCase';
 export { retrievePaymentIntentUseCase } from './usecases/retrievePaymentIntentUseCase';
-export { settleSaleClaimRefundUseCase } from './usecases/settleSaleClaimRefundUseCase';
+export { completeSaleClaimRefundUseCase } from './usecases/completeSaleClaimRefundUseCase';
 export { startAccountDebtPaymentUseCase } from './usecases/startAccountDebtPaymentUseCase';
 export { syncPaymentAccountFromWebhookUseCase } from './usecases/syncPaymentAccountFromWebhookUseCase';
 export { updatePaymentTransactionStatusUseCase } from './usecases/updatePaymentTransactionStatusUseCase';
 export { waiveAccountDebtUseCase } from './usecases/waiveAccountDebtUseCase';
 export { cancellationPenaltyMinor } from './utils/debtRules';
+export { askAnotherRefundPixKeyUseCase } from './usecases/askAnotherRefundPixKeyUseCase';
+export { attachRefundRecoveryCaseUseCase } from './usecases/attachRefundRecoveryCaseUseCase';
+export { decideRefundPixUseCase } from './usecases/decideRefundPixUseCase';
+export { eraseExpiredRefundPixKeysUseCase } from './usecases/eraseExpiredRefundPixKeysUseCase';
+export { eraseRefundRecoveryPersonUseCase } from './usecases/eraseRefundRecoveryPersonUseCase';
+export { getRefundRecoveryChecksUseCase } from './usecases/getRefundRecoveryChecksUseCase';
+export { getRefundRecoveryUseCase } from './usecases/getRefundRecoveryUseCase';
+export { hasOpenRefundRecoveryUseCase } from './usecases/hasOpenRefundRecoveryUseCase';
+export { listMyRefundRecoveriesUseCase } from './usecases/listMyRefundRecoveriesUseCase';
+export { markRefundPaidByPixUseCase } from './usecases/markRefundPaidByPixUseCase';
+export { markRefundRecoveryRefundedUseCase } from './usecases/markRefundRecoveryRefundedUseCase';
+export { receiveRefundPixKeyUseCase } from './usecases/receiveRefundPixKeyUseCase';
+export { recordRefundFailureUseCase } from './usecases/recordRefundFailureUseCase';
+export { releaseRefundRecoveryPayoutUseCase } from './usecases/releaseRefundRecoveryPayoutUseCase';
+export { requestRefundPixUseCase } from './usecases/requestRefundPixUseCase';
+export { retryRefundRecoveryUseCase } from './usecases/retryRefundRecoveryUseCase';
+export { revealRefundPixKeyUseCase } from './usecases/revealRefundPixKeyUseCase';
+export { settleRefundRecoveriesByDisputeUseCase } from './usecases/settleRefundRecoveriesByDisputeUseCase';
+export {
+  causeOfFailedRefund,
+  PIX_TRANSACTION_CODE,
+  refundRecoveryId,
+  toBuyerRecoveryView,
+} from './utils/refundRecoveryRules';

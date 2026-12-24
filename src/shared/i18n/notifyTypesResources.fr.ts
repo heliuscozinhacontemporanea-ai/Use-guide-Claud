@@ -266,6 +266,29 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
   },
+  refund_refused: {
+    title: 'La banque a refusé le remboursement',
+    body: 'Les {{amount}} de {{offer}} sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',
+    bodyGeneric:
+      'Les {{amount}} de votre remboursement sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'Il nous faut une autre clé Pix',
+    body: 'La clé indiquée n’existe pas ou n’est pas à votre nom. Touchez pour en indiquer une autre et recevoir {{amount}} pour {{offer}}.',
+    bodyGeneric:
+      'La clé indiquée n’existe pas ou n’est pas à votre nom. Touchez pour en indiquer une autre et recevoir {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Remboursement payé par Pix',
+    body: '{{amount}} pour {{offer}} ont été envoyés à la clé que vous avez indiquée.',
+    bodyGeneric: '{{amount}} ont été envoyés à la clé que vous avez indiquée.',
+  },
+  refund_accepted: {
+    title: 'Le remboursement est parti',
+    body: 'Nous avons renvoyé {{amount}} pour {{offer}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
+    bodyGeneric:
+      'Nous avons renvoyé {{amount}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
+  },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
     body: '{{event}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',

@@ -11,12 +11,16 @@ import type {
   ContactInput,
   ForwardInput,
   ManualReturnInput,
+  PixDecision,
+  PixKeyProblem,
   PurchaseRecord,
   PurchaseRef,
   RecordReadReason,
+  RefundRetry,
   ReopenReason,
   ReplyInput,
   ReturnRequestInput,
+  RevealedPixKey,
 } from '../types/casework';
 
 const post = <T>(path: string, body: unknown = {}) =>
@@ -83,6 +87,30 @@ export class HttpCaseworkApi implements CaseworkApiPort {
 
   refundAppFailure(id: string, input: AppFailureInput): Promise<AppFailureRefund> {
     return post(casePath(id, 'app-failure-refunds'), input);
+  }
+
+  retryRefund(id: string): Promise<RefundRetry> {
+    return post(casePath(id, 'refund-retries'));
+  }
+
+  requestPix(id: string): CaseActionResult {
+    return post(casePath(id, 'pix-requests'));
+  }
+
+  decidePix(id: string, decision: PixDecision): CaseActionResult {
+    return post(casePath(id, 'pix-decisions'), decision);
+  }
+
+  revealPixKey(id: string): Promise<RevealedPixKey> {
+    return post(casePath(id, 'pix-key-readings'));
+  }
+
+  askAnotherPixKey(id: string, reason: PixKeyProblem): CaseActionResult {
+    return post(casePath(id, 'pix-key-problems'), { reason });
+  }
+
+  markPaidByPix(id: string, transactionCode: string): CaseActionResult {
+    return post(casePath(id, 'pix-payments'), { transactionCode });
   }
 
   recordContact({ type, id }: PurchaseRef, input: ContactInput): Promise<CaseSummary> {

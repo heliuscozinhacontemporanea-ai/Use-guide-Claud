@@ -2,11 +2,11 @@ import type { LucideIcon } from 'lucide-react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { cn } from '../../../../shared/utils/cn';
-import { INPUT } from '../../../../ui/styles/controls';
+import { cn } from '../../shared/utils/cn';
+import { INPUT } from '../styles/controls';
 
 /** Campo do console: rótulo acima, ícone, erro abaixo traduzido pela chave (DESIGN.md §8). */
-export function StaffField({
+export function ConsoleField({
   id,
   label,
   icon: Icon,

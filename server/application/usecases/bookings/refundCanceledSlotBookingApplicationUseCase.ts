@@ -1,5 +1,5 @@
 import { cancelBookingForCanceledSlotUseCase } from '../../../domain/bookings';
-import { processProviderRefundUseCase } from '../../../domain/payment';
+import { sendBookingRefund } from './sendBookingRefund';
 
 /**
  * Reserva de um horário cancelado pelo parceiro: sai da agenda e, se foi paga, volta tudo ao comprador
@@ -10,13 +10,9 @@ export async function refundCanceledSlotBookingApplicationUseCase(
   actorUid: string
 ): Promise<boolean> {
   const canceled = await cancelBookingForCanceledSlotUseCase(bookingId, actorUid);
-  const refundAmountMinor = canceled.cancellation?.refundAmountMinor ?? 0;
-  if (refundAmountMinor <= 0 || !canceled.paymentIntentId) return false;
-  await processProviderRefundUseCase({
-    paymentIntentId: canceled.paymentIntentId,
-    amountMinor: refundAmountMinor,
-    idempotencyKey: `refund_slot_${canceled.id}`,
-    metadata: { referenceType: 'booking_refund', bookingId: canceled.id },
-  });
-  return true;
+  return sendBookingRefund(
+    canceled,
+    canceled.cancellation?.refundAmountMinor ?? 0,
+    `refund_slot_${canceled.id}`
+  );
 }

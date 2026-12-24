@@ -15,6 +15,7 @@ export const partnerEarningsEn: PartnerEarningsTranslation = {
     claim: 'Customer opened a claim',
     dispute: 'Card dispute',
     service_proof: 'Waiting for service confirmation',
+    refund: 'Refund to the customer in progress',
   },
   single: '{{title}} ({{dates}})',
   many_one: '{{count}} sale on {{dates}}',

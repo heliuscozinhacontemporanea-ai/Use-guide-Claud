@@ -3,6 +3,7 @@ export type { ReadyReply } from './i18n/readyReplies';
 export { readyRepliesOf } from './i18n/readyReplies';
 export type { CasePage } from './ports/caseStorePort';
 export { CASE_VIEWS, type CaseDetail, type CaseView } from './services/caseDeskService';
+export type { RefundRefusal } from './services/caseRecoveryService';
 export { type RefundStep, SECOND_PERSON_FROM_MINOR } from './services/caseRefundService';
 export type { AskReturnInput } from './services/caseReturnService';
 export type { OpenCaseByTeamInput } from './services/caseDeskService';
@@ -20,6 +21,10 @@ export {
   type CaseReopenReason,
   MANUAL_RETURN_REASONS,
   type ManualReturnReason,
+  PIX_DECLINE_REASONS,
+  PIX_KEY_PROBLEMS,
+  type PixDeclineReason,
+  type PixKeyProblem,
   RETURN_REQUEST_REASONS,
   type ReturnRequestReason,
 } from './types/caseReasons';
@@ -30,7 +35,9 @@ export {
   CASE_TOPICS,
   type CaseCause,
   type CaseEvent,
+  type CaseLink,
   type CaseMessage,
+  type CaseOutcome,
   type CaseQueue,
   type CaseSubject,
   type CaseThread,
@@ -39,7 +46,7 @@ export {
   type ReturnRequestHours,
   type SupportCase,
 } from './types/supportCase';
-export { caseForwardQueues } from './utils/caseRules';
+export { caseForwardQueues, movesByStep } from './utils/caseRules';
 export { askTicketReturnUseCase } from './usecases/askTicketReturnUseCase';
 export { claimCaseUseCase } from './usecases/claimCaseUseCase';
 export { eraseCasePersonUseCase } from './usecases/eraseCasePersonUseCase';
@@ -66,3 +73,12 @@ export { reopenCaseUseCase } from './usecases/reopenCaseUseCase';
 export { replyCaseUseCase } from './usecases/replyCaseUseCase';
 export { requestCaseRefundApprovalUseCase } from './usecases/requestCaseRefundApprovalUseCase';
 export { writeCaseMessageUseCase } from './usecases/writeCaseMessageUseCase';
+export { finishRefundRecoveryCaseUseCase } from './usecases/finishRefundRecoveryCaseUseCase';
+export { getHeldRecoveryCaseUseCase } from './usecases/getHeldRecoveryCaseUseCase';
+export { openRefundRecoveryCaseUseCase } from './usecases/openRefundRecoveryCaseUseCase';
+export { recordCasePaidByPixUseCase } from './usecases/recordCasePaidByPixUseCase';
+export { recordCasePixDecidedUseCase } from './usecases/recordCasePixDecidedUseCase';
+export { recordCasePixKeyAskedAgainUseCase } from './usecases/recordCasePixKeyAskedAgainUseCase';
+export { recordCasePixKeyReceivedUseCase } from './usecases/recordCasePixKeyReceivedUseCase';
+export { recordCasePixRequestedUseCase } from './usecases/recordCasePixRequestedUseCase';
+export { recordCaseRefundRetriedUseCase } from './usecases/recordCaseRefundRetriedUseCase';

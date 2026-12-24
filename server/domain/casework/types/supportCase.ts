@@ -1,7 +1,10 @@
 import type { Locale } from '../../../shared/kernel/locale';
 import type { CaseCauseCode } from './caseCauses';
 
-/** Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe. */
+/**
+ * Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe.
+ * `refund_rejected` é aberto pelo sistema quando um reembolso não chega ao comprador (D56).
+ */
 export const CASE_TOPICS = [
   'ticket_missing',
   'payment',
@@ -10,6 +13,7 @@ export const CASE_TOPICS = [
   'other',
   'payout',
   'app_failure',
+  'refund_rejected',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
 
@@ -66,7 +70,20 @@ export interface CaseReturnRequest {
 }
 
 export type CaseOutcome =
-  'guidance' | 'returned' | 'returned_by_team' | 'app_failure_refund' | 'fixed';
+  | 'guidance'
+  | 'returned'
+  | 'returned_by_team'
+  | 'app_failure_refund'
+  | 'fixed'
+  | 'refund_sent'
+  | 'paid_by_pix'
+  | 'settled_by_dispute';
+
+/** O que o caso trata em outro domínio, por código: o atendimento não o interpreta. */
+export interface CaseLink {
+  type: 'refund_recovery';
+  id: string;
+}
 
 /** Reembolso à espera da segunda pessoa (a partir de R$ 20.000, D44 §4.6). */
 export interface CaseRefundApproval {
@@ -99,7 +116,8 @@ export interface SupportCase {
   /** Fila de onde o caso veio: quem não responde ao comprador devolve o caso para lá. */
   previousQueue: CaseQueue | null;
   state: CaseState;
-  waitingFor: 'requester' | 'receiver' | 'ops' | null;
+  /** `pix_key`: o comprador ainda não informou a chave; `bank`: a nova tentativa está no banco (D56). */
+  waitingFor: 'requester' | 'receiver' | 'ops' | 'pix_key' | 'bank' | null;
   assigneeUid: string | null;
   cause: CaseCause | null;
   /** Prazo interno da primeira resposta: 24 h, ou o início do serviço se vier antes. Nunca para. */
@@ -114,6 +132,7 @@ export interface SupportCase {
   /** Incidente técnico aberto por este caso, e o caso que abriu o incidente. */
   incidentId: string | null;
   parentId: string | null;
+  linked: CaseLink | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -147,6 +166,14 @@ export type CaseEventType =
   | 'incident_fixed'
   | 'refund_requested'
   | 'refunded'
+  | 'refund_refused'
+  | 'pix_key_received'
+  | 'pix_key_asked_again'
+  | 'pix_requested'
+  | 'pix_approved'
+  | 'pix_declined'
+  | 'pix_paid'
+  | 'refund_retried'
   | 'resolved'
   | 'reopened';
 

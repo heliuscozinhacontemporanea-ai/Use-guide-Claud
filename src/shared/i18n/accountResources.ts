@@ -57,6 +57,7 @@ export interface AccountTranslation {
     closureSessions: string;
     closureDebts: string;
     closurePayouts: string;
+    closureRefunds: string;
     photoSaved: string;
     photoError: string;
   };
@@ -135,6 +136,8 @@ export const accountPtBR: AccountTranslation = {
       'Sua conta tem multa em aberto. Quite em Ganhos, no painel do parceiro, e tente de novo.',
     closurePayouts:
       'Sua conta tem repasses a receber ou retidos por reclamação. Aguarde a transferência e tente de novo.',
+    closureRefunds:
+      'Você tem um reembolso a receber. Veja a compra no seu perfil e exclua a conta depois que o dinheiro chegar.',
     photoSaved: 'Foto atualizada.',
     photoError: 'Não foi possível usar esta foto. Tente outra.',
   },

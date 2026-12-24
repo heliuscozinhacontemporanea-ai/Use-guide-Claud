@@ -11,6 +11,7 @@ const HOLD_CAUSE: Record<PayoutHoldReason, CaseCause['code']> = {
   dispute: 'payout_dispute',
   claim: 'payout_claim',
   service_proof: 'payout_proof',
+  refund: 'payout_refund',
 };
 
 /** P1 — o motivo exato de o repasse desta venda não ter chegado. `null`: a venda não gera repasse. */

@@ -1,9 +1,11 @@
+import { fieldEncryption } from '../../infrastructure/crypto/fieldEncryptionFactory';
 import { FirebaseAdminTransactionAdapter } from './adapters/firebaseAdminTransactionAdapter';
 import { FirestoreAccountDebtAdapter } from './adapters/firestoreAccountDebtAdapter';
 import { FirestorePaymentAccountAdapter } from './adapters/firestorePaymentAccountAdapter';
 import { FirestorePayoutEntryAdapter } from './adapters/firestorePayoutEntryAdapter';
 import { FirestorePlanNumberAdapter } from './adapters/firestorePlanNumberAdapter';
 import { FirestorePlanSubscriptionAdapter } from './adapters/firestorePlanSubscriptionAdapter';
+import { FirestoreRefundRecoveryAdapter } from './adapters/firestoreRefundRecoveryAdapter';
 import { FirestoreSaleClaimAdapter } from './adapters/firestoreSaleClaimAdapter';
 import { StripeBillingGatewayAdapter } from './adapters/stripeBillingGatewayAdapter';
 import { StripeConnectMarketplaceAdapter } from './adapters/stripeConnectMarketplaceAdapter';
@@ -17,6 +19,9 @@ import { CheckoutService } from './services/checkoutService';
 import { DebtService } from './services/debtService';
 import { PaymentAccountService } from './services/paymentAccountService';
 import { PayoutService } from './services/payoutService';
+import { RefundPixPaymentService } from './services/refundPixPaymentService';
+import { RefundRecoveryInspector } from './services/refundRecoveryInspector';
+import { RefundRecoveryService } from './services/refundRecoveryService';
 import { SaleClaimService } from './services/saleClaimService';
 import { StripePaymentService } from './services/stripePaymentService';
 
@@ -55,6 +60,27 @@ export const saleClaimService = new SaleClaimService(
   new FirestoreSaleClaimAdapter(),
   payoutService,
   paymentGatewayAdapter
+);
+
+const refundRecoveryRepository = new FirestoreRefundRecoveryAdapter();
+
+export const refundRecoveryInspector = new RefundRecoveryInspector(
+  refundRecoveryRepository,
+  paymentGatewayAdapter,
+  transactionRepository
+);
+
+export const refundRecoveryService = new RefundRecoveryService(
+  refundRecoveryRepository,
+  paymentGatewayAdapter,
+  payoutService,
+  refundRecoveryInspector
+);
+
+export const refundPixPaymentService = new RefundPixPaymentService(
+  refundRecoveryRepository,
+  refundRecoveryInspector,
+  fieldEncryption
 );
 
 export const checkoutService = new CheckoutService(stripePaymentService, transactionRepository);

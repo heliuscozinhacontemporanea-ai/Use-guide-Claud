@@ -1,3 +1,4 @@
+import { addBusinessDays } from '../../../shared/kernel/businessDay';
 import { CaseworkError } from '../errors/caseworkError';
 import type { CaseAgent } from '../types/caseAgent';
 import {
@@ -9,6 +10,7 @@ import {
 } from '../types/supportCase';
 
 const HOUR_MS = 3_600_000;
+const REFUND_RECOVERY_BUSINESS_DAYS = 2;
 const RETURN_MARGIN_MS = HOUR_MS;
 const RETURN_LAST_MINUTE_MS = 30 * 60_000;
 
@@ -17,6 +19,11 @@ export function firstReplyDueAt(now: Date, startsAt: string | null): string {
   const limit = now.getTime() + FIRST_REPLY_HOURS * HOUR_MS;
   const start = startsAt ? Date.parse(startsAt) : Number.NaN;
   return new Date(start > now.getTime() ? Math.min(limit, start) : limit).toISOString();
+}
+
+/** Reembolso que voltou: 2 dias úteis, o prazo que o comprador vê ao informar a chave Pix (D56). */
+export function refundRecoveryDueAt(now: Date): string {
+  return addBusinessDays(now, REFUND_RECOVERY_BUSINESS_DAYS).toISOString();
 }
 
 /**
@@ -73,6 +80,14 @@ export function assertHolds(current: SupportCase, agent: CaseAgent): void {
 /** De volta para quem estava com o caso ou, sem ninguém, para a fila. */
 export function backToWork(current: SupportCase): Pick<SupportCase, 'state' | 'waitingFor'> {
   return { state: current.assigneeUid ? 'claimed' : 'queued', waitingFor: null };
+}
+
+/**
+ * Reembolso recusado muda de fila só pelos passos do pagamento (D56): passar adiante deixaria a aprovação sem
+ * quem decide.
+ */
+export function movesByStep(supportCase: SupportCase): boolean {
+  return supportCase.linked?.type === 'refund_recovery';
 }
 
 /**

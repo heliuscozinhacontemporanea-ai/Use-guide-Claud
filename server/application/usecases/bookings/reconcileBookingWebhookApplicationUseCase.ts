@@ -4,19 +4,22 @@ import {
   confirmBookingPaymentUseCase,
   getBookingUseCase,
   markBookingPaymentFailedUseCase,
-  markBookingRefundedUseCase,
   requiresServiceProof,
 } from '../../../domain/bookings';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import {
-  applyPayoutRefundUseCase,
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../../domain/payment';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
 import { REFUND_WEBHOOK_EVENTS, receivedAmountMinor } from '../purchases/paymentIntentFacts';
+import { reconcileLateRefund } from '../purchases/reconcileLateRefund';
 import { returnUnacceptedPaymentApplicationUseCase } from '../purchases/returnUnacceptedPaymentApplicationUseCase';
+import { closeRefundRecoveryApplicationUseCase } from '../refunds/closeRefundRecoveryApplicationUseCase';
+import { completeRefundApplicationUseCase } from '../refunds/completeRefundApplicationUseCase';
+import { recoverBookingRefundApplicationUseCase } from '../refunds/recoverBookingRefundApplicationUseCase';
+import { refundAttemptOf, refundOutcomeOf } from '../refunds/refundAttempt';
 
 function readMetadata(obj: Record<string, unknown>): Record<string, string> {
   return (obj.metadata as Record<string, string> | undefined) ?? {};
@@ -28,22 +31,21 @@ async function returnPayment(
   paymentIntentId: string,
   late: boolean
 ): Promise<void> {
-  const metadata = { referenceType: 'booking_refund', bookingId };
+  const purchase = { type: 'booking', id: bookingId } as const;
   if (!late) {
     console.error({ domain: 'payment', operation: 'reconcileBookingWebhook' }, 'divergente', {
       bookingId,
       paymentIntentId,
     });
-    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, metadata });
+    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, purchase });
   }
   const booking = await getBookingUseCase(bookingId);
   return returnUnacceptedPaymentApplicationUseCase({
     paymentIntentId,
-    metadata,
+    purchase,
     ...(booking
       ? {
           notice: {
-            purchaseId: booking.id,
             buyerUid: booking.buyerId,
             title: booking.offerSnapshot.title,
             amountMinor: booking.totalMinor,
@@ -105,31 +107,18 @@ async function handleRefundUpdate(
   bookingId: string,
   refund: Record<string, unknown>
 ): Promise<void> {
-  const providerStatus = String(refund.status || '');
-  if (providerStatus === 'succeeded') {
-    // Reserva sem taxa de serviço: o reembolso todo sai do valor do proprietário (D14).
-    await applyPayoutRefundUseCase({
-      referenceType: 'booking',
-      referenceId: bookingId,
-      refundKey: String(refund.id || ''),
+  const source = { kind: 'booking', id: bookingId } as const;
+  const outcome = refundOutcomeOf(refund);
+  if (outcome === 'failed') {
+    await recoverBookingRefundApplicationUseCase(bookingId, refundAttemptOf(refund));
+  } else if (outcome === 'succeeded') {
+    const reference = String(refund.id || '');
+    await completeRefundApplicationUseCase(source, {
+      reference,
       amountMinor: typeof refund.amount === 'number' ? refund.amount : 0,
-      serviceFeeMinor: 0,
     });
-    const booking = await getBookingUseCase(bookingId);
-    // Só a reserva cancelada vira "reembolsada"; o reembolso de pagamento tardio não muda o status.
-    if (booking?.status === 'canceled') {
-      await markBookingRefundedUseCase(bookingId);
-    }
-    return;
+    await closeRefundRecoveryApplicationUseCase(source, reference);
   }
-  if (providerStatus === 'failed' || providerStatus === 'canceled') {
-    // TODO: notificar admin quando notifications tiver destinatário admin (débito B13).
-    console.error({ domain: 'bookings', operation: 'refund.webhook' }, 'reembolso não concluído', {
-      bookingId,
-      providerStatus,
-    });
-  }
-  // 'pending' e 'requires_action' não são reembolso aprovado (AGENTS.md §8.6 item 6).
 }
 
 /** Trata os eventos do Stripe de reservas. Devolve false quando o evento não é de reserva. */
@@ -152,7 +141,12 @@ export async function reconcileBookingWebhookApplicationUseCase(
   }
 
   if (REFUND_WEBHOOK_EVENTS.has(event.type)) {
-    if (metadata.referenceType !== 'booking_refund' || !metadata.bookingId) return false;
+    if (!metadata.bookingId) return false;
+    if (metadata.referenceType === 'booking_late_refund') {
+      await reconcileLateRefund({ type: 'booking', id: metadata.bookingId }, obj);
+      return true;
+    }
+    if (metadata.referenceType !== 'booking_refund') return false;
     await handleRefundUpdate(metadata.bookingId, obj);
     return true;
   }

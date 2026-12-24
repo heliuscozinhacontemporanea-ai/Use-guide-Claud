@@ -1,4 +1,5 @@
 import {
+  Ban,
   CircleHelp,
   Compass,
   CreditCard,
@@ -20,6 +21,7 @@ export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
   payout: HandCoins,
   other: CircleHelp,
   app_failure: Wrench,
+  refund_rejected: Ban,
 };
 
 /** O mesmo ícone de ingresso e de reserva do perfil no app. */

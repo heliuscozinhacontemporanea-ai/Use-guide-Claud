@@ -1,6 +1,6 @@
 import { type BookingActor, requestCancellationByBuyerUseCase } from '../../../domain/bookings';
-import { processProviderRefundUseCase } from '../../../domain/payment';
 import { releaseServiceProofHold } from './releaseServiceProofHold';
+import { sendBookingRefund } from './sendBookingRefund';
 
 /**
  * Cancela pela política exibida antes da compra. O reembolso usa chave idempotente, então repetir a
@@ -12,14 +12,7 @@ export async function cancelBookingByBuyerApplicationUseCase(
   reason: string
 ): Promise<{ status: string; refundPercent: number; refundAmountMinor: number }> {
   const result = await requestCancellationByBuyerUseCase(actor, bookingId, reason);
-  if (result.refundAmountMinor > 0 && result.booking.paymentIntentId) {
-    await processProviderRefundUseCase({
-      paymentIntentId: result.booking.paymentIntentId,
-      amountMinor: result.refundAmountMinor,
-      idempotencyKey: `refund_booking_${bookingId}`,
-      metadata: { referenceType: 'booking_refund', bookingId },
-    });
-  }
+  await sendBookingRefund(result.booking, result.refundAmountMinor, `refund_booking_${bookingId}`);
   // Cancelada, não há serviço a provar: a parte que fica com o proprietário pela política segue (D20).
   await releaseServiceProofHold(bookingId);
   return {

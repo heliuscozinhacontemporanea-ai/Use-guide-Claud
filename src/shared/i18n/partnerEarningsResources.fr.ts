@@ -15,6 +15,7 @@ export const partnerEarningsFr: PartnerEarningsTranslation = {
     claim: 'Le client a ouvert une réclamation',
     dispute: 'Contestation de carte',
     service_proof: 'En attente de la confirmation du service',
+    refund: 'Remboursement au client en cours',
   },
   single: '{{title}} ({{dates}})',
   many_one: '{{count}} vente du {{dates}}',

@@ -84,7 +84,6 @@ export const adminFinanceFr: AdminFinanceTranslation = {
     NOT_FOUND: 'Enregistrement introuvable. Actualisez la liste.',
     FORBIDDEN: 'Accès réservé à l’admin.',
     CLAIM_ALREADY_DECIDED: 'Cette réclamation a déjà été traitée.',
-    CLAIM_REFUND_FAILED: 'Le moyen de paiement a refusé le remboursement. Réessayez.',
     INVALID_REFUND_AMOUNT: 'Montant hors de ce qui peut encore revenir à l’acheteur.',
     PENALTY_NOT_ALLOWED:
       'La pénalité ne s’applique qu’à un service qui n’a pas eu lieu, avec remboursement intégral.',

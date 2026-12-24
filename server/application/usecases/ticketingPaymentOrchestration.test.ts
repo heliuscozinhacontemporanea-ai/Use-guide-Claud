@@ -7,12 +7,34 @@ vi.mock('../../domain/notifications', () => ({
 vi.mock('./activatePaidPlanApplicationUseCase', () => ({
   activatePaidPlanApplicationUseCase: vi.fn(),
 }));
-vi.mock('../../domain/payment', () => ({
+vi.mock('./refunds/closeRefundRecoveryApplicationUseCase', () => ({
+  closeRefundRecoveryApplicationUseCase: vi.fn(),
+}));
+vi.mock('./refunds/refundRecoveryStarted', () => ({
+  refundRecoveryStarted: vi.fn().mockResolvedValue(false),
+}));
+vi.mock('./refunds/recoverTicketRefundApplicationUseCase', async (original) => ({
+  ...(await original<typeof import('./refunds/recoverTicketRefundApplicationUseCase')>()),
+  recoverTicketRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('./refunds/recoverLatePaymentApplicationUseCase', async (original) => ({
+  ...(await original<typeof import('./refunds/recoverLatePaymentApplicationUseCase')>()),
+  recoverLatePaymentApplicationUseCase: vi.fn(),
+}));
+vi.mock('./refunds/recoverClaimRefundApplicationUseCase', () => ({
+  recoverClaimRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('./refunds/settleRefundsByDisputeApplicationUseCase', () => ({
+  settleRefundsByDisputeApplicationUseCase: vi.fn(),
+}));
+vi.mock('../../domain/payment', async () => ({
+  causeOfFailedRefund: (await import('../../domain/payment/utils/refundRecoveryRules'))
+    .causeOfFailedRefund,
   applyPayoutRefundUseCase: vi.fn(),
   closePayoutDisputeUseCase: vi.fn(),
   holdPayoutForDisputeUseCase: vi.fn(),
   markAccountDebtPaidUseCase: vi.fn(),
-  settleSaleClaimRefundUseCase: vi.fn(),
+  completeSaleClaimRefundUseCase: vi.fn(),
   recordSalePayoutUseCase: vi.fn(),
   createPaymentForTicketOrderUseCase: vi.fn(),
   getPaymentReferenceUseCase: vi.fn().mockResolvedValue(null),
@@ -33,18 +55,19 @@ vi.mock('../../domain/ticketing', async () => ({
   markTicketOrderDisputedUseCase: vi.fn(),
   markTicketOrderPaymentFailedUseCase: vi.fn(),
   requestTicketRefundUseCase: vi.fn(),
+  restoreDisputedTicketOrderUseCase: vi.fn(),
 }));
 
 import { createNotificationUseCase } from '../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
   closePayoutDisputeUseCase,
+  completeSaleClaimRefundUseCase,
   getPaymentReferenceUseCase,
   holdPayoutForDisputeUseCase,
   markAccountDebtPaidUseCase,
   processProviderRefundUseCase,
   recordSalePayoutUseCase,
-  settleSaleClaimRefundUseCase,
   updatePaymentTransactionStatusUseCase,
   retrievePaymentIntentUseCase,
 } from '../../domain/payment';
@@ -62,6 +85,9 @@ import {
 } from '../../domain/ticketing';
 import { processTicketRefundApplicationUseCase } from './processTicketRefundApplicationUseCase';
 import { reconcileStripeWebhookEventApplicationUseCase } from './reconcileStripeWebhookEventApplicationUseCase';
+import { recoverLatePaymentApplicationUseCase } from './refunds/recoverLatePaymentApplicationUseCase';
+import { recoverTicketRefundApplicationUseCase } from './refunds/recoverTicketRefundApplicationUseCase';
+import { refundRecoveryStarted } from './refunds/refundRecoveryStarted';
 
 describe('ticketingPaymentOrchestrationUseCases — refunds', () => {
   beforeEach(() => {
@@ -144,6 +170,52 @@ describe('ticketingPaymentOrchestrationUseCases — refunds', () => {
       dataObject: { id: 're_1', status: 'failed', metadata: { refundId: 'ref_1' } },
     });
     expect(finalizeTicketRefundStatusUseCase).toHaveBeenCalledWith('ref_1', 'failed', 're_1');
+  });
+
+  const requested = (requestedBy: string) => {
+    vi.mocked(requestTicketRefundUseCase).mockResolvedValue({
+      refund: { id: 'ref_1', orderId: 'ord_1', amountMinor: 5000, requestedBy } as Refund,
+      isReplay: false,
+      order: { id: 'ord_1', paymentIntentId: 'pi_1' } as TicketOrder,
+    });
+    vi.mocked(finalizeTicketRefundStatusUseCase).mockResolvedValue({ id: 'ref_1' } as Refund);
+    vi.mocked(processProviderRefundUseCase).mockRejectedValueOnce(new Error('stripe fora'));
+    return processTicketRefundApplicationUseCase(
+      { uid: 'u1' },
+      { orderId: 'ord_1', reason: 'x', idempotencyKey: 'idem_1' }
+    );
+  };
+
+  it('sem resposta do Stripe no pedido do comprador: os ingressos voltam a valer', async () => {
+    await expect(requested('buyer')).rejects.toThrow('stripe fora');
+    expect(finalizeTicketRefundStatusUseCase).toHaveBeenCalledWith('ref_1', 'failed', undefined, {
+      returnTickets: true,
+    });
+    expect(recoverTicketRefundApplicationUseCase).not.toHaveBeenCalled();
+  });
+
+  it('sem resposta do Stripe no cancelamento: a equipe termina a devolução (D56)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await requested('organizer');
+    expect(finalizeTicketRefundStatusUseCase).toHaveBeenCalledWith('ref_1', 'failed');
+    expect(recoverTicketRefundApplicationUseCase).toHaveBeenCalledWith(
+      { id: 'ref_1' },
+      expect.objectContaining({ cause: 'provider', providerRefundId: null })
+    );
+  });
+
+  it('já com o Financeiro, repetir o cancelamento não pede outro reembolso', async () => {
+    vi.mocked(requestTicketRefundUseCase).mockResolvedValue({
+      refund: { id: 'ref_1', orderId: 'ord_1', status: 'failed' } as Refund,
+      isReplay: true,
+      order: { id: 'ord_1', paymentIntentId: 'pi_1' } as TicketOrder,
+    });
+    vi.mocked(refundRecoveryStarted).mockResolvedValueOnce(true);
+    await processTicketRefundApplicationUseCase(
+      { uid: 'u1' },
+      { orderId: 'ord_1', reason: 'x', idempotencyKey: 'idem_1' }
+    );
+    expect(processProviderRefundUseCase).not.toHaveBeenCalled();
   });
 
   it('charge.refunded com refunded=true atualiza transação para refunded', async () => {
@@ -267,7 +339,7 @@ describe('ticketingPaymentOrchestrationUseCases — repasse (D14)', () => {
         metadata: { referenceType: 'claim_refund', claimId: 'claim_x' },
       },
     });
-    expect(settleSaleClaimRefundUseCase).toHaveBeenCalledWith('claim_x', 're_1', 'succeeded');
+    expect(completeSaleClaimRefundUseCase).toHaveBeenCalledWith('claim_x', 're_1');
     expect(finalizeTicketRefundStatusUseCase).not.toHaveBeenCalled();
   });
 
@@ -426,6 +498,8 @@ describe('ticketingPaymentOrchestrationUseCases — pagamento que falha ou atras
       referenceType: 'ticket_order',
       referenceId: 'ord_1',
       status: 'succeeded',
+      payerUid: 'b1',
+      amountMinor: 11000,
     });
     await reconcileStripeWebhookEventApplicationUseCase({
       id: 'evt_dispute',
@@ -438,8 +512,7 @@ describe('ticketingPaymentOrchestrationUseCases — pagamento que falha ou atras
     vi.mocked(getPaymentReferenceUseCase).mockResolvedValue(null);
   });
 
-  it('a devolução atrasada que falha não mexe em reembolso de pedido', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  it('a devolução atrasada que falha não mexe no pedido e vai para a equipe (D56)', async () => {
     await reconcileStripeWebhookEventApplicationUseCase({
       id: 'evt_late_failed',
       type: 'refund.updated',
@@ -447,10 +520,22 @@ describe('ticketingPaymentOrchestrationUseCases — pagamento que falha ou atras
       dataObject: {
         id: 're_1',
         status: 'failed',
+        failure_reason: 'expired_or_canceled_card',
+        failure_balance_transaction: 'txn_1',
+        payment_intent: 'pi_1',
         metadata: { referenceType: 'ticket_late_refund', orderId: 'ord_1' },
       },
     });
     expect(finalizeTicketRefundStatusUseCase).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalled();
+    expect(recoverLatePaymentApplicationUseCase).toHaveBeenCalledWith(
+      { type: 'ticket_order', id: 'ord_1' },
+      'pi_1',
+      {
+        cause: 'bank',
+        failureReason: 'expired_or_canceled_card',
+        returnedToBalance: true,
+        providerRefundId: 're_1',
+      }
+    );
   });
 });

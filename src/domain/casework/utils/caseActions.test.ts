@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caseDetail } from '../adapters/inMemoryCaseworkFixtures';
+import { caseDetail, refundRecoveryCase } from '../adapters/inMemoryCaseworkFixtures';
 import type { CaseDetail, CaseReturnRequest } from '../types/casework';
 import { type CaseActions, caseActionsOf } from './caseActions';
 
@@ -77,5 +77,43 @@ describe('caseActionsOf', () => {
     const resolved = { state: 'resolved', mine: false } as const;
     expect(allowed({ ...resolved, reopenUntil: '2026-12-14T00:00:00.000Z' })).toEqual(['reopen']);
     expect(allowed({ ...resolved, reopenUntil: '2026-12-10T00:00:00.000Z' })).toEqual([]);
+  });
+});
+
+describe('caseActionsOf no reembolso recusado (D56)', () => {
+  const ANALYST = new Set(['case.read', 'case.claim', 'case.reply', 'case.decide', 'refund.retry']);
+  const APPROVER = new Set(['case.read', 'case.claim', 'case.decide', 'money.approve']);
+  const steps = (
+    recovery: Parameters<typeof refundRecoveryCase>[0],
+    permissions: ReadonlySet<string> = ANALYST,
+    overrides: Partial<CaseDetail> = {}
+  ) =>
+    Object.entries(caseActionsOf(refundRecoveryCase(recovery, overrides), permissions, NOW))
+      .filter(([name, can]) => can && name !== 'release')
+      .map(([name]) => name);
+
+  it('cada passo aparece só na hora dele e para quem o papel deixa', () => {
+    expect(steps({ status: 'awaiting_key', pixKey: null })).toEqual(['retryRefund']);
+    expect(steps({ status: 'key_received' })).toEqual(['retryRefund', 'requestPix']);
+    expect(steps({ status: 'approval_pending' })).toEqual([]);
+    expect(steps({ status: 'approval_pending' }, APPROVER)).toEqual(['decidePix']);
+    expect(steps({ status: 'approved' })).toEqual(['payPix']);
+    expect(steps({ status: 'approved' }, APPROVER)).toEqual([]);
+    expect(steps({ status: 'retrying' })).toEqual([]);
+    expect(steps({ status: 'paid' })).toEqual([]);
+    expect(steps({}, ANALYST, { mine: false })).toEqual([]);
+  });
+
+  it('com contestação aberta não se tenta nem se paga; sem saldo de volta, só se tenta', () => {
+    const checks = {
+      alreadyReturnedMinor: 0,
+      returnedToBalance: true,
+      noOtherRefund: true,
+      notDisputed: true,
+    };
+    expect(steps({ checks: { ...checks, notDisputed: false } })).toEqual([]);
+    expect(steps({ checks: { ...checks, returnedToBalance: false } })).toEqual(['retryRefund']);
+    // O Stripe não respondeu: o servidor confere de novo antes de mexer no dinheiro.
+    expect(steps({ checks: null })).toEqual(['retryRefund', 'requestPix']);
   });
 });

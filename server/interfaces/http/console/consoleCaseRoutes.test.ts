@@ -43,11 +43,15 @@ vi.mock('../../../domain/casework/factory', async () => {
   const { CaseDeskService } = await import('../../../domain/casework/services/caseDeskService');
   const { CaseReturnService } = await import('../../../domain/casework/services/caseReturnService');
   const { CaseRefundService } = await import('../../../domain/casework/services/caseRefundService');
+  const { CaseRecoveryService } = await import(
+    '../../../domain/casework/services/caseRecoveryService'
+  );
   return {
     getCaseService: () => new CaseService(world.cases),
     getCaseDeskService: () => new CaseDeskService(world.cases),
     getCaseReturnService: () => new CaseReturnService(world.cases),
     getCaseRefundService: () => new CaseRefundService(world.cases),
+    getCaseRecoveryService: () => new CaseRecoveryService(world.cases),
   };
 });
 vi.mock('../../../infrastructure/firebase/firestoreRateLimiter', () => ({
@@ -142,6 +146,8 @@ beforeEach(() => {
   for (const [uid, roleId, groupId] of [
     ['support', 'support1', 'g-s1'],
     ['ops', 'opsEngineer', 'g-ops'],
+    ['analyst', 'financeAnalyst', 'g-fin'],
+    ['approver', 'financeApprover', 'g-fin'],
   ] satisfies [string, StaffRoleId, string][]) {
     store.members.set(uid, readyStaffMember(uid, at, { roles: [{ roleId, groupId }] }));
   }
@@ -291,5 +297,47 @@ describe('Casos e Busca pela API do console (D54)', () => {
       target: { type: 'purchase', id: 'UG-7K4M-9XWR' },
     });
     expect(JSON.stringify(world.audit)).not.toMatch(/segredo|\+5588|Souza/);
+  });
+
+  it('reembolso recusado: quem pede não aprova pela rota, quem aprova não paga nem vê a chave', async () => {
+    const id = await openCase();
+    const paid = { transactionCode: 'E12345678202601051031abcdefghijk' };
+    for (const [uid, path, body] of [
+      ['support', 'pix-requests', {}],
+      ['support', 'refund-retries', {}],
+      ['analyst', 'pix-decisions', { approve: true }],
+      ['approver', 'pix-key-readings', {}],
+      ['approver', 'pix-payments', paid],
+      ['approver', 'pix-key-problems', { reason: 'other_name' }],
+    ] as const) {
+      const denied = await call(uid, 'POST', `/cases/${id}/${path}`, body);
+      expect(denied, path).toMatchObject({ status: 403, body: { error: { code: 'FORBIDDEN' } } });
+    }
+    // Com a permissão, o caso ainda precisa ser da pessoa (IDOR).
+    expect(await call('analyst', 'POST', `/cases/${id}/pix-key-readings`, {})).toMatchObject({
+      status: 403,
+      body: { error: { code: 'CASE_FORBIDDEN' } },
+    });
+  });
+
+  it('reembolso recusado: código do Pix, motivo e campos conferidos no servidor', async () => {
+    for (const [uid, path, body] of [
+      ['analyst', 'pix-payments', { transactionCode: '12345' }],
+      [
+        'analyst',
+        'pix-payments',
+        { transactionCode: 'E12345678202601051031abcdefghijk', paidBy: 'x' },
+      ],
+      ['analyst', 'pix-key-problems', { reason: 'porque sim' }],
+      ['approver', 'pix-decisions', { approve: false }],
+      ['approver', 'pix-decisions', { approve: true, amountMinor: 1 }],
+      ['approver', 'pix-decisions', { approve: 'true' }],
+    ] as const) {
+      const refused = await call(uid, 'POST', `/cases/case-1/${path}`, body);
+      expect(refused, JSON.stringify(body)).toMatchObject({
+        status: 400,
+        body: { error: { code: 'VALIDATION_ERROR' } },
+      });
+    }
   });
 });

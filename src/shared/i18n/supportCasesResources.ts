@@ -79,6 +79,7 @@ export interface SupportCasesTranslation {
     payout_claim: CauseText;
     payout_dispute: CauseText;
     payout_proof: CauseText;
+    payout_refund: CauseText;
     payout_account: CauseText;
     payout_ready: CauseText;
     payout_sent: CauseText;
@@ -246,6 +247,10 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     payout_proof: {
       title: 'Falta a prova do serviço',
       text: 'O repasse de {{amount}} espera o check-in ou a confirmação do comprador.',
+    },
+    payout_refund: {
+      title: 'O reembolso ao comprador está em andamento',
+      text: 'O repasse de {{amount}} segue, já com o desconto, quando o dinheiro chegar a ele.',
     },
     payout_account: {
       title: 'Sua conta de recebimento está incompleta',

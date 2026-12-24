@@ -261,6 +261,28 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
     bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
   },
+  refund_refused: {
+    title: 'O banco não aceitou o reembolso',
+    body: 'Os {{amount}} de {{offer}} voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
+    bodyGeneric:
+      'Os {{amount}} do seu reembolso voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'Precisamos de outra chave Pix',
+    body: 'A chave informada não existe ou não está no seu nome. Toque para informar outra e receber {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'A chave informada não existe ou não está no seu nome. Toque para informar outra e receber {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Reembolso pago por Pix',
+    body: '{{amount}} de {{offer}} foram para a chave que você informou.',
+    bodyGeneric: '{{amount}} foram para a chave que você informou.',
+  },
+  refund_accepted: {
+    title: 'O reembolso saiu',
+    body: 'Enviamos {{amount}} de {{offer}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
+    bodyGeneric: 'Enviamos {{amount}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',

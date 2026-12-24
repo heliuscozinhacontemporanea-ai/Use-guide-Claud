@@ -9,12 +9,16 @@ import type {
   ContactInput,
   ForwardInput,
   ManualReturnInput,
+  PixDecision,
+  PixKeyProblem,
   PurchaseRecord,
   PurchaseRef,
   RecordReadReason,
+  RefundRetry,
   ReopenReason,
   ReplyInput,
   ReturnRequestInput,
+  RevealedPixKey,
 } from '../types/casework';
 
 /** Ação num atendimento: como ele ficou, ou `null` se foi para uma fila que a pessoa não vê. */
@@ -38,5 +42,13 @@ export interface CaseworkApiPort {
   reportFailure(id: string, note: string): CaseActionResult;
   fixIncident(id: string, note: string): CaseActionResult;
   refundAppFailure(id: string, input: AppFailureInput): Promise<AppFailureRefund>;
+  /** Nova devolução pelo Stripe (D56). */
+  retryRefund(id: string): Promise<RefundRetry>;
+  requestPix(id: string): CaseActionResult;
+  decidePix(id: string, decision: PixDecision): CaseActionResult;
+  /** Cada chamada fica na Auditoria: só quando a pessoa pede para ver. */
+  revealPixKey(id: string): Promise<RevealedPixKey>;
+  askAnotherPixKey(id: string, reason: PixKeyProblem): CaseActionResult;
+  markPaidByPix(id: string, transactionCode: string): CaseActionResult;
   recordContact(ref: PurchaseRef, input: ContactInput): Promise<CaseSummary>;
 }

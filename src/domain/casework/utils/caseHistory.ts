@@ -20,6 +20,9 @@ const REASON_GROUP: Record<string, string> = {
   refund_requested: 'appFailureReasons',
   refunded: 'appFailureReasons',
   reopened: 'reopenReasons',
+  refund_refused: 'recovery.causes',
+  pix_declined: 'pixDeclineReasons',
+  pix_key_asked_again: 'pixKeyProblems',
 };
 
 /** Feitos por quem pediu ajuda ou recebeu o ingresso, e não pelo sistema, quando não há `staffUid`. */
@@ -30,6 +33,7 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
   const { params } = event;
   switch (event.type) {
     case 'opened':
+      if (supportCase.topic === 'refund_rejected') return t('casework.events.openedBySystem');
       return params.from
         ? t('casework.events.incident', { from: params.from })
         : t('casework.events.opened');
@@ -54,6 +58,8 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
       });
     case 'refund_requested':
     case 'refunded':
+    case 'pix_requested':
+    case 'pix_paid':
       return t(`casework.events.${event.type}`, {
         amount: formatMoneyMinor(Number(params.amountMinor), locale),
       });
@@ -75,6 +81,11 @@ function eventActor(event: CaseEvent, supportCase: CaseDetail, t: Translate): st
     return t('casework.events.transferredTo', { username: params.username });
   }
   if (staffUid) return supportCase.staffNames[staffUid] ?? t('casework.who.deleted');
+  if (supportCase.topic === 'refund_rejected') {
+    return event.type === 'pix_key_received'
+      ? deskPersonName(supportCase.purchase?.buyer ?? null, t)
+      : t('casework.who.system');
+  }
   if (BY_REQUESTER.has(event.type)) return deskPersonName(supportCase.requester, t);
   if (BY_RECEIVER.has(event.type)) return deskPersonName(supportCase.receiver, t);
   return t('casework.who.system');
@@ -90,10 +101,8 @@ export function caseHistory(
   const separator = t('common.listSeparator');
   return supportCase.events.map((event) => {
     const group = REASON_GROUP[event.type];
-    const reason =
-      group && event.params.reason
-        ? t(`casework.${group}.${event.params.reason}`, { defaultValue: '' })
-        : '';
+    const code = event.params.reason ?? event.params.cause;
+    const reason = group && code ? t(`casework.${group}.${code}`, { defaultValue: '' }) : '';
     return {
       id: event.id,
       title: eventTitle(event, supportCase, t, locale),

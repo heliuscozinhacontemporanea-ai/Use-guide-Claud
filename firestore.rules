@@ -95,6 +95,10 @@ service cloud.firestore {
     match /saleClaims/{claimId} {
       allow read, write: if false;
     }
+    // Reembolso que não chegou ao comprador, com a chave Pix cifrada (D56): só backend.
+    match /refundRecoveries/{recoveryId} {
+      allow read, write: if false;
+    }
     match /planSubscriptions/{itemId} {
       allow read, write: if false;
     }

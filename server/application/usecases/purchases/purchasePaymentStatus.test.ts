@@ -42,6 +42,8 @@ const recorded = (status: string | null) =>
     referenceType: 'ticket_order',
     referenceId: 'ord-1',
     status,
+    payerUid: 'b1',
+    amountMinor: 1000,
   });
 const live = (status: string, declined = false) =>
   vi.mocked(retrievePaymentIntentUseCase).mockResolvedValue({ status, declined } as never);

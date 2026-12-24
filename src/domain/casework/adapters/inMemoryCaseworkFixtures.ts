@@ -1,4 +1,10 @@
-import type { CaseDetail, CaseSummary, PurchaseRecord, PurchaseRow } from '../types/casework';
+import type {
+  CaseDetail,
+  CaseSummary,
+  PurchaseRecord,
+  PurchaseRow,
+  RefundRecoveryDesk,
+} from '../types/casework';
 
 /** A compra dos testes: três ingressos pagos, um deles com outra conta. */
 export function purchaseRow(overrides: Partial<PurchaseRow> = {}): PurchaseRow {
@@ -111,10 +117,68 @@ export function caseDetail(overrides: Partial<CaseDetail> = {}): CaseDetail {
       },
     ],
     receiverMessages: [],
+    refundRecovery: null,
     events: [
       { id: 'event-1', type: 'opened', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
       { id: 'event-2', type: 'cause', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
     ],
     ...overrides,
   };
+}
+
+/** Reembolso recusado pelo banco, com a chave informada e tudo conferido (D56). */
+export function refundRecovery(overrides: Partial<RefundRecoveryDesk> = {}): RefundRecoveryDesk {
+  return {
+    amountMinor: 15_000,
+    status: 'key_received',
+    cause: 'bank',
+    failureReason: 'lost_or_stolen_card',
+    requestedAt: '2026-12-08T12:00:00.000Z',
+    failedAt: '2026-12-09T19:20:00.000Z',
+    pixKey: { kind: 'email', masked: 'a***@exemplo.com', receivedAt: '2026-12-09T21:02:00.000Z' },
+    approval: null,
+    payment: null,
+    checks: {
+      alreadyReturnedMinor: 0,
+      returnedToBalance: true,
+      noOtherRefund: true,
+      notDisputed: true,
+    },
+    ...overrides,
+  };
+}
+
+/** O caso que o sistema abre no Financeiro quando o reembolso não chega. */
+export function refundRecoveryCase(
+  recovery: Partial<RefundRecoveryDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  return caseDetail({
+    topic: 'refund_rejected',
+    queue: 'finance',
+    cause: null,
+    requester: null,
+    messages: [],
+    readyReplies: [],
+    forwardTo: [],
+    refundRecovery: refundRecovery(recovery),
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-09T19:20:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'refund_refused',
+        at: '2026-12-09T19:20:00.000Z',
+        staffUid: null,
+        params: { cause: 'bank' },
+      },
+      {
+        id: 'e3',
+        type: 'pix_key_received',
+        at: '2026-12-09T21:02:00.000Z',
+        staffUid: null,
+        params: {},
+      },
+    ],
+    ...overrides,
+  });
 }

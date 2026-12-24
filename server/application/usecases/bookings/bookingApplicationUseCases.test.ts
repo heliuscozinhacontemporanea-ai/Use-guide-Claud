@@ -17,6 +17,13 @@ vi.mock('../../../domain/bookings', async () => {
     rescheduleSlotByPartnerUseCase: vi.fn(),
   };
 });
+vi.mock('../refunds/recoverBookingRefundApplicationUseCase', async (original) => ({
+  ...(await original<typeof import('../refunds/recoverBookingRefundApplicationUseCase')>()),
+  recoverBookingRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('../refunds/refundRecoveryStarted', () => ({
+  refundRecoveryStarted: vi.fn().mockResolvedValue(false),
+}));
 vi.mock('../../../domain/payment', () => ({
   createMarketplacePaymentIntentUseCase: vi.fn(),
   processProviderRefundUseCase: vi.fn().mockResolvedValue({}),
@@ -47,6 +54,8 @@ import {
 } from '../../../domain/payment';
 import { isPartnerSuspended } from '../isPartnerSuspended';
 import { chargeCancellationPenaltyApplicationUseCase } from '../payouts/chargeCancellationPenaltyApplicationUseCase';
+import { recoverBookingRefundApplicationUseCase } from '../refunds/recoverBookingRefundApplicationUseCase';
+import { refundRecoveryStarted } from '../refunds/refundRecoveryStarted';
 import { cancelBookingByBuyerApplicationUseCase } from './cancelBookingByBuyerApplicationUseCase';
 import { cancelSlotByPartnerApplicationUseCase } from './cancelSlotByPartnerApplicationUseCase';
 import { createBookingApplicationUseCase } from './createBookingApplicationUseCase';
@@ -228,12 +237,38 @@ describe('cancelBookingByBuyerApplicationUseCase', () => {
       expect.objectContaining({ amountMinor: 10000 })
     );
   });
+
+  const canceledByBuyer = () => {
+    vi.mocked(requestCancellationByBuyerUseCase).mockResolvedValue({
+      booking: { ...BOOKING, status: 'canceled' },
+      refundPercent: 100,
+      refundAmountMinor: 20000,
+    } as never);
+    return cancelBookingByBuyerApplicationUseCase({ uid: 'buyer-1', admin: false }, 'bk_1', '');
+  };
+
+  it('sem resposta do Stripe a reserva segue cancelada e a equipe termina (D56)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(processProviderRefundUseCase).mockRejectedValueOnce(new Error('stripe down'));
+    await canceledByBuyer();
+    expect(recoverBookingRefundApplicationUseCase).toHaveBeenCalledWith(
+      'bk_1',
+      expect.objectContaining({ cause: 'provider', providerRefundId: null })
+    );
+  });
+
+  it('já com o Financeiro, repetir não pede outro reembolso', async () => {
+    vi.mocked(refundRecoveryStarted).mockResolvedValueOnce(true);
+    await canceledByBuyer();
+    expect(processProviderRefundUseCase).not.toHaveBeenCalled();
+  });
 });
 
 describe('cancelSlotByPartnerApplicationUseCase', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('reembolsa por inteiro as reservas pagas e conta as falhas', async () => {
+  it('reembolsa por inteiro as reservas pagas; a que o Stripe não aceitou vai para a equipe', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(cancelSlotByPartnerUseCase).mockResolvedValue([
       { id: 'bk_1', status: 'confirmed' },
       { id: 'bk_2', status: 'pending_payment' },
@@ -259,7 +294,11 @@ describe('cancelSlotByPartnerApplicationUseCase', () => {
       'offer-1',
       'slot-1'
     );
-    expect(result).toEqual({ canceledBookings: 3, refundsRequested: 1, failedRefunds: 1 });
+    expect(result).toEqual({ canceledBookings: 3, refundsRequested: 2, failedRefunds: 0 });
+    expect(recoverBookingRefundApplicationUseCase).toHaveBeenCalledWith(
+      'bk_3',
+      expect.objectContaining({ cause: 'provider' })
+    );
     expect(processProviderRefundUseCase).toHaveBeenCalledWith(
       expect.objectContaining({
         paymentIntentId: 'pi_1',

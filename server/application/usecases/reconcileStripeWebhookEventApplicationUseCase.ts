@@ -1,6 +1,5 @@
 import {
   markAccountDebtPaidUseCase,
-  settleSaleClaimRefundUseCase,
   syncPaymentAccountFromWebhookUseCase,
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
@@ -12,6 +11,7 @@ import {
   openDisputeApplicationUseCase,
   reapplyOpenDisputeApplicationUseCase,
 } from './payouts/openDisputeApplicationUseCase';
+import { reconcileClaimRefundApplicationUseCase } from './payouts/reconcileClaimRefundApplicationUseCase';
 import { REFUND_WEBHOOK_EVENTS } from './purchases/paymentIntentFacts';
 import {
   PLAN_SUBSCRIPTION_WEBHOOK_EVENTS,
@@ -88,11 +88,7 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
   if (REFUND_WEBHOOK_EVENTS.has(event.type)) {
     const metadata = (obj.metadata as Record<string, string> | undefined) || {};
     if (metadata.referenceType === 'claim_refund' && metadata.claimId) {
-      await settleSaleClaimRefundUseCase(
-        metadata.claimId,
-        String(obj.id || ''),
-        String(obj.status || '')
-      );
+      await reconcileClaimRefundApplicationUseCase(metadata.claimId, obj);
     }
     return { processed: true, eventType: event.type };
   }

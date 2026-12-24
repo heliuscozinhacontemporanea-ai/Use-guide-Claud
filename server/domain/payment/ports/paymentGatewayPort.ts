@@ -64,6 +64,18 @@ export interface RefundPaymentResult {
   status: 'pending' | 'succeeded' | 'failed';
 }
 
+/** Reembolso como está no provedor agora. */
+export interface ProviderRefund {
+  id: string;
+  /** Situação do provedor, sem tradução (`succeeded`, `pending`, `failed`...). */
+  status: string;
+  amountMinor: number;
+  metadata: Record<string, string>;
+  failureReason: string | null;
+  /** Falhou e o dinheiro já voltou ao saldo da plataforma. */
+  returnedToBalance: boolean;
+}
+
 export interface VerifiedWebhookEvent {
   id: string;
   type: string;
@@ -75,6 +87,7 @@ export interface VerifiedWebhookEvent {
 export interface PaymentGatewayPort {
   createPaymentIntent(input: CreatePaymentIntentInput): Promise<CreatePaymentIntentResult>;
   refundPayment(input: RefundPaymentInput): Promise<RefundPaymentResult>;
+  listRefunds(paymentIntentId: string): Promise<ProviderRefund[]>;
   retrievePaymentIntent(paymentIntentId: string): Promise<{
     id: string;
     status: string;

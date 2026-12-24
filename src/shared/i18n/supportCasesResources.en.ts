@@ -151,6 +151,10 @@ export const supportCasesEn: SupportCasesTranslation = {
       title: 'Proof of the service is missing',
       text: 'The payout of {{amount}} waits for the check-in or the buyer’s confirmation.',
     },
+    payout_refund: {
+      title: 'The buyer’s refund is in progress',
+      text: 'The payout of {{amount}} moves forward, less the refund, once the buyer gets the money.',
+    },
     payout_account: {
       title: 'Your payout account is incomplete',
       text: 'Complete the account details in Earnings to receive {{amount}}.',

@@ -7,6 +7,8 @@ import type {
   CaseView,
   ConsoleSearchResult,
   PurchaseRecord,
+  RefundRetry,
+  RevealedPixKey,
 } from '../types/casework';
 import { caseDetail, caseSummary, purchaseRecord } from './inMemoryCaseworkFixtures';
 
@@ -21,6 +23,13 @@ export class InMemoryCaseworkApi implements CaseworkApiPort {
   /** O que uma ação devolve; `null` é o caso fora do alcance da pessoa. */
   after: CaseDetail | null = caseDetail();
   refundOutcome: AppFailureRefund['outcome'] = 'refunded';
+  retryOutcome: RefundRetry['outcome'] = 'waiting_bank';
+  pixKey: RevealedPixKey = {
+    kind: 'email',
+    value: 'ana@exemplo.com',
+    buyerName: 'Ana Souza',
+    visibleForSeconds: 300,
+  };
   contact: CaseSummary = caseSummary({ id: 'case-new' });
   /** Páginas de cada lista, em ordem; o cursor é o número da próxima. */
   lists: Partial<Record<CaseView, CaseSummary[][]>> = {};
@@ -68,6 +77,21 @@ export class InMemoryCaseworkApi implements CaseworkApiPort {
   returnByTeam = this.action('returnByTeam');
   reportFailure = this.action('reportFailure');
   fixIncident = this.action('fixIncident');
+  requestPix = this.action('requestPix');
+  decidePix = this.action('decidePix');
+  askAnotherPixKey = this.action('askAnotherPixKey');
+  markPaidByPix = this.action('markPaidByPix');
+
+  retryRefund(...args: [string]): Promise<RefundRetry> {
+    return this.answer('retryRefund', args, () => ({
+      case: this.after,
+      outcome: this.retryOutcome,
+    }));
+  }
+
+  revealPixKey(...args: [string]): Promise<RevealedPixKey> {
+    return this.answer('revealPixKey', args, () => this.pixKey);
+  }
 
   refundAppFailure(
     ...args: Parameters<CaseworkApiPort['refundAppFailure']>

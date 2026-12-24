@@ -5,6 +5,9 @@ vi.mock('../../../domain/payment', () => ({
   getPaymentReferenceUseCase: vi.fn(),
   reopenWonDisputeUseCase: vi.fn(),
 }));
+vi.mock('../refunds/settleRefundsByDisputeApplicationUseCase', () => ({
+  settleRefundsByDisputeApplicationUseCase: vi.fn(),
+}));
 vi.mock('../../../domain/events', () => ({ getEventOccurrenceByIdUseCase: vi.fn() }));
 vi.mock('../../../domain/bookings', () => ({ restoreDisputedBookingUseCase: vi.fn() }));
 vi.mock('../../../domain/ticketing', async () => ({
@@ -35,14 +38,19 @@ import {
 import { restoreDisputedTicketOrderUseCase, TicketingDomainError } from '../../../domain/ticketing';
 import { refundCanceledSlotBookingApplicationUseCase } from '../bookings/refundCanceledSlotBookingApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../processTicketRefundApplicationUseCase';
+import { settleRefundsByDisputeApplicationUseCase } from '../refunds/settleRefundsByDisputeApplicationUseCase';
 import { chargeCancellationPenaltyApplicationUseCase } from './chargeCancellationPenaltyApplicationUseCase';
 import { closeDisputeApplicationUseCase } from './closeDisputeApplicationUseCase';
 import { disputeOutcomeApplicationUseCase } from './disputeOutcomeApplicationUseCase';
 
 const reference = (referenceType: string) =>
-  vi
-    .mocked(getPaymentReferenceUseCase)
-    .mockResolvedValue({ referenceType, referenceId: 'ref_1', status: 'disputed' });
+  vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
+    referenceType,
+    referenceId: 'ref_1',
+    status: 'disputed',
+    payerUid: 'b1',
+    amountMinor: 1000,
+  });
 
 describe('contestação encerrada (B136)', () => {
   beforeEach(() => {
@@ -56,11 +64,15 @@ describe('contestação encerrada (B136)', () => {
     vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValue({ status: 'scheduled' } as never);
   });
 
-  it('perdida: a compra segue travada e só o repasse é decidido', async () => {
+  it('perdida: a compra segue travada, o reembolso por fazer termina e o repasse é decidido', async () => {
     reference('ticket_order');
     vi.mocked(disputeOutcomeApplicationUseCase).mockResolvedValue('lost_partner_pays');
     await closeDisputeApplicationUseCase('pi_1', 'lost');
     expect(closePayoutDisputeUseCase).toHaveBeenCalledWith('pi_1', 'lost_partner_pays');
+    // O desconto entra antes: o repasse é decidido sobre o que sobrou.
+    const [settled] = vi.mocked(settleRefundsByDisputeApplicationUseCase).mock.invocationCallOrder;
+    const [closed] = vi.mocked(closePayoutDisputeUseCase).mock.invocationCallOrder;
+    expect(settled).toBeLessThan(closed ?? 0);
     expect(reopenWonDisputeUseCase).not.toHaveBeenCalled();
     expect(restoreDisputedTicketOrderUseCase).not.toHaveBeenCalled();
   });

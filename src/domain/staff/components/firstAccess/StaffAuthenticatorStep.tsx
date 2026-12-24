@@ -21,7 +21,7 @@ import {
   staffPhoneSchema,
 } from '../../schemas/staffAccessSchemas';
 import type { AuthenticatorSetup } from '../../types/staffSession';
-import { StaffField } from '../fields/StaffField';
+import { ConsoleField } from '../../../../ui/console/ConsoleField';
 import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { StaffAuthenticatorTotpSetup } from './StaffAuthenticatorTotpSetup';
@@ -155,7 +155,7 @@ export function StaffAuthenticatorStep() {
 
       {sms && (
         <form noValidate onSubmit={sendSms}>
-          <StaffField
+          <ConsoleField
             id="staff-phone"
             type="tel"
             label={t('authenticator.phoneLabel')}
@@ -179,7 +179,7 @@ export function StaffAuthenticatorStep() {
 
       {canActivate && (
         <form id={FORM_ID} noValidate onSubmit={activate}>
-          <StaffField
+          <ConsoleField
             id="staff-authenticator-code"
             label={t(sms ? 'code.smsHeading' : 'authenticator.codeLabel')}
             icon={KeyRound}

@@ -74,6 +74,8 @@ export const accountFr: AccountTranslation = {
       'Votre compte a une pénalité impayée. Réglez-la dans Gains, dans le tableau de bord partenaire, et réessayez.',
     closurePayouts:
       'Votre compte a des virements à recevoir ou retenus par une réclamation. Attendez le virement et réessayez.',
+    closureRefunds:
+      'Un remboursement vous est dû. Consultez l’achat dans votre profil et supprimez votre compte une fois l’argent reçu.',
     photoSaved: 'Photo mise à jour.',
     photoError: "Impossible d'utiliser cette photo. Essayez-en une autre.",
   },

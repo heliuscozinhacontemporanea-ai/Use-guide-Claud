@@ -35,6 +35,7 @@ export const receivablesFr: ReceivablesTranslation = {
       claim: 'Retenu : réclamation en cours',
       dispute: 'Retenu : contestation de carte',
       service_proof: 'Retenu : en attente de l’enregistrement ou de la confirmation de l’acheteur',
+      refund: 'Retenu : remboursement de l’acheteur en cours',
       released: 'Versé',
       fully_refunded: 'Remboursé à l’acheteur',
       dispute_lost: 'Contestation perdue',

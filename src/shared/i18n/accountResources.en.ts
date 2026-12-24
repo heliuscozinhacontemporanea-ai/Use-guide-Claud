@@ -74,6 +74,8 @@ export const accountEn: AccountTranslation = {
       'Your account has an unpaid penalty. Pay it in Earnings, in the partner panel, and try again.',
     closurePayouts:
       'Your account has payouts still to receive or held by a claim. Wait for the transfer and try again.',
+    closureRefunds:
+      'You have a refund on the way. Check the purchase in your profile and delete your account once the money arrives.',
     photoSaved: 'Photo updated.',
     photoError: "Couldn't use this photo. Try another one.",
   },

@@ -4,8 +4,8 @@ vi.mock('../../domain/bookings', () => ({
   anonymizeBuyerBookingsUseCase: vi.fn(),
   archiveOffersByOwnerUseCase: vi.fn(),
 }));
-vi.mock('./accountClosure/closePartnerApplicationUseCase', () => ({
-  assertAccountCanCloseApplicationUseCase: vi.fn(),
+vi.mock('./accountClosure/assertAccountCanDeleteApplicationUseCase', () => ({
+  assertAccountCanDeleteApplicationUseCase: vi.fn(),
 }));
 vi.mock('./accountClosure/closeOwnerEventsApplicationUseCase', () => ({
   closeOwnerEventsApplicationUseCase: vi.fn(),
@@ -17,7 +17,10 @@ vi.mock('../../domain/partners', () => ({
   deleteOwnerListingVerificationsUseCase: vi.fn(),
   deletePartnerProfileUseCase: vi.fn(),
 }));
-vi.mock('../../domain/payment', () => ({ cancelPartnerPlanSubscriptionsUseCase: vi.fn() }));
+vi.mock('../../domain/payment', () => ({
+  cancelPartnerPlanSubscriptionsUseCase: vi.fn(),
+  eraseRefundRecoveryPersonUseCase: vi.fn(),
+}));
 vi.mock('../../domain/reviews', () => ({ deleteReviewsByUserUseCase: vi.fn() }));
 vi.mock('../../domain/users', () => ({
   releaseUsernamesUseCase: vi.fn(),
@@ -41,10 +44,19 @@ describe('deleteUserAccountApplicationUseCase', () => {
       deleteResourcesByOwner: step('resources'),
       anonymizeBuyerBookings: step('bookings'),
       anonymizeTicketing: step('ticketing'),
+      eraseRefundRecoveries: step('refunds'),
       deletePartnerProfile: step('partner'),
       deleteUserAccount: step('account'),
     });
-    expect(calls).toEqual(['reviews', 'resources', 'bookings', 'ticketing', 'partner', 'account']);
+    expect(calls).toEqual([
+      'reviews',
+      'resources',
+      'bookings',
+      'ticketing',
+      'refunds',
+      'partner',
+      'account',
+    ]);
   });
 
   it('com vendas em andamento como parceiro, recusa antes de apagar qualquer coisa', async () => {

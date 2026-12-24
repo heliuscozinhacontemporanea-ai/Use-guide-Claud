@@ -3,6 +3,7 @@ import { rateLimitByIp } from '../../../infrastructure/http/rateLimitByIp';
 import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { ConsoleAccessController } from './consoleAccessController';
 import { ConsoleCaseController } from './consoleCaseController';
+import { ConsoleRefundRecoveryController } from './consoleRefundRecoveryController';
 import { rateLimitByStaff } from './consoleHttp';
 import { ConsoleSelfController } from './consoleSelfController';
 import { ConsoleTeamController } from './consoleTeamController';
@@ -151,6 +152,40 @@ consoleRouter.post(
   requireStaff('refund.decide'),
   rateLimitByStaff('console-refund', 60, HOUR),
   ConsoleCaseController.refundAppFailure
+);
+
+// Reembolso recusado (D56): o Analista pede e paga, o Aprovador decide.
+consoleRouter.post(
+  '/cases/:id/refund-retries',
+  requireStaff('refund.retry'),
+  rateLimitByStaff('console-refund', 60, HOUR),
+  ConsoleRefundRecoveryController.retry
+);
+consoleRouter.post(
+  '/cases/:id/pix-requests',
+  requireStaff('refund.retry'),
+  ConsoleRefundRecoveryController.requestPix
+);
+consoleRouter.post(
+  '/cases/:id/pix-decisions',
+  requireStaff('money.approve'),
+  ConsoleRefundRecoveryController.decidePix
+);
+consoleRouter.post(
+  '/cases/:id/pix-key-readings',
+  requireStaff('refund.retry'),
+  rateLimitByStaff('console-pix-key', 30, HOUR),
+  ConsoleRefundRecoveryController.revealKey
+);
+consoleRouter.post(
+  '/cases/:id/pix-key-problems',
+  requireStaff('refund.retry'),
+  ConsoleRefundRecoveryController.askAnotherKey
+);
+consoleRouter.post(
+  '/cases/:id/pix-payments',
+  requireStaff('refund.retry'),
+  ConsoleRefundRecoveryController.markPaid
 );
 
 consoleRouter.get('/audit', requireStaff('audit.read.own'), ConsoleTeamController.audit);

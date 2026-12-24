@@ -1,20 +1,51 @@
-import type { AuditFlag } from '../../../../domain/audit';
+import type { AuditArea } from '../../../../domain/audit';
 import type { SupportCase } from '../../../../domain/casework';
 import type { StaffActor } from '../../../../domain/staff';
-import { recordConsoleAudit } from '../../console/consoleAudit';
+import {
+  type ConsoleAuditInput,
+  recordConsoleAudit,
+  requireConsoleAudit,
+} from '../../console/consoleAudit';
+
+/** Reembolso recusado é do Financeiro em qualquer fila: quem lê essa área acompanha as duas pessoas. */
+function areaOf({ topic, queue }: SupportCase): AuditArea {
+  if (topic === 'refund_rejected') return 'finance';
+  return queue === 'ops' ? 'ops' : 'support';
+}
+
+type CaseAuditDetails = Pick<ConsoleAuditInput, 'reason' | 'note' | 'flags' | 'retention'>;
 
 /** O caso na Auditoria: o protocolo é o alvo, e nada do que a pessoa escreveu entra (§7.5). */
-export async function recordCaseAudit(
+function caseEntry(
   actor: StaffActor,
   action: string,
   supportCase: SupportCase,
-  input: { reason?: string; note?: string; flags?: AuditFlag[]; retention?: 'read' } = {}
-): Promise<void> {
-  await recordConsoleAudit({
+  details: CaseAuditDetails
+): ConsoleAuditInput {
+  return {
     actor: actor.member,
     action,
-    area: supportCase.queue === 'ops' ? 'ops' : 'support',
+    area: areaOf(supportCase),
     target: { type: 'case', id: supportCase.code },
-    ...input,
-  });
+    ...details,
+  };
+}
+
+export function recordCaseAudit(
+  actor: StaffActor,
+  action: string,
+  supportCase: SupportCase,
+  details: CaseAuditDetails = {}
+): Promise<void> {
+  return recordConsoleAudit(caseEntry(actor, action, supportCase, details));
+}
+
+/** Antes de abrir dado pessoal: sem o registro, nada aparece (§7.6). */
+export function requireCaseAudit(
+  actor: StaffActor,
+  action: string,
+  supportCase: SupportCase,
+  details: CaseAuditDetails
+): Promise<void> {
+  return requireConsoleAudit(caseEntry(actor, action, supportCase, details));
 }

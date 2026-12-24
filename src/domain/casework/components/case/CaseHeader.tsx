@@ -7,12 +7,14 @@ import { caseDuration, caseHolderText, caseStatus, caseTopicText } from '../../u
 /** Assunto, protocolo sozinho na linha com o botão de copiar, com quem está e o prazo (D54, telas 8 e 12). */
 export function CaseHeader({ supportCase }: { supportCase: CaseDetail }) {
   const { t, i18n } = useTranslation();
-  const { resolvedAt } = supportCase;
+  const { resolvedAt, topic, refundRecovery } = supportCase;
   const status = caseStatus(supportCase, t, i18n.language);
   return (
     <header>
       <h2 className="font-display text-heading font-bold text-ink break-words">
-        {caseTopicText(supportCase.topic, supportCase.subject.type, t)}
+        {topic === 'refund_rejected' && refundRecovery?.cause === 'bank'
+          ? t('casework.topics.refund_rejected_bank')
+          : caseTopicText(topic, supportCase.subject.type, t)}
       </h2>
       <PurchaseNumber number={supportCase.code} />
       <p className="mt-1 text-meta text-ink-muted break-words">{caseHolderText(supportCase, t)}</p>

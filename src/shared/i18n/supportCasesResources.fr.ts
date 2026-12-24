@@ -152,6 +152,10 @@ export const supportCasesFr: SupportCasesTranslation = {
       title: 'Il manque la preuve du service',
       text: 'Le versement de {{amount}} attend le check-in ou la confirmation de l’acheteur.',
     },
+    payout_refund: {
+      title: 'Le remboursement de l’acheteur est en cours',
+      text: 'Le versement de {{amount}} reprend, déduction faite, quand l’acheteur a reçu l’argent.',
+    },
     payout_account: {
       title: 'Votre compte de versement est incomplet',
       text: 'Complétez le compte dans Gains pour recevoir {{amount}}.',

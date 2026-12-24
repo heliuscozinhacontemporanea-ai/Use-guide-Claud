@@ -264,6 +264,28 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
     bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
   },
+  refund_refused: {
+    title: 'O banco não aceitou o reembolso',
+    body: 'Os {{amount}} de {{offer}} voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
+    bodyGeneric:
+      'Os {{amount}} do seu reembolso voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'Precisamos de outra chave Pix',
+    body: 'A chave informada não existe ou não está no seu nome. Toque para informar outra e receber {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'A chave informada não existe ou não está no seu nome. Toque para informar outra e receber {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Reembolso pago por Pix',
+    body: '{{amount}} de {{offer}} foram para a chave que você informou.',
+    bodyGeneric: '{{amount}} foram para a chave que você informou.',
+  },
+  refund_accepted: {
+    title: 'O reembolso saiu',
+    body: 'Enviamos {{amount}} de {{offer}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
+    bodyGeneric: 'Enviamos {{amount}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',
@@ -561,6 +583,28 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
     bodyGeneric:
       'A refund of {{amount}} has been requested and will go back to the same payment method.',
+  },
+  refund_refused: {
+    title: 'Your bank declined the refund',
+    body: 'The {{amount}} for {{offer}} came back to Use Guide. Tap to tell us where to send it by Pix.',
+    bodyGeneric:
+      'Your {{amount}} refund came back to Use Guide. Tap to tell us where to send it by Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'We need another Pix key',
+    body: 'The key you gave doesn’t exist or isn’t in your name. Tap to give another one and get {{amount}} for {{offer}}.',
+    bodyGeneric:
+      'The key you gave doesn’t exist or isn’t in your name. Tap to give another one and get {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Refund paid by Pix',
+    body: '{{amount}} for {{offer}} went to the key you gave.',
+    bodyGeneric: '{{amount}} went to the key you gave.',
+  },
+  refund_accepted: {
+    title: 'Your refund went through',
+    body: 'We sent {{amount}} for {{offer}} again and the bank accepted it. No Pix key is needed anymore.',
+    bodyGeneric: 'We sent {{amount}} again and the bank accepted it. No Pix key is needed anymore.',
   },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
@@ -867,6 +911,29 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
     bodyGeneric:
       'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
+  },
+  refund_refused: {
+    title: 'La banque a refusé le remboursement',
+    body: 'Les {{amount}} de {{offer}} sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',
+    bodyGeneric:
+      'Les {{amount}} de votre remboursement sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'Il nous faut une autre clé Pix',
+    body: 'La clé indiquée n’existe pas ou n’est pas à votre nom. Touchez pour en indiquer une autre et recevoir {{amount}} pour {{offer}}.',
+    bodyGeneric:
+      'La clé indiquée n’existe pas ou n’est pas à votre nom. Touchez pour en indiquer une autre et recevoir {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Remboursement payé par Pix',
+    body: '{{amount}} pour {{offer}} ont été envoyés à la clé que vous avez indiquée.',
+    bodyGeneric: '{{amount}} ont été envoyés à la clé que vous avez indiquée.',
+  },
+  refund_accepted: {
+    title: 'Le remboursement est parti',
+    body: 'Nous avons renvoyé {{amount}} pour {{offer}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
+    bodyGeneric:
+      'Nous avons renvoyé {{amount}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',

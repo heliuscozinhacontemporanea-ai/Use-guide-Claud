@@ -1,7 +1,8 @@
 import { stripePaymentService } from '../factory';
+import type { PaymentReference } from '../services/stripePaymentService';
 
 export async function getPaymentReferenceUseCase(
   paymentIntentId: string
-): Promise<{ referenceType: string; referenceId: string; status: string | null } | null> {
+): Promise<PaymentReference | null> {
   return stripePaymentService.getPaymentReference(paymentIntentId);
 }

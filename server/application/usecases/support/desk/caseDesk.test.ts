@@ -16,7 +16,6 @@ const world = vi.hoisted(() => ({
   returned: [] as unknown[],
   refunds: [] as unknown[],
   payoutStatus: 'pending',
-  refundStatus: 'approved',
   othersInRole: true,
   searchedBy: [] as unknown[],
 }));
@@ -111,7 +110,7 @@ vi.mock('../../../../domain/notifications', () => ({
 vi.mock('../../processTicketRefundApplicationUseCase', () => ({
   processTicketRefundApplicationUseCase: async (_actor: unknown, input: unknown) => {
     world.refunds.push(input);
-    return { refund: { status: world.refundStatus } };
+    return {};
   },
 }));
 vi.mock('../../bookings/releaseServiceProofHold', () => ({ releaseServiceProofHold: vi.fn() }));
@@ -184,7 +183,6 @@ beforeEach(() => {
   world.refunds = [];
   world.searchedBy = [];
   world.payoutStatus = 'pending';
-  world.refundStatus = 'approved';
   world.othersInRole = true;
   world.order = {
     id: 'order1',
@@ -450,15 +448,9 @@ describe('reembolso por falha do app (D54, decisão 5)', () => {
     expect(world.refunds).toEqual([]);
   });
 
-  it('ingresso já usado não é reembolsado aqui, e recusa do banco não encerra o caso', async () => {
+  it('ingresso já usado não é reembolsado aqui', async () => {
     const staff = actor('staff1', ['support1']);
     const id = await claimedBy(staff);
-    world.refundStatus = 'failed';
-    await expect(refundAppFailureApplicationUseCase(staff, id, INPUT)).rejects.toMatchObject({
-      code: 'REFUND_FAILED',
-    });
-    expect((await world.store.get(id))?.state).toBe('claimed');
-    expect(world.notices).toEqual([]);
     world.tickets = world.tickets.map((ticket) => ({ ...ticket, status: 'checked_in' }));
     await expect(refundAppFailureApplicationUseCase(staff, id, INPUT)).rejects.toMatchObject({
       code: 'REFUND_NOT_AVAILABLE',

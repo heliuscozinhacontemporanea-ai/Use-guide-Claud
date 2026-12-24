@@ -238,6 +238,15 @@ export class PayoutService {
     return entry ? this.setHold(entry.id, 'dispute', true) : null;
   }
 
+  /** Retém a venda pela referência; sem entrada, não faz nada. */
+  async hold(
+    referenceType: string,
+    referenceId: string,
+    reason: PayoutHoldReason
+  ): Promise<PayoutEntry | null> {
+    return this.setHold(entryIdFor(referenceType, referenceId), reason, true);
+  }
+
   /** Solta uma retenção da venda pela referência; sem entrada ou sem essa retenção, não faz nada. */
   async releaseHold(
     referenceType: string,

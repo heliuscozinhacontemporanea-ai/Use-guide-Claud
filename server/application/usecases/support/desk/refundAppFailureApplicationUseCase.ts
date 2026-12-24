@@ -11,17 +11,16 @@ import {
   requestCaseRefundApprovalUseCase,
   type SupportCase,
 } from '../../../../domain/casework';
-import {
-  getPayoutEntryForReferenceUseCase,
-  processProviderRefundUseCase,
-} from '../../../../domain/payment';
-import { hasOtherStaffInRoleUseCase, type StaffActor, StaffError } from '../../../../domain/staff';
+import { getPayoutEntryForReferenceUseCase } from '../../../../domain/payment';
+import { type StaffActor, StaffError } from '../../../../domain/staff';
 import { releaseServiceProofHold } from '../../bookings/releaseServiceProofHold';
+import { sendBookingRefund } from '../../bookings/sendBookingRefund';
 import { processTicketRefundApplicationUseCase } from '../../processTicketRefundApplicationUseCase';
 import { notifyAppFailureRefund } from '../supportNotices';
 import { loadSupportPurchase, type SupportPurchase } from '../supportPurchase';
 import { caseAgentOf, refundLimitOf } from './caseAccess';
 import { recordCaseAudit } from './caseAudit';
+import { assertCanDecideAlone, assertMoneyStepUp } from './moneyStep';
 
 export interface AppFailureRefundResult {
   supportCase: SupportCase;
@@ -38,12 +37,7 @@ export async function refundAppFailureApplicationUseCase(
   input: { reason: AppFailureReason; note: string }
 ): Promise<AppFailureRefundResult> {
   const agent = caseAgentOf(actor);
-  if (!actor.secondFactorForMoney) {
-    throw new StaffError(
-      'STEP_UP_REQUIRED',
-      'Confirme a segunda etapa para decidir sobre dinheiro.'
-    );
-  }
+  assertMoneyStepUp(actor);
   const limitMinor = refundLimitOf(actor);
   if (limitMinor === undefined) throw new StaffError('FORBIDDEN', 'Sem permissão para reembolsar.');
 
@@ -60,19 +54,16 @@ export async function refundAppFailureApplicationUseCase(
     return { supportCase: waiting, outcome: 'awaiting_second_person' };
   }
   if (step === 'confirm_alone') {
-    if (await hasOtherStaffInRoleUseCase('financeApprover', [agent.uid])) {
-      throw new CaseworkError('REFUND_SAME_PERSON', 'Outra pessoa precisa aprovar este reembolso.');
-    }
-    if (!actor.recentSecondFactor) {
-      throw new StaffError(
-        'STEP_UP_REQUIRED',
-        'Confirme a segunda etapa para aprovar sem outra pessoa.'
-      );
-    }
-    flags.push('noSecondPerson');
+    flags.push(
+      await assertCanDecideAlone(
+        actor,
+        () =>
+          new CaseworkError('REFUND_SAME_PERSON', 'Outra pessoa precisa aprovar este reembolso.')
+      )
+    );
   }
 
-  // O incidente vem antes: se o Stripe falhar, a causa já está com a Operação técnica.
+  // O incidente vem antes: se algo falhar no meio, a causa já está com a Operação técnica.
   await openCaseIncidentUseCase(supportCase, { staffUid: agent.uid, note: input.note });
   await refundWholePurchase(purchase, supportCase, agent.uid);
   const finished = await finishCaseRefundUseCase(agent, id, { amountMinor, reason: input.reason });
@@ -116,18 +107,17 @@ function isWholeAndUnused(purchase: SupportPurchase): boolean {
   return booking.status === 'confirmed' && (booking.checkIns ?? []).length === 0;
 }
 
-function refundFailed(): CaseworkError {
-  return new CaseworkError('REFUND_FAILED', 'O banco recusou a devolução. Tente de novo.');
-}
-
-/** A chave é da compra: repetir depois de uma falha no Stripe não devolve duas vezes. */
+/**
+ * A chave é da compra: repetir não devolve duas vezes. Se o reembolso não sair, este caso termina do mesmo
+ * jeito, e a recuperação dele segue noutro caso, no Financeiro (D56).
+ */
 async function refundWholePurchase(
   purchase: SupportPurchase,
   supportCase: SupportCase,
   staffUid: string
 ): Promise<void> {
   if (purchase.type === 'ticket_order') {
-    const { refund } = await processTicketRefundApplicationUseCase(
+    await processTicketRefundApplicationUseCase(
       { uid: staffUid, admin: true },
       {
         orderId: purchase.order.id,
@@ -135,18 +125,9 @@ async function refundWholePurchase(
         idempotencyKey: `app_failure_${purchase.order.id}`,
       }
     );
-    if (refund.status === 'failed') throw refundFailed();
     return;
   }
   const booking = await cancelBookingForAppFailureUseCase(purchase.booking.id, staffUid);
-  if (booking.paymentIntentId) {
-    const { status } = await processProviderRefundUseCase({
-      paymentIntentId: booking.paymentIntentId,
-      amountMinor: booking.totalMinor,
-      idempotencyKey: `refund_booking_${booking.id}`,
-      metadata: { referenceType: 'booking_refund', bookingId: booking.id },
-    });
-    if (status === 'failed') throw refundFailed();
-  }
+  await sendBookingRefund(booking, booking.totalMinor, `refund_booking_${booking.id}`);
   await releaseServiceProofHold(booking.id);
 }

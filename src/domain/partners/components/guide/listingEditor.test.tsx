@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import type { PartnerContentRecord } from '../../types/partnerContent';
@@ -266,6 +266,10 @@ describe('blocos pelo editor (F2)', () => {
     m.contact.mockResolvedValue({ phone: null });
     const { save } = open('phone');
     await waitFor(() => expect(m.contact).toHaveBeenCalled());
+    // Só dá para salvar depois de o telefone guardado chegar.
+    await act(async () => {
+      await m.contact.mock.results[0]?.value;
+    });
     save();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Escreva um telefone válido, com DDD.'

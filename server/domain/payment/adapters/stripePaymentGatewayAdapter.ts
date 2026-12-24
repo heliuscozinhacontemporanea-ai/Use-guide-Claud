@@ -4,6 +4,7 @@ import type {
   CreatePaymentIntentInput,
   CreatePaymentIntentResult,
   PaymentGatewayPort,
+  ProviderRefund,
   RefundPaymentInput,
   RefundPaymentResult,
   VerifiedWebhookEvent,
@@ -128,6 +129,20 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       providerRefundId: refund.id ?? null,
       status: this.mapRefundStatus(refund.status),
     };
+  }
+
+  async listRefunds(paymentIntentId: string): Promise<ProviderRefund[]> {
+    const page = await callStripe('refunds.list', () =>
+      this.stripe.refunds.list({ payment_intent: paymentIntentId, limit: 100 })
+    );
+    return page.data.map((refund) => ({
+      id: refund.id,
+      status: refund.status ?? 'pending',
+      amountMinor: refund.amount,
+      metadata: refund.metadata ?? {},
+      failureReason: refund.failure_reason ?? null,
+      returnedToBalance: Boolean(refund.failure_balance_transaction),
+    }));
   }
 
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent {

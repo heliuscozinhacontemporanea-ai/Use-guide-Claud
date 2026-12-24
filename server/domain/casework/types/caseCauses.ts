@@ -25,6 +25,7 @@ export const CASE_CAUSE_CODES = [
   'payout_claim',
   'payout_dispute',
   'payout_proof',
+  'payout_refund',
   'payout_account',
   'payout_ready',
   'payout_sent',

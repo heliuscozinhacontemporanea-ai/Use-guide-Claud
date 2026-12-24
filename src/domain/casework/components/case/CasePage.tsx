@@ -27,6 +27,7 @@ import { CaseNotices } from './CaseNotices';
 import { CaseOtherActions } from './CaseOtherActions';
 import { CaseReport } from './CaseReport';
 import { CaseTimeline } from './CaseTimeline';
+import { RecoveryFooter, recoverySteps } from './RecoveryFooter';
 
 /** Atendimento no console (D54, telas 8 e 12): relato, causa, compra, decisões e histórico. */
 export function CasePage({ id, session }: { id: string; session: CaseworkSession }) {
@@ -53,6 +54,7 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
   const [error, setError] = useState<string | null>(null);
   const { id, reopenUntil } = supportCase;
   const actions = caseActionsOf(supportCase, session.permissions);
+  const steps = recoverySteps(actions, supportCase.refundRecovery?.cause);
 
   const run = async (action: () => Promise<CaseDetail | null>, done?: string) => {
     setBusy(true);
@@ -71,13 +73,17 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
   return (
     <ConsoleScreen
       footer={
-        hasMainAction(actions) && (
+        hasMainAction(actions) ? (
           <CaseFooter
             id={id}
             actions={actions}
             busy={busy}
             onClaim={() => void run(() => claimCaseUseCase(id))}
           />
+        ) : (
+          steps.length > 0 && (
+            <RecoveryFooter supportCase={supportCase} steps={steps} session={session} />
+          )
         )
       }
     >

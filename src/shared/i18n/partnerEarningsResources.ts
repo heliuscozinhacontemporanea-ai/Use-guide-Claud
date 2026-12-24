@@ -10,7 +10,7 @@ export interface PartnerEarningsTranslation {
   empty: string;
   loadError: string;
   status: { scheduled: string; held: string; paid: string };
-  hold: { claim: string; dispute: string; service_proof: string };
+  hold: { claim: string; dispute: string; service_proof: string; refund: string };
   single: string;
   many_one: string;
   many_other: string;
@@ -73,6 +73,7 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
     claim: 'Cliente abriu reclamação',
     dispute: 'Contestação no cartão',
     service_proof: 'Aguardando a confirmação do serviço',
+    refund: 'Reembolso ao cliente em andamento',
   },
   single: '{{title}} ({{dates}})',
   many_one: '{{count}} venda de {{dates}}',

@@ -8,6 +8,7 @@ import {
 import { restoreDisputedTicketOrderUseCase, TicketingDomainError } from '../../../domain/ticketing';
 import { refundCanceledSlotBookingApplicationUseCase } from '../bookings/refundCanceledSlotBookingApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../processTicketRefundApplicationUseCase';
+import { settleRefundsByDisputeApplicationUseCase } from '../refunds/settleRefundsByDisputeApplicationUseCase';
 import { chargeCancellationPenaltyApplicationUseCase } from './chargeCancellationPenaltyApplicationUseCase';
 import { disputeOutcomeApplicationUseCase } from './disputeOutcomeApplicationUseCase';
 
@@ -16,7 +17,8 @@ const DISPUTE_ACTOR = { uid: 'system:webhook', admin: true };
 /**
  * Contestação encerrada. Ganha, a compra volta ao que era antes; se o evento ou o horário foi cancelado
  * enquanto o banco decidia, o comprador recebe tudo de volta (B136), e o proprietário que cancelou paga a
- * multa desta venda, que ficou fora da multa do cancelamento (B145). O repasse só anda depois disso.
+ * multa desta venda, que ficou fora da multa do cancelamento (B145). Perdida, o banco já devolveu tudo ao
+ * comprador, e um reembolso que estava por fazer termina aqui (D56). O repasse só anda depois disso.
  */
 export async function closeDisputeApplicationUseCase(
   paymentIntentId: string,
@@ -24,6 +26,7 @@ export async function closeDisputeApplicationUseCase(
 ): Promise<void> {
   const outcome = await disputeOutcomeApplicationUseCase(paymentIntentId, stripeStatus);
   if (outcome === 'won') await restorePurchase(paymentIntentId);
+  else await settleRefundsByDisputeApplicationUseCase(paymentIntentId);
   await closePayoutDisputeUseCase(paymentIntentId, outcome);
 }
 

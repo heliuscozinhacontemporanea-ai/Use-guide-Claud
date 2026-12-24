@@ -9,6 +9,7 @@ import type {
   OfflineCheckInSyncResultItem,
   Refund,
   RefundStatus,
+  RefundStatusOptions,
   Ticket,
   TicketOrder,
   TicketOrderItem,
@@ -234,7 +235,8 @@ export interface TicketingPort {
   updateRefundStatus(
     refundId: string,
     status: RefundStatus,
-    providerRefundId?: string | null
+    providerRefundId?: string | null,
+    options?: RefundStatusOptions
   ): Promise<Refund>;
   getRefundById(refundId: string): Promise<Refund | null>;
   listRefundsByOrderId(orderId: string): Promise<Refund[]>;

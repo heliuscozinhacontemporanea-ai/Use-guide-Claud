@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ListLoading } from '../../../ui/components/ListState';
 import { ConsoleScreen } from '../../../ui/console/ConsoleScreen';
 import { useOpenCase } from '../hooks/useCaseDetail';
+import type { CaseDetail } from '../types/casework';
 import type { CaseworkSession } from '../types/caseworkSession';
 import { CasePage } from './case/CasePage';
 import { CaseReplyPage } from './case/CaseReplyPage';
@@ -13,6 +14,10 @@ import { CaseManualReturnPage } from './decisions/CaseManualReturnPage';
 import { CaseRefundPage } from './decisions/CaseRefundPage';
 import { CaseReopenPage } from './decisions/CaseReopenPage';
 import { OpenRecordReasonPage } from './decisions/OpenRecordReasonPage';
+import { PixApprovalPage } from './decisions/PixApprovalPage';
+import { PixDeclinePage } from './decisions/PixDeclinePage';
+import { PixKeyProblemPage } from './decisions/PixKeyProblemPage';
+import { PixPaymentPage } from './decisions/PixPaymentPage';
 import { RecordContactPage } from './decisions/RecordContactPage';
 import { PurchaseRecordPage } from './record/PurchaseRecordPage';
 
@@ -73,5 +78,34 @@ function CaseDecision({
       return <CaseIncidentPage supportCase={supportCase} step={view} />;
     case 'reopen':
       return <CaseReopenPage supportCase={supportCase} />;
+    case 'decidePix':
+    case 'payPix':
+    case 'declinePix':
+    case 'pixKeyProblem':
+      return <RecoveryDecision view={view} supportCase={supportCase} session={session} />;
+  }
+}
+
+/** Passos do reembolso recusado (D56); o servidor só manda o reembolso neste tipo de caso. */
+function RecoveryDecision({
+  view,
+  supportCase,
+  session,
+}: {
+  view: Extract<CaseDecisionView, 'decidePix' | 'payPix' | 'declinePix' | 'pixKeyProblem'>;
+  supportCase: CaseDetail;
+  session: CaseworkSession;
+}) {
+  const recovery = supportCase.refundRecovery;
+  if (!recovery) return null;
+  switch (view) {
+    case 'decidePix':
+      return <PixApprovalPage supportCase={supportCase} recovery={recovery} session={session} />;
+    case 'payPix':
+      return <PixPaymentPage supportCase={supportCase} recovery={recovery} session={session} />;
+    case 'declinePix':
+      return <PixDeclinePage supportCase={supportCase} session={session} />;
+    case 'pixKeyProblem':
+      return <PixKeyProblemPage supportCase={supportCase} session={session} />;
   }
 }

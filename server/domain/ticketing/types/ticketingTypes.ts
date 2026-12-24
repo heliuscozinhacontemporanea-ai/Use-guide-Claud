@@ -229,6 +229,11 @@ export interface Ticket {
 
 export type RefundStatus = 'requested' | 'pending_provider' | 'approved' | 'failed' | 'rejected';
 
+export interface RefundStatusOptions {
+  /** Reembolso que falhou sem nada ter mudado: os ingressos voltam a valer. */
+  returnTickets?: boolean;
+}
+
 export interface Refund {
   id: string;
   orderId: string;

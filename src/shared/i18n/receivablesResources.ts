@@ -28,6 +28,7 @@ export interface ReceivablesTranslation {
       claim: string;
       dispute: string;
       service_proof: string;
+      refund: string;
       released: string;
       fully_refunded: string;
       dispute_lost: string;
@@ -129,6 +130,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
       claim: 'Retido: reclamação em análise',
       dispute: 'Retido: contestação no cartão',
       service_proof: 'Retido: aguardando o check-in ou a confirmação do comprador',
+      refund: 'Retido: reembolso ao comprador em andamento',
       released: 'Repassado',
       fully_refunded: 'Reembolsado ao comprador',
       dispute_lost: 'Contestação perdida',

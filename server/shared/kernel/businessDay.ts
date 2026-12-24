@@ -18,3 +18,15 @@ export function businessMonthStartMs(
   const first = new Date(Date.UTC(year, month - 1 - monthsBack, 1)).toISOString().slice(0, 10);
   return Date.parse(zonedDateTimeToIso(`${first}T00:00`, timeZone));
 }
+
+/** Mesma hora, tantos dias úteis depois, em Brasília; sábado e domingo não contam (feriados, sim). */
+export function addBusinessDays(from: Date, days: number): Date {
+  const next = new Date(from);
+  let left = days;
+  while (left > 0) {
+    next.setUTCDate(next.getUTCDate() + 1);
+    const weekday = new Date(`${zonedDayKey(next.toISOString(), PLATFORM_TIME_ZONE)}T12:00Z`);
+    if (weekday.getUTCDay() !== 0 && weekday.getUTCDay() !== 6) left -= 1;
+  }
+  return next;
+}

@@ -61,6 +61,7 @@ export function caseDetailView(view: CaseDeskView) {
     mine: view.mine,
     canClaim: view.canClaim,
     forwardTo: view.forwardTo,
+    refundRecovery: view.refundRecovery,
     messages: view.messages.map(messageView),
     receiverMessages: view.receiverMessages.map(messageView),
     events: view.events.map(({ id, type, at, staffUid, params }) => ({

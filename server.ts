@@ -72,7 +72,9 @@ import paymentRouter from './server/interfaces/http/payment/paymentRoutes';
 import paymentAccountRouter, {
   adminAccountDebtRouter,
 } from './server/interfaces/http/paymentAccounts/paymentAccountRoutes';
+import { InternalPaymentsController } from './server/interfaces/http/payments/internalPaymentsController';
 import { InternalPayoutsController } from './server/interfaces/http/payouts/internalPayoutsController';
+import { refundRecoveryRouter } from './server/interfaces/http/refundRecoveries/refundRecoveryRoutes';
 import promoCodesRouter from './server/interfaces/http/promoCodes/promoCodesRoutes';
 import { promoterLinkRouter } from './server/interfaces/http/promoters/promoterLinkRoute';
 import { promoterRouter } from './server/interfaces/http/promoters/promoterRoutes';
@@ -141,6 +143,7 @@ async function startServer() {
     InternalTermsController.announce
   );
   app.post('/internal/payouts/release', verifyInternalJobKey, InternalPayoutsController.release);
+  app.post('/internal/payments/daily', verifyInternalJobKey, InternalPaymentsController.daily);
   app.post(
     '/internal/bookings/complete',
     verifyInternalJobKey,
@@ -221,6 +224,7 @@ async function startServer() {
   app.use('/api/partner-home', partnerHomeRouter);
   app.use('/api/promo-codes', promoCodesRouter);
   app.use('/api/sale-claims', saleClaimRouter);
+  app.use('/api/refund-recoveries', refundRecoveryRouter);
   app.use('/api/support-cases', supportCaseRouter);
   app.use('/api/ticket-transfers', ticketTransferRouter);
   app.use('/api/courtesies', courtesyRouter);

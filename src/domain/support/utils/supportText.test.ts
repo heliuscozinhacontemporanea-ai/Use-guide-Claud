@@ -67,7 +67,8 @@ describe('textos do atendimento no app (D54)', () => {
     expect(topicLabelKey('partner_problem', 'ticket_order')).toBe(
       'supportCases.topics.partner_problem_event'
     );
-    for (const topic of CASE_TOPICS) {
+    // O reembolso recusado é interno: o app nunca mostra esse assunto (D56).
+    for (const topic of CASE_TOPICS.filter((code) => code !== 'refund_rejected')) {
       for (const type of ['ticket_order', 'booking'] as const) {
         expect(i18n.exists(topicLabelKey(topic, type)), topic).toBe(true);
       }

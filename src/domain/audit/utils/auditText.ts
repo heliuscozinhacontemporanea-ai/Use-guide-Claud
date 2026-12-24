@@ -28,6 +28,13 @@ const REASON_KEYS: Record<string, string> = {
   'case.return.manual': 'casework.manualReturnReasons',
   'case.refund.request': 'casework.appFailureReasons',
   'case.refund.appFailure': 'casework.appFailureReasons',
+  'case.refund.retry': 'casework.recovery.causes',
+  'case.pix.request': 'casework.recovery.causes',
+  'case.pix.approve': 'casework.recovery.causes',
+  'case.pix.reveal': 'casework.recovery.causes',
+  'case.pix.paid': 'casework.recovery.causes',
+  'case.pix.decline': 'casework.pixDeclineReasons',
+  'case.pix.askAnother': 'casework.pixKeyProblems',
   'case.contact': 'casework.channels',
   // Com atendimento, o motivo é o protocolo dele, e aparece como veio.
   'record.open': 'casework.recordReasons',

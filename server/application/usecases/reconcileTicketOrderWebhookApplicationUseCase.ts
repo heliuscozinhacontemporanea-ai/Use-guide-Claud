@@ -11,16 +11,19 @@ import {
   markTicketOrderPaymentFailedUseCase,
   TicketingDomainError,
 } from '../../domain/ticketing';
-import { applyTicketRefundToPayoutApplicationUseCase } from './payouts/applyTicketRefundToPayoutApplicationUseCase';
 import { recordPaidSalePayoutApplicationUseCase } from './payouts/recordPaidSalePayoutApplicationUseCase';
 import {
   REFUND_WEBHOOK_EVENTS,
   receivedAmountMinor,
   toTicketPaymentMethod,
 } from './purchases/paymentIntentFacts';
+import { reconcileLateRefund } from './purchases/reconcileLateRefund';
 import { returnUnacceptedPaymentApplicationUseCase } from './purchases/returnUnacceptedPaymentApplicationUseCase';
+import { closeRefundRecoveryApplicationUseCase } from './refunds/closeRefundRecoveryApplicationUseCase';
+import { completeRefundApplicationUseCase } from './refunds/completeRefundApplicationUseCase';
+import { recoverTicketRefundApplicationUseCase } from './refunds/recoverTicketRefundApplicationUseCase';
+import { refundAttemptOf, refundOutcomeOf } from './refunds/refundAttempt';
 
-const LATE_REFUND = 'ticket_late_refund';
 const WEBHOOK_ACTOR = { uid: 'system:webhook', admin: true };
 
 function readMetadata(obj: Record<string, unknown>): Record<string, string> {
@@ -35,20 +38,19 @@ async function paymentMethodOf(paymentIntentId: string) {
 
 /** Pagamento que o pedido não pode mais aceitar, ou que não era dele: devolve tudo (D52). */
 async function returnPayment(orderId: string, paymentIntentId: string, late: boolean) {
-  const metadata = { referenceType: LATE_REFUND, orderId };
+  const purchase = { type: 'ticket_order', id: orderId } as const;
   if (!late) {
     console.error({ domain: 'payment', operation: 'reconcileTicketOrderWebhook' }, 'divergente', {
       orderId,
       paymentIntentId,
     });
-    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, metadata });
+    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, purchase });
   }
   const { order } = await getTicketOrderUseCase(WEBHOOK_ACTOR, orderId);
   return returnUnacceptedPaymentApplicationUseCase({
     paymentIntentId,
-    metadata,
+    purchase,
     notice: {
-      purchaseId: order.id,
       buyerUid: order.buyerId,
       title: order.eventSnapshot?.title || '',
       amountMinor: order.totalMinor,
@@ -111,22 +113,18 @@ async function handlePaymentSucceeded(
 }
 
 async function handleRefundUpdate(refund: Record<string, unknown>, refundId: string) {
-  const providerStatus = String(refund.status || '');
-  const providerRefundId = String(refund.id || '');
-  if (providerStatus === 'succeeded') {
-    await applyTicketRefundToPayoutApplicationUseCase(
-      await finalizeTicketRefundStatusUseCase(refundId, 'approved', providerRefundId)
+  const reference = String(refund.id || '');
+  const outcome = refundOutcomeOf(refund);
+  if (outcome === 'failed') {
+    await recoverTicketRefundApplicationUseCase(
+      await finalizeTicketRefundStatusUseCase(refundId, 'failed', reference),
+      refundAttemptOf(refund)
     );
-  } else if (providerStatus === 'failed' || providerStatus === 'canceled') {
-    const refund = await finalizeTicketRefundStatusUseCase(refundId, 'failed', providerRefundId);
-    // TODO: avisar a equipe quando houver destinatário da operação (débito B13).
-    console.error({ domain: 'ticketing', operation: 'refund.webhook' }, 'reembolso não concluído', {
-      orderId: refund.orderId,
-      refundId,
-      providerStatus,
-    });
+  } else if (outcome === 'succeeded') {
+    const source = { kind: 'ticket', id: refundId } as const;
+    await completeRefundApplicationUseCase(source, { reference, amountMinor: 0 });
+    await closeRefundRecoveryApplicationUseCase(source, reference);
   }
-  // 'pending' e 'requires_action' permanecem como pending_provider até o próximo refund.updated.
 }
 
 /** Trata os eventos do Stripe de ingressos. Devolve false quando o evento não é de ingresso. */
@@ -148,14 +146,8 @@ export async function reconcileTicketOrderWebhookApplicationUseCase(
   }
 
   if (REFUND_WEBHOOK_EVENTS.has(event.type)) {
-    if (metadata.referenceType === LATE_REFUND) {
-      if (obj.status === 'failed' || obj.status === 'canceled') {
-        // TODO: avisar a equipe quando houver destinatário da operação (débito B13).
-        console.error({ domain: 'payment', operation: 'ticketLateRefund' }, 'falhou', {
-          orderId: metadata.orderId,
-          providerStatus: obj.status,
-        });
-      }
+    if (metadata.referenceType === 'ticket_late_refund' && metadata.orderId) {
+      await reconcileLateRefund({ type: 'ticket_order', id: metadata.orderId }, obj);
       return true;
     }
     if (!metadata.refundId) return false;

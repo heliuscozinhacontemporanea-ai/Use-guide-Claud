@@ -25,6 +25,8 @@ function setup(existingTx: unknown = null) {
       referenceType: 'booking',
       referenceId: 'bk_1',
       status: 'pending',
+      userId: 'u1',
+      amountMinor: 5000,
     }),
     updateTransactionStatus: vi.fn().mockResolvedValue(true),
   } as unknown as TransactionRepositoryPort;
@@ -133,6 +135,8 @@ describe('StripePaymentService — vendas de marketplace', () => {
       referenceType: 'booking',
       referenceId: 'bk_1',
       status: 'pending',
+      payerUid: 'u1',
+      amountMinor: 5000,
     });
   });
 

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { consoleI18n, consoleI18nReady } from '../../../../shared/i18n/consoleI18n';
-import { StaffField } from './StaffField';
+import { consoleI18n, consoleI18nReady } from '../../shared/i18n/consoleI18n';
+import { ConsoleField } from './ConsoleField';
 
 const registration = {
   name: 'code',
@@ -14,13 +14,13 @@ const registration = {
 function renderField(error?: string) {
   render(
     <I18nextProvider i18n={consoleI18n}>
-      <StaffField id="code" label="Código" registration={registration} error={error} />
+      <ConsoleField id="code" label="Código" registration={registration} error={error} />
     </I18nextProvider>
   );
   return screen.getByLabelText('Código');
 }
 
-describe('StaffField', () => {
+describe('ConsoleField', () => {
   beforeAll(async () => {
     await consoleI18nReady;
     await consoleI18n.changeLanguage('pt-BR');

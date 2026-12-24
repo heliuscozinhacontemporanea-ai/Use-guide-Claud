@@ -11,8 +11,11 @@ import {
   CASE_TOPICS,
   CASE_VIEWS,
   MANUAL_RETURN_REASONS,
+  PIX_DECLINE_REASONS,
+  PIX_KEY_PROBLEMS,
   RETURN_REQUEST_REASONS,
 } from '../../../../domain/casework';
+import { PIX_TRANSACTION_CODE } from '../../../../domain/payment';
 
 const id = z
   .string()
@@ -31,7 +34,7 @@ export const recordOpeningSchema = z
 export const caseContactSchema = z
   .object({
     ...purchase,
-    topic: z.enum(CASE_TOPICS).exclude(['app_failure', 'payout']),
+    topic: z.enum(CASE_TOPICS).exclude(['app_failure', 'payout', 'refund_rejected']),
     channel: z.enum(CASE_CONTACT_CHANNELS),
     note: requiredNote,
   })
@@ -75,5 +78,16 @@ export const caseManualReturnSchema = z
 export const caseAppFailureRefundSchema = z
   .object({ reason: z.enum(APP_FAILURE_REASONS), note: requiredNote })
   .strict();
+
+export const casePixDecisionSchema = z.discriminatedUnion('approve', [
+  z.object({ approve: z.literal(true) }).strict(),
+  z.object({ approve: z.literal(false), reason: z.enum(PIX_DECLINE_REASONS), note }).strict(),
+]);
+
+export const casePixPaidSchema = z
+  .object({ transactionCode: z.string().trim().regex(PIX_TRANSACTION_CODE) })
+  .strict();
+
+export const casePixKeyProblemSchema = z.object({ reason: z.enum(PIX_KEY_PROBLEMS) }).strict();
 
 export const caseIncidentSchema = z.object({ note: requiredNote }).strict();

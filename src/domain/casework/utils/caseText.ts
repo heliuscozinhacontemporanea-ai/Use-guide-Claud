@@ -74,9 +74,12 @@ export function caseStatus(
   const when = formatConsoleWhen(supportCase.dueAt, t, locale, now);
   const left = Date.parse(supportCase.dueAt) - now.getTime();
   if (left < 0) return { tone: 'danger', text: t('casework.status.late', { when }) };
+  const deadline = supportCase.firstReplyAt ? 'due' : 'replyBy';
+  // Ninguém espera resposta de um reembolso recusado: o prazo é o da decisão (D56).
+  const label = supportCase.topic === 'refund_rejected' ? 'decideBy' : deadline;
   return {
     tone: left <= 24 * HOUR_MS ? 'warn' : 'muted',
-    text: t(`casework.status.${supportCase.firstReplyAt ? 'due' : 'replyBy'}`, { when }),
+    text: t(`casework.status.${label}`, { when }),
   };
 }
 
