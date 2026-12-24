@@ -72,7 +72,7 @@ export function DisputeFindings({
 function useFindings(supportCase: CaseDetail, dispute: DisputeDesk): Finding[] {
   const { t, i18n } = useTranslation();
   const { subject, staffNames } = supportCase;
-  const { usedAt, terms, defense, accepted, bankDecision } = dispute;
+  const { usedAt, terms, purchaseEmailSentAt, defense, accepted, bankDecision } = dispute;
   const text = (key: string, values: Record<string, string> = {}) =>
     t(`casework.dispute.${key}`, values);
   const amount = formatMoneyMinor(dispute.amountMinor, i18n.language);
@@ -125,6 +125,15 @@ function useFindings(supportCase: CaseDetail, dispute: DisputeDesk): Finding[] {
         version: formatBusinessDay(`${terms.version}T15:00:00Z`, i18n.language),
         when: formatBusinessDateTime(terms.acceptedAt, i18n.language),
       }),
+      done: true,
+    });
+  }
+  if (purchaseEmailSentAt) {
+    rows.push({
+      key: 'email',
+      icon: CircleCheck,
+      title: text('emailSent'),
+      sub: formatBusinessDateTime(purchaseEmailSentAt, i18n.language),
       done: true,
     });
   }

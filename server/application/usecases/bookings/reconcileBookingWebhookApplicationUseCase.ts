@@ -12,6 +12,7 @@ import {
   type VerifiedWebhookEvent,
 } from '../../../domain/payment';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
+import { queuePurchaseConfirmedEmail } from '../emails/queuePurchaseEmail';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
 import { REFUND_WEBHOOK_EVENTS, receivedAmountMinor } from '../purchases/paymentIntentFacts';
 import { reconcileLateRefund } from '../purchases/reconcileLateRefund';
@@ -78,6 +79,7 @@ async function handlePaymentSucceeded(
       // D20: o repasse espera a prova de que o serviço aconteceu (check-in ou "sim" do comprador).
       ...(requiresServiceProof(booking.kind) ? { holdReasons: ['service_proof' as const] } : {}),
     });
+    await queuePurchaseConfirmedEmail({ type: 'booking', id: booking.id }, booking.buyerId);
     await createNotificationUseCase({
       recipientUid: booking.sellerPartnerId,
       type: 'sale_booking',

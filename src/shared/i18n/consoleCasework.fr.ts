@@ -564,6 +564,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     scheduled: 'Date prévue : {{date}}',
     terms: 'Conditions et annulation acceptées',
     termsLine: 'Version du {{version}} · {{when}}',
+    emailSent: 'E-mail de l’achat envoyé',
     partnerReplied: 'Le partenaire a répondu',
     partnerNever: 'Le partenaire n’a pas répondu',
     partnerSilent: 'Rien du partenaire pour l’instant',

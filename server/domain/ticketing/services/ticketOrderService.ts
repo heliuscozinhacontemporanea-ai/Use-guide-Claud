@@ -1,4 +1,5 @@
 import { isCurrentBuyerTermsVersion } from '../../../shared/kernel/legalTerms';
+import type { Locale } from '../../../shared/kernel/locale';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import {
   createEventAuditLogUseCase,
@@ -62,6 +63,7 @@ export class TicketOrderService {
       promoterCode?: string;
       idempotencyKey: string;
       acceptedTermsVersion: string;
+      locale: Locale;
     }
   ): Promise<{
     order: TicketOrder;
@@ -158,6 +160,7 @@ export class TicketOrderService {
           version: input.acceptedTermsVersion,
           acceptedAt: new Date(nowMs).toISOString(),
         },
+        locale: input.locale,
         expiresAt,
         items: preparedItems,
         issueImmediately,

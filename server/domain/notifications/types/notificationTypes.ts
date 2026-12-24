@@ -38,6 +38,8 @@ export const NOTIFICATION_TYPES = {
   purchase_refunded_app_failure: 'purchases',
   event_canceled: 'tickets',
   event_postponed: 'tickets',
+  booking_canceled: 'purchases',
+  booking_rescheduled: 'bookings',
   booking_provider_arrived: 'bookings',
   booking_no_show_marked: 'bookings',
   booking_absence_in_review: 'bookings',

@@ -67,4 +67,14 @@ describe('Firestore Rules — Notificações (D25)', () => {
     await assertFails(setDoc(doc(db, 'pushDevices/d-1'), { uid: 'user-a', token: 'x' }));
     await assertFails(getDoc(doc(db, 'notificationOutbox/n-1')));
   });
+
+  it('fila dos e-mails e códigos de entrada ficam só no backend', async () => {
+    const db = testEnv.authenticatedContext('user-a').firestore();
+    await assertFails(getDoc(doc(db, 'emailOutbox/purchase_confirmed_booking_b1')));
+    await assertFails(
+      setDoc(doc(db, 'emailOutbox/purchase_confirmed_booking_b1'), { recipientUid: 'user-a' })
+    );
+    await assertFails(getDoc(doc(db, 'signInCodes/c-1')));
+    await assertFails(setDoc(doc(db, 'signInCodes/c-1'), { attempts: 0 }));
+  });
 });

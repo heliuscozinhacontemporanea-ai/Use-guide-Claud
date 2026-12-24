@@ -203,6 +203,7 @@ export function disputeDesk(overrides: Partial<DisputeDesk> = {}): DisputeDesk {
     outcome: null,
     seller: { amountMinor: 10_800, paidOut: false },
     terms: { version: '2026-11-07', acceptedAt: '2026-11-20T17:03:00.000Z' },
+    purchaseEmailSentAt: '2026-11-20T17:04:00.000Z',
     partnerNotifiedAt: '2026-12-02T12:00:00.000Z',
     partnerRepliedAt: null,
     coverLimitMinor: 20_000,

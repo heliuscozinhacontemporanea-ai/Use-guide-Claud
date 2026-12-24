@@ -16,6 +16,8 @@ vi.mock('../../../domain/bookings', async () => {
 });
 vi.mock('../../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
+  enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
+  purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
 }));
 vi.mock('../refunds/closeRefundRecoveryApplicationUseCase', () => ({
   closeRefundRecoveryApplicationUseCase: vi.fn(),
@@ -43,7 +45,10 @@ import {
   getBookingUseCase,
   markBookingRefundedUseCase,
 } from '../../../domain/bookings';
-import { createNotificationUseCase } from '../../../domain/notifications';
+import {
+  createNotificationUseCase,
+  enqueuePurchaseEmailUseCase,
+} from '../../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
   processProviderRefundUseCase,
@@ -69,6 +74,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
   it('pagamento aprovado confirma a reserva, registra o repasse e avisa o parceiro', async () => {
     vi.mocked(confirmBookingPaymentUseCase).mockResolvedValue({
       id: 'bk_1',
+      buyerId: 'b1',
       sellerPartnerId: 'p1',
       kind: 'tour',
       participantsCount: 2,
@@ -101,6 +107,13 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     });
     expect(createNotificationUseCase).toHaveBeenCalledWith(
       expect.objectContaining({ recipientUid: 'p1' })
+    );
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'purchase_confirmed',
+        recipientUid: 'b1',
+        purchase: { type: 'booking', id: 'bk_1' },
+      })
     );
   });
 

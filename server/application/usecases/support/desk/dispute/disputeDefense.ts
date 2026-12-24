@@ -15,13 +15,14 @@ interface DefenseFacts {
   used: string | null;
   paid: string;
   accepted: string | null;
+  emailed: string | null;
   tiers: { percent: number; hours: number }[];
 }
 
 /** O banco pode ser de qualquer país: cada campo vai em português e em inglês. */
 const TEXTS: Record<'pt-BR' | 'en', (facts: DefenseFacts) => Omit<DisputeDefense, 'serviceDate'>> =
   {
-    'pt-BR': ({ service, when, used, paid, accepted, tiers }) => ({
+    'pt-BR': ({ service, when, used, paid, accepted, emailed, tiers }) => ({
       service: `${service}, em ${when}. Venda feita pelo Use Guide.`,
       ...(used ? { usage: `Uso registrado no local em ${used}, com o código da compra.` } : {}),
       cancellationPolicy: [
@@ -31,11 +32,14 @@ const TEXTS: Record<'pt-BR' | 'en', (facts: DefenseFacts) => Omit<DisputeDefense
           : ['Depois disso, não há devolução.']),
         ...(accepted ? [`Aceito na compra, em ${accepted}.`] : []),
       ].join(' '),
-      summary: used
-        ? `A compra foi paga em ${paid} e usada em ${used}.`
-        : `A compra foi paga em ${paid}. O serviço estava disponível em ${when}.`,
+      summary: [
+        used
+          ? `A compra foi paga em ${paid} e usada em ${used}.`
+          : `A compra foi paga em ${paid}. O serviço estava disponível em ${when}.`,
+        ...(emailed ? [`Os dados da compra foram enviados por e-mail em ${emailed}.`] : []),
+      ].join(' '),
     }),
-    en: ({ service, when, used, paid, accepted, tiers }) => ({
+    en: ({ service, when, used, paid, accepted, emailed, tiers }) => ({
       service: `${service}, on ${when}. Sold by Use Guide.`,
       ...(used ? { usage: `Use recorded on site on ${used}, with the purchase code.` } : {}),
       cancellationPolicy: [
@@ -45,9 +49,12 @@ const TEXTS: Record<'pt-BR' | 'en', (facts: DefenseFacts) => Omit<DisputeDefense
           : ['After that, there is no refund.']),
         ...(accepted ? [`Accepted at purchase, on ${accepted}.`] : []),
       ].join(' '),
-      summary: used
-        ? `The purchase was paid on ${paid} and used on ${used}.`
-        : `The purchase was paid on ${paid}. The service was available on ${when}.`,
+      summary: [
+        used
+          ? `The purchase was paid on ${paid} and used on ${used}.`
+          : `The purchase was paid on ${paid}. The service was available on ${when}.`,
+        ...(emailed ? [`The purchase details were emailed on ${emailed}.`] : []),
+      ].join(' '),
     }),
   };
 
@@ -55,11 +62,11 @@ const TEXTS: Record<'pt-BR' | 'en', (facts: DefenseFacts) => Omit<DisputeDefense
 export function buildDisputeDefense(
   dispute: PaymentDispute,
   purchase: SupportPurchase,
-  addition: string
+  { emailSentAt, addition }: { emailSentAt: string | null; addition: string }
 ): DisputeDefense {
   const terms = purchaseTermsOf(purchase);
-  const pt = TEXTS['pt-BR'](factsIn('pt-BR', dispute, purchase, terms));
-  const en = TEXTS.en(factsIn('en', dispute, purchase, terms));
+  const pt = TEXTS['pt-BR'](factsIn('pt-BR', dispute, purchase, terms, emailSentAt));
+  const en = TEXTS.en(factsIn('en', dispute, purchase, terms, emailSentAt));
   const both = (a: string, b: string) => `${a}\n${b}`;
   return {
     service: both(pt.service, en.service),
@@ -74,7 +81,8 @@ function factsIn(
   locale: Locale,
   dispute: PaymentDispute,
   purchase: SupportPurchase,
-  terms: PurchaseTerms
+  terms: PurchaseTerms,
+  emailSentAt: string | null
 ): DefenseFacts {
   const { subject } = purchase;
   const at = (iso: string) => whenOf(locale, iso, purchase);
@@ -84,6 +92,7 @@ function factsIn(
     used: dispute.usedAt && at(dispute.usedAt),
     paid: at(terms.paidAt),
     accepted: terms.acceptance && at(terms.acceptance.acceptedAt),
+    emailed: emailSentAt && at(emailSentAt),
     tiers: refundTiersOf(terms.family, terms.policy).map(({ percent, hoursBefore }) => ({
       percent,
       hours: hoursBefore,

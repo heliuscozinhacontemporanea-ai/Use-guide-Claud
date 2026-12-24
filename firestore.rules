@@ -230,6 +230,13 @@ service cloud.firestore {
     match /notificationOutbox/{entryId} {
       allow read, write: if false;
     }
+    // Fila dos e-mails da compra e códigos de entrada (D56): só o backend.
+    match /emailOutbox/{entryId} {
+      allow read, write: if false;
+    }
+    match /signInCodes/{codeId} {
+      allow read, write: if false;
+    }
     match /transactions/{transactionId} {
       allow read, write: if false;
     }

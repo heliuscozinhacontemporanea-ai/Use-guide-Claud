@@ -1,5 +1,6 @@
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
+import type { Locale } from '../../../shared/i18n/locale';
 import type { PurchaseCheckout } from '../../../shared/utils/purchaseCheckout';
 import type {
   EventCheckIn,
@@ -100,6 +101,8 @@ export interface TicketingPort {
     promoterCode?: string;
     idempotencyKey: string;
     acceptedTermsVersion: string;
+    /** Idioma da tela, para os e-mails da compra. */
+    locale: Locale;
   }): Promise<CreateOrderResult>;
   createOrderPaymentIntent(orderId: string): Promise<CreateOrderPaymentIntentResult>;
   getOrderPaymentStatus(orderId: string): Promise<PurchasePaymentStatus>;

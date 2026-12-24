@@ -560,6 +560,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     scheduled: 'Scheduled date: {{date}}',
     terms: 'Terms and cancellation policy accepted',
     termsLine: 'Version of {{version}} · {{when}}',
+    emailSent: 'Purchase email sent',
     partnerReplied: 'The partner replied',
     partnerNever: 'The partner did not reply',
     partnerSilent: 'Nothing from the partner yet',

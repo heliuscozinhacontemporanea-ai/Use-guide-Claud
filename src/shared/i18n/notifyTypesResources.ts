@@ -103,6 +103,17 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     bodyGeneric:
       'Um evento seu passou para {{date}}. Seu ingresso vale na nova data. Se não puder ir, peça o reembolso em até 7 dias.',
   },
+  booking_canceled: {
+    title: 'Reserva cancelada',
+    body: 'O parceiro cancelou {{offer}}. {{amount}} voltam para você.',
+    bodyGeneric: 'O parceiro cancelou uma reserva sua. {{amount}} voltam para você.',
+  },
+  booking_rescheduled: {
+    title: 'Reserva com nova data',
+    body: '{{offer}} passou para {{date}}. Sua reserva vale na nova data. Se não puder ir, cancele em até 7 dias e receba tudo de volta.',
+    bodyGeneric:
+      'Uma reserva sua passou para {{date}}. Ela vale na nova data. Se não puder ir, cancele em até 7 dias e receba tudo de volta.',
+  },
   booking_provider_arrived: {
     title: '{{business}} chegou',
     titleGeneric: 'Seu guia chegou',

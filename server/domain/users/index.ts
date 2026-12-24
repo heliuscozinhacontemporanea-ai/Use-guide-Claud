@@ -7,6 +7,7 @@ export { deleteUserAccountUseCase } from './usecases/deleteUserAccountUseCase';
 export type { ExactUserQuery } from './ports/userPort';
 export { findUserUidsByExactUseCase } from './usecases/findUserUidsByExactUseCase';
 export { findUserByUsernameUseCase } from './usecases/findUserByUsernameUseCase';
+export { getEmailRecipientUseCase } from './usecases/getEmailRecipientUseCase';
 export {
   getUserAuthorizationSnapshotUseCase,
   type UserAuthorizationSnapshot,

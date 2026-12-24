@@ -102,6 +102,17 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Un de vos événements est reporté au {{date}}. Votre billet est valable à la nouvelle date. Si vous ne pouvez pas venir, demandez le remboursement sous 7 jours.',
   },
+  booking_canceled: {
+    title: 'Réservation annulée',
+    body: 'Le partenaire a annulé {{offer}}. {{amount}} vous sont remboursés.',
+    bodyGeneric: 'Le partenaire a annulé une de vos réservations. {{amount}} vous sont remboursés.',
+  },
+  booking_rescheduled: {
+    title: 'Nouvelle date pour la réservation',
+    body: '{{offer}} est reporté au {{date}}. Votre réservation est valable à la nouvelle date. Si vous ne pouvez pas venir, annulez sous 7 jours et le montant total vous est remboursé.',
+    bodyGeneric:
+      'Une de vos réservations est reportée au {{date}}. Elle est valable à la nouvelle date. Si vous ne pouvez pas venir, annulez sous 7 jours et le montant total vous est remboursé.',
+  },
   booking_provider_arrived: {
     title: '{{business}} est arrivé',
     titleGeneric: 'Votre guide est arrivé',

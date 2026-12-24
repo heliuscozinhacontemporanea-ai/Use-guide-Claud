@@ -48,6 +48,14 @@ export class FirestoreUserAdapter implements UserPort {
     return snapshot.docs.map((doc) => doc.id);
   }
 
+  async getVerifiedEmail(uid: string): Promise<string | null> {
+    const user = await adminAuth.getUser(uid).catch((error: unknown) => {
+      if ((error as { code?: string }).code === 'auth/user-not-found') return null;
+      throw error;
+    });
+    return user?.email && user.emailVerified && !user.disabled ? user.email : null;
+  }
+
   async updateUserProfile(uid: string, data: UserProfileUpdate): Promise<UserProfileDto> {
     const userRef = adminDb.collection('users').doc(uid);
     const displayName = `${data.firstName || ''} ${data.lastName || ''}`.trim() || null;

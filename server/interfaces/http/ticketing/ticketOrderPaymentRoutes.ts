@@ -7,6 +7,12 @@ const router = Router();
 const TEN_MINUTES = 10 * 60_000;
 
 router.post(
+  '/orders',
+  verifyAuthToken,
+  rateLimitByUser('ticket-order', 30, TEN_MINUTES),
+  TicketOrderPaymentController.createOrder
+);
+router.post(
   '/orders/:id/payment-intent',
   verifyAuthToken,
   rateLimitByUser('ticket-payment', 30, TEN_MINUTES),

@@ -102,6 +102,17 @@ export const notifyTypesEn: NotificationTypeTexts = {
     bodyGeneric:
       'One of your events moved to {{date}}. Your ticket is valid on the new date. If you can’t go, ask for a refund within 7 days.',
   },
+  booking_canceled: {
+    title: 'Booking canceled',
+    body: 'The partner canceled {{offer}}. {{amount}} is going back to you.',
+    bodyGeneric: 'The partner canceled one of your bookings. {{amount}} is going back to you.',
+  },
+  booking_rescheduled: {
+    title: 'Booking has a new date',
+    body: '{{offer}} moved to {{date}}. Your booking is valid on the new date. If you can’t go, cancel within 7 days and get everything back.',
+    bodyGeneric:
+      'One of your bookings moved to {{date}}. It is valid on the new date. If you can’t go, cancel within 7 days and get everything back.',
+  },
   booking_provider_arrived: {
     title: '{{business}} has arrived',
     titleGeneric: 'Your guide has arrived',

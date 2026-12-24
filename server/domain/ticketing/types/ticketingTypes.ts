@@ -1,5 +1,6 @@
 import type { EventCancellationPolicy } from '../../../shared/kernel/cancellationPolicy';
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
+import type { Locale } from '../../../shared/kernel/locale';
 import type { ServiceFeeMode } from '../../../shared/kernel/platformFees';
 export type MoneyMinor = number;
 
@@ -137,6 +138,8 @@ export interface TicketOrder {
   salesPolicySnapshot: TicketOrderSalesPolicySnapshot;
   /** Versão dos termos aceita na compra (D15). */
   termsAcceptance?: TermsAcceptance;
+  /** Idioma da tela na compra: vale nos e-mails de quem não escolheu idioma (Interna). */
+  locale: Locale;
   idempotencyKey: string;
   expiresAt?: string;
   createdAt: string;

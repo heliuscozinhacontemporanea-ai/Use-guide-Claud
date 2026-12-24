@@ -106,6 +106,7 @@ vi.mock('../../../../domain/notifications', () => ({
   createNotificationUseCase: async (notice: { type: string; recipientUid: string }) => {
     world.notices.push(notice);
   },
+  getPurchaseEmailSentAtUseCase: async () => null,
 }));
 vi.mock('../../processTicketRefundApplicationUseCase', () => ({
   processTicketRefundApplicationUseCase: async (_actor: unknown, input: unknown) => {

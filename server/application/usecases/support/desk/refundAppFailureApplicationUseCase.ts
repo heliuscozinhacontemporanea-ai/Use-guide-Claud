@@ -15,6 +15,7 @@ import { getPayoutEntryForReferenceUseCase } from '../../../../domain/payment';
 import { type StaffActor, StaffError } from '../../../../domain/staff';
 import { releaseServiceProofHold } from '../../bookings/releaseServiceProofHold';
 import { sendBookingRefund } from '../../bookings/sendBookingRefund';
+import { queuePurchaseCanceledEmail } from '../../emails/queuePurchaseEmail';
 import { processTicketRefundApplicationUseCase } from '../../processTicketRefundApplicationUseCase';
 import { notifyAppFailureRefund } from '../supportNotices';
 import { loadSupportPurchase, type SupportPurchase } from '../supportPurchase';
@@ -130,4 +131,5 @@ async function refundWholePurchase(
   const booking = await cancelBookingForAppFailureUseCase(purchase.booking.id, staffUid);
   await sendBookingRefund(booking, booking.totalMinor, `refund_booking_${booking.id}`);
   await releaseServiceProofHold(booking.id);
+  await queuePurchaseCanceledEmail({ type: 'booking', id: booking.id }, booking.buyerId);
 }

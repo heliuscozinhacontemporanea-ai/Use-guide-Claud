@@ -295,6 +295,7 @@ describe('serviços de ticketing', () => {
           buyer: { name: 'Maria' },
           idempotencyKey: 'idem_terms_old',
           acceptedTermsVersion: '2020-01-01',
+          locale: 'pt-BR',
         }
       )
     ).rejects.toThrow(/Aceite os termos/);
@@ -309,6 +310,7 @@ describe('serviços de ticketing', () => {
         buyer: { name: 'Maria' },
         idempotencyKey: 'idem_12345678',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
 
@@ -337,6 +339,7 @@ describe('serviços de ticketing', () => {
       promoCode: 'verao10',
       idempotencyKey: 'idem_promo_1',
       acceptedTermsVersion: BUYER_TERMS_VERSION,
+      locale: 'pt-BR' as const,
     };
 
     const res = await services.orders.createTicketOrder({ uid: 'buyer_1' }, input);
@@ -415,6 +418,7 @@ describe('serviços de ticketing', () => {
         buyer: { name: 'Quem compra' },
         idempotencyKey: 'idem_igual',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
     expect(res).toMatchObject({ order: { id: 'ord_1' }, isIdempotentReplay: true });
@@ -445,6 +449,7 @@ describe('serviços de ticketing', () => {
         promoCode: 'verao10',
         idempotencyKey: 'idem_dois_toques',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_segundo');
@@ -573,6 +578,7 @@ describe('serviços de ticketing', () => {
         buyer: { name: 'João' },
         idempotencyKey: 'idem_free_1',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
 
@@ -612,6 +618,7 @@ describe('serviços de ticketing', () => {
           buyer: { name: 'Pedro' },
           idempotencyKey: 'idem_cap_exceed',
           acceptedTermsVersion: BUYER_TERMS_VERSION,
+          locale: 'pt-BR',
         }
       )
     ).rejects.toMatchObject({ code: 'NOT_ENOUGH_TICKETS' });
@@ -631,6 +638,7 @@ describe('serviços de ticketing', () => {
       paymentFeeMinor: 0,
       serviceFeeMinor: 0,
       totalMinor: 5000,
+      locale: 'pt-BR',
       code: 'UG-7K4M-9XWR',
       ticketCount: 1,
       buyerSnapshot: { name: 'User B' },

@@ -1,10 +1,25 @@
-import { type BookingActor, cancelSlotByPartnerUseCase } from '../../../domain/bookings';
+import {
+  type Booking,
+  type BookingActor,
+  cancelSlotByPartnerUseCase,
+} from '../../../domain/bookings';
+import { createNotificationUseCase } from '../../../domain/notifications';
 import { chargeCancellationPenaltyApplicationUseCase } from '../payouts/chargeCancellationPenaltyApplicationUseCase';
 import { refundCanceledSlotBookingApplicationUseCase } from './refundCanceledSlotBookingApplicationUseCase';
 
+async function tellBuyer({ id, buyerId, offerSnapshot }: Booking, amountMinor: number) {
+  await createNotificationUseCase({
+    recipientUid: buyerId,
+    type: 'booking_canceled',
+    params: { offer: offerSnapshot.title, amountMinor },
+    link: { screen: 'purchases' },
+    dedupeKey: `booking_canceled_${id}`,
+  }).catch(() => undefined);
+}
+
 /**
  * Horário cancelado pelo parceiro: toda reserva paga é reembolsada por inteiro (AGENTS.md §8.7) e o CNPJ
- * paga a multa de 20% do valor vendido (D14). Repetir a chamada só refaz o que falhou (chaves idempotentes).
+ * paga a multa de 20% do valor vendido (D14). O comprador é avisado no app e por e-mail (B13). Repetir a chamada só refaz o que falhou (chaves idempotentes).
  */
 export async function cancelSlotByPartnerApplicationUseCase(
   actor: BookingActor,
@@ -26,8 +41,11 @@ export async function cancelSlotByPartnerApplicationUseCase(
   let failedRefunds = 0;
   for (const booking of affected) {
     try {
-      const requested = await refundCanceledSlotBookingApplicationUseCase(booking.id, actor.uid);
-      if (requested) refundsRequested += 1;
+      const refundMinor = await refundCanceledSlotBookingApplicationUseCase(booking.id, actor.uid);
+      if (refundMinor > 0) {
+        refundsRequested += 1;
+        await tellBuyer(booking, refundMinor);
+      }
     } catch (error) {
       failedRefunds += 1;
       console.error(
@@ -40,6 +58,5 @@ export async function cancelSlotByPartnerApplicationUseCase(
       );
     }
   }
-  // TODO: avisar os compradores quando notifications aceitar destinatário usuário (débito B13).
   return { canceledBookings: affected.length, refundsRequested, failedRefunds };
 }

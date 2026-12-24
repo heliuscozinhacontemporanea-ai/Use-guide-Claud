@@ -1,4 +1,5 @@
 import { type BookingActor, requestCancellationByBuyerUseCase } from '../../../domain/bookings';
+import { queuePurchaseCanceledEmail } from '../emails/queuePurchaseEmail';
 import { releaseServiceProofHold } from './releaseServiceProofHold';
 import { sendBookingRefund } from './sendBookingRefund';
 
@@ -15,6 +16,7 @@ export async function cancelBookingByBuyerApplicationUseCase(
   await sendBookingRefund(result.booking, result.refundAmountMinor, `refund_booking_${bookingId}`);
   // Cancelada, não há serviço a provar: a parte que fica com o proprietário pela política segue (D20).
   await releaseServiceProofHold(bookingId);
+  await queuePurchaseCanceledEmail({ type: 'booking', id: bookingId }, result.booking.buyerId);
   return {
     status: result.booking.status,
     refundPercent: result.refundPercent,

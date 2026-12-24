@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as schemas from './ticketingSchema';
+import { createTicketOrderSchema as schema } from './ticketOrderPaymentSchemas';
 
 const VALID = {
   occurrenceId: 'occ_1',
@@ -7,9 +7,8 @@ const VALID = {
   buyer: { name: 'Ana Souza' },
   idempotencyKey: 'chave-1',
   acceptedTermsVersion: 'v1',
+  locale: 'fr',
 };
-
-const schema = schemas.createTicketOrderSchema;
 
 describe('compra de ingressos sem e-mail (D54, B131)', () => {
   it('aceita só o nome do comprador e dos titulares', () => {
@@ -28,6 +27,7 @@ describe('compra de ingressos sem e-mail (D54, B131)', () => {
     ],
     ['número escolhido pelo cliente', { code: 'UG-7K4M-9XWR' }],
     ['nome vazio', { buyer: { name: '  ' } }],
+    ['idioma fora da lista', { locale: 'es' }],
   ])('recusa %s', (_, change) => {
     expect(schema.safeParse({ ...VALID, ...change }).success).toBe(false);
   });

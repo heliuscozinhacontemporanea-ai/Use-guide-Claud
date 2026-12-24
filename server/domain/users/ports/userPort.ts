@@ -25,6 +25,8 @@ export interface UserPort {
   uploadUserPhoto(uid: string, image: Buffer, contentType: string): Promise<string>;
   upgradeRoleToPartner(uid: string): Promise<void>;
   deleteUserAccount(uid: string): Promise<void>;
+  /** E-mail confirmado de uma conta ativa; `null` nos outros casos. */
+  getVerifiedEmail(uid: string): Promise<string | null>;
   getUsersCount(): Promise<number>;
   /** IDs de contas em ordem, para avisos a todos (ex.: termos mudaram). */
   listUserIdsPage(

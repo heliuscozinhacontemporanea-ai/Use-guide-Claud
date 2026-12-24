@@ -49,12 +49,6 @@ router.post(
   rateLimitByUser('ticket-quote', 30, TEN_MINUTES),
   TicketOrderController.quoteOrder
 );
-router.post(
-  '/orders',
-  verifyAuthToken,
-  rateLimitByUser('ticket-order', 30, TEN_MINUTES),
-  TicketOrderController.createOrder
-);
 router.get('/orders', verifyAuthToken, TicketOrderController.listUserOrders);
 router.get('/orders/:id', verifyAuthToken, TicketOrderController.getOrder);
 

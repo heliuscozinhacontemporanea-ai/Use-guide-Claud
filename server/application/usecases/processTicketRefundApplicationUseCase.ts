@@ -4,6 +4,7 @@ import {
   type Refund,
   requestTicketRefundUseCase,
 } from '../../domain/ticketing';
+import { queuePurchaseCanceledEmail } from './emails/queuePurchaseEmail';
 import { OrchestrationActor } from './orchestrationActor';
 import { applyTicketRefundToPayoutApplicationUseCase } from './payouts/applyTicketRefundToPayoutApplicationUseCase';
 import {
@@ -41,6 +42,12 @@ export async function processTicketRefundApplicationUseCase(
     return { refund, isReplay: true };
   }
 
+  const announceCancellation = () =>
+    queuePurchaseCanceledEmail({ type: 'ticket_order', id: order.id }, order.buyerId, {
+      refundId: refund.id,
+      dateCanceled: params.isEventCanceledByOrganizer === true,
+    });
+
   const paymentIntentId = order.paymentIntentId || order.paymentId;
   if (!paymentIntentId || paymentIntentId === 'free_order') {
     const updated = await finalizeTicketRefundStatusUseCase(
@@ -48,6 +55,7 @@ export async function processTicketRefundApplicationUseCase(
       'approved',
       'free_order_refund'
     );
+    await announceCancellation();
     return { refund: updated, isReplay };
   }
 
@@ -75,6 +83,7 @@ export async function processTicketRefundApplicationUseCase(
     });
     const failed = await finalizeTicketRefundStatusUseCase(refund.id, 'failed');
     await recoverTicketRefundApplicationUseCase(failed, REFUND_NOT_CREATED);
+    await announceCancellation();
     return { refund: failed, isReplay };
   }
 
@@ -87,5 +96,6 @@ export async function processTicketRefundApplicationUseCase(
   );
   // Concluído na hora (cartão, em geral): desconta já; senão o webhook desconta ao concluir.
   await applyTicketRefundToPayoutApplicationUseCase(finalized);
+  await announceCancellation();
   return { refund: finalized, isReplay };
 }

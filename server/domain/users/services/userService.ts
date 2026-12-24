@@ -1,4 +1,5 @@
 import { USE_TERMS_VERSION } from '../../../shared/kernel/legalTerms';
+import type { Locale } from '../../../shared/kernel/locale';
 import { prepareImageForStorageUseCase } from '../../media';
 import { UserProfileDto } from '../dtos/userDto';
 import type { ExactUserQuery, UserPort } from '../ports/userPort';
@@ -27,6 +28,15 @@ export class UserService {
   /** Busca do console: só contato ou nome completos, nunca parte deles. */
   findUidsByExact(query: ExactUserQuery, limit: number): Promise<string[]> {
     return this.userPort.findUidsByExact(query, limit);
+  }
+
+  async getEmailRecipient(
+    uid: string
+  ): Promise<{ email: string; preferredLocale: Locale | null } | null> {
+    const email = await this.userPort.getVerifiedEmail(uid);
+    if (!email) return null;
+    const profile = await this.userPort.getUserProfile(uid);
+    return { email, preferredLocale: profile?.preferredLocale ?? null };
   }
 
   async updateProfile(uid: string, input: UpdateUserProfileInput): Promise<UserProfileDto> {

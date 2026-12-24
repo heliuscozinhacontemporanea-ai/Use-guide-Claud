@@ -193,6 +193,8 @@ export interface DisputeDesk {
   /** Parte do parceiro nesta venda, e se já foi repassada. */
   seller: { amountMinor: number; paidOut: boolean } | null;
   terms: { version: string; acceptedAt: string } | null;
+  /** Quando saiu o e-mail com os dados da compra. */
+  purchaseEmailSentAt: string | null;
   partnerNotifiedAt: string;
   partnerRepliedAt: string | null;
   /** Até quanto esta pessoa decide que o Use Guide cobre; `null` é sem teto, 0 é não decide. */

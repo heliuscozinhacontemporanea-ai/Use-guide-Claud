@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../domain/events', () => ({ getEventListingByIdUseCase: vi.fn() }));
 vi.mock('../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
+  enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
+  purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
 }));
 vi.mock('./activatePaidPlanApplicationUseCase', () => ({
   activatePaidPlanApplicationUseCase: vi.fn(),
@@ -53,7 +55,7 @@ vi.mock('../../domain/ticketing', async () => ({
   restoreDisputedTicketOrderUseCase: vi.fn(),
 }));
 
-import { createNotificationUseCase } from '../../domain/notifications';
+import { createNotificationUseCase, enqueuePurchaseEmailUseCase } from '../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
   completeSaleClaimRefundUseCase,
@@ -393,6 +395,25 @@ describe('ticketingPaymentOrchestrationUseCases — pagamento que falha ou atras
       ['purchase_ticket_paid', 'b1', 'purchase_ticket_paid_ord_1'],
       ['sale_ticket', 'p1', 'sale_ticket_ord_1'],
     ]);
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'purchase_confirmed',
+        recipientUid: 'b1',
+        purchase: { type: 'ticket_order', id: 'ord_1' },
+      })
+    );
+  });
+
+  it('comprovante que não entra na fila faz o Stripe reenviar o aviso', async () => {
+    vi.mocked(confirmTicketOrderPaymentUseCase).mockResolvedValue({
+      order: { id: 'ord_1', buyerId: 'b1', totalMinor: 11000 } as TicketOrder,
+      tickets: [],
+      alreadyPaid: true,
+    });
+    vi.mocked(enqueuePurchaseEmailUseCase).mockRejectedValueOnce(new Error('fora do ar'));
+    await expect(
+      reconcileStripeWebhookEventApplicationUseCase(intentEvent('payment_intent.succeeded'))
+    ).rejects.toThrow('fora do ar');
   });
 
   it('pagamento depois do prazo e sem lugar: devolve tudo, marca a devolução e avisa', async () => {

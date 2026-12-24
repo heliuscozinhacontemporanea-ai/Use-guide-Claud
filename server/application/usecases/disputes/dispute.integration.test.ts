@@ -144,6 +144,7 @@ vi.mock('../../../domain/notifications', () => ({
     if (world.notices.some((sent) => sent.dedupeKey === notice.dedupeKey)) return;
     world.notices.push(notice);
   },
+  getPurchaseEmailSentAtUseCase: async () => '2026-11-20T17:04:00.000Z',
 }));
 
 import { getPartnerRepliedAtUseCase, writeCaseMessageUseCase } from '../../../domain/casework';
@@ -343,6 +344,8 @@ describe('contestação no cartão, do aviso do Stripe ao fim (D56)', () => {
     await sendDisputeDefenseApplicationUseCase(analyst, id, 'O grupo entrou junto.');
     expect(world.defenses).toHaveLength(1);
     const text = JSON.stringify(world.defenses[0]);
+    expect(text).toContain('foram enviados por e-mail em 20 de novembro de 2026');
+    expect(text).toContain('were emailed on November 20, 2026');
     expect(text).toContain('Uso registrado no local em 28 de novembro de 2026');
     expect(text).toContain('November 28, 2026');
     expect(text).toContain('O grupo entrou junto.');

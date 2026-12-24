@@ -1,6 +1,7 @@
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { isCancellationPolicyAllowed } from '../../../shared/kernel/cancellationPolicy';
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
 import type {
   EventCheckIn,
   EventWaitlistEntry,
@@ -158,6 +159,7 @@ export class TicketOrderPersistenceMapper {
         : undefined,
       salesPolicySnapshot: normalizeSalesPolicySnapshot(rawPolicy),
       ...toTermsAcceptance(raw.termsAcceptance),
+      locale: SUPPORTED_LOCALES.find((locale) => locale === raw.locale) ?? DEFAULT_LOCALE,
       idempotencyKey: String(raw.idempotencyKey || ''),
       expiresAt: typeof raw.expiresAt === 'string' ? raw.expiresAt : undefined,
       createdAt: toIso(raw.createdAt, now),

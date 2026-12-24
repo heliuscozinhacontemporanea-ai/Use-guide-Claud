@@ -563,6 +563,7 @@ export const consoleCaseworkPtBR = {
     scheduled: 'Data marcada: {{date}}',
     terms: 'Termos e cancelamento aceitos',
     termsLine: 'Versão de {{version}} · {{when}}',
+    emailSent: 'E-mail da compra enviado',
     partnerReplied: 'O parceiro respondeu',
     partnerNever: 'O parceiro não respondeu',
     partnerSilent: 'Nada do parceiro ainda',

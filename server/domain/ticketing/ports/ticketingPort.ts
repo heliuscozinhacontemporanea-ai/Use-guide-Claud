@@ -1,4 +1,5 @@
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
+import type { Locale } from '../../../shared/kernel/locale';
 import type {
   TicketTransferLink,
   EventCheckIn,
@@ -47,6 +48,7 @@ export interface ReserveOrderTransactionInput {
   };
   salesPolicySnapshot: TicketOrderSalesPolicySnapshot;
   termsAcceptance: TermsAcceptance;
+  locale: Locale;
   expiresAt: string;
   items: Array<{
     ticketTypeId: string;

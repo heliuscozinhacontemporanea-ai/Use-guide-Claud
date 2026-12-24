@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../shared/constants/legalTerms';
 import { usePromoCode } from '../../../shared/hooks/usePromoCode';
+import { DEFAULT_LOCALE, normalizeLocale } from '../../../shared/i18n/locale';
 import { createPurchaseAttempt, releaseLeftBehind } from '../../../shared/utils/purchaseAttempt';
 import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { openEmailVerificationPromptUseCase, useAuthContext } from '../../auth';
@@ -97,7 +98,8 @@ export function useTicketCheckout({
     };
     const idempotencyKey = attempt.keyFor(choice);
     await releaseLeftBehind(attempt, idempotencyKey, expireTicketOrderUseCase);
-    const result = await createTicketOrderUseCase({ ...choice, idempotencyKey });
+    const locale = normalizeLocale(i18n.language) ?? DEFAULT_LOCALE;
+    const result = await createTicketOrderUseCase({ ...choice, locale, idempotencyKey });
     attempt.opened(idempotencyKey, result.order.id);
     return result;
   };

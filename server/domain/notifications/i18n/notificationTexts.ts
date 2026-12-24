@@ -106,6 +106,17 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     bodyGeneric:
       'Um evento seu passou para {{date}}. Seu ingresso vale na nova data. Se não puder ir, peça o reembolso em até 7 dias.',
   },
+  booking_canceled: {
+    title: 'Reserva cancelada',
+    body: 'O parceiro cancelou {{offer}}. {{amount}} voltam para você.',
+    bodyGeneric: 'O parceiro cancelou uma reserva sua. {{amount}} voltam para você.',
+  },
+  booking_rescheduled: {
+    title: 'Reserva com nova data',
+    body: '{{offer}} passou para {{date}}. Sua reserva vale na nova data. Se não puder ir, cancele em até 7 dias e receba tudo de volta.',
+    bodyGeneric:
+      'Uma reserva sua passou para {{date}}. Ela vale na nova data. Se não puder ir, cancele em até 7 dias e receba tudo de volta.',
+  },
   booking_provider_arrived: {
     title: '{{business}} chegou',
     titleGeneric: 'Seu guia chegou',
@@ -470,6 +481,17 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     bodyGeneric:
       'One of your events moved to {{date}}. Your ticket is valid on the new date. If you can’t go, ask for a refund within 7 days.',
   },
+  booking_canceled: {
+    title: 'Booking canceled',
+    body: 'The partner canceled {{offer}}. {{amount}} is going back to you.',
+    bodyGeneric: 'The partner canceled one of your bookings. {{amount}} is going back to you.',
+  },
+  booking_rescheduled: {
+    title: 'Booking has a new date',
+    body: '{{offer}} moved to {{date}}. Your booking is valid on the new date. If you can’t go, cancel within 7 days and get everything back.',
+    bodyGeneric:
+      'One of your bookings moved to {{date}}. It is valid on the new date. If you can’t go, cancel within 7 days and get everything back.',
+  },
   booking_provider_arrived: {
     title: '{{business}} has arrived',
     titleGeneric: 'Your guide has arrived',
@@ -831,6 +853,17 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: '{{event}} est reporté au {{date}}. Votre billet est valable à la nouvelle date. Si vous ne pouvez pas venir, demandez le remboursement sous 7 jours.',
     bodyGeneric:
       'Un de vos événements est reporté au {{date}}. Votre billet est valable à la nouvelle date. Si vous ne pouvez pas venir, demandez le remboursement sous 7 jours.',
+  },
+  booking_canceled: {
+    title: 'Réservation annulée',
+    body: 'Le partenaire a annulé {{offer}}. {{amount}} vous sont remboursés.',
+    bodyGeneric: 'Le partenaire a annulé une de vos réservations. {{amount}} vous sont remboursés.',
+  },
+  booking_rescheduled: {
+    title: 'Nouvelle date pour la réservation',
+    body: '{{offer}} est reporté au {{date}}. Votre réservation est valable à la nouvelle date. Si vous ne pouvez pas venir, annulez sous 7 jours et le montant total vous est remboursé.',
+    bodyGeneric:
+      'Une de vos réservations est reportée au {{date}}. Elle est valable à la nouvelle date. Si vous ne pouvez pas venir, annulez sous 7 jours et le montant total vous est remboursé.',
   },
   booking_provider_arrived: {
     title: '{{business}} est arrivé',

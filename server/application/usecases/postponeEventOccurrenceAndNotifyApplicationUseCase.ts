@@ -11,6 +11,7 @@ import {
   moveOrderToOccurrenceUseCase,
   type TicketingActorContext,
 } from '../../domain/ticketing';
+import { queuePurchaseRescheduledEmail } from './emails/queuePurchaseEmail';
 
 /**
  * Reagendamento (D16, 4A): os ingressos valem na nova data, o repasse acompanha a nova data e o
@@ -68,6 +69,11 @@ export async function postponeEventOccurrenceAndNotifyApplicationUseCase(
       link: { screen: 'tickets' },
       dedupeKey: `event_postponed_${postponedOccurrence.id}_${order.id}`,
     }).catch(() => {});
+    await queuePurchaseRescheduledEmail(
+      { type: 'ticket_order', id: order.id },
+      order.buyerId,
+      newOccurrence.startsAt
+    );
   }
 
   return { postponedOccurrence, newOccurrence, movedOrdersCount, movedTicketsCount };

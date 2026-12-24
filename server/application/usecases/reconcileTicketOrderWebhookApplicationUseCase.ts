@@ -11,6 +11,7 @@ import {
   markTicketOrderPaymentFailedUseCase,
   TicketingDomainError,
 } from '../../domain/ticketing';
+import { queuePurchaseConfirmedEmail } from './emails/queuePurchaseEmail';
 import { recordPaidSalePayoutApplicationUseCase } from './payouts/recordPaidSalePayoutApplicationUseCase';
 import {
   REFUND_WEBHOOK_EVENTS,
@@ -92,6 +93,7 @@ async function handlePaymentSucceeded(
     title: order.eventSnapshot?.title,
   });
 
+  await queuePurchaseConfirmedEmail({ type: 'ticket_order', id: order.id }, order.buyerId);
   // O app pode ter confirmado o pedido antes do webhook; `dedupeKey` garante um aviso só.
   await createNotificationUseCase({
     recipientUid: order.buyerId,
