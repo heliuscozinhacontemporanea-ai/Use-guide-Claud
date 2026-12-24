@@ -319,6 +319,30 @@ export class BookingService {
     });
   }
 
+  /**
+   * Contestação ganha: a reserva volta ao que era (B136). `slotCanceled` avisa que o horário dela foi
+   * cancelado enquanto o banco decidia, e aí o dinheiro volta ao comprador.
+   */
+  async restoreDisputedBooking(
+    bookingId: string
+  ): Promise<{ booking: Booking; slotCanceled: boolean }> {
+    const current = await this.port.getBooking(bookingId);
+    if (!current) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
+    const booking =
+      current.status === 'disputed'
+        ? await this.port.setBookingStatus({
+            bookingId,
+            to: current.disputedFrom ?? 'confirmed',
+            actorUid: 'system:webhook',
+            reason: 'dispute_won',
+          })
+        : current;
+    // Cancelada por isso numa tentativa anterior: o reembolso que falhou precisa ser repetido.
+    if (booking.cancellation?.reason === 'slot_canceled') return { booking, slotCanceled: true };
+    const slot = booking.status === 'confirmed' ? await this.port.getSlot(booking.slotId) : null;
+    return { booking, slotCanceled: slot?.status === 'canceled' };
+  }
+
   async markBookingNoShow(actor: BookingActor, bookingId: string): Promise<Booking> {
     const booking = await this.port.getBooking(bookingId);
     if (!booking || (!actor.admin && booking.sellerPartnerId !== actor.uid)) {

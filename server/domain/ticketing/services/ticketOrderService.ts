@@ -291,6 +291,16 @@ export class TicketOrderService {
     return this.port.transitionOrderStatus(orderId, status);
   }
 
+  /** Contestação aberta: trava o pedido e os ingressos. Pedido que não está pago fica como está. */
+  markOrderDisputed(orderId: string): Promise<TicketOrder> {
+    return this.port.markOrderDisputed(orderId);
+  }
+
+  /** Contestação ganha: a compra volta a valer (B136). Repetir não muda nada. */
+  restoreDisputedOrder(orderId: string): Promise<TicketOrder> {
+    return this.port.restoreDisputedOrder(orderId);
+  }
+
   async expireTicketOrder(
     orderId: string,
     actor?: TicketingActorContext

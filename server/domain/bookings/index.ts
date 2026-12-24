@@ -98,6 +98,7 @@ export { markBookingNoShowUseCase } from './usecases/markBookingNoShowUseCase';
 export { markBookingPaymentFailedUseCase } from './usecases/markBookingPaymentFailedUseCase';
 export { registerBookingPaymentUseCase } from './usecases/registerBookingPaymentUseCase';
 export { markBookingRefundedUseCase } from './usecases/markBookingRefundedUseCase';
+export { restoreDisputedBookingUseCase } from './usecases/restoreDisputedBookingUseCase';
 export { openBookingContactUseCase } from './usecases/openBookingContactUseCase';
 export { openFleetDaysUseCase } from './usecases/openFleetDaysUseCase';
 export { recordProviderAbsenceUseCase } from './usecases/recordProviderAbsenceUseCase';

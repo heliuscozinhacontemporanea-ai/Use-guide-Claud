@@ -116,6 +116,50 @@ const INPUT: CreatePendingBookingInput = {
   contactPhone: '+5588998123456',
 };
 
+describe('contestação no banco (B136)', () => {
+  const disputed = async (before: 'confirmed' | 'completed' | 'no_show' = 'confirmed') => {
+    const app = setup();
+    const { id } = await app.service.createPendingBooking(BUYER, INPUT, FEES);
+    await app.pay(id);
+    if (before !== 'confirmed') {
+      await app.port.setBookingStatus({ bookingId: id, to: before, actorUid: 'x', reason: 'x' });
+    }
+    await app.service.markBookingDisputed(id);
+    return { ...app, id };
+  };
+
+  it.each(['confirmed', 'completed', 'no_show'] as const)('ganha: volta a %s', async (before) => {
+    const { service, port, id } = await disputed(before);
+    expect(port.bookings.get(id)?.status).toBe('disputed');
+    // O aviso repetido não apaga a situação de antes.
+    await service.markBookingDisputed(id);
+    const { booking, slotCanceled } = await service.restoreDisputedBooking(id);
+    expect(booking.status).toBe(before);
+    expect(booking.disputedFrom).toBeUndefined();
+    expect(slotCanceled).toBe(false);
+  });
+
+  it('horário cancelado durante a contestação: avisa, e continua avisando até o reembolso sair', async () => {
+    const { service, port, id } = await disputed();
+    await port.setSlotStatus('slot-1', 'canceled');
+    expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceled: true });
+    await service.cancelBookingForCanceledSlot(id, 'system:webhook');
+    expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceled: true });
+    expect(port.bookings.get(id)?.cancellation?.refundAmountMinor).toBe(20000);
+  });
+
+  it('horário remarcado: a contestada vai junto para a nova data; a já concluída não', async () => {
+    const startsAt = '2026-11-12T11:00:00.000Z';
+    const move = { slotId: 'slot-1', startsAt, actorUid: 'partner-1', reason: 'chuva' };
+    const active = await disputed();
+    await active.port.rescheduleSlot(move);
+    const { booking } = await active.service.restoreDisputedBooking(active.id);
+    expect(booking.offerSnapshot.startsAt).toBe(startsAt);
+    const done = await disputed('completed');
+    expect(await done.port.rescheduleSlot(move)).toEqual([]);
+  });
+});
+
 describe('BookingService', () => {
   it('cupom (B1c): desconto no preço e na taxa, uso guardado uma vez e devolvido quando expira', async () => {
     const { service, port, setNow } = setup();

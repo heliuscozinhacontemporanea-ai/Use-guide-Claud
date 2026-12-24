@@ -33,6 +33,8 @@ export const ticketErrorsPtBR = {
   TICKET_WRONG_DATE: 'Este ingresso é de outra data do evento.',
   TICKET_ALREADY_CHECKED_IN: 'Este ingresso já entrou.',
   TICKET_NOT_VALID: 'Este ingresso não vale mais: foi cancelado, reembolsado ou transferido.',
+  TICKET_DISPUTED:
+    'A compra deste ingresso foi contestada no banco. A entrada fica suspensa até a decisão.',
   QR_INVALID: 'QR Code inválido ou vencido. Peça para a pessoa abrir o ingresso de novo no app.',
   QR_REPLACED: 'Este QR Code foi substituído. Peça o QR Code atual do ingresso.',
   CHECK_IN_CODE_WRONG: 'Código incorreto. Confira e digite de novo.',

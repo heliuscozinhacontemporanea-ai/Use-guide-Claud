@@ -1,5 +1,4 @@
 import {
-  closePayoutDisputeUseCase,
   markAccountDebtPaidUseCase,
   settleSaleClaimRefundUseCase,
   syncPaymentAccountFromWebhookUseCase,
@@ -8,7 +7,7 @@ import {
 } from '../../domain/payment';
 import { activatePaidPlanApplicationUseCase } from './activatePaidPlanApplicationUseCase';
 import { reconcileBookingWebhookApplicationUseCase } from './bookings/reconcileBookingWebhookApplicationUseCase';
-import { disputeOutcomeApplicationUseCase } from './payouts/disputeOutcomeApplicationUseCase';
+import { closeDisputeApplicationUseCase } from './payouts/closeDisputeApplicationUseCase';
 import {
   openDisputeApplicationUseCase,
   reapplyOpenDisputeApplicationUseCase,
@@ -32,10 +31,7 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
   }
   if (event.type === 'charge.dispute.closed') {
     if (obj.payment_intent) {
-      await closePayoutDisputeUseCase(
-        String(obj.payment_intent),
-        await disputeOutcomeApplicationUseCase(String(obj.payment_intent), String(obj.status || ''))
-      );
+      await closeDisputeApplicationUseCase(String(obj.payment_intent), String(obj.status || ''));
     }
     return { processed: true, eventType: event.type };
   }

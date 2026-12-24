@@ -185,7 +185,7 @@ export const consoleCaseworkPtBR = {
     },
     payout_waiting: {
       title: 'Repasse de {{amount}} dentro do prazo',
-      text: 'Sai em {{date}}, 48 h depois do serviço.',
+      text: 'Sai em {{date}}, 48 h depois do serviço. No cartão, o dinheiro fica disponível 30 dias depois da compra.',
     },
     payout_claim: {
       title: 'Repasse de {{amount}} suspenso por reclamação',
@@ -478,6 +478,7 @@ export const consoleCaseworkPtBR = {
     reserved: 'reservado',
     checked_in: 'usado',
     transferred: 'transferido',
+    disputed: 'contestado',
     refund_pending: 'reembolso a caminho',
     refunded: 'reembolsado',
     canceled: 'cancelado',

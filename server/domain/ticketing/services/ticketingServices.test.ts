@@ -182,6 +182,8 @@ describe('serviços de ticketing', () => {
       listExpiredPendingOrders: vi.fn().mockResolvedValue([]),
       setOrderPaymentIntent: vi.fn().mockResolvedValue(undefined),
       transitionOrderStatus: vi.fn(),
+      markOrderDisputed: vi.fn(),
+      restoreDisputedOrder: vi.fn(),
       getTicketById: vi.fn(),
       getTicketByQrTokenHash: vi.fn(),
       listTicketsByOrderId: vi.fn().mockResolvedValue([]),

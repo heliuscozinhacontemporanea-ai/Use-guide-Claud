@@ -269,6 +269,13 @@ export class StripePaymentService {
     return this.paymentGateway.retrievePaymentIntent(paymentIntentId);
   }
 
+  /** Cobrança abandonada por quem comprava; `false` quando o dinheiro já saiu ou está em análise. */
+  async cancelPayment(paymentIntentId: string): Promise<boolean> {
+    const canceled = await this.paymentGateway.cancelPaymentIntent(paymentIntentId);
+    if (canceled) await this.updateTransactionStatus(paymentIntentId, 'canceled');
+    return canceled;
+  }
+
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent {
     return this.paymentGateway.constructWebhookEvent(payload, signature);
   }
@@ -298,6 +305,15 @@ export class StripePaymentService {
       status,
       (current) => rank >= (SETTLED_RANK[current] ?? 0),
       statusDetail
+    );
+  }
+
+  /** Única volta permitida: contestação ganha devolve o pagamento a "recebido" (B136). */
+  async reopenWonDispute(paymentIntentId: string): Promise<boolean> {
+    return this.transactionRepo.updateTransactionStatus(
+      paymentIntentId,
+      'succeeded',
+      (current) => current === 'disputed'
     );
   }
 }

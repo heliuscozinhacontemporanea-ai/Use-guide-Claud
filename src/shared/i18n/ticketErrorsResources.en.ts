@@ -31,6 +31,8 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
   TICKET_WRONG_DATE: 'This ticket is for another date of the event.',
   TICKET_ALREADY_CHECKED_IN: 'This ticket has already entered.',
   TICKET_NOT_VALID: 'This ticket is no longer valid: it was canceled, refunded or transferred.',
+  TICKET_DISPUTED:
+    'This ticket’s purchase was disputed with the bank. Entry is on hold until the decision.',
   QR_INVALID: 'Invalid or expired QR code. Ask the person to open the ticket again in the app.',
   QR_REPLACED: 'This QR code was replaced. Ask for the ticket’s current QR code.',
   CHECK_IN_CODE_WRONG: 'Incorrect code. Check it and type it again.',

@@ -106,7 +106,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
     'Vendas pausadas: um CNPJ seu tem dívida vencida. Pague em Dívidas para voltar a vender; enquanto isso, os repasses pendentes quitam a dívida.',
   statement: {
     title: 'Extrato por venda',
-    hint: 'O valor de cada venda é repassado 48 h depois do fim do serviço, se não houver reclamação.',
+    hint: 'O repasse sai 48 h depois do serviço, se não houver reclamação. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra; no Pix, 2 dias úteis. Vale a data que vier depois.',
     filterLabel: 'CNPJ',
     allAccounts: 'Todos os CNPJs',
     loading: 'Carregando extrato…',

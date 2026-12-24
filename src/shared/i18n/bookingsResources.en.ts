@@ -268,6 +268,8 @@ export const bookingsEn: BookingsTranslation = {
     INVALID_TRANSITION: 'This change is not allowed right now.',
     LATE_PAYMENT_REJECTED: 'The payment arrived after the deadline and will be refunded.',
     PAYMENT_WINDOW_CLOSED: 'The payment time ran out. Book again.',
+    PAYMENT_ALREADY_STARTED:
+      'The payment for your previous booking was already made or is being reviewed by the bank. Check Purchases before booking another one.',
     LISTING_NOT_PUBLISHED: 'Publish the listing before putting the offer on sale.',
     VEHICLES_BELOW_BOOKED: 'This day already has more vehicles booked than that.',
     DRIVER_LICENSE_REQUIRED: 'Confirm that whoever drives has a valid driver’s license.',

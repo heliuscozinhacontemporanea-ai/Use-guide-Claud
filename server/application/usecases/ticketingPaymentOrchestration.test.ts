@@ -18,6 +18,7 @@ vi.mock('../../domain/payment', () => ({
   getPaymentReferenceUseCase: vi.fn().mockResolvedValue(null),
   PaymentDomainError: class extends Error {},
   processProviderRefundUseCase: vi.fn(),
+  reopenWonDisputeUseCase: vi.fn(),
   retrievePaymentIntentUseCase: vi.fn().mockResolvedValue({ paymentMethodType: 'card' }),
   syncConnectedAccountFromWebhookUseCase: vi.fn(),
   updatePaymentTransactionStatusUseCase: vi.fn(),

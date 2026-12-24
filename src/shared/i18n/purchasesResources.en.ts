@@ -29,7 +29,7 @@ export const purchasesEn: PurchasesTranslation = {
     awaitingPayment: 'Awaiting payment · until {{time}}',
     awaitingPaymentNoTime: 'Awaiting payment',
     processing: 'Payment being confirmed',
-    disputed: 'Under review',
+    disputed: 'Disputed',
     noShow: 'No-show',
     refunded: 'Refunded',
     refundedAmount: 'Refunded {{amount}}',

@@ -233,7 +233,7 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     },
     payout_waiting: {
       title: 'O repasse sai em {{date}}',
-      text: 'São {{amount}}. O valor segue 48 h depois do fim do serviço, o prazo que o comprador tem para reclamar.',
+      text: 'São {{amount}}. O repasse sai 48 h depois do serviço, o prazo que o comprador tem para reclamar. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra.',
     },
     payout_claim: {
       title: 'Há uma reclamação em análise',

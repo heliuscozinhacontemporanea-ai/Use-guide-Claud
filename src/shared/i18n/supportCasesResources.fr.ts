@@ -138,7 +138,7 @@ export const supportCasesFr: SupportCasesTranslation = {
     },
     payout_waiting: {
       title: 'Le versement part le {{date}}',
-      text: 'Montant : {{amount}}. Il part 48 h après la fin du service, le délai dont dispose l’acheteur pour réclamer.',
+      text: 'Montant : {{amount}}. Le versement part 48 h après le service, le délai dont dispose l’acheteur pour réclamer. Pour une vente par carte, l’argent n’est disponible que 30 jours après l’achat.',
     },
     payout_claim: {
       title: 'Une réclamation est en cours d’examen',

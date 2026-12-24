@@ -7,7 +7,7 @@ export const receivablesEn: ReceivablesTranslation = {
     'Sales paused: one of your CNPJs has an overdue debt. Pay it under Debts to sell again; meanwhile, pending payouts settle the debt.',
   statement: {
     title: 'Statement by sale',
-    hint: 'Each sale is paid out 48 h after the service ends, unless there is a complaint.',
+    hint: 'The payout goes out 48 h after the service, unless there is a complaint. For card sales, the money is only available 30 days after the purchase; for Pix, 2 business days. The later date applies.',
     filterLabel: 'CNPJ',
     allAccounts: 'All CNPJs',
     loading: 'Loading statement…',

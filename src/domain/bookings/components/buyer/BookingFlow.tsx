@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
-import { createAttemptKey } from '../../../../shared/utils/attemptKey';
 import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import type { PublicOffer, PublicSlot } from '../../types/bookings';
+import { createBookingAttempt } from '../../utils/bookingAttempt';
 import { BookingCheckout } from './BookingCheckout';
 import {
   BookingContactFields,
@@ -39,7 +39,7 @@ export function BookingFlow({
 }: BookingFlowProps) {
   const { t } = useTranslation();
   const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
-  const [attempt] = useState(() => createAttemptKey());
+  const [attempt] = useState(() => createBookingAttempt());
   const [finished, setFinished] = useState(false);
   const [slot, setSlot] = useState<PublicSlot | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});

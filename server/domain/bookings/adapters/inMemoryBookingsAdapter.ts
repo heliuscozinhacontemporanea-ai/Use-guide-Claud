@@ -11,9 +11,11 @@ import {
   type BookingParticipant,
   type BookingStatus,
   canTransitionBooking,
+  followsSlotDate,
   type Page,
   type PublicBookableOffer,
   wasBookingPaid,
+  withBookingStatus,
 } from '../types/bookingTypes';
 import type { FleetDay } from '../types/fleetTypes';
 import {
@@ -133,9 +135,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     if (slot.fleetDayId) {
       const offer = this.offers.get(slot.offerId);
       const active = [...this.bookings.values()].filter(
-        (booking) =>
-          booking.slotId === slot.id &&
-          (booking.status === 'confirmed' || booking.status === 'pending_payment')
+        (booking) => booking.slotId === slot.id && followsSlotDate(booking)
       );
       const plan = rescheduleFleetHolds({
         slot,
@@ -161,7 +161,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     const moved: Booking[] = [];
     for (const booking of this.bookings.values()) {
       if (booking.slotId !== slot.id) continue;
-      if (booking.status !== 'confirmed' && booking.status !== 'pending_payment') continue;
+      if (!followsSlotDate(booking)) continue;
       const updated: Booking = {
         ...booking,
         offerSnapshot: { ...booking.offerSnapshot, startsAt: params.startsAt },
@@ -296,7 +296,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     if (!canTransitionBooking(booking.status, params.to)) {
       throw new BookingDomainError('INVALID_TRANSITION', 'Mudança não permitida.');
     }
-    const updated: Booking = { ...booking, status: params.to };
+    const updated = withBookingStatus(booking, params.to);
     this.bookings.set(booking.id, updated);
     this.audit.push({ bookingId: booking.id, reason: params.reason });
     return updated;

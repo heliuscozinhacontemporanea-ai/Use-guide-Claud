@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AttemptKey } from '../../../../shared/utils/attemptKey';
 import { ListError, ListLoading } from '../../../../ui/components/ListState';
 import type { PurchasePayingFrame } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { useBookingCheckout } from '../../hooks/useBookingCheckout';
 import type { CreateBookingPayload } from '../../types/bookings';
+import type { BookingAttempt } from '../../utils/bookingAttempt';
 import { BookingPaymentOutcome } from './BookingPaymentOutcome';
 import type { RenderPaymentElement } from './types';
 
@@ -15,7 +15,7 @@ interface BookingCheckoutProps {
   onViewMyBookings: () => void;
   onViewPurchases: () => void;
   onRestart: () => void;
-  attempt: AttemptKey;
+  attempt: BookingAttempt;
   /** Compra encerrada: some o voltar para o passo anterior. */
   onFinal: () => void;
 }

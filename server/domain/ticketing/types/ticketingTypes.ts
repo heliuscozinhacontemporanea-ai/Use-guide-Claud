@@ -92,6 +92,9 @@ export interface TicketOrderSalesPolicySnapshot {
   allowTicketTransfer: boolean;
 }
 
+/** Situações de compra paga que uma contestação pode travar. */
+export type DisputableOrderStatus = Extract<TicketOrderStatus, 'paid' | 'partially_refunded'>;
+
 export interface TicketOrder {
   id: string;
   /** Número da compra mostrado às pessoas (§9.6); o `id` nunca aparece em tela. */
@@ -136,6 +139,8 @@ export interface TicketOrder {
   expiresAt?: string;
   createdAt: string;
   paidAt?: string;
+  /** Situação antes da contestação, para voltar a ela se o banco decidir a favor (B136; Interna). */
+  disputedFrom?: DisputableOrderStatus;
   /** Aviso da nova data: até 7 dias depois, o comprador cancela com reembolso integral (D16, 4A). */
   rescheduledAt?: string;
   canceledAt?: string;
@@ -167,6 +172,8 @@ export type TicketStatus =
   | 'issued'
   | 'checked_in'
   | 'transferred'
+  /** Compra contestada no banco: não entra nem muda de dono até a decisão (§8.7). */
+  | 'disputed'
   | 'refund_pending'
   | 'refunded'
   | 'canceled'
@@ -408,7 +415,7 @@ export function canTransitionOrderStatus(from: TicketOrderStatus, to: TicketOrde
     refunded: [],
     expired: [],
     canceled: [],
-    chargeback: [],
+    chargeback: ['paid', 'partially_refunded'],
   };
   return allowed[from]?.includes(to) ?? false;
 }
@@ -417,7 +424,16 @@ export function canTransitionTicketStatus(from: TicketStatus, to: TicketStatus):
   if (from === to) return true;
   const allowed: Record<TicketStatus, TicketStatus[]> = {
     reserved: ['issued', 'canceled', 'expired', 'void'],
-    issued: ['checked_in', 'transferred', 'refund_pending', 'refunded', 'canceled', 'void'],
+    issued: [
+      'checked_in',
+      'transferred',
+      'disputed',
+      'refund_pending',
+      'refunded',
+      'canceled',
+      'void',
+    ],
+    disputed: ['issued'],
     refund_pending: ['refunded', 'issued', 'canceled'],
     checked_in: ['void'],
     transferred: ['void'],

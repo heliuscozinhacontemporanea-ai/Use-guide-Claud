@@ -55,6 +55,8 @@ export interface BookingsApiPort {
   getPaymentStatus(bookingId: string): Promise<PurchasePaymentStatus>;
   resumePayment(bookingId: string): Promise<CreateBookingResponse>;
   expireBooking(bookingId: string): Promise<void>;
+  /** Reserva ainda não paga que a pessoa trocou por outra: a vaga volta para a venda. */
+  releaseBooking(bookingId: string): Promise<void>;
   listMyBookings(cursor?: string | null): Promise<Page<BookingSummary>>;
   cancelBooking(bookingId: string): Promise<CancelBookingResponse>;
 

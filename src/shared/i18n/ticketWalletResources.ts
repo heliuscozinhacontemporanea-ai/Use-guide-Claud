@@ -4,6 +4,7 @@ type TicketStatusKey =
   | 'issued'
   | 'checked_in'
   | 'transferred'
+  | 'disputed'
   | 'refund_pending'
   | 'refunded'
   | 'canceled'
@@ -72,6 +73,7 @@ export const ticketWalletPtBR: TicketWalletTranslation = {
     issued: 'Emitido',
     checked_in: 'Utilizado',
     transferred: 'Transferido',
+    disputed: 'Em disputa',
     refund_pending: 'Reembolso em andamento',
     refunded: 'Reembolsado',
     canceled: 'Cancelado',

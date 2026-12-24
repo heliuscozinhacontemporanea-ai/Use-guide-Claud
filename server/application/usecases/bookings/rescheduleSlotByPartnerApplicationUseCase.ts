@@ -17,7 +17,8 @@ export async function rescheduleSlotByPartnerApplicationUseCase(
 ): Promise<{ rescheduledBookings: number }> {
   const moved = await rescheduleSlotByPartnerUseCase(actor, offerId, slotId, change);
   for (const booking of moved) {
-    if (booking.status !== 'confirmed') continue;
+    // A contestada também: ganha a contestação, o repasse dela já está na data nova (B136).
+    if (booking.status === 'pending_payment') continue;
     await reschedulePayoutUseCase('booking', booking.id, bookingServiceEndsAt(booking));
   }
   // TODO: avisar os compradores quando notifications aceitar destinatário usuário (débito B13).

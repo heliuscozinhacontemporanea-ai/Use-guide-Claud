@@ -24,6 +24,7 @@ export type TicketStatus =
   | 'issued'
   | 'checked_in'
   | 'transferred'
+  | 'disputed'
   | 'refund_pending'
   | 'refunded'
   | 'canceled'

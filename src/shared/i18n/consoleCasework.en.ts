@@ -181,7 +181,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     },
     payout_waiting: {
       title: 'Payout of {{amount}} on schedule',
-      text: 'Goes out on {{date}}, 48 h after the service.',
+      text: 'Goes out on {{date}}, 48 h after the service. For card sales, the money is available 30 days after the purchase.',
     },
     payout_claim: {
       title: 'Payout of {{amount}} on hold because of a complaint',
@@ -474,6 +474,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     reserved: 'reserved',
     checked_in: 'used',
     transferred: 'transferred',
+    disputed: 'disputed',
     refund_pending: 'refund on its way',
     refunded: 'refunded',
     canceled: 'canceled',

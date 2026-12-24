@@ -1,10 +1,6 @@
-import {
-  type BookingActor,
-  cancelBookingForCanceledSlotUseCase,
-  cancelSlotByPartnerUseCase,
-} from '../../../domain/bookings';
-import { processProviderRefundUseCase } from '../../../domain/payment';
+import { type BookingActor, cancelSlotByPartnerUseCase } from '../../../domain/bookings';
 import { chargeCancellationPenaltyApplicationUseCase } from '../payouts/chargeCancellationPenaltyApplicationUseCase';
+import { refundCanceledSlotBookingApplicationUseCase } from './refundCanceledSlotBookingApplicationUseCase';
 
 /**
  * Horário cancelado pelo parceiro: toda reserva paga é reembolsada por inteiro (AGENTS.md §8.7) e o CNPJ
@@ -29,23 +25,19 @@ export async function cancelSlotByPartnerApplicationUseCase(
   let refundsRequested = 0;
   let failedRefunds = 0;
   for (const booking of affected) {
-    const canceled = await cancelBookingForCanceledSlotUseCase(booking.id, actor.uid);
-    const refundAmountMinor = canceled.cancellation?.refundAmountMinor ?? 0;
-    if (refundAmountMinor <= 0 || !canceled.paymentIntentId) continue;
     try {
-      await processProviderRefundUseCase({
-        paymentIntentId: canceled.paymentIntentId,
-        amountMinor: refundAmountMinor,
-        idempotencyKey: `refund_slot_${canceled.id}`,
-        metadata: { referenceType: 'booking_refund', bookingId: canceled.id },
-      });
-      refundsRequested += 1;
+      const requested = await refundCanceledSlotBookingApplicationUseCase(booking.id, actor.uid);
+      if (requested) refundsRequested += 1;
     } catch (error) {
       failedRefunds += 1;
-      console.error('[cancelSlotByPartnerApplicationUseCase] refund failed', {
-        bookingId: canceled.id,
-        message: error instanceof Error ? error.message : 'unknown',
-      });
+      console.error(
+        { domain: 'bookings', operation: 'cancelSlotByPartner' },
+        'reembolso não pedido',
+        {
+          bookingId: booking.id,
+          message: error instanceof Error ? error.message : 'unknown',
+        }
+      );
     }
   }
   // TODO: avisar os compradores quando notifications aceitar destinatário usuário (débito B13).

@@ -86,6 +86,26 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
     };
   }
 
+  async cancelPaymentIntent(paymentIntentId: string): Promise<boolean> {
+    try {
+      await callStripe('paymentIntents.cancel', () =>
+        this.stripe.paymentIntents.cancel(
+          paymentIntentId,
+          { cancellation_reason: 'requested_by_customer' },
+          { idempotencyKey: `cancel_${paymentIntentId}` }
+        )
+      );
+      return true;
+    } catch (error: unknown) {
+      // Paga, em análise ou já cancelada antes: o Stripe recusa igual, e só a situação atual diz qual.
+      // Referência: https://docs.stripe.com/api/payment_intents/cancel
+      if ((error as { code?: unknown } | null)?.code !== 'payment_intent_unexpected_state') {
+        throw error;
+      }
+      return (await this.retrievePaymentIntent(paymentIntentId)).status === 'canceled';
+    }
+  }
+
   async refundPayment(input: RefundPaymentInput): Promise<RefundPaymentResult> {
     const refund = await callStripe('refunds.create', () =>
       this.stripe.refunds.create(

@@ -42,6 +42,13 @@ bookingsRouter.post(
   rateLimitByUser('booking-expire', 30, TEN_MINUTES),
   BookingPaymentController.expire
 );
+// Desiste da cobrança no Stripe (§7.3 item 3).
+bookingsRouter.post(
+  '/:bookingId/release',
+  verifyAuthTokenStrict,
+  rateLimitByUser('booking-release', 30, TEN_MINUTES),
+  BookingPaymentController.release
+);
 bookingsRouter.get('/:bookingId/check-in-code', verifyAuthToken, BookingsController.getCheckInCode);
 bookingsRouter.get('/:bookingId/entry-pass', verifyAuthToken, BookingsController.getEntryPass);
 bookingsRouter.get('/:bookingId/contact', verifyAuthToken, BookingsController.getContact);

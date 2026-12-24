@@ -91,7 +91,7 @@ export const purchasesPtBR: PurchasesTranslation = {
     awaitingPayment: 'Aguardando pagamento · até {{time}}',
     awaitingPaymentNoTime: 'Aguardando pagamento',
     processing: 'Pagamento em confirmação',
-    disputed: 'Em análise',
+    disputed: 'Em disputa',
     noShow: 'Não compareceu',
     refunded: 'Reembolsado',
     refundedAmount: 'Reembolsado {{amount}}',

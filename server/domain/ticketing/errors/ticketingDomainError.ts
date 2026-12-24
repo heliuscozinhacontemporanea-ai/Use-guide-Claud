@@ -38,6 +38,7 @@ export type TicketingErrorCode =
   | 'TICKET_WRONG_DATE'
   | 'TICKET_ALREADY_CHECKED_IN'
   | 'TICKET_NOT_VALID'
+  | 'TICKET_DISPUTED'
   | 'QR_INVALID'
   | 'QR_REPLACED'
   | 'CHECK_IN_CODE_WRONG'
@@ -91,6 +92,16 @@ export class TicketAlreadyCheckedInError extends TicketingDomainError {
   constructor(message = 'Este ingresso já entrou.') {
     super('TICKET_ALREADY_CHECKED_IN', message);
     this.name = 'TicketAlreadyCheckedInError';
+  }
+}
+
+/** Compra contestada no banco: a entrada fica travada até a decisão (AGENTS.md §8.7). */
+export class TicketDisputedError extends TicketingDomainError {
+  constructor(
+    message = 'A compra deste ingresso foi contestada no banco. A entrada fica suspensa até a decisão.'
+  ) {
+    super('TICKET_DISPUTED', message);
+    this.name = 'TicketDisputedError';
   }
 }
 

@@ -1,12 +1,12 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
-import { createAttemptKey } from '../../../../shared/utils/attemptKey';
 import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { useFirstOpenFleetDate } from '../../hooks/useFirstOpenFleetDate';
 import { usePublicFleetDay } from '../../hooks/usePublicFleetDay';
 import type { PublicOffer } from '../../types/bookings';
+import { createBookingAttempt } from '../../utils/bookingAttempt';
 import { placeDateKey } from '../../utils/dates';
 import { nextPlaceDates } from '../../utils/fleetAvailability';
 import {
@@ -59,7 +59,7 @@ export function FleetBookingFlow({
   const [stored, setSelection] = useState<FleetSelection>({ mode: firstMode });
   const [modeTouched, setModeTouched] = useState(false);
   const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
-  const [attempt] = useState(() => createAttemptKey());
+  const [attempt] = useState(() => createBookingAttempt());
   const [finished, setFinished] = useState(false);
   const [vehicles, setVehicles] = useState(1);
   const [license, setLicense] = useState(false);

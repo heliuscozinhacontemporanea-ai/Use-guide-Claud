@@ -184,7 +184,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     },
     payout_waiting: {
       title: 'Versement de {{amount}} dans les délais',
-      text: 'Part le {{date}}, 48 h après le service.',
+      text: 'Part le {{date}}, 48 h après le service. Par carte, l’argent est disponible 30 jours après l’achat.',
     },
     payout_claim: {
       title: 'Versement de {{amount}} suspendu pour réclamation',
@@ -478,6 +478,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     reserved: 'réservé',
     checked_in: 'utilisé',
     transferred: 'transféré',
+    disputed: 'contesté',
     refund_pending: 'remboursement en cours',
     refunded: 'remboursé',
     canceled: 'annulé',

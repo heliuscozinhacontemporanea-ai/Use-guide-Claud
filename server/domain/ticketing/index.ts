@@ -104,6 +104,7 @@ export { listTicketTypesForManagementUseCase } from './usecases/listTicketTypesF
 export { listUserTicketOrdersUseCase } from './usecases/listUserTicketOrdersUseCase';
 export { listUserTicketsUseCase } from './usecases/listUserTicketsUseCase';
 export { markTicketOrderDisputedUseCase } from './usecases/markTicketOrderDisputedUseCase';
+export { restoreDisputedTicketOrderUseCase } from './usecases/restoreDisputedTicketOrderUseCase';
 export { markTicketOrderPaymentFailedUseCase } from './usecases/markTicketOrderPaymentFailedUseCase';
 export { registerTicketOrderPaymentUseCase } from './usecases/registerTicketOrderPaymentUseCase';
 export { moveOrderToOccurrenceUseCase } from './usecases/moveOrderToOccurrenceUseCase';

@@ -275,6 +275,8 @@ export const bookingsFr: BookingsTranslation = {
     INVALID_TRANSITION: 'Ce changement n’est pas autorisé pour le moment.',
     LATE_PAYMENT_REJECTED: 'Le paiement est arrivé après le délai et sera remboursé.',
     PAYMENT_WINDOW_CLOSED: 'Le délai de paiement est écoulé. Réservez à nouveau.',
+    PAYMENT_ALREADY_STARTED:
+      'Le paiement de la réservation précédente a déjà été effectué ou est en cours d’analyse par la banque. Vérifiez vos Achats avant d’en réserver une autre.',
     LISTING_NOT_PUBLISHED: 'Publiez l’annonce avant de mettre l’offre en vente.',
     VEHICLES_BELOW_BOOKED: 'Ce jour compte déjà plus de véhicules réservés que ce nombre.',
     DRIVER_LICENSE_REQUIRED: 'Confirmez que la personne qui conduit a un permis valide.',

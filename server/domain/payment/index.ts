@@ -54,6 +54,7 @@ export { schedulePlanSubscriptionChangeUseCase } from './usecases/billing/schedu
 export { setPlanSubscriptionCancelAtPeriodEndUseCase } from './usecases/billing/setPlanSubscriptionCancelAtPeriodEndUseCase';
 export { startPlanSubscriptionUseCase } from './usecases/billing/startPlanSubscriptionUseCase';
 export { syncPlanSubscriptionUseCase } from './usecases/billing/syncPlanSubscriptionUseCase';
+export { cancelPaymentIntentUseCase } from './usecases/cancelPaymentIntentUseCase';
 export { claimStripeWebhookEventUseCase } from './usecases/claimStripeWebhookEventUseCase';
 export { closePayoutDisputeUseCase } from './usecases/closePayoutDisputeUseCase';
 export { completeStripeWebhookEventUseCase } from './usecases/completeStripeWebhookEventUseCase';
@@ -89,6 +90,7 @@ export { recordSalePayoutUseCase } from './usecases/recordSalePayoutUseCase';
 export { releaseDuePayoutsUseCase } from './usecases/releaseDuePayoutsUseCase';
 export { releasePayoutHoldUseCase } from './usecases/releasePayoutHoldUseCase';
 export { releaseStripeWebhookEventUseCase } from './usecases/releaseStripeWebhookEventUseCase';
+export { reopenWonDisputeUseCase } from './usecases/reopenWonDisputeUseCase';
 export { reschedulePayoutUseCase } from './usecases/reschedulePayoutUseCase';
 export { retrievePaymentIntentUseCase } from './usecases/retrievePaymentIntentUseCase';
 export { settleSaleClaimRefundUseCase } from './usecases/settleSaleClaimRefundUseCase';

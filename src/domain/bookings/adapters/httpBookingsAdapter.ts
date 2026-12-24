@@ -183,6 +183,10 @@ export class HttpBookingsAdapter implements BookingsApiPort {
     await call(`${bookingPath(bookingId)}/expire`, json('POST', {}));
   }
 
+  async releaseBooking(bookingId: string): Promise<void> {
+    await call(`${bookingPath(bookingId)}/release`, json('POST', {}));
+  }
+
   async listMyBookings(cursor?: string | null): Promise<Page<BookingSummary>> {
     const query = new URLSearchParams({ limit: '20', ...(cursor ? { cursor } : {}) });
     return call(`/api/bookings/me?${query}`);

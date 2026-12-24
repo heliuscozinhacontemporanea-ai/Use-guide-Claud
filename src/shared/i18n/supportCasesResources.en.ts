@@ -137,7 +137,7 @@ export const supportCasesEn: SupportCasesTranslation = {
     },
     payout_waiting: {
       title: 'The payout goes out on {{date}}',
-      text: 'It is {{amount}}. It goes out 48 h after the service ends, the time the buyer has to complain.',
+      text: 'It is {{amount}}. The payout goes out 48 h after the service, the time the buyer has to complain. For card sales, the money is only available 30 days after the purchase.',
     },
     payout_claim: {
       title: 'A complaint is under review',

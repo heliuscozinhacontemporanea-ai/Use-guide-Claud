@@ -85,5 +85,7 @@ export interface PaymentGatewayPort {
     /** A última tentativa foi recusada e o pagamento espera outra. */
     declined: boolean;
   }>;
+  /** Desiste da cobrança. Devolve `false` quando ela já foi paga ou está em análise no banco. */
+  cancelPaymentIntent(paymentIntentId: string): Promise<boolean>;
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent;
 }

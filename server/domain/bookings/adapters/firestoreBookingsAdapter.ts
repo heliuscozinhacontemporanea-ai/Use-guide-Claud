@@ -15,6 +15,7 @@ import {
   canTransitionBooking,
   type Page,
   type PublicBookableOffer,
+  withBookingStatus,
 } from '../types/bookingTypes';
 import {
   AUDIT,
@@ -166,7 +167,7 @@ export class FirestoreBookingsAdapter implements BookingsPort {
       if (!canTransitionBooking(booking.status, params.to)) {
         throw new BookingDomainError('INVALID_TRANSITION', 'Mudança de status não permitida.');
       }
-      const updated: Booking = { ...booking, status: params.to, updatedAt: nowIso() };
+      const updated = { ...withBookingStatus(booking, params.to), updatedAt: nowIso() };
       tx.set(
         adminDb.collection(BOOKINGS).doc(booking.id),
         BookingPersistenceMapper.toPersistence(updated)

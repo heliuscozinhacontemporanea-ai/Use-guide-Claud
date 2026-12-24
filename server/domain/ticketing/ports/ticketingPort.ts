@@ -138,6 +138,10 @@ export interface TicketingPort {
   listExpiredPendingOrders(nowIso: string): Promise<TicketOrder[]>;
   /** Muda o status numa transação; mudança não permitida (ex.: recusa depois de pago) devolve o atual. */
   transitionOrderStatus(orderId: string, status: TicketOrderStatus): Promise<TicketOrder>;
+  /** Contestação aberta: trava o pedido e os ingressos ainda não usados na mesma transação. */
+  markOrderDisputed(orderId: string): Promise<TicketOrder>;
+  /** Contestação ganha: pedido e ingressos voltam ao que eram. Pedido sem contestação volta como está. */
+  restoreDisputedOrder(orderId: string): Promise<TicketOrder>;
 
   getTicketById(ticketId: string): Promise<Ticket | null>;
   getTicketByQrTokenHash(qrTokenHash: string): Promise<Ticket | null>;

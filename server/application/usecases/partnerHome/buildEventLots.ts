@@ -21,7 +21,7 @@ export interface EventLotView {
 }
 
 // Ingresso que conta como vendido; o "transferred" vira outro ingresso e contaria duas vezes.
-const SOLD = new Set<Ticket['status']>(['issued', 'checked_in', 'refund_pending']);
+const SOLD = new Set<Ticket['status']>(['issued', 'checked_in', 'disputed', 'refund_pending']);
 const HIDDEN = new Set<TicketType['status']>(['draft', 'archived']);
 
 function statusOf(type: TicketType, sold: number, nowIso: string): EventLotStatus {

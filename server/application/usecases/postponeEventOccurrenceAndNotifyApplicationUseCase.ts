@@ -50,7 +50,9 @@ export async function postponeEventOccurrenceAndNotifyApplicationUseCase(
   const affectedOrders = allOrders.filter(
     (order) =>
       order.occurrenceId === newOccurrence.id &&
-      (order.status === 'paid' || order.status === 'partially_refunded')
+      (order.status === 'paid' ||
+        order.status === 'partially_refunded' ||
+        order.status === 'chargeback')
   );
 
   for (const order of affectedOrders) {

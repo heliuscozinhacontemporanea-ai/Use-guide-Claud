@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const { paymentIntents } = vi.hoisted(() => ({
-  paymentIntents: { create: vi.fn(), retrieve: vi.fn() },
+  paymentIntents: { create: vi.fn(), retrieve: vi.fn(), cancel: vi.fn() },
 }));
 vi.mock('stripe', () => ({
   default: class {
@@ -77,5 +77,39 @@ describe('StripePaymentGatewayAdapter (D52)', () => {
   ])('quando %s, declined = %s', async (_name, intent, declined) => {
     const { adapter } = setup(intent);
     await expect(adapter.retrievePaymentIntent('pi_1')).resolves.toMatchObject({ declined });
+  });
+
+  describe('desistir da cobrança (B137)', () => {
+    const refused = Object.assign(new Error('x'), {
+      type: 'StripeInvalidRequestError',
+      code: 'payment_intent_unexpected_state',
+    });
+
+    it('cancela uma vez só, com a chave da cobrança', async () => {
+      const { adapter } = setup();
+      paymentIntents.cancel.mockReset().mockResolvedValue({ id: 'pi_1', status: 'canceled' });
+      await expect(adapter.cancelPaymentIntent('pi_1')).resolves.toBe(true);
+      expect(paymentIntents.cancel).toHaveBeenCalledWith(
+        'pi_1',
+        { cancellation_reason: 'requested_by_customer' },
+        { idempotencyKey: 'cancel_pi_1' }
+      );
+    });
+
+    it.each([
+      ['succeeded', false],
+      ['processing', false],
+      ['canceled', true],
+    ])('o Stripe recusa e a situação é %s: devolve %s', async (status, expected) => {
+      const { adapter } = setup({ status });
+      paymentIntents.cancel.mockReset().mockRejectedValue(refused);
+      await expect(adapter.cancelPaymentIntent('pi_1')).resolves.toBe(expected);
+    });
+
+    it('outra falha não passa por cobrança cancelada', async () => {
+      const { adapter } = setup();
+      paymentIntents.cancel.mockReset().mockRejectedValue(new Error('x'));
+      await expect(adapter.cancelPaymentIntent('pi_1')).rejects.toThrow('x');
+    });
   });
 });

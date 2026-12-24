@@ -1,6 +1,6 @@
 import { createEventAuditLogUseCase, getEventOccurrenceByIdUseCase } from '../../events';
 import { createNotificationUseCase } from '../../notifications';
-import { TicketingDomainError } from '../errors/ticketingDomainError';
+import { TicketDisputedError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import type { TicketQrTokenPort } from '../ports/ticketQrTokenPort';
 import { type EventCheckIn, type Ticket } from '../types/ticketingTypes';
@@ -59,6 +59,7 @@ export class CheckInService {
         'Apenas o titular pode acessar o QR Code deste ingresso.'
       );
     }
+    if (ticket.status === 'disputed') throw new TicketDisputedError();
     if (ticket.status !== 'issued') {
       throw new TicketingDomainError(
         'TICKET_QR_UNAVAILABLE',

@@ -5,7 +5,11 @@ import {
   OfflineCheckInSessionPersistenceMapper,
   TicketPersistenceMapper,
 } from '../dtos/ticketingPersistenceMappers';
-import { TicketAlreadyCheckedInError, TicketingDomainError } from '../errors/ticketingDomainError';
+import {
+  TicketAlreadyCheckedInError,
+  TicketDisputedError,
+  TicketingDomainError,
+} from '../errors/ticketingDomainError';
 import type {
   EventCheckIn,
   OfflineCheckInEvent,
@@ -49,6 +53,10 @@ export class FirestoreCheckInStore {
 
       if (ticket.status === 'checked_in') {
         throw new TicketAlreadyCheckedInError();
+      }
+
+      if (ticket.status === 'disputed') {
+        throw new TicketDisputedError();
       }
 
       if (ticket.status !== 'issued') {

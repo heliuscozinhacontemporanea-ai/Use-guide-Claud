@@ -249,6 +249,7 @@ export interface BookingsTranslation {
     INVALID_TRANSITION: string;
     LATE_PAYMENT_REJECTED: string;
     PAYMENT_WINDOW_CLOSED: string;
+    PAYMENT_ALREADY_STARTED: string;
     LISTING_NOT_PUBLISHED: string;
     VEHICLES_BELOW_BOOKED: string;
     DRIVER_LICENSE_REQUIRED: string;
@@ -549,6 +550,8 @@ export const bookingsPtBR: BookingsTranslation = {
     INVALID_TRANSITION: 'Esta mudança não é permitida agora.',
     LATE_PAYMENT_REJECTED: 'O pagamento chegou depois do prazo e será devolvido.',
     PAYMENT_WINDOW_CLOSED: 'O tempo para pagar acabou. Reserve de novo.',
+    PAYMENT_ALREADY_STARTED:
+      'O pagamento da reserva anterior já foi feito ou está em análise no banco. Confira em Compras antes de reservar outra.',
     LISTING_NOT_PUBLISHED: 'Publique o anúncio antes de pôr a oferta à venda.',
     VEHICLES_BELOW_BOOKED: 'Este dia já tem mais veículos reservados do que esse número.',
     DRIVER_LICENSE_REQUIRED: 'Confirme que quem vai dirigir tem CNH válida.',

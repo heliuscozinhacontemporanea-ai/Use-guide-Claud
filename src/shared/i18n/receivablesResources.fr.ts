@@ -12,7 +12,7 @@ export const receivablesFr: ReceivablesTranslation = {
     'Ventes suspendues : l’un de vos CNPJ a une dette échue. Payez-la dans Dettes pour vendre à nouveau ; en attendant, les versements en attente règlent la dette.',
   statement: {
     title: 'Relevé par vente',
-    hint: 'Chaque vente est versée 48 h après la fin du service, sauf réclamation.',
+    hint: 'Le versement part 48 h après le service, sauf réclamation. Pour une vente par carte, l’argent n’est disponible que 30 jours après l’achat ; par Pix, 2 jours ouvrés. La date la plus tardive s’applique.',
     filterLabel: 'CNPJ',
     allAccounts: 'Tous les CNPJ',
     loading: 'Chargement du relevé…',
