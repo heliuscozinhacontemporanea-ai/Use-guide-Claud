@@ -100,7 +100,7 @@ Para iniciar o projeto em seu ambiente local de desenvolvimento, certifique-se d
    npm run dev:emulators   # app em http://localhost:3000 ligado aos emuladores
    npm run dev:seed        # em outro terminal: contas de teste (senha useguide-dev)
    ```
-   *Os dados e as chaves de teste ficam em `.emulator-data/` (fora do git) e voltam na próxima vez. Sem `STRIPE_SECRET_KEY` de teste no ambiente, as rotas de pagamento respondem 503.*
+   *Os dados e as chaves de teste ficam em `.emulator-data/` (fora do git) e voltam na próxima vez. Os e-mails do app (compra e código de entrada) não são enviados: viram arquivos em `.emulator-data/emails/`. Sem `STRIPE_SECRET_KEY` de teste no ambiente, as rotas de pagamento respondem 503.*
 
 ---
 

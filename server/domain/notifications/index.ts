@@ -26,6 +26,7 @@ export { enqueuePurchaseEmailUseCase } from './usecases/enqueuePurchaseEmailUseC
 export { getNotificationCampaignUseCase } from './usecases/getNotificationCampaignUseCase';
 export { getNotificationPreferencesUseCase } from './usecases/getNotificationPreferencesUseCase';
 export { getPurchaseEmailSentAtUseCase } from './usecases/getPurchaseEmailSentAtUseCase';
+export { EmailRejectedError } from './errors/emailErrors';
 export { isEmailConfiguredUseCase } from './usecases/isEmailConfiguredUseCase';
 export { markAllNotificationsAsReadUseCase } from './usecases/markAllNotificationsAsReadUseCase';
 export { markNotificationAsReadUseCase } from './usecases/markNotificationAsReadUseCase';

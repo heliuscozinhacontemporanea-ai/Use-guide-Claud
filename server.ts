@@ -85,6 +85,7 @@ import {
 } from './server/interfaces/http/saleClaims/saleClaimRoutes';
 import { InternalTicketingController } from './server/interfaces/http/ticketing/internalTicketingController';
 import ticketOrderPaymentRouter from './server/interfaces/http/ticketing/ticketOrderPaymentRoutes';
+import { signInCodeRouter } from './server/interfaces/http/signInCodes/signInCodeRoutes';
 import { supportCaseRouter } from './server/interfaces/http/supportCases/supportCaseRoutes';
 import { ticketTransferRouter } from './server/interfaces/http/ticketTransfers/ticketTransferRoutes';
 import accountDeletionRouter from './server/interfaces/http/users/accountDeletionRoutes';
@@ -241,6 +242,7 @@ async function startServer() {
   app.use('/api/weather', climaWindRouter);
   app.use('/api/admin/notifications', adminMessageRouter);
   app.use('/api/notifications', notificationRouter);
+  app.use('/api/sign-in-codes', signInCodeRouter);
   app.use('/api/users', usernameClaimRouter);
   app.use('/api/users', accountDeletionRouter);
   app.use('/api/users', userRouter);
