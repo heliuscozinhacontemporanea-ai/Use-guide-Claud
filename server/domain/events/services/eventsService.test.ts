@@ -243,6 +243,25 @@ describe('EventsService', () => {
     expect(result.postponedOccurrence.rescheduledToOccurrenceId).toBe('occ-2');
   });
 
+  it.each([
+    [false, 'partner'],
+    [true, 'admin'],
+  ])('cancelar a data grava quem cancelou (B145): equipe=%s → %s', async (admin, canceledBy) => {
+    vi.mocked(port.getOccurrenceById).mockResolvedValue(sampleOccurrence);
+    vi.mocked(port.getListingById).mockResolvedValue(sampleListing);
+    vi.mocked(port.updateOccurrence).mockResolvedValue({ ...sampleOccurrence, status: 'canceled' });
+
+    await occurrences.cancelOccurrence(
+      { uid: admin ? 'admin-1' : 'partner-1', admin },
+      sampleOccurrence.id
+    );
+
+    expect(port.updateOccurrence).toHaveBeenCalledWith(
+      sampleOccurrence.id,
+      expect.objectContaining({ status: 'canceled', canceledBy })
+    );
+  });
+
   it('preserves original ownerId when Admin updates an EventListing', async () => {
     vi.mocked(port.getListingById).mockResolvedValue(sampleListing);
     vi.mocked(port.updateListing).mockResolvedValue({

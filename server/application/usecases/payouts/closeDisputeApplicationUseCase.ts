@@ -8,13 +8,15 @@ import {
 import { restoreDisputedTicketOrderUseCase, TicketingDomainError } from '../../../domain/ticketing';
 import { refundCanceledSlotBookingApplicationUseCase } from '../bookings/refundCanceledSlotBookingApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../processTicketRefundApplicationUseCase';
+import { chargeCancellationPenaltyApplicationUseCase } from './chargeCancellationPenaltyApplicationUseCase';
 import { disputeOutcomeApplicationUseCase } from './disputeOutcomeApplicationUseCase';
 
 const DISPUTE_ACTOR = { uid: 'system:webhook', admin: true };
 
 /**
  * Contestação encerrada. Ganha, a compra volta ao que era antes; se o evento ou o horário foi cancelado
- * enquanto o banco decidia, o comprador recebe tudo de volta (B136). O repasse só anda depois disso.
+ * enquanto o banco decidia, o comprador recebe tudo de volta (B136), e o proprietário que cancelou paga a
+ * multa desta venda, que ficou fora da multa do cancelamento (B145). O repasse só anda depois disso.
  */
 export async function closeDisputeApplicationUseCase(
   paymentIntentId: string,
@@ -30,8 +32,15 @@ async function restorePurchase(paymentIntentId: string): Promise<void> {
   const reference = await getPaymentReferenceUseCase(paymentIntentId);
   if (reference?.referenceType === 'ticket_order') await restoreOrder(reference.referenceId);
   if (reference?.referenceType === 'booking') {
-    const { slotCanceled } = await restoreDisputedBookingUseCase(reference.referenceId);
-    if (slotCanceled) {
+    const { booking, slotCanceledBy } = await restoreDisputedBookingUseCase(reference.referenceId);
+    if (slotCanceledBy) {
+      if (slotCanceledBy === 'partner') {
+        await chargeCancellationPenaltyApplicationUseCase({
+          referenceType: 'booking_slot',
+          referenceId: `${booking.slotId}_${booking.id}`,
+          sales: [{ referenceType: 'booking', referenceId: booking.id }],
+        });
+      }
       await refundCanceledSlotBookingApplicationUseCase(reference.referenceId, DISPUTE_ACTOR.uid);
     }
   }
@@ -42,6 +51,14 @@ async function restoreOrder(orderId: string): Promise<void> {
   if (order.status !== 'paid' && order.status !== 'partially_refunded') return;
   const occurrence = await getEventOccurrenceByIdUseCase(order.occurrenceId);
   if (occurrence?.status !== 'canceled') return;
+  // Antes do reembolso, que zera o valor vendido; repetir o aviso não gera outra multa.
+  if (occurrence.canceledBy === 'partner') {
+    await chargeCancellationPenaltyApplicationUseCase({
+      referenceType: 'event_occurrence',
+      referenceId: `${occurrence.id}_${orderId}`,
+      sales: [{ referenceType: 'ticket_order', referenceId: orderId }],
+    });
+  }
   await processTicketRefundApplicationUseCase(DISPUTE_ACTOR, {
     orderId,
     reason: 'Data cancelada pela organização.',

@@ -137,7 +137,7 @@ export class FirestoreBookingsAdapter implements BookingsPort {
   readonly createSlots = this.slots.createSlots.bind(this.slots);
   readonly getSlot = this.slots.getSlot.bind(this.slots);
   readonly listSlots = this.slots.listSlots.bind(this.slots);
-  readonly setSlotStatus = this.slots.setSlotStatus.bind(this.slots);
+  readonly cancelSlot = this.slots.cancelSlot.bind(this.slots);
   readonly rescheduleSlot = this.slots.rescheduleSlot.bind(this.slots);
   readonly startSlot = this.slots.startSlot.bind(this.slots);
 

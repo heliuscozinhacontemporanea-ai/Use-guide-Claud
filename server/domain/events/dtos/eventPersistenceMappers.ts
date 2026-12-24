@@ -353,6 +353,8 @@ export class EventOccurrencePersistenceMapper {
       locationOverride: raw.locationOverride as EventLocation | undefined,
       cancellationReason:
         typeof raw.cancellationReason === 'string' ? raw.cancellationReason : undefined,
+      canceledBy:
+        raw.canceledBy === 'partner' || raw.canceledBy === 'admin' ? raw.canceledBy : undefined,
       postponementReason:
         typeof raw.postponementReason === 'string' ? raw.postponementReason : undefined,
       rescheduledToOccurrenceId:

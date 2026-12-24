@@ -105,6 +105,8 @@ export interface AvailabilitySlot {
   capacityReserved: number;
   capacitySold: number;
   status: AvailabilitySlotStatus;
+  /** Quem cancelou o horário: só o cancelamento pelo proprietário tem multa (D14). Classe interna. */
+  canceledBy?: 'partner' | 'admin';
   /** "Iniciar serviço" do prestador (C4): o primeiro toque vale, em qualquer aparelho. */
   startedAt?: string;
   startedByUid?: string;

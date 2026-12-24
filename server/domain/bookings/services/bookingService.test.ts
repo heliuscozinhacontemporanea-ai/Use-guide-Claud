@@ -133,20 +133,23 @@ describe('contestação no banco (B136)', () => {
     expect(port.bookings.get(id)?.status).toBe('disputed');
     // O aviso repetido não apaga a situação de antes.
     await service.markBookingDisputed(id);
-    const { booking, slotCanceled } = await service.restoreDisputedBooking(id);
+    const { booking, slotCanceledBy } = await service.restoreDisputedBooking(id);
     expect(booking.status).toBe(before);
     expect(booking.disputedFrom).toBeUndefined();
-    expect(slotCanceled).toBe(false);
+    expect(slotCanceledBy).toBeNull();
   });
 
-  it('horário cancelado durante a contestação: avisa, e continua avisando até o reembolso sair', async () => {
-    const { service, port, id } = await disputed();
-    await port.setSlotStatus('slot-1', 'canceled');
-    expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceled: true });
-    await service.cancelBookingForCanceledSlot(id, 'system:webhook');
-    expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceled: true });
-    expect(port.bookings.get(id)?.cancellation?.refundAmountMinor).toBe(20000);
-  });
+  it.each(['partner', 'admin'] as const)(
+    'horário cancelado (%s) durante a contestação: avisa até o reembolso sair',
+    async (by) => {
+      const { service, port, id } = await disputed();
+      await port.cancelSlot('slot-1', by);
+      expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceledBy: by });
+      await service.cancelBookingForCanceledSlot(id, 'system:webhook');
+      expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceledBy: by });
+      expect(port.bookings.get(id)?.cancellation?.refundAmountMinor).toBe(20000);
+    }
+  );
 
   it('horário remarcado: a contestada vai junto para a nova data; a já concluída não', async () => {
     const startsAt = '2026-11-12T11:00:00.000Z';

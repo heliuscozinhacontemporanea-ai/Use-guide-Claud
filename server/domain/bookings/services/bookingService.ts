@@ -320,12 +320,12 @@ export class BookingService {
   }
 
   /**
-   * Contestação ganha: a reserva volta ao que era (B136). `slotCanceled` avisa que o horário dela foi
-   * cancelado enquanto o banco decidia, e aí o dinheiro volta ao comprador.
+   * Contestação ganha: a reserva volta ao que era (B136). `slotCanceledBy` diz quem cancelou o horário
+   * dela enquanto o banco decidia: aí o dinheiro volta ao comprador e, se foi o proprietário, há multa.
    */
   async restoreDisputedBooking(
     bookingId: string
-  ): Promise<{ booking: Booking; slotCanceled: boolean }> {
+  ): Promise<{ booking: Booking; slotCanceledBy: 'partner' | 'admin' | null }> {
     const current = await this.port.getBooking(bookingId);
     if (!current) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
     const booking =
@@ -338,9 +338,12 @@ export class BookingService {
           })
         : current;
     // Cancelada por isso numa tentativa anterior: o reembolso que falhou precisa ser repetido.
-    if (booking.cancellation?.reason === 'slot_canceled') return { booking, slotCanceled: true };
-    const slot = booking.status === 'confirmed' ? await this.port.getSlot(booking.slotId) : null;
-    return { booking, slotCanceled: slot?.status === 'canceled' };
+    const canceledBySlot = booking.cancellation?.reason === 'slot_canceled';
+    if (booking.status !== 'confirmed' && !canceledBySlot) return { booking, slotCanceledBy: null };
+    const slot = await this.port.getSlot(booking.slotId);
+    if (slot?.status !== 'canceled') return { booking, slotCanceledBy: null };
+    // Sem registro de quem cancelou, não há multa automática.
+    return { booking, slotCanceledBy: slot.canceledBy ?? 'admin' };
   }
 
   async markBookingNoShow(actor: BookingActor, bookingId: string): Promise<Booking> {

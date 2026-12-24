@@ -2,7 +2,6 @@ import { BookingDomainError } from '../errors/bookingDomainError';
 import type { BookingsPort, FleetDayChange, PageRequest } from '../ports/bookingsPort';
 import {
   type AvailabilitySlot,
-  type AvailabilitySlotStatus,
   type BookableOffer,
   type Booking,
   type NewBooking,
@@ -110,9 +109,9 @@ export class InMemoryBookingsAdapter implements BookingsPort {
       )
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   }
-  async setSlotStatus(slotId: string, status: AvailabilitySlotStatus) {
+  async cancelSlot(slotId: string, by: 'partner' | 'admin') {
     const slot = this.slots.get(slotId);
-    if (slot) slot.status = status;
+    if (slot) this.slots.set(slotId, { ...slot, status: 'canceled', canceledBy: by });
   }
 
   async startSlot(slotId: string, startedAt: string, actorUid: string) {

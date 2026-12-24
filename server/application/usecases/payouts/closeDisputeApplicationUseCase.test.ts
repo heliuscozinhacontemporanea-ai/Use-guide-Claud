@@ -18,6 +18,9 @@ vi.mock('../bookings/refundCanceledSlotBookingApplicationUseCase', () => ({
 vi.mock('../processTicketRefundApplicationUseCase', () => ({
   processTicketRefundApplicationUseCase: vi.fn(),
 }));
+vi.mock('./chargeCancellationPenaltyApplicationUseCase', () => ({
+  chargeCancellationPenaltyApplicationUseCase: vi.fn(),
+}));
 vi.mock('./disputeOutcomeApplicationUseCase', () => ({
   disputeOutcomeApplicationUseCase: vi.fn(),
 }));
@@ -32,6 +35,7 @@ import {
 import { restoreDisputedTicketOrderUseCase, TicketingDomainError } from '../../../domain/ticketing';
 import { refundCanceledSlotBookingApplicationUseCase } from '../bookings/refundCanceledSlotBookingApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../processTicketRefundApplicationUseCase';
+import { chargeCancellationPenaltyApplicationUseCase } from './chargeCancellationPenaltyApplicationUseCase';
 import { closeDisputeApplicationUseCase } from './closeDisputeApplicationUseCase';
 import { disputeOutcomeApplicationUseCase } from './disputeOutcomeApplicationUseCase';
 
@@ -101,17 +105,56 @@ describe('contestação encerrada (B136)', () => {
   });
 
   it.each([
-    [false, 0],
-    [true, 1],
-  ])('ganha na reserva, horário cancelado = %s', async (slotCanceled, refunds) => {
-    reference('booking');
-    vi.mocked(restoreDisputedBookingUseCase).mockResolvedValue({
-      booking: {} as never,
-      slotCanceled,
-    });
-    await closeDisputeApplicationUseCase('pi_1', 'won');
-    expect(restoreDisputedBookingUseCase).toHaveBeenCalledWith('ref_1');
-    expect(refundCanceledSlotBookingApplicationUseCase).toHaveBeenCalledTimes(refunds);
-    expect(closePayoutDisputeUseCase).toHaveBeenCalledWith('pi_1', 'won');
-  });
+    ['partner', 1],
+    ['admin', 0],
+  ] as const)(
+    'data cancelada (%s) durante a contestação: multa só do proprietário (B145)',
+    async (canceledBy, penalties) => {
+      reference('ticket_order');
+      const calls: string[] = [];
+      vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValue({
+        id: 'occ_1',
+        status: 'canceled',
+        canceledBy,
+      } as never);
+      vi.mocked(chargeCancellationPenaltyApplicationUseCase).mockImplementation(async () => {
+        calls.push('multa');
+        return 0;
+      });
+      vi.mocked(processTicketRefundApplicationUseCase).mockImplementation((async () => {
+        calls.push('reembolso');
+      }) as never);
+      await closeDisputeApplicationUseCase('pi_1', 'won');
+      expect(chargeCancellationPenaltyApplicationUseCase).toHaveBeenCalledTimes(penalties);
+      // A multa é calculada sobre o valor vendido, que o reembolso zera.
+      expect(calls).toEqual(penalties ? ['multa', 'reembolso'] : ['reembolso']);
+      if (!penalties) return;
+      expect(chargeCancellationPenaltyApplicationUseCase).toHaveBeenCalledWith({
+        referenceType: 'event_occurrence',
+        // Chave da venda: a multa das outras vendas da data já existe com a chave da data.
+        referenceId: 'occ_1_ref_1',
+        sales: [{ referenceType: 'ticket_order', referenceId: 'ref_1' }],
+      });
+    }
+  );
+
+  it.each([
+    [null, 0, 0],
+    ['admin', 1, 0],
+    ['partner', 1, 1],
+  ] as const)(
+    'ganha na reserva, horário cancelado por %s',
+    async (slotCanceledBy, refunds, penalties) => {
+      reference('booking');
+      vi.mocked(restoreDisputedBookingUseCase).mockResolvedValue({
+        booking: { id: 'ref_1', slotId: 'slot_1' } as never,
+        slotCanceledBy,
+      });
+      await closeDisputeApplicationUseCase('pi_1', 'won');
+      expect(restoreDisputedBookingUseCase).toHaveBeenCalledWith('ref_1');
+      expect(refundCanceledSlotBookingApplicationUseCase).toHaveBeenCalledTimes(refunds);
+      expect(chargeCancellationPenaltyApplicationUseCase).toHaveBeenCalledTimes(penalties);
+      expect(closePayoutDisputeUseCase).toHaveBeenCalledWith('pi_1', 'won');
+    }
+  );
 });
