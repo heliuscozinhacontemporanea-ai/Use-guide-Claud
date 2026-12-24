@@ -1,6 +1,6 @@
 # Telas de pagamento (D56)
 
-> Protótipos de 2026-12-24, à espera de aprovação. Nada aqui foi implementado, salvo onde a legenda diz "pronto para o próximo PR". Nomes, valores e números são exemplos.
+> Protótipos aprovados em 2026-12-24 (D56). Nomes, valores e números são exemplos.
 
 | Folha | Telas |
 |---|---|
@@ -23,7 +23,7 @@
 7. Pendência de documento do parceiro: aviso na hora, 3 dias antes do prazo e na véspera.
 8. A conferência diária só confirma sozinha o que já está pago. Dinheiro a devolver passa sempre por uma pessoa.
 
-## Textos propostos para o AGENTS.md (não aplicados)
+## Textos do AGENTS.md (autorizados e aplicados em 2026-12-24)
 
 **§7.6, linha Confidencial, no fim da última coluna:** "exceção: a chave Pix que o próprio comprador informou para receber um reembolso recusado pelo banco (aleatória, e-mail ou telefone; nunca CPF) aparece coberta no caso; quem faz o pagamento a vê inteira só depois da aprovação, por 5 minutos, com registro na Auditoria, e ela é apagada 30 dias depois do envio".
 

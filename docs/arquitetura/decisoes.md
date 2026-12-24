@@ -1148,8 +1148,10 @@ Proposta: `propostas/pagamentos-do-inicio-ao-fim.md`. Telas para aprovar: `propo
 
 1. **Ordem:** antes de liberar o app entram a fase 1 (obrigatório), a fase 2 (comprar mais rápido) e os itens 3.2, 3.3, 4.1 e 4.2.
 2. **E-mail do app:** Resend. A chave é criada pelo responsável e fica no Secret Manager.
-3. **Entrar com código por e-mail**, sem senha. Falta aprovar o texto da exceção no AGENTS.md §7.7.
-4. **Reembolso recusado pelo banco:** pago por Pix à chave que o comprador informar, com duas pessoas aprovando (B135). Falta aprovar o texto do AGENTS.md §7.6, §7.11 e §8.7.
-5. **Contestação de Pix:** mesma regra do cartão. Com check-in, o Use Guide paga; sem check-in, o valor sai do repasse ou vira dívida do parceiro. Falta aprovar o texto do AGENTS.md §8.7.
+3. **Entrar com código por e-mail**, sem senha. Exceção no AGENTS.md §7.7 autorizada em 2026-12-24.
+4. **Reembolso recusado pelo banco:** pago por Pix à chave que o comprador informar, com duas pessoas aprovando (B135). Textos do AGENTS.md §7.6, §7.11 e §8.7 autorizados em 2026-12-24.
+5. **Contestação de Pix:** mesma regra do cartão. Com check-in, o Use Guide paga; sem check-in, o valor sai do repasse ou vira dívida do parceiro. Texto do AGENTS.md §8.7 autorizado em 2026-12-24.
 6. **Dados da empresa no app:** aprovado mostrar. **Em aberto:** razão social, CNPJ e endereço, que o responsável ainda vai informar (B143).
 7. **Prazo do repasse:** textos corrigidos nos 3 idiomas (B141), no PR seguinte ao #57.
+8. **Telas e regras:** as 30 telas e as 8 regras de `propostas/telas-de-pagamento/` aprovadas em 2026-12-24, com os textos novos e os termos.
+9. **Multa em venda contestada (B145):** quando o parceiro cancela a data de uma venda contestada e o banco depois decide a favor do Use Guide, a multa de 20% é cobrada.
