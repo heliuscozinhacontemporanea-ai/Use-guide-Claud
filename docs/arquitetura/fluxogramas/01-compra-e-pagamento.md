@@ -39,6 +39,7 @@ flowchart TD
 * Mudar a escolha antes de pagar solta a primeira vaga na hora e cancela a cobrança dela (B137). Se o pagamento anterior já foi feito, o app avisa e não cria a segunda compra.
 * O aviso para terminar a compra sai uma vez só. Não sai de noite (23h30 às 5h30), com a tela de pagar aberta, nem para quem desligou "Compras por terminar".
 * Dois toques em "Pagar" abrem o mesmo pedido.
+* Ingresso grátis não tem passo de pagar: o nome do evento, a data e a quantidade aparecem em "Seus dados", antes de confirmar.
 * Stripe fora do ar: a tela avisa que o pagamento está indisponível, e nada é cobrado.
 * Pix só aparece quando o serviço acontece em até 80 dias.
 * Código: `resolvePaymentOutcome.ts`, `purchaseReminder.ts`, `CHECKOUT_RESERVATION_MINUTES`, `PAYMENT_WINDOW_MS`, `expireTicketingOrders` e `expireBookings` (a cada 5 min).

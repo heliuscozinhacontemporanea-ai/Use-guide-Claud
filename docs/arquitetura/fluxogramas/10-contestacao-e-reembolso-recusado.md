@@ -45,6 +45,7 @@ flowchart TD
 * No Pix não há defesa a enviar: o Stripe não aceita.
 * Concluir a favor do parceiro sem entrada registrada: até R$ 200 com o Analista; acima, com o Aprovador (D44 §4.6).
 * Contestação aberta durante um reembolso recusado: se o banco devolver o valor, o pagamento por Pix é encerrado, e ninguém recebe duas vezes.
+* A compra que espera a chave Pix aparece no alto de Compras › Pendentes, antes das compras por terminar.
 * Contestação de plano, multa ou dívida ainda não abre caso (B146).
 * Código: `openDisputeApplicationUseCase.ts`, `closeDisputeApplicationUseCase.ts`, `settleDisputeApplicationUseCase.ts`, `completeRefundApplicationUseCase.ts`, `openRefundRecovery.ts`, `informRefundPixKeyApplicationUseCase.ts` e `support/desk/`.
 
