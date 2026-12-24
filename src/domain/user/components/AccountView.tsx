@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, ChevronRight, Eye, EyeOff, Lock } from 'lucide-react';
-import { type Dispatch, type SetStateAction, useEffect, useId, useRef, useState } from 'react';
+import { ChevronRight, Lock } from 'lucide-react';
+import { type Dispatch, type SetStateAction, useEffect, useId, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { E164PhoneField } from '../../../ui/components/E164PhoneField';
 import { EmailText } from '../../../ui/components/EmailText';
 import type { PhoneInputFieldRef } from '../../../ui/components/PhoneInputField';
-import { TextButton } from '../../../ui/components/TextButton';
-import { BUTTON_DANGER, BUTTON_PRIMARY, FIELD_LABEL, INPUT } from '../../../ui/styles/controls';
-import { PASSWORD_MAX_LENGTH, type UserSession } from '../../auth';
+import { BUTTON_PRIMARY, FIELD_LABEL, INPUT } from '../../../ui/styles/controls';
+import type { SignInMethod, UserSession } from '../../auth';
+import type { DeletionProof } from '../application/usecases/deleteCurrentUserUseCase';
 import { type UpdateProfileFormData, updateProfileSchema } from '../schemas/userSchema';
+import { DeleteAccountSection } from './DeleteAccountSection';
 
 type ProfileData = { firstName: string; lastName: string; phone: string };
 
@@ -23,9 +24,8 @@ interface AccountViewProps {
   setShowDeleteConfirm: (show: boolean) => void;
   onUpdateProfile: () => void;
   onChangePassword: () => void;
-  onDeleteAccount: (password?: string) => void;
-  /** Conta com login por senha; quem entra só com Google confirma pelo popup do Google. */
-  hasPassword: boolean;
+  onDeleteAccount: (proof: DeletionProof) => void;
+  signInMethod: SignInMethod;
 }
 
 const FIELD_ERROR = 'px-1 mt-1 text-caption text-danger';
@@ -42,12 +42,10 @@ export function AccountView({
   onUpdateProfile,
   onChangePassword,
   onDeleteAccount,
-  hasPassword,
+  signInMethod,
 }: AccountViewProps) {
   const { t } = useTranslation();
   const ids = useId();
-  const [deletePassword, setDeletePassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const phoneRef = useRef<PhoneInputFieldRef>(null);
 
   const {
@@ -71,11 +69,6 @@ export function AccountView({
     if (phoneRef.current && !phoneRef.current.validate()) return;
     setUserData(data);
     onUpdateProfile();
-  };
-
-  const closeDelete = () => {
-    setShowDeleteConfirm(false);
-    setDeletePassword('');
   };
 
   const firstName = register('firstName');
@@ -165,7 +158,7 @@ export function AccountView({
             {user?.email && <EmailText email={user.email} />}
           </p>
         </div>
-        {hasPassword && (
+        {signInMethod === 'password' && (
           <button
             type="button"
             onClick={onChangePassword}
@@ -181,71 +174,15 @@ export function AccountView({
         )}
       </div>
 
-      {showDeleteConfirm ? (
-        <section
-          aria-labelledby={`${ids}-delete`}
-          className="p-4 rounded-card bg-danger-soft border border-danger-line flex flex-col gap-3"
-        >
-          <h3
-            id={`${ids}-delete`}
-            className="flex items-center gap-2 text-body font-semibold text-danger"
-          >
-            <AlertTriangle size={20} className="shrink-0" aria-hidden="true" />
-            {t('account.delete.title')}
-          </h3>
-          <p className="text-meta text-ink">
-            {t('account.delete.message')}
-            {isPartner && ` ${t('account.delete.partnerNote')}`}
-          </p>
-          {hasPassword && (
-            <div>
-              <label htmlFor={`${ids}-delete-password`} className={FIELD_LABEL}>
-                {t('account.delete.passwordLabel')}
-              </label>
-              <div className="relative">
-                <input
-                  id={`${ids}-delete-password`}
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={deletePassword}
-                  onChange={(e) => setDeletePassword(e.target.value)}
-                  maxLength={PASSWORD_MAX_LENGTH}
-                  className={`${INPUT} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? t('account.hidePassword') : t('account.showPassword')}
-                  className="absolute right-0 top-0 w-11 h-11 flex items-center justify-center text-ink-muted rounded-control focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
-                >
-                  {showPassword ? (
-                    <EyeOff size={20} aria-hidden="true" />
-                  ) : (
-                    <Eye size={20} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onDeleteAccount(hasPassword ? deletePassword : undefined)}
-              disabled={isLoading || (hasPassword && !deletePassword)}
-              className={`${BUTTON_DANGER} flex-1`}
-            >
-              {isLoading ? t('account.delete.deleting') : t('account.delete.confirm')}
-            </button>
-            <TextButton onClick={closeDelete}>{t('account.delete.cancel')}</TextButton>
-          </div>
-        </section>
-      ) : (
-        <div className="flex justify-center">
-          <TextButton tone="danger" onClick={() => setShowDeleteConfirm(true)}>
-            {t('account.delete.action')}
-          </TextButton>
-        </div>
-      )}
+      <DeleteAccountSection
+        email={user?.email ?? ''}
+        method={signInMethod}
+        isPartner={isPartner}
+        isLoading={isLoading}
+        open={showDeleteConfirm}
+        onOpenChange={setShowDeleteConfirm}
+        onDelete={onDeleteAccount}
+      />
     </div>
   );
 }

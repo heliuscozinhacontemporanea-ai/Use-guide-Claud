@@ -185,7 +185,7 @@ export interface TranslationResource {
     userFallback: string;
     signInOrRegister: string;
     partnerInvite: string;
-    emailPassword: string;
+    continueEmail: string;
     orUse: string;
     continueGoogle: string;
     managementPanel: string;
@@ -492,7 +492,7 @@ const ptBR: TranslationResource = {
     userFallback: 'Usuário',
     signInOrRegister: 'Entrar ou criar conta',
     partnerInvite: 'Tem um negócio? <invite>Crie sua conta para anunciar</invite>',
-    emailPassword: 'E-mail e senha',
+    continueEmail: 'Continuar com e-mail',
     orUse: 'ou',
     continueGoogle: 'Continuar com Google',
     managementPanel: 'Painel de gestão',

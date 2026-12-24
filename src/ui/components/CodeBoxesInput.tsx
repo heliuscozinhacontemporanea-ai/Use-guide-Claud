@@ -1,4 +1,4 @@
-import { type ClipboardEvent, type KeyboardEvent, useRef } from 'react';
+import { type ClipboardEvent, type KeyboardEvent, useEffect, useEffectEvent, useRef } from 'react';
 import { cn } from '../../shared/utils/cn';
 
 interface CodeBoxesInputProps {
@@ -15,6 +15,14 @@ interface CodeBoxesInputProps {
   /** Rótulo de cada caixa para leitor de tela, ex.: "Caractere 1 de 6". */
   boxLabel: (index: number) => string;
   disabled?: boolean;
+  /** Código recusado: borda de erro, e a digitação seguinte recomeça do zero. */
+  invalid?: boolean;
+  /** Id da mensagem que explica a recusa. */
+  describedBy?: string;
+  /** Leva o foco à primeira caixa ao aparecer e a cada recusa. */
+  autoFocusFirst?: boolean;
+  /** Caixas de ponta a ponta da folha, para 6 caracteres ou menos. */
+  wide?: boolean;
   /** Teclado do celular: `numeric` para código só de números (ex.: o do app autenticador). */
   inputMode?: 'text' | 'numeric';
 }
@@ -31,8 +39,19 @@ export function CodeBoxesInput({
   boxLabel,
   disabled,
   inputMode = 'text',
+  invalid = false,
+  describedBy,
+  autoFocusFirst = false,
+  wide = false,
 }: CodeBoxesInputProps) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
+
+  const focusFirst = useEffectEvent(() => {
+    if (autoFocusFirst && !disabled && (invalid || value === '')) refs.current[0]?.focus();
+  });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: roda quando a caixa libera ou recusa.
+  useEffect(() => focusFirst(), [disabled, invalid]);
+
   const chars = value.padEnd(length, ' ').slice(0, length).split('');
 
   const clean = (raw: string) =>
@@ -51,14 +70,21 @@ export function CodeBoxesInput({
   };
 
   const typeAt = (index: number, raw: string) => {
-    const typed = clean(raw).slice(-1);
+    const cleaned = clean(raw);
+    // O teclado do celular oferece o código recebido e escreve todos os números numa caixa só.
+    if (cleaned.length > 2) return update(cleaned, cleaned.length);
+    const typed = cleaned.slice(-1);
     if (!typed) return;
+    if (invalid) return update(typed, 1);
     const current = value.slice(0, index);
     update(`${current}${typed}${value.slice(index + 1)}`.trimEnd(), index + 1);
   };
 
   const onKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Backspace' && !chars[index]?.trim() && index > 0) {
+    if (event.key === 'Backspace' && invalid) {
+      event.preventDefault();
+      update('', 0);
+    } else if (event.key === 'Backspace' && !chars[index]?.trim() && index > 0) {
       event.preventDefault();
       update(value.slice(0, index - 1), index - 1);
     }
@@ -94,15 +120,18 @@ export function CodeBoxesInput({
             onPaste={onPaste}
             inputMode={inputMode}
             autoCapitalize="characters"
-            autoComplete="one-time-code"
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
             autoCorrect="off"
             spellCheck={false}
-            maxLength={2}
             aria-label={boxLabel(index)}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
             className={cn(
               // Caixas dividem a largura: 8 caixas cabem no celular de 360 px sem rolar para o lado.
-              'flex-1 min-w-0 max-w-11 h-12 rounded-control bg-surface border border-line text-center font-display text-title font-bold text-ink uppercase tabular-nums',
-              'focus-visible:ring-2 focus-visible:ring-teal-400/50 focus:border-accent-line outline-none'
+              'flex-1 min-w-0 h-12 rounded-control bg-surface border text-center font-display text-title font-bold text-ink uppercase tabular-nums',
+              'focus-visible:ring-2 focus-visible:ring-teal-400/50 outline-none',
+              wide ? 'max-w-16' : 'max-w-11',
+              invalid ? 'border-danger' : 'border-line focus:border-accent-line'
             )}
           />
         ))}

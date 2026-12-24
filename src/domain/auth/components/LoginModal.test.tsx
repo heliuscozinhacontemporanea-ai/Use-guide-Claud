@@ -22,7 +22,7 @@ describe('LoginModal (folha de acesso, D33)', () => {
   });
 
   const renderModal = (
-    initialTab?: 'login' | 'register' | 'forgot',
+    initialTab: 'login' | 'register' | 'forgot' = 'login',
     note?: { key: string; values?: Record<string, string> }
   ) =>
     render(
@@ -33,6 +33,8 @@ describe('LoginModal (folha de acesso, D33)', () => {
             signUp: mockSignUp,
             loginWithGoogle: mockLoginWithGoogle,
             forgotPassword: mockForgotPassword,
+            requestCode: vi.fn(),
+            enterWithCode: vi.fn(),
           }}
           note={note}
           isOpen

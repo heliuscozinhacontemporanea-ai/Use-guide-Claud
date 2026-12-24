@@ -53,7 +53,7 @@ export function ListingDetailComposition({
   onClose: () => void;
 }) {
   const { user } = useAuthContext();
-  const { openLoginModal } = useUI();
+  const { openLoginForChoice } = useUI();
   const { openMenu } = useSideMenu();
   const event = item.category === 'event';
   const startClaim = useClaimListing();
@@ -120,7 +120,7 @@ export function ListingDetailComposition({
                 eventTitle={item.name}
                 place={{ timeZone: item.timeZone, city: item.city }}
                 userName={user?.displayName || undefined}
-                onRequireLogin={openLoginModal}
+                onRequireLogin={openLoginForChoice}
                 onViewTickets={() => openMenu('tickets', { closeItem: true })}
                 onViewPurchases={() => openMenu('purchases', { closeItem: true })}
               />

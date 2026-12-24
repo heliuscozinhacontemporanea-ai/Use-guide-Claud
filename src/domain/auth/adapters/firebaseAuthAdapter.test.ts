@@ -1,5 +1,6 @@
 import * as firebaseAuth from 'firebase/auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getFirebaseAuth } from '../../../shared/infrastructure/firebase/firebaseAuth';
 import { authActionContinueUrl, FirebaseAuthAdapter } from './firebaseAuthAdapter';
 
 vi.mock('firebase/auth', () => ({
@@ -7,7 +8,8 @@ vi.mock('firebase/auth', () => ({
   signInWithEmailAndPassword: vi.fn(),
   createUserWithEmailAndPassword: vi.fn(),
   signInWithPopup: vi.fn(),
-  GoogleAuthProvider: vi.fn(),
+  signInWithCustomToken: vi.fn(),
+  GoogleAuthProvider: Object.assign(vi.fn(), { PROVIDER_ID: 'google.com' }),
   signOut: vi.fn(),
   sendPasswordResetEmail: vi.fn(),
   verifyPasswordResetCode: vi.fn(),
@@ -142,8 +144,30 @@ describe('FirebaseAuthAdapter', () => {
     expect(firebaseAuth.reauthenticateWithPopup).toHaveBeenCalled();
   });
 
-  it('hasPasswordSignIn retorna true quando providerData inclui password', () => {
-    expect(adapter.hasPasswordSignIn()).toBe(true);
+  it('forma de entrar: senha, Google ou, sem os dois, o código por e-mail', () => {
+    const { currentUser } = getFirebaseAuth() as unknown as {
+      currentUser: { providerData: Array<{ providerId: string }> };
+    };
+    const saved = currentUser.providerData;
+    expect(adapter.signInMethod()).toBe('password');
+    currentUser.providerData = [{ providerId: 'google.com' }];
+    expect(adapter.signInMethod()).toBe('google');
+    currentUser.providerData = [];
+    expect(adapter.signInMethod()).toBe('code');
+    currentUser.providerData = saved;
+  });
+
+  it('abre a sessão com o token do servidor, com o papel das claims', async () => {
+    vi.mocked(firebaseAuth.signInWithCustomToken).mockResolvedValueOnce({
+      user: {
+        uid: 'ana',
+        email: 'ana@example.com',
+        emailVerified: true,
+        getIdTokenResult: vi.fn().mockResolvedValue({ claims: {} }),
+      },
+    } as never);
+    expect(await adapter.loginWithToken('token')).toMatchObject({ uid: 'ana', role: 'user' });
+    expect(firebaseAuth.signInWithCustomToken).toHaveBeenCalledWith(expect.anything(), 'token');
   });
 
   it('changePassword atualiza a senha do usuário autenticado', async () => {

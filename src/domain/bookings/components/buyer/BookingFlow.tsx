@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
+import type { LoginChoice } from '../../../../shared/stores/useUIStore';
+import { formatSessionLabel } from '../../../../shared/utils/businessDateTime';
+import { textFor } from '../../../../shared/utils/localizedText';
+import { type LoginReason, useLoginToPay } from '../../../../ui/hooks/useLoginToPay';
 import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { useBookingPay } from '../../hooks/useBookingPay';
@@ -21,13 +25,19 @@ import type { RenderPaymentElement } from './types';
 export interface BookingFlowProps {
   offer: PublicOffer;
   isAuthenticated: boolean;
-  onRequireLogin: () => void;
+  /** Entrar na hora de pagar, com a escolha à vista (D56). */
+  onRequireLogin: (choice: LoginChoice) => void;
   onViewMyBookings: () => void;
   onViewPurchases: () => void;
   renderPaymentElement: RenderPaymentElement;
 }
 
 type Step = 'select' | 'details' | 'participants';
+
+interface KeptBooking {
+  slot: PublicSlot | null;
+  quantities: Record<string, number>;
+}
 
 export function BookingFlow({
   offer,
@@ -37,10 +47,18 @@ export function BookingFlow({
   onViewPurchases,
   renderPaymentElement,
 }: BookingFlowProps) {
-  const { t } = useTranslation();
-  const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
-  const [slot, setSlot] = useState<PublicSlot | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const { t, i18n } = useTranslation();
+  const scope = `booking-${offer.id}`;
+  const login = useLoginToPay<KeptBooking>({
+    scope,
+    isAuthenticated,
+    resume: (reason) => (reason === 'promo' ? void pay.promo.apply() : proceed()),
+  });
+  const { step, go, back, leave } = useStepHistory<Step>(scope, 'select');
+  const [slot, setSlot] = useState<PublicSlot | null>(login.kept?.slot ?? null);
+  const [quantities, setQuantities] = useState<Record<string, number>>(
+    login.kept?.quantities ?? {}
+  );
   const [names, setNames] = useState<string[]>([]);
   const [contact, setContact] = useState(EMPTY_BOOKING_CONTACT);
   // Telefone para o dia do serviço (D27); a entrada de atração usa QR e não precisa.
@@ -64,7 +82,21 @@ export function BookingFlow({
     }),
     [offer.id, slot?.id, quantities]
   );
-  const pay = useBookingPay(selection);
+  const countLabel = t(`checkout.units.${group ? 'group' : 'person'}`, { count: participants });
+  const requireLogin = (reason: LoginReason) =>
+    login.ask(reason, { slot, quantities }, () =>
+      onRequireLogin({
+        kind: 'booking',
+        title: textFor(offer.title, i18n.language),
+        details: [
+          slot && formatSessionLabel(slot.startsAt, i18n.language, offer.timeZone),
+          countLabel,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      })
+    );
+  const pay = useBookingPay(selection, isAuthenticated ? undefined : requireLogin);
   const promoCode = pay.promo.applied?.code;
   const request = useMemo(
     () => ({
@@ -78,10 +110,7 @@ export function BookingFlow({
   );
 
   const proceed = () => {
-    if (!isAuthenticated) {
-      onRequireLogin();
-      return;
-    }
+    if (!isAuthenticated) return requireLogin('pay');
     // Grupo não tem nome por pessoa: o cliente decide quem leva (D20).
     void pay.settleThen(() =>
       offer.requiresParticipantNames && !group ? go('participants') : pay.open()
@@ -151,7 +180,7 @@ export function BookingFlow({
         <button
           type="button"
           disabled={!slot}
-          onClick={() => (isAuthenticated ? go('details') : onRequireLogin())}
+          onClick={() => go('details')}
           className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-body`}
         >
           {t('bookings.buyer.reserve')}
@@ -178,9 +207,8 @@ export function BookingFlow({
           onChange={setContact}
           needsPickup={needsPickup}
           needsPhone={needsPhone}
-          isAuthenticated={isAuthenticated}
           promo={pay.promo}
-          countLabel={t(`checkout.units.${group ? 'group' : 'person'}`, { count: participants })}
+          countLabel={countLabel}
         />
       )}
       {slot && (
@@ -190,7 +218,7 @@ export function BookingFlow({
           onClick={proceed}
           className={`${BUTTON_PRIMARY} w-full`}
         >
-          {isAuthenticated ? t('bookings.buyer.continue') : t('bookings.buyer.login')}
+          {t('bookings.buyer.continue')}
         </button>
       )}
       {payDialog}

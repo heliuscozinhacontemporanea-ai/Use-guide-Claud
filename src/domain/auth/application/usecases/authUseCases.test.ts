@@ -12,7 +12,9 @@ import {
   createConfirmPasswordResetUseCase,
   createReauthenticateUseCase,
   createReauthenticateWithGoogleUseCase,
-  createHasPasswordSignInUseCase,
+  createGetSignInMethodUseCase,
+  createEnterWithSignInCodeUseCase,
+  createRequestSignInCodeUseCase,
   createChangePasswordUseCase,
 } from './index';
 import { AuthPort } from '../../types/authPort';
@@ -34,7 +36,8 @@ describe('Auth Use Cases (DIP & Injected AuthPort)', () => {
       confirmReset: vi.fn(),
       reauthenticate: vi.fn(),
       reauthenticateWithGoogle: vi.fn(),
-      hasPasswordSignIn: vi.fn(),
+      signInMethod: vi.fn(),
+      loginWithToken: vi.fn(),
       changePassword: vi.fn(),
       sendEmailVerification: vi.fn(),
       refreshEmailVerified: vi.fn(),
@@ -143,11 +146,37 @@ describe('Auth Use Cases (DIP & Injected AuthPort)', () => {
     expect(mockPort.reauthenticateWithGoogle).toHaveBeenCalledTimes(1);
   });
 
-  it('createHasPasswordSignInUseCase invokes injected AuthPort.hasPasswordSignIn', () => {
-    vi.mocked(mockPort.hasPasswordSignIn).mockReturnValueOnce(true);
-    const hasPasswordSignInUseCase = createHasPasswordSignInUseCase(mockPort);
-    const hasPassword = hasPasswordSignInUseCase();
-    expect(mockPort.hasPasswordSignIn).toHaveBeenCalledTimes(1);
-    expect(hasPassword).toBe(true);
+  it('createGetSignInMethodUseCase invokes injected AuthPort.signInMethod', () => {
+    vi.mocked(mockPort.signInMethod).mockReturnValueOnce('google');
+    expect(createGetSignInMethodUseCase(mockPort)()).toBe('google');
+  });
+
+  describe('entrada com código (D56)', () => {
+    const request = { email: 'ana@example.com', deviceToken: 'd', expiresAt: '' };
+    const codes = { request: vi.fn(), confirm: vi.fn() };
+
+    it('pede com o e-mail em minúsculas e no idioma da tela', async () => {
+      await createRequestSignInCodeUseCase(codes)(' Ana@Example.com ', 'fr');
+      expect(codes.request).toHaveBeenCalledWith('ana@example.com', 'fr');
+    });
+
+    it('código certo abre a sessão com o token; o token não sai daqui', async () => {
+      codes.confirm.mockResolvedValueOnce({ status: 'ok', token: 't', passwordRemoved: true });
+      vi.mocked(mockPort.loginWithToken).mockResolvedValueOnce({ uid: 'ana' } as never);
+      expect(await createEnterWithSignInCodeUseCase(codes, mockPort)(request, '123456')).toEqual({
+        result: { status: 'ok', passwordRemoved: true },
+        session: { uid: 'ana' },
+      });
+      expect(mockPort.loginWithToken).toHaveBeenCalledWith('t');
+    });
+
+    it('código errado não abre sessão', async () => {
+      codes.confirm.mockResolvedValueOnce({ status: 'wrong', attemptsLeft: 3 });
+      expect(await createEnterWithSignInCodeUseCase(codes, mockPort)(request, '000000')).toEqual({
+        result: { status: 'wrong', attemptsLeft: 3 },
+        session: null,
+      });
+      expect(mockPort.loginWithToken).not.toHaveBeenCalled();
+    });
   });
 });

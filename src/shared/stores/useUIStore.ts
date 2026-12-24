@@ -3,7 +3,8 @@ import { toast } from 'sonner';
 import type { ConfirmDialogData, ConfirmDialogTone } from '../../ui/components/ConfirmDialog';
 
 export type ToastType = 'success' | 'error' | 'info';
-export type LoginModalTab = 'login' | 'register' | 'forgot';
+/** `entry` é a porta de entrada (Google ou código por e-mail); `login`, a de senha. */
+export type LoginModalTab = 'entry' | 'login' | 'register' | 'forgot';
 
 /** Linha no alto da folha de acesso: de onde a pessoa veio e para onde volta (D35). Chave i18n. */
 export interface LoginNote {
@@ -11,17 +12,32 @@ export interface LoginNote {
   values?: Record<string, string>;
 }
 
+/** O que a pessoa escolheu antes de entrar: aparece no alto da folha de acesso (D56). Sem dado pessoal. */
+export interface LoginChoice {
+  kind: 'booking' | 'ticket';
+  title: string;
+  details: string;
+}
+
 export interface UIState {
   isLoginModalOpen: boolean;
   loginModalTab: LoginModalTab;
   loginNote: LoginNote | null;
+  loginChoice: LoginChoice | null;
+  /** A conta nova ainda deve um passo (escolher o @, confirmar o e-mail), que abre folha própria. */
+  accountStepOpen: boolean;
   confirmDialog: ConfirmDialogData | null;
   openLoginModal: () => void;
+  /** Entrar na hora de pagar, com a escolha à vista. */
+  openLoginForChoice: (choice: LoginChoice) => void;
+  /** Direto na senha (acabou de redefinir). */
+  openPasswordLogin: () => void;
   /** Abre o acesso numa aba, com a linha de contexto (convite do parceiro, "Sou o dono"). */
-  openLoginWithNote: (tab: 'login' | 'register', note: LoginNote) => void;
+  openLoginWithNote: (tab: 'entry' | 'register', note: LoginNote) => void;
   /** Abre o modal direto em "esqueci minha senha". */
   openPasswordRecovery: () => void;
   closeLoginModal: () => void;
+  setAccountStepOpen: (open: boolean) => void;
   showToast: (message: string, type?: ToastType) => void;
   confirmAction: (
     message: string,
@@ -30,18 +46,28 @@ export interface UIState {
   closeConfirmDialog: () => void;
 }
 
+const loginAt = (loginModalTab: LoginModalTab) => ({
+  isLoginModalOpen: true,
+  loginModalTab,
+  loginNote: null,
+  loginChoice: null,
+});
+
 export const useUIStore = create<UIState>((set) => ({
   isLoginModalOpen: false,
-  loginModalTab: 'login',
+  loginModalTab: 'entry',
   loginNote: null,
+  loginChoice: null,
+  accountStepOpen: false,
   confirmDialog: null,
 
-  openLoginModal: () => set({ isLoginModalOpen: true, loginModalTab: 'login', loginNote: null }),
-  openLoginWithNote: (tab, note) =>
-    set({ isLoginModalOpen: true, loginModalTab: tab, loginNote: note }),
-  openPasswordRecovery: () =>
-    set({ isLoginModalOpen: true, loginModalTab: 'forgot', loginNote: null }),
+  openLoginModal: () => set(loginAt('entry')),
+  openLoginForChoice: (loginChoice) => set({ ...loginAt('entry'), loginChoice }),
+  openPasswordLogin: () => set(loginAt('login')),
+  openLoginWithNote: (tab, loginNote) => set({ ...loginAt(tab), loginNote }),
+  openPasswordRecovery: () => set(loginAt('forgot')),
   closeLoginModal: () => set({ isLoginModalOpen: false }),
+  setAccountStepOpen: (accountStepOpen) => set({ accountStepOpen }),
 
   showToast: (message: string, type: ToastType = 'info') => {
     switch (type) {
@@ -83,6 +109,7 @@ export const useUI = () => {
   const isLoginModalOpen = useUIStore((state) => state.isLoginModalOpen);
   const confirmDialog = useUIStore((state) => state.confirmDialog);
   const openLoginModal = useUIStore((state) => state.openLoginModal);
+  const openLoginForChoice = useUIStore((state) => state.openLoginForChoice);
   const openLoginWithNote = useUIStore((state) => state.openLoginWithNote);
   const closeLoginModal = useUIStore((state) => state.closeLoginModal);
   const showToast = useUIStore((state) => state.showToast);
@@ -93,6 +120,7 @@ export const useUI = () => {
     isLoginModalOpen,
     confirmDialog,
     openLoginModal,
+    openLoginForChoice,
     openLoginWithNote,
     closeLoginModal,
     showToast,

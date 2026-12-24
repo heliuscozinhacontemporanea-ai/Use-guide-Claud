@@ -170,7 +170,7 @@ export const fr: TranslationResource = {
     signInOrRegister: 'Se connecter ou créer un compte',
     partnerInvite:
       'Vous avez un établissement ? <invite>Créez votre compte pour l’annoncer</invite>',
-    emailPassword: 'E-mail et mot de passe',
+    continueEmail: 'Continuer avec l’e-mail',
     orUse: 'ou',
     continueGoogle: 'Continuer avec Google',
     managementPanel: 'Panneau de gestion',

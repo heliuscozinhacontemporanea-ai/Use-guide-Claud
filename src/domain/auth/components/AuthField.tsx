@@ -3,12 +3,13 @@ import type { InputHTMLAttributes, ReactNode } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../shared/utils/cn';
-import { INPUT } from '../../../ui/styles/controls';
+import { FIELD_LABEL, INPUT } from '../../../ui/styles/controls';
 
 /** Campo das telas de acesso: rótulo para o leitor de tela, ícone, erro traduzido pela chave. */
 export function AuthField({
   id,
   label,
+  labelVisible = false,
   icon: Icon,
   registration,
   error,
@@ -17,6 +18,8 @@ export function AuthField({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> & {
   id: string;
   label: string;
+  /** Rótulo à vista, acima do campo. */
+  labelVisible?: boolean;
   icon?: LucideIcon;
   registration: UseFormRegisterReturn;
   /** Chave de tradução da mensagem do esquema (AGENTS.md §12.5). */
@@ -28,7 +31,7 @@ export function AuthField({
   const errorId = `${id}-error`;
   return (
     <div>
-      <label htmlFor={id} className="sr-only">
+      <label htmlFor={id} className={labelVisible ? FIELD_LABEL : 'sr-only'}>
         {label}
       </label>
       <div className="relative">

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../shared/constants/legalTerms';
 import { usePromoCode } from '../../../shared/hooks/usePromoCode';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../shared/i18n/locale';
+import { type LoginReason, useLoginToPay } from '../../../ui/hooks/useLoginToPay';
 import { createPurchaseAttempt, releaseLeftBehind } from '../../../shared/utils/purchaseAttempt';
 import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { openEmailVerificationPromptUseCase, useAuthContext } from '../../auth';
@@ -21,7 +22,10 @@ interface UseTicketCheckoutParams {
   maxTicketsPerUser: number;
   initialBuyerName?: string;
   reloadTicketTypes: () => Promise<void> | void;
-  onRequireLogin?: () => void;
+  /** Onde a escolha fica guardada enquanto a pessoa entra: um por evento. */
+  loginScope: string;
+  /** Abre a folha de entrar, com "2 ingressos" à vista (D56). */
+  onRequireLogin?: (countLabel: string) => void;
 }
 
 /** Escolher na página do evento, dizer quem vai e pagar; cada passo abre por cima do anterior. */
@@ -42,11 +46,17 @@ export function useTicketCheckout({
   maxTicketsPerUser,
   initialBuyerName,
   reloadTicketTypes,
+  loginScope,
   onRequireLogin,
 }: UseTicketCheckoutParams) {
   const { t, i18n } = useTranslation();
   const { user } = useAuthContext();
-  const selection = useTicketSelection(ticketTypes, maxTicketsPerUser);
+  const login = useLoginToPay<Record<string, number>>({
+    scope: loginScope,
+    isAuthenticated: Boolean(user),
+    resume: (reason) => void (reason === 'promo' ? promo.apply() : reserve()),
+  });
+  const selection = useTicketSelection(ticketTypes, maxTicketsPerUser, login.kept ?? undefined);
   const { selectedItems } = selection;
   const [step, setStep] = useState<TicketCheckoutStep>('choose');
   const [buyerName, setBuyerName] = useState(initialBuyerName || user?.displayName || '');
@@ -71,9 +81,12 @@ export function useTicketCheckout({
     quote: (promoCode) => quoteTicketOrderUseCase({ occurrenceId, items, promoCode }),
   });
 
-  const requireLogin = () => {
-    if (onRequireLogin) onRequireLogin();
-    else setError(t('ticketCheckout.errors.loginRequired'));
+  const requireLogin = (reason: LoginReason) => {
+    const openLogin = onRequireLogin;
+    if (!openLogin) return setError(t('ticketCheckout.errors.loginRequired'));
+    login.ask(reason, selection.quantities, () =>
+      openLogin(t('checkout.units.ticket', { count: selection.totalQuantity }))
+    );
   };
 
   const askToVerifyEmail = () => {
@@ -105,11 +118,11 @@ export function useTicketCheckout({
   };
 
   const reserve = async () => {
-    if (!user) return requireLogin();
     if (!occurrenceId) return setError(t('ticketCheckout.errors.selectSession'));
     if (selectedItems.length === 0) return setError(t('ticketCheckout.errors.selectTicket'));
     if (!buyerName.trim()) return setError(t('ticketCheckout.errors.buyerRequired'));
     if (!termsAccepted) return setError(t('legal.accept.required'));
+    if (!user) return requireLogin('pay');
     // O servidor também recusa (AGENTS.md §7.10); aqui só evita a viagem e abre o aviso (D22).
     if (!user.emailVerified) return askToVerifyEmail();
 
@@ -167,7 +180,7 @@ export function useTicketCheckout({
       : {
           ...promo,
           apply: async () => {
-            requireLogin();
+            requireLogin('promo');
             return false;
           },
         },

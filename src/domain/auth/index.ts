@@ -6,6 +6,8 @@ export * from './components';
 export * from './schemas/authSchema';
 export * from './schemas/passwordSchema';
 export * from './utils/passwordRequirements';
+export { readPendingSignInCode } from './utils/pendingSignInCode';
 export { startEmailVerificationUseCase } from './application/usecases/startEmailVerificationUseCase';
 export { closeEmailVerificationPromptUseCase } from './application/usecases/closeEmailVerificationPromptUseCase';
 export { openEmailVerificationPromptUseCase } from './application/usecases/openEmailVerificationPromptUseCase';
+export { useEmailVerificationPromptOpen } from './stores/useEmailVerificationPromptStore';

@@ -15,7 +15,7 @@ export function ItemBookingComposition({
   between?: ReactNode;
 }) {
   const { user } = useAuthContext();
-  const { openLoginModal } = useUI();
+  const { openLoginForChoice } = useUI();
   const { openMenu } = useSideMenu();
 
   return (
@@ -23,7 +23,7 @@ export function ItemBookingComposition({
       guideItemId={guideItemId}
       between={between}
       isAuthenticated={Boolean(user)}
-      onRequireLogin={openLoginModal}
+      onRequireLogin={openLoginForChoice}
       onViewMyBookings={() => openMenu('bookings', { closeItem: true })}
       onViewPurchases={() => openMenu('purchases', { closeItem: true })}
       renderPaymentElement={renderBookingPayment}

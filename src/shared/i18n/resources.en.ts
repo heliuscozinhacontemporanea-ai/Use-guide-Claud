@@ -169,7 +169,7 @@ export const en: TranslationResource = {
     userFallback: 'User',
     signInOrRegister: 'Sign in or create an account',
     partnerInvite: 'Have a business? <invite>Create your account to list it</invite>',
-    emailPassword: 'Email and password',
+    continueEmail: 'Continue with email',
     orUse: 'or',
     continueGoogle: 'Continue with Google',
     managementPanel: 'Management panel',

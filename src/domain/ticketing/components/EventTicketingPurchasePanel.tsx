@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { LoginChoice } from '../../../shared/stores/useUIStore';
+import { formatSessionLabel } from '../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../shared/utils/money';
 import type { PlaceTime } from '../../../shared/utils/placeTime';
 import { Dialog } from '../../../ui/components/Dialog';
@@ -21,7 +23,7 @@ interface EventTicketingPurchasePanelProps {
   occurrenceId?: string;
   eventTitle: string;
   userName?: string;
-  onRequireLogin?: () => void;
+  onRequireLogin?: (choice: LoginChoice) => void;
   maxTicketsPerUser?: number;
   onViewTickets: () => void;
   onViewPurchases: () => void;
@@ -69,7 +71,22 @@ export function EventTicketingPurchasePanel({
     maxTicketsPerUser,
     initialBuyerName: userName,
     reloadTicketTypes: reload,
-    onRequireLogin,
+    loginScope: `ticket-${eventId ?? occurrenceId}`,
+    onRequireLogin:
+      onRequireLogin &&
+      ((countLabel) => {
+        const startsAt = occurrences.find(({ id }) => id === occurrenceId)?.startsAt;
+        onRequireLogin({
+          kind: 'ticket',
+          title: eventTitle,
+          details: [
+            startsAt && formatSessionLabel(startsAt, i18n.language, place?.timeZone),
+            countLabel,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        });
+      }),
   });
   const { order, step } = checkout;
   // Pago, vencido ou encerrado: sair da página de pagar recomeça a compra, sem voltar aos dados.

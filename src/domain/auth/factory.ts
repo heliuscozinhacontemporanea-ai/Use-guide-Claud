@@ -1,4 +1,5 @@
 import { FirebaseAuthAdapter } from './adapters/firebaseAuthAdapter';
+import { HttpSignInCodeAdapter } from './adapters/httpSignInCodeAdapter';
 import type { AuthPort } from './types/authPort';
 import {
   createLoginWithEmailUseCase,
@@ -13,14 +14,17 @@ import {
   createConfirmPasswordResetUseCase,
   createReauthenticateUseCase,
   createReauthenticateWithGoogleUseCase,
-  createHasPasswordSignInUseCase,
+  createGetSignInMethodUseCase,
   createChangePasswordUseCase,
   createSendEmailVerificationUseCase,
   createRefreshEmailVerifiedUseCase,
   createApplyEmailVerificationCodeUseCase,
+  createRequestSignInCodeUseCase,
+  createEnterWithSignInCodeUseCase,
 } from './application/usecases';
 
 const authPort: AuthPort = new FirebaseAuthAdapter();
+const signInCodes = new HttpSignInCodeAdapter();
 
 export const loginWithEmailUseCase = createLoginWithEmailUseCase(authPort);
 export const registerWithEmailUseCase = createRegisterWithEmailUseCase(authPort);
@@ -34,7 +38,9 @@ export const verifyPasswordResetCodeUseCase = createVerifyPasswordResetCodeUseCa
 export const confirmPasswordResetUseCase = createConfirmPasswordResetUseCase(authPort);
 export const reauthenticateUseCase = createReauthenticateUseCase(authPort);
 export const reauthenticateWithGoogleUseCase = createReauthenticateWithGoogleUseCase(authPort);
-export const hasPasswordSignInUseCase = createHasPasswordSignInUseCase(authPort);
+export const getSignInMethodUseCase = createGetSignInMethodUseCase(authPort);
+export const requestSignInCodeUseCase = createRequestSignInCodeUseCase(signInCodes);
+export const enterWithSignInCodeUseCase = createEnterWithSignInCodeUseCase(signInCodes, authPort);
 export const changePasswordUseCase = createChangePasswordUseCase(authPort);
 export const sendEmailVerificationUseCase = createSendEmailVerificationUseCase(authPort);
 export const refreshEmailVerifiedUseCase = createRefreshEmailVerifiedUseCase(authPort);

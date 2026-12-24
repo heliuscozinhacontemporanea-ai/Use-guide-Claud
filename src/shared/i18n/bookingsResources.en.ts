@@ -52,8 +52,6 @@ export const bookingsEn: BookingsTranslation = {
     participantName: 'Participant {{index}}',
     continue: 'Continue',
     back: 'Back',
-    loginRequired: 'Sign in to book.',
-    login: 'Sign in',
     myBookingsTitle: 'My bookings',
     detail: {
       bookingTitle: 'My booking',

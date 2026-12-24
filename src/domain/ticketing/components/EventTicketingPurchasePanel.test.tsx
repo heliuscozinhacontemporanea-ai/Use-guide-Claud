@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import { useUIStore } from '../../../shared/stores/useUIStore';
+import { keepChoice } from '../../../shared/utils/keptChoice';
 import { i18n } from '../../../shared/i18n';
 import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResponse';
 import { purchaseCheckout } from '../../../test/purchaseCheckout';
@@ -107,7 +109,7 @@ const status = (outcome: PurchasePaymentStatus['outcome']): PurchasePaymentStatu
 
 function setup() {
   const props = { onRequireLogin: vi.fn(), onViewTickets: vi.fn(), onViewPurchases: vi.fn() };
-  const view = render(
+  const panel = () => (
     <EventTicketingPurchasePanel
       eventId="ev1"
       eventTitle="Luau na Duna"
@@ -115,7 +117,12 @@ function setup() {
       {...props}
     />
   );
-  return { ...props, text: () => (view.baseElement.textContent ?? '').replace(/\s/g, ' ') };
+  const view = render(panel());
+  return {
+    ...props,
+    rerender: () => view.rerender(panel()),
+    text: () => (view.baseElement.textContent ?? '').replace(/\s/g, ' '),
+  };
 }
 
 const press = (name: string | RegExp) =>
@@ -138,6 +145,7 @@ describe('compra de ingressos (D56)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     window.history.replaceState(null, '');
+    sessionStorage.clear();
     await i18n.changeLanguage('pt-BR');
     mocks.user.value = { uid: 'b1', displayName: 'Ana Souza', emailVerified: true };
     mocks.ticketTypes = [lot()];
@@ -258,12 +266,38 @@ describe('compra de ingressos (D56)', () => {
     expect(mocks.reload).toHaveBeenCalled();
   });
 
-  it('sem conta, continuar pede para entrar, sem reservar nada', async () => {
+  it('sem conta: escolhe e preenche à vontade, entra só para pagar, e a compra segue sozinha', async () => {
     mocks.user.value = null;
-    const { onRequireLogin } = setup();
-    await next(await fillDetails());
-    expect(onRequireLogin).toHaveBeenCalledTimes(1);
+    const { onRequireLogin, rerender } = setup();
+    onRequireLogin.mockImplementation((choice) => useUIStore.getState().openLoginForChoice(choice));
+    const sheet = await fillDetails();
+    await next(sheet);
+    expect(onRequireLogin).not.toHaveBeenCalled();
+    fireEvent.change(within(sheet).getAllByRole('textbox')[0] as HTMLElement, {
+      target: { value: 'Ana Souza' },
+    });
+    await next(sheet);
+    expect(onRequireLogin).toHaveBeenCalledWith({
+      kind: 'ticket',
+      title: 'Luau na Duna',
+      details: '2 ingressos',
+    });
     expect(mocks.createOrder).not.toHaveBeenCalled();
+
+    mocks.user.value = { uid: 'b1', displayName: 'Outra', emailVerified: true };
+    rerender();
+    act(() => useUIStore.getState().closeLoginModal());
+    await waitFor(() => expect(mocks.createOrder).toHaveBeenCalledTimes(1));
+    expect(mocks.createOrder.mock.calls[0]?.[0]).toMatchObject({
+      buyer: { name: 'Ana Souza' },
+      items: [{ ticketTypeId: 'tt1', quantity: 2 }],
+    });
+  });
+
+  it('app recarregado enquanto a pessoa entrava: a quantidade escolhida volta', async () => {
+    keepChoice('ticket-ev1', { tt1: 2 });
+    const { text } = setup();
+    expect(text()).toContain('2 ingressosR$ 166,00');
   });
 
   it('e-mail ainda não confirmado: abre o aviso de confirmar, sem reservar nada', async () => {

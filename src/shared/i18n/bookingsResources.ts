@@ -48,8 +48,6 @@ export interface BookingsTranslation {
     participantName: string;
     continue: string;
     back: string;
-    loginRequired: string;
-    login: string;
     myBookingsTitle: string;
     detail: {
       bookingTitle: string;
@@ -326,8 +324,6 @@ export const bookingsPtBR: BookingsTranslation = {
     participantName: 'Participante {{index}}',
     continue: 'Continuar',
     back: 'Voltar',
-    loginRequired: 'Entre na sua conta para reservar.',
-    login: 'Entrar',
     myBookingsTitle: 'Minhas reservas',
     detail: {
       bookingTitle: 'Minha reserva',

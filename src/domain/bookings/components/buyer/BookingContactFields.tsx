@@ -25,7 +25,6 @@ export function BookingContactFields({
   onChange,
   needsPickup,
   needsPhone,
-  isAuthenticated,
   pickupLabel,
   promo,
   countLabel,
@@ -34,7 +33,6 @@ export function BookingContactFields({
   onChange: (next: BookingContactState) => void;
   needsPickup: boolean;
   needsPhone: boolean;
-  isAuthenticated: boolean;
   /** Rótulo do endereço quando não é o do passeio ("Onde você está hospedado?"). */
   pickupLabel?: string;
   promo: PromoCodeState;
@@ -96,9 +94,6 @@ export function BookingContactFields({
           ]}
           totalMinor={promo.quote.totalMinor}
         />
-      )}
-      {!isAuthenticated && (
-        <p className="text-meta text-ink-muted">{t('bookings.buyer.loginRequired')}</p>
       )}
       <TermsAcceptanceField
         audience="buyer"

@@ -27,6 +27,10 @@ export interface AccountTranslation {
     message: string;
     partnerNote: string;
     passwordLabel: string;
+    useCode: string;
+    codeIntro: string;
+    sendCode: string;
+    codeConfirmed: string;
     confirm: string;
     deleting: string;
     cancel: string;
@@ -46,7 +50,6 @@ export interface AccountTranslation {
   feedback: {
     profileSaved: string;
     profileError: string;
-    profileLoadError: string;
     passwordSaved: string;
     passwordError: string;
     wrongPassword: string;
@@ -101,6 +104,10 @@ export const accountPtBR: AccountTranslation = {
     title: 'Excluir sua conta?',
     message: 'A exclusão é definitiva e não pode ser desfeita.',
     partnerNote: 'Seus estabelecimentos e eventos cadastrados também serão excluídos.',
+    useCode: 'Não lembra? Use um código por e-mail',
+    codeIntro: 'Para confirmar que é você, vamos enviar um código para <strong>{{email}}</strong>.',
+    sendCode: 'Enviar código',
+    codeConfirmed: 'Código conferido. Agora você pode excluir a conta.',
     passwordLabel: 'Para confirmar, digite sua senha',
     confirm: 'Excluir conta',
     deleting: 'Excluindo…',
@@ -121,7 +128,6 @@ export const accountPtBR: AccountTranslation = {
   feedback: {
     profileSaved: 'Dados salvos.',
     profileError: 'Não foi possível salvar. Tente de novo.',
-    profileLoadError: 'Não foi possível carregar seus dados.',
     passwordSaved: 'Senha atualizada.',
     passwordError: 'Não foi possível atualizar a senha. Tente de novo.',
     wrongPassword: 'Senha incorreta. Confira e tente de novo.',

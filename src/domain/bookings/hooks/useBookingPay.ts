@@ -2,11 +2,18 @@ import { useCallback, useState } from 'react';
 import { usePromoCode } from '../../../shared/hooks/usePromoCode';
 import { createPurchaseAttempt } from '../../../shared/utils/purchaseAttempt';
 import { afterSheetsClose } from '../../../ui/components/sheet/useSheetHistory';
+import type { LoginReason } from '../../../ui/hooks/useLoginToPay';
 import { quoteBookingUseCase } from '../application/usecases/quoteBookingUseCase';
 import type { BookingQuotePayload } from '../types/bookings';
 
-/** O fim de uma reserva, igual nos dois fluxos: conferir o cupom, abrir "Pagar" e recomeçar. */
-export function useBookingPay(selection: Omit<BookingQuotePayload, 'promoCode'>) {
+/**
+ * O fim de uma reserva, igual nos dois fluxos: conferir o cupom, abrir "Pagar" e recomeçar. `requireLogin`
+ * vem quando ninguém entrou: o servidor só confere cupom de quem tem conta.
+ */
+export function useBookingPay(
+  selection: Omit<BookingQuotePayload, 'promoCode'>,
+  requireLogin?: (reason: LoginReason) => void
+) {
   const [attempt] = useState(() => createPurchaseAttempt());
   const [paying, setPaying] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -26,7 +33,15 @@ export function useBookingPay(selection: Omit<BookingQuotePayload, 'promoCode'>)
 
   return {
     attempt,
-    promo,
+    promo: requireLogin
+      ? {
+          ...promo,
+          apply: async () => {
+            requireLogin('promo');
+            return false;
+          },
+        }
+      : promo,
     paying,
     checking,
     onPromoRefused,

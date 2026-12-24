@@ -29,7 +29,7 @@ function Harness({
       onUpdateProfile={() => onSave(userData)}
       onChangePassword={vi.fn()}
       onDeleteAccount={vi.fn()}
-      hasPassword
+      signInMethod="password"
     />
   );
 }

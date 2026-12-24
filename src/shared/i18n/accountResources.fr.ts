@@ -38,6 +38,11 @@ export const accountFr: AccountTranslation = {
     title: 'Supprimer votre compte ?',
     message: 'La suppression est définitive et irréversible.',
     partnerNote: 'Vos établissements et événements enregistrés seront aussi supprimés.',
+    useCode: 'Oublié ? Utilisez un code par e-mail',
+    codeIntro:
+      'Pour confirmer que c’est vous, nous enverrons un code à <strong>{{email}}</strong>.',
+    sendCode: 'Envoyer le code',
+    codeConfirmed: 'Code vérifié. Vous pouvez maintenant supprimer le compte.',
     passwordLabel: 'Pour confirmer, saisissez votre mot de passe',
     confirm: 'Supprimer le compte',
     deleting: 'Suppression…',
@@ -59,7 +64,6 @@ export const accountFr: AccountTranslation = {
   feedback: {
     profileSaved: 'Informations enregistrées.',
     profileError: "Impossible d'enregistrer. Réessayez.",
-    profileLoadError: 'Impossible de charger vos informations.',
     passwordSaved: 'Mot de passe mis à jour.',
     passwordError: 'Impossible de mettre à jour le mot de passe. Réessayez.',
     wrongPassword: 'Mot de passe incorrect. Vérifiez et réessayez.',

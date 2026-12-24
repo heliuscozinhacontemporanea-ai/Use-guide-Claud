@@ -55,7 +55,7 @@ export function SignInPanel({
           className={`${BUTTON_SECONDARY} w-full min-h-12 inline-flex items-center justify-center gap-2.5`}
         >
           <Mail size={18} className="text-accent" aria-hidden="true" />
-          {t('menu.emailPassword')}
+          {t('menu.continueEmail')}
         </button>
         <div className="flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-line" />

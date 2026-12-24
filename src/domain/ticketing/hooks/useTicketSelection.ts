@@ -5,9 +5,10 @@ import { availableQuantities, changedQuantities } from '../utils/ticketQuantitie
 /** Quantos ingressos de cada lote e quanto dá, com a taxa de serviço já no preço (D56). */
 export function useTicketSelection(
   ticketTypes: PublicTicketTypeProjection[],
-  maxTicketsPerUser: number
+  maxTicketsPerUser: number,
+  initial: Record<string, number> = {}
 ) {
-  const [chosen, setChosen] = useState<Record<string, number>>({});
+  const [chosen, setChosen] = useState(initial);
   const quantities = availableQuantities(chosen, ticketTypes);
   const selectedItems = ticketTypes
     .map((ticketType) => ({ ticketType, quantity: quantities[ticketType.id] || 0 }))

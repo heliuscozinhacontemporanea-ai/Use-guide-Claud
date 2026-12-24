@@ -6,5 +6,7 @@ export { RegisterForm } from './RegisterForm';
 export { ForgotPasswordForm } from './ForgotPasswordForm';
 export { AccountActionPage } from './AccountActionPage';
 export { EmailVerificationPrompt } from './EmailVerificationPrompt';
+export { SignInCodeForm } from './SignInCodeForm';
 export { PasswordField } from './PasswordField';
+export { getAuthErrorMessage } from './authErrorMapper';
 export { AuthErrorMessage } from './AuthErrorMessage';
