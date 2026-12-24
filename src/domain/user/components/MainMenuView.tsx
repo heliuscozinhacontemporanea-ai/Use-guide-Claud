@@ -75,14 +75,15 @@ export function MainMenuView({
     <>
       {user ? (
         <div className="space-y-5">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <ProfileAvatar
               photoURL={photoURL}
               initials={getUserInitials(user.displayName || fullName, user.email)}
               isUploading={isUploading}
               onPhotoClick={onPhotoClick}
             />
-            <div className="flex-1 min-w-0">
+            {/* Com a letra do sistema em 200%, o nome desce para baixo da foto em vez de partir. */}
+            <div className="flex-1 min-w-[min(8rem,100%)]">
               <h2 className="text-heading font-display font-bold tracking-tight text-ink break-words">
                 {name}
               </h2>

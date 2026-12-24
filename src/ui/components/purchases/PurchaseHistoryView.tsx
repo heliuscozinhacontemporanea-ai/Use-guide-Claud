@@ -56,7 +56,9 @@ export function PurchaseHistoryView({
     .filter((entry) => entry.section === section)
     .sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt));
   const resumable = section === 'pending' ? inSection.filter((entry) => entry.resume) : [];
-  const shown = inSection.filter((entry) => !resumable.includes(entry));
+  // O dinheiro que espera uma resposta da pessoa vem antes das compras que ela pode terminar.
+  const waiting = inSection.filter((entry) => entry.needsAction);
+  const shown = inSection.filter((entry) => !resumable.includes(entry) && !waiting.includes(entry));
   const months = [...new Set(shown.map((entry) => monthOf(entry.purchasedAt, i18n.language)))];
 
   return (
@@ -88,6 +90,7 @@ export function PurchaseHistoryView({
       {!error && !loading && inSection.length === 0 && (
         <ListEmpty message={t(`purchases.empty.${section}`)} />
       )}
+      {waiting.length > 0 && <PurchaseRows entries={waiting} onOpen={onOpen} />}
       {resumable.length > 0 && (
         <ul className="space-y-2.5">
           {resumable.map(
@@ -106,17 +109,24 @@ export function PurchaseHistoryView({
       {months.map((month) => (
         <section key={month} className="space-y-2">
           <h3 className="text-meta font-semibold text-ink-muted px-1">{month}</h3>
-          <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
-            {shown
-              .filter((entry) => monthOf(entry.purchasedAt, i18n.language) === month)
-              .map((entry) => (
-                <PurchaseRow key={entry.key} entry={entry} onOpen={() => onOpen(entry)} />
-              ))}
-          </ul>
+          <PurchaseRows
+            entries={shown.filter((entry) => monthOf(entry.purchasedAt, i18n.language) === month)}
+            onOpen={onOpen}
+          />
         </section>
       ))}
       {footer}
     </section>
+  );
+}
+
+function PurchaseRows({ entries, onOpen }: Pick<PurchaseHistoryViewProps, 'entries' | 'onOpen'>) {
+  return (
+    <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+      {entries.map((entry) => (
+        <PurchaseRow key={entry.key} entry={entry} onOpen={() => onOpen(entry)} />
+      ))}
+    </ul>
   );
 }
 

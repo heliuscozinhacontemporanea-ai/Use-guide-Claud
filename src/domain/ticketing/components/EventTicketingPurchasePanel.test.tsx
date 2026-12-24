@@ -13,6 +13,7 @@ import { EventTicketingPurchasePanel } from './EventTicketingPurchasePanel';
 const mocks = vi.hoisted(() => ({
   user: { value: null as unknown },
   ticketTypes: [] as unknown[],
+  occurrences: [{ id: 'oc1', startsAt: '2027-01-02T20:00:00.000Z' }],
   reload: vi.fn(async () => undefined),
   createOrder: vi.fn(),
   quote: vi.fn(),
@@ -53,7 +54,7 @@ vi.mock('../hooks/useTicketTypes', () => ({
   }),
 }));
 vi.mock('../../events', () => ({
-  useEventOccurrences: () => ({ occurrences: [], loading: false }),
+  useEventOccurrences: () => ({ occurrences: mocks.occurrences, loading: false }),
 }));
 vi.mock('../hooks/useEventSalesPolicy', () => ({
   useEventSalesPolicy: () => ({ cancellationPolicy: 'moderate' }),
@@ -280,7 +281,7 @@ describe('compra de ingressos (D56)', () => {
     expect(onRequireLogin).toHaveBeenCalledWith({
       kind: 'ticket',
       title: 'Luau na Duna',
-      details: '2 ingressos',
+      details: 'Sáb., 2 de jan. · 17:00 · 2 ingressos',
     });
     expect(mocks.createOrder).not.toHaveBeenCalled();
 
@@ -340,6 +341,9 @@ describe('compra de ingressos (D56)', () => {
     setup();
     const sheet = await fillDetails();
     expect(within(sheet).queryByRole('button', { name: 'Tenho um cupom' })).toBeNull();
+    // Sem passo de pagar, o resumo do que se confirma aparece aqui.
+    expect(within(sheet).getByRole('heading', { name: 'Luau na Duna' })).toBeTruthy();
+    expect(within(sheet).getByText(/^Sáb\., 2 de jan\. · 17:00.* · 2 ingressos$/)).toBeTruthy();
     await act(
       async () =>
         void fireEvent.click(

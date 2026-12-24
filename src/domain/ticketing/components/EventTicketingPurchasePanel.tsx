@@ -5,7 +5,7 @@ import type { LoginChoice } from '../../../shared/stores/useUIStore';
 import { formatSessionLabel } from '../../../shared/utils/businessDateTime';
 import { readKeptChoice } from '../../../shared/utils/keptChoice';
 import { formatMoneyMinor } from '../../../shared/utils/money';
-import type { PlaceTime } from '../../../shared/utils/placeTime';
+import { type PlaceTime, placeTimeSuffix } from '../../../shared/utils/placeTime';
 import { Dialog } from '../../../ui/components/Dialog';
 import { ListError, ListLoading } from '../../../ui/components/ListState';
 import { CheckoutBar } from '../../../ui/components/purchases/CheckoutBar';
@@ -75,6 +75,7 @@ export function EventTicketingPurchasePanel({
     reload,
   } = usePublicTicketTypes(occurrenceId || undefined);
   const salesPolicy = useEventSalesPolicy(eventId);
+  const startsAt = occurrences.find(({ id }) => id === occurrenceId)?.startsAt;
   const checkout = useTicketCheckout({
     occurrenceId,
     ticketTypes,
@@ -84,8 +85,7 @@ export function EventTicketingPurchasePanel({
     loginScope: choiceScope,
     onRequireLogin:
       onRequireLogin &&
-      ((countLabel) => {
-        const startsAt = occurrences.find(({ id }) => id === occurrenceId)?.startsAt;
+      ((countLabel) =>
         onRequireLogin({
           kind: 'ticket',
           title: eventTitle,
@@ -95,8 +95,7 @@ export function EventTicketingPurchasePanel({
           ]
             .filter(Boolean)
             .join(' · '),
-        });
-      }),
+        })),
   });
   const { order, step } = checkout;
   // Pago ou encerrado: sair da página de pagar recomeça a compra. Vencido: volta aos dados, com a escolha.
@@ -193,7 +192,16 @@ export function EventTicketingPurchasePanel({
         }}
         title={t('checkout.detailsTitle')}
       >
-        <TicketDetailsStep checkout={checkout} policy={salesPolicy} />
+        <TicketDetailsStep
+          checkout={checkout}
+          policy={salesPolicy}
+          event={{
+            title: eventTitle,
+            when:
+              startsAt &&
+              `${formatSessionLabel(startsAt, i18n.language, place?.timeZone)}${placeTimeSuffix(t, place, startsAt)}`,
+          }}
+        />
         <TicketPaymentDialog
           orderId={step === 'pay' ? (order?.id ?? null) : null}
           onClose={closePayment}

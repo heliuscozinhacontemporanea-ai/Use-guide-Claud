@@ -56,7 +56,7 @@ export function TermsAcceptanceField({
                     event.preventDefault();
                     setOpen(true);
                   }}
-                  className="text-accent font-semibold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-teal-400/50 rounded"
+                  className="text-left text-accent font-semibold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-teal-400/50 rounded"
                 />
               ),
             }}

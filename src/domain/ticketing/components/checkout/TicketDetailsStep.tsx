@@ -18,8 +18,10 @@ import { TicketBuyerForm } from './TicketBuyerForm';
 export function TicketDetailsStep({
   checkout,
   policy,
+  event,
 }: {
   checkout: TicketCheckoutState;
+  event: { title: string; when?: string };
   policy: Pick<TicketOrderSalesPolicySnapshot, 'cancellationPolicy'> | null | undefined;
 }) {
   const { t, i18n } = useTranslation();
@@ -48,6 +50,18 @@ export function TicketDetailsStep({
 
   return (
     <div className="flex flex-1 flex-col gap-4">
+      {/* Sem valor não há passo de pagar, onde fica o resumo: ele vem aqui, antes de confirmar. */}
+      {isAllFree && (
+        <section
+          aria-label={event.title}
+          className="space-y-0.5 rounded-card border border-line bg-surface p-4"
+        >
+          <h3 className="break-words text-title font-semibold text-ink">{event.title}</h3>
+          <p className="text-meta text-ink-muted">
+            {[event.when, count].filter(Boolean).join(' · ')}
+          </p>
+        </section>
+      )}
       <TicketBuyerForm checkout={checkout} />
       {!isAllFree && <PromoCodeField promo={promo} copy="tickets" />}
       {!isAllFree && (

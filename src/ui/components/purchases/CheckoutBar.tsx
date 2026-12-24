@@ -30,7 +30,7 @@ export function CheckoutBar({
         onClick={onAction}
         className={cn(
           BUTTON_PRIMARY,
-          'min-h-12 px-5 inline-flex items-center justify-center gap-2'
+          'min-h-12 max-w-full px-5 inline-flex items-center justify-center gap-2'
         )}
       >
         {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}

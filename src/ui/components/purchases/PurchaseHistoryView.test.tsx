@@ -78,6 +78,27 @@ describe('Compras: continuar a compra (D56)', () => {
     expect(screen.queryByRole('button', { name: 'Continuar a compra' })).toBeNull();
   });
 
+  it('o reembolso que espera a chave Pix vem antes de tudo, mesmo sendo mais antigo', () => {
+    show([
+      entry({ resume: resume() }),
+      entry({ key: 'ticket:o2', title: 'Forró' }),
+      entry({
+        key: 'ticket:o3',
+        title: 'Cinema na praia',
+        purchasedAt: '2026-11-02T12:00:00.000Z',
+        needsAction: true,
+        status: { tone: 'warn', text: 'Informe a chave Pix' },
+      }),
+    ]);
+    const titles = screen.getAllByText(/^(Luau na Duna|Forró|Cinema na praia)$/);
+    expect(titles.map((title) => title.textContent)).toEqual([
+      'Cinema na praia',
+      'Luau na Duna',
+      'Forró',
+    ]);
+    expect(screen.queryByText('Novembro de 2026')).toBeNull();
+  });
+
   it('as outras pendentes seguem na lista, e sem `start` a tela abre em Finalizadas', () => {
     show([entry({ resume: resume() }), entry({ key: 'ticket:o2', title: 'Forró' })], null);
     expect(screen.queryByText('Forró')).toBeNull();
