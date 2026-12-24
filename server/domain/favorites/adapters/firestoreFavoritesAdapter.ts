@@ -32,4 +32,11 @@ export class FirestoreFavoritesAdapter implements FavoritesPort {
     const snapshot = await adminDb.collection('favorites').where('userId', '==', userId).get();
     return snapshot.docs.map((doc) => doc.data() as FavoriteDocument);
   }
+
+  async deleteAllForUser(userId: string): Promise<void> {
+    const snapshot = await adminDb.collection('favorites').where('userId', '==', userId).get();
+    const writer = adminDb.bulkWriter();
+    for (const doc of snapshot.docs) writer.delete(doc.ref);
+    await writer.close();
+  }
 }

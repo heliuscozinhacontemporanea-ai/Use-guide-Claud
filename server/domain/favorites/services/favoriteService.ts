@@ -60,4 +60,11 @@ export class FavoriteService {
     }
     return this.favoritesPort.getUserFavorites(userId);
   }
+
+  async deleteAllForUser(userId: string): Promise<void> {
+    if (!userId) {
+      throw new Error('ID do usuário é obrigatório');
+    }
+    await this.favoritesPort.deleteAllForUser(userId);
+  }
 }

@@ -10,9 +10,18 @@ vi.mock('./accountClosure/assertAccountCanDeleteApplicationUseCase', () => ({
 vi.mock('./accountClosure/closeOwnerEventsApplicationUseCase', () => ({
   closeOwnerEventsApplicationUseCase: vi.fn(),
 }));
-vi.mock('../../domain/ticketing', () => ({ anonymizeTicketingUserUseCase: vi.fn() }));
+vi.mock('../../domain/casework', () => ({ eraseCasePersonUseCase: vi.fn() }));
+vi.mock('../../domain/notifications', () => ({ deleteUserNotificationsUseCase: vi.fn() }));
+vi.mock('../../domain/gateStaff', () => ({ anonymizeGateStaffUseCase: vi.fn() }));
+vi.mock('../../domain/favorites', () => ({ deleteUserFavoritesUseCase: vi.fn() }));
+vi.mock('../../domain/ticketing', () => ({
+  anonymizeCourtesyGuestUseCase: vi.fn(),
+  anonymizePromoterUseCase: vi.fn(),
+  anonymizeTicketingUserUseCase: vi.fn(),
+}));
 vi.mock('../../domain/guide', () => ({ deleteResourcesByOwnerUseCase: vi.fn() }));
 vi.mock('../../domain/partners', () => ({
+  deleteClaimantListingClaimsUseCase: vi.fn(),
   deleteOwnerListingPlansUseCase: vi.fn(),
   deleteOwnerListingVerificationsUseCase: vi.fn(),
   deletePartnerProfileUseCase: vi.fn(),
@@ -31,6 +40,7 @@ vi.mock('./listingVerification/deleteVerificationFiles', () => ({
   deleteVerificationFiles: vi.fn(),
 }));
 
+import { deleteUserFavoritesUseCase } from '../../domain/favorites';
 import { AccountClosureBlockedError } from './accountClosure/accountClosureBlockedError';
 import { deleteUserAccountApplicationUseCase } from './deleteUserAccountApplicationUseCase';
 
@@ -116,5 +126,10 @@ describe('deleteUserAccountApplicationUseCase', () => {
         deleteUserAccount: vi.fn(),
       })
     ).rejects.toThrow('UID');
+  });
+
+  it('sem nada informado, apaga também os favoritos (§7.5)', async () => {
+    await deleteUserAccountApplicationUseCase('user-1');
+    expect(deleteUserFavoritesUseCase).toHaveBeenCalledWith('user-1');
   });
 });

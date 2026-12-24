@@ -1,5 +1,6 @@
 import { anonymizeBuyerBookingsUseCase, archiveOffersByOwnerUseCase } from '../../domain/bookings';
 import { eraseCasePersonUseCase } from '../../domain/casework';
+import { deleteUserFavoritesUseCase } from '../../domain/favorites';
 import { deleteResourcesByOwnerUseCase } from '../../domain/guide';
 import { deleteUserNotificationsUseCase } from '../../domain/notifications';
 import {
@@ -56,6 +57,8 @@ export interface UserDeletionCoordinatorDependencies {
   eraseDisputes?: (uid: string) => Promise<void>;
   /** Avisos e escolhas de notificação (D25, §7.5). */
   deleteNotifications?: (uid: string) => Promise<void>;
+  /** O que a pessoa favoritou (§7.5). */
+  deleteFavorites?: (uid: string) => Promise<void>;
   /** O @ fica reservado por 14 dias e depois é liberado (D21). */
   releaseUsernames?: (uid: string) => Promise<void>;
   deleteUserAccount: (uid: string) => Promise<void>;
@@ -97,6 +100,7 @@ export async function deleteUserAccountApplicationUseCase(
     },
     eraseDisputes: (id) => eraseDisputePersonUseCase(id),
     deleteNotifications: (id) => deleteUserNotificationsUseCase(id),
+    deleteFavorites: (id) => deleteUserFavoritesUseCase(id),
     releaseUsernames: (id) => releaseUsernamesUseCase(id),
     deleteUserAccount: (id) => deleteUserAccountUseCase(id),
   }
@@ -142,6 +146,9 @@ export async function deleteUserAccountApplicationUseCase(
   }
   if (deps.deleteNotifications) {
     await deps.deleteNotifications(uid);
+  }
+  if (deps.deleteFavorites) {
+    await deps.deleteFavorites(uid);
   }
   if (deps.releaseUsernames) {
     await deps.releaseUsernames(uid);
