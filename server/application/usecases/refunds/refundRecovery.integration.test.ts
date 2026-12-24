@@ -32,7 +32,8 @@ vi.mock('../../../domain/payment/factory', async () => {
       world.entries,
       { createTransfer: vi.fn() },
       { getPayoutDestination: vi.fn() },
-      { offsetFromPayout: vi.fn(), createDebt: vi.fn() }
+      { offsetFromPayout: vi.fn(), createDebt: vi.fn() },
+      { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
     );
   const inspector = () =>
     new RefundRecoveryInspector(world.rows, world.provider, {
@@ -121,7 +122,8 @@ describe('reembolso de reserva recusado, do aviso do Stripe ao fim (D56)', () =>
       world.entries,
       { createTransfer: vi.fn() },
       { getPayoutDestination: vi.fn() },
-      { offsetFromPayout: vi.fn(), createDebt: vi.fn() }
+      { offsetFromPayout: vi.fn(), createDebt: vi.fn() },
+      { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
     ).recordSale({
       referenceType: 'booking',
       referenceId: 'bk_1',
@@ -132,6 +134,9 @@ describe('reembolso de reserva recusado, do aviso do Stripe ao fim (D56)', () =>
       grossMinor: 15_000,
       serviceFeeMinor: 0,
       platformFeeMinor: 2_250,
+      serviceStartsAt: '2026-12-20T23:00:00.000Z',
+      timeZone: 'America/Fortaleza',
+      units: 2,
       serviceEndsAt: '2099-12-30T20:00:00.000Z',
     });
   });

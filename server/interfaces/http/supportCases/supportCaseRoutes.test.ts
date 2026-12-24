@@ -75,6 +75,7 @@ vi.mock('../../../domain/payment', () => ({
     releaseAt: STARTS,
   }),
   listOwnerPaymentAccountsUseCase: async () => [],
+  payoutExpectedAt: (entry: { releaseAt: string }) => entry.releaseAt,
 }));
 vi.mock('../../../domain/bookings', () => ({
   BookingDomainError: class extends Error {},

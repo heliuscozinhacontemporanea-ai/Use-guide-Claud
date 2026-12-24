@@ -1,3 +1,4 @@
+import type { ChargeSettlement, PaymentGatewayPort } from '../ports/paymentGatewayPort';
 import type { PayoutEntryRepositoryPort } from '../ports/payoutEntryRepositoryPort';
 import type { PayoutTransferPort } from '../ports/payoutTransferPort';
 import type { DisputeOutcome } from '../types/paymentDispute';
@@ -5,6 +6,7 @@ import type { PayoutEntry, PayoutEntryView, PayoutHoldReason } from '../types/pa
 import {
   computeReleaseAt,
   partnerAmountAfterRefunds,
+  payoutExpectedAt,
   withHold,
   withoutHold,
 } from '../utils/payoutRules';
@@ -20,7 +22,10 @@ export interface RecordSaleInput {
   grossMinor: number;
   serviceFeeMinor: number;
   platformFeeMinor: number;
+  serviceStartsAt: string;
   serviceEndsAt: string;
+  timeZone: string | null;
+  units: number;
   title?: string;
   /** Retenções desde a criação (ex.: `service_proof`), para não haver momento em que o repasse saia. */
   holdReasons?: PayoutHoldReason[];
@@ -38,7 +43,7 @@ export interface PayoutDestinationLookup {
   getPayoutDestination(accountKey: string): Promise<string | null>;
 }
 
-function toEntryView(entry: PayoutEntry): PayoutEntryView {
+function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
   const refunds = Object.values(entry.refunds);
   const refundedMinor = refunds.reduce((sum, refund) => sum + refund.amountMinor, 0);
   const refundedServiceFee = refunds.reduce((sum, refund) => sum + refund.serviceFeeMinor, 0);
@@ -48,6 +53,7 @@ function toEntryView(entry: PayoutEntry): PayoutEntryView {
     0,
     entry.grossMinor - serviceFeeMinor - refundedMinor - entry.partnerAmountMinor
   );
+  const expectedAt = payoutExpectedAt(entry);
   return {
     id: entry.id,
     referenceType: entry.referenceType,
@@ -63,9 +69,15 @@ function toEntryView(entry: PayoutEntry): PayoutEntryView {
     offsetMinor: entry.offsetMinor ?? 0,
     status: entry.status,
     holdReasons: entry.holdReasons ?? [],
+    serviceStartsAt: entry.serviceStartsAt,
     serviceEndsAt: entry.serviceEndsAt,
+    timeZone: entry.timeZone,
+    units: entry.units,
+    method: entry.method,
     releaseAt: entry.releaseAt,
     releasedAt: entry.releasedAt ?? null,
+    expectedAt,
+    arrived: entry.status === 'released' && expectedAt <= now.toISOString(),
     canceledReason: entry.canceledReason ?? null,
     createdAt: entry.createdAt,
   };
@@ -82,6 +94,7 @@ export class PayoutService {
     private readonly transfers: PayoutTransferPort,
     private readonly accounts: PayoutDestinationLookup,
     private readonly debts: Pick<DebtService, 'offsetFromPayout' | 'createDebt'>,
+    private readonly gateway: Pick<PaymentGatewayPort, 'getChargeSettlement'>,
     private readonly now: () => Date = () => new Date()
   ) {}
 
@@ -95,7 +108,7 @@ export class PayoutService {
     sinceIso: string,
     limit: number
   ): Promise<PayoutEntryView[]> {
-    return (await this.entries.listReleasedSince(accountKeys, sinceIso, limit)).map(toEntryView);
+    return this.toViews(await this.entries.listReleasedSince(accountKeys, sinceIso, limit));
   }
 
   /** Repasses de várias vendas do mesmo tipo (ex.: os pedidos de um evento). */
@@ -106,7 +119,7 @@ export class PayoutService {
     const entries = await this.entries.getMany(
       referenceIds.map((referenceId) => entryIdFor(referenceType, referenceId))
     );
-    return entries.map(toEntryView);
+    return this.toViews(entries);
   }
 
   /** Extrato do parceiro, paginado por cursor (AGENTS.md §6.4). */
@@ -118,19 +131,22 @@ export class PayoutService {
     const entries = await this.entries.listByAccountKeys(accountKeys, limit, cursor);
     const last = entries[entries.length - 1];
     return {
-      data: entries.map(toEntryView),
+      data: this.toViews(entries),
       nextCursor: entries.length === limit && last ? last.id : null,
     };
   }
 
   async listOpenForAccounts(accountKeys: string[], limit: number): Promise<PayoutEntryView[]> {
-    return (await this.entries.listOpenByAccountKeys(accountKeys, limit)).map(toEntryView);
+    return this.toViews(await this.entries.listOpenByAccountKeys(accountKeys, limit));
   }
 
   /** Chamado pelo webhook de pagamento confirmado; repetir não cria outra entrada. */
   async recordSale(input: RecordSaleInput): Promise<PayoutEntry> {
+    const existing = await this.getForReference(input.referenceType, input.referenceId);
+    if (existing) return existing;
     const nowIso = this.now().toISOString();
     const amounts = partnerAmountAfterRefunds({ ...input, refundedServiceMinor: 0 });
+    const settlement = await this.settlementOf(input.chargeId);
     return this.entries.createIfAbsent({
       id: entryIdFor(input.referenceType, input.referenceId),
       referenceType: input.referenceType,
@@ -144,7 +160,11 @@ export class PayoutService {
       serviceFeeMinor: input.serviceFeeMinor,
       platformFeeMinor: input.platformFeeMinor,
       partnerAmountMinor: amounts.partnerAmountMinor,
+      serviceStartsAt: input.serviceStartsAt,
       serviceEndsAt: input.serviceEndsAt,
+      timeZone: input.timeZone,
+      units: input.units,
+      ...settlement,
       releaseAt: computeReleaseAt(input.serviceEndsAt),
       ...(input.holdReasons?.length
         ? { status: 'on_hold' as const, holdReasons: [...new Set(input.holdReasons)] }
@@ -153,6 +173,42 @@ export class PayoutService {
       createdAt: nowIso,
       updatedAt: nowIso,
     });
+  }
+
+  /** Completa o dia do dinheiro das vendas que o Stripe ainda não tinha fechado na confirmação. */
+  async fillSettlements(limit = 50): Promise<number> {
+    let filled = 0;
+    for (const entry of await this.entries.listWithoutSettlement(limit)) {
+      const settlement = await this.settlementOf(entry.chargeId);
+      if (!settlement.availableOn) continue;
+      await this.entries.update(entry.id, (current) => ({
+        ...current,
+        ...settlement,
+        updatedAt: this.now().toISOString(),
+      }));
+      filled += 1;
+    }
+    return filled;
+  }
+
+  /** O repasse não depende desta data: sem resposta do Stripe, ela é completada depois. */
+  private async settlementOf(chargeId: string): Promise<ChargeSettlement> {
+    try {
+      const { method, availableOn } = await this.gateway.getChargeSettlement(chargeId);
+      return { method, availableOn };
+    } catch (error) {
+      console.error(
+        { domain: 'payment', operation: 'payout.settlement' },
+        'Dia do dinheiro não lido no Stripe',
+        error instanceof Error ? error.name : 'unknown'
+      );
+      return { method: null, availableOn: null };
+    }
+  }
+
+  private toViews(entries: PayoutEntry[]): PayoutEntryView[] {
+    const now = this.now();
+    return entries.map((entry) => toEntryView(entry, now));
   }
 
   /**
@@ -216,14 +272,15 @@ export class PayoutService {
   async reschedule(
     referenceType: string,
     referenceId: string,
-    serviceEndsAt: string
+    service: { startsAt: string; endsAt: string }
   ): Promise<PayoutEntry | null> {
     return this.entries.update(entryIdFor(referenceType, referenceId), (current) =>
       current.status === 'pending' || current.status === 'on_hold'
         ? {
             ...current,
-            serviceEndsAt,
-            releaseAt: computeReleaseAt(serviceEndsAt),
+            serviceStartsAt: service.startsAt,
+            serviceEndsAt: service.endsAt,
+            releaseAt: computeReleaseAt(service.endsAt),
             updatedAt: this.now().toISOString(),
           }
         : null

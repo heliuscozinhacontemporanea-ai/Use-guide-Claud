@@ -1,18 +1,12 @@
+import { Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
+import { ListCard } from '../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
-import { ListCard, ListRowButton } from '../../../../ui/components/ListRows';
-import type { StatusTone } from '../../../../ui/components/StatusText';
+import { StatusText } from '../../../../ui/components/StatusText';
 import { PartnerTermsCard } from '../accounts/PartnerTermsCard';
-import { type AccountStatusKey, accountStatusKey } from '../accounts/paymentAccountStatus';
+import { accountSituation } from '../accounts/paymentAccountStatus';
 import { usePaymentAccounts } from './usePaymentAccounts';
-
-const TONE: Record<AccountStatusKey, StatusTone> = {
-  ready: 'success',
-  pending: 'warn',
-  restricted: 'info',
-  disabled: 'danger',
-  notStarted: 'muted',
-};
 
 /**
  * Contas de recebimento (p22): uma por CNPJ. Abre por cima do painel (D33); o toque numa conta abre a
@@ -40,28 +34,24 @@ export function PartnerPaymentAccountsPage({
       ) : !accounts || accounts.length === 0 ? (
         <ListEmpty message={t('paymentAccounts.empty')} />
       ) : (
-        <ListCard>
+        <ListCard label={t('paymentAccounts.page.title')}>
           {accounts.map((entry) => {
-            const status = accountStatusKey(entry);
-            const due = entry.account?.requirementsDueCount ?? 0;
+            const { tone, text } = accountSituation(entry, t);
             // Sem o aceite dos termos, a conta nova não começa (D15).
-            const blocked = status === 'notStarted' && !terms?.accepted;
-            const title = nameFor(entry.itemIds) ?? entry.maskedDocument;
+            const blocked = !entry.account && !terms?.accepted;
+            const title =
+              entry.account?.legalName ?? nameFor(entry.itemIds) ?? entry.maskedDocument;
+            const items = t('paymentAccounts.page.items', { count: entry.itemIds.length });
             return (
-              <ListRowButton
+              <CardRow
                 key={entry.accountKey}
+                leading={<CardRowIcon icon={Building2} />}
                 title={title}
-                sub={`${entry.maskedDocument} · ${t('paymentAccounts.page.items', {
-                  count: entry.itemIds.length,
-                })}`}
-                status={{
-                  tone: TONE[status],
-                  text:
-                    status === 'pending' && due > 0
-                      ? t('paymentAccounts.requirements', { count: due })
-                      : t(`paymentAccounts.status.${status}`),
-                }}
-                onClick={() => !blocked && onOpenAccount({ key: entry.accountKey, title })}
+                sub={`${entry.maskedDocument} · ${items}`}
+                aside={<StatusText tone={tone}>{text}</StatusText>}
+                onClick={
+                  blocked ? undefined : () => onOpenAccount({ key: entry.accountKey, title })
+                }
               />
             );
           })}

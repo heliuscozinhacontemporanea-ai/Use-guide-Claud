@@ -7,7 +7,7 @@ const TZ = 'America/Fortaleza';
 const NOW = '2026-11-08T13:00:00.000Z';
 
 function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
-  return {
+  const row = {
     id: 'e',
     referenceType: 'booking',
     referenceId: 'b',
@@ -20,14 +20,23 @@ function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
     platformFeeMinor: 2700,
     partnerAmountMinor: 15300,
     offsetMinor: 0,
-    status: 'pending',
+    status: 'pending' as const,
     holdReasons: [],
+    serviceStartsAt: '2026-11-03T13:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    units: 2,
+    method: 'card' as const,
     serviceEndsAt: NOW,
     releaseAt: NOW,
     releasedAt: null,
     canceledReason: null,
     createdAt: '2026-11-08T12:00:00.000Z',
     ...overrides,
+  };
+  return {
+    expectedAt: row.releasedAt ?? row.releaseAt,
+    arrived: row.status === 'released',
+    ...row,
   };
 }
 

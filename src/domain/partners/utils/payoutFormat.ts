@@ -1,15 +1,20 @@
 import type { TFunction } from 'i18next';
 import { formatBusinessDay } from '../../../shared/utils/businessDateTime';
 import { formatMoneyMinorCompact } from '../../../shared/utils/money';
-import type { PartnerPayoutGroup } from '../types/partnerHome';
+import type { PartnerPayoutGroup, PartnerPayoutLine } from '../types/partnerHome';
 
-const HOLD_REASONS = new Set(['claim', 'dispute', 'service_proof']);
+const HOLD_REASONS = new Set(['claim', 'dispute', 'service_proof', 'refund']);
+
+/** Dia do serviço na hora do lugar: um evento que passa da meia-noite é do dia em que começou. */
+export function serviceDay(line: PartnerPayoutLine, locale: string): string {
+  return formatBusinessDay(line.serviceStartsAt, locale, line.timeZone ?? undefined);
+}
 
 /** Dias de serviço sem repetir, em ordem: "3 de nov. e 4 de nov.". */
 export function serviceDays(group: PartnerPayoutGroup, locale: string): string {
-  const days = [...new Set(group.lines.map((line) => line.serviceEndsAt).sort())].map((iso) =>
-    formatBusinessDay(iso, locale)
-  );
+  const days = [...group.lines]
+    .sort((a, b) => a.serviceStartsAt.localeCompare(b.serviceStartsAt))
+    .map((line) => serviceDay(line, locale));
   return new Intl.ListFormat(locale, { type: 'conjunction' }).format([...new Set(days)]);
 }
 

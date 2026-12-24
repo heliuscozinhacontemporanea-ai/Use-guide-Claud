@@ -36,7 +36,9 @@ export const recordOpeningSchema = z
 export const caseContactSchema = z
   .object({
     ...purchase,
-    topic: z.enum(CASE_TOPICS).exclude(['app_failure', 'payout', 'refund_rejected', 'dispute']),
+    topic: z
+      .enum(CASE_TOPICS)
+      .exclude(['app_failure', 'payout', 'refund_rejected', 'dispute', 'deposit_refused']),
     channel: z.enum(CASE_CONTACT_CHANNELS),
     note: requiredNote,
   })

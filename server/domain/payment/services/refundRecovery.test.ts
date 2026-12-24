@@ -49,6 +49,7 @@ async function setup() {
     { createTransfer: vi.fn() },
     { getPayoutDestination: vi.fn() },
     { offsetFromPayout: vi.fn(), createDebt: vi.fn() },
+    { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) },
     now
   );
   await payouts.recordSale({
@@ -61,6 +62,9 @@ async function setup() {
     grossMinor: 15_000,
     serviceFeeMinor: 0,
     platformFeeMinor: 2_250,
+    serviceStartsAt: '2026-12-20T23:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    units: 2,
     serviceEndsAt: '2026-12-30T20:00:00.000Z',
   });
   const gateway = {

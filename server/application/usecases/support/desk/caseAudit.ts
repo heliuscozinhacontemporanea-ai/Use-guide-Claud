@@ -7,9 +7,15 @@ import {
   requireConsoleAudit,
 } from '../../console/consoleAudit';
 
-/** Dinheiro que voltou ou foi contestado é do Financeiro em qualquer fila: a área acompanha as duas pessoas. */
+/** Casos que o sistema abre por dinheiro são do Financeiro em qualquer fila: a área acompanha as duas pessoas. */
+const MONEY_TOPICS: ReadonlySet<SupportCase['topic']> = new Set([
+  'refund_rejected',
+  'dispute',
+  'deposit_refused',
+]);
+
 function areaOf({ topic, queue }: SupportCase): AuditArea {
-  if (topic === 'refund_rejected' || topic === 'dispute') return 'finance';
+  if (MONEY_TOPICS.has(topic)) return 'finance';
   return queue === 'ops' ? 'ops' : 'support';
 }
 

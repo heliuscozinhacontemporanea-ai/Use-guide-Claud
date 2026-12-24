@@ -12,6 +12,14 @@ export interface PaymentAccountsTranslation {
   listings_other: string;
   requirements_one: string;
   requirements_other: string;
+  depositRefused: string;
+  /** Conta que já vende e ainda tem algo a enviar. */
+  missing: {
+    document_one: string;
+    document_other: string;
+    bank_account: string;
+    details: string;
+  };
   status: {
     ready: string;
     pending: string;
@@ -62,6 +70,13 @@ export const paymentAccountsPtBR: PaymentAccountsTranslation = {
   listings_other: '{{count}} cadastros vendem por este CNPJ',
   requirements_one: '{{count}} pendência no Stripe',
   requirements_other: '{{count}} pendências no Stripe',
+  depositRefused: 'Depósito recusado pelo banco',
+  missing: {
+    document_one: 'Falta {{count}} documento',
+    document_other: 'Faltam {{count}} documentos',
+    bank_account: 'Falta a conta bancária',
+    details: 'Faltam dados do cadastro',
+  },
   status: {
     ready: 'Pronta para receber',
     pending: 'Cadastro incompleto',

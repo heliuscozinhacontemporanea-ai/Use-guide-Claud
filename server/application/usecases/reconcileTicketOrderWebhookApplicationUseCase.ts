@@ -90,7 +90,10 @@ async function handlePaymentSucceeded(
     grossMinor: order.totalMinor,
     serviceFeeMinor: order.serviceFeeMinor,
     platformFeeMinor: order.platformFeeMinor,
+    serviceStartsAt: order.eventSnapshot?.startsAt || '',
     serviceEndsAt: order.eventSnapshot?.endsAt || order.eventSnapshot?.startsAt || '',
+    timeZone: order.eventSnapshot?.timeZone ?? null,
+    units: order.ticketCount,
     title: order.eventSnapshot?.title,
   });
 

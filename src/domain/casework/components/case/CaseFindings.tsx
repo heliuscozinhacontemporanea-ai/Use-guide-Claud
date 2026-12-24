@@ -36,6 +36,9 @@ export function CaseFindings({ supportCase }: { supportCase: CaseDetail }) {
           />
         )}
       </ListCard>
+      {supportCase.topic === 'deposit_refused' && supportCase.state !== 'resolved' && (
+        <p className="mt-2 px-1 text-meta text-ink-muted">{t('casework.page.closesAlone')}</p>
+      )}
     </ConsoleSection>
   );
 }

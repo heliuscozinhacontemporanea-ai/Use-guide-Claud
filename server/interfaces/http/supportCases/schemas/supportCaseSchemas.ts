@@ -9,7 +9,9 @@ const id = z
 const message = z.string().trim().min(1).max(CASE_MESSAGE_MAX_LENGTH);
 
 /** Os assuntos que uma pessoa escolhe; os outros são abertos pelo app ou pela equipe. */
-const topic = z.enum(CASE_TOPICS).exclude(['app_failure', 'refund_rejected', 'dispute']);
+const topic = z
+  .enum(CASE_TOPICS)
+  .exclude(['app_failure', 'refund_rejected', 'dispute', 'deposit_refused']);
 const purchase = {
   type: z.enum(['ticket_order', 'booking']),
   id,

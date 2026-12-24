@@ -1,5 +1,5 @@
 import { type Booking, getBookingUseCase } from '../../../domain/bookings';
-import type { CaseSubject } from '../../../domain/casework';
+import type { CasePurchaseSubject, CasePurchaseType, CaseSubject } from '../../../domain/casework';
 import { CaseworkError } from '../../../domain/casework';
 import { getEventListingByIdUseCase } from '../../../domain/events';
 import {
@@ -13,12 +13,12 @@ import {
 const SUPPORT_READER = { uid: 'system:support', admin: true };
 
 export interface SupportPurchaseRef {
-  type: CaseSubject['type'];
+  type: CasePurchaseType;
   id: string;
 }
 
 interface PurchaseBase {
-  subject: CaseSubject;
+  subject: CasePurchaseSubject;
   buyerUid: string;
   sellerUid: string | null;
   totalMinor: number;
@@ -53,7 +53,10 @@ export async function findSupportPurchase(
   return type === 'booking' ? bookingPurchase(id) : null;
 }
 
-export async function loadSupportPurchase(ref: SupportPurchaseRef): Promise<SupportPurchase> {
+/** O caso de uma conta de recebimento não tem compra: responde como compra que não existe. */
+export async function loadSupportPurchase(
+  ref: Pick<CaseSubject, 'type' | 'id'>
+): Promise<SupportPurchase> {
   const purchase = await findSupportPurchase(ref.type, ref.id);
   if (!purchase) throw purchaseNotFound();
   return purchase;

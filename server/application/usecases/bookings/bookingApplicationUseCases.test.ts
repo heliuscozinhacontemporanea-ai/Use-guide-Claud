@@ -443,11 +443,10 @@ describe('rescheduleSlotByPartnerApplicationUseCase (D16 4A)', () => {
     );
     expect(result).toEqual({ rescheduledBookings: 2 });
     expect(reschedulePayoutUseCase).toHaveBeenCalledTimes(1);
-    expect(reschedulePayoutUseCase).toHaveBeenCalledWith(
-      'booking',
-      'bk_1',
-      '2026-11-12T13:00:00.000Z'
-    );
+    expect(reschedulePayoutUseCase).toHaveBeenCalledWith('booking', 'bk_1', {
+      startsAt: '2026-11-12T11:00:00.000Z',
+      endsAt: '2026-11-12T13:00:00.000Z',
+    });
     expect(chargeCancellationPenaltyApplicationUseCase).not.toHaveBeenCalled();
     // B13: quem pagou recebe a nova data no app e por e-mail.
     expect(createNotificationUseCase).toHaveBeenCalledTimes(1);

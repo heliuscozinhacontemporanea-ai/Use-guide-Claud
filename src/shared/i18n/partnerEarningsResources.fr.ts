@@ -6,11 +6,11 @@ export const partnerEarningsFr: PartnerEarningsTranslation = {
   toReceiveHint_one: 'en {{count}} versement',
   toReceiveHint_other: 'en {{count}} versements',
   received: 'Reçu en {{month}}',
-  receivedHint: "jusqu'à aujourd'hui",
+  receivedHint: 'jusqu’à aujourd’hui',
   tabs: { payouts: 'Versements', statement: 'Relevé', debts: 'Dettes' },
   empty: 'Aucun versement pour le moment.',
   loadError: 'Impossible de charger vos gains.',
-  status: { scheduled: 'Programmé', held: "Retenu jusqu'à la décision", paid: 'Payé' },
+  status: { scheduled: 'Programmé', held: 'Retenu jusqu’à la décision', paid: 'Payé' },
   hold: {
     claim: 'Le client a ouvert une réclamation',
     dispute: 'Contestée auprès de la banque',
@@ -59,7 +59,7 @@ export const partnerEarningsFr: PartnerEarningsTranslation = {
     offset: 'Déduction de dette',
     receive: 'Vous recevez',
     noteScheduled:
-      "Le versement part 2 jours après le service, si le client n'ouvre pas de réclamation.",
-    noteHeld: "Le montant est retenu jusqu'à la décision sur cette vente.",
+      'Le versement part 48 h après le service, sauf réclamation. Pour une vente par carte, l’argent n’est disponible que 30 jours après l’achat.',
+    noteHeld: 'Le montant est retenu jusqu’à la décision sur cette vente.',
   },
 };

@@ -19,7 +19,7 @@ import type { CaseworkSession } from '../../types/caseworkSession';
 import { caseActionsOf } from '../../utils/caseActions';
 import { requesterRole } from '../../utils/caseText';
 import { caseworkPages, openRecordPage } from '../caseworkPages';
-import { purchaseIcon } from '../topicIcon';
+import { subjectIcon } from '../topicIcon';
 import { CaseFindings } from './CaseFindings';
 import { CaseFooter, DisputeFooter, disputeStepsOf, hasMainAction } from './CaseFooter';
 import { CaseHeader } from './CaseHeader';
@@ -118,22 +118,27 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
 function CasePurchase({ supportCase, canOpen }: { supportCase: CaseDetail; canOpen: boolean }) {
   const { t, i18n } = useTranslation();
   const { subject, purchase } = supportCase;
-  const title = t('casework.page.purchase');
+  const { id, type } = subject;
+  const title = t(type === 'payment_account' ? 'casework.page.account' : 'casework.page.purchase');
   return (
     <ConsoleSection title={title}>
       <ListCard label={title}>
         <CardRow
-          leading={<CardRowIcon icon={purchaseIcon(subject.type)} />}
+          leading={<CardRowIcon icon={subjectIcon(type)} />}
           title={subject.title}
           sub={
-            purchase
+            purchase && subject.code
               ? t('casework.page.amountLine', {
                   code: subject.code,
                   amount: formatMoneyMinor(purchase.totalMinor, i18n.language),
                 })
               : subject.code
           }
-          onClick={canOpen && purchase ? () => openRecordPage(subject) : undefined}
+          onClick={
+            canOpen && purchase && type !== 'payment_account'
+              ? () => openRecordPage({ type, id })
+              : undefined
+          }
         />
       </ListCard>
     </ConsoleSection>

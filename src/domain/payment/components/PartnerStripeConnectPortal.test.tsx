@@ -51,6 +51,10 @@ const READY = {
     payoutsEnabled: true,
     detailsSubmitted: true,
     requirementsDueCount: 0,
+    requirementsDueKind: null,
+    requirementsSendBy: null,
+    refusedDepositMinor: null,
+    legalName: null,
     readyForSales: true,
   },
 };
@@ -180,9 +184,15 @@ describe('PartnerStripeConnectPortal (D14)', () => {
           offsetMinor: 0,
           status: 'on_hold',
           holdReasons: ['claim'],
+          serviceStartsAt: '2026-12-20T23:00:00.000Z',
           serviceEndsAt: '2026-12-21T03:00:00.000Z',
+          timeZone: 'America/Fortaleza',
+          units: 1,
+          method: 'card',
           releaseAt: '2026-12-23T03:00:00.000Z',
           releasedAt: null,
+          expectedAt: '2027-01-10T03:00:00.000Z',
+          arrived: false,
           canceledReason: null,
           createdAt: '2026-12-01T00:00:00.000Z',
         },
@@ -192,9 +202,11 @@ describe('PartnerStripeConnectPortal (D14)', () => {
     render(<PartnerStripeConnectPortal />);
     await screen.findByText('**.***.***/0001-81');
     fireEvent.click(screen.getByRole('button', { name: 'Extrato' }));
-    expect(await screen.findByText('Festival de Verão')).toBeTruthy();
+    const row = await screen.findByRole('button', { name: /Festival de Verão/ });
+    expect(row.textContent).toContain('Em reclamação');
+    expect(row.textContent).toContain('90,00');
+    fireEvent.click(row);
     expect(screen.getByText('Retido: reclamação em análise')).toBeTruthy();
-    expect(screen.getByText(/90,00/)).toBeTruthy();
     expect(screen.getByText('Taxa da plataforma')).toBeTruthy();
     expect(screen.getByText(/10,00/)).toBeTruthy();
   });

@@ -39,7 +39,7 @@ export function purchaseRecord(overrides: Partial<PurchaseRecord> = {}): Purchas
     payout: {
       status: 'pending',
       amountMinor: 32_400,
-      releaseAt: '2026-12-23T05:00:00.000Z',
+      expectedAt: '2026-12-23T05:00:00.000Z',
       holdReasons: [],
     },
     tickets: [
@@ -232,6 +232,38 @@ export function disputeCase(
         at: '2026-12-02T12:00:00.000Z',
         staffUid: null,
         params: { amountMinor: 12_000 },
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Depósito que o banco do parceiro devolveu: sem compra nem número (D56). */
+export function depositCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  return caseDetail({
+    topic: 'deposit_refused',
+    queue: 'finance',
+    subject: {
+      ...caseDetail().subject,
+      type: 'payment_account',
+      id: 'key-1',
+      code: '',
+      title: 'Duna Eventos Ltda.',
+      startsAt: null,
+    },
+    purchase: null,
+    cause: { code: 'deposit_refused', facts: { amountMinor: 124_000 } },
+    messages: [],
+    readyReplies: [],
+    forwardTo: ['financeApprover'],
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-09T12:00:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'deposit_refused',
+        at: '2026-12-09T12:00:00.000Z',
+        staffUid: null,
+        params: { amountMinor: 124_000, reason: 'account_closed' },
       },
     ],
     ...overrides,

@@ -23,9 +23,17 @@ export interface PayoutEntryView {
   offsetMinor: number;
   status: PayoutEntryStatus;
   holdReasons: PayoutHoldReason[];
+  serviceStartsAt: string;
   serviceEndsAt: string;
+  /** Fuso do estabelecimento, para o dia do serviço. */
+  timeZone: string | null;
+  units: number;
+  method: 'card' | 'pix' | null;
   releaseAt: string;
   releasedAt: string | null;
+  /** Dia em que o dinheiro fica com o parceiro, e se já chegou (D56). */
+  expectedAt: string;
+  arrived: boolean;
   canceledReason: 'fully_refunded' | 'dispute_lost' | null;
   createdAt: string;
 }

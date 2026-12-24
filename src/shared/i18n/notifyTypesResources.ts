@@ -348,6 +348,25 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     body: 'Os {{amount}} de {{offer}} voltaram ao comprador. Toque para ver a venda.',
     bodyGeneric: 'Os {{amount}} voltaram ao comprador. Toque para ver a venda.',
   },
+  account_due_document: {
+    title: 'Falta um documento até {{day}}',
+    body: 'Sem ele, {{business}} para de vender. Toque para enviar.',
+    bodyGeneric: 'Sem ele, as vendas param. Toque para enviar.',
+  },
+  account_due_bank: {
+    title: 'Falta a conta bancária até {{day}}',
+    body: 'Sem ela, {{business}} para de vender. Toque para cadastrar.',
+    bodyGeneric: 'Sem ela, as vendas param. Toque para cadastrar.',
+  },
+  account_due_details: {
+    title: 'Complete o cadastro até {{day}}',
+    body: 'Sem isso, {{business}} para de vender. Toque para completar.',
+    bodyGeneric: 'Sem isso, as vendas param. Toque para completar.',
+  },
+  deposit_refused: {
+    title: 'Depósito recusado pelo banco',
+    body: '{{amount}}. Corrija a conta bancária para receber.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',

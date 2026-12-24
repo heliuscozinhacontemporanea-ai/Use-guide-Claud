@@ -1,9 +1,11 @@
 import {
   Ban,
+  Building2,
   CircleHelp,
   Compass,
   CreditCard,
   HandCoins,
+  Landmark,
   type LucideIcon,
   RotateCcw,
   Scale,
@@ -11,7 +13,7 @@ import {
   Ticket,
   Wrench,
 } from 'lucide-react';
-import type { CaseTopic, PurchaseRow } from '../types/casework';
+import type { CaseSubject, CaseTopic } from '../types/casework';
 
 /** Os mesmos ícones de "Pedir ajuda" no app. */
 export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
@@ -24,9 +26,11 @@ export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
   app_failure: Wrench,
   refund_rejected: Ban,
   dispute: Scale,
+  deposit_refused: Landmark,
 };
 
-/** O mesmo ícone de ingresso e de reserva do perfil no app. */
-export function purchaseIcon(type: PurchaseRow['type']): LucideIcon {
+/** O mesmo ícone de ingresso e de reserva do perfil no app; a conta de recebimento é de uma empresa. */
+export function subjectIcon(type: CaseSubject['type']): LucideIcon {
+  if (type === 'payment_account') return Building2;
   return type === 'booking' ? Compass : Ticket;
 }

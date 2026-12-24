@@ -3,10 +3,10 @@ import type { PaymentAccountsTranslation } from './paymentAccountsResources';
 export const paymentAccountsFr: PaymentAccountsTranslation = {
   title: 'Versements',
   subtitle:
-    "Chaque CNPJ vérifié est payé sur son propre compte. Les ventes d'un établissement vont sur le compte de son CNPJ.",
+    'Chaque CNPJ vérifié est payé sur son propre compte. Les ventes d’un établissement vont sur le compte de son CNPJ.',
   loading: 'Chargement des comptes de versement…',
   empty:
-    "Aucun CNPJ vérifié pour l'instant. Faites vérifier un établissement avec un CNPJ pour recevoir des paiements.",
+    'Aucun CNPJ vérifié pour l’instant. Faites vérifier un établissement avec un CNPJ pour recevoir des paiements.',
   refresh: 'Actualiser les comptes de versement',
   retry: 'Réessayer',
   missingKey: 'Les paiements sont indisponibles pour le moment. Réessayez plus tard.',
@@ -21,6 +21,13 @@ export const paymentAccountsFr: PaymentAccountsTranslation = {
   listings_other: '{{count}} fiches vendent avec ce CNPJ',
   requirements_one: '{{count}} élément en attente sur Stripe',
   requirements_other: '{{count}} éléments en attente sur Stripe',
+  depositRefused: 'Dépôt refusé par la banque',
+  missing: {
+    document_one: '{{count}} document manquant',
+    document_other: '{{count}} documents manquants',
+    bank_account: 'Compte bancaire manquant',
+    details: 'Informations manquantes',
+  },
   status: {
     ready: 'Prêt à recevoir',
     pending: 'Inscription incomplète',
@@ -30,7 +37,7 @@ export const paymentAccountsFr: PaymentAccountsTranslation = {
   },
   actions: {
     start: 'Configurer les versements',
-    continue: "Continuer l'inscription",
+    continue: 'Continuer l’inscription',
     manage: 'Gérer',
     back: 'Retour aux comptes',
   },
@@ -43,10 +50,10 @@ export const paymentAccountsFr: PaymentAccountsTranslation = {
     account: 'Données du compte',
   },
   errors: {
-    NOT_FOUND: "Ce CNPJ n'est pas vérifié sur votre compte.",
+    NOT_FOUND: 'Ce CNPJ n’est pas vérifié sur votre compte.',
     FORBIDDEN: 'Ce compte de versement appartient à un autre partenaire.',
     VALIDATION_ERROR: 'Compte invalide. Actualisez la page et réessayez.',
     PAYMENT_ACCOUNT_UNAVAILABLE:
-      "Impossible de joindre Stripe pour l'instant. Réessayez dans un instant.",
+      'Impossible de joindre Stripe pour l’instant. Réessayez dans un instant.',
   },
 };

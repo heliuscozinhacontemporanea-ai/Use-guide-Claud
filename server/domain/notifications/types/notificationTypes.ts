@@ -71,6 +71,10 @@ export const NOTIFICATION_TYPES = {
   partner_entries_soon: 'operations',
   review_received: 'partnerReviews',
   review_updated: 'partnerReviews',
+  account_due_document: 'finance',
+  account_due_bank: 'finance',
+  account_due_details: 'finance',
+  deposit_refused: 'finance',
   plan_expiring: 'finance',
   plan_renewal_failed: 'finance',
   sale_daily_digest: 'sales',
@@ -106,11 +110,12 @@ export interface NotificationLink {
     | 'partner_gate'
     | 'partner_offer_bookings'
     | 'partner_sale'
+    | 'partner_account'
     | 'support_case';
   /**
    * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
    * `partner_offer_bookings`: a oferta; `partner_sale`: `ticket_order:<pedido>` ou `booking:<reserva>`;
-   * `support_case`: o atendimento; `purchases`: a compra que espera o pagamento, como em `partner_sale`.
+   * `partner_account`: a conta de recebimento; `support_case`: o atendimento; `purchases`: a compra que espera o pagamento, como em `partner_sale`.
    */
   id?: string;
   /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */

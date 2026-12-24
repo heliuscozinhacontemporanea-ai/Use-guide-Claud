@@ -134,6 +134,7 @@ export function PartnerStripeConnectPortal({ bare = false }: { bare?: boolean } 
           entry={open}
           onBack={() => setOpenKey(null)}
           onOnboardingExit={() => void load()}
+          onReload={() => window.location.reload()}
         />
       ) : accounts && accounts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

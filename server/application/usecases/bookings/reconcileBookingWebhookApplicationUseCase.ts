@@ -76,7 +76,10 @@ async function handlePaymentSucceeded(
       serviceFeeMinor: 0,
       platformFeeMinor: booking.platformFeeMinor,
       title: booking.offerSnapshot.title,
+      serviceStartsAt: booking.offerSnapshot.startsAt,
       serviceEndsAt: bookingServiceEndsAt(booking),
+      timeZone: booking.offerSnapshot.timeZone ?? null,
+      units: booking.participantsCount,
       // D20: o repasse espera a prova de que o serviço aconteceu (check-in ou "sim" do comprador).
       ...(requiresServiceProof(booking.kind) ? { holdReasons: ['service_proof' as const] } : {}),
     });

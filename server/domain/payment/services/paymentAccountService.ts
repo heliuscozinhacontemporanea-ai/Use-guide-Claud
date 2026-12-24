@@ -3,10 +3,19 @@ import type {
   MarketplaceAccountPort,
 } from '../ports/marketplaceAccountPort';
 import type { PaymentAccountRepositoryPort } from '../ports/paymentAccountRepositoryPort';
-import type { PaymentAccountRecord, PaymentAccountView } from '../types/paymentAccount';
+import type {
+  FailedDepositNotice,
+  PaymentAccountFollowUp,
+  PaymentAccountRecord,
+  PaymentAccountView,
+} from '../types/paymentAccount';
+import { dueRequirements, requirementsDueKind, sendByOf } from '../utils/accountRequirements';
 import { isSellerAccountReady } from '../utils/sellerReadiness';
 import type { DebtService } from './debtService';
 import { PaymentDomainError } from '../errors/paymentDomainError';
+
+/** Contas conferidas ao mesmo tempo no job do dia. */
+const REFRESH_AT_ONCE = 10;
 
 export interface EnsurePaymentAccountInput {
   accountKey: string;
@@ -33,7 +42,7 @@ export class PaymentAccountService {
   async listForOwner(ownerUid: string): Promise<PaymentAccountView[]> {
     const records = await this.repository.listByOwner(ownerUid);
     const synced = await Promise.all(records.map((record) => this.sync(record)));
-    return synced.map(toView);
+    return synced.map((record) => toView(record, this.now()));
   }
 
   /** Dono de cada conta, para o admin identificar o vendedor; contas sem cadastro ficam de fora. */
@@ -82,9 +91,76 @@ export class PaymentAccountService {
     return record?.payoutsEnabled ? record.stripeAccountId : null;
   }
 
-  async syncFromWebhook(stripeAccountId: string): Promise<void> {
+  /** `null`: conta que não é deste ambiente (o Stripe avisa também das contas de teste). */
+  async syncFromWebhook(stripeAccountId: string): Promise<PaymentAccountFollowUp | null> {
     const record = await this.repository.getByStripeAccountId(stripeAccountId);
-    if (record) await this.sync(record);
+    return record ? this.toFollowUp(await this.sync(record)) : null;
+  }
+
+  /** O banco devolveu um depósito (D56). Outro devolvido antes da correção soma no mesmo caso. */
+  async recordFailedDeposit(
+    stripeAccountId: string,
+    deposit: FailedDepositNotice
+  ): Promise<PaymentAccountFollowUp | null> {
+    const record = await this.repository.getByStripeAccountId(stripeAccountId);
+    if (!record) return null;
+    const saved = await this.repository.update(record.accountKey, (current) => {
+      const before = current.failedDeposit;
+      if (before?.payoutIds.includes(deposit.payoutId)) return null;
+      return {
+        ...current,
+        failedDeposit: {
+          payoutIds: [...(before?.payoutIds ?? []), deposit.payoutId],
+          amountMinor: (before?.amountMinor ?? 0) + deposit.amountMinor,
+          failureCode: deposit.failureCode,
+          failedAt: deposit.failedAt,
+        },
+      };
+    });
+    return this.toFollowUp(await this.sync(saved ?? record));
+  }
+
+  /**
+   * Conta bancária corrigida e caso encerrado: o próximo depósito devolvido abre outro. Se um chegou neste meio
+   * tempo, o registro fica.
+   */
+  async clearFailedDeposit(accountKey: string, lastPayoutId: string): Promise<void> {
+    await this.repository.update(accountKey, (current) =>
+      current.failedDeposit?.payoutIds.at(-1) === lastPayoutId
+        ? { ...current, failedDeposit: null }
+        : null
+    );
+  }
+
+  /** Confere no Stripe as contas com prazo e as que há mais tempo não são conferidas, mesmo sem aviso dele. */
+  async refresh(limit: number): Promise<PaymentAccountFollowUp[]> {
+    const [withDeadline, stalest] = await Promise.all([
+      this.repository.listWithDeadline(limit),
+      this.repository.listStalest(limit),
+    ]);
+    const accounts = new Map(
+      [...withDeadline, ...stalest].map((record) => [record.accountKey, record])
+    );
+    const refreshed: PaymentAccountFollowUp[] = [];
+    const pending = [...accounts.values()];
+    while (pending.length > 0) {
+      // Aos poucos: uma chamada ao Stripe por conta, sem passar do limite dele nem do tempo do job.
+      const batch = pending.splice(0, REFRESH_AT_ONCE);
+      const results = await Promise.allSettled(batch.map((record) => this.sync(record)));
+      for (const result of results) {
+        if (result.status === 'fulfilled') {
+          refreshed.push(this.toFollowUp(result.value));
+          continue;
+        }
+        // Uma conta com problema no Stripe não para a conferência das outras.
+        console.error(
+          { domain: 'payment', operation: 'paymentAccount.refresh' },
+          'Conta de recebimento não conferida',
+          result.reason instanceof Error ? result.reason.name : 'unknown'
+        );
+      }
+    }
+    return refreshed;
   }
 
   private async ensure(input: EnsurePaymentAccountInput): Promise<PaymentAccountRecord> {
@@ -119,18 +195,35 @@ export class PaymentAccountService {
     return record;
   }
 
+  private toFollowUp(record: PaymentAccountRecord): PaymentAccountFollowUp {
+    const { failedDeposit } = record;
+    const kind = requirementsDueKind(dueRequirements(record));
+    const sendBy = sendByOf(record.requirementsDeadline, this.now());
+    return {
+      accountKey: record.accountKey,
+      ownerUid: record.ownerUid,
+      legalName: record.legalName ?? null,
+      // Quem ainda não terminou o cadastro não vende: não há venda a perder, e o painel já pede para completar.
+      due: kind && sendBy && isSellerAccountReady(record) ? { kind, sendBy } : null,
+      deposit: failedDeposit ? { ...failedDeposit, corrected: !record.bankAccountRefused } : null,
+    };
+  }
+
   private async sync(record: PaymentAccountRecord): Promise<PaymentAccountRecord> {
     const status = await this.marketplace.getAccountStatus(record.stripeAccountId);
-    const synced = withStatus(record, status, this.now().toISOString());
-    await this.repository.save(synced);
-    return synced;
+    const at = this.now().toISOString();
+    return (
+      (await this.repository.update(record.accountKey, (current) =>
+        withStatus(current, status, at)
+      )) ?? record
+    );
   }
 }
 
 function withStatus(
   base: Pick<
     PaymentAccountRecord,
-    'accountKey' | 'ownerUid' | 'stripeAccountId' | 'createdAt' | 'legalName'
+    'accountKey' | 'ownerUid' | 'stripeAccountId' | 'createdAt' | 'legalName' | 'failedDeposit'
   >,
   status: ConnectedAccountStatus,
   updatedAt: string
@@ -145,21 +238,29 @@ function withStatus(
     detailsSubmitted: status.detailsSubmitted,
     requirementsCurrentlyDue: status.requirementsCurrentlyDue,
     requirementsPastDue: status.requirementsPastDue,
+    requirementsDeadline: status.requirementsDeadline,
+    bankAccountRefused: status.bankAccountRefused,
+    failedDeposit: base.failedDeposit ?? null,
     legalName: status.legalName ?? base.legalName ?? null,
     createdAt: base.createdAt,
     updatedAt,
   };
 }
 
-function toView(record: PaymentAccountRecord): PaymentAccountView {
+function toView(record: PaymentAccountRecord, now: Date): PaymentAccountView {
+  const requirements = dueRequirements(record);
   return {
     accountKey: record.accountKey,
     status: record.status,
     chargesEnabled: record.chargesEnabled,
     payoutsEnabled: record.payoutsEnabled,
     detailsSubmitted: record.detailsSubmitted,
-    requirementsDueCount:
-      record.requirementsCurrentlyDue.length + record.requirementsPastDue.length,
+    requirementsDueCount: requirements.length,
+    requirementsDueKind: requirementsDueKind(requirements),
+    requirementsSendBy: sendByOf(record.requirementsDeadline, now),
+    refusedDepositMinor:
+      record.bankAccountRefused && record.failedDeposit ? record.failedDeposit.amountMinor : null,
+    legalName: record.legalName ?? null,
     readyForSales: isSellerAccountReady(record),
   };
 }

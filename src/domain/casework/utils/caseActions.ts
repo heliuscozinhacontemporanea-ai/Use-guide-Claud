@@ -38,7 +38,7 @@ export function caseActionsOf(
   /** Nestes dois não há com quem falar: quem abre é a equipe ou o sistema. */
   const internal = incident || supportCase.topic === 'refund_rejected';
   /** Só o pedido de ajuda de alguém pode terminar em devolução do ingresso ou do valor. */
-  const helpRequest = !internal && !dispute;
+  const helpRequest = !internal && !dispute && supportCase.subject.type !== 'payment_account';
   const defensible =
     dispute?.status === 'open' &&
     !dispute.defense &&

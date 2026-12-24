@@ -75,6 +75,17 @@ export const partnerPanelEn: PartnerPanelTranslation = {
       title: 'New partner terms',
       detail: 'Read and accept the new version',
     },
+    account_due: {
+      title: 'Complete your payout account by {{date}}',
+      detail: 'After that day, sales stop. It takes about 3 minutes.',
+      person_document: 'Send the owner’s ID by {{date}}',
+      company_document: 'Send the company document by {{date}}',
+      bank_account: 'Add your bank account by {{date}}',
+    },
+    deposit_refused: {
+      title: 'The bank declined your deposit',
+      detail: '{{amount}} went back to your Stripe account. Fix your bank account to get paid.',
+    },
     payment_account: {
       title: 'Payout account pending',
       detail: 'Finish the setup to sell',
@@ -226,6 +237,7 @@ export const partnerPanelEn: PartnerPanelTranslation = {
     plansHint: 'Plan for each business',
     withoutPlan_one: '{{count}} business without a plan',
     withoutPlan_other: '{{count}} businesses without a plan',
+    account: 'Payout account',
     accounts: 'Payout accounts',
     accountsHint: 'Also in Earnings',
     notifications: 'Notifications',

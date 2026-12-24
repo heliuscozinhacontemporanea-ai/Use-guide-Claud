@@ -15,6 +15,8 @@ export interface PayoutEntryRepositoryPort {
   listOpenByAccountKeys(accountKeys: string[], limit: number): Promise<PayoutEntry[]>;
   /** Entradas pagas (`released`) dos CNPJs desde `sinceIso`, das mais recentes para as antigas. */
   listReleasedSince(accountKeys: string[], sinceIso: string, limit: number): Promise<PayoutEntry[]>;
+  /** Entradas sem o dia em que o Stripe libera o dinheiro. */
+  listWithoutSettlement(limit: number): Promise<PayoutEntry[]>;
   /** Lê, aplica a mudança e grava na mesma transação; `null` deixa como está. */
   update(
     id: string,

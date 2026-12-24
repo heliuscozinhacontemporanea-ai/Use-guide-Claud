@@ -6,7 +6,7 @@ import {
   formatBusinessDate,
   formatBusinessDateTime,
 } from '../../../../shared/utils/businessDateTime';
-import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { formatMoneyDeduction, formatMoneyMinor } from '../../../../shared/utils/money';
 import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
@@ -175,7 +175,7 @@ export function TicketPurchaseDetails({
     if (order.discountMinor > 0) {
       lines.push({
         label: t('purchases.receipt.discount'),
-        value: `− ${money(order.discountMinor)}`,
+        value: formatMoneyDeduction(order.discountMinor, i18n.language),
       });
     }
     if ((order.serviceFeeMinor ?? 0) > 0) {

@@ -351,6 +351,25 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: 'Os {{amount}} de {{offer}} voltaram ao comprador. Toque para ver a venda.',
     bodyGeneric: 'Os {{amount}} voltaram ao comprador. Toque para ver a venda.',
   },
+  account_due_document: {
+    title: 'Falta um documento até {{day}}',
+    body: 'Sem ele, {{business}} para de vender. Toque para enviar.',
+    bodyGeneric: 'Sem ele, as vendas param. Toque para enviar.',
+  },
+  account_due_bank: {
+    title: 'Falta a conta bancária até {{day}}',
+    body: 'Sem ela, {{business}} para de vender. Toque para cadastrar.',
+    bodyGeneric: 'Sem ela, as vendas param. Toque para cadastrar.',
+  },
+  account_due_details: {
+    title: 'Complete o cadastro até {{day}}',
+    body: 'Sem isso, {{business}} para de vender. Toque para completar.',
+    bodyGeneric: 'Sem isso, as vendas param. Toque para completar.',
+  },
+  deposit_refused: {
+    title: 'Depósito recusado pelo banco',
+    body: '{{amount}}. Corrija a conta bancária para receber.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',
@@ -736,6 +755,25 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     body: 'The {{amount}} for {{offer}} went back to the buyer. Tap to see the sale.',
     bodyGeneric: 'The {{amount}} went back to the buyer. Tap to see the sale.',
   },
+  account_due_document: {
+    title: 'Send a missing document by {{day}}',
+    body: 'Without it, {{business}} stops selling. Tap to send it.',
+    bodyGeneric: 'Without it, sales stop. Tap to send it.',
+  },
+  account_due_bank: {
+    title: 'Add your bank account by {{day}}',
+    body: 'Without it, {{business}} stops selling. Tap to add it.',
+    bodyGeneric: 'Without it, sales stop. Tap to add it.',
+  },
+  account_due_details: {
+    title: 'Complete your account by {{day}}',
+    body: 'Otherwise, {{business}} stops selling. Tap to complete it.',
+    bodyGeneric: 'Otherwise, sales stop. Tap to complete it.',
+  },
+  deposit_refused: {
+    title: 'Deposit declined by the bank',
+    body: '{{amount}}. Fix your bank account to get paid.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
     body: '{{event}}, {{date}}. The security code appears from midnight.',
@@ -832,31 +870,31 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   },
   ticket_return_requested: {
     title: 'On vous demande de rendre un billet',
-    body: "La personne qui a acheté le billet pour {{event}} dit qu'il a été envoyé à la mauvaise personne. Rendez-le ou répondez avant le {{due}}.",
+    body: 'La personne qui a acheté le billet pour {{event}} dit qu’il a été envoyé à la mauvaise personne. Rendez-le ou répondez avant le {{due}}.',
     bodyGeneric:
       'La personne qui a acheté un billet que vous avez reçu demande à le récupérer. Rendez-le ou répondez avant le {{due}}.',
   },
   ticket_returned_by_team: {
     title: 'Le billet a quitté votre compte',
-    body: "Le billet pour {{event}} est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
-    bodyGeneric: "Un billet est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
+    body: 'Le billet pour {{event}} est revenu à la personne qui l’a acheté. Touchez pour voir la demande.',
+    bodyGeneric: 'Un billet est revenu à la personne qui l’a acheté. Touchez pour voir la demande.',
   },
   case_reply: {
-    title: "L'assistance a répondu",
+    title: 'L’assistance a répondu',
     body: 'Vous avez une réponse au sujet de {{event}}. Touchez pour la lire.',
-    bodyGeneric: "Vous avez une réponse de l'assistance. Touchez pour la lire.",
+    bodyGeneric: 'Vous avez une réponse de l’assistance. Touchez pour la lire.',
   },
   purchase_refunded_app_failure: {
     title: 'Nous avons tout remboursé',
-    body: "Nous avons eu un problème avec {{event}} et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+    body: 'Nous avons eu un problème avec {{event}} et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
     bodyGeneric:
-      "Nous avons eu un problème et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+      'Nous avons eu un problème et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
   },
   sale_refunded_app_failure: {
-    title: "Vente annulée à cause d'un problème de l'app",
-    body: "Un achat pour {{event}} a été remboursé à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+    title: 'Vente annulée à cause d’un problème de l’app',
+    body: 'Un achat pour {{event}} a été remboursé à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
     bodyGeneric:
-      "Une vente a été remboursée à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+      'Une vente a été remboursée à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
   },
   ticket_link_accepted: {
     title: 'Billet remis',
@@ -1129,6 +1167,25 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     title: 'Contestation perdue',
     body: 'Les {{amount}} de {{offer}} sont retournés à l’acheteur. Touchez pour voir la vente.',
     bodyGeneric: 'Les {{amount}} sont retournés à l’acheteur. Touchez pour voir la vente.',
+  },
+  account_due_document: {
+    title: 'Document à envoyer d’ici le {{day}}',
+    body: 'Sans lui, {{business}} ne pourra plus vendre. Touchez pour l’envoyer.',
+    bodyGeneric: 'Sans lui, les ventes s’arrêtent. Touchez pour l’envoyer.',
+  },
+  account_due_bank: {
+    title: 'Compte bancaire à ajouter d’ici le {{day}}',
+    body: 'Sans lui, {{business}} ne pourra plus vendre. Touchez pour l’ajouter.',
+    bodyGeneric: 'Sans lui, les ventes s’arrêtent. Touchez pour l’ajouter.',
+  },
+  account_due_details: {
+    title: 'Compte à compléter d’ici le {{day}}',
+    body: 'Sinon, {{business}} ne pourra plus vendre. Touchez pour le compléter.',
+    bodyGeneric: 'Sinon, les ventes s’arrêtent. Touchez pour le compléter.',
+  },
+  deposit_refused: {
+    title: 'Dépôt refusé par la banque',
+    body: '{{amount}}. Corrigez le compte bancaire pour être payé.',
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',

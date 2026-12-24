@@ -57,7 +57,7 @@ export async function postponeEventOccurrenceAndNotifyApplicationUseCase(
   );
 
   for (const order of affectedOrders) {
-    await reschedulePayoutUseCase('ticket_order', order.id, newOccurrence.endsAt);
+    await reschedulePayoutUseCase('ticket_order', order.id, newOccurrence);
     await createNotificationUseCase({
       recipientUid: order.buyerId,
       type: 'event_postponed',

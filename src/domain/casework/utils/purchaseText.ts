@@ -104,7 +104,7 @@ export function recordMoney(record: PurchaseRecord, t: Translate, locale: string
   ];
   if (payout) {
     const status = t(`casework.payoutStatus.${payout.status}`, {
-      date: formatBusinessDay(payout.releaseAt, locale),
+      date: formatBusinessDay(payout.expectedAt, locale),
       defaultValue: payout.status,
     });
     const holds = payout.holdReasons.map((reason) =>

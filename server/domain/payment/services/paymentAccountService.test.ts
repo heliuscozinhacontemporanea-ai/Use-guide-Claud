@@ -21,6 +21,23 @@ class InMemoryAccounts implements PaymentAccountRepositoryPort {
   async save(record: PaymentAccountRecord) {
     this.records.set(record.accountKey, record);
   }
+  async listWithDeadline(limit: number) {
+    return [...this.records.values()].filter((r) => r.requirementsDeadline).slice(0, limit);
+  }
+  async listStalest(limit: number) {
+    return [...this.records.values()]
+      .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))
+      .slice(0, limit);
+  }
+  async update(
+    accountKey: string,
+    change: (current: PaymentAccountRecord) => PaymentAccountRecord | null
+  ) {
+    const current = this.records.get(accountKey);
+    const next = current ? change(current) : null;
+    if (next) this.records.set(accountKey, next);
+    return next ?? current ?? null;
+  }
 }
 
 const ENABLED: Omit<ConnectedAccountStatus, 'accountId'> = {
@@ -29,6 +46,8 @@ const ENABLED: Omit<ConnectedAccountStatus, 'accountId'> = {
   detailsSubmitted: true,
   requirementsCurrentlyDue: [],
   requirementsPastDue: [],
+  requirementsDeadline: null,
+  bankAccountRefused: false,
   legalName: 'Duna Eventos Ltda.',
   status: 'enabled',
 };
@@ -38,6 +57,8 @@ const PENDING: Omit<ConnectedAccountStatus, 'accountId'> = {
   detailsSubmitted: false,
   requirementsCurrentlyDue: ['company.tax_id', 'external_account'],
   requirementsPastDue: [],
+  requirementsDeadline: null,
+  bankAccountRefused: false,
   legalName: null,
   status: 'pending',
 };
@@ -112,6 +133,10 @@ describe('PaymentAccountService (D14)', () => {
       payoutsEnabled: false,
       detailsSubmitted: false,
       requirementsDueCount: 2,
+      requirementsDueKind: 'details',
+      requirementsSendBy: null,
+      refusedDepositMinor: null,
+      legalName: null,
       readyForSales: false,
     });
   });
@@ -153,5 +178,105 @@ describe('PaymentAccountService (D14)', () => {
     await service.syncFromWebhook('acct_desconhecida');
     expect(repository.records.get('key-cnpj-1')?.status).toBe('enabled');
     expect(repository.records.size).toBe(1);
+  });
+});
+
+describe('pendência com prazo e depósito devolvido (D56)', () => {
+  const DEPOSIT = {
+    payoutId: 'po_1',
+    amountMinor: 124000,
+    failureCode: 'account_closed',
+    failedAt: '2026-10-25T11:00:00.000Z',
+  };
+  type Status = Omit<ConnectedAccountStatus, 'accountId'>;
+
+  async function selling(status: Partial<Status> = {}) {
+    const context = setup(ENABLED);
+    await context.service.createSession(INPUT);
+    const now = (next: Partial<Status>) =>
+      context.marketplace.getAccountStatus.mockImplementation(async (accountId: string) => ({
+        accountId,
+        ...ENABLED,
+        ...next,
+      }));
+    now(status);
+    return { ...context, now };
+  }
+
+  it('conta que vende e tem prazo pede o que falta até o último dia inteiro', async () => {
+    const { service } = await selling({
+      requirementsCurrentlyDue: ['person_1.verification.document'],
+      requirementsDeadline: '2026-11-16T09:00:00.000Z',
+    });
+    await expect(service.syncFromWebhook('acct_1')).resolves.toMatchObject({
+      accountKey: 'key-cnpj-1',
+      ownerUid: 'owner-1',
+      due: { kind: 'person_document', sendBy: '2026-11-15T09:00:00.000Z' },
+      deposit: null,
+    });
+    const [view] = await service.listForOwner('owner-1');
+    expect(view).toMatchObject({
+      readyForSales: true,
+      requirementsDueKind: 'person_document',
+      requirementsSendBy: '2026-11-15T09:00:00.000Z',
+    });
+  });
+
+  it('cadastro por terminar não avisa que as vendas vão parar: elas nem começaram', async () => {
+    const { service } = await selling({
+      ...PENDING,
+      requirementsDeadline: '2026-11-16T09:00:00.000Z',
+    });
+    await expect(service.syncFromWebhook('acct_1')).resolves.toMatchObject({ due: null });
+  });
+
+  it('depósitos devolvidos somam uma vez cada; corrigida a conta, o painel limpa', async () => {
+    const { service, now } = await selling({ bankAccountRefused: true });
+    await service.recordFailedDeposit('acct_1', DEPOSIT);
+    await service.recordFailedDeposit('acct_1', DEPOSIT);
+    const account = await service.recordFailedDeposit('acct_1', {
+      ...DEPOSIT,
+      payoutId: 'po_2',
+      amountMinor: 6000,
+    });
+    expect(account?.deposit).toMatchObject({
+      payoutIds: ['po_1', 'po_2'],
+      amountMinor: 130000,
+      corrected: false,
+    });
+    expect((await service.listForOwner('owner-1'))[0]?.refusedDepositMinor).toBe(130000);
+
+    now({ bankAccountRefused: false });
+    expect((await service.listForOwner('owner-1'))[0]?.refusedDepositMinor).toBeNull();
+    expect((await service.syncFromWebhook('acct_1'))?.deposit?.corrected).toBe(true);
+  });
+
+  it('limpar um depósito não apaga outro que chegou neste meio tempo', async () => {
+    const { service, repository } = await selling({ bankAccountRefused: true });
+    await service.recordFailedDeposit('acct_1', DEPOSIT);
+    await service.recordFailedDeposit('acct_1', { ...DEPOSIT, payoutId: 'po_2' });
+    await service.clearFailedDeposit('key-cnpj-1', 'po_1');
+    expect(repository.records.get('key-cnpj-1')?.failedDeposit).not.toBeNull();
+    await service.clearFailedDeposit('key-cnpj-1', 'po_2');
+    expect(repository.records.get('key-cnpj-1')?.failedDeposit).toBeNull();
+  });
+
+  it('conta de outro ambiente é ignorada', async () => {
+    const { service } = await selling();
+    await expect(service.recordFailedDeposit('acct_x', DEPOSIT)).resolves.toBeNull();
+  });
+
+  it('a rotina do dia confere cada conta uma vez, e uma falha não para as outras', async () => {
+    const { service, marketplace } = await selling({
+      requirementsDeadline: '2026-11-16T09:00:00.000Z',
+    });
+    await service.createSession({ ...INPUT, accountKey: 'key-cnpj-2' });
+    marketplace.getAccountStatus.mockClear();
+    marketplace.getAccountStatus.mockRejectedValueOnce(new Error('stripe'));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(service.refresh(100)).resolves.toHaveLength(1);
+    expect(marketplace.getAccountStatus).toHaveBeenCalledTimes(2);
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
   });
 });

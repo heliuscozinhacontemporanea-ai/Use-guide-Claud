@@ -66,7 +66,7 @@ const VIEW: PartnerHomeView = {
     salesTodayMinor: 234034,
     salesTodayCount: 14,
     nextPayout: {
-      releaseAt: '2026-11-10T15:00:00.000Z',
+      expectedAt: '2026-11-10T15:00:00.000Z',
       amountMinor: 518000,
       count: 3,
       accounts: 1,
@@ -163,6 +163,39 @@ describe('casca do painel do parceiro (D27)', () => {
     expect(screen.getByText(/2\.340,34/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Vendas de hoje/ }));
     expect(onOpenTab).toHaveBeenCalledWith('earnings');
+  });
+
+  it('conta de recebimento: o prazo no título, o que acontece embaixo e a linha inteira abre (D56)', () => {
+    const onOpenAttention = vi.fn();
+    const account = { refId: 'k1', establishmentIds: ['buggy'], title: 'Buggy do Preá' };
+    render(
+      <PartnerHomeTab
+        loading={false}
+        error={null}
+        onRetry={vi.fn()}
+        view={VIEW}
+        attention={[
+          {
+            ...account,
+            kind: 'account_due',
+            dueKind: 'person_document',
+            // 23h em Brasília: o dia é o da plataforma, e não o seguinte.
+            deadline: '2027-01-16T02:00:00.000Z',
+          },
+          { ...account, kind: 'deposit_refused', deadline: null, amountMinor: 124000 },
+        ]}
+        cards={cardsState()}
+        labelFor={() => null}
+        onOpenAttention={onOpenAttention}
+        onOpenTab={vi.fn()}
+      />
+    );
+    const due = screen.getByRole('button', { name: /Envie o documento do sócio até 15 de jan\./ });
+    expect(due).toHaveTextContent('Depois desse dia, as vendas param. Leva uns 3 minutos.');
+    expect(screen.getByText('O banco recusou o seu depósito')).toBeInTheDocument();
+    expect(screen.getByText(/1\.240,00 voltaram para a sua conta no Stripe/)).toBeInTheDocument();
+    fireEvent.click(due);
+    expect(onOpenAttention).toHaveBeenCalledWith(expect.objectContaining({ refId: 'k1' }));
   });
 
   it('o modo Personalizar tira, reordena pelo teclado e só conclui pelo botão', async () => {

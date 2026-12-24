@@ -30,5 +30,6 @@ export const CASE_CAUSE_CODES = [
   'payout_ready',
   'payout_sent',
   'payout_refunded',
+  'deposit_refused',
 ] as const;
 export type CaseCauseCode = (typeof CASE_CAUSE_CODES)[number];

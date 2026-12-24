@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../shared/utils/cn';
-import { formatMoneyMinor } from '../../../shared/utils/money';
+import { formatMoneyDeduction, formatMoneyMinor } from '../../../shared/utils/money';
 
 export interface PurchaseTotalsLine {
   key: string;
@@ -29,7 +29,9 @@ export function PurchaseTotals({
         <div key={line.key} className={cn(row, line.credit ? 'text-success' : 'text-ink-muted')}>
           <dt className="min-w-0 break-words">{line.label}</dt>
           <dd className="ml-auto whitespace-nowrap">
-            {line.credit ? `− ${money(line.amountMinor)}` : money(line.amountMinor)}
+            {line.credit
+              ? formatMoneyDeduction(line.amountMinor, i18n.language)
+              : money(line.amountMinor)}
           </dd>
         </div>
       ))}

@@ -64,6 +64,25 @@ describe('textos do push', () => {
     });
   });
 
+  it('conta de recebimento (D56): o dia do prazo, com e sem a razão social', () => {
+    const due = { sendBy: '2027-01-15T09:00:00.000Z', business: 'Duna Eventos' };
+    expect(renderNotificationText('account_due_document', due, 'pt-BR')).toEqual({
+      title: 'Falta um documento até 15 de jan.',
+      body: 'Sem ele, Duna Eventos para de vender. Toque para enviar.',
+    });
+    expect(renderNotificationText('account_due_bank', { ...due, business: '' }, 'en')).toEqual({
+      title: 'Add your bank account by Jan 15',
+      body: 'Without it, sales stop. Tap to add it.',
+    });
+    expect(renderNotificationText('account_due_details', due, 'fr')?.title).toBe(
+      'Compte à compléter d’ici le 15 janv.'
+    );
+    expect(renderNotificationText('deposit_refused', { amountMinor: 124000 }, 'pt-BR')).toEqual({
+      title: 'Depósito recusado pelo banco',
+      body: 'R$\u00a01.240,00. Corrija a conta bancária para receber.',
+    });
+  });
+
   it('avisos do dia do parceiro (D41): hora do lugar, sem encontro e resumo com o "e" do idioma', () => {
     const slot = {
       offer: 'Buggy do Preá',

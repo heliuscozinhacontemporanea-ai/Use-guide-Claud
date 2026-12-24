@@ -73,6 +73,7 @@ APP_URL="http://localhost:3000"
 # Stripe API Config
 STRIPE_SECRET_KEY="sua_chave_secreta_stripe"
 STRIPE_WEBHOOK_SECRET="seu_webhook_secret_stripe"
+STRIPE_CONNECT_WEBHOOK_SECRET="segredo_do_destino_de_contas_conectadas"
 VITE_STRIPE_PUBLISHABLE_KEY="sua_chave_publicavel_stripe"
 BOOKINGS_PLATFORM_FEE_BPS="1500"
 TICKETS_PLATFORM_FEE_BPS="1000"
@@ -134,7 +135,7 @@ O Use Guide utiliza o ecossistema do **Firebase** para persistência de dados e 
 A integração do sistema com o **Stripe** opera no modelo de marketplace com **Stripe Connect Express** e checkout via **Payment Element**:
 - **Port de Pagamento:** Define operações neutras de transações (`PaymentIntents`), sessões de onboarding (`Stripe Connect Express`) e reembolsos sem vazar dependências do SDK do Stripe.
 - **Adapter de Pagamento:** Localizado isoladamente na camada de infraestrutura (`server/domain/payment/adapters/` no backend e `src/domain/payment/adapters/` para **Stripe Payment Element e Connect embedded components** no frontend), inicializando as chaves do `.env` de maneira preguiçosa (Lazy Loading).
-- **Webhook Seguro:** Rota dedicada no Express (`/api/payment/webhook/stripe`) validada com `STRIPE_WEBHOOK_SECRET` para processar eventos de pagamento, repasses e atualizações de contas conectadas de forma idempotente.
+- **Webhook Seguro:** Rota dedicada no Express (`/api/payment/webhook/stripe`) validada com `STRIPE_WEBHOOK_SECRET` (avisos da plataforma) ou `STRIPE_CONNECT_WEBHOOK_SECRET` (avisos das contas conectadas) para processar eventos de pagamento, repasses e atualizações de contas conectadas de forma idempotente.
 
 ---
 

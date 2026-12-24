@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDay } from '../../../../shared/utils/businessDateTime';
-import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { formatMoneyDeduction, formatMoneyMinor } from '../../../../shared/utils/money';
 import { Dialog } from '../../../../ui/components/Dialog';
 import type { PartnerPayoutGroup } from '../../types/partnerHome';
-import { payoutTotals } from '../../utils/payoutFormat';
+import { payoutTotals, serviceDay } from '../../utils/payoutFormat';
 
 const BLOCK = 'rounded-card bg-sheet-card border border-sheet-card-line';
 
@@ -62,12 +62,12 @@ export function PartnerPayoutSheet({
           <Row label={t('partnerEarnings.sheet.sold')} value={money(totals.soldMinor)} />
           <Row
             label={t('partnerEarnings.sheet.fee', { percent })}
-            value={`− ${money(totals.feeMinor)}`}
+            value={formatMoneyDeduction(totals.feeMinor, locale)}
           />
           {totals.offsetMinor > 0 && (
             <Row
               label={t('partnerEarnings.sheet.offset')}
-              value={`− ${money(totals.offsetMinor)}`}
+              value={formatMoneyDeduction(totals.offsetMinor, locale)}
             />
           )}
           <Row
@@ -80,9 +80,7 @@ export function PartnerPayoutSheet({
           {group.lines.map((line) => (
             <li key={line.id} className="px-4 py-3 flex justify-between gap-3">
               <span className="text-ink min-w-0 break-words">
-                {[line.title, formatBusinessDay(line.serviceEndsAt, locale)]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {[line.title, serviceDay(line, locale)].filter(Boolean).join(' · ')}
               </span>
               <span className="font-semibold text-ink shrink-0">{money(line.netMinor)}</span>
             </li>

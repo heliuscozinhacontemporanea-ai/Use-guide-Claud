@@ -20,3 +20,17 @@ export function deriveAccountStatus(account: AccountState): ConnectedAccountStat
   if (!account.details_submitted || account.requirements?.currently_due?.length) return 'pending';
   return 'restricted';
 }
+
+/**
+ * O Stripe marca `errored` na conta bancária que recusou um depósito e não tenta de novo até ela ser trocada
+ * ou corrigida.
+ * Referência: https://docs.stripe.com/api/external_account_bank_accounts/object
+ */
+export function isBankAccountRefused(accounts: Stripe.ExternalAccount[] | undefined): boolean {
+  return (accounts ?? []).some(
+    (account) =>
+      account.object === 'bank_account' &&
+      account.status === 'errored' &&
+      account.default_for_currency !== false
+  );
+}

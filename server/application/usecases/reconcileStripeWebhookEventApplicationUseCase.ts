@@ -1,6 +1,5 @@
 import {
   markAccountDebtPaidUseCase,
-  syncPaymentAccountFromWebhookUseCase,
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../domain/payment';
@@ -8,6 +7,7 @@ import { activatePaidPlanApplicationUseCase } from './activatePaidPlanApplicatio
 import { reconcileBookingWebhookApplicationUseCase } from './bookings/reconcileBookingWebhookApplicationUseCase';
 import { reapplyOpenDisputeApplicationUseCase } from './disputes/reapplyOpenDisputeApplicationUseCase';
 import { reconcileDisputeApplicationUseCase } from './disputes/reconcileDisputeApplicationUseCase';
+import { reconcilePaymentAccountWebhookApplicationUseCase } from './paymentAccounts/reconcilePaymentAccountWebhookApplicationUseCase';
 import { reconcileClaimRefundApplicationUseCase } from './payouts/reconcileClaimRefundApplicationUseCase';
 import { REFUND_WEBHOOK_EVENTS } from './purchases/paymentIntentFacts';
 import {
@@ -46,11 +46,7 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
     return { processed: true, eventType: event.type };
   }
 
-  if (event.type === 'account.updated') {
-    const stripeAccountId = String(obj.id || event.account || '');
-    if (stripeAccountId) {
-      await syncPaymentAccountFromWebhookUseCase(stripeAccountId);
-    }
+  if (await reconcilePaymentAccountWebhookApplicationUseCase(event)) {
     return { processed: true, eventType: event.type };
   }
 

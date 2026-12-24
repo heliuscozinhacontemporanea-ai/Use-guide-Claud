@@ -114,6 +114,15 @@ export class FirestorePayoutEntryAdapter implements PayoutEntryRepositoryPort {
     return snapshot.docs.map((doc) => doc.data() as PayoutEntry);
   }
 
+  async listWithoutSettlement(limit: number): Promise<PayoutEntry[]> {
+    const snapshot = await adminDb
+      .collection(ENTRIES)
+      .where('availableOn', '==', null)
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => doc.data() as PayoutEntry);
+  }
+
   async update(
     id: string,
     change: (current: PayoutEntry) => PayoutEntry | null

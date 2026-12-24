@@ -29,7 +29,12 @@ export type {
   ForceMajeureReviewView,
   ForceMajeureStatus,
 } from './types/accountDebt';
-export type { PaymentAccountView } from './types/paymentAccount';
+export type {
+  FailedDepositNotice,
+  PaymentAccountDueKind,
+  PaymentAccountFollowUp,
+  PaymentAccountView,
+} from './types/paymentAccount';
 export type {
   PayoutEntry,
   PayoutEntryStatus,
@@ -107,10 +112,14 @@ export { reschedulePayoutUseCase } from './usecases/reschedulePayoutUseCase';
 export { retrievePaymentIntentUseCase } from './usecases/retrievePaymentIntentUseCase';
 export { completeSaleClaimRefundUseCase } from './usecases/completeSaleClaimRefundUseCase';
 export { startAccountDebtPaymentUseCase } from './usecases/startAccountDebtPaymentUseCase';
+export { recordFailedDepositUseCase } from './usecases/recordFailedDepositUseCase';
+export { clearFailedDepositUseCase } from './usecases/clearFailedDepositUseCase';
+export { refreshPaymentAccountsUseCase } from './usecases/refreshPaymentAccountsUseCase';
 export { syncPaymentAccountFromWebhookUseCase } from './usecases/syncPaymentAccountFromWebhookUseCase';
 export { updatePaymentTransactionStatusUseCase } from './usecases/updatePaymentTransactionStatusUseCase';
 export { waiveAccountDebtUseCase } from './usecases/waiveAccountDebtUseCase';
 export { cancellationPenaltyMinor } from './utils/debtRules';
+export { payoutExpectedAt } from './utils/payoutRules';
 export { askAnotherRefundPixKeyUseCase } from './usecases/askAnotherRefundPixKeyUseCase';
 export { attachRefundRecoveryCaseUseCase } from './usecases/attachRefundRecoveryCaseUseCase';
 export { decideRefundPixUseCase } from './usecases/decideRefundPixUseCase';

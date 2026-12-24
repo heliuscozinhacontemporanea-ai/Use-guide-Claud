@@ -1,5 +1,6 @@
 import {
-  type CaseSubject,
+  type CasePurchaseSubject,
+  type CasePurchaseType,
   listSubjectCasesUseCase,
   type SupportCase,
 } from '../../../../domain/casework';
@@ -16,7 +17,7 @@ export interface CaseRow {
 
 /** Compra numa linha da busca: o que basta para reconhecer, sem abrir a ficha. */
 export interface PurchaseRow {
-  type: CaseSubject['type'];
+  type: CasePurchaseType;
   id: string;
   code: string;
   title: string;
@@ -43,7 +44,7 @@ export const toCaseRow = ({ id, code, topic, state, createdAt }: SupportCase): C
 });
 
 /** Os incidentes ficam de fora: quem atende vê o atendimento, e o incidente está dentro dele. */
-export async function caseRowsOf(subject: CaseSubject): Promise<CaseRow[]> {
+export async function caseRowsOf(subject: CasePurchaseSubject): Promise<CaseRow[]> {
   const cases = await listSubjectCasesUseCase(subject.type, subject.id);
   return cases.filter((item) => item.topic !== 'app_failure').map(toCaseRow);
 }

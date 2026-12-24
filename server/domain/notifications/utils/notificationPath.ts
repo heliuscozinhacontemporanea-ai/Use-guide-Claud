@@ -19,7 +19,8 @@ const FIXED_PATHS: Partial<Record<NotificationLink['screen'], string>> = {
 /**
  * Caminho que o toque no push abre. Os avisos do dia do parceiro (D41) levam o painel direto ao dia
  * da Agenda (`agenda`), ao horário ou à sessão (`item`), à portaria (`gate`) ou às reservas da oferta
- * (`offer`); o da venda contestada abre a venda (`sale`, D56), e o da compra que espera, o pagamento (`pay`). O app lê os mesmos nomes em src/app/panelDeepLink.ts.
+ * (`offer`); o da venda contestada abre a venda (`sale`, D56), o da conta de recebimento, a conta (`account`), e o da
+ * compra que espera, o pagamento (`pay`). O app lê os mesmos nomes em src/app/panelDeepLink.ts.
  */
 export function notificationPath(link: NotificationLink | null | undefined): string {
   if (!link) return '/';
@@ -38,6 +39,10 @@ export function notificationPath(link: NotificationLink | null | undefined): str
   }
   if (link.screen === 'partner_sale') {
     if (link.id) query.set('sale', link.id);
+    return `/?${query}`;
+  }
+  if (link.screen === 'partner_account') {
+    if (link.id) query.set('account', link.id);
     return `/?${query}`;
   }
   if (link.date) query.set('agenda', link.date);

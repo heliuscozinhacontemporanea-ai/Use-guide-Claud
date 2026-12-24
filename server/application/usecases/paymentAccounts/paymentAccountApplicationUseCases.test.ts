@@ -40,6 +40,10 @@ const READY_VIEW = {
   payoutsEnabled: true,
   detailsSubmitted: true,
   requirementsDueCount: 0,
+  requirementsDueKind: null,
+  requirementsSendBy: null,
+  refusedDepositMinor: null,
+  legalName: 'Duna Eventos Ltda.',
   readyForSales: true,
 };
 

@@ -56,7 +56,8 @@ export const payoutService = new PayoutService(
   new FirestorePayoutEntryAdapter(),
   new StripePayoutTransferAdapter(),
   paymentAccountService,
-  debtService
+  debtService,
+  paymentGatewayAdapter
 );
 
 export const saleClaimService = new SaleClaimService(

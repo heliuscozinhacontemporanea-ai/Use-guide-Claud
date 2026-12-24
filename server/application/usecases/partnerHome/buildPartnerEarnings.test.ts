@@ -3,7 +3,7 @@ import type { PayoutEntryView } from '../../../domain/payment';
 import { buildPartnerEarnings, type EarningsInput } from './buildPartnerEarnings';
 
 function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
-  return {
+  const row = {
     id: 'e1',
     referenceType: 'booking',
     referenceId: 'b1',
@@ -16,14 +16,23 @@ function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
     platformFeeMinor: 4500,
     partnerAmountMinor: 25500,
     offsetMinor: 0,
-    status: 'pending',
+    status: 'pending' as const,
     holdReasons: [],
+    serviceStartsAt: '2026-11-03T13:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    units: 2,
+    method: 'card' as const,
     serviceEndsAt: '2026-11-03T15:00:00.000Z',
     releaseAt: '2026-11-06T13:00:00.000Z',
     releasedAt: null,
     canceledReason: null,
     createdAt: '2026-11-01T12:00:00.000Z',
     ...overrides,
+  };
+  return {
+    expectedAt: row.releasedAt ?? row.releaseAt,
+    arrived: row.status === 'released',
+    ...row,
   };
 }
 
@@ -94,5 +103,23 @@ describe('buildPartnerEarnings', () => {
       ['paid', 'nov'],
       ['paid', 'out'],
     ]);
+  });
+
+  it('já transferida e presa no Stripe: conta como a receber, no dia em que cai (D56)', () => {
+    const view = buildPartnerEarnings(
+      input({
+        released: [
+          entry({
+            id: 'cartao',
+            status: 'released',
+            releasedAt: '2026-11-05T15:00:00.000Z',
+            expectedAt: '2026-11-20T03:00:00.000Z',
+            arrived: false,
+          }),
+        ],
+      })
+    );
+    expect(view).toMatchObject({ toReceiveMinor: 25500, receivedThisMonthMinor: 0 });
+    expect(view.payouts).toMatchObject([{ status: 'scheduled', date: '2026-11-20T03:00:00.000Z' }]);
   });
 });

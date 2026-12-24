@@ -24,6 +24,7 @@ export interface SupportCasesTranslation {
     other: string;
     app_failure: string;
     dispute: string;
+    deposit_refused: string;
   };
   choose: { title: string; another: string };
   searching: string;
@@ -39,12 +40,14 @@ export interface SupportCasesTranslation {
     loadError: string;
     aboutPurchase: string;
     aboutTicket: string;
+    aboutAccount: string;
     you: string;
     team: string;
     teamPerson: string;
     received: string;
     disputeStart: string;
     disputeReceived: string;
+    depositStart: string;
     field: string;
     send: string;
     reopens: string;
@@ -78,6 +81,7 @@ export interface SupportCasesTranslation {
     refund_done: CauseText;
     refund_failed: CauseText;
     purchase_canceled: CauseText;
+    deposit_refused: CauseText;
     payout_waiting: CauseText;
     payout_claim: CauseText;
     payout_dispute: CauseText;
@@ -120,6 +124,7 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     other: 'Outro assunto',
     app_failure: 'Falha no app',
     dispute: 'Venda contestada no banco',
+    deposit_refused: 'Depósito recusado pelo banco',
   },
   choose: { title: 'Qual ingresso não aparece?', another: 'Escolher outro ingresso' },
   searching: 'Procurando a causa…',
@@ -142,6 +147,7 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     loadError: 'Não foi possível carregar a conversa.',
     aboutPurchase: 'Protocolo do atendimento, sobre a compra {{code}}',
     aboutTicket: 'Protocolo do atendimento, sobre o ingresso {{code}}',
+    aboutAccount: 'Protocolo do atendimento, sobre a conta de recebimento',
     you: 'Você',
     team: 'Use Guide',
     teamPerson: '{{name}}, do Use Guide',
@@ -149,6 +155,8 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     disputeStart:
       'O comprador contestou esta venda no banco. Conte o que aconteceu: se ele usou, quando e quem o atendeu.',
     disputeReceived: 'Recebemos o que você contou. O resultado chega com um aviso no app.',
+    depositStart:
+      'O banco recusou o seu depósito. Corrija a conta bancária em Ganhos, Contas de recebimento. Se precisar de ajuda, escreva aqui.',
     field: 'Escreva uma mensagem',
     send: 'Enviar mensagem',
     reopens: 'Resolvido. Se você escrever aqui até {{date}}, o atendimento reabre.',
@@ -239,8 +247,12 @@ export const supportCasesPtBR: SupportCasesTranslation = {
       title: 'Esta compra foi cancelada',
       text: 'O que você comprou deixou de valer e saiu do app. Se não foi você, fale com o atendimento.',
     },
+    deposit_refused: {
+      title: 'O banco recusou o seu depósito',
+      text: '{{amount}} voltaram para a sua conta no Stripe. Corrija a conta bancária em Ganhos, Contas de recebimento.',
+    },
     payout_waiting: {
-      title: 'O repasse sai em {{date}}',
+      title: 'O repasse chega em {{date}}',
       text: 'São {{amount}}. O repasse sai 48 h depois do serviço, o prazo que o comprador tem para reclamar. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra.',
     },
     payout_claim: {

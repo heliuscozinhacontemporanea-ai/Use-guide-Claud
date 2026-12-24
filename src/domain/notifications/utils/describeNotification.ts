@@ -71,6 +71,13 @@ export function describeNotification(
         new Date(params.dueAt)
       ) + placeTimeSuffix(t, place, params.dueAt);
   }
+  if (typeof params.sendBy === 'string') {
+    values.day = new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: PLATFORM_TIME_ZONE,
+    }).format(new Date(params.sendBy));
+  }
   if (typeof params.gateOpensAt === 'string' && params.gateOpensAt) {
     values.gateTime = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(
       new Date(params.gateOpensAt)

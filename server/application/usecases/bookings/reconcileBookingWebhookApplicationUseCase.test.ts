@@ -111,6 +111,9 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       grossMinor: 30000,
       serviceFeeMinor: 0,
       platformFeeMinor: 4500,
+      serviceStartsAt: expect.any(String),
+      timeZone: null,
+      units: 2,
       serviceEndsAt: '2026-11-10T16:00:00.000Z',
       title: 'Passeio',
       // D20: o repasse do passeio nasce retido até a prova do serviço.

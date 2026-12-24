@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
+import { formatMoneyDeduction } from '../../../../shared/utils/money';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
 import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import {
@@ -161,7 +162,7 @@ export function BookingPurchaseDetails({
         ? [
             {
               label: t('purchases.receipt.discount'),
-              value: `− ${money(discount)}`,
+              value: formatMoneyDeduction(discount, i18n.language),
               emphasis: 'credit' as const,
             },
           ]
@@ -170,7 +171,11 @@ export function BookingPurchaseDetails({
     ];
     if (refund > 0) {
       lines.push(
-        { label: t('purchases.receipt.refund'), value: `− ${money(refund)}`, emphasis: 'credit' },
+        {
+          label: t('purchases.receipt.refund'),
+          value: formatMoneyDeduction(refund, i18n.language),
+          emphasis: 'credit',
+        },
         {
           label: t('purchases.receipt.finalAmount'),
           value: money(booking.totalMinor - refund),

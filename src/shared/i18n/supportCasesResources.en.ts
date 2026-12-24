@@ -20,6 +20,7 @@ export const supportCasesEn: SupportCasesTranslation = {
     other: 'Something else',
     app_failure: 'App failure',
     dispute: 'Sale disputed at the bank',
+    deposit_refused: 'Deposit declined by the bank',
   },
   choose: { title: 'Which ticket is not showing?', another: 'Choose another ticket' },
   searching: 'Looking for the cause…',
@@ -42,6 +43,7 @@ export const supportCasesEn: SupportCasesTranslation = {
     loadError: 'We could not load the conversation.',
     aboutPurchase: 'Support request number, about purchase {{code}}',
     aboutTicket: 'Support request number, about ticket {{code}}',
+    aboutAccount: 'Support request number, about your payout account',
     you: 'You',
     team: 'Use Guide',
     teamPerson: '{{name}}, from Use Guide',
@@ -49,6 +51,8 @@ export const supportCasesEn: SupportCasesTranslation = {
     disputeStart:
       'The buyer disputed this sale with the bank. Tell us what happened: whether they used it, when and who served them.',
     disputeReceived: 'We got what you told us. The result comes with a notification in the app.',
+    depositStart:
+      'The bank declined your deposit. Fix your bank account in Earnings, Payout accounts. If you need help, write here.',
     field: 'Write a message',
     send: 'Send message',
     reopens: 'Resolved. If you write here by {{date}}, the request reopens.',
@@ -139,8 +143,12 @@ export const supportCasesEn: SupportCasesTranslation = {
       title: 'This purchase was canceled',
       text: 'What you bought is no longer valid and left the app. If it was not you, contact support.',
     },
+    deposit_refused: {
+      title: 'The bank declined your deposit',
+      text: '{{amount}} went back to your Stripe account. Fix your bank account in Earnings, Payout accounts.',
+    },
     payout_waiting: {
-      title: 'The payout goes out on {{date}}',
+      title: 'The payout arrives on {{date}}',
       text: 'It is {{amount}}. The payout goes out 48 h after the service, the time the buyer has to complain. For card sales, the money is only available 30 days after the purchase.',
     },
     payout_claim: {

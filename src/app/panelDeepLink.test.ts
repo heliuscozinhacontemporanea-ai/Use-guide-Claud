@@ -22,6 +22,7 @@ describe('destino do painel pela URL (D41)', () => {
     expect(read('agenda=06/12/2026')).toBeNull();
     expect(read('item=booking:b1&gate=1')).toBeNull();
     expect(read('item=slot:../x')).toBeNull();
+    expect(read('account=../x')).toBeNull();
     expect(read('sale=plan:p1')).toBeNull();
     expect(read('sale=booking:a/b')).toBeNull();
     expect(read(`offer=${'a'.repeat(129)}`)).toBeNull();
@@ -44,6 +45,8 @@ describe('destino do painel pela URL (D41)', () => {
     expect(panelLinkParams({ screen: 'partner_sale', id: 'booking:bk-1' })).toEqual({
       sale: 'booking:bk-1',
     });
+    expect(panelLinkParams({ screen: 'partner_account', id: 'k1' })).toEqual({ account: 'k1' });
+    expect(panelLinkParams({ screen: 'partner_account' })).toEqual({});
     expect(panelLinkParams({ screen: 'partner' })).toEqual({});
   });
 });

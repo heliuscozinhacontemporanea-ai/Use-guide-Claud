@@ -187,6 +187,10 @@ export function PartnerPanel({
       if (segments.tabs.includes('earnings')) nav.openTab('earnings');
       onOpenSale?.(sale);
     },
+    openAccount: (key) => {
+      if (segments.tabs.includes('earnings')) nav.openTab('earnings');
+      nav.openAccount({ key, title: t('partnerPanel.more.account') });
+    },
   });
 
   if (userLoading || profileStatus === 'loading') {

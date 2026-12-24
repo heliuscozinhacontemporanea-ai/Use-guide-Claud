@@ -79,6 +79,31 @@ describe('SupportConversationView (D54)', () => {
     expect(onChanged).toHaveBeenCalledWith(BASE);
   });
 
+  it('depósito recusado (D56): fala da conta, sem número de compra, e diz o que corrigir', async () => {
+    const deposit: SupportConversation = {
+      ...BASE,
+      topic: 'deposit_refused',
+      progress: 'received',
+      subject: {
+        ...BASE.subject,
+        type: 'payment_account',
+        id: 'k1',
+        code: '',
+        title: 'Duna Eventos',
+      },
+      messages: [],
+    };
+    api.conversation.mockResolvedValue(deposit);
+    api.write.mockResolvedValue({ ...deposit, messages: BASE.messages });
+    setup();
+    expect(await screen.findByText(/sobre a conta de recebimento$/)).toBeTruthy();
+    expect(screen.getByText(/Corrija a conta bancária em Ganhos/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Escreva uma mensagem'), { target: { value: 'Oi' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }));
+    expect(await screen.findByText(/Recebemos seu pedido/)).toBeTruthy();
+  });
+
   it('quem recebeu o ingresso confirma antes de devolver', async () => {
     api.conversation.mockResolvedValue({
       ...BASE,

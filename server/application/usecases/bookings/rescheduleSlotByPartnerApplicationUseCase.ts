@@ -36,7 +36,10 @@ export async function rescheduleSlotByPartnerApplicationUseCase(
   for (const booking of moved) {
     // A contestada também: ganha a contestação, o repasse dela já está na data nova (B136).
     if (booking.status === 'pending_payment') continue;
-    await reschedulePayoutUseCase('booking', booking.id, bookingServiceEndsAt(booking));
+    await reschedulePayoutUseCase('booking', booking.id, {
+      startsAt: booking.offerSnapshot.startsAt,
+      endsAt: bookingServiceEndsAt(booking),
+    });
     await tellBuyer(booking);
   }
   return { rescheduledBookings: moved.length };

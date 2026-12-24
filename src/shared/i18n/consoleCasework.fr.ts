@@ -25,6 +25,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     app_failure: 'Panne de l’application',
     refund_rejected: 'Remboursement refusé',
     dispute: 'Contestation bancaire',
+    deposit_refused: 'Dépôt refusé',
     refund_rejected_bank: 'Remboursement refusé par la banque',
   },
   queues: {
@@ -81,6 +82,8 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     transferRule: 'Fin des ventes ou 2 h avant le début, selon le plus tardif',
     amountLine: '{{code}} · {{amount}}',
     purchase: 'Achat',
+    account: 'Compte de versement',
+    closesAlone: 'Le dossier se ferme tout seul une fois le compte bancaire corrigé.',
     history: 'Ce qui s’est passé',
     actions: 'Autres actions',
     reopens: 'Se rouvre si {{who}} répond avant le {{date}}.',
@@ -194,7 +197,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     },
     payout_waiting: {
       title: 'Versement de {{amount}} dans les délais',
-      text: 'Part le {{date}}, 48 h après le service. Par carte, l’argent est disponible 30 jours après l’achat.',
+      text: 'Arrive le {{date}}. Il part 48 h après le service et, par carte, seulement 30 jours après l’achat.',
     },
     payout_claim: {
       title: 'Versement de {{amount}} suspendu pour réclamation',
@@ -223,6 +226,10 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     payout_sent: {
       title: 'Versement de {{amount}} envoyé',
       text: 'Envoyé le {{date}}.',
+    },
+    deposit_refused: {
+      title: 'La banque du partenaire a refusé {{amount}}',
+      text: 'L’argent est revenu sur son compte Stripe. Il a été prévenu et doit corriger le compte bancaire.',
     },
     payout_refunded: {
       title: 'Vente remboursée : pas de versement',
@@ -263,6 +270,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     dispute_defended: 'Défense envoyée à la banque',
     dispute_accepted: 'Contestation acceptée',
     dispute_returned: 'La banque a rendu {{amount}} à l’acheteur',
+    deposit_refused: 'Dépôt de {{amount}} refusé',
     refund_retried: 'Remboursement renvoyé à la banque',
     reopened: 'Dossier rouvert',
     unknown: 'Mise à jour',
@@ -278,7 +286,17 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     dispute_won: 'Résolu : la banque a maintenu la vente',
     dispute_platform_pays: 'Résolu : Use Guide a pris le montant en charge',
     dispute_partner_pays: 'Résolu : le montant a été retiré au partenaire',
+    bank_account_fixed: 'Résolu : compte bancaire corrigé',
     settled_by_dispute: 'Résolu : la banque a rendu l’argent via la contestation',
+  },
+  depositReasons: {
+    account_closed: 'Compte bancaire clôturé',
+    account_frozen: 'Compte bancaire bloqué',
+    bank_account_restricted: 'Compte bancaire restreint',
+    incorrect_account_holder_name: 'Le nom du titulaire ne correspond pas',
+    incorrect_account_holder_tax_id: 'Le CNPJ du titulaire ne correspond pas',
+    invalid_account_number: 'Numéro de compte incorrect',
+    no_account: 'Compte bancaire introuvable',
   },
   reply: {
     title: 'Répondre',

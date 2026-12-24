@@ -58,7 +58,8 @@ vi.mock('../../../domain/payment/factory', async () => {
         world.entries,
         { createTransfer: vi.fn() },
         { getPayoutDestination: vi.fn() },
-        { offsetFromPayout: vi.fn(), createDebt: world.debts }
+        { offsetFromPayout: vi.fn(), createDebt: world.debts },
+        { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
       );
     },
     stripePaymentService: {
@@ -226,7 +227,8 @@ beforeEach(async () => {
     world.entries,
     { createTransfer: vi.fn() },
     { getPayoutDestination: vi.fn() },
-    { offsetFromPayout: vi.fn(), createDebt: world.debts }
+    { offsetFromPayout: vi.fn(), createDebt: world.debts },
+    { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
   ).recordSale({
     referenceType: 'ticket_order',
     referenceId: 'ord_1',
@@ -237,6 +239,9 @@ beforeEach(async () => {
     grossMinor: 12_000,
     serviceFeeMinor: 0,
     platformFeeMinor: 1_200,
+    serviceStartsAt: '2026-12-20T23:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    units: 2,
     serviceEndsAt: '2099-11-29T05:00:00.000Z',
   });
 });

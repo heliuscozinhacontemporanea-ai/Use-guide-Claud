@@ -3,8 +3,8 @@ import type { CaseCauseCode } from './caseCauses';
 
 /**
  * Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe.
- * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, e `dispute`, quando o
- * comprador contesta a compra no banco (D56).
+ * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, `dispute`, quando o comprador
+ * contesta a compra no banco, e `deposit_refused`, quando o banco do parceiro devolve um depósito (D56).
  */
 export const CASE_TOPICS = [
   'ticket_missing',
@@ -16,6 +16,7 @@ export const CASE_TOPICS = [
   'app_failure',
   'refund_rejected',
   'dispute',
+  'deposit_refused',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
 
@@ -35,11 +36,13 @@ export type CaseQueue = (typeof CASE_QUEUES)[number];
 
 export type CaseState = 'queued' | 'claimed' | 'waiting' | 'resolved';
 
-/** A compra, a reserva ou o repasse de que o caso trata. O nome é o público, guardado na abertura. */
+export type CasePurchaseType = 'ticket_order' | 'booking';
+
+/** A compra ou a conta de recebimento de que o caso trata. O nome é o público, guardado na abertura. */
 export interface CaseSubject {
-  type: 'ticket_order' | 'booking';
+  type: CasePurchaseType | 'payment_account';
   id: string;
-  /** Número da compra (§9.6). */
+  /** Número da compra (§9.6); a conta de recebimento não tem. */
   code: string;
   title: string;
   startsAt: string | null;
@@ -82,11 +85,15 @@ export type CaseOutcome =
   | 'settled_by_dispute'
   | 'dispute_won'
   | 'dispute_platform_pays'
-  | 'dispute_partner_pays';
+  | 'dispute_partner_pays'
+  | 'bank_account_fixed';
+
+/** A compra de um atendimento: o que tem número e pode ter a ficha aberta. */
+export type CasePurchaseSubject = CaseSubject & { type: CasePurchaseType };
 
 /** O que o caso trata em outro domínio, por código: o atendimento não o interpreta. */
 export interface CaseLink {
-  type: 'refund_recovery' | 'dispute';
+  type: 'refund_recovery' | 'dispute' | 'payment_account';
   id: string;
 }
 
@@ -183,6 +190,7 @@ export type CaseEventType =
   | 'dispute_defended'
   | 'dispute_accepted'
   | 'dispute_returned'
+  | 'deposit_refused'
   | 'resolved'
   | 'reopened';
 

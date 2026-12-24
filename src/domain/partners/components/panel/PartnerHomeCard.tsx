@@ -73,7 +73,7 @@ function Body({
             {data.payout.accounts > 1
               ? t('partnerPanel.cards.next_payout.inAccounts', { count: data.payout.accounts })
               : t('partnerPanel.home.nextPayoutOn', {
-                  date: formatBusinessDay(data.payout.releaseAt, lang, timeZone),
+                  date: formatBusinessDay(data.payout.expectedAt, lang, timeZone),
                 })}
           </p>
         </>

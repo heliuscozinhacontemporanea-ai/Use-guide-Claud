@@ -9,7 +9,8 @@ export type CaseTopic =
   | 'payout'
   | 'app_failure'
   | 'refund_rejected'
-  | 'dispute';
+  | 'dispute'
+  | 'deposit_refused';
 
 export type CaseQueue =
   | 'support1'
@@ -36,14 +37,18 @@ export type CaseOutcome =
   | 'settled_by_dispute'
   | 'dispute_won'
   | 'dispute_platform_pays'
-  | 'dispute_partner_pays';
+  | 'dispute_partner_pays'
+  | 'bank_account_fixed';
 
 export interface PurchaseRef {
   type: 'ticket_order' | 'booking';
   id: string;
 }
 
-export interface CaseSubject extends PurchaseRef {
+export interface CaseSubject {
+  /** `payment_account`: a conta de recebimento de um parceiro, sem compra nem número. */
+  type: PurchaseRef['type'] | 'payment_account';
+  id: string;
   code: string;
   title: string;
   startsAt: string | null;
@@ -278,7 +283,7 @@ export interface PurchaseRecord extends PurchaseRow {
   payout: {
     status: string;
     amountMinor: number;
-    releaseAt: string;
+    expectedAt: string;
     holdReasons: string[];
   } | null;
   tickets: RecordTicket[];

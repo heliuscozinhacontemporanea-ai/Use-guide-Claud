@@ -199,7 +199,10 @@ describe('eventLifecycleOrchestrationUseCases', () => {
     expect(reschedulePayoutUseCase).toHaveBeenCalledWith(
       'ticket_order',
       'ord-1',
-      '2026-09-17T23:59:00.000Z'
+      expect.objectContaining({
+        startsAt: '2026-09-17T20:00:00.000Z',
+        endsAt: '2026-09-17T23:59:00.000Z',
+      })
     );
     expect(createNotificationUseCase).toHaveBeenCalledWith(
       expect.objectContaining({

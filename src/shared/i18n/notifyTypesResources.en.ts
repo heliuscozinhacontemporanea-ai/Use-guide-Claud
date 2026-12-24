@@ -345,6 +345,25 @@ export const notifyTypesEn: NotificationTypeTexts = {
     body: 'The {{amount}} for {{offer}} went back to the buyer. Tap to see the sale.',
     bodyGeneric: 'The {{amount}} went back to the buyer. Tap to see the sale.',
   },
+  account_due_document: {
+    title: 'Send a missing document by {{day}}',
+    body: 'Without it, {{business}} stops selling. Tap to send it.',
+    bodyGeneric: 'Without it, sales stop. Tap to send it.',
+  },
+  account_due_bank: {
+    title: 'Add your bank account by {{day}}',
+    body: 'Without it, {{business}} stops selling. Tap to add it.',
+    bodyGeneric: 'Without it, sales stop. Tap to add it.',
+  },
+  account_due_details: {
+    title: 'Complete your account by {{day}}',
+    body: 'Otherwise, {{business}} stops selling. Tap to complete it.',
+    bodyGeneric: 'Otherwise, sales stop. Tap to complete it.',
+  },
+  deposit_refused: {
+    title: 'Deposit declined by the bank',
+    body: '{{amount}}. Fix your bank account to get paid.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
     body: '{{event}}, {{date}}. The security code appears from midnight.',

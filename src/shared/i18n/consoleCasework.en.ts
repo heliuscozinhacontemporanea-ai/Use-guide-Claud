@@ -25,6 +25,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     app_failure: 'App failure',
     refund_rejected: 'Refund refused',
     dispute: 'Bank dispute',
+    deposit_refused: 'Deposit declined',
     refund_rejected_bank: 'Refund refused by the bank',
   },
   queues: {
@@ -81,6 +82,8 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     transferRule: 'End of sales or 2 h before the start, whichever is later',
     amountLine: '{{code}} · {{amount}}',
     purchase: 'Purchase',
+    account: 'Payout account',
+    closesAlone: 'The case closes on its own once the bank account is fixed.',
     history: 'What happened',
     actions: 'Other actions',
     reopens: 'Reopens if {{who}} replies by {{date}}.',
@@ -191,7 +194,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     },
     payout_waiting: {
       title: 'Payout of {{amount}} on schedule',
-      text: 'Goes out on {{date}}, 48 h after the service. For card sales, the money is available 30 days after the purchase.',
+      text: 'Arrives on {{date}}. It goes out 48 h after the service and, for card sales, only 30 days after the purchase.',
     },
     payout_claim: {
       title: 'Payout of {{amount}} on hold because of a complaint',
@@ -220,6 +223,10 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     payout_sent: {
       title: 'Payout of {{amount}} sent',
       text: 'Sent on {{date}}.',
+    },
+    deposit_refused: {
+      title: 'The partner’s bank declined {{amount}}',
+      text: 'The money went back to their Stripe account. They were notified and need to fix the bank account.',
     },
     payout_refunded: {
       title: 'Refunded sale: there is no payout',
@@ -260,6 +267,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     dispute_defended: 'Defense sent to the bank',
     dispute_accepted: 'Dispute accepted',
     dispute_returned: 'The bank returned {{amount}} to the buyer',
+    deposit_refused: 'Deposit of {{amount}} declined',
     refund_retried: 'Refund sent to the bank again',
     reopened: 'Case reopened',
     unknown: 'Update',
@@ -275,7 +283,17 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     dispute_won: 'Resolved: the bank upheld the sale',
     dispute_platform_pays: 'Resolved: Use Guide covered the amount',
     dispute_partner_pays: 'Resolved: the partner lost the amount',
+    bank_account_fixed: 'Resolved: bank account fixed',
     settled_by_dispute: 'Resolved: the bank returned the money through the dispute',
+  },
+  depositReasons: {
+    account_closed: 'Bank account closed',
+    account_frozen: 'Bank account frozen',
+    bank_account_restricted: 'Restricted bank account',
+    incorrect_account_holder_name: 'Account holder name does not match',
+    incorrect_account_holder_tax_id: 'Account holder tax ID does not match',
+    invalid_account_number: 'Wrong account number',
+    no_account: 'Bank account not found',
   },
   reply: {
     title: 'Reply',

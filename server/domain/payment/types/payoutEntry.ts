@@ -1,3 +1,5 @@
+import type { PaymentMethod } from '../ports/paymentGatewayPort';
+
 /**
  * `payoutEntries/{id}`: repasse de uma venda à conta do CNPJ (D14). O dinheiro fica no saldo da plataforma
  * até `releaseAt` (fim do serviço + 48 h) e só então vira transferência. Classe interna (financeiro).
@@ -36,7 +38,15 @@ export interface PayoutEntry {
   /** Taxa da plataforma sobre o valor do serviço, sem a taxa de serviço, na compra. */
   platformFeeMinor: number;
   partnerAmountMinor: number;
+  serviceStartsAt: string;
   serviceEndsAt: string;
+  /** Fuso do estabelecimento, para o dia do serviço no extrato. */
+  timeZone: string | null;
+  /** Ingressos ou pessoas. */
+  units: number;
+  /** Meio usado na compra e dia em que o Stripe libera o dinheiro dela; `null` enquanto ele não informa. */
+  method: PaymentMethod | null;
+  availableOn: string | null;
   releaseAt: string;
   status: PayoutEntryStatus;
   /** Retenções ativas; `on_hold` enquanto houver alguma, `pending` quando a última sai. */
@@ -70,9 +80,17 @@ export interface PayoutEntryView {
   offsetMinor: number;
   status: PayoutEntryStatus;
   holdReasons: PayoutHoldReason[];
+  serviceStartsAt: string;
   serviceEndsAt: string;
+  timeZone: string | null;
+  units: number;
+  method: PaymentMethod | null;
   releaseAt: string;
   releasedAt: string | null;
+  /** Dia em que o dinheiro fica com o parceiro: o que vier depois entre o repasse e o prazo do Stripe. */
+  expectedAt: string;
+  /** Já saiu da plataforma e o Stripe já o liberou. */
+  arrived: boolean;
   canceledReason: PayoutEntry['canceledReason'] | null;
   createdAt: string;
 }

@@ -9,5 +9,7 @@ export interface PanelOpenTarget {
   /** Reservas da oferta (aluguel e translado por veículo). */
   offerId?: string;
   /** Venda contestada no banco: Ganhos, com a folha da venda por cima (D56). */
+  /** Conta de recebimento com algo a enviar ou depósito recusado (D56). */
+  accountKey?: string;
   sale?: { referenceType: 'ticket_order' | 'booking'; referenceId: string };
 }

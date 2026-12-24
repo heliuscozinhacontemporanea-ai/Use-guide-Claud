@@ -43,6 +43,13 @@ export interface PartnerPaymentAccount {
     payoutsEnabled: boolean;
     detailsSubmitted: boolean;
     requirementsDueCount: number;
+    /** O que falta enviar; tipos diferentes juntos são `details`. */
+    requirementsDueKind: 'person_document' | 'company_document' | 'bank_account' | 'details' | null;
+    /** Último dia inteiro para enviar. */
+    requirementsSendBy: string | null;
+    /** Depósito que o banco devolveu, enquanto a conta bancária não é corrigida. */
+    refusedDepositMinor: number | null;
+    legalName: string | null;
     /** Calculado no servidor: mesmo critério usado para vender. */
     readyForSales: boolean;
   } | null;

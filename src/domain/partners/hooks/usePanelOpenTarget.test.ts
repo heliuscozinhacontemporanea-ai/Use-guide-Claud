@@ -19,6 +19,7 @@ function setup(initial: { target: PanelOpenTarget | null; ready: boolean; hasAge
     openItem: vi.fn(),
     openOfferBookings: vi.fn(),
     openSale: vi.fn(),
+    openAccount: vi.fn(),
   };
   const hook = renderHook(
     (props: { target: PanelOpenTarget | null; ready: boolean; hasAgenda?: boolean }) =>
@@ -72,6 +73,12 @@ describe('destino do aviso no painel (D41)', () => {
     expect(actions.openSale).toHaveBeenCalledWith(sale);
     expect(actions.onDone).toHaveBeenCalledTimes(1);
     expect(actions.openAgenda).not.toHaveBeenCalled();
+    expect(m.find).not.toHaveBeenCalled();
+  });
+
+  it('conta de recebimento abre a página dela, mesmo sem Agenda (D56)', () => {
+    const { actions } = setup({ target: { accountKey: 'k1' }, ready: true, hasAgenda: false });
+    expect(actions.openAccount).toHaveBeenCalledWith('k1');
     expect(m.find).not.toHaveBeenCalled();
   });
 

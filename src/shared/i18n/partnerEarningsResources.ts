@@ -116,7 +116,8 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
     fee: 'Taxa do Use Guide ({{percent}})',
     offset: 'Desconto de dívida',
     receive: 'Você recebe',
-    noteScheduled: 'O repasse sai 2 dias depois do serviço, se o cliente não abrir reclamação.',
+    noteScheduled:
+      'O repasse sai 48 h depois do serviço, se não houver reclamação. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra.',
     noteHeld: 'O valor fica retido até a decisão sobre esta venda.',
   },
 };

@@ -59,7 +59,7 @@ export const partnerEarningsEn: PartnerEarningsTranslation = {
     offset: 'Debt deduction',
     receive: 'You receive',
     noteScheduled:
-      'The payout goes out 2 days after the service, unless the customer opens a claim.',
+      'The payout goes out 48 hours after the service, unless there is a claim. For card sales, the money is only available 30 days after the purchase.',
     noteHeld: 'The amount is held until a decision on this sale.',
   },
 };

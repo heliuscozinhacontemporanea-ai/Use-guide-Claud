@@ -292,7 +292,12 @@ export function PartnerPortalComposition() {
             onOpenAccount={onOpenAccount}
           />
         ),
-        renderAccount: (accountKey) => <PartnerPaymentAccountPage accountKey={accountKey} />,
+        renderAccount: (accountKey) => (
+          <PartnerPaymentAccountPage
+            accountKey={accountKey}
+            onReload={() => window.location.assign(`?partner=1&account=${accountKey}`)}
+          />
+        ),
       }}
       renderAgora={{
         arrive: (item) => arriveAtSlot(item.parentId, item.id),

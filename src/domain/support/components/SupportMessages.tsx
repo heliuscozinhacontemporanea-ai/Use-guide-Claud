@@ -2,15 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../shared/utils/businessDateTime';
 import { cn } from '../../../shared/utils/cn';
 import type { SupportConversation } from '../types/supportCase';
+import { openingKey } from '../utils/topicLabel';
 
 /** Balões da conversa: a pessoa à direita, a equipe à esquerda, como no protótipo da D54. */
 export function SupportMessages({ conversation }: { conversation: SupportConversation }) {
   const { t, i18n } = useTranslation();
   const waiting = conversation.progress === 'received' && conversation.role === 'requester';
-  // Na contestação quem abre o atendimento é o app: a pessoa ainda não pediu nada (D56).
-  const told = conversation.messages.some((message) => message.from === 'person');
-  const received =
-    conversation.topic !== 'dispute' ? 'received' : told ? 'disputeReceived' : 'disputeStart';
   return (
     <ol className="space-y-3" aria-live="polite">
       {conversation.messages.map((message) => (
@@ -33,7 +30,7 @@ export function SupportMessages({ conversation }: { conversation: SupportConvers
         <Bubble
           mine={false}
           author={t('supportCases.conversation.team')}
-          text={t(`supportCases.conversation.${received}`)}
+          text={t(openingKey(conversation))}
         />
       )}
     </ol>

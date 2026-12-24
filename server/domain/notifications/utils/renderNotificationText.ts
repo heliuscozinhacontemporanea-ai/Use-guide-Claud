@@ -91,6 +91,14 @@ export function renderNotificationText(
       timeZone,
     }).format(new Date(params.dueAt));
   }
+  // Prazo da conta de recebimento: é da plataforma, e só o dia importa (D56).
+  if (typeof params.sendBy === 'string') {
+    values.day = new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: PLATFORM_TIME_ZONE,
+    }).format(new Date(params.sendBy));
+  }
   if (typeof params.amountMinor === 'number') {
     values.amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'BRL' }).format(
       params.amountMinor / 100

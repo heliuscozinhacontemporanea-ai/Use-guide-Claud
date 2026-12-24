@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PromoCodeState } from '../../../shared/hooks/usePromoCode';
 import { cn } from '../../../shared/utils/cn';
-import { formatMoneyMinor } from '../../../shared/utils/money';
+import { formatMoneyDeduction } from '../../../shared/utils/money';
 import { BUTTON_SECONDARY, FIELD_LABEL, INPUT } from '../../styles/controls';
 import { StatusText } from '../StatusText';
 import { TextButton } from '../TextButton';
@@ -54,7 +54,7 @@ export function PromoCodeField({
           aria-live="polite"
           className="ml-auto whitespace-nowrap text-control font-semibold text-success tabular-nums"
         >
-          − {formatMoneyMinor(quote.discountMinor, i18n.language)}
+          {formatMoneyDeduction(quote.discountMinor, i18n.language)}
         </p>
         <TextButton
           tone="accent"

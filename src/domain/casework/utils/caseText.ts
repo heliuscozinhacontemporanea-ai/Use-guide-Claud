@@ -27,10 +27,19 @@ export function caseTopicText(topic: CaseTopic, type: CaseSubject['type'], t: Tr
   return t(`casework.topics.${event ? 'partner_problem_event' : topic}`);
 }
 
-/** Com quem a equipe conversa: o parceiro fala do repasse e da venda contestada; o resto é de quem comprou. */
+const FROM_PARTNER: ReadonlySet<CaseTopic> = new Set(['payout', 'dispute', 'deposit_refused']);
+
+/** Com quem a equipe conversa: o parceiro fala do dinheiro dele e da venda contestada; o resto é de quem comprou. */
 export function requesterRole(topic: CaseTopic, t: Translate): string {
-  return t(`casework.who.${topic === 'payout' || topic === 'dispute' ? 'partner' : 'buyer'}`);
+  return t(`casework.who.${FROM_PARTNER.has(topic) ? 'partner' : 'buyer'}`);
 }
+
+/** Casos que o sistema abre: ninguém pediu ajuda (D56). */
+export const OPENED_BY_SYSTEM: ReadonlySet<CaseTopic> = new Set([
+  'refund_rejected',
+  'dispute',
+  'deposit_refused',
+]);
 
 /** Data de um registro ou prazo do serviço, na hora do lugar dele (AGENTS.md §1). */
 export function serviceDateTime(
@@ -75,9 +84,9 @@ export function caseStatus(
   const left = Date.parse(supportCase.dueAt) - now.getTime();
   if (left < 0) return { tone: 'danger', text: t('casework.status.late', { when }) };
   const deadline = supportCase.firstReplyAt ? 'due' : 'replyBy';
-  // Num caso que o sistema abriu ninguém espera resposta: o prazo é o da decisão (D56).
-  const opened = supportCase.topic === 'refund_rejected' || supportCase.topic === 'dispute';
-  const label = opened ? 'decideBy' : deadline;
+  // Num caso que o sistema abriu ninguém espera resposta: o prazo é o da decisão ou, no depósito, o de olhar.
+  const opened = supportCase.topic === 'deposit_refused' ? 'due' : 'decideBy';
+  const label = OPENED_BY_SYSTEM.has(supportCase.topic) ? opened : deadline;
   return {
     tone: left <= 24 * HOUR_MS ? 'warn' : 'muted',
     text: t(`casework.status.${label}`, { when }),

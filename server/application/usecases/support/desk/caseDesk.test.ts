@@ -96,6 +96,7 @@ vi.mock('../../../../domain/payment', () => ({
   }),
   processProviderRefundUseCase: vi.fn(),
   listOwnerPaymentAccountsUseCase: async () => [],
+  payoutExpectedAt: (entry: { releaseAt: string }) => entry.releaseAt,
 }));
 vi.mock('../../../../domain/bookings', () => ({
   getBookingUseCase: async () => null,

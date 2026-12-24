@@ -27,6 +27,7 @@ export const consoleCaseworkPtBR = {
     app_failure: 'Falha do app',
     refund_rejected: 'Reembolso recusado',
     dispute: 'Contestação no banco',
+    deposit_refused: 'Depósito recusado',
     refund_rejected_bank: 'Reembolso recusado pelo banco',
   },
   queues: {
@@ -83,6 +84,8 @@ export const consoleCaseworkPtBR = {
     transferRule: 'Fim das vendas ou 2 h antes do início, o que vier por último',
     amountLine: '{{code}} · {{amount}}',
     purchase: 'Compra',
+    account: 'Conta de recebimento',
+    closesAlone: 'O caso termina sozinho quando a conta bancária for corrigida.',
     history: 'O que aconteceu',
     actions: 'Outras ações',
     reopens: 'Reabre se {{who}} responder até {{date}}.',
@@ -195,7 +198,7 @@ export const consoleCaseworkPtBR = {
     },
     payout_waiting: {
       title: 'Repasse de {{amount}} dentro do prazo',
-      text: 'Sai em {{date}}, 48 h depois do serviço. No cartão, o dinheiro fica disponível 30 dias depois da compra.',
+      text: 'Chega em {{date}}. Sai 48 h depois do serviço e, no cartão, só 30 dias depois da compra.',
     },
     payout_claim: {
       title: 'Repasse de {{amount}} suspenso por reclamação',
@@ -224,6 +227,10 @@ export const consoleCaseworkPtBR = {
     payout_sent: {
       title: 'Repasse de {{amount}} enviado',
       text: 'Enviado em {{date}}.',
+    },
+    deposit_refused: {
+      title: 'O banco do parceiro recusou {{amount}}',
+      text: 'O dinheiro voltou para a conta dele no Stripe. Ele já foi avisado e precisa corrigir a conta bancária.',
     },
     payout_refunded: {
       title: 'Venda reembolsada: não há repasse',
@@ -264,6 +271,7 @@ export const consoleCaseworkPtBR = {
     dispute_defended: 'Defesa enviada ao banco',
     dispute_accepted: 'Contestação aceita',
     dispute_returned: 'O banco devolveu {{amount}} ao comprador',
+    deposit_refused: 'Depósito de {{amount}} recusado',
     refund_retried: 'Devolução enviada de novo ao banco',
     reopened: 'Caso reaberto',
     unknown: 'Atualização',
@@ -279,7 +287,17 @@ export const consoleCaseworkPtBR = {
     dispute_won: 'Resolvido: o banco manteve a venda',
     dispute_platform_pays: 'Resolvido: o Use Guide cobriu o valor',
     dispute_partner_pays: 'Resolvido: o valor saiu do parceiro',
+    bank_account_fixed: 'Resolvido: conta bancária corrigida',
     settled_by_dispute: 'Resolvido: o banco devolveu pela contestação',
+  },
+  depositReasons: {
+    account_closed: 'Conta bancária encerrada',
+    account_frozen: 'Conta bancária bloqueada',
+    bank_account_restricted: 'Conta bancária com restrição',
+    incorrect_account_holder_name: 'Nome do titular não confere',
+    incorrect_account_holder_tax_id: 'CNPJ do titular não confere',
+    invalid_account_number: 'Número da conta errado',
+    no_account: 'Conta bancária não encontrada',
   },
   reply: {
     title: 'Responder',

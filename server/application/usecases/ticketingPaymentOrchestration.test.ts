@@ -238,6 +238,7 @@ describe('ticketingPaymentOrchestrationUseCases — repasse (D14)', () => {
         totalMinor: 10600,
         serviceFeeMinor: 600,
         platformFeeMinor: 1000,
+        ticketCount: 2,
         eventSnapshot: {
           title: 'Show',
           startsAt: '2026-12-20T22:00:00.000Z',
@@ -266,6 +267,9 @@ describe('ticketingPaymentOrchestrationUseCases — repasse (D14)', () => {
       grossMinor: 10600,
       serviceFeeMinor: 600,
       platformFeeMinor: 1000,
+      serviceStartsAt: expect.any(String),
+      timeZone: null,
+      units: 2,
       serviceEndsAt: '2026-12-21T03:00:00.000Z',
       title: 'Show',
     });
