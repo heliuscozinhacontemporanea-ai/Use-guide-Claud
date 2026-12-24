@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 export interface PaymentElementSlotProps {
   clientSecret: string;
   bookingId: string;
-  submitLabel?: string;
+  submitLabel: string;
+  /** Linha em cima do botão de pagar, montada pela tela da compra. */
+  payNote: ReactNode;
   onSucceeded: () => void;
   onFailed: (message: string) => void;
 }

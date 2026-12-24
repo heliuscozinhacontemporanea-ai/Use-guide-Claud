@@ -9,6 +9,8 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
   SALES_ENDED: 'Sales for this date have ended.',
   LOT_NOT_FOUND: 'This ticket type no longer exists. Refresh the page.',
   LOT_NOT_ON_SALE: 'This ticket is not on sale right now. Choose another one.',
+  PAYMENT_ALREADY_STARTED:
+    'The payment for your previous purchase was already made or is being reviewed by the bank. Check Purchases before buying again.',
   LOT_SOLD_OUT: 'This ticket is sold out. Choose another one.',
   LOT_QUANTITY_OUT_OF_RANGE:
     'The quantity is outside the limit per order for this ticket. Change the quantity.',

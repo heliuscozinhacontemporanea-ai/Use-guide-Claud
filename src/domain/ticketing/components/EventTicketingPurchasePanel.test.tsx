@@ -1,0 +1,294 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import { i18n } from '../../../shared/i18n';
+import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResponse';
+import { purchaseCheckout } from '../../../test/purchaseCheckout';
+import type { PublicTicketTypeProjection } from '../types/ticketing';
+import { EventTicketingPurchasePanel } from './EventTicketingPurchasePanel';
+
+const mocks = vi.hoisted(() => ({
+  user: { value: null as unknown },
+  ticketTypes: [] as unknown[],
+  reload: vi.fn(async () => undefined),
+  createOrder: vi.fn(),
+  quote: vi.fn(),
+  expire: vi.fn(async () => undefined),
+  status: vi.fn(),
+  intent: vi.fn(),
+  verifyEmail: vi.fn(),
+}));
+
+vi.mock('../../auth', () => ({
+  useAuthContext: () => ({ user: mocks.user.value }),
+  openEmailVerificationPromptUseCase: mocks.verifyEmail,
+}));
+vi.mock('../../payment', () => ({
+  StripePaymentElement: ({
+    submitLabel,
+    payNote,
+    onSuccess,
+  }: {
+    submitLabel: string;
+    payNote: ReactNode;
+    onSuccess: (id: string) => void;
+  }) => (
+    <div>
+      {payNote}
+      <button type="button" onClick={() => onSuccess('pi_1')}>
+        {submitLabel}
+      </button>
+    </div>
+  ),
+}));
+vi.mock('../hooks/useTicketTypes', () => ({
+  usePublicTicketTypes: () => ({
+    ticketTypes: mocks.ticketTypes,
+    loading: false,
+    error: null,
+    reload: mocks.reload,
+  }),
+}));
+vi.mock('../../events', () => ({
+  useEventOccurrences: () => ({ occurrences: [], loading: false }),
+}));
+vi.mock('../hooks/useEventSalesPolicy', () => ({
+  useEventSalesPolicy: () => ({ cancellationPolicy: 'moderate' }),
+}));
+vi.mock('../application/usecases/createTicketOrderUseCase', () => ({
+  createTicketOrderUseCase: mocks.createOrder,
+}));
+vi.mock('../application/usecases/quoteTicketOrderUseCase', () => ({
+  quoteTicketOrderUseCase: mocks.quote,
+}));
+vi.mock('../application/usecases/expireTicketOrderUseCase', () => ({
+  expireTicketOrderUseCase: mocks.expire,
+}));
+vi.mock('../application/usecases/getTicketOrderPaymentStatusUseCase', () => ({
+  getTicketOrderPaymentStatusUseCase: mocks.status,
+}));
+vi.mock('../application/usecases/createTicketOrderPaymentIntentUseCase', () => ({
+  createTicketOrderPaymentIntentUseCase: mocks.intent,
+}));
+vi.mock('../application/usecases/confirmTicketOrderPaymentReturnUseCase', () => ({
+  confirmTicketOrderPaymentReturnUseCase: vi.fn(async () => undefined),
+}));
+
+const lot = (over: Partial<PublicTicketTypeProjection> = {}) =>
+  ({
+    id: 'tt1',
+    eventId: 'ev1',
+    occurrenceId: 'oc1',
+    name: 'Pista',
+    kind: 'paid',
+    priceMinor: 8000,
+    serviceFeeMinor: 300,
+    currency: 'BRL',
+    availableQuantity: 88,
+    minPerOrder: 1,
+    maxPerOrder: 5,
+    status: 'on_sale',
+    ...over,
+  }) as unknown as PublicTicketTypeProjection;
+
+const status = (outcome: PurchasePaymentStatus['outcome']): PurchasePaymentStatus => ({
+  id: 'ord-1',
+  code: 'UG-7K4M-9XWR',
+  outcome,
+  itemId: 'ev1',
+  title: 'Luau na Duna',
+  totalMinor: 15000,
+  expiresAt: new Date(Date.now() + 600_000).toISOString(),
+  serverNow: new Date().toISOString(),
+  timeZone: 'America/Fortaleza',
+  city: 'Preá',
+});
+
+function setup() {
+  const props = { onRequireLogin: vi.fn(), onViewTickets: vi.fn(), onViewPurchases: vi.fn() };
+  const view = render(
+    <EventTicketingPurchasePanel
+      eventId="ev1"
+      eventTitle="Luau na Duna"
+      occurrenceId="oc1"
+      {...props}
+    />
+  );
+  return { ...props, text: () => (view.baseElement.textContent ?? '').replace(/\s/g, ' ') };
+}
+
+const press = (name: string | RegExp) =>
+  act(async () => void fireEvent.click(screen.getByRole('button', { name })));
+const details = () => screen.findByRole('dialog', { name: 'Seus dados' });
+
+/** Escolhe 2 ingressos, abre "Seus dados" e aceita os termos. */
+async function fillDetails() {
+  await press('Aumentar quantidade de Pista');
+  await press('Aumentar quantidade de Pista');
+  await press('Continuar');
+  const sheet = await details();
+  fireEvent.click(within(sheet).getByRole('checkbox'));
+  return sheet;
+}
+const next = (sheet: HTMLElement) =>
+  act(async () => void fireEvent.click(within(sheet).getByRole('button', { name: 'Continuar' })));
+
+describe('compra de ingressos (D56)', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    window.history.replaceState(null, '');
+    await i18n.changeLanguage('pt-BR');
+    mocks.user.value = { uid: 'b1', displayName: 'Ana Souza', emailVerified: true };
+    mocks.ticketTypes = [lot()];
+    mocks.createOrder.mockResolvedValue({
+      order: { id: 'ord-1', status: 'pending_payment' },
+      issuedTickets: [],
+    });
+    mocks.intent.mockResolvedValue({
+      clientSecret: 'cs_1',
+      status: 'requires_payment_method',
+      orderStatus: 'pending_payment',
+      checkout: purchaseCheckout(),
+    });
+    mocks.status.mockResolvedValue(status('confirming'));
+  });
+
+  it('o preço já vem com a taxa de serviço, desde a lista', async () => {
+    mocks.ticketTypes = [
+      lot(),
+      lot({ id: 'tt2', name: 'Meia', priceMinor: 4000, status: 'sold_out', availableQuantity: 0 }),
+    ];
+    const { text } = setup();
+    expect(text()).toContain('R$ 83,00');
+    expect(text()).toContain('inclui R$ 3,00 de taxa de serviço');
+    expect(text()).toContain('R$ 43,00');
+    expect(screen.getByText('Esgotado')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
+    await press('Aumentar quantidade de Pista');
+    await press('Aumentar quantidade de Pista');
+    expect(text()).toContain('2 ingressosR$ 166,00');
+  });
+
+  it('dos nomes ao pagamento: reserva com o nome de cada ingresso e cobra o total do servidor', async () => {
+    const { onViewTickets } = setup();
+    const sheet = await fillDetails();
+    fireEvent.change(within(sheet).getByLabelText('Nome no ingresso 2'), {
+      target: { value: 'Bia' },
+    });
+    await next(sheet);
+    expect(mocks.createOrder.mock.calls[0]?.[0]).toMatchObject({
+      occurrenceId: 'oc1',
+      buyer: { name: 'Ana Souza' },
+      items: [
+        { ticketTypeId: 'tt1', quantity: 2, holders: [{ name: 'Ana Souza' }, { name: 'Bia' }] },
+      ],
+    });
+    const pay = await screen.findByRole('button', { name: /^Pagar R\$\s150,00$/ });
+    mocks.status.mockResolvedValue(status('confirmed'));
+    await act(async () => void fireEvent.click(pay));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver ingressos' }));
+    await waitFor(() => expect(onViewTickets).toHaveBeenCalledTimes(1));
+    // Compra feita: a página volta ao começo, e nada fica no histórico.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
+    expect((window.history.state as { ugSheets?: string[] } | null)?.ugSheets ?? []).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
+  });
+
+  it('voltar de "Pagar" e mudar a escolha solta os ingressos do pedido anterior', async () => {
+    setup();
+    await next(await fillDetails());
+    await screen.findByRole('button', { name: /^Pagar R\$/ });
+    await press('Voltar');
+    await next(await details());
+    expect(mocks.expire).not.toHaveBeenCalled();
+    await screen.findByRole('button', { name: /^Pagar R\$/ });
+    await press('Voltar');
+    fireEvent.change(screen.getByLabelText('Nome no ingresso 2'), { target: { value: 'Caio' } });
+    await next(await details());
+    expect(mocks.expire).toHaveBeenCalledExactlyOnceWith('ord-1');
+    const keys = mocks.createOrder.mock.calls.map(([sent]) => sent.idempotencyKey);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+
+  it('cupom digitado e esquecido é conferido antes; se não vale, a compra não segue', async () => {
+    mocks.quote.mockRejectedValue(new ApiRequestError('PROMO_EXPIRED'));
+    setup();
+    const sheet = await fillDetails();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Tenho um cupom' }));
+    fireEvent.change(within(sheet).getByLabelText('Cupom'), { target: { value: 'verao' } });
+    await next(sheet);
+    expect(mocks.quote).toHaveBeenCalledWith({
+      occurrenceId: 'oc1',
+      items: [{ ticketTypeId: 'tt1', quantity: 2 }],
+      promoCode: 'VERAO',
+    });
+    expect(within(sheet).getByText('Este cupom já encerrou.')).toBeTruthy();
+    expect(mocks.createOrder).not.toHaveBeenCalled();
+  });
+
+  it('cupom aplicado entra na conta e no pedido', async () => {
+    mocks.quote.mockResolvedValue({
+      subtotalMinor: 16000,
+      discountMinor: 1600,
+      serviceFeeMinor: 600,
+      totalMinor: 15000,
+      promo: { code: 'DUNA10', percentage: 10 },
+    });
+    const { text } = setup();
+    const sheet = await fillDetails();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Tenho um cupom' }));
+    fireEvent.change(within(sheet).getByLabelText('Cupom'), { target: { value: 'DUNA10' } });
+    await press('Aplicar');
+    expect(text()).toContain('Cupom DUNA10− R$ 16,00');
+    expect(text()).toContain('TotalR$ 150,00');
+    await next(sheet);
+    expect(mocks.createOrder.mock.calls[0]?.[0]).toMatchObject({ promoCode: 'DUNA10' });
+  });
+
+  it('esgotou enquanto a pessoa preenchia: diz o motivo e atualiza a lista', async () => {
+    mocks.createOrder.mockRejectedValue(new ApiRequestError('LOT_SOLD_OUT'));
+    setup();
+    const sheet = await fillDetails();
+    await next(sheet);
+    expect(within(sheet).getByRole('alert')).toHaveTextContent(
+      'Este ingresso esgotou. Escolha outro.'
+    );
+    expect(mocks.reload).toHaveBeenCalled();
+  });
+
+  it('sem conta, continuar pede para entrar, sem reservar nada', async () => {
+    mocks.user.value = null;
+    const { onRequireLogin } = setup();
+    await next(await fillDetails());
+    expect(onRequireLogin).toHaveBeenCalledTimes(1);
+    expect(mocks.createOrder).not.toHaveBeenCalled();
+  });
+
+  it('e-mail ainda não confirmado: abre o aviso de confirmar, sem reservar nada', async () => {
+    mocks.user.value = { uid: 'b1', displayName: 'Ana Souza', emailVerified: false };
+    setup();
+    await next(await fillDetails());
+    expect(mocks.verifyEmail).toHaveBeenCalledTimes(1);
+    expect(mocks.createOrder).not.toHaveBeenCalled();
+  });
+
+  it('inscrição gratuita: sem conta nem cupom, e os ingressos aparecem na página do evento', async () => {
+    mocks.ticketTypes = [lot({ kind: 'free', priceMinor: 0, serviceFeeMinor: 0 })];
+    mocks.createOrder.mockResolvedValue({
+      order: { id: 'ord-1', status: 'paid', totalMinor: 0, code: 'UG-7K4M-9XWR' },
+      issuedTickets: [],
+    });
+    setup();
+    const sheet = await fillDetails();
+    expect(within(sheet).queryByRole('button', { name: 'Tenho um cupom' })).toBeNull();
+    await act(
+      async () =>
+        void fireEvent.click(
+          within(sheet).getByRole('button', { name: 'Inscrever-se gratuitamente' })
+        )
+    );
+    expect(await screen.findByText('Inscrição confirmada')).toBeTruthy();
+  });
+});

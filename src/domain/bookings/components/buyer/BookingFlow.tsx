@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
 import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { useBookingPay } from '../../hooks/useBookingPay';
 import type { PublicOffer, PublicSlot } from '../../types/bookings';
-import { createBookingAttempt } from '../../utils/bookingAttempt';
-import { BookingCheckout } from './BookingCheckout';
+import { BookingCheckoutDialog } from './BookingCheckoutDialog';
 import {
   BookingContactFields,
   bookingContactPayload,
@@ -27,7 +27,7 @@ export interface BookingFlowProps {
   renderPaymentElement: RenderPaymentElement;
 }
 
-type Step = 'select' | 'details' | 'participants' | 'checkout';
+type Step = 'select' | 'details' | 'participants';
 
 export function BookingFlow({
   offer,
@@ -39,8 +39,6 @@ export function BookingFlow({
 }: BookingFlowProps) {
   const { t } = useTranslation();
   const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
-  const [attempt] = useState(() => createBookingAttempt());
-  const [finished, setFinished] = useState(false);
   const [slot, setSlot] = useState<PublicSlot | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [names, setNames] = useState<string[]>([]);
@@ -56,18 +54,27 @@ export function BookingFlow({
   const participants = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0);
   const maxParticipants = Math.min(offer.maxParticipantsPerBooking, slot?.available ?? 0);
 
-  const request = useMemo(
+  const selection = useMemo(
     () => ({
       offerId: offer.id,
       slotId: slot?.id ?? '',
       lines: Object.entries(quantities)
         .filter(([, quantity]) => quantity > 0)
         .map(([priceOptionId, quantity]) => ({ priceOptionId, quantity })),
+    }),
+    [offer.id, slot?.id, quantities]
+  );
+  const pay = useBookingPay(selection);
+  const promoCode = pay.promo.applied?.code;
+  const request = useMemo(
+    () => ({
+      ...selection,
       participants: names.map((name) => ({ name })),
       ...contactState.payload,
+      ...(promoCode ? { promoCode } : {}),
       acceptedTermsVersion: BUYER_TERMS_VERSION,
     }),
-    [offer.id, slot?.id, quantities, names, contactState.payload]
+    [selection, names, contactState.payload, promoCode]
   );
 
   const proceed = () => {
@@ -76,17 +83,32 @@ export function BookingFlow({
       return;
     }
     // Grupo não tem nome por pessoa: o cliente decide quem leva (D20).
-    go(offer.requiresParticipantNames && !group ? 'participants' : 'checkout');
+    void pay.settleThen(() =>
+      offer.requiresParticipantNames && !group ? go('participants') : pay.open()
+    );
   };
 
-  const restart = () => {
-    leave();
-    attempt.renew();
-    setFinished(false);
-    setSlot(null);
-    setQuantities({});
-    setNames([]);
-  };
+  const restart = () =>
+    pay.restart(() => {
+      leave();
+      setSlot(null);
+      setQuantities({});
+      setNames([]);
+    });
+
+  const payDialog = (
+    <BookingCheckoutDialog
+      open={pay.paying}
+      request={request}
+      attempt={pay.attempt}
+      renderPaymentElement={renderPaymentElement}
+      onClose={pay.close}
+      onRestart={restart}
+      onPromoRefused={pay.onPromoRefused}
+      onViewMyBookings={onViewMyBookings}
+      onViewPurchases={onViewPurchases}
+    />
+  );
 
   const header = (
     <BookingStepHeader
@@ -97,26 +119,6 @@ export function BookingFlow({
     />
   );
 
-  if (finished || step === 'checkout') {
-    return (
-      <div className="space-y-3">
-        {!finished && header}
-        <BookingCheckout
-          request={request}
-          attempt={attempt}
-          renderPaymentElement={renderPaymentElement}
-          onViewMyBookings={onViewMyBookings}
-          onViewPurchases={onViewPurchases}
-          onRestart={restart}
-          onFinal={() => {
-            setFinished(true);
-            leave();
-          }}
-        />
-      </div>
-    );
-  }
-
   if (step === 'participants') {
     return (
       <div className="space-y-3">
@@ -125,9 +127,10 @@ export function BookingFlow({
           count={participants}
           onSubmit={(submitted) => {
             setNames(submitted);
-            go('checkout');
+            pay.open();
           }}
         />
+        {payDialog}
       </div>
     );
   }
@@ -176,18 +179,21 @@ export function BookingFlow({
           needsPickup={needsPickup}
           needsPhone={needsPhone}
           isAuthenticated={isAuthenticated}
+          promo={pay.promo}
+          countLabel={t(`checkout.units.${group ? 'group' : 'person'}`, { count: participants })}
         />
       )}
       {slot && (
         <button
           type="button"
-          disabled={participants === 0 || !contactState.ready}
+          disabled={participants === 0 || !contactState.ready || pay.checking}
           onClick={proceed}
           className={`${BUTTON_PRIMARY} w-full`}
         >
           {isAuthenticated ? t('bookings.buyer.continue') : t('bookings.buyer.login')}
         </button>
       )}
+      {payDialog}
     </div>
   );
 }

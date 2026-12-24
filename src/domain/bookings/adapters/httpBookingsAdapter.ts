@@ -1,11 +1,13 @@
 import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResponse';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { BookingsApiPort } from '../ports/bookingsApiPort';
 import type {
   ArrivalLocation,
   ArrivalResponse,
   BookingContactView,
+  BookingQuotePayload,
   BookingSummary,
   CancelBookingResponse,
   CheckInCodeView,
@@ -167,6 +169,10 @@ export class HttpBookingsAdapter implements BookingsApiPort {
         { requireAuth: false, requireAppCheck: true }
       )
     ).data;
+  }
+
+  async quoteBooking(payload: BookingQuotePayload): Promise<PurchaseQuote> {
+    return call('/api/bookings/quotes', json('POST', payload));
   }
 
   async createBooking(payload: CreateBookingPayload): Promise<CreateBookingResponse> {

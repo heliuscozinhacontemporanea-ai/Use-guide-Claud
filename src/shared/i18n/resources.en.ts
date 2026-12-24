@@ -33,6 +33,7 @@ import { searchEn } from './searchResources.en';
 import { myReviewsEn, profileEn } from './profileResources.en';
 import { promoCodeEn } from './promoCodeResources.en';
 import { promoterEn } from './promoterResources.en';
+import { checkoutEn } from './checkoutResources.en';
 import { purchaseOutcomeEn } from './purchaseOutcomeResources.en';
 import { purchasesEn } from './purchasesResources.en';
 import { receivablesEn } from './receivablesResources.en';
@@ -70,6 +71,7 @@ export const en: TranslationResource = {
   saleClaims: saleClaimsEn,
   supportCases: supportCasesEn,
   purchases: purchasesEn,
+  checkout: checkoutEn,
   purchaseOutcome: purchaseOutcomeEn,
   profile: profileEn,
   account: accountEn,

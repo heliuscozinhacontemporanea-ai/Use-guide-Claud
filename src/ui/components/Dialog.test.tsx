@@ -63,11 +63,13 @@ describe('Dialog (D33)', () => {
   });
 
   it('fechar pelo X tira a entrada do histórico, para o voltar seguinte não reabrir', async () => {
-    const back = vi.spyOn(window.history, 'back');
+    const go = vi.spyOn(window.history, 'go');
     render(<Sheet />);
     fireEvent.click(screen.getByRole('button', { name: 'abrir' }));
+    expect(openSheets()).toBe(1);
     fireEvent.click(screen.getByRole('button', { name: i18n.t('common.close') }));
-    expect(back).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(go).toHaveBeenCalledExactlyOnceWith(-1));
+    await waitFor(() => expect(openSheets()).toBe(0));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 

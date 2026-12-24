@@ -11,6 +11,8 @@ export const ticketErrorsPtBR = {
   SALES_ENDED: 'As vendas desta data já terminaram.',
   LOT_NOT_FOUND: 'Este tipo de ingresso não existe mais. Atualize a página.',
   LOT_NOT_ON_SALE: 'Este ingresso não está à venda agora. Escolha outro.',
+  PAYMENT_ALREADY_STARTED:
+    'O pagamento da compra anterior já foi feito ou está em análise no banco. Confira em Compras antes de comprar de novo.',
   LOT_SOLD_OUT: 'Este ingresso esgotou. Escolha outro.',
   LOT_QUANTITY_OUT_OF_RANGE:
     'A quantidade está fora do limite por pedido deste ingresso. Mude a quantidade.',

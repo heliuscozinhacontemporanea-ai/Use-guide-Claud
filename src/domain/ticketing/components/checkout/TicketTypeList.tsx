@@ -1,95 +1,80 @@
-import { Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
+import type { TicketSelection } from '../../hooks/useTicketSelection';
 import type { PublicTicketTypeProjection } from '../../types/ticketing';
+import { TicketStepper } from './TicketStepper';
 
-interface TicketTypeListProps {
-  ticketTypes: PublicTicketTypeProjection[];
-  quantities: Record<string, number>;
-  totalQuantity: number;
-  maxPerUser: number;
-  onChange: (ticketType: PublicTicketTypeProjection, delta: number) => void;
-}
+const SOLD_STATUS = {
+  sold_out: 'soldOut',
+  not_started: 'notStarted',
+  ended: 'ended',
+} as const;
 
-const STEP_BUTTON =
-  'size-11 rounded-control disabled:opacity-40 border font-bold flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-teal-400/50';
-
+/** Lotes da data, cada um com o preço completo: a taxa de serviço já está no valor (D56). */
 export function TicketTypeList({
   ticketTypes,
-  quantities,
-  totalQuantity,
-  maxPerUser,
-  onChange,
-}: TicketTypeListProps) {
+  selection,
+}: {
+  ticketTypes: PublicTicketTypeProjection[];
+  selection: TicketSelection;
+}) {
   const { t, i18n } = useTranslation();
-  const availability = (ticketType: PublicTicketTypeProjection) => {
-    if (ticketType.status === 'sold_out') return t('ticketCheckout.status.soldOut');
-    if (ticketType.status === 'not_started') return t('ticketCheckout.status.notStarted');
-    if (ticketType.status === 'ended') return t('ticketCheckout.status.ended');
-    return t('ticketCheckout.status.available', { count: ticketType.availableQuantity });
-  };
+  const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
 
   return (
     <ul className="space-y-2.5">
       {ticketTypes.map((ticketType) => {
-        const quantity = quantities[ticketType.id] || 0;
-        const isAvailable = ticketType.status === 'on_sale' && ticketType.availableQuantity > 0;
+        const quantity = selection.quantities[ticketType.id] || 0;
+        const onSale = ticketType.status === 'on_sale' && ticketType.availableQuantity > 0;
+        const free = ticketType.kind === 'free' || ticketType.priceMinor <= 0;
+        const price = free
+          ? t('ticketCheckout.free')
+          : money(ticketType.priceMinor + ticketType.serviceFeeMinor);
+        const closed = ticketType.status === 'on_sale' ? 'soldOut' : SOLD_STATUS[ticketType.status];
         return (
           <li
             key={ticketType.id}
-            className="p-3.5 rounded-card bg-surface border border-line flex items-center justify-between gap-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-3.5"
           >
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-body font-semibold text-ink break-words">
-                  {ticketType.name}
-                </span>
-                <span className="text-control font-bold text-accent tabular-nums">
-                  {ticketType.kind === 'free' || ticketType.priceMinor <= 0
-                    ? t('ticketCheckout.free')
-                    : formatMoneyMinor(ticketType.priceMinor, i18n.language)}
-                </span>
-              </div>
-              {ticketType.description && (
-                <p className="text-meta text-ink-muted line-clamp-2">{ticketType.description}</p>
+            <div className="min-w-0 grow basis-40 space-y-0.5">
+              <p className="break-words text-body font-semibold text-ink">{ticketType.name}</p>
+              <p
+                className={
+                  onSale
+                    ? 'text-title font-semibold text-accent tabular-nums'
+                    : 'text-control text-ink-muted tabular-nums'
+                }
+              >
+                {price}
+              </p>
+              {onSale && ticketType.serviceFeeMinor > 0 && (
+                <p className="text-meta text-ink-muted">
+                  {t('ticketCheckout.feeIncluded', { amount: money(ticketType.serviceFeeMinor) })}
+                </p>
               )}
-              <p className="text-meta text-ink-muted">{availability(ticketType)}</p>
+              {ticketType.description && (
+                <p className="line-clamp-2 text-meta text-ink-muted">{ticketType.description}</p>
+              )}
+              {onSale && (
+                <p className="text-meta text-ink-muted">
+                  {t('ticketCheckout.status.available', { count: ticketType.availableQuantity })}
+                </p>
+              )}
             </div>
-
-            {isAvailable ? (
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onChange(ticketType, -1)}
-                  disabled={quantity === 0}
-                  aria-label={t('ticketCheckout.decrease', { name: ticketType.name })}
-                  className={`${STEP_BUTTON} bg-surface border-line text-ink`}
-                >
-                  <Minus size={16} aria-hidden="true" />
-                </button>
-                <span
-                  className="w-7 text-center text-body font-semibold text-ink tabular-nums"
-                  aria-live="polite"
-                >
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onChange(ticketType, 1)}
-                  disabled={
-                    quantity >= ticketType.maxPerOrder ||
-                    quantity >= ticketType.availableQuantity ||
-                    totalQuantity >= maxPerUser
-                  }
-                  aria-label={t('ticketCheckout.increase', { name: ticketType.name })}
-                  className={`${STEP_BUTTON} bg-accent-soft border-accent-line text-accent`}
-                >
-                  <Plus size={16} aria-hidden="true" />
-                </button>
-              </div>
+            {onSale ? (
+              <TicketStepper
+                name={ticketType.name}
+                quantity={quantity}
+                atMaximum={
+                  quantity >= ticketType.maxPerOrder ||
+                  quantity >= ticketType.availableQuantity ||
+                  selection.totalQuantity >= selection.maxPerUser
+                }
+                onChange={(delta) => selection.changeQuantity(ticketType, delta)}
+              />
             ) : (
-              <span className="px-2.5 py-1 rounded-full bg-ink/[0.06] text-ink-muted text-caption font-semibold">
-                {t('ticketCheckout.unavailable')}
+              <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-caption font-semibold text-ink-muted">
+                {t(`ticketCheckout.status.${closed}`)}
               </span>
             )}
           </li>

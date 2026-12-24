@@ -1,8 +1,10 @@
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import type {
   ArrivalLocation,
   ArrivalResponse,
   BookingContactView,
+  BookingQuotePayload,
   BookingSummary,
   CancelBookingResponse,
   CheckInCodeView,
@@ -51,6 +53,8 @@ export interface BookingsApiPort {
 
   listAvailableSlots(offerId: string, fromIso: string, toIso: string): Promise<PublicSlot[]>;
   getPublicFleetDay(offerId: string, date: string): Promise<PublicFleetDay>;
+  /** Preço da escolha com o cupom conferido, antes de reservar (D56). */
+  quoteBooking(payload: BookingQuotePayload): Promise<PurchaseQuote>;
   createBooking(payload: CreateBookingPayload): Promise<CreateBookingResponse>;
   getPaymentStatus(bookingId: string): Promise<PurchasePaymentStatus>;
   resumePayment(bookingId: string): Promise<CreateBookingResponse>;

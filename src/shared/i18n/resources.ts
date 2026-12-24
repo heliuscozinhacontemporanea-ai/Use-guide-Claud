@@ -47,6 +47,7 @@ import {
 } from './profileResources';
 import { type PromoCodeTranslation, promoCodePtBR } from './promoCodeResources';
 import { type PromoterTranslation, promoterPtBR } from './promoterResources';
+import { type CheckoutTranslation, checkoutPtBR } from './checkoutResources';
 import { type PurchaseOutcomeTranslation, purchaseOutcomePtBR } from './purchaseOutcomeResources';
 import { type PurchasesTranslation, purchasesPtBR } from './purchasesResources';
 import { type ReceivablesTranslation, receivablesPtBR } from './receivablesResources';
@@ -83,6 +84,7 @@ export interface TranslationResource {
   saleClaims: SaleClaimsTranslation;
   supportCases: SupportCasesTranslation;
   purchases: PurchasesTranslation;
+  checkout: CheckoutTranslation;
   purchaseOutcome: PurchaseOutcomeTranslation;
   profile: ProfileTranslation;
   account: AccountTranslation;
@@ -391,6 +393,7 @@ const ptBR: TranslationResource = {
   saleClaims: saleClaimsPtBR,
   supportCases: supportCasesPtBR,
   purchases: purchasesPtBR,
+  checkout: checkoutPtBR,
   purchaseOutcome: purchaseOutcomePtBR,
   profile: profilePtBR,
   account: accountPtBR,

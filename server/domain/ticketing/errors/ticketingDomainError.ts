@@ -12,6 +12,7 @@ export type TicketingErrorCode =
   | 'EMAIL_NOT_VERIFIED'
   // Compra
   | 'TERMS_NOT_ACCEPTED'
+  | 'PAYMENT_ALREADY_STARTED'
   | 'EVENT_DATE_NOT_ON_SALE'
   | 'SALES_NOT_STARTED'
   | 'SALES_ENDED'

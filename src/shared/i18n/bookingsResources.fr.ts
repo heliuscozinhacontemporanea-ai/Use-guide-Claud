@@ -53,11 +53,9 @@ export const bookingsFr: BookingsTranslation = {
     participantsLegend: 'Nom des participants',
     participantName: 'Participant {{index}}',
     continue: 'Continuer',
-    promoCode: 'Code promo (facultatif)',
     back: 'Retour',
     loginRequired: 'Connectez-vous pour réserver.',
     login: 'Se connecter',
-    expiresIn: 'Places bloquées pendant {{time}}.',
     myBookingsTitle: 'Mes réservations',
     detail: {
       bookingTitle: 'Ma réservation',
@@ -306,10 +304,5 @@ export const bookingsFr: BookingsTranslation = {
       'Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.',
     PAYMENT_DISPUTED:
       'Cet achat a été contesté auprès de la banque. Le remboursement dépend de sa décision.',
-    PROMO_INVALID: 'Code promo invalide pour cette offre.',
-    PROMO_NOT_STARTED: 'Ce code promo n’est pas encore valable.',
-    PROMO_EXPIRED: 'Ce code promo a expiré.',
-    PROMO_EXHAUSTED: 'Ce code promo est épuisé.',
-    PROMO_ALREADY_USED: 'Vous avez déjà utilisé ce code promo.',
   },
 };

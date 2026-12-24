@@ -7,7 +7,6 @@ interface OutcomeCopy {
   expiredAction: string;
   lateRefundText: string;
   lateRefundAction: string;
-  hold: string;
 }
 
 /** Em que ponto está o pagamento de uma compra (D52), para ingressos e reservas. pt-BR é a fonte. */
@@ -24,9 +23,7 @@ export interface PurchaseOutcomeTranslation {
   payErrorTitle: string;
   payErrorText: string;
   total: string;
-  payTotal: string;
   pay: string;
-  payTitle: string;
   payLoading: string;
   close: string;
   signIn: { title: string; text: string };
@@ -54,9 +51,7 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
   payErrorTitle: 'Não foi possível abrir o pagamento',
   payErrorText: 'Tente de novo em alguns instantes.',
   total: 'Total',
-  payTotal: 'Total: {{amount}}',
   pay: 'Pagar {{amount}}',
-  payTitle: 'Concluir pagamento',
   payLoading: 'Carregando o pagamento…',
   close: 'Fechar',
   signIn: {
@@ -74,7 +69,6 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
     lateRefundText:
       'Os ingressos já tinham sido vendidos. A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
     lateRefundAction: 'Ver o evento',
-    hold: 'Seus ingressos ficam guardados até {{time}}.',
   },
   booking: {
     item: 'Reserva',
@@ -87,6 +81,5 @@ export const purchaseOutcomePtBR: PurchaseOutcomeTranslation = {
     lateRefundText:
       'A vaga já tinha sido vendida. A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
     lateRefundAction: 'Ver o anúncio',
-    hold: 'Sua vaga fica guardada até {{time}}.',
   },
 };

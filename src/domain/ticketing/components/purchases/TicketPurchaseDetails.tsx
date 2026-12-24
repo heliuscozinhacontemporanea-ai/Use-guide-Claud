@@ -15,6 +15,7 @@ import {
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import { ListCard } from '../../../../ui/components/ListRows';
+import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { useOpenTicket } from '../../hooks/useOpenTicket';
@@ -26,7 +27,7 @@ import {
   canTransferTicket,
   previewOrderRefund,
 } from '../../utils/ticketWalletRules';
-import { TicketPaymentOutcome } from '../checkout/TicketPaymentOutcome';
+import { TicketPaymentDialog } from '../checkout/TicketPaymentDialog';
 import { TicketPassSheet } from '../wallet/TicketPassSheet';
 import { TransferTicketSheet } from '../wallet/TransferTicketSheet';
 
@@ -111,6 +112,11 @@ export function TicketPurchaseDetails({
   const closePayment = () => {
     source.setPayingOrderId(null);
     void source.reload();
+  };
+
+  const leavePayment = (open: () => void) => {
+    source.setPayingOrderId(null);
+    afterSheetsClose(open);
   };
 
   const askCancel = (target: TicketOrder) => {
@@ -313,20 +319,17 @@ export function TicketPurchaseDetails({
 
   return (
     <>
-      {source.payingOrderId && (
-        <TicketPaymentOutcome
-          key={source.payingOrderId}
-          orderId={source.payingOrderId}
-          startPaying
-          actions={{
-            viewPurchase: onViewTickets,
-            viewPurchases: closePayment,
-            openListing: onOpenEvent,
-            chooseAgain: onOpenEvent,
-            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
-          }}
-        />
-      )}
+      <TicketPaymentDialog
+        orderId={source.payingOrderId}
+        onClose={closePayment}
+        actions={{
+          viewPurchase: () => leavePayment(onViewTickets),
+          viewPurchases: closePayment,
+          openListing: (eventId) => leavePayment(() => onOpenEvent(eventId)),
+          chooseAgain: (eventId) => leavePayment(() => onOpenEvent(eventId)),
+          secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
+        }}
+      />
       {sheet}
       <TicketPassSheet
         ticket={openTicket.ticket}

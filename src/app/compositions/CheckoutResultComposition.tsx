@@ -134,7 +134,11 @@ function SignedInResult({
   }
 
   return (
-    <div className="px-4 pt-16 max-w-lg mx-auto" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
+    // A barra de abas fica por cima desta página: o botão de pagar segue o conteúdo, sem fixar no pé.
+    <div
+      className="px-4 pt-16 max-w-lg mx-auto [--bar-position:relative]"
+      style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}
+    >
       {user ? (
         children
       ) : (

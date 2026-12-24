@@ -1,22 +1,19 @@
-import { AlertCircle, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoneyMinor } from '../../../shared/utils/money';
 import type { PlaceTime } from '../../../shared/utils/placeTime';
-import { GlassCard } from '../../../ui/components/GlassCard';
-import { ListLoading } from '../../../ui/components/ListState';
-import { TermsAcceptanceField } from '../../../ui/legal/TermsAcceptanceField';
-import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
+import { Dialog } from '../../../ui/components/Dialog';
+import { ListError, ListLoading } from '../../../ui/components/ListState';
+import { CheckoutBar } from '../../../ui/components/purchases/CheckoutBar';
+import { afterSheetsClose } from '../../../ui/components/sheet/useSheetHistory';
 import { useEventOccurrences } from '../../events';
 import { useEventSalesPolicy } from '../hooks/useEventSalesPolicy';
 import { useTicketCheckout } from '../hooks/useTicketCheckout';
 import { usePublicTicketTypes } from '../hooks/useTicketTypes';
 import { IssuedTicketsCard } from './checkout/IssuedTicketsCard';
 import { OccurrencePicker } from './checkout/OccurrencePicker';
-import { SalesPolicyNotice } from './checkout/SalesPolicyNotice';
-import { TicketBuyerForm } from './checkout/TicketBuyerForm';
-import { TicketOrderPaymentStep } from './checkout/TicketOrderPaymentStep';
-import { TicketPaymentOutcome } from './checkout/TicketPaymentOutcome';
+import { TicketDetailsStep } from './checkout/TicketDetailsStep';
+import { TicketPaymentDialog } from './checkout/TicketPaymentDialog';
 import { TicketTypeList } from './checkout/TicketTypeList';
 
 interface EventTicketingPurchasePanelProps {
@@ -32,6 +29,10 @@ interface EventTicketingPurchasePanelProps {
   place?: PlaceTime;
 }
 
+/**
+ * Ingressos na página do evento (D56): escolher os lotes aqui e, por cima, "Seus dados" e "Pagar". A
+ * barra com o total acompanha a rolagem enquanto a lista está na tela.
+ */
 export function EventTicketingPurchasePanel({
   eventId,
   occurrenceId: initialOccurrenceId,
@@ -70,22 +71,24 @@ export function EventTicketingPurchasePanel({
     reloadTicketTypes: reload,
     onRequireLogin,
   });
-  const { order } = checkout;
+  const { order, step } = checkout;
+  // Pago, vencido ou encerrado: sair da página de pagar recomeça a compra, sem voltar aos dados.
+  const finished = useRef(false);
+  const restart = () => {
+    finished.current = false;
+    checkout.reset();
+  };
+  const leaveTo = (open: () => void) => {
+    restart();
+    afterSheetsClose(open);
+  };
 
   if ((loading || occurrencesLoading) && ticketTypes.length === 0) {
     return <ListLoading label={t('ticketCheckout.loading')} />;
   }
 
   if (loadError) {
-    return (
-      <p
-        role="alert"
-        className="p-4 rounded-control bg-danger-soft border border-danger-line text-danger text-meta flex items-center gap-2"
-      >
-        <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
-        {t('ticketCheckout.loadError')}
-      </p>
-    );
+    return <ListError message={t('ticketCheckout.loadError')} onRetry={() => void reload()} />;
   }
 
   if (ticketTypes.length === 0 && occurrences.length <= 1) return null;
@@ -96,7 +99,7 @@ export function EventTicketingPurchasePanel({
         order={order}
         eventTitle={eventTitle}
         tickets={checkout.issuedTickets}
-        onBuyMore={checkout.reset}
+        onBuyMore={restart}
       />
     );
   }
@@ -106,94 +109,69 @@ export function EventTicketingPurchasePanel({
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h2 className="text-title font-semibold text-ink">{t('ticketCheckout.title')}</h2>
         <span className="text-meta text-ink-muted">
-          {t('ticketCheckout.limit', { count: checkout.effectiveMaxPerUser })}
+          {t('ticketCheckout.limit', { count: checkout.maxPerUser })}
         </span>
       </div>
 
-      {!initialOccurrenceId && occurrences.length > 1 && !order && (
+      {!initialOccurrenceId && occurrences.length > 1 && (
         <OccurrencePicker
           occurrences={occurrences}
           selectedId={selectedOccurrenceId}
           place={place}
           onSelect={(id) => {
             setSelectedOccurrenceId(id);
-            checkout.clearQuantities();
+            checkout.clear();
           }}
         />
       )}
 
-      {order ? (
-        <TicketPaymentOutcome
-          orderId={order.id}
-          startPaying
-          actions={{
-            viewPurchase: onViewTickets,
-            viewPurchases: onViewPurchases,
-            openListing: checkout.reset,
-            chooseAgain: checkout.reset,
-          }}
-          renderPaying={(frame) => (
-            <TicketOrderPaymentStep order={order} serverNow={checkout.serverNow} {...frame} />
-          )}
-        />
-      ) : (
-        <>
-          <TicketTypeList
-            ticketTypes={ticketTypes}
-            quantities={checkout.quantities}
-            totalQuantity={checkout.totalQuantity}
-            maxPerUser={checkout.effectiveMaxPerUser}
-            onChange={checkout.changeQuantity}
-          />
+      <TicketTypeList ticketTypes={ticketTypes} selection={checkout} />
 
-          {checkout.totalQuantity > 0 && (
-            <GlassCard className="p-4 space-y-3">
-              <TicketBuyerForm checkout={checkout} />
-              {salesPolicy && !checkout.isAllFree && <SalesPolicyNotice policy={salesPolicy} />}
-              <TermsAcceptanceField
-                audience="buyer"
-                checked={checkout.termsAccepted}
-                onChange={checkout.setTermsAccepted}
-              />
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-line">
-                <div>
-                  <span className="text-meta text-ink-muted block">
-                    {t('ticketCheckout.ticketCount', { count: checkout.totalQuantity })}
-                  </span>
-                  <span className="text-title font-bold text-ink tabular-nums">
-                    {checkout.isAllFree
-                      ? t('ticketCheckout.free')
-                      : formatMoneyMinor(checkout.estimatedSubtotalMinor, i18n.language)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  disabled={checkout.submitting || !checkout.termsAccepted}
-                  onClick={() => void checkout.reserve()}
-                  className={`${BUTTON_PRIMARY} min-h-12 px-5 inline-flex items-center gap-2`}
-                >
-                  {checkout.submitting && (
-                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  )}
-                  {checkout.isAllFree
-                    ? t('ticketCheckout.registerFree')
-                    : t('ticketCheckout.reserve')}
-                </button>
-              </div>
-            </GlassCard>
-          )}
-        </>
-      )}
-
-      {checkout.error && (
-        <p
-          role="alert"
-          className="p-3 rounded-control bg-danger-soft border border-danger-line text-danger text-meta flex items-center gap-2"
+      {checkout.totalQuantity > 0 && (
+        <div
+          data-sticky-bar
+          className="sticky bottom-[var(--page-bar-bottom,1rem)] z-10 rounded-card border border-line bg-surface-solid p-3.5 shadow-lg"
         >
-          <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
-          {checkout.error}
-        </p>
+          <CheckoutBar
+            label={t('checkout.units.ticket', { count: checkout.totalQuantity })}
+            total={
+              checkout.isAllFree
+                ? t('ticketCheckout.free')
+                : formatMoneyMinor(checkout.totalMinor, i18n.language)
+            }
+            action={t('checkout.continue')}
+            onAction={() => checkout.goTo('details')}
+          />
+        </div>
       )}
+
+      <Dialog
+        pages
+        size="full"
+        open={step !== 'choose' && checkout.totalQuantity > 0}
+        onOpenChange={(open) => {
+          if (!open) checkout.goTo('choose');
+        }}
+        title={t('checkout.detailsTitle')}
+      >
+        <TicketDetailsStep checkout={checkout} policy={salesPolicy} />
+        <TicketPaymentDialog
+          orderId={step === 'pay' ? (order?.id ?? null) : null}
+          onClose={() => {
+            if (finished.current) restart();
+            else checkout.goTo('details');
+          }}
+          onFinal={() => {
+            finished.current = true;
+          }}
+          actions={{
+            viewPurchase: () => leaveTo(onViewTickets),
+            viewPurchases: () => leaveTo(onViewPurchases),
+            openListing: restart,
+            chooseAgain: restart,
+          }}
+        />
+      </Dialog>
     </div>
   );
 }

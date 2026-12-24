@@ -8,6 +8,31 @@ function openSheets(): string[] {
   return Array.isArray(value) ? (value as string[]) : [];
 }
 
+/** Folhas já fechadas cuja entrada ainda está no histórico. */
+const closing = new Set<string>();
+let flushQueued = false;
+
+/**
+ * Tira do histórico a folha fechada. Duas que fecham juntas (a de cima e a que a abriu) saem num só
+ * passo; a que fechou com outra aberta por cima sai quando a de cima fechar.
+ */
+function leaveHistory(id: string): void {
+  closing.add(id);
+  if (flushQueued) return;
+  flushQueued = true;
+  queueMicrotask(() => {
+    flushQueued = false;
+    const open = openSheets();
+    const firstStillOpen = open.findLastIndex((sheet) => !closing.has(sheet));
+    const steps = open.length - 1 - firstStillOpen;
+    for (const sheet of [...closing]) {
+      if (!open.includes(sheet)) closing.delete(sheet);
+    }
+    for (const sheet of open.slice(open.length - steps)) closing.delete(sheet);
+    if (steps > 0) window.history.go(-steps);
+  });
+}
+
 /**
  * Folha aberta entra no histórico (DESIGN.md P19): o voltar do Android, o gesto do iPhone e o voltar
  * do navegador fecham só a folha de cima. Fechar pelo `X`, pelo arraste ou pelo código também tira a
@@ -31,6 +56,7 @@ export function useSheetHistory(id: string, open: boolean, onPopped: () => void)
 
   useEffect(() => {
     if (open) {
+      closing.delete(id);
       // StrictMode roda o efeito duas vezes: a entrada só é criada uma vez.
       if (!openSheets().includes(id)) {
         const state = (window.history.state as Record<string, unknown> | null) ?? {};
@@ -47,7 +73,7 @@ export function useSheetHistory(id: string, open: boolean, onPopped: () => void)
     }
     if (pushed.current) {
       pushed.current = false;
-      if (openSheets().at(-1) === id) window.history.back();
+      leaveHistory(id);
     }
   }, [id, open]);
 
@@ -56,9 +82,9 @@ export function useSheetHistory(id: string, open: boolean, onPopped: () => void)
   useEffect(
     () => () => {
       window.setTimeout(() => {
-        if (!mounted.current && pushed.current && openSheets().at(-1) === id) {
+        if (!mounted.current && pushed.current) {
           pushed.current = false;
-          window.history.back();
+          leaveHistory(id);
         }
       }, 0);
     },

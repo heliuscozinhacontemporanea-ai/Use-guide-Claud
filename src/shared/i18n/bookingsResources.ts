@@ -47,11 +47,9 @@ export interface BookingsTranslation {
     participantsLegend: string;
     participantName: string;
     continue: string;
-    promoCode: string;
     back: string;
     loginRequired: string;
     login: string;
-    expiresIn: string;
     myBookingsTitle: string;
     detail: {
       bookingTitle: string;
@@ -272,11 +270,6 @@ export interface BookingsTranslation {
     INTERNAL_ERROR: string;
     SERVICE_UNAVAILABLE: string;
     PAYMENT_DISPUTED: string;
-    PROMO_INVALID: string;
-    PROMO_NOT_STARTED: string;
-    PROMO_EXPIRED: string;
-    PROMO_EXHAUSTED: string;
-    PROMO_ALREADY_USED: string;
   };
 }
 
@@ -332,11 +325,9 @@ export const bookingsPtBR: BookingsTranslation = {
     participantsLegend: 'Nome dos participantes',
     participantName: 'Participante {{index}}',
     continue: 'Continuar',
-    promoCode: 'Cupom de desconto (opcional)',
     back: 'Voltar',
     loginRequired: 'Entre na sua conta para reservar.',
     login: 'Entrar',
-    expiresIn: 'Vagas reservadas por {{time}}.',
     myBookingsTitle: 'Minhas reservas',
     detail: {
       bookingTitle: 'Minha reserva',
@@ -579,10 +570,5 @@ export const bookingsPtBR: BookingsTranslation = {
     INTERNAL_ERROR: 'Não foi possível concluir agora. Tente de novo em instantes.',
     SERVICE_UNAVAILABLE: 'O pagamento está indisponível agora. Tente de novo em alguns minutos.',
     PAYMENT_DISPUTED: 'Esta compra foi contestada no banco. O reembolso depende da resposta dele.',
-    PROMO_INVALID: 'Cupom inválido para esta oferta.',
-    PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',
-    PROMO_EXPIRED: 'Este cupom já encerrou.',
-    PROMO_EXHAUSTED: 'Este cupom esgotou.',
-    PROMO_ALREADY_USED: 'Você já usou este cupom.',
   },
 };

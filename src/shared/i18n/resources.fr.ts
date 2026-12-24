@@ -34,6 +34,7 @@ import { placeTimeFr } from './placeTimeResources.fr';
 import { myReviewsFr, profileFr } from './profileResources.fr';
 import { promoCodeFr } from './promoCodeResources.fr';
 import { promoterFr } from './promoterResources.fr';
+import { checkoutFr } from './checkoutResources.fr';
 import { purchaseOutcomeFr } from './purchaseOutcomeResources.fr';
 import { purchasesFr } from './purchasesResources.fr';
 import { receivablesFr } from './receivablesResources.fr';
@@ -70,6 +71,7 @@ export const fr: TranslationResource = {
   saleClaims: saleClaimsFr,
   supportCases: supportCasesFr,
   purchases: purchasesFr,
+  checkout: checkoutFr,
   purchaseOutcome: purchaseOutcomeFr,
   profile: profileFr,
   account: accountFr,

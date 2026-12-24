@@ -249,6 +249,8 @@ function PageLayer({
         // `isolate`: o `z-index` de dentro de uma tela não passa por cima da outra. Paradas, as telas não
         // têm `transform`, e o `z-10` da raiz do painel pintava a raiz sobre a página aberta.
         'absolute inset-0 isolate overflow-y-auto overscroll-contain no-scrollbar bg-app',
+        // O campo que recebe o foco para acima da barra fixa, e não atrás dela.
+        'has-[[data-sticky-bar]]:scroll-pb-44',
         // A tela de trás continua desenhada, coberta pela de cima (opaca) e fora do toque e do leitor de
         // tela (`inert`): voltar não precisa redesenhá-la, e o primeiro quadro da volta não engasga.
         role === 'top' && 'shadow-[-8px_0_24px_rgba(0,0,0,0.12)]',
@@ -264,7 +266,9 @@ function PageLayer({
             <div
               style={{ paddingTop: entry.navBar ? NAV_BAR_HEIGHT + 8 : 28 }}
               className={cn(
-                'min-h-full flex flex-col px-6 sm:px-8 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)]',
+                // As folgas da página viram variáveis: uma barra fixa vai de ponta a ponta (`StickyBar`).
+                '[--page-gap-x:1.5rem] sm:[--page-gap-x:2rem] [--page-gap-b:calc(env(safe-area-inset-bottom,0px)+2rem)]',
+                'min-h-full flex flex-col px-[var(--page-gap-x)] pb-[var(--page-gap-b)]',
                 entry.width && PAGE_WIDTH[entry.width]
               )}
             >

@@ -51,11 +51,9 @@ export const bookingsEn: BookingsTranslation = {
     participantsLegend: 'Participant names',
     participantName: 'Participant {{index}}',
     continue: 'Continue',
-    promoCode: 'Promo code (optional)',
     back: 'Back',
     loginRequired: 'Sign in to book.',
     login: 'Sign in',
-    expiresIn: 'Spots held for {{time}}.',
     myBookingsTitle: 'My bookings',
     detail: {
       bookingTitle: 'My booking',
@@ -298,10 +296,5 @@ export const bookingsEn: BookingsTranslation = {
     SERVICE_UNAVAILABLE: 'Payment is unavailable right now. Try again in a few minutes.',
     PAYMENT_DISPUTED:
       'This purchase was disputed with the bank. The refund depends on its decision.',
-    PROMO_INVALID: 'Invalid promo code for this offer.',
-    PROMO_NOT_STARTED: 'This promo code is not valid yet.',
-    PROMO_EXPIRED: 'This promo code has ended.',
-    PROMO_EXHAUSTED: 'This promo code has run out.',
-    PROMO_ALREADY_USED: 'You have already used this promo code.',
   },
 };

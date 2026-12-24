@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
+import { purchaseCheckout } from '../../../../test/purchaseCheckout';
 import type { PublicFleetDay, PublicOffer } from '../../types/bookings';
 import {
   customStarts,
@@ -195,6 +196,7 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
       clientSecret: 'cs_test',
       totalMinor: 24000,
       expiresAt: null,
+      checkout: purchaseCheckout({ unit: 'vehicle', quantity: 1, totalMinor: 24000 }),
     });
   });
 
@@ -242,7 +244,7 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
       (screen.getByRole('button', { name: 'Mais um veículo' }) as HTMLButtonElement).disabled
     ).toBe(true);
     const proceed = screen.getByRole('button', {
-      name: 'Ir para o pagamento',
+      name: 'Continuar',
     }) as HTMLButtonElement;
     fireEvent.click(screen.getByLabelText(/Quem vai dirigir tem CNH válida/));
     fireEvent.change(screen.getByPlaceholderText('(85) 99999-9999'), {
@@ -265,8 +267,11 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
     });
 
     // Voltar do pagamento mantém o que foi preenchido, e seguir de novo reabre a mesma reserva (P19).
-    fireEvent.click(await screen.findByRole('button', { name: 'Voltar' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Ir para o pagamento' }));
+    const page = await screen.findByRole('dialog', { name: 'Pagar' });
+    expect(within(page).getByRole('heading', { name: 'Luau na Duna' })).toBeTruthy();
+    fireEvent.click(within(page).getByRole('button', { name: 'Fechar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(createBookingUseCase).toHaveBeenCalledTimes(2));
     const [first, second] = vi.mocked(createBookingUseCase).mock.calls.map(([sent]) => sent);
     expect(second?.idempotencyKey).toBe(first?.idempotencyKey);
@@ -310,9 +315,9 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
     });
     const checkboxes = screen.getAllByRole('checkbox');
     fireEvent.click(checkboxes[checkboxes.length - 1] as HTMLElement);
-    expect(
-      (screen.getByRole('button', { name: 'Ir para o pagamento' }) as HTMLButtonElement).disabled
-    ).toBe(true);
+    expect((screen.getByRole('button', { name: 'Continuar' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
   });
 });
 

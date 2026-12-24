@@ -11,6 +11,8 @@ export const ticketErrorsFr: TicketErrorsTranslation = {
   SALES_ENDED: 'Les ventes pour cette date sont terminées.',
   LOT_NOT_FOUND: 'Ce type de billet n’existe plus. Actualisez la page.',
   LOT_NOT_ON_SALE: 'Ce billet n’est pas en vente pour le moment. Choisissez-en un autre.',
+  PAYMENT_ALREADY_STARTED:
+    'Le paiement de l’achat précédent a déjà été effectué ou est en cours d’analyse par la banque. Vérifiez vos Achats avant d’acheter à nouveau.',
   LOT_SOLD_OUT: 'Ce billet est épuisé. Choisissez-en un autre.',
   LOT_QUANTITY_OUT_OF_RANGE:
     'La quantité est hors de la limite par commande de ce billet. Modifiez la quantité.',

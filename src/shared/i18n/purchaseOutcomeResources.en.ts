@@ -20,9 +20,7 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
   payErrorTitle: 'We couldn’t open the payment',
   payErrorText: 'Try again in a few moments.',
   total: 'Total',
-  payTotal: 'Total: {{amount}}',
   pay: 'Pay {{amount}}',
-  payTitle: 'Complete payment',
   payLoading: 'Loading payment…',
   close: 'Close',
   signIn: {
@@ -40,7 +38,6 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
     lateRefundText:
       'The tickets had already been sold. A refund of {{amount}} has been requested and will go back to the same payment method.',
     lateRefundAction: 'View event',
-    hold: 'Your tickets are held until {{time}}.',
   },
   booking: {
     item: 'Booking',
@@ -53,6 +50,5 @@ export const purchaseOutcomeEn: PurchaseOutcomeTranslation = {
     lateRefundText:
       'The spot had already been sold. A refund of {{amount}} has been requested and will go back to the same payment method.',
     lateRefundAction: 'View listing',
-    hold: 'Your spot is held until {{time}}.',
   },
 };

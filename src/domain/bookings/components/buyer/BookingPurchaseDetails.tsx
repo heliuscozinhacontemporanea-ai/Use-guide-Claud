@@ -2,10 +2,12 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
+import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import {
   PurchaseReceiptSheet,
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
+import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { TextButton } from '../../../../ui/components/TextButton';
 import type { BookingPurchasesSource } from '../../hooks/useBookingPurchases';
 import type { BookingSummary } from '../../types/bookings';
@@ -98,6 +100,11 @@ export function BookingPurchaseDetails({
   const closePayment = () => {
     source.setPayingBookingId(null);
     void source.reload();
+  };
+
+  const leavePayment = (open: () => void) => {
+    source.setPayingBookingId(null);
+    afterSheetsClose(open);
   };
 
   const askCancel = (target: BookingSummary) => {
@@ -242,21 +249,26 @@ export function BookingPurchaseDetails({
 
   return (
     <>
-      {source.payingBookingId && (
-        <BookingPaymentOutcome
-          key={source.payingBookingId}
-          bookingId={source.payingBookingId}
-          startPaying
-          renderPaymentElement={renderPaymentElement}
-          actions={{
-            viewPurchase: onViewBooking,
-            viewPurchases: closePayment,
-            openListing: onOpenListing,
-            chooseAgain: onOpenListing,
-            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
-          }}
-        />
-      )}
+      <PurchasePaymentDialog open={source.payingBookingId !== null} onClose={closePayment}>
+        {(onPayingChange) =>
+          source.payingBookingId && (
+            <BookingPaymentOutcome
+              key={source.payingBookingId}
+              bookingId={source.payingBookingId}
+              startPaying
+              onPayingChange={onPayingChange}
+              renderPaymentElement={renderPaymentElement}
+              actions={{
+                viewPurchase: () => leavePayment(onViewBooking),
+                viewPurchases: closePayment,
+                openListing: (itemId) => leavePayment(() => onOpenListing(itemId)),
+                chooseAgain: (itemId) => leavePayment(() => onOpenListing(itemId)),
+                secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
+              }}
+            />
+          )
+        }
+      </PurchasePaymentDialog>
       {sheet}
       <ConfirmDialog data={confirm} />
     </>

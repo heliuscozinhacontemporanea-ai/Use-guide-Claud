@@ -1,4 +1,6 @@
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
+import type { PurchaseCheckout } from '../../../shared/utils/purchaseCheckout';
 import type {
   EventCheckIn,
   EventSalesAnalytics,
@@ -32,6 +34,14 @@ export interface CreateOrderPaymentIntentResult {
   status: string;
   transactionId: string;
   orderStatus: TicketOrder['status'];
+  /** `null` quando o pedido já não tem o que pagar. */
+  checkout: PurchaseCheckout | null;
+}
+
+export interface TicketOrderQuoteInput {
+  occurrenceId: string;
+  items: Array<{ ticketTypeId: string; quantity: number }>;
+  promoCode?: string;
 }
 
 export interface TicketingPort {
@@ -75,6 +85,8 @@ export interface TicketingPort {
     }
   ): Promise<TicketType>;
   deleteOrArchiveTicketType(ticketTypeId: string): Promise<{ mode: 'deleted' | 'archived' }>;
+  /** Preço da escolha com o cupom conferido, antes de reservar (D56). */
+  quoteOrder(input: TicketOrderQuoteInput): Promise<PurchaseQuote>;
   createOrder(input: {
     occurrenceId: string;
     items: Array<{

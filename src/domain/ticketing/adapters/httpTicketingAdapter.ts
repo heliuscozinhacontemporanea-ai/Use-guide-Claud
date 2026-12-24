@@ -4,10 +4,12 @@ import {
   firebaseApiFetch,
 } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import type {
   CreateOrderPaymentIntentResult,
   CreateOrderResult,
   TicketingPort,
+  TicketOrderQuoteInput,
 } from '../ports/ticketingPort';
 import type {
   EventCheckIn,
@@ -102,6 +104,10 @@ export class HttpTicketingAdapter implements TicketingPort {
 
   deleteOrArchiveTicketType(ticketTypeId: string): Promise<{ mode: 'deleted' | 'archived' }> {
     return sendData(`/api/ticketing/ticket-types/${id(ticketTypeId)}`, 'DELETE');
+  }
+
+  quoteOrder(input: TicketOrderQuoteInput): Promise<PurchaseQuote> {
+    return sendData('/api/ticketing/order-quotes', 'POST', input);
   }
 
   async createOrder(
