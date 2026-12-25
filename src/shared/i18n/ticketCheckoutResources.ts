@@ -5,7 +5,6 @@ export interface TicketCheckoutTranslation {
   loading: string;
   loadError: string;
   free: string;
-  unavailable: string;
   decrease: string;
   increase: string;
   sessionsLabel: string;
@@ -16,17 +15,15 @@ export interface TicketCheckoutTranslation {
     available_one: string;
     available_other: string;
   };
-  buyer: { title: string; name: string };
-  holders: { title: string; label: string; name: string };
-  promoCode: string;
+  /** Taxa de serviço já somada ao preço do lote. */
+  feeIncluded: string;
+  buyer: { name: string };
+  holder: string;
+  holderOfLot: string;
   policy: {
     title: string;
-    appliedTitle: string;
   };
-  ticketCount_one: string;
-  ticketCount_other: string;
   registerFree: string;
-  reserve: string;
   errors: {
     loginRequired: string;
     emailNotVerified: string;
@@ -34,13 +31,6 @@ export interface TicketCheckoutTranslation {
     selectTicket: string;
     buyerRequired: string;
     createFailed: string;
-    promo: {
-      PROMO_INVALID: string;
-      PROMO_NOT_STARTED: string;
-      PROMO_EXPIRED: string;
-      PROMO_EXHAUSTED: string;
-      PROMO_ALREADY_USED: string;
-    };
   };
   issued: {
     freeTitle: string;
@@ -49,23 +39,14 @@ export interface TicketCheckoutTranslation {
     defaultType: string;
     buyMore: string;
   };
-  payment: {
-    reservation: string;
-    remaining: string;
-    subtotal: string;
-    discount: string;
-    finalTotal: string;
-    secure: string;
-  };
 }
 
 export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   title: 'Ingressos e inscrições',
   limit: 'Até {{count}} por pessoa nesta data',
   loading: 'Carregando ingressos…',
-  loadError: 'Não foi possível carregar os ingressos desta data. Recarregue a página.',
+  loadError: 'Não foi possível carregar os ingressos desta data.',
   free: 'Gratuito',
-  unavailable: 'Indisponível',
   decrease: 'Diminuir quantidade de {{name}}',
   increase: 'Aumentar quantidade de {{name}}',
   sessionsLabel: 'Datas do evento',
@@ -76,24 +57,16 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     available_one: '{{count}} disponível',
     available_other: '{{count}} disponíveis',
   },
+  feeIncluded: 'inclui {{amount}} de taxa de serviço',
   buyer: {
-    title: 'Dados do comprador',
     name: 'Nome completo',
   },
-  holders: {
-    title: 'Titulares dos ingressos ({{count}})',
-    label: 'Titular {{number}} · {{ticket}}',
-    name: 'Nome do titular',
-  },
-  promoCode: 'Cupom de desconto (opcional)',
+  holder: 'Nome no ingresso {{number}}',
+  holderOfLot: 'Nome no ingresso {{number}} · {{lot}}',
   policy: {
     title: 'Política {{name}}',
-    appliedTitle: 'Política deste pedido ({{name}})',
   },
-  ticketCount_one: '{{count}} ingresso',
-  ticketCount_other: '{{count}} ingressos',
   registerFree: 'Inscrever-se gratuitamente',
-  reserve: 'Reservar e pagar',
   errors: {
     loginRequired: 'Entre na sua conta Use Guide para reservar ou comprar ingressos.',
     emailNotVerified: 'Confirme seu e-mail para comprar ingressos.',
@@ -101,13 +74,6 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     selectTicket: 'Selecione ao menos 1 ingresso.',
     buyerRequired: 'Preencha o nome do comprador.',
     createFailed: 'Não foi possível reservar os ingressos. Tente de novo.',
-    promo: {
-      PROMO_INVALID: 'Cupom inválido para este evento.',
-      PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',
-      PROMO_EXPIRED: 'Este cupom já encerrou.',
-      PROMO_EXHAUSTED: 'Este cupom esgotou.',
-      PROMO_ALREADY_USED: 'Você já usou este cupom.',
-    },
   },
   issued: {
     freeTitle: 'Inscrição confirmada',
@@ -115,13 +81,5 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     qrAlt: 'QR Code do ingresso {{number}}',
     defaultType: 'Ingresso',
     buyMore: 'Comprar mais ingressos',
-  },
-  payment: {
-    reservation: 'Compra {{number}}',
-    remaining: 'Ingressos reservados por {{time}}',
-    subtotal: 'Subtotal',
-    discount: 'Desconto',
-    finalTotal: 'Total',
-    secure: 'Pagamento seguro pelo Stripe',
   },
 };

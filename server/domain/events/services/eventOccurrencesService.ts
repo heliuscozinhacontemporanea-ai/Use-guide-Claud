@@ -179,6 +179,7 @@ export class EventOccurrencesService {
     const updated = await this.eventsPort.updateOccurrence(occurrenceId, {
       status: 'canceled',
       cancellationReason: reason || 'Cancelado pela organização.',
+      canceledBy: actor.admin ? 'admin' : 'partner',
     });
 
     await this.eventsPort.createAuditLog({

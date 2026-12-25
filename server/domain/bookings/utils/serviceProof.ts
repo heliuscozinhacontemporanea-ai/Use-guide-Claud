@@ -18,17 +18,23 @@ export function hasAnyCheckIn(booking: Pick<Booking, 'checkIns'>): boolean {
   return checkInsOf(booking).length > 0;
 }
 
+type ProofSource = Pick<Booking, 'checkIns' | 'serviceConfirmation'>;
+
 /**
- * Prova de que o serviço aconteceu (D20): check-in de alguma unidade com o código ou o QR, ou "sim"
- * do cliente na pergunta "O serviço aconteceu?". O "Cliente sem código" sozinho não prova nada.
+ * Quando o serviço ficou provado (D20): o primeiro check-in de alguma unidade com o código ou o QR, ou o
+ * "sim" do cliente na pergunta "O serviço aconteceu?". O "Cliente sem código" sozinho não prova nada.
  */
-export function hasServiceProof(
-  booking: Pick<Booking, 'checkIns' | 'serviceConfirmation'>
-): boolean {
-  return (
-    checkInsOf(booking).some((checkIn) => checkIn.method !== 'no_code') ||
-    booking.serviceConfirmation?.resolution === 'confirmed'
-  );
+export function serviceProofAt(booking: ProofSource): string | null {
+  const [first] = checkInsOf(booking)
+    .flatMap((checkIn) => (checkIn.method === 'no_code' ? [] : [checkIn.at]))
+    .sort();
+  if (first) return first;
+  const { serviceConfirmation: answer } = booking;
+  return answer?.resolution === 'confirmed' ? (answer.answeredAt ?? answer.askedAt) : null;
+}
+
+export function hasServiceProof(booking: ProofSource): boolean {
+  return serviceProofAt(booking) !== null;
 }
 
 /** Check-ins de unidades que ainda não têm check-in (repetir a mesma unidade não conta de novo). */

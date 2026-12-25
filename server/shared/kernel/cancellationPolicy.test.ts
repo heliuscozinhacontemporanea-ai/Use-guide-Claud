@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateBuyerRefund,
   canChangeCancellationPolicy,
+  cancellationTermsOf,
   isCancellationPolicyAllowed,
 } from './cancellationPolicy';
 
@@ -131,5 +132,86 @@ describe('políticas de cancelamento (D14)', () => {
       true
     );
     expect(canChangeCancellationPolicy('booking', 'none', 'transfer_flexible')).toBe(false);
+  });
+});
+
+describe('prazos de cancelamento mostrados antes de pagar (D56)', () => {
+  const terms = (
+    family: 'event' | 'booking' | 'transfer',
+    policy: string,
+    purchasedAt = OLD_PURCHASE
+  ) => cancellationTermsOf({ family, policy, purchasedAt, startsAt: STARTS });
+
+  it('mostra a data mais tardia entre a política e os 7 dias da compra', () => {
+    const recent = hoursBefore(100).toISOString();
+    // Arrependimento até 48 h antes; a política flexível vai até 24 h antes.
+    expect(terms('event', 'flexible', recent)).toEqual({
+      fullUntil: hoursBefore(24).toISOString(),
+      withFeeUntil: hoursBefore(48).toISOString(),
+      partial: null,
+    });
+    // Sem reembolso pela política: vale só o arrependimento.
+    expect(terms('event', 'none', recent)).toEqual({
+      fullUntil: hoursBefore(48).toISOString(),
+      withFeeUntil: hoursBefore(48).toISOString(),
+      partial: null,
+    });
+  });
+
+  it('diz o que ainda volta depois da data do valor inteiro', () => {
+    const recent = hoursBefore(400).toISOString();
+    const moderate = terms('booking', 'moderate', recent);
+    expect(moderate.partial?.percent).toBeLessThan(100);
+    expect(Date.parse(moderate.partial?.until ?? '')).toBeGreaterThan(
+      Date.parse(moderate.fullUntil ?? '')
+    );
+  });
+
+  it('em cima da hora, só o que ainda está no prazo aparece', () => {
+    const late = hoursBefore(10).toISOString();
+    expect(terms('event', 'none', late)).toEqual({
+      fullUntil: null,
+      withFeeUntil: null,
+      partial: null,
+    });
+    expect(terms('event', 'flexible', late)).toEqual({
+      fullUntil: null,
+      withFeeUntil: null,
+      partial: null,
+    });
+  });
+
+  it('as datas mostradas são as mesmas que o reembolso aplica', () => {
+    const recent = hoursBefore(100).toISOString();
+    for (const [family, policy] of [
+      ['event', 'flexible'],
+      ['event', 'none'],
+      ['booking', 'moderate'],
+      ['booking', 'strict'],
+      ['transfer', 'transfer_standard'],
+    ] as const) {
+      const shown = terms(family, policy, recent);
+      const at = (iso: string, deltaMs: number) =>
+        calculateBuyerRefund({
+          family,
+          policy,
+          purchasedAt: recent,
+          startsAt: STARTS,
+          now: new Date(Date.parse(iso) + deltaMs),
+          paidMinor: 10000,
+          serviceFeeMinor: 300,
+        });
+      if (shown.fullUntil) {
+        expect(at(shown.fullUntil, -60_000).percent).toBe(100);
+        expect(at(shown.fullUntil, 60_000).percent).toBeLessThan(100);
+      }
+      if (shown.withFeeUntil) {
+        expect(at(shown.withFeeUntil, -60_000).serviceFeeRefundMinor).toBe(300);
+        expect(at(shown.withFeeUntil, 60_000).serviceFeeRefundMinor).toBe(0);
+      }
+      if (shown.partial) {
+        expect(at(shown.partial.until, -60_000).percent).toBe(shown.partial.percent);
+      }
+    }
   });
 });

@@ -523,6 +523,38 @@ describe('Firestore Rules — Security Suite', () => {
       }
     });
 
+    it('reembolso recusado (D56): refundRecoveries negado até para o comprador e admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const buyerDb = testEnv.authenticatedContext('buyer-1').firestore();
+      const path = 'refundRecoveries/rr_ticket_rf-1';
+      for (const db of [adminDb, buyerDb]) {
+        await assertFails(getDoc(doc(db, path)));
+        await assertFails(setDoc(doc(db, path), { buyerUid: 'buyer-1' }));
+      }
+    });
+
+    it('contestação no banco (D56): paymentDisputes negado até para as pessoas da venda e admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const buyerDb = testEnv.authenticatedContext('buyer-1').firestore();
+      const sellerDb = testEnv.authenticatedContext('partner-1').firestore();
+      const path = 'paymentDisputes/dp_1';
+      for (const db of [adminDb, buyerDb, sellerDb]) {
+        await assertFails(getDoc(doc(db, path)));
+        await assertFails(setDoc(doc(db, path), { buyerUid: 'buyer-1', sellerUid: 'partner-1' }));
+      }
+    });
+
+    it('conferência com o Stripe (D56): paymentMonitor e paymentChecks negados até para admin', async () => {
+      const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
+      const userDb = testEnv.authenticatedContext('user-1').firestore();
+      for (const db of [adminDb, userDb]) {
+        for (const path of ['paymentMonitor/stripeEvents', 'paymentChecks/2026-12-24']) {
+          await assertFails(getDoc(doc(db, path)));
+          await assertFails(setDoc(doc(db, path), { checkedAt: 'agora' }));
+        }
+      }
+    });
+
     it('denúncia de resposta (D19): reviewReports negado até para o autor e admin', async () => {
       const adminDb = testEnv.authenticatedContext('admin-user', { admin: true }).firestore();
       const authorDb = testEnv.authenticatedContext('user-1').firestore();

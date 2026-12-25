@@ -1,9 +1,10 @@
 import {
-  type CaseSubject,
+  type CasePurchaseSubject,
+  type CasePurchaseType,
   listSubjectCasesUseCase,
   type SupportCase,
 } from '../../../../domain/casework';
-import type { SupportPurchase } from '../supportPurchase';
+import { type SupportPurchase, unitsOf } from '../supportPurchase';
 import type { DeskPerson } from './caseDeskView';
 
 export interface CaseRow {
@@ -16,7 +17,7 @@ export interface CaseRow {
 
 /** Compra numa linha da busca: o que basta para reconhecer, sem abrir a ficha. */
 export interface PurchaseRow {
-  type: CaseSubject['type'];
+  type: CasePurchaseType;
   id: string;
   code: string;
   title: string;
@@ -43,7 +44,7 @@ export const toCaseRow = ({ id, code, topic, state, createdAt }: SupportCase): C
 });
 
 /** Os incidentes ficam de fora: quem atende vê o atendimento, e o incidente está dentro dele. */
-export async function caseRowsOf(subject: CaseSubject): Promise<CaseRow[]> {
+export async function caseRowsOf(subject: CasePurchaseSubject): Promise<CaseRow[]> {
   const cases = await listSubjectCasesUseCase(subject.type, subject.id);
   return cases.filter((item) => item.topic !== 'app_failure').map(toCaseRow);
 }
@@ -62,10 +63,7 @@ export function purchaseRowOf(
     startsAt: subject.startsAt,
     timeZone: subject.timeZone,
     status: purchase.type === 'ticket_order' ? purchase.order.status : purchase.booking.status,
-    units:
-      purchase.type === 'ticket_order'
-        ? purchase.order.ticketCount
-        : purchase.booking.participantsCount,
+    units: unitsOf(purchase),
     matchedTicket,
     cases,
   };

@@ -24,6 +24,7 @@ export type TicketStatus =
   | 'issued'
   | 'checked_in'
   | 'transferred'
+  | 'disputed'
   | 'refund_pending'
   | 'refunded'
   | 'canceled'
@@ -63,6 +64,8 @@ export interface PublicTicketTypeProjection {
   description?: string;
   kind: TicketTypeKind;
   priceMinor: MoneyMinor;
+  /** Taxa de serviço por ingresso, já no preço mostrado (D56); 0 quando é grátis ou o parceiro paga. */
+  serviceFeeMinor: MoneyMinor;
   currency: 'BRL';
   availableQuantity: number;
   minPerOrder: number;

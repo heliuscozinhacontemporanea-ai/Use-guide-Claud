@@ -34,12 +34,15 @@ import { placeTimeFr } from './placeTimeResources.fr';
 import { myReviewsFr, profileFr } from './profileResources.fr';
 import { promoCodeFr } from './promoCodeResources.fr';
 import { promoterFr } from './promoterResources.fr';
+import { checkoutFr } from './checkoutResources.fr';
 import { purchaseOutcomeFr } from './purchaseOutcomeResources.fr';
 import { purchasesFr } from './purchasesResources.fr';
 import { receivablesFr } from './receivablesResources.fr';
 import type { TranslationResource } from './resources';
 import { reviewReportsFr } from './reviewReportsResources.fr';
 import { reviewsUiFr } from './reviewsUiResources.fr';
+import { disputesFr } from './disputesResources.fr';
+import { refundRecoveryFr } from './refundRecoveryResources.fr';
 import { saleClaimsFr } from './saleClaimsResources.fr';
 import { salesPolicyFr } from './salesPolicyResources.fr';
 import { searchFr } from './searchResources.fr';
@@ -63,9 +66,12 @@ export const fr: TranslationResource = {
   partners: partnersFr,
   paymentAccounts: paymentAccountsFr,
   receivables: receivablesFr,
+  refundRecovery: refundRecoveryFr,
+  disputes: disputesFr,
   saleClaims: saleClaimsFr,
   supportCases: supportCasesFr,
   purchases: purchasesFr,
+  checkout: checkoutFr,
   purchaseOutcome: purchaseOutcomeFr,
   profile: profileFr,
   account: accountFr,
@@ -164,7 +170,7 @@ export const fr: TranslationResource = {
     signInOrRegister: 'Se connecter ou créer un compte',
     partnerInvite:
       'Vous avez un établissement ? <invite>Créez votre compte pour l’annoncer</invite>',
-    emailPassword: 'E-mail et mot de passe',
+    continueEmail: 'Continuer avec l’e-mail',
     orUse: 'ou',
     continueGoogle: 'Continuer avec Google',
     managementPanel: 'Panneau de gestion',

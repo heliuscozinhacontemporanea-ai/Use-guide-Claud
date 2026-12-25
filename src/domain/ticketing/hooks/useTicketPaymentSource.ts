@@ -28,8 +28,8 @@ export function useTicketPaymentSource(
       },
       resume: async () => {
         const intent = await createTicketOrderPaymentIntentUseCase(orderId);
-        if (intent.orderStatus === 'paid' || NOTHING_TO_PAY.has(intent.status)) return null;
-        return { clientSecret: intent.clientSecret };
+        if (!intent.checkout || NOTHING_TO_PAY.has(intent.status)) return null;
+        return { clientSecret: intent.clientSecret, checkout: intent.checkout };
       },
       expire: () => expireTicketOrderUseCase(orderId),
       settle: (paymentIntentId) => {

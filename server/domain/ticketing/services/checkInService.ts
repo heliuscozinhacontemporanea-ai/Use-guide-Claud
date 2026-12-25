@@ -1,6 +1,6 @@
 import { createEventAuditLogUseCase, getEventOccurrenceByIdUseCase } from '../../events';
 import { createNotificationUseCase } from '../../notifications';
-import { TicketingDomainError } from '../errors/ticketingDomainError';
+import { TicketDisputedError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import type { TicketQrTokenPort } from '../ports/ticketQrTokenPort';
 import { type EventCheckIn, type Ticket } from '../types/ticketingTypes';
@@ -32,10 +32,13 @@ export class CheckInService {
     private readonly now: () => number = () => Date.now()
   ) {}
 
-  /** Prova de uso numa contestação: algum ingresso do pedido passou pelo check-in (D14). */
-  async orderHasCheckIn(orderId: string): Promise<boolean> {
+  /** Prova de uso numa contestação: a primeira entrada registrada no pedido (D14). */
+  async firstCheckInOfOrder(orderId: string): Promise<string | null> {
     const tickets = await this.port.listTicketsByOrderId(orderId);
-    return tickets.some((ticket) => ticket.status === 'checked_in');
+    const entries = tickets.flatMap((ticket) =>
+      ticket.status === 'checked_in' ? [ticket.checkedInAt ?? ticket.issuedAt] : []
+    );
+    return entries.sort()[0] ?? null;
   }
 
   async generateTicketPresentationQr(
@@ -59,6 +62,7 @@ export class CheckInService {
         'Apenas o titular pode acessar o QR Code deste ingresso.'
       );
     }
+    if (ticket.status === 'disputed') throw new TicketDisputedError();
     if (ticket.status !== 'issued') {
       throw new TicketingDomainError(
         'TICKET_QR_UNAVAILABLE',

@@ -6,7 +6,7 @@ import {
   getEventListingByIdUseCase,
   postponeEventOccurrenceUseCase,
 } from '../../domain/events';
-import { createNotificationUseCase } from '../../domain/notifications';
+import { createNotificationUseCase, enqueuePurchaseEmailUseCase } from '../../domain/notifications';
 import { reschedulePayoutUseCase } from '../../domain/payment';
 import {
   listEventOrdersForPartnerOrAdminUseCase,
@@ -29,6 +29,8 @@ vi.mock('../../domain/events', () => ({
 
 vi.mock('../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
+  enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
+  purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
 }));
 
 vi.mock('../../domain/ticketing', () => ({
@@ -82,6 +84,7 @@ describe('eventLifecycleOrchestrationUseCases', () => {
     totalMinor: 10000,
     code: 'UG-7K4M-9XWR',
     ticketCount: 1,
+    locale: 'pt-BR',
     buyerSnapshot: { name: 'João' },
     eventSnapshot: {
       title: 'Festival de Verão',
@@ -196,13 +199,19 @@ describe('eventLifecycleOrchestrationUseCases', () => {
     expect(reschedulePayoutUseCase).toHaveBeenCalledWith(
       'ticket_order',
       'ord-1',
-      '2026-09-17T23:59:00.000Z'
+      expect.objectContaining({
+        startsAt: '2026-09-17T20:00:00.000Z',
+        endsAt: '2026-09-17T23:59:00.000Z',
+      })
     );
     expect(createNotificationUseCase).toHaveBeenCalledWith(
       expect.objectContaining({
         recipientUid: 'buyer-1',
         type: 'event_postponed',
       })
+    );
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'purchase_rescheduled', recipientUid: 'buyer-1' })
     );
   });
 });

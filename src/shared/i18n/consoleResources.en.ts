@@ -1,4 +1,5 @@
 import { consoleCaseworkEn } from './consoleCasework.en';
+import { consolePaymentMonitorEn } from './consolePaymentMonitor.en';
 import type { ConsoleTranslation } from './consoleResources';
 import { placeTimeEn } from './placeTimeResources.en';
 
@@ -36,6 +37,10 @@ export const consoleEn: ConsoleTranslation = {
     inHours: 'in {{count}} h',
     inDays_one: 'in {{count}} day',
     inDays_other: 'in {{count}} days',
+    minutes: '{{count}} min',
+    hours: '{{count}} h',
+    days_one: '{{count}} day',
+    days_other: '{{count}} days',
   },
   brand: {
     name: 'Console',
@@ -74,6 +79,8 @@ export const consoleEn: ConsoleTranslation = {
     inicio: { name: 'Home', description: 'What is yours right now' },
     casos: { name: 'Cases', description: 'Help requests and queues' },
     busca: { name: 'Search', description: 'Purchases and people' },
+    financeiro: { name: 'Finance', description: 'Checking payments against Stripe' },
+    sistema: { name: 'System', description: 'Stripe notifications to the app' },
     equipe: { name: 'Team', description: 'People, groups, roles and access' },
     auditoria: { name: 'Audit', description: 'Everything the team does and reads' },
   },
@@ -85,6 +92,7 @@ export const consoleEn: ConsoleTranslation = {
     },
   },
   casework: consoleCaseworkEn,
+  paymentMonitor: consolePaymentMonitorEn,
   placeTime: placeTimeEn,
   signIn: {
     email: 'Work email',
@@ -951,6 +959,19 @@ export const consoleEn: ConsoleTranslation = {
     'case.return.manual': 'Returned a ticket as the team',
     'case.refund.request': 'Asked for refund approval',
     'case.refund.appFailure': 'Refunded because of an app failure',
+    'case.pix.request': 'Asked for approval of a Pix refund',
+    'case.pix.approve': 'Approved a Pix refund',
+    'case.pix.decline': 'Declined a Pix refund',
+    'case.pix.reveal': 'Viewed the buyer’s Pix key',
+    'case.pix.paid': 'Paid a refund by Pix',
+    'case.pix.askAnother': 'Asked for another Pix key',
+    'case.dispute.defend': 'Sent defense to the bank',
+    'case.dispute.accept': 'Accepted dispute',
+    'case.dispute.conclude': 'Closed dispute',
+    'case.outsideRefund.cancel': 'Canceled a purchase already refunded outside the app',
+    'case.outsideRefund.keep': 'Kept a purchase refunded outside the app',
+    'case.payment.return': 'Refunded a payment without a purchase',
+    'case.refund.retry': 'Tried the refund again',
     'case.contact': 'Recorded a contact',
     'record.search': 'Searched for a person',
     'record.open': 'Opened purchase record',
@@ -1077,7 +1098,19 @@ export const consoleEn: ConsoleTranslation = {
     REFUND_NOT_AVAILABLE:
       'This purchase cannot be fully refunded: it was already used, refunded or paid out.',
     REFUND_SAME_PERSON: 'Someone else must approve this refund.',
-    REFUND_FAILED: 'The bank refused the refund. Try again.',
+    RECOVERY_NOT_FOUND: 'Refund not found.',
+    RECOVERY_WRONG_STEP: 'This refund is already at another step. Check the case.',
+    RECOVERY_DISPUTED: 'The purchase is under dispute at the bank. Wait for the decision.',
+    RECOVERY_ALREADY_RETURNED: 'This purchase already has a refund for this amount.',
+    RECOVERY_NOT_RETURNED: 'The amount is not back in the Use Guide balance yet.',
+    RECOVERY_SAME_PERSON: 'Someone else must approve this payment.',
+    RECOVERY_CODE_USED: 'This code is already on another refund. Check the receipt.',
+    DISPUTE_NOT_FOUND: 'Dispute not found.',
+    DISPUTE_WRONG_STEP: 'This dispute is already at another step. Check the case.',
+    DISPUTE_DEFENSE_CLOSED: 'The bank no longer accepts a defense for this dispute.',
+    DISPUTE_WAITS_PARTNER: 'The partner still has time to tell their side.',
+    DISPUTE_ABOVE_LIMIT:
+      'The amount is above your limit. Forward the case to the finance approver.',
     RECORD_NEEDS_CASE: 'This purchase has no case. Record the contact to open it.',
     REASON_REQUIRED: 'Choose the reason to open the record.',
     SUBJECT_NOT_FOUND: 'Purchase not found.',

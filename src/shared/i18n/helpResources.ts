@@ -145,7 +145,7 @@ export const helpPtBR: HelpTranslation = {
       id: 'payout',
       topic: 'partners',
       q: 'Quando recebo o valor das vendas?',
-      a: 'O valor cai na sua conta 48 horas depois que o serviço termina, se o cliente não tiver aberto uma reclamação. Acompanhe em Recebimentos, no painel do parceiro.',
+      a: 'O repasse sai 48 horas depois do serviço, se o cliente não tiver aberto uma reclamação. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra; no Pix, 2 dias úteis. Vale a data que vier depois. Acompanhe em Ganhos, no painel do parceiro.',
     },
     {
       id: 'notifications',

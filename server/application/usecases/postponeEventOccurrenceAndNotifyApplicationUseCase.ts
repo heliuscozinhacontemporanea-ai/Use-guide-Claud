@@ -11,6 +11,7 @@ import {
   moveOrderToOccurrenceUseCase,
   type TicketingActorContext,
 } from '../../domain/ticketing';
+import { queuePurchaseRescheduledEmail } from './emails/queuePurchaseEmail';
 
 /**
  * Reagendamento (D16, 4A): os ingressos valem na nova data, o repasse acompanha a nova data e o
@@ -50,11 +51,13 @@ export async function postponeEventOccurrenceAndNotifyApplicationUseCase(
   const affectedOrders = allOrders.filter(
     (order) =>
       order.occurrenceId === newOccurrence.id &&
-      (order.status === 'paid' || order.status === 'partially_refunded')
+      (order.status === 'paid' ||
+        order.status === 'partially_refunded' ||
+        order.status === 'chargeback')
   );
 
   for (const order of affectedOrders) {
-    await reschedulePayoutUseCase('ticket_order', order.id, newOccurrence.endsAt);
+    await reschedulePayoutUseCase('ticket_order', order.id, newOccurrence);
     await createNotificationUseCase({
       recipientUid: order.buyerId,
       type: 'event_postponed',
@@ -66,6 +69,11 @@ export async function postponeEventOccurrenceAndNotifyApplicationUseCase(
       link: { screen: 'tickets' },
       dedupeKey: `event_postponed_${postponedOccurrence.id}_${order.id}`,
     }).catch(() => {});
+    await queuePurchaseRescheduledEmail(
+      { type: 'ticket_order', id: order.id },
+      order.buyerId,
+      newOccurrence.startsAt
+    );
   }
 
   return { postponedOccurrence, newOccurrence, movedOrdersCount, movedTicketsCount };

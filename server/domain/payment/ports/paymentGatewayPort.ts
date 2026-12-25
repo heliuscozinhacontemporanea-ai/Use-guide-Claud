@@ -64,6 +64,25 @@ export interface RefundPaymentResult {
   status: 'pending' | 'succeeded' | 'failed';
 }
 
+/** Reembolso como está no provedor agora. */
+export interface ProviderRefund {
+  id: string;
+  /** Situação do provedor, sem tradução (`succeeded`, `pending`, `failed`...). */
+  status: string;
+  amountMinor: number;
+  metadata: Record<string, string>;
+  failureReason: string | null;
+  /** Falhou e o dinheiro já voltou ao saldo da plataforma. */
+  returnedToBalance: boolean;
+}
+
+/** O que o Stripe diz do dinheiro de uma cobrança paga. */
+export interface ChargeSettlement {
+  method: PaymentMethod | null;
+  /** Dia em que o valor fica disponível; `null` enquanto o Stripe não o calculou. */
+  availableOn: string | null;
+}
+
 export interface VerifiedWebhookEvent {
   id: string;
   type: string;
@@ -75,6 +94,7 @@ export interface VerifiedWebhookEvent {
 export interface PaymentGatewayPort {
   createPaymentIntent(input: CreatePaymentIntentInput): Promise<CreatePaymentIntentResult>;
   refundPayment(input: RefundPaymentInput): Promise<RefundPaymentResult>;
+  listRefunds(paymentIntentId: string): Promise<ProviderRefund[]>;
   retrievePaymentIntent(paymentIntentId: string): Promise<{
     id: string;
     status: string;
@@ -85,5 +105,8 @@ export interface PaymentGatewayPort {
     /** A última tentativa foi recusada e o pagamento espera outra. */
     declined: boolean;
   }>;
+  getChargeSettlement(chargeId: string): Promise<ChargeSettlement>;
+  /** Desiste da cobrança. Devolve `false` quando ela já foi paga ou está em análise no banco. */
+  cancelPaymentIntent(paymentIntentId: string): Promise<boolean>;
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent;
 }

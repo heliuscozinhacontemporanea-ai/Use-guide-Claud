@@ -50,6 +50,9 @@ export const SlotPersistenceMapper = {
       capacityReserved: int(data.capacityReserved),
       capacitySold: int(data.capacitySold),
       status: str(data.status, 'closed') as AvailabilitySlot['status'],
+      ...(data.canceledBy === 'partner' || data.canceledBy === 'admin'
+        ? { canceledBy: data.canceledBy }
+        : {}),
       ...(data.startedAt ? { startedAt: iso(data.startedAt) } : {}),
       ...(data.startedByUid ? { startedByUid: str(data.startedByUid) } : {}),
       ...(data.fleetDayId ? { fleetDayId: str(data.fleetDayId) } : {}),

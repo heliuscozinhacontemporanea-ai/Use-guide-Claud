@@ -69,8 +69,10 @@ export interface PartnerPanelProps {
   renderSessionSheet?: (props: AgendaSheetProps) => ReactNode;
   /** Notificações, termos do parceiro e ajuda (outros domínios), montados pela composição. */
   renderAccountView?: (view: PartnerAccountView) => ReactNode;
-  /** Destino de um aviso do dia (D41): o painel abre ali quando as abas são conhecidas. */
+  /** Destino de um aviso (D41, D56): o painel abre ali quando as abas são conhecidas. */
   openAt?: PanelOpenTarget | null;
+  /** A venda que o aviso pediu (D56): a composição abre a folha dela, por cima de Ganhos. */
+  onOpenSale?: (sale: NonNullable<PanelOpenTarget['sale']>) => void;
   /** Chamado quando o painel assume o destino, para a composição limpar a URL. */
   onOpenAtDone?: () => void;
 }

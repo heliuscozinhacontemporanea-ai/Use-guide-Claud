@@ -13,6 +13,8 @@ export type { EntryCheckInInput, EntryPass, EntryPassView } from './services/boo
 export type {
   BookingContactTarget,
   BookingDetails,
+  BookingQuote,
+  BookingSelection,
   BuyerCancellationResult,
   CreatePendingBookingInput,
 } from './services/bookingService';
@@ -49,7 +51,7 @@ export {
 export { anonymizeBuyerBookingsUseCase } from './usecases/anonymizeBuyerBookingsUseCase';
 export { archiveOffersByOwnerUseCase } from './usecases/archiveOffersByOwnerUseCase';
 export { archiveOffersOfGuideItemUseCase } from './usecases/archiveOffersOfGuideItemUseCase';
-export { cancelBookingForAppFailureUseCase } from './usecases/cancelBookingForAppFailureUseCase';
+export { cancelBookingByTeamUseCase } from './usecases/cancelBookingByTeamUseCase';
 export { cancelBookingForCanceledSlotUseCase } from './usecases/cancelBookingForCanceledSlotUseCase';
 export { cancelPendingBookingUseCase } from './usecases/cancelPendingBookingUseCase';
 export { cancelSlotByPartnerUseCase } from './usecases/cancelSlotByPartnerUseCase';
@@ -80,7 +82,7 @@ export { getPublicOfferSummaryUseCase } from './usecases/getPublicOfferSummaryUs
 export { getVerifiedServiceForReviewUseCase } from './usecases/getVerifiedServiceForReviewUseCase';
 export { hasActiveBookingsForGuideItemUseCase } from './usecases/hasActiveBookingsForGuideItemUseCase';
 export { hasActiveBookingsForOwnerUseCase } from './usecases/hasActiveBookingsForOwnerUseCase';
-export { hasCheckedInBookingUseCase } from './usecases/hasCheckedInBookingUseCase';
+export { getServiceProofAtUseCase } from './usecases/getServiceProofAtUseCase';
 export { listAvailableSlotsUseCase } from './usecases/listAvailableSlotsUseCase';
 export { listBookingsWithDueDeadlineUseCase } from './usecases/listBookingsWithDueDeadlineUseCase';
 export { listConfirmedBookingsStartingBetweenUseCase } from './usecases/listConfirmedBookingsStartingBetweenUseCase';
@@ -93,13 +95,16 @@ export { listOwnerAgendaUseCase } from './usecases/listOwnerAgendaUseCase';
 export { listPartnerOffersUseCase } from './usecases/listPartnerOffersUseCase';
 export { listSlotBookingsForOwnerUseCase } from './usecases/listSlotBookingsForOwnerUseCase';
 export { listSlotContactsUseCase } from './usecases/listSlotContactsUseCase';
+export { endDisputedBookingUseCase } from './usecases/endDisputedBookingUseCase';
 export { markBookingDisputedUseCase } from './usecases/markBookingDisputedUseCase';
 export { markBookingNoShowUseCase } from './usecases/markBookingNoShowUseCase';
 export { markBookingPaymentFailedUseCase } from './usecases/markBookingPaymentFailedUseCase';
 export { registerBookingPaymentUseCase } from './usecases/registerBookingPaymentUseCase';
 export { markBookingRefundedUseCase } from './usecases/markBookingRefundedUseCase';
+export { restoreDisputedBookingUseCase } from './usecases/restoreDisputedBookingUseCase';
 export { openBookingContactUseCase } from './usecases/openBookingContactUseCase';
 export { openFleetDaysUseCase } from './usecases/openFleetDaysUseCase';
+export { quoteBookingUseCase } from './usecases/quoteBookingUseCase';
 export { recordProviderAbsenceUseCase } from './usecases/recordProviderAbsenceUseCase';
 export { recordProviderArrivalUseCase } from './usecases/recordProviderArrivalUseCase';
 export { recordSlotArrivalUseCase } from './usecases/recordSlotArrivalUseCase';
@@ -118,3 +123,4 @@ export { priceBookingLines } from './utils/bookingPricing';
 export type { FleetBookingRequest } from './utils/fleetBookingRequest';
 export { hasServiceProof, requiresServiceProof } from './utils/serviceProof';
 export { bookingServiceEndsAt } from './utils/serviceTime';
+export type { TeamCancellationReason } from './services/bookingService';

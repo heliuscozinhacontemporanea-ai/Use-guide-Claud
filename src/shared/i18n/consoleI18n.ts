@@ -9,6 +9,7 @@ import {
   resolvePreferredLocale,
   SUPPORTED_LOCALES,
 } from './locale';
+import { singlePeriod } from './singlePeriod';
 
 const LOCALE_LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
   en: () => import('./consoleResources.en').then((module) => ({ ...module.consoleEn })),
@@ -55,6 +56,7 @@ const initialLocale = resolvePreferredLocale();
 /** Resolve quando o idioma inicial está pronto; o console só pinta depois, para não piscar em português. */
 export const consoleI18nReady = consoleI18n
   .use(lazyLocaleBackend)
+  .use(singlePeriod)
   .use(initReactI18next)
   .init({
     resources: { 'pt-BR': { translation: consolePtBR } },
@@ -63,6 +65,7 @@ export const consoleI18nReady = consoleI18n
     fallbackLng: DEFAULT_LOCALE,
     supportedLngs: [...SUPPORTED_LOCALES],
     defaultNS: 'translation',
+    postProcess: singlePeriod.name,
     interpolation: { escapeValue: false },
     load: 'currentOnly',
     react: { useSuspense: false },

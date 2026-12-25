@@ -182,6 +182,9 @@ describe('serviços de ticketing', () => {
       listExpiredPendingOrders: vi.fn().mockResolvedValue([]),
       setOrderPaymentIntent: vi.fn().mockResolvedValue(undefined),
       transitionOrderStatus: vi.fn(),
+      markOrderDisputed: vi.fn(),
+      restoreDisputedOrder: vi.fn(),
+      endDisputedOrder: vi.fn(),
       getTicketById: vi.fn(),
       getTicketByQrTokenHash: vi.fn(),
       listTicketsByOrderId: vi.fn().mockResolvedValue([]),
@@ -292,6 +295,7 @@ describe('serviços de ticketing', () => {
           buyer: { name: 'Maria' },
           idempotencyKey: 'idem_terms_old',
           acceptedTermsVersion: '2020-01-01',
+          locale: 'pt-BR',
         }
       )
     ).rejects.toThrow(/Aceite os termos/);
@@ -306,6 +310,7 @@ describe('serviços de ticketing', () => {
         buyer: { name: 'Maria' },
         idempotencyKey: 'idem_12345678',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
 
@@ -334,6 +339,7 @@ describe('serviços de ticketing', () => {
       promoCode: 'verao10',
       idempotencyKey: 'idem_promo_1',
       acceptedTermsVersion: BUYER_TERMS_VERSION,
+      locale: 'pt-BR' as const,
     };
 
     const res = await services.orders.createTicketOrder({ uid: 'buyer_1' }, input);
@@ -362,6 +368,42 @@ describe('serviços de ticketing', () => {
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_1');
   });
 
+  it('conferir o cupom (D56): mesmo preço da compra, sem reservar ingresso nem gastar o cupom', async () => {
+    vi.mocked(getPromoCodeForCheckoutUseCase).mockResolvedValue({
+      promo: { id: 'pc1', code: 'VERAO10', type: 'percentage', percentage: 10 } as never,
+      optionIds: null,
+    });
+    vi.mocked(computePromoDiscount).mockReturnValue([1000]);
+    vi.mocked(reservePromoUseUseCase).mockClear();
+    const input = { occurrenceId: 'occ_1', items: [{ ticketTypeId: 'tt_1', quantity: 2 }] };
+
+    await expect(
+      services.orders.quoteTicketOrder({ uid: 'buyer_1' }, { ...input, promoCode: 'verao10' })
+    ).resolves.toEqual({
+      subtotalMinor: 10000,
+      discountMinor: 1000,
+      serviceFeeMinor: 600,
+      totalMinor: 9600,
+      promo: { code: 'VERAO10', percentage: 10 },
+    });
+    // Cupom que vale para o evento, mas não para os lotes escolhidos.
+    vi.mocked(computePromoDiscount).mockReturnValue([0]);
+    await expect(
+      services.orders.quoteTicketOrder({ uid: 'buyer_1' }, { ...input, promoCode: 'verao10' })
+    ).resolves.toMatchObject({ discountMinor: 0, promo: null });
+    expect(reservePromoUseUseCase).not.toHaveBeenCalled();
+    expect(mockPort.reserveInventoryAndCreateOrderAtomic).not.toHaveBeenCalled();
+  });
+
+  it('a lista pública traz a taxa de serviço por ingresso, só nos pagos (D56)', async () => {
+    vi.mocked(mockPort.listTicketTypesByOccurrenceId).mockResolvedValue([
+      createMockTicketType(),
+      createMockTicketType({ id: 'tt_free', kind: 'free', priceMinor: 0 }),
+    ]);
+    const types = await services.types.listPublicTicketTypesByOccurrence('occ_1');
+    expect(types.map((type) => type.serviceFeeMinor)).toEqual([300, 0]);
+  });
+
   it('repetir a mesma tentativa devolve o pedido já criado, mesmo com o lote esgotado', async () => {
     vi.mocked(mockPort.getOrderByIdempotencyKey).mockResolvedValueOnce({
       id: 'ord_1',
@@ -376,6 +418,7 @@ describe('serviços de ticketing', () => {
         buyer: { name: 'Quem compra' },
         idempotencyKey: 'idem_igual',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
     expect(res).toMatchObject({ order: { id: 'ord_1' }, isIdempotentReplay: true });
@@ -406,6 +449,7 @@ describe('serviços de ticketing', () => {
         promoCode: 'verao10',
         idempotencyKey: 'idem_dois_toques',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
     expect(releasePromoUseUseCase).toHaveBeenCalledWith('red_segundo');
@@ -534,6 +578,7 @@ describe('serviços de ticketing', () => {
         buyer: { name: 'João' },
         idempotencyKey: 'idem_free_1',
         acceptedTermsVersion: BUYER_TERMS_VERSION,
+        locale: 'pt-BR',
       }
     );
 
@@ -573,6 +618,7 @@ describe('serviços de ticketing', () => {
           buyer: { name: 'Pedro' },
           idempotencyKey: 'idem_cap_exceed',
           acceptedTermsVersion: BUYER_TERMS_VERSION,
+          locale: 'pt-BR',
         }
       )
     ).rejects.toMatchObject({ code: 'NOT_ENOUGH_TICKETS' });
@@ -592,6 +638,7 @@ describe('serviços de ticketing', () => {
       paymentFeeMinor: 0,
       serviceFeeMinor: 0,
       totalMinor: 5000,
+      locale: 'pt-BR',
       code: 'UG-7K4M-9XWR',
       ticketCount: 1,
       buyerSnapshot: { name: 'User B' },

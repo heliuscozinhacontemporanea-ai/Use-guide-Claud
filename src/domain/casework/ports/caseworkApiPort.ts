@@ -7,14 +7,21 @@ import type {
   CaseView,
   ConsoleSearchResult,
   ContactInput,
+  DisputeAcceptInput,
+  DisputeConcludeInput,
   ForwardInput,
   ManualReturnInput,
+  PixDecision,
+  PixKeyProblem,
+  OutsideRefundInput,
   PurchaseRecord,
   PurchaseRef,
   RecordReadReason,
+  RefundRetry,
   ReopenReason,
   ReplyInput,
   ReturnRequestInput,
+  RevealedPixKey,
 } from '../types/casework';
 
 /** Ação num atendimento: como ele ficou, ou `null` se foi para uma fila que a pessoa não vê. */
@@ -38,5 +45,20 @@ export interface CaseworkApiPort {
   reportFailure(id: string, note: string): CaseActionResult;
   fixIncident(id: string, note: string): CaseActionResult;
   refundAppFailure(id: string, input: AppFailureInput): Promise<AppFailureRefund>;
+  /** Nova devolução pelo Stripe (D56). */
+  retryRefund(id: string): Promise<RefundRetry>;
+  requestPix(id: string): CaseActionResult;
+  decidePix(id: string, decision: PixDecision): CaseActionResult;
+  /** Cada chamada fica na Auditoria: só quando a pessoa pede para ver. */
+  revealPixKey(id: string): Promise<RevealedPixKey>;
+  askAnotherPixKey(id: string, reason: PixKeyProblem): CaseActionResult;
+  markPaidByPix(id: string, transactionCode: string): CaseActionResult;
+  /** Contestação no banco (D56): `addition` vai junto da prova que o sistema montou. */
+  sendDisputeDefense(id: string, addition: string): CaseActionResult;
+  acceptDispute(id: string, input: DisputeAcceptInput): CaseActionResult;
+  concludeDispute(id: string, input: DisputeConcludeInput): CaseActionResult;
+  cancelRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult;
+  keepRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult;
+  returnPayment(id: string, note: string): CaseActionResult;
   recordContact(ref: PurchaseRef, input: ContactInput): Promise<CaseSummary>;
 }

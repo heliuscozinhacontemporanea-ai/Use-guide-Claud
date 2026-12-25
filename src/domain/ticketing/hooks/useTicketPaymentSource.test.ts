@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { purchaseCheckout } from '../../../test/purchaseCheckout';
 import { useTicketPaymentSource } from './useTicketPaymentSource';
 
 const port = vi.hoisted(() => ({
@@ -40,21 +41,25 @@ describe('useTicketPaymentSource', () => {
 
   it('retoma a mesma cobrança; já paga ou em análise não abre o formulário', async () => {
     const source = sourceOf();
+    const checkout = purchaseCheckout();
     port.createOrderPaymentIntent.mockResolvedValueOnce({
       clientSecret: 'cs_1',
       status: 'requires_payment_method',
       orderStatus: 'payment_failed',
+      checkout,
     });
-    await expect(source.resume()).resolves.toEqual({ clientSecret: 'cs_1' });
+    await expect(source.resume()).resolves.toEqual({ clientSecret: 'cs_1', checkout });
     port.createOrderPaymentIntent.mockResolvedValueOnce({
       clientSecret: 'cs_1',
       status: 'processing',
+      checkout,
     });
     await expect(source.resume()).resolves.toBeNull();
     port.createOrderPaymentIntent.mockResolvedValueOnce({
       clientSecret: '',
       status: 'x',
       orderStatus: 'paid',
+      checkout: null,
     });
     await expect(source.resume()).resolves.toBeNull();
   });

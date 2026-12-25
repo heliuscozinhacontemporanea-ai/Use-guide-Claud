@@ -10,8 +10,8 @@ export function useBookingPaymentSource(bookingId: string): PurchasePaymentSourc
     () => ({
       load: () => getBookingPaymentStatusUseCase(bookingId),
       resume: async () => {
-        const { clientSecret } = await resumeBookingPaymentUseCase(bookingId);
-        return { clientSecret };
+        const { clientSecret, checkout } = await resumeBookingPaymentUseCase(bookingId);
+        return { clientSecret, checkout };
       },
       expire: () => expireBookingUseCase(bookingId),
     }),

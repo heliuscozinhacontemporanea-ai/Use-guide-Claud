@@ -74,6 +74,40 @@ function LoginOverSheet({ sheet }: { sheet: boolean }) {
   );
 }
 
+/** "Seus dados" com "Pagar" por cima; a compra pronta fecha as duas de uma vez. */
+function Checkout() {
+  const [step, setStep] = useState<'choose' | 'details' | 'pay'>('choose');
+  return (
+    <>
+      <button type="button" onClick={() => setStep('details')}>
+        continuar
+      </button>
+      <Dialog
+        size="full"
+        pages
+        open={step !== 'choose'}
+        onOpenChange={() => setStep('choose')}
+        title="Seus dados"
+      >
+        <button type="button" onClick={() => setStep('pay')}>
+          ir pagar
+        </button>
+        <Dialog
+          size="full"
+          pages
+          open={step === 'pay'}
+          onOpenChange={() => setStep('details')}
+          title="Pagar"
+        >
+          <button type="button" onClick={() => setStep('choose')}>
+            ver ingressos
+          </button>
+        </Dialog>
+      </Dialog>
+    </>
+  );
+}
+
 const openSheets = () =>
   ((window.history.state as { ugSheets?: string[] } | null)?.ugSheets ?? []).length;
 
@@ -140,6 +174,34 @@ describe('uma folha por vez (DESIGN.md §8, D38)', () => {
 
     render(<LoginOverSheet sheet={false} />);
     expect(await screen.findByRole('dialog', { name: 'Entrar' })).toBeInTheDocument();
+  });
+
+  it('fechar a folha e a página dela juntas tira as duas do histórico (D56)', async () => {
+    render(<Checkout />);
+    for (let round = 0; round < 2; round += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'continuar', hidden: true }));
+      fireEvent.click(await screen.findByRole('button', { name: 'ir pagar' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'ver ingressos' }));
+      await waitFor(() => expect(openSheets()).toBe(0));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
+    }
+  });
+
+  it('voltar do sistema em "Pagar" volta para "Seus dados", sem fechar a compra', async () => {
+    render(<Checkout />);
+    fireEvent.click(screen.getByRole('button', { name: 'continuar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'ir pagar' }));
+    await screen.findByRole('button', { name: 'ver ingressos' });
+    expect(openSheets()).toBe(2);
+    act(() => window.history.back());
+    await waitFor(
+      () => expect(screen.queryByRole('button', { name: 'ver ingressos' })).toBeNull(),
+      {
+        timeout: 3000,
+      }
+    );
+    expect(screen.getByRole('button', { name: 'ir pagar' })).toBeInTheDocument();
+    expect(openSheets()).toBe(1);
   });
 
   it('folha com páginas tirada da tela de uma vez (ex.: fechada arrastando no painel) devolve o fundo do app', async () => {

@@ -32,9 +32,12 @@ export function ConsoleTiles({
   onOpen: (tool: ConsoleTool) => void;
 }) {
   const { t } = useTranslation();
+  // Até cinco cabem numa linha; com mais, quatro por linha, para o nome não quebrar no meio.
+  const columns =
+    tools.length > 5 ? undefined : { gridTemplateColumns: `repeat(${tools.length}, 1fr)` };
   return (
     <nav aria-label={t('brand.tools')} className="mt-4">
-      <ul className="grid gap-2" style={{ gridTemplateColumns: `repeat(${tools.length}, 1fr)` }}>
+      <ul className={cn('grid gap-2', tools.length > 5 && 'grid-cols-4')} style={columns}>
         {tools.map((tool) => {
           const on = tool.id === active;
           const count = badges[tool.id] ?? 0;

@@ -69,13 +69,19 @@ describe('NotificationService', () => {
 
   it('preferências começam no padrão (novidades desligadas) e salvam só o que mudou por cima', async () => {
     expect(await service.getPreferences('u1')).toEqual({
+      purchaseReminders: true,
       reviewRequests: true,
       news: false,
       salesAlerts: 'each',
     });
     vi.mocked(repo.getPreferences).mockResolvedValue({ news: true });
     const next = await service.updatePreferences('u1', { salesAlerts: 'daily' });
-    expect(next).toEqual({ reviewRequests: true, news: true, salesAlerts: 'daily' });
+    expect(next).toEqual({
+      purchaseReminders: true,
+      reviewRequests: true,
+      news: true,
+      salesAlerts: 'daily',
+    });
     expect(repo.savePreferences).toHaveBeenCalledWith('u1', next);
   });
 });

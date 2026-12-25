@@ -23,6 +23,9 @@ export const CARD_RADIUS_PX = 12;
 /** Fresta do cartão que aparece acima da folha. */
 export const CARD_PEEK_PX = 10;
 
+/** Uma folha desce antes de a próxima subir. */
+export const SHEET_SWAP_MS = 450;
+
 /** Movimento mínimo para virar arraste (e cancelar o toque). */
 export const DRAG_SLOP_PX = 8;
 /** Folha fecha passado 1/3 da altura ou com arraste rápido; página volta passada a metade ou rápido. */

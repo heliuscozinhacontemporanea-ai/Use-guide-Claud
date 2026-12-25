@@ -44,7 +44,7 @@ export function ProfileNextUpCard({
       <button
         type="button"
         onClick={onOpen}
-        className="press w-full p-4 rounded-card bg-surface border border-line flex gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
+        className="press w-full p-4 rounded-card bg-surface border border-line flex flex-wrap gap-3 text-left focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none"
       >
         <span className="mt-px shrink-0 text-accent">
           {next.kind === 'ticket' ? (
@@ -53,7 +53,7 @@ export function ProfileNextUpCard({
             <Compass size={20} aria-hidden="true" />
           )}
         </span>
-        <span className="flex-1 min-w-0">
+        <span className="flex-1 min-w-[min(8rem,100%)]">
           <span className="block text-body font-semibold text-ink break-words">{next.title}</span>
           <span className="block text-meta text-ink-muted tabular-nums">
             {isToday && (
@@ -74,7 +74,11 @@ export function ProfileNextUpCard({
             </span>
           )}
         </span>
-        <ChevronRight size={20} className="text-ink-subtle mt-1 shrink-0" aria-hidden="true" />
+        <ChevronRight
+          size={20}
+          className="text-ink-subtle mt-1 ml-auto shrink-0"
+          aria-hidden="true"
+        />
       </button>
     </section>
   );

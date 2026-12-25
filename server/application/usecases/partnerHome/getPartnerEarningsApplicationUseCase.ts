@@ -26,7 +26,7 @@ export async function getPartnerEarningsApplicationUseCase(
   const keys = accounts.map((account) => account.accountKey);
   const [open, released] = await Promise.all([
     listOpenPayoutEntriesUseCase(keys, OPEN_LIMIT),
-    // Mês atual e o anterior: o atual soma o "Recebido em", o anterior completa a lista de pagos.
+    // Mês atual e o anterior: uma venda no cartão pode sair num mês e cair no outro.
     listReleasedPayoutEntriesUseCase(keys, new Date(months.previous).toISOString(), RELEASED_LIMIT),
   ]);
   return buildPartnerEarnings({

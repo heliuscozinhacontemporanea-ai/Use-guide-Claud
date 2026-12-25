@@ -43,6 +43,19 @@ describe('useTicketGate: texto da recusa', () => {
     });
   });
 
+  it('compra contestada no banco: "Não liberar", com o motivo e o que a pessoa pode fazer', async () => {
+    await i18n.changeLanguage('pt-BR');
+    await expect(evaluateWith(new ApiRequestError('TICKET_DISPUTED'))).resolves.toEqual({
+      tone: 'danger',
+      message:
+        'A compra deste ingresso foi contestada no banco. A entrada fica suspensa até a decisão.',
+      hold: {
+        headline: 'Não liberar',
+        hint: 'Quem quiser entrar pode comprar outro ingresso ou falar com o Use Guide pelo app.',
+      },
+    });
+  });
+
   it('erro sem frase do servidor mostra o texto traduzido', async () => {
     await i18n.changeLanguage('pt-BR');
     await expect(evaluateWith(new ApiRequestError('INTERNAL_ERROR'))).resolves.toMatchObject({

@@ -6,7 +6,7 @@ import { buildPartnerHome, type PartnerHomeInput } from './buildPartnerHome';
 const NOW = '2026-11-08T13:00:00.000Z';
 
 function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
-  return {
+  const row = {
     id: 'e1',
     referenceType: 'booking',
     referenceId: 'b1',
@@ -19,14 +19,23 @@ function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
     platformFeeMinor: 5400,
     partnerAmountMinor: 30600,
     offsetMinor: 0,
-    status: 'pending',
+    status: 'pending' as const,
     holdReasons: [],
+    serviceStartsAt: '2026-11-03T13:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    units: 2,
+    method: 'card' as const,
     serviceEndsAt: NOW,
     releaseAt: '2026-11-10T15:00:00.000Z',
     releasedAt: null,
     canceledReason: null,
     createdAt: NOW,
     ...overrides,
+  };
+  return {
+    expectedAt: row.releasedAt ?? row.releaseAt,
+    arrived: row.status === 'released',
+    ...row,
   };
 }
 
@@ -140,6 +149,84 @@ describe('buildPartnerHome', () => {
     ]);
   });
 
+  it('conta que vende: o que enviar com prazo e o depósito recusado (D56)', () => {
+    const ready = {
+      accountKey: 'acc1',
+      status: 'enabled' as const,
+      chargesEnabled: true,
+      payoutsEnabled: true,
+      detailsSubmitted: true,
+      requirementsDueCount: 0,
+      requirementsDueKind: null,
+      requirementsSendBy: null,
+      refusedDepositMinor: null,
+      legalName: 'Duna Eventos Ltda.',
+      readyForSales: true,
+    };
+    const attention = (account: Partial<Omit<typeof ready, never>> | Record<string, unknown>) =>
+      buildPartnerHome(
+        input({
+          accounts: [
+            {
+              accountKey: 'acc1',
+              maskedDocument: 'x',
+              itemIds: ['buggy'],
+              account: { ...ready, ...account } as PartnerHomeInput['accounts'][number]['account'],
+            },
+          ],
+        })
+      ).attention.map(({ kind, deadline, amountMinor, dueKind, refId }) => ({
+        kind,
+        refId,
+        ...(deadline ? { deadline } : {}),
+        ...(amountMinor ? { amountMinor } : {}),
+        ...(dueKind ? { dueKind } : {}),
+      }));
+    const sendBy = '2027-01-15T09:00:00.000Z';
+    const document = { requirementsDueKind: 'person_document', requirementsDueCount: 1 };
+    const refused = { refusedDepositMinor: 124000 };
+
+    expect(attention({})).toEqual([]);
+    const due = {
+      kind: 'account_due',
+      refId: 'acc1',
+      dueKind: 'person_document',
+      deadline: sendBy,
+    };
+    expect(attention({ ...document, requirementsSendBy: sendBy })).toEqual([due]);
+    const deposit = { kind: 'deposit_refused', refId: 'acc1', amountMinor: 124000 };
+    expect(attention({ ...refused, ...document, requirementsSendBy: sendBy })).toEqual([
+      due,
+      deposit,
+    ]);
+    // Corrigir a conta bancária já é a pendência: não repete.
+    expect(attention({ ...refused, requirementsDueKind: 'bank_account' })).toEqual([deposit]);
+    expect(attention({ readyForSales: false, ...document })).toEqual([
+      { kind: 'payment_account', refId: 'acc1' },
+    ]);
+  });
+
+  it('repasse que saiu e ainda não chegou é o próximo repasse (D56)', () => {
+    const home = buildPartnerHome(
+      input({
+        recentEntries: [
+          entry({
+            id: 'e9',
+            status: 'released',
+            releasedAt: NOW,
+            expectedAt: '2026-11-12T03:00:00.000Z',
+            arrived: false,
+          }),
+        ],
+      })
+    );
+    expect(home.numbers.nextPayout).toMatchObject({
+      expectedAt: '2026-11-12T03:00:00.000Z',
+      amountMinor: 30600,
+      count: 1,
+    });
+  });
+
   it('lista só o que começa hoje no fuso de Fortaleza, em ordem de horário', () => {
     const home = buildPartnerHome(
       input({
@@ -228,7 +315,7 @@ describe('buildPartnerHome', () => {
     expect(home.numbers.salesTodayMinor).toBe(10000);
     expect(home.numbers.salesTodayCount).toBe(1);
     expect(home.numbers.nextPayout).toEqual({
-      releaseAt: '2026-11-10T15:00:00.000Z',
+      expectedAt: '2026-11-10T15:00:00.000Z',
       amountMinor: 3000,
       count: 2,
       accounts: 1,

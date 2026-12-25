@@ -22,5 +22,10 @@ export const gateModeEn: GateModeTranslation = {
   failed: 'Could not validate. Try again.',
   allowed: 'Entry allowed',
   denied: 'Entry refused',
+  hold: 'Do not admit',
+  disputedTicketHint:
+    'Anyone who wants to get in can buy another ticket or contact Use Guide in the app.',
+  disputedBookingHint:
+    'Anyone who wants to go can make another booking or contact Use Guide in the app.',
   attention: 'Attention',
 };

@@ -28,6 +28,14 @@ describe('useSideMenu', () => {
     expect(result.current.search).toBe('?menu=favorites');
   });
 
+  it('a compra do aviso entra na URL e não passa para a tela seguinte (D56)', () => {
+    const { result } = setup();
+    act(() => result.current.menu.openMenu('purchases', { pay: 'booking:b1' }));
+    expect(new URLSearchParams(result.current.search).get('pay')).toBe('booking:b1');
+    act(() => result.current.menu.openMenu('tickets'));
+    expect(result.current.search).toBe('?menu=tickets');
+  });
+
   it('voltar depois de avançar desempilha o histórico até a tela anterior', () => {
     const { result } = setup();
     act(() => result.current.menu.openMenu());

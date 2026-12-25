@@ -89,6 +89,13 @@ describe('Casos e Busca: as listas fechadas são as do servidor (§7.10 A09)', (
     ['falha do app', consoleLists.APP_FAILURE_REASONS, serverReasons.APP_FAILURE_REASONS],
     ['reabrir', consoleLists.REOPEN_REASONS, serverReasons.CASE_REOPEN_REASONS],
     ['canais', consoleLists.CONTACT_CHANNELS, serverReasons.CASE_CONTACT_CHANNELS],
+    ['recusar o Pix', consoleLists.PIX_DECLINE_REASONS, serverReasons.PIX_DECLINE_REASONS],
+    ['problema da chave', consoleLists.PIX_KEY_PROBLEMS, serverReasons.PIX_KEY_PROBLEMS],
+    [
+      'reembolso fora do app',
+      consoleLists.OUTSIDE_REFUND_REASONS,
+      serverReasons.OUTSIDE_REFUND_REASONS,
+    ],
   ] as const)('%s', (_name, here, server) => {
     expect([...here]).toEqual([...server]);
   });
@@ -108,6 +115,9 @@ describe('Casos e Busca: as listas fechadas são as do servidor (§7.10 A09)', (
       [casework.reopenReasons, serverReasons.CASE_REOPEN_REASONS],
       [casework.channels, serverReasons.CASE_CONTACT_CHANNELS],
       [casework.contact, serverReasons.CASE_CONTACT_CHANNELS],
+      [casework.pixDeclineReasons, serverReasons.PIX_DECLINE_REASONS],
+      [casework.pixKeyProblems, serverReasons.PIX_KEY_PROBLEMS],
+      [casework.outside.reasons, serverReasons.OUTSIDE_REFUND_REASONS],
     ];
     for (const [group, codes] of texts) {
       for (const code of codes) expect(group[code], code).toBeTruthy();
@@ -133,7 +143,6 @@ describe('erros do servidor', () => {
     REFUND_ABOVE_LIMIT: true,
     REFUND_NOT_AVAILABLE: true,
     REFUND_SAME_PERSON: true,
-    REFUND_FAILED: true,
     RECORD_NEEDS_CASE: true,
     REASON_REQUIRED: true,
     SUBJECT_NOT_FOUND: true,
@@ -168,6 +177,24 @@ describe('erros do servidor', () => {
     INVALID_INPUT: true,
     INVALID_STATE: true,
   };
+  // Do reembolso recusado, que o `payment` decide (D56).
+  const recoveryCodes = [
+    'RECOVERY_NOT_FOUND',
+    'RECOVERY_WRONG_STEP',
+    'RECOVERY_DISPUTED',
+    'RECOVERY_ALREADY_RETURNED',
+    'RECOVERY_NOT_RETURNED',
+    'RECOVERY_SAME_PERSON',
+    'RECOVERY_CODE_USED',
+  ];
+  // Da compra contestada no banco (D56).
+  const disputeCodes = [
+    'DISPUTE_NOT_FOUND',
+    'DISPUTE_WRONG_STEP',
+    'DISPUTE_DEFENSE_CLOSED',
+    'DISPUTE_WAITS_PARTNER',
+    'DISPUTE_ABOVE_LIMIT',
+  ];
   const httpCodes = [
     'VALIDATION_ERROR',
     'UNAUTHENTICATED',
@@ -181,7 +208,13 @@ describe('erros do servidor', () => {
   ];
 
   it('cada código que o console recebe tem texto', () => {
-    for (const code of [...Object.keys(staffCodes), ...Object.keys(caseworkCodes), ...httpCodes]) {
+    for (const code of [
+      ...Object.keys(staffCodes),
+      ...Object.keys(caseworkCodes),
+      ...recoveryCodes,
+      ...disputeCodes,
+      ...httpCodes,
+    ]) {
       expect(consolePtBR.errors[code], code).toBeTruthy();
     }
   });

@@ -5,8 +5,17 @@
 export const NOTIFICATION_TYPES = {
   purchase_ticket_paid: 'purchases',
   purchase_booking_paid: 'purchases',
+  purchase_waiting_tickets: 'purchases',
+  purchase_waiting_booking: 'purchases',
   purchase_expired: 'purchases',
   purchase_late_refund: 'purchases',
+  refund_refused: 'purchases',
+  refund_pix_key_again: 'purchases',
+  refund_pix_sent: 'purchases',
+  refund_accepted: 'purchases',
+  purchase_disputed: 'purchases',
+  purchase_dispute_kept: 'purchases',
+  purchase_dispute_returned: 'purchases',
   ticket_reminder_day: 'tickets',
   ticket_reminder_soon: 'tickets',
   booking_reminder_day: 'bookings',
@@ -29,8 +38,11 @@ export const NOTIFICATION_TYPES = {
   ticket_returned_by_team: 'tickets',
   case_reply: 'messages',
   purchase_refunded_app_failure: 'purchases',
+  purchase_canceled_by_team: 'purchases',
   event_canceled: 'tickets',
   event_postponed: 'tickets',
+  booking_canceled: 'purchases',
+  booking_rescheduled: 'bookings',
   booking_provider_arrived: 'bookings',
   booking_no_show_marked: 'bookings',
   booking_absence_in_review: 'bookings',
@@ -39,7 +51,13 @@ export const NOTIFICATION_TYPES = {
   sale_ticket: 'sales',
   sale_booking: 'sales',
   sale_claim_opened: 'operations',
+  sale_disputed: 'operations',
+  sale_dispute_won: 'operations',
+  sale_dispute_penalty: 'operations',
+  sale_dispute_covered: 'operations',
+  sale_dispute_lost: 'operations',
   sale_refunded_app_failure: 'operations',
+  sale_canceled_by_team: 'operations',
   courtesy_link_accepted: 'operations',
   promoter_accepted: 'operations',
   promoter_declined: 'operations',
@@ -55,6 +73,10 @@ export const NOTIFICATION_TYPES = {
   partner_entries_soon: 'operations',
   review_received: 'partnerReviews',
   review_updated: 'partnerReviews',
+  account_due_document: 'finance',
+  account_due_bank: 'finance',
+  account_due_details: 'finance',
+  deposit_refused: 'finance',
   plan_expiring: 'finance',
   plan_renewal_failed: 'finance',
   sale_daily_digest: 'sales',
@@ -89,10 +111,13 @@ export interface NotificationLink {
     | 'partner_slot'
     | 'partner_gate'
     | 'partner_offer_bookings'
+    | 'partner_sale'
+    | 'partner_account'
     | 'support_case';
   /**
    * `partner_slot`: o horário; `partner_gate`: `session:<sessão>` ou `slot:<horário>`;
-   * `partner_offer_bookings`: a oferta; `support_case`: o atendimento.
+   * `partner_offer_bookings`: a oferta; `partner_sale`: `ticket_order:<pedido>` ou `booking:<reserva>`;
+   * `partner_account`: a conta de recebimento; `support_case`: o atendimento; `purchases`: a compra que espera o pagamento, como em `partner_sale`.
    */
   id?: string;
   /** Dia da Agenda do painel ("AAAA-MM-DD", na hora do estabelecimento). */
@@ -110,12 +135,15 @@ export interface NewNotification {
 
 /** Escolhas da pessoa (D25, revisão). O resto chega sempre. */
 export interface NotificationPreferences {
+  /** Aviso de que a vaga vai voltar à venda sem o pagamento (D56). */
+  purchaseReminders: boolean;
   reviewRequests: boolean;
   news: boolean;
   salesAlerts: 'each' | 'daily';
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  purchaseReminders: true,
   reviewRequests: true,
   news: false,
   salesAlerts: 'each',
@@ -128,6 +156,16 @@ export const NOTIFICATION_RETENTION_DAYS = 90;
  * Tipos opcionais (D25, revisão): só saem com a escolha ligada e nunca das 23h30 às 5h30 (Fortaleza).
  * Novidades entram aqui quando existirem.
  */
-export const OPTIONAL_TYPES: Partial<Record<NotificationType, 'reviewRequests' | 'news'>> = {
+export const OPTIONAL_TYPES: Partial<
+  Record<NotificationType, 'purchaseReminders' | 'reviewRequests' | 'news'>
+> = {
+  purchase_waiting_tickets: 'purchaseReminders',
+  purchase_waiting_booking: 'purchaseReminders',
   review_request: 'reviewRequests',
 };
+
+/**
+ * Ficam só na central, sem push: a compra por terminar toca o celular uma vez só, antes de a vaga
+ * voltar à venda (D56).
+ */
+export const CENTER_ONLY_TYPES: ReadonlySet<NotificationType> = new Set(['purchase_expired']);

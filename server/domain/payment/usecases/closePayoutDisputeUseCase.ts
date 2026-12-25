@@ -1,5 +1,5 @@
 import { payoutService } from '../factory';
-import type { DisputeOutcome } from '../services/payoutService';
+import type { DisputeOutcome } from '../types/paymentDispute';
 import type { PayoutEntry } from '../types/payoutEntry';
 
 export function closePayoutDisputeUseCase(

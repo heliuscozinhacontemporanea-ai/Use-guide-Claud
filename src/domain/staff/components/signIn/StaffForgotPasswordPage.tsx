@@ -13,7 +13,7 @@ import {
   type StaffForgotPasswordForm as Form,
   staffForgotPasswordSchema,
 } from '../../schemas/staffAccessSchemas';
-import { StaffField } from '../fields/StaffField';
+import { ConsoleField } from '../../../../ui/console/ConsoleField';
 import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
 import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
@@ -65,7 +65,7 @@ export function StaffForgotPasswordPage({ onDone }: { onDone: () => void }) {
       </h2>
       <p className="mt-1.5 text-meta text-ink-muted">{t('forgot.intro')}</p>
       <form id={FORM_ID} noValidate onSubmit={submit}>
-        <StaffField
+        <ConsoleField
           id="staff-forgot-email"
           type="email"
           label={t('signIn.email')}

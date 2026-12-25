@@ -14,6 +14,7 @@ import type {
   CaseMessage,
   CaseSubject,
   CaseThread,
+  CaseTopic,
   NewCaseEvent,
   NewCaseMessage,
   SupportCase,
@@ -97,6 +98,16 @@ export class FirestoreCaseStore implements CaseStorePort {
       .where('subject.type', '==', type)
       .where('subject.id', '==', id)
       .orderBy('createdAt', 'desc')
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => toCase(doc.id, doc.data() as StoredCase));
+  }
+
+  async listOpenByTopics(topics: readonly CaseTopic[], limit: number): Promise<SupportCase[]> {
+    const snapshot = await adminDb
+      .collection(COLLECTION)
+      .where('topic', 'in', [...topics])
+      .where('state', 'in', ['queued', 'claimed', 'waiting'])
       .limit(limit)
       .get();
     return snapshot.docs.map((doc) => toCase(doc.id, doc.data() as StoredCase));

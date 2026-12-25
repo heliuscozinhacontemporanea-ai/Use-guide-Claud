@@ -11,12 +11,14 @@ export const ticketErrorsFr: TicketErrorsTranslation = {
   SALES_ENDED: 'Les ventes pour cette date sont terminées.',
   LOT_NOT_FOUND: 'Ce type de billet n’existe plus. Actualisez la page.',
   LOT_NOT_ON_SALE: 'Ce billet n’est pas en vente pour le moment. Choisissez-en un autre.',
+  PAYMENT_ALREADY_STARTED:
+    'Le paiement de l’achat précédent a déjà été effectué ou est en cours d’analyse par la banque. Vérifiez vos Achats avant d’acheter à nouveau.',
   LOT_SOLD_OUT: 'Ce billet est épuisé. Choisissez-en un autre.',
   LOT_QUANTITY_OUT_OF_RANGE:
     'La quantité est hors de la limite par commande de ce billet. Modifiez la quantité.',
   NOT_ENOUGH_TICKETS: 'Il n’y a pas assez de billets pour cette quantité. Choisissez-en moins.',
   TICKET_LIMIT_REACHED:
-    'La quantité dépasse la limite par personne pour cette date, en comptant les billets que vous avez déjà.',
+    'La quantité dépasse la limite par personne pour cette date, en comptant les billets que vous avez déjà et ceux en attente de paiement dans Achats.',
   ORDER_EXPIRED: 'Le délai de paiement est écoulé. Choisissez à nouveau les billets.',
   LATE_PAYMENT_REJECTED: 'Le paiement est arrivé après le délai et sera remboursé.',
   PAYMENT_MISMATCH: 'Ce paiement ne correspond pas à cette commande et sera remboursé.',
@@ -34,6 +36,8 @@ export const ticketErrorsFr: TicketErrorsTranslation = {
   TICKET_WRONG_DATE: 'Ce billet est pour une autre date de l’événement.',
   TICKET_ALREADY_CHECKED_IN: 'Ce billet est déjà entré.',
   TICKET_NOT_VALID: 'Ce billet n’est plus valable : il a été annulé, remboursé ou transféré.',
+  TICKET_DISPUTED:
+    'L’achat de ce billet a été contesté auprès de la banque. L’entrée est suspendue jusqu’à la décision.',
   QR_INVALID:
     'QR code non valable ou expiré. Demandez à la personne de rouvrir le billet dans l’app.',
   QR_REPLACED: 'Ce QR code a été remplacé. Demandez le QR code actuel du billet.',

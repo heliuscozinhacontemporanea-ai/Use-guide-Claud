@@ -13,7 +13,21 @@ export interface ReceivablesTranslation {
     loadMore: string;
     fallbackTicket: string;
     fallbackBooking: string;
+    /** Linha da venda, pelo que foi vendido e pelo meio de pagamento (`any`: ainda não informado). */
+    sale: {
+      ticket: {
+        card_one: string;
+        card_other: string;
+        pix_one: string;
+        pix_other: string;
+        any_one: string;
+        any_other: string;
+      };
+      booking: { card: string; pix: string; any: string };
+    };
     serviceEnd: string;
+    when: string;
+    situation: string;
     gross: string;
     serviceFee: string;
     refunded: string;
@@ -23,11 +37,25 @@ export interface ReceivablesTranslation {
     received: string;
     releaseOn: string;
     releasedOn: string;
-    status: {
+    /** Situação na linha do extrato, em poucas palavras. */
+    short: {
+      expected: string;
       pending: string;
       claim: string;
       dispute: string;
       service_proof: string;
+      refund: string;
+      released: string;
+      fully_refunded: string;
+      dispute_lost: string;
+    };
+    status: {
+      expected: string;
+      pending: string;
+      claim: string;
+      dispute: string;
+      service_proof: string;
+      refund: string;
       released: string;
       fully_refunded: string;
       dispute_lost: string;
@@ -106,7 +134,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
     'Vendas pausadas: um CNPJ seu tem dívida vencida. Pague em Dívidas para voltar a vender; enquanto isso, os repasses pendentes quitam a dívida.',
   statement: {
     title: 'Extrato por venda',
-    hint: 'O valor de cada venda é repassado 48 h depois do fim do serviço, se não houver reclamação.',
+    hint: 'O repasse sai 48 h depois do serviço, se não houver reclamação. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra; no Pix, 2 dias úteis. Vale a data que vier depois.',
     filterLabel: 'CNPJ',
     allAccounts: 'Todos os CNPJs',
     loading: 'Carregando extrato…',
@@ -114,7 +142,24 @@ export const receivablesPtBR: ReceivablesTranslation = {
     loadMore: 'Carregar mais',
     fallbackTicket: 'Ingressos',
     fallbackBooking: 'Reserva',
-    serviceEnd: 'Fim do serviço: {{date}}',
+    sale: {
+      ticket: {
+        card_one: '{{count}} ingresso no cartão · evento em {{date}}',
+        card_other: '{{count}} ingressos no cartão · evento em {{date}}',
+        pix_one: '{{count}} ingresso no Pix · evento em {{date}}',
+        pix_other: '{{count}} ingressos no Pix · evento em {{date}}',
+        any_one: '{{count}} ingresso · evento em {{date}}',
+        any_other: '{{count}} ingressos · evento em {{date}}',
+      },
+      booking: {
+        card: 'Reserva no cartão · serviço em {{date}}',
+        pix: 'Reserva no Pix · serviço em {{date}}',
+        any: 'Reserva · serviço em {{date}}',
+      },
+    },
+    serviceEnd: 'Fim do serviço',
+    when: 'Quando cai',
+    situation: 'Situação',
     gross: 'Venda',
     serviceFee: 'Taxa de serviço (paga pelo comprador)',
     refunded: 'Reembolsado',
@@ -122,13 +167,26 @@ export const receivablesPtBR: ReceivablesTranslation = {
     offset: 'Descontado de dívidas',
     toReceive: 'A receber',
     received: 'Repassado',
-    releaseOn: 'Previsão: {{date}}',
-    releasedOn: 'Repassado em {{date}}',
+    releaseOn: 'Previsão',
+    releasedOn: 'Repassado em',
+    short: {
+      expected: 'Previsão: {{date}}',
+      pending: 'Aguardando liberação',
+      claim: 'Em reclamação',
+      dispute: 'Contestada',
+      service_proof: 'Falta confirmar o serviço',
+      refund: 'Em reembolso',
+      released: 'Repassado',
+      fully_refunded: 'Reembolsada',
+      dispute_lost: 'Contestação perdida',
+    },
     status: {
+      expected: 'Dentro do prazo',
       pending: 'Aguardando liberação',
       claim: 'Retido: reclamação em análise',
-      dispute: 'Retido: contestação no cartão',
+      dispute: 'Retido: contestação no banco',
       service_proof: 'Retido: aguardando o check-in ou a confirmação do comprador',
+      refund: 'Retido: reembolso ao comprador em andamento',
       released: 'Repassado',
       fully_refunded: 'Reembolsado ao comprador',
       dispute_lost: 'Contestação perdida',

@@ -153,18 +153,17 @@ export class DebtService {
   }
 
   /** Webhook do pagamento da dívida. */
-  async markPaid(debtId: string, paymentIntentId: string): Promise<AccountDebt | null> {
-    return this.debts.update(debtId, (current) =>
-      current.status === 'open'
-        ? {
-            ...current,
-            status: 'paid',
-            paymentIntentId,
-            paidAt: this.now().toISOString(),
-            updatedAt: this.now().toISOString(),
-          }
-        : null
-    );
+  /** Falso quando a dívida já estava quitada: repetir não muda nada. */
+  async markPaid(debtId: string, paymentIntentId: string): Promise<boolean> {
+    let settled = false;
+    await this.debts.update(debtId, (current) => {
+      // A transação pode rodar mais de uma vez; vale a última leitura.
+      settled = current.status === 'open';
+      if (!settled) return null;
+      const at = this.now().toISOString();
+      return { ...current, status: 'paid', paymentIntentId, paidAt: at, updatedAt: at };
+    });
+    return settled;
   }
 
   /**

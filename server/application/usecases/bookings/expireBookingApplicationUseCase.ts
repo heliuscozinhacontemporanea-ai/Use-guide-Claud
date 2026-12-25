@@ -16,5 +16,10 @@ export async function expireBookingApplicationUseCase(
     throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
   }
   const expired = await expireOverdueBookingUseCase(bookingId);
-  if (expired) await notifyPurchaseExpired({ ...expired, title: expired.offerSnapshot.title });
+  if (expired)
+    await notifyPurchaseExpired({
+      ...expired,
+      type: 'booking',
+      title: expired.offerSnapshot.title,
+    });
 }

@@ -80,7 +80,6 @@ export interface AdminFinanceTranslation {
     NOT_FOUND: string;
     FORBIDDEN: string;
     CLAIM_ALREADY_DECIDED: string;
-    CLAIM_REFUND_FAILED: string;
     INVALID_REFUND_AMOUNT: string;
     PENALTY_NOT_ALLOWED: string;
     FORCE_MAJEURE_NOT_PENDING: string;
@@ -172,7 +171,6 @@ export const adminFinancePtBR: AdminFinanceTranslation = {
     NOT_FOUND: 'Registro não encontrado. Atualize a lista.',
     FORBIDDEN: 'Acesso restrito ao admin.',
     CLAIM_ALREADY_DECIDED: 'Esta reclamação já foi decidida.',
-    CLAIM_REFUND_FAILED: 'O meio de pagamento recusou o reembolso. Tente de novo.',
     INVALID_REFUND_AMOUNT: 'Valor fora do que ainda pode voltar ao comprador.',
     PENALTY_NOT_ALLOWED: 'A multa vale só para serviço que não aconteceu, com reembolso integral.',
     FORCE_MAJEURE_NOT_PENDING: 'Esta declaração já foi analisada.',

@@ -14,6 +14,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '../../../shared/constants/appVersion';
+import { SUPPORT_EMAIL } from '../../../shared/constants/company';
 import type { HelpTopic } from '../../../shared/i18n/helpResources';
 import { cn } from '../../../shared/utils/cn';
 import { whatsAppUrl } from '../../../shared/utils/phone';
@@ -23,7 +24,6 @@ import { INPUT } from '../../../ui/styles/controls';
 import { type FaqEntry, FaqItem } from './support/FaqItem';
 import { SupportRow } from './support/SupportRow';
 
-const SUPPORT_EMAIL = 'ajuda@useguide.com.br';
 const TOPICS: Array<{ key: HelpTopic; icon: LucideIcon }> = [
   { key: 'purchases', icon: CreditCard },
   { key: 'tickets', icon: Ticket },

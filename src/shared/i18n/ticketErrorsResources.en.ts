@@ -9,12 +9,14 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
   SALES_ENDED: 'Sales for this date have ended.',
   LOT_NOT_FOUND: 'This ticket type no longer exists. Refresh the page.',
   LOT_NOT_ON_SALE: 'This ticket is not on sale right now. Choose another one.',
+  PAYMENT_ALREADY_STARTED:
+    'The payment for your previous purchase was already made or is being reviewed by the bank. Check Purchases before buying again.',
   LOT_SOLD_OUT: 'This ticket is sold out. Choose another one.',
   LOT_QUANTITY_OUT_OF_RANGE:
     'The quantity is outside the limit per order for this ticket. Change the quantity.',
   NOT_ENOUGH_TICKETS: 'There aren’t enough tickets for this quantity. Choose fewer tickets.',
   TICKET_LIMIT_REACHED:
-    'The quantity goes over the limit per person for this date, counting the tickets you already have.',
+    'The quantity goes over the limit per person for this date, counting the tickets you already have and those waiting for payment in Purchases.',
   ORDER_EXPIRED: 'The payment time ran out. Choose the tickets again.',
   LATE_PAYMENT_REJECTED: 'The payment arrived after the deadline and will be refunded.',
   PAYMENT_MISMATCH: 'This payment isn’t for this order and will be refunded.',
@@ -31,6 +33,8 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
   TICKET_WRONG_DATE: 'This ticket is for another date of the event.',
   TICKET_ALREADY_CHECKED_IN: 'This ticket has already entered.',
   TICKET_NOT_VALID: 'This ticket is no longer valid: it was canceled, refunded or transferred.',
+  TICKET_DISPUTED:
+    'This ticket’s purchase was disputed with the bank. Entry is on hold until the decision.',
   QR_INVALID: 'Invalid or expired QR code. Ask the person to open the ticket again in the app.',
   QR_REPLACED: 'This QR code was replaced. Ask for the ticket’s current QR code.',
   CHECK_IN_CODE_WRONG: 'Incorrect code. Check it and type it again.',

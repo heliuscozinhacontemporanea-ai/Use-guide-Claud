@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
 import type { PartnerContentEditorState } from '../../types/partnerContent';
@@ -286,6 +286,8 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
       name: 'Buscar por nome ou número',
     });
     expect(field).not.toHaveAccessibleDescription();
+    // Sem isto, com a máquina ocupada, a primeira carga consome a resposta vazia da busca.
+    await waitFor(() => expect(m.orders).toHaveBeenCalled());
     vi.useFakeTimers();
     m.orders.mockResolvedValueOnce({ data: [], nextCursor: null, total: 0 });
     fireEvent.change(field, { target: { value: 'ug 7k4m 9xwr' } });

@@ -1,6 +1,7 @@
 import type { TicketingPort } from '../ports/ticketingPort';
 import { FirestoreCheckInStore } from './firestoreCheckInStore';
 import { FirestoreEngagementStore } from './firestoreEngagementStore';
+import { FirestoreOrderDisputeStore } from './firestoreOrderDisputeStore';
 import { FirestoreOrderPaymentStore } from './firestoreOrderPaymentStore';
 import { FirestoreOrderQueryStore } from './firestoreOrderQueryStore';
 import { FirestoreOrderReservationStore } from './firestoreOrderReservationStore';
@@ -15,6 +16,7 @@ export class FirestoreTicketingAdapter implements TicketingPort {
   private readonly ticketType = new FirestoreTicketTypeStore();
   private readonly orderReservation = new FirestoreOrderReservationStore();
   private readonly orderPayment = new FirestoreOrderPaymentStore();
+  private readonly orderDispute = new FirestoreOrderDisputeStore();
   private readonly orderQuery = new FirestoreOrderQueryStore();
   private readonly ticket = new FirestoreTicketStore();
   private readonly checkIn = new FirestoreCheckInStore();
@@ -53,6 +55,9 @@ export class FirestoreTicketingAdapter implements TicketingPort {
     this.orderQuery
   );
   readonly transitionOrderStatus = this.orderQuery.transitionOrderStatus.bind(this.orderQuery);
+  readonly markOrderDisputed = this.orderDispute.markOrderDisputed.bind(this.orderDispute);
+  readonly restoreDisputedOrder = this.orderDispute.restoreDisputedOrder.bind(this.orderDispute);
+  readonly endDisputedOrder = this.orderDispute.endDisputedOrder.bind(this.orderDispute);
   readonly getTicketById = this.ticket.getTicketById.bind(this.ticket);
   readonly getTicketByQrTokenHash = this.ticket.getTicketByQrTokenHash.bind(this.ticket);
   readonly listTicketsByOrderId = this.ticket.listTicketsByOrderId.bind(this.ticket);

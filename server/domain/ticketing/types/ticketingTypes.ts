@@ -1,5 +1,6 @@
 import type { EventCancellationPolicy } from '../../../shared/kernel/cancellationPolicy';
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
+import type { Locale } from '../../../shared/kernel/locale';
 import type { ServiceFeeMode } from '../../../shared/kernel/platformFees';
 export type MoneyMinor = number;
 
@@ -48,6 +49,8 @@ export interface PublicTicketTypeProjection {
   description?: string;
   kind: 'paid' | 'free';
   priceMinor: MoneyMinor;
+  /** Taxa de serviço que o comprador paga por ingresso; zero quando o parceiro a absorve (D14). */
+  serviceFeeMinor: MoneyMinor;
   currency: 'BRL';
   availableQuantity: number;
   minPerOrder: number;
@@ -92,6 +95,9 @@ export interface TicketOrderSalesPolicySnapshot {
   allowTicketTransfer: boolean;
 }
 
+/** Situações de compra paga que uma contestação pode travar. */
+export type DisputableOrderStatus = Extract<TicketOrderStatus, 'paid' | 'partially_refunded'>;
+
 export interface TicketOrder {
   id: string;
   /** Número da compra mostrado às pessoas (§9.6); o `id` nunca aparece em tela. */
@@ -132,10 +138,14 @@ export interface TicketOrder {
   salesPolicySnapshot: TicketOrderSalesPolicySnapshot;
   /** Versão dos termos aceita na compra (D15). */
   termsAcceptance?: TermsAcceptance;
+  /** Idioma da tela na compra: vale nos e-mails de quem não escolheu idioma (Interna). */
+  locale: Locale;
   idempotencyKey: string;
   expiresAt?: string;
   createdAt: string;
   paidAt?: string;
+  /** Situação antes da contestação, para voltar a ela se o banco decidir a favor (B136; Interna). */
+  disputedFrom?: DisputableOrderStatus;
   /** Aviso da nova data: até 7 dias depois, o comprador cancela com reembolso integral (D16, 4A). */
   rescheduledAt?: string;
   canceledAt?: string;
@@ -167,6 +177,8 @@ export type TicketStatus =
   | 'issued'
   | 'checked_in'
   | 'transferred'
+  /** Compra contestada no banco: não entra nem muda de dono até a decisão (§8.7). */
+  | 'disputed'
   | 'refund_pending'
   | 'refunded'
   | 'canceled'
@@ -221,6 +233,11 @@ export interface Ticket {
 }
 
 export type RefundStatus = 'requested' | 'pending_provider' | 'approved' | 'failed' | 'rejected';
+
+export interface RefundStatusOptions {
+  /** Reembolso que falhou sem nada ter mudado: os ingressos voltam a valer. */
+  returnTickets?: boolean;
+}
 
 export interface Refund {
   id: string;
@@ -408,7 +425,7 @@ export function canTransitionOrderStatus(from: TicketOrderStatus, to: TicketOrde
     refunded: [],
     expired: [],
     canceled: [],
-    chargeback: [],
+    chargeback: ['paid', 'partially_refunded', 'refunded'],
   };
   return allowed[from]?.includes(to) ?? false;
 }
@@ -417,7 +434,16 @@ export function canTransitionTicketStatus(from: TicketStatus, to: TicketStatus):
   if (from === to) return true;
   const allowed: Record<TicketStatus, TicketStatus[]> = {
     reserved: ['issued', 'canceled', 'expired', 'void'],
-    issued: ['checked_in', 'transferred', 'refund_pending', 'refunded', 'canceled', 'void'],
+    issued: [
+      'checked_in',
+      'transferred',
+      'disputed',
+      'refund_pending',
+      'refunded',
+      'canceled',
+      'void',
+    ],
+    disputed: ['issued', 'refunded'],
     refund_pending: ['refunded', 'issued', 'canceled'],
     checked_in: ['void'],
     transferred: ['void'],

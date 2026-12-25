@@ -1,4 +1,5 @@
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
+import type { Locale } from '../../../shared/kernel/locale';
 import type {
   TicketTransferLink,
   EventCheckIn,
@@ -9,6 +10,7 @@ import type {
   OfflineCheckInSyncResultItem,
   Refund,
   RefundStatus,
+  RefundStatusOptions,
   Ticket,
   TicketOrder,
   TicketOrderItem,
@@ -46,6 +48,7 @@ export interface ReserveOrderTransactionInput {
   };
   salesPolicySnapshot: TicketOrderSalesPolicySnapshot;
   termsAcceptance: TermsAcceptance;
+  locale: Locale;
   expiresAt: string;
   items: Array<{
     ticketTypeId: string;
@@ -138,6 +141,12 @@ export interface TicketingPort {
   listExpiredPendingOrders(nowIso: string): Promise<TicketOrder[]>;
   /** Muda o status numa transação; mudança não permitida (ex.: recusa depois de pago) devolve o atual. */
   transitionOrderStatus(orderId: string, status: TicketOrderStatus): Promise<TicketOrder>;
+  /** Contestação aberta: trava o pedido e os ingressos ainda não usados na mesma transação. */
+  markOrderDisputed(orderId: string): Promise<TicketOrder>;
+  /** Contestação ganha: pedido e ingressos voltam ao que eram. Pedido sem contestação volta como está. */
+  restoreDisputedOrder(orderId: string): Promise<TicketOrder>;
+  /** Contestação perdida: o banco já devolveu tudo, e o pedido e os ingressos não usados terminam. */
+  endDisputedOrder(orderId: string): Promise<TicketOrder>;
 
   getTicketById(ticketId: string): Promise<Ticket | null>;
   getTicketByQrTokenHash(qrTokenHash: string): Promise<Ticket | null>;
@@ -230,7 +239,8 @@ export interface TicketingPort {
   updateRefundStatus(
     refundId: string,
     status: RefundStatus,
-    providerRefundId?: string | null
+    providerRefundId?: string | null,
+    options?: RefundStatusOptions
   ): Promise<Refund>;
   getRefundById(refundId: string): Promise<Refund | null>;
   listRefundsByOrderId(orderId: string): Promise<Refund[]>;

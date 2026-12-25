@@ -15,6 +15,7 @@ import {
   canTransitionBooking,
   type Page,
   type PublicBookableOffer,
+  withBookingStatus,
 } from '../types/bookingTypes';
 import {
   AUDIT,
@@ -136,7 +137,7 @@ export class FirestoreBookingsAdapter implements BookingsPort {
   readonly createSlots = this.slots.createSlots.bind(this.slots);
   readonly getSlot = this.slots.getSlot.bind(this.slots);
   readonly listSlots = this.slots.listSlots.bind(this.slots);
-  readonly setSlotStatus = this.slots.setSlotStatus.bind(this.slots);
+  readonly cancelSlot = this.slots.cancelSlot.bind(this.slots);
   readonly rescheduleSlot = this.slots.rescheduleSlot.bind(this.slots);
   readonly startSlot = this.slots.startSlot.bind(this.slots);
 
@@ -166,7 +167,7 @@ export class FirestoreBookingsAdapter implements BookingsPort {
       if (!canTransitionBooking(booking.status, params.to)) {
         throw new BookingDomainError('INVALID_TRANSITION', 'Mudança de status não permitida.');
       }
-      const updated: Booking = { ...booking, status: params.to, updatedAt: nowIso() };
+      const updated = { ...withBookingStatus(booking, params.to), updatedAt: nowIso() };
       tx.set(
         adminDb.collection(BOOKINGS).doc(booking.id),
         BookingPersistenceMapper.toPersistence(updated)

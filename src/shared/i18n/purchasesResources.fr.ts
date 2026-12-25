@@ -29,7 +29,7 @@ export const purchasesFr: PurchasesTranslation = {
     awaitingPayment: 'En attente de paiement · jusqu’à {{time}}',
     awaitingPaymentNoTime: 'En attente de paiement',
     processing: 'Paiement en cours de confirmation',
-    disputed: 'En cours d’examen',
+    disputed: 'En litige',
     noShow: 'Absent',
     refunded: 'Remboursé',
     refundedAmount: 'Remboursé {{amount}}',
@@ -37,6 +37,22 @@ export const purchasesFr: PurchasesTranslation = {
     canceledByPartner: 'Annulé par l’établissement',
   },
   pay: 'Payer',
+  resume: {
+    expired: 'Le délai de paiement est écoulé et rien n’a été débité.',
+    checking: 'Vérification des places restantes…',
+    continue: 'Reprendre l’achat',
+    booking: {
+      soldOut: 'Cet horaire est complet.',
+      tooFew: 'Cet horaire n’a plus de place pour tout le monde.',
+      others: 'Voir d’autres horaires',
+      goneTitle: 'Choisissez un autre horaire',
+    },
+    tickets: {
+      soldOut: 'Ces billets sont épuisés.',
+      tooFew: 'Il n’y a plus assez de billets pour tout le monde.',
+      others: 'Voir d’autres billets',
+    },
+  },
   number: {
     label: 'Numéro d’achat',
     copy: 'Copier le numéro {{number}}',

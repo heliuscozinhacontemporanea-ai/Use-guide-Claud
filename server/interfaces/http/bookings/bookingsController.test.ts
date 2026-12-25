@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../application/usecases/bookings/createBookingApplicationUseCase', () => ({
   createBookingApplicationUseCase: vi.fn(),
 }));
+vi.mock('../../../application/usecases/bookings/quoteBookingApplicationUseCase', () => ({
+  quoteBookingApplicationUseCase: vi.fn(),
+}));
 vi.mock('../../../application/usecases/bookings/cancelBookingByBuyerApplicationUseCase', () => ({
   cancelBookingByBuyerApplicationUseCase: vi.fn(),
 }));
@@ -36,6 +39,7 @@ vi.mock('../../../domain/bookings', async () => {
 
 import { answerServiceConfirmationApplicationUseCase } from '../../../application/usecases/bookings/answerServiceConfirmationApplicationUseCase';
 import { createBookingApplicationUseCase } from '../../../application/usecases/bookings/createBookingApplicationUseCase';
+import { quoteBookingApplicationUseCase } from '../../../application/usecases/bookings/quoteBookingApplicationUseCase';
 import { reportProviderAbsentApplicationUseCase } from '../../../application/usecases/bookings/reportProviderAbsentApplicationUseCase';
 import {
   BookingDomainError,
@@ -131,6 +135,7 @@ describe('BookingsController', () => {
       clientSecret: 's',
       totalMinor: 20000,
       expiresAt: null,
+      checkout: {} as never,
     });
     const { res, status } = response();
     await BookingsController.create(
@@ -142,6 +147,28 @@ describe('BookingsController', () => {
       expect.objectContaining({ idempotencyKey: 'header-key-123', participants: [] })
     );
     expect(status).toHaveBeenCalledWith(201);
+  });
+
+  it('conferir o cupom: 401 sem login, 400 com valor vindo do cliente, 200 com o preço (D56)', async () => {
+    const body = {
+      offerId: 'offer-1',
+      slotId: 'slot-1',
+      lines: [{ priceOptionId: 'adult', quantity: 2 }],
+      promoCode: 'verao10',
+    };
+    const anonymous = response();
+    await BookingsController.quote(request({ body }, null), anonymous.res);
+    expect(anonymous.status).toHaveBeenCalledWith(401);
+    const tampered = response();
+    await BookingsController.quote(request({ body: { ...body, totalMinor: 1 } }), tampered.res);
+    expect(tampered.status).toHaveBeenCalledWith(400);
+    expect(quoteBookingApplicationUseCase).not.toHaveBeenCalled();
+    const quote = { subtotalMinor: 20000, discountMinor: 2000, totalMinor: 18000, promo: null };
+    vi.mocked(quoteBookingApplicationUseCase).mockResolvedValue(quote);
+    const ok = response();
+    await BookingsController.quote(request({ body }), ok.res);
+    expect(ok.status).toHaveBeenCalledWith(200);
+    expect(ok.json).toHaveBeenCalledWith(quote);
   });
 
   it('IDOR: reserva de outro usuário responde 404 no formato padrão', async () => {

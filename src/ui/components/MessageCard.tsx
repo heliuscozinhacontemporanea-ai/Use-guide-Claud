@@ -33,8 +33,6 @@ export interface MessageCardProps {
   secondary?: MessageAction;
   /** O texto muda sem a pessoa agir: o leitor de tela anuncia a troca. */
   live?: boolean;
-  /** `false` dentro de um cartão que já existe: a mensagem usa a moldura dele. */
-  framed?: boolean;
 }
 
 /** Cartão de aviso com ícone, texto, fatos e até duas ações. */
@@ -49,13 +47,9 @@ export function MessageCard({
   action,
   secondary,
   live = false,
-  framed = true,
 }: MessageCardProps) {
-  const Frame = framed ? GlassCard : 'div';
   return (
-    <Frame
-      className={cn('flex flex-col items-center text-center gap-4', framed ? 'p-6 sm:p-8' : 'py-2')}
-    >
+    <GlassCard className="flex flex-col items-center text-center gap-4 p-6 sm:p-8">
       <Icon
         size={28}
         className={cn(TONE[tone], spinning && 'animate-spin motion-reduce:animate-none')}
@@ -94,6 +88,6 @@ export function MessageCard({
           )}
         </div>
       )}
-    </Frame>
+    </GlassCard>
   );
 }

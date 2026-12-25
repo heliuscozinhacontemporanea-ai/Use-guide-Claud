@@ -12,7 +12,7 @@ import {
   type StaffInviteNameForm as Form,
   staffInviteNameSchema,
 } from '../../schemas/staffAccessSchemas';
-import { StaffField } from '../fields/StaffField';
+import { ConsoleField } from '../../../../ui/console/ConsoleField';
 import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffBrandHeader } from '../layout/StaffBrandHeader';
 import { ConsoleNote } from '../../../../ui/console/ConsoleNote';
@@ -84,7 +84,7 @@ export function StaffAcceptInviteScreen() {
       />
       {token ? (
         <form id={FORM_ID} noValidate onSubmit={submit} className="mt-7">
-          <StaffField
+          <ConsoleField
             id="staff-invite-name"
             label={t('invite.nameLabel')}
             icon={User}

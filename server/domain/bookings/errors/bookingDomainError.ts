@@ -9,6 +9,7 @@ export type BookingErrorCode =
   | 'LATE_PAYMENT_REJECTED'
   | 'PAYMENT_MISMATCH'
   | 'PAYMENT_WINDOW_CLOSED'
+  | 'PAYMENT_ALREADY_STARTED'
   | 'LISTING_NOT_PUBLISHED'
   | 'VEHICLES_BELOW_BOOKED'
   | 'DRIVER_LICENSE_REQUIRED'
@@ -26,6 +27,7 @@ export type BookingErrorCode =
   | 'NOTHING_TO_ANSWER'
   | 'SERVICE_NOT_VERIFIED'
   | 'INVALID_ENTRY_PASS'
+  | 'BOOKING_DISPUTED'
   | 'NAME_CHANGE_NOT_ALLOWED'
   | 'CONTACT_UNAVAILABLE'
   | 'CONTACT_IN_TEXT';
@@ -41,6 +43,7 @@ const STATUS_BY_CODE: Record<BookingErrorCode, number> = {
   LATE_PAYMENT_REJECTED: 409,
   PAYMENT_MISMATCH: 409,
   PAYMENT_WINDOW_CLOSED: 409,
+  PAYMENT_ALREADY_STARTED: 409,
   LISTING_NOT_PUBLISHED: 422,
   VEHICLES_BELOW_BOOKED: 409,
   DRIVER_LICENSE_REQUIRED: 422,
@@ -58,6 +61,7 @@ const STATUS_BY_CODE: Record<BookingErrorCode, number> = {
   NOTHING_TO_ANSWER: 409,
   SERVICE_NOT_VERIFIED: 422,
   INVALID_ENTRY_PASS: 422,
+  BOOKING_DISPUTED: 422,
   NAME_CHANGE_NOT_ALLOWED: 422,
   CONTACT_UNAVAILABLE: 422,
   CONTACT_IN_TEXT: 422,
@@ -74,4 +78,12 @@ export class BookingDomainError extends Error {
     this.name = 'BookingDomainError';
     this.statusCode = STATUS_BY_CODE[code];
   }
+}
+
+/** Compra contestada no banco: a entrada fica travada até a decisão (AGENTS.md §8.7). */
+export function bookingDisputedError(): BookingDomainError {
+  return new BookingDomainError(
+    'BOOKING_DISPUTED',
+    'Esta reserva foi contestada no banco e fica suspensa até a decisão.'
+  );
 }

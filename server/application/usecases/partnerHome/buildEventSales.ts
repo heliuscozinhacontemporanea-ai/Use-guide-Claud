@@ -57,7 +57,7 @@ export interface EventOrderRow {
 // Pedidos que aparecem para o parceiro: os pagos e o que veio depois do pagamento.
 const SHOWN = new Set(['paid', 'partially_refunded', 'refunded', 'chargeback', 'canceled']);
 // Ingresso que conta como vendido; o "transferred" vira outro ingresso e contaria duas vezes.
-const SOLD_TICKETS = new Set(['issued', 'checked_in', 'refund_pending']);
+const SOLD_TICKETS = new Set(['issued', 'checked_in', 'disputed', 'refund_pending']);
 
 interface OrderRefund {
   state: RefundState;

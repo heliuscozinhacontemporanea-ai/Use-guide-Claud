@@ -36,6 +36,8 @@ export function CaseReplyPage({ supportCase }: { supportCase: CaseDetail }) {
   const { errors, isSubmitting } = form.formState;
   const toReceiver = thread === 'receiver';
   const who = requesterRole(supportCase.topic, t);
+  // A contestação termina com a decisão sobre o dinheiro, e não com uma resposta (D56).
+  const canResolve = !toReceiver && !supportCase.dispute;
 
   const submit = form.handleSubmit(async ({ text, after }) => {
     setError(null);
@@ -118,7 +120,7 @@ export function CaseReplyPage({ supportCase }: { supportCase: CaseDetail }) {
             {t(errors.text.message)}
           </p>
         )}
-        {!toReceiver && (
+        {canResolve && (
           <div className="mt-5">
             <Controller
               control={form.control}

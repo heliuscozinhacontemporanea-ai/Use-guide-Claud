@@ -141,6 +141,7 @@ const BY_CAUSE: Partial<Record<CaseCauseCode, readonly ReadyReplyId[]>> = {
   payout_claim: ['payout_reason'],
   payout_dispute: ['payout_reason'],
   payout_proof: ['payout_reason'],
+  payout_refund: ['payout_reason'],
   payout_account: ['payout_reason'],
 };
 

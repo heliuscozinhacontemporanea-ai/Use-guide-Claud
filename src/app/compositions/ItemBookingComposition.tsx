@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useAuthContext } from '../../domain/auth';
 import { BookingOfferPanel } from '../../domain/bookings';
+import { trackInteractionUseCase } from '../../domain/insights';
 import { useUI } from '../../shared/stores/useUIStore';
 import { useSideMenu } from '../menu/useSideMenu';
 import { renderBookingPayment } from './renderBookingPayment';
@@ -15,7 +16,7 @@ export function ItemBookingComposition({
   between?: ReactNode;
 }) {
   const { user } = useAuthContext();
-  const { openLoginModal } = useUI();
+  const { openLoginForChoice } = useUI();
   const { openMenu } = useSideMenu();
 
   return (
@@ -23,9 +24,10 @@ export function ItemBookingComposition({
       guideItemId={guideItemId}
       between={between}
       isAuthenticated={Boolean(user)}
-      onRequireLogin={openLoginModal}
+      onRequireLogin={openLoginForChoice}
       onViewMyBookings={() => openMenu('bookings', { closeItem: true })}
       onViewPurchases={() => openMenu('purchases', { closeItem: true })}
+      onChosen={() => void trackInteractionUseCase(guideItemId, 'purchase_chosen', 'items')}
       renderPaymentElement={renderBookingPayment}
     />
   );

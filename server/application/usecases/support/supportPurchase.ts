@@ -1,5 +1,9 @@
-import { type Booking, getBookingUseCase } from '../../../domain/bookings';
-import type { CaseSubject } from '../../../domain/casework';
+import {
+  type Booking,
+  getBookingUseCase,
+  type TeamCancellationReason,
+} from '../../../domain/bookings';
+import type { CasePurchaseSubject, CasePurchaseType, CaseSubject } from '../../../domain/casework';
 import { CaseworkError } from '../../../domain/casework';
 import { getEventListingByIdUseCase } from '../../../domain/events';
 import {
@@ -13,12 +17,12 @@ import {
 const SUPPORT_READER = { uid: 'system:support', admin: true };
 
 export interface SupportPurchaseRef {
-  type: CaseSubject['type'];
+  type: CasePurchaseType;
   id: string;
 }
 
 interface PurchaseBase {
-  subject: CaseSubject;
+  subject: CasePurchaseSubject;
   buyerUid: string;
   sellerUid: string | null;
   totalMinor: number;
@@ -37,9 +41,27 @@ export function purchaseNotFound(): CaseworkError {
   return new CaseworkError('SUBJECT_NOT_FOUND', 'Compra não encontrada.');
 }
 
-export async function loadSupportPurchase(ref: SupportPurchaseRef): Promise<SupportPurchase> {
-  const purchase =
-    ref.type === 'ticket_order' ? await ticketPurchase(ref.id) : await bookingPurchase(ref.id);
+/** Ingressos do pedido ou pessoas da reserva. */
+export function unitsOf(purchase: SupportPurchase): number {
+  return purchase.type === 'ticket_order'
+    ? purchase.order.ticketCount
+    : purchase.booking.participantsCount;
+}
+
+/** `null`: não é compra (ex.: plano) ou não existe mais. */
+export async function findSupportPurchase(
+  type: string,
+  id: string
+): Promise<SupportPurchase | null> {
+  if (type === 'ticket_order') return ticketPurchase(id);
+  return type === 'booking' ? bookingPurchase(id) : null;
+}
+
+/** O caso de uma conta de recebimento não tem compra: responde como compra que não existe. */
+export async function loadSupportPurchase(
+  ref: Pick<CaseSubject, 'type' | 'id'>
+): Promise<SupportPurchase> {
+  const purchase = await findSupportPurchase(ref.type, ref.id);
   if (!purchase) throw purchaseNotFound();
   return purchase;
 }
@@ -93,6 +115,22 @@ async function bookingPurchase(id: string): Promise<SupportPurchase | null> {
       city: offerSnapshot.city ?? null,
     },
   };
+}
+
+/** Paga por inteiro, sem uso e sem reembolso anterior: a que a equipe pode cancelar de uma vez. */
+export function isWholeAndUnused(purchase: SupportPurchase): boolean {
+  if (purchase.type === 'ticket_order') {
+    const used = purchase.tickets.some((ticket) => ticket.status === 'checked_in');
+    return purchase.order.status === 'paid' && !used;
+  }
+  const { booking } = purchase;
+  return booking.status === 'confirmed' && (booking.checkIns ?? []).length === 0;
+}
+
+/** Reserva que a equipe já cancelou por este motivo, numa tentativa que não terminou. */
+export function wasCanceledFor(purchase: SupportPurchase, reason: TeamCancellationReason): boolean {
+  if (purchase.type !== 'booking') return false;
+  return purchase.booking.status === 'canceled' && purchase.booking.cancellation?.reason === reason;
 }
 
 export type SupportRequesterRole = 'buyer' | 'seller';

@@ -3,9 +3,18 @@ import type { PlatformFeeConfig } from '../../../shared/kernel/platformFees';
 import { BookingDomainError } from '../errors/bookingDomainError';
 import type { BookableItemLookupPort } from '../ports/bookableItemLookupPort';
 import type { BookingsPort, PageRequest } from '../ports/bookingsPort';
-import { BookingCreationService, type CreatePendingBookingInput } from './bookingCreationService';
+import {
+  BookingCreationService,
+  type BookingQuote,
+  type BookingSelection,
+  type CreatePendingBookingInput,
+} from './bookingCreationService';
 
-export type { CreatePendingBookingInput } from './bookingCreationService';
+export type {
+  BookingQuote,
+  BookingSelection,
+  CreatePendingBookingInput,
+} from './bookingCreationService';
 
 import {
   type Booking,
@@ -41,6 +50,9 @@ const SOLD_STATUSES = new Set(['confirmed', 'completed', 'no_show', 'disputed'])
 export type BookingContactTarget =
   { counterpart: 'partner'; guideItemId: string } | { counterpart: 'buyer'; phone: string | null };
 
+/** Falha do app sem solução (D54, decisão 5) ou dinheiro já devolvido fora do app (D56). */
+export type TeamCancellationReason = 'app_failure' | 'outside_refund';
+
 export class BookingService {
   constructor(
     private readonly port: BookingsPort,
@@ -55,6 +67,19 @@ export class BookingService {
     feeConfig: PlatformFeeConfig
   ): Promise<Booking> {
     return new BookingCreationService(this.port, this.items, this.now).create(
+      actor,
+      input,
+      feeConfig
+    );
+  }
+
+  /** Quanto custa a escolha, com o cupom conferido (D56). */
+  quoteBooking(
+    actor: BookingActor,
+    input: BookingSelection,
+    feeConfig: PlatformFeeConfig
+  ): Promise<BookingQuote> {
+    return new BookingCreationService(this.port, this.items, this.now).quote(
       actor,
       input,
       feeConfig
@@ -272,13 +297,15 @@ export class BookingService {
     });
   }
 
-  /** Falha do app sem solução (D54, decisão 5): reembolso integral, sem multa, e a vaga volta à venda. */
-  async cancelBookingForAppFailure(bookingId: string, actorUid: string): Promise<Booking> {
+  /** Decisão da equipe: o valor inteiro volta, sem multa, e a vaga volta à venda. Repetir não muda nada. */
+  async cancelBookingByTeam(
+    bookingId: string,
+    actorUid: string,
+    reason: TeamCancellationReason
+  ): Promise<Booking> {
     const booking = await this.port.getBooking(bookingId);
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
-    if (booking.status === 'canceled' && booking.cancellation?.reason === 'app_failure') {
-      return booking;
-    }
+    if (booking.status === 'canceled' && booking.cancellation?.reason === reason) return booking;
     const used = (booking.checkIns ?? []).length > 0;
     if (booking.status !== 'confirmed' || used) {
       throw new BookingDomainError(
@@ -290,12 +317,12 @@ export class BookingService {
       bookingId,
       to: 'canceled',
       actorUid,
-      reason: 'app_failure',
+      reason,
       cancellation: {
         by: 'system',
         refundPercent: 100,
         refundAmountMinor: booking.totalMinor,
-        reason: 'app_failure',
+        reason,
         at: this.now().toISOString(),
       },
     });
@@ -316,6 +343,45 @@ export class BookingService {
       to: 'disputed',
       actorUid: 'system:webhook',
       reason: 'dispute_created',
+    });
+  }
+
+  /**
+   * Contestação ganha: a reserva volta ao que era (B136). `slotCanceledBy` diz quem cancelou o horário
+   * dela enquanto o banco decidia: aí o dinheiro volta ao comprador e, se foi o proprietário, há multa.
+   */
+  async restoreDisputedBooking(
+    bookingId: string
+  ): Promise<{ booking: Booking; slotCanceledBy: 'partner' | 'admin' | null }> {
+    const current = await this.port.getBooking(bookingId);
+    if (!current) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
+    const booking =
+      current.status === 'disputed'
+        ? await this.port.setBookingStatus({
+            bookingId,
+            to: current.disputedFrom ?? 'confirmed',
+            actorUid: 'system:webhook',
+            reason: 'dispute_won',
+          })
+        : current;
+    // Cancelada por isso numa tentativa anterior: o reembolso que falhou precisa ser repetido.
+    const canceledBySlot = booking.cancellation?.reason === 'slot_canceled';
+    if (booking.status !== 'confirmed' && !canceledBySlot) return { booking, slotCanceledBy: null };
+    const slot = await this.port.getSlot(booking.slotId);
+    if (slot?.status !== 'canceled') return { booking, slotCanceledBy: null };
+    // Sem registro de quem cancelou, não há multa automática.
+    return { booking, slotCanceledBy: slot.canceledBy ?? 'admin' };
+  }
+
+  /** Contestação perdida: o banco já devolveu tudo. Só encerra a reserva que ainda está em disputa. */
+  async endDisputedBooking(bookingId: string): Promise<void> {
+    const booking = await this.port.getBooking(bookingId);
+    if (booking?.status !== 'disputed') return;
+    await this.port.setBookingStatus({
+      bookingId,
+      to: 'refunded',
+      actorUid: 'system:webhook',
+      reason: 'dispute_lost',
     });
   }
 

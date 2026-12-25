@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { UserRole, useAuthContext } from '../../domain/auth';
 import type { GuideItem } from '../../domain/guide';
+import { trackInteractionUseCase } from '../../domain/insights';
 import { ListingClaimRow } from '../../domain/partners';
 import { useUI } from '../../shared/stores/useUIStore';
 import { DelayedFallback } from '../../ui/lazy/DelayedFallback';
@@ -53,7 +54,7 @@ export function ListingDetailComposition({
   onClose: () => void;
 }) {
   const { user } = useAuthContext();
-  const { openLoginModal } = useUI();
+  const { openLoginForChoice } = useUI();
   const { openMenu } = useSideMenu();
   const event = item.category === 'event';
   const startClaim = useClaimListing();
@@ -120,9 +121,10 @@ export function ListingDetailComposition({
                 eventTitle={item.name}
                 place={{ timeZone: item.timeZone, city: item.city }}
                 userName={user?.displayName || undefined}
-                onRequireLogin={openLoginModal}
+                onRequireLogin={openLoginForChoice}
                 onViewTickets={() => openMenu('tickets', { closeItem: true })}
                 onViewPurchases={() => openMenu('purchases', { closeItem: true })}
+                onChosen={() => void trackInteractionUseCase(item.id, 'purchase_chosen', 'events')}
               />
             </Suspense>
           ) : undefined

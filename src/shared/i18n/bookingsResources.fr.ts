@@ -53,11 +53,7 @@ export const bookingsFr: BookingsTranslation = {
     participantsLegend: 'Nom des participants',
     participantName: 'Participant {{index}}',
     continue: 'Continuer',
-    promoCode: 'Code promo (facultatif)',
     back: 'Retour',
-    loginRequired: 'Connectez-vous pour réserver.',
-    login: 'Se connecter',
-    expiresIn: 'Places bloquées pendant {{time}}.',
     myBookingsTitle: 'Mes réservations',
     detail: {
       bookingTitle: 'Ma réservation',
@@ -275,12 +271,16 @@ export const bookingsFr: BookingsTranslation = {
     INVALID_TRANSITION: 'Ce changement n’est pas autorisé pour le moment.',
     LATE_PAYMENT_REJECTED: 'Le paiement est arrivé après le délai et sera remboursé.',
     PAYMENT_WINDOW_CLOSED: 'Le délai de paiement est écoulé. Réservez à nouveau.',
+    PAYMENT_ALREADY_STARTED:
+      'Le paiement de la réservation précédente a déjà été effectué ou est en cours d’analyse par la banque. Vérifiez vos Achats avant d’en réserver une autre.',
     LISTING_NOT_PUBLISHED: 'Publiez l’annonce avant de mettre l’offre en vente.',
     VEHICLES_BELOW_BOOKED: 'Ce jour compte déjà plus de véhicules réservés que ce nombre.',
     DRIVER_LICENSE_REQUIRED: 'Confirmez que la personne qui conduit a un permis valide.',
     CANCELLATION_NOT_ALLOWED: 'Cette réservation ne peut pas être annulée.',
     TERMS_NOT_ACCEPTED: 'Acceptez les conditions pour continuer.',
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'Ce partenaire ne peut pas encore recevoir de paiements en ligne.',
+    SELLER_ACCOUNT_BLOCKED:
+      'Les ventes de cet établissement sont suspendues. Vous n’avez pas été débité.',
     CHECK_IN_NOT_APPLICABLE: 'Cette réservation n’utilise pas ce type d’enregistrement.',
     CHECK_IN_WINDOW_CLOSED: 'L’enregistrement de ce créneau n’est pas ouvert maintenant.',
     INVALID_CHECK_IN_CODE: 'Code incorrect. Vérifiez avec l’acheteur.',
@@ -290,6 +290,8 @@ export const bookingsFr: BookingsTranslation = {
       'Le signalement est possible 30 min après l’horaire, sans enregistrement fait.',
     NOTHING_TO_ANSWER: 'Il n’y a rien à répondre pour cette réservation.',
     INVALID_ENTRY_PASS: 'Ce QR code n’est pas valable pour ce créneau.',
+    BOOKING_DISPUTED:
+      'Cette réservation a été contestée auprès de la banque. Elle est suspendue jusqu’à la décision.',
     NAME_CHANGE_NOT_ALLOWED:
       'Le nom de cette entrée a déjà été changé ou le délai est passé (jusqu’à 24 h avant).',
     CLAIM_ALREADY_EXISTS: 'Une réclamation existe déjà pour cet achat.',
@@ -302,10 +304,5 @@ export const bookingsFr: BookingsTranslation = {
       'Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.',
     PAYMENT_DISPUTED:
       'Cet achat a été contesté auprès de la banque. Le remboursement dépend de sa décision.',
-    PROMO_INVALID: 'Code promo invalide pour cette offre.',
-    PROMO_NOT_STARTED: 'Ce code promo n’est pas encore valable.',
-    PROMO_EXPIRED: 'Ce code promo a expiré.',
-    PROMO_EXHAUSTED: 'Ce code promo est épuisé.',
-    PROMO_ALREADY_USED: 'Vous avez déjà utilisé ce code promo.',
   },
 };

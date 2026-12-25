@@ -116,6 +116,65 @@ const INPUT: CreatePendingBookingInput = {
   contactPhone: '+5588998123456',
 };
 
+describe('contestação no banco (B136)', () => {
+  const disputed = async (before: 'confirmed' | 'completed' | 'no_show' = 'confirmed') => {
+    const app = setup();
+    const { id } = await app.service.createPendingBooking(BUYER, INPUT, FEES);
+    await app.pay(id);
+    if (before !== 'confirmed') {
+      await app.port.setBookingStatus({ bookingId: id, to: before, actorUid: 'x', reason: 'x' });
+    }
+    await app.service.markBookingDisputed(id);
+    return { ...app, id };
+  };
+
+  it.each(['confirmed', 'completed', 'no_show'] as const)('ganha: volta a %s', async (before) => {
+    const { service, port, id } = await disputed(before);
+    expect(port.bookings.get(id)?.status).toBe('disputed');
+    // O aviso repetido não apaga a situação de antes.
+    await service.markBookingDisputed(id);
+    const { booking, slotCanceledBy } = await service.restoreDisputedBooking(id);
+    expect(booking.status).toBe(before);
+    expect(booking.disputedFrom).toBeUndefined();
+    expect(slotCanceledBy).toBeNull();
+  });
+
+  it('perdida: termina como reembolsada, e repetir ou encerrar uma que vale não muda nada', async () => {
+    const { service, port, id } = await disputed();
+    await service.endDisputedBooking(id);
+    expect(port.bookings.get(id)?.status).toBe('refunded');
+    await service.endDisputedBooking(id);
+    expect(port.bookings.get(id)?.status).toBe('refunded');
+    const active = await disputed();
+    await active.service.restoreDisputedBooking(active.id);
+    await active.service.endDisputedBooking(active.id);
+    expect(active.port.bookings.get(active.id)?.status).toBe('confirmed');
+  });
+
+  it.each(['partner', 'admin'] as const)(
+    'horário cancelado (%s) durante a contestação: avisa até o reembolso sair',
+    async (by) => {
+      const { service, port, id } = await disputed();
+      await port.cancelSlot('slot-1', by);
+      expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceledBy: by });
+      await service.cancelBookingForCanceledSlot(id, 'system:webhook');
+      expect(await service.restoreDisputedBooking(id)).toMatchObject({ slotCanceledBy: by });
+      expect(port.bookings.get(id)?.cancellation?.refundAmountMinor).toBe(20000);
+    }
+  );
+
+  it('horário remarcado: a contestada vai junto para a nova data; a já concluída não', async () => {
+    const startsAt = '2026-11-12T11:00:00.000Z';
+    const move = { slotId: 'slot-1', startsAt, actorUid: 'partner-1', reason: 'chuva' };
+    const active = await disputed();
+    await active.port.rescheduleSlot(move);
+    const { booking } = await active.service.restoreDisputedBooking(active.id);
+    expect(booking.offerSnapshot.startsAt).toBe(startsAt);
+    const done = await disputed('completed');
+    expect(await done.port.rescheduleSlot(move)).toEqual([]);
+  });
+});
+
 describe('BookingService', () => {
   it('cupom (B1c): desconto no preço e na taxa, uso guardado uma vez e devolvido quando expira', async () => {
     const { service, port, setNow } = setup();
@@ -158,20 +217,49 @@ describe('BookingService', () => {
     expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
   });
 
+  it('conferir o cupom (D56): preço da escolha, sem guardar vaga nem gastar o cupom', async () => {
+    const { service, port } = setup();
+    vi.mocked(getPromoCodeForCheckoutUseCase).mockResolvedValue({
+      promo: {
+        id: 'pc1',
+        code: 'VERAO10',
+        type: 'percentage',
+        percentage: 10,
+        valueMinor: null,
+        maxTicketsPerOrder: null,
+      },
+      optionIds: null,
+    } as never);
+    vi.mocked(reservePromoUseUseCase).mockClear();
+    const { offerId, slotId, lines } = INPUT;
+    await expect(
+      service.quoteBooking(BUYER, { offerId, slotId, lines, promoCode: 'verao10' }, FEES)
+    ).resolves.toEqual({
+      subtotalMinor: 20000,
+      discountMinor: 2000,
+      totalMinor: 18000,
+      promo: { code: 'VERAO10', percentage: 10 },
+    });
+    expect(reservePromoUseUseCase).not.toHaveBeenCalled();
+    expect(port.slots.get('slot-1')?.capacityReserved).toBe(0);
+  });
+
   it('falha do app (D54): cancela com 100% e devolve a vaga, uma vez só; pendente é recusada', async () => {
     const { service, port, pay } = setup();
     const booking = await service.createPendingBooking(BUYER, INPUT, FEES);
-    await expect(service.cancelBookingForAppFailure(booking.id, 'staff-1')).rejects.toMatchObject({
+    await expect(
+      service.cancelBookingByTeam(booking.id, 'staff-1', 'app_failure')
+    ).rejects.toMatchObject({
       code: 'CANCELLATION_NOT_ALLOWED',
     });
     await pay(booking.id);
-    const canceled = await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    const canceled = await service.cancelBookingByTeam(booking.id, 'staff-1', 'app_failure');
     expect(canceled).toMatchObject({
       status: 'canceled',
       cancellation: { by: 'system', refundPercent: 100, refundAmountMinor: booking.totalMinor },
     });
     const freed = port.slots.get('slot-1');
-    await service.cancelBookingForAppFailure(booking.id, 'staff-1');
+    await service.cancelBookingByTeam(booking.id, 'staff-1', 'app_failure');
     expect(port.slots.get('slot-1')).toEqual(freed);
     expect((freed?.capacitySold ?? 0) + (freed?.capacityReserved ?? 0)).toBe(0);
   });

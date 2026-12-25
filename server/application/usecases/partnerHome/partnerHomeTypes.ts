@@ -1,4 +1,5 @@
 import type { GuidePublication, ListingStep } from '../../../domain/guide';
+import type { PaymentAccountDueKind } from '../../../domain/payment';
 import type { PartnerFirstSteps } from './buildFirstSteps';
 import type { PromoCodesSummary } from '../../../domain/promotions';
 /** Leitura do Início do painel do parceiro (D27). Textos ficam no app; aqui só tipo, ids e valores. */
@@ -7,6 +8,8 @@ export type PartnerAttentionKind =
   | 'sale_claim'
   | 'debt'
   | 'payment_account'
+  | 'account_due'
+  | 'deposit_refused'
   | 'verification_rejected'
   | 'plan_expiring'
   | 'partner_terms';
@@ -19,6 +22,8 @@ export interface PartnerAttentionItem {
   title: string | null;
   deadline: string | null;
   amountMinor?: number;
+  /** Só em `account_due`: o que falta enviar. */
+  dueKind?: PaymentAccountDueKind;
 }
 
 export interface PartnerTodayItem {
@@ -121,7 +126,7 @@ export interface PartnerHomeView {
     salesTodayMinor: number;
     salesTodayCount: number;
     /** `accounts`: CNPJs que recebem nesse dia. */
-    nextPayout: { releaseAt: string; amountMinor: number; count: number; accounts: number } | null;
+    nextPayout: { expectedAt: string; amountMinor: number; count: number; accounts: number } | null;
     /** Vendido no mês corrente e no anterior, de todos os CNPJs. */
     month: { currentMinor: number; previousMinor: number };
   };

@@ -1,9 +1,7 @@
-import type { ReactNode } from 'react';
+import type { PaymentOutcome } from '../../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseOutcomeActions } from '../../../../ui/components/purchases/PurchaseOutcomeCard';
-import {
-  type PurchasePayingFrame,
-  PurchaseOutcomeView,
-} from '../../../../ui/components/purchases/PurchaseOutcomeView';
+import { PurchaseOutcomeView } from '../../../../ui/components/purchases/PurchaseOutcomeView';
+import { useAuthContext } from '../../../auth';
 import { StripePaymentElement } from '../../../payment';
 import { useTicketPaymentSource } from '../../hooks/useTicketPaymentSource';
 
@@ -13,7 +11,8 @@ interface TicketPaymentOutcomeProps {
   returnedPaymentIntentId?: string;
   actions: PurchaseOutcomeActions;
   startPaying?: boolean;
-  renderPaying?: (frame: PurchasePayingFrame) => ReactNode;
+  onPayingChange?: (paying: boolean) => void;
+  onFinal?: (outcome: PaymentOutcome) => void;
   heading?: 'h1' | 'h2';
 }
 
@@ -23,18 +22,21 @@ export function TicketPaymentOutcome({
   returnedPaymentIntentId,
   ...view
 }: TicketPaymentOutcomeProps) {
+  const { user } = useAuthContext();
   const source = useTicketPaymentSource(orderId, returnedPaymentIntentId);
   return (
     <PurchaseOutcomeView
       {...view}
       copy="tickets"
       source={source}
-      renderForm={({ clientSecret, submitLabel, onSucceeded, onFailed }) => (
+      renderForm={({ clientSecret, submitLabel, payNote, onSucceeded, onFailed }) => (
         <StripePaymentElement
           clientSecret={clientSecret}
           orderId={orderId}
           holdKept
           submitLabel={submitLabel}
+          payNote={payNote}
+          payerEmail={user?.email ?? undefined}
           onSuccess={onSucceeded}
           onError={onFailed}
         />

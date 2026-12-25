@@ -75,6 +75,10 @@ export class InMemoryPayoutEntryAdapter implements PayoutEntryRepositoryPort {
     return entries.slice(start, start + limit);
   }
 
+  async listWithoutSettlement(limit: number): Promise<PayoutEntry[]> {
+    return [...this.rows.values()].filter((entry) => entry.availableOn === null).slice(0, limit);
+  }
+
   async update(
     id: string,
     change: (current: PayoutEntry) => PayoutEntry | null

@@ -83,7 +83,6 @@ export const adminFinanceEn: AdminFinanceTranslation = {
     NOT_FOUND: 'Record not found. Refresh the list.',
     FORBIDDEN: 'Admin access only.',
     CLAIM_ALREADY_DECIDED: 'This claim was already decided.',
-    CLAIM_REFUND_FAILED: 'The payment method declined the refund. Try again.',
     INVALID_REFUND_AMOUNT: 'Amount outside what can still go back to the buyer.',
     PENALTY_NOT_ALLOWED:
       'The penalty only applies to a service that didn’t happen, with a full refund.',

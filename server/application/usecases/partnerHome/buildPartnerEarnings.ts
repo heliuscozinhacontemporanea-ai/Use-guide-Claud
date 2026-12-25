@@ -8,7 +8,9 @@ export interface PartnerPayoutLine {
   id: string;
   title: string | null;
   referenceType: string;
-  serviceEndsAt: string;
+  serviceStartsAt: string;
+  /** Fuso do estabelecimento, para o dia do serviço. */
+  timeZone: string | null;
   grossMinor: number;
   serviceFeeMinor: number;
   refundedMinor: number;
@@ -25,7 +27,7 @@ export interface PartnerPayoutLine {
 export interface PartnerPayoutGroup {
   id: string;
   status: PartnerPayoutStatus;
-  /** Dia em que cai (programado) ou caiu (pago); retido: a data em que cairia. */
+  /** Dia em que o dinheiro cai (programado) ou caiu (pago); retido: a data em que cairia. */
   date: string;
   accountKey: string;
   account: { maskedDocument: string; name: string | null };
@@ -65,7 +67,8 @@ function line(entry: PayoutEntryView): PartnerPayoutLine {
     id: entry.id,
     title: entry.title,
     referenceType: entry.referenceType,
-    serviceEndsAt: entry.serviceEndsAt,
+    serviceStartsAt: entry.serviceStartsAt,
+    timeZone: entry.timeZone,
     grossMinor: entry.grossMinor,
     serviceFeeMinor: entry.serviceFeeMinor,
     refundedMinor: entry.refundedMinor,
@@ -109,6 +112,9 @@ export function buildPartnerEarnings(input: EarningsInput): PartnerEarningsView 
     return [...groups.values()];
   };
 
+  // Já transferida, mas com o dinheiro da compra ainda preso no Stripe: para o parceiro, falta receber (D56).
+  const onTheWay = input.released.filter((entry) => !entry.arrived);
+  const arrived = input.released.filter((entry) => entry.arrived);
   const pending = input.open.filter((entry) => entry.status === 'pending');
   // Retida fica sozinha: cada uma espera a própria decisão (reclamação, disputa, prova do serviço).
   const held = input.open
@@ -117,7 +123,7 @@ export function buildPartnerEarnings(input: EarningsInput): PartnerEarningsView 
       (entry): PartnerPayoutGroup => ({
         id: `held_${entry.id}`,
         status: 'held',
-        date: entry.releaseAt,
+        date: entry.expectedAt,
         accountKey: entry.accountKey,
         account: accountOf(entry.accountKey),
         amountMinor: net(entry),
@@ -125,17 +131,19 @@ export function buildPartnerEarnings(input: EarningsInput): PartnerEarningsView 
         lines: [line(entry)],
       })
     );
-  const scheduled = grouped(pending, 'scheduled', (entry) => entry.releaseAt).sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
-  const paid = grouped(input.released, 'paid', (entry) => entry.releasedAt ?? entry.releaseAt)
+  const scheduled = grouped(
+    [...pending, ...onTheWay],
+    'scheduled',
+    (entry) => entry.expectedAt
+  ).sort((a, b) => a.date.localeCompare(b.date));
+  const paid = grouped(arrived, 'paid', (entry) => entry.expectedAt)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, PAID_GROUPS);
 
   return {
-    toReceiveMinor: input.open.reduce((sum, entry) => sum + net(entry), 0),
-    receivedThisMonthMinor: input.released
-      .filter((entry) => (entry.releasedAt ?? '') >= input.monthStartIso)
+    toReceiveMinor: [...input.open, ...onTheWay].reduce((sum, entry) => sum + net(entry), 0),
+    receivedThisMonthMinor: arrived
+      .filter((entry) => entry.expectedAt >= input.monthStartIso)
       .reduce((sum, entry) => sum + net(entry), 0),
     payouts: [...scheduled, ...held, ...paid],
     accounts: {

@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next';
+import { useUI } from '../../../shared/stores/useUIStore';
 import {
   type AccountEntryActions,
+  enterWithSignInCodeUseCase,
   loginWithEmailUseCase,
   loginWithGoogleUseCase,
   registerWithEmailUseCase,
+  requestSignInCodeUseCase,
   resetPasswordUseCase,
   startEmailVerificationUseCase,
+  type UserSession,
 } from '../../auth';
 import { getCurrentUserUseCase } from '../application/usecases/getCurrentUserUseCase';
 import { updateCurrentUserUseCase } from '../application/usecases/updateCurrentUserUseCase';
@@ -19,6 +23,7 @@ import { nameFromProvider } from '../utils/providerName';
 export function useAccountEntry(): AccountEntryActions {
   const { t, i18n } = useTranslation();
   const { refreshProfile } = useAccount();
+  const { showToast } = useUI();
 
   const login = async (email: string, password: string) => {
     const session = await loginWithEmailUseCase(email, password);
@@ -40,8 +45,8 @@ export function useAccountEntry(): AccountEntryActions {
     return session;
   };
 
-  const loginWithGoogle = async () => {
-    const session = await loginWithGoogleUseCase();
+  /** Conta que nasceu sem formulário (Google ou código): nome padrão e o aceite dos Termos. */
+  const completeProfile = async (session: UserSession) => {
     const existing = await getCurrentUserUseCase();
     if (!existing?.firstName) {
       const name = nameFromProvider(session.displayName, {
@@ -51,8 +56,29 @@ export function useAccountEntry(): AccountEntryActions {
       await updateCurrentUserUseCase({ ...name, phone: '', acceptedUseTerms: true });
     }
     await refreshProfile();
+  };
+
+  const loginWithGoogle = async () => {
+    const session = await loginWithGoogleUseCase();
+    await completeProfile(session);
     return session;
   };
 
-  return { login, signUp, loginWithGoogle, forgotPassword: resetPasswordUseCase };
+  const enterWithCode: AccountEntryActions['enterWithCode'] = async (request, code) => {
+    const { result, session } = await enterWithSignInCodeUseCase(request, code);
+    if (session) await completeProfile(session);
+    if (result.status === 'ok' && result.passwordRemoved) {
+      showToast(t('auth.code.passwordRemoved'), 'info');
+    }
+    return result;
+  };
+
+  return {
+    login,
+    signUp,
+    loginWithGoogle,
+    forgotPassword: resetPasswordUseCase,
+    requestCode: (email) => requestSignInCodeUseCase(email, i18n.language),
+    enterWithCode,
+  };
 }

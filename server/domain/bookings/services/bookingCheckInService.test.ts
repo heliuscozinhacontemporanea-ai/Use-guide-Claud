@@ -212,6 +212,31 @@ describe('BookingCheckInService (D20)', () => {
     });
   });
 
+  it('reserva contestada no banco não passa, e o código certo não conta como erro', async () => {
+    const { service, port } = setup();
+    port.bookings.set('booking-1', booking('booking-1', { status: 'disputed' }));
+    const code = deriveCheckInCode('booking-1');
+    await expect(service.checkInByCode(PARTNER, checkIn(code))).rejects.toMatchObject({
+      code: 'BOOKING_DISPUTED',
+      statusCode: 422,
+    });
+    await expect(
+      service.checkInByEstablishmentCode(PARTNER, { guideItemId: 'item-1', code })
+    ).rejects.toMatchObject({ code: 'BOOKING_DISPUTED' });
+    expect(port.checkInFailures).toHaveLength(0);
+    expect(port.bookings.get('booking-1')?.checkIns).toBeUndefined();
+  });
+
+  it('contestação que chega durante o check-in também trava', async () => {
+    const { port } = setup();
+    port.bookings.set('booking-1', booking('booking-1', { status: 'disputed' }));
+    await expect(
+      port.recordCheckIns('booking-1', [
+        { unit: 0, at: '2026-11-10T11:05:00.000Z', byUid: 'partner-1', method: 'code' },
+      ])
+    ).rejects.toMatchObject({ code: 'BOOKING_DISPUTED' });
+  });
+
   it('texto que nem é código também conta como tentativa', async () => {
     const { service, port } = setup();
     await expect(service.checkInByCode(PARTNER, checkIn('abc 01'))).rejects.toMatchObject({
@@ -289,10 +314,10 @@ describe('BookingCheckInService (D20)', () => {
     ).rejects.toMatchObject({ code: 'INVALID_CHECK_IN_CODE' });
   });
 
-  it('hasCheckIn indica a prova do serviço', async () => {
+  it('serviceProofAt diz quando o serviço ficou provado', async () => {
     const { service } = setup();
-    expect(await service.hasCheckIn('booking-1')).toBe(false);
+    expect(await service.serviceProofAt('booking-1')).toBeNull();
     await service.checkInByCode(PARTNER, checkIn(deriveCheckInCode('booking-1')));
-    expect(await service.hasCheckIn('booking-1')).toBe(true);
+    expect(await service.serviceProofAt('booking-1')).toEqual(expect.any(String));
   });
 });

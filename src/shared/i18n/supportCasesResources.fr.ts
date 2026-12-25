@@ -20,6 +20,8 @@ export const supportCasesFr: SupportCasesTranslation = {
     payout: 'Versement non reçu',
     other: 'Autre sujet',
     app_failure: 'Panne de l’app',
+    dispute: 'Vente contestée auprès de la banque',
+    deposit_refused: 'Dépôt refusé par la banque',
   },
   choose: { title: 'Quel billet n’apparaît pas ?', another: 'Choisir un autre billet' },
   searching: 'Recherche de la cause…',
@@ -42,10 +44,17 @@ export const supportCasesFr: SupportCasesTranslation = {
     loadError: 'Impossible de charger la conversation.',
     aboutPurchase: 'Numéro de la demande d’aide, sur l’achat {{code}}',
     aboutTicket: 'Numéro de la demande d’aide, sur le billet {{code}}',
+    aboutAccount: 'Numéro de la demande d’aide, sur votre compte de versement',
     you: 'Vous',
     team: 'Use Guide',
     teamPerson: '{{name}}, de Use Guide',
     received: 'Nous avons reçu votre demande. La réponse arrive ici, avec une notification.',
+    disputeStart:
+      'L’acheteur a contesté cette vente auprès de la banque. Racontez ce qui s’est passé : s’il en a profité, quand et qui l’a accueilli.',
+    disputeReceived:
+      'Nous avons bien reçu votre message. Le résultat arrive avec une notification.',
+    depositStart:
+      'La banque a refusé votre dépôt. Corrigez le compte bancaire dans Gains, Comptes de versement. Besoin d’aide ? Écrivez ici.',
     field: 'Écrivez un message',
     send: 'Envoyer le message',
     reopens: 'Résolue. Si vous écrivez ici avant le {{date}}, la demande est rouverte.',
@@ -136,21 +145,29 @@ export const supportCasesFr: SupportCasesTranslation = {
       title: 'Cet achat a été annulé',
       text: 'Ce que vous avez acheté n’est plus valable et a quitté l’app. Si ce n’était pas vous, contactez l’assistance.',
     },
+    deposit_refused: {
+      title: 'La banque a refusé votre dépôt',
+      text: '{{amount}} sont revenus sur votre compte Stripe. Corrigez le compte bancaire dans Gains, Comptes de versement.',
+    },
     payout_waiting: {
-      title: 'Le versement part le {{date}}',
-      text: 'Montant : {{amount}}. Il part 48 h après la fin du service, le délai dont dispose l’acheteur pour réclamer.',
+      title: 'Le versement arrive le {{date}}',
+      text: 'Montant : {{amount}}. Le versement part 48 h après le service, le délai dont dispose l’acheteur pour réclamer. Pour une vente par carte, l’argent n’est disponible que 30 jours après l’achat.',
     },
     payout_claim: {
       title: 'Une réclamation est en cours d’examen',
       text: 'Le versement de {{amount}} attend la décision, sous 5 jours.',
     },
     payout_dispute: {
-      title: 'L’acheteur a contesté le débit',
+      title: 'L’acheteur a contesté auprès de la banque',
       text: 'Le versement de {{amount}} dépend de la banque. Si l’entrée est enregistrée dans l’app, Use Guide conteste et assume la perte.',
     },
     payout_proof: {
       title: 'Il manque la preuve du service',
       text: 'Le versement de {{amount}} attend le check-in ou la confirmation de l’acheteur.',
+    },
+    payout_refund: {
+      title: 'Le remboursement de l’acheteur est en cours',
+      text: 'Le versement de {{amount}} reprend, déduction faite, quand l’acheteur a reçu l’argent.',
     },
     payout_account: {
       title: 'Votre compte de versement est incomplet',

@@ -61,7 +61,7 @@ describe('textos da compra', () => {
       payout: {
         status: 'on_hold',
         amountMinor: 32_400,
-        releaseAt: '2026-12-23T05:00:00.000Z',
+        expectedAt: '2026-12-23T05:00:00.000Z',
         holdReasons: ['dispute'],
       },
     });

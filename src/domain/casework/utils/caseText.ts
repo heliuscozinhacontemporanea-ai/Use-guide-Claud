@@ -13,7 +13,6 @@ import type {
 } from '../types/casework';
 
 const HOUR_MS = 3_600_000;
-const MINUTE_MS = 60_000;
 
 /** "@ana.souza", ou o nome curto de quem ainda não tem @; conta apagada não tem nenhum dos dois. */
 export function deskPersonName(person: DeskPerson | null, t: Translate): string {
@@ -27,10 +26,22 @@ export function caseTopicText(topic: CaseTopic, type: CaseSubject['type'], t: Tr
   return t(`casework.topics.${event ? 'partner_problem_event' : topic}`);
 }
 
-/** Quem pediu ajuda: o parceiro fala do repasse; o resto é de quem comprou. */
+const FROM_PARTNER: ReadonlySet<CaseTopic> = new Set(['payout', 'dispute', 'deposit_refused']);
+
+/** Com quem a equipe conversa: o parceiro fala do dinheiro dele e da venda contestada; o resto é de quem comprou. */
 export function requesterRole(topic: CaseTopic, t: Translate): string {
-  return t(`casework.who.${topic === 'payout' ? 'partner' : 'buyer'}`);
+  return t(`casework.who.${FROM_PARTNER.has(topic) ? 'partner' : 'buyer'}`);
 }
+
+/** Casos que o sistema abre: ninguém pediu ajuda (D56). */
+export const OPENED_BY_SYSTEM: ReadonlySet<CaseTopic> = new Set([
+  'refund_rejected',
+  'dispute',
+  'deposit_refused',
+  'refund_outside_app',
+  'payment_unmatched',
+  'stripe_events',
+]);
 
 /** Data de um registro ou prazo do serviço, na hora do lugar dele (AGENTS.md §1). */
 export function serviceDateTime(
@@ -74,22 +85,14 @@ export function caseStatus(
   const when = formatConsoleWhen(supportCase.dueAt, t, locale, now);
   const left = Date.parse(supportCase.dueAt) - now.getTime();
   if (left < 0) return { tone: 'danger', text: t('casework.status.late', { when }) };
+  const deadline = supportCase.firstReplyAt ? 'due' : 'replyBy';
+  // Num caso que o sistema abriu ninguém espera resposta: o prazo é o da decisão ou, no depósito, o de olhar.
+  const opened = supportCase.topic === 'deposit_refused' ? 'due' : 'decideBy';
+  const label = OPENED_BY_SYSTEM.has(supportCase.topic) ? opened : deadline;
   return {
     tone: left <= 24 * HOUR_MS ? 'warn' : 'muted',
-    text: t(`casework.status.${supportCase.firstReplyAt ? 'due' : 'replyBy'}`, { when }),
+    text: t(`casework.status.${label}`, { when }),
   };
-}
-
-/** "18 min", "3 h" ou "2 dias" entre o pedido e a solução. */
-export function caseDuration(from: string, to: string, t: Translate): string {
-  const ms = Math.max(0, Date.parse(to) - Date.parse(from));
-  if (ms < HOUR_MS) {
-    return t('casework.duration.minutes', { count: Math.max(1, Math.round(ms / MINUTE_MS)) });
-  }
-  if (ms < 24 * HOUR_MS) {
-    return t('casework.duration.hours', { count: Math.round(ms / HOUR_MS) });
-  }
-  return t('casework.duration.days', { count: Math.round(ms / (24 * HOUR_MS)) });
 }
 
 export interface CauseText {
@@ -105,13 +108,14 @@ export function caseCauseText(
   locale: string
 ): CauseText | null {
   if (!cause) return null;
-  const { position, date, username, amountMinor } = cause.facts;
+  const { position, date, since, username, amountMinor } = cause.facts;
   const values = {
     position,
     person: deskPersonName(buyer, t),
     holder: username ? `@${username}` : t('casework.who.deleted'),
     amount: typeof amountMinor === 'number' ? formatMoneyMinor(amountMinor, locale) : '',
     date: typeof date === 'string' ? serviceDateTime(date, subject, t, locale) : '',
+    since: typeof since === 'string' ? formatConsoleWhen(since, t, locale) : '',
   };
   return {
     title: t(`casework.causes.${cause.code}.title`, {

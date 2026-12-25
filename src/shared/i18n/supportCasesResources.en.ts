@@ -19,6 +19,8 @@ export const supportCasesEn: SupportCasesTranslation = {
     payout: 'Payout has not arrived',
     other: 'Something else',
     app_failure: 'App failure',
+    dispute: 'Sale disputed at the bank',
+    deposit_refused: 'Deposit declined by the bank',
   },
   choose: { title: 'Which ticket is not showing?', another: 'Choose another ticket' },
   searching: 'Looking for the cause…',
@@ -41,10 +43,16 @@ export const supportCasesEn: SupportCasesTranslation = {
     loadError: 'We could not load the conversation.',
     aboutPurchase: 'Support request number, about purchase {{code}}',
     aboutTicket: 'Support request number, about ticket {{code}}',
+    aboutAccount: 'Support request number, about your payout account',
     you: 'You',
     team: 'Use Guide',
     teamPerson: '{{name}}, from Use Guide',
     received: 'We got your request. The reply arrives here, with a notification in the app.',
+    disputeStart:
+      'The buyer disputed this sale with the bank. Tell us what happened: whether they used it, when and who served them.',
+    disputeReceived: 'We got what you told us. The result comes with a notification in the app.',
+    depositStart:
+      'The bank declined your deposit. Fix your bank account in Earnings, Payout accounts. If you need help, write here.',
     field: 'Write a message',
     send: 'Send message',
     reopens: 'Resolved. If you write here by {{date}}, the request reopens.',
@@ -135,21 +143,29 @@ export const supportCasesEn: SupportCasesTranslation = {
       title: 'This purchase was canceled',
       text: 'What you bought is no longer valid and left the app. If it was not you, contact support.',
     },
+    deposit_refused: {
+      title: 'The bank declined your deposit',
+      text: '{{amount}} went back to your Stripe account. Fix your bank account in Earnings, Payout accounts.',
+    },
     payout_waiting: {
-      title: 'The payout goes out on {{date}}',
-      text: 'It is {{amount}}. It goes out 48 h after the service ends, the time the buyer has to complain.',
+      title: 'The payout arrives on {{date}}',
+      text: 'It is {{amount}}. The payout goes out 48 h after the service, the time the buyer has to complain. For card sales, the money is only available 30 days after the purchase.',
     },
     payout_claim: {
       title: 'A complaint is under review',
       text: 'The payout of {{amount}} waits for the decision, within 5 days.',
     },
     payout_dispute: {
-      title: 'The buyer disputed the card charge',
+      title: 'The buyer disputed it with the bank',
       text: 'The payout of {{amount}} depends on the bank. If the entry was recorded in the app, Use Guide disputes it and covers the loss.',
     },
     payout_proof: {
       title: 'Proof of the service is missing',
       text: 'The payout of {{amount}} waits for the check-in or the buyer’s confirmation.',
+    },
+    payout_refund: {
+      title: 'The buyer’s refund is in progress',
+      text: 'The payout of {{amount}} moves forward, less the refund, once the buyer gets the money.',
     },
     payout_account: {
       title: 'Your payout account is incomplete',

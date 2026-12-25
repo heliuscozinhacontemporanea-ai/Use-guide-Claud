@@ -1,5 +1,9 @@
 import { CaseworkError } from '../../../../domain/casework';
-import { getPayoutEntryForReferenceUseCase, type PayoutEntry } from '../../../../domain/payment';
+import {
+  getPayoutEntryForReferenceUseCase,
+  type PayoutEntry,
+  payoutExpectedAt,
+} from '../../../../domain/payment';
 import type { StaffActor } from '../../../../domain/staff';
 import {
   getOrderTransferWindowUseCase,
@@ -30,7 +34,8 @@ export interface PurchaseRecord extends PurchaseRow {
   payout: {
     status: PayoutEntry['status'];
     amountMinor: number;
-    releaseAt: string;
+    /** Quando o dinheiro chega ao parceiro. */
+    expectedAt: string;
     holdReasons: string[];
   } | null;
   tickets: {
@@ -123,7 +128,7 @@ async function toRecord(
       ? {
           status: payout.status,
           amountMinor: payout.partnerAmountMinor,
-          releaseAt: payout.releaseAt,
+          expectedAt: payoutExpectedAt(payout),
           holdReasons: payout.holdReasons ?? [],
         }
       : null,

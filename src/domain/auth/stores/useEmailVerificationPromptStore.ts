@@ -19,3 +19,8 @@ export const useEmailVerificationPromptStore = create<EmailVerificationPromptSta
   close: () => set({ reason: null }),
   markSent: (sentAt) => set({ sentAt }),
 }));
+
+/** A folha "Confirme seu e-mail" foi pedida e ainda não fechou. */
+export function useEmailVerificationPromptOpen(): boolean {
+  return useEmailVerificationPromptStore((state) => state.reason !== null);
+}

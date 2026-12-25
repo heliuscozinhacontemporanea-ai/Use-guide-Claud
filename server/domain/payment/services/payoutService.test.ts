@@ -14,6 +14,9 @@ const SALE: RecordSaleInput = {
   grossMinor: 10600,
   serviceFeeMinor: 600,
   platformFeeMinor: 1000,
+  serviceStartsAt: '2026-12-20T23:00:00.000Z',
+  timeZone: 'America/Fortaleza',
+  units: 2,
   serviceEndsAt: '2026-12-21T03:00:00.000Z',
 };
 
@@ -24,8 +27,14 @@ function setup(now = '2026-12-23T04:00:00.000Z', destination: string | null = 'a
   const clock = { value: new Date(now) };
   const debtRows = new InMemoryAccountDebtAdapter();
   const debts = new DebtService(debtRows, { createPaymentIntent: vi.fn() }, () => clock.value);
-  const service = new PayoutService(repo, transfers, accounts, debts, () => clock.value);
-  return { repo, transfers, accounts, service, clock, debts, debtRows };
+  const gateway = {
+    getChargeSettlement: vi.fn().mockResolvedValue({
+      method: 'card',
+      availableOn: '2026-12-20T03:00:00.000Z',
+    }),
+  };
+  const service = new PayoutService(repo, transfers, accounts, debts, gateway, () => clock.value);
+  return { gateway, repo, transfers, accounts, service, clock, debts, debtRows };
 }
 
 describe('PayoutService (D14)', () => {
@@ -188,12 +197,55 @@ describe('PayoutService (D14)', () => {
   it('reagendamento move o prazo do repasse para 48 h depois da nova data (D16)', async () => {
     const { service, repo } = setup();
     await service.recordSale(SALE);
-    await service.reschedule('ticket_order', 'ord_1', '2026-12-28T03:00:00.000Z');
+    await service.reschedule('ticket_order', 'ord_1', {
+      startsAt: '2026-12-27T23:00:00.000Z',
+      endsAt: '2026-12-28T03:00:00.000Z',
+    });
     expect(repo.rows.get('po_ticket_order_ord_1')).toMatchObject({
+      serviceStartsAt: '2026-12-27T23:00:00.000Z',
       serviceEndsAt: '2026-12-28T03:00:00.000Z',
       releaseAt: '2026-12-30T03:00:00.000Z',
     });
     expect((await service.releaseDue()).released).toBe(0);
+  });
+
+  it('dia do dinheiro: vale o que vier depois entre o repasse e o prazo do Stripe (D56)', async () => {
+    const { service, clock, gateway } = setup();
+    gateway.getChargeSettlement.mockResolvedValue({
+      method: 'card',
+      availableOn: '2027-01-10T03:00:00.000Z',
+    });
+    await service.recordSale(SALE);
+    const view = async () => (await service.listForAccounts(['key-1'], 10)).data[0];
+    expect(await view()).toMatchObject({
+      method: 'card',
+      units: 2,
+      expectedAt: '2027-01-10T03:00:00.000Z',
+      arrived: false,
+    });
+
+    // A transferência já saiu, mas o Stripe ainda segura o dinheiro da compra.
+    await service.releaseDue();
+    expect(await view()).toMatchObject({ status: 'released', arrived: false });
+    clock.value = new Date('2027-01-10T12:00:00.000Z');
+    expect(await view()).toMatchObject({ status: 'released', arrived: true });
+  });
+
+  it('Stripe sem a data na confirmação: a venda entra assim mesmo e a data é completada depois', async () => {
+    const { service, repo, gateway } = setup();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    gateway.getChargeSettlement.mockRejectedValueOnce(new Error('fora do ar'));
+    const entry = await service.recordSale(SALE);
+    expect(entry).toMatchObject({ method: null, availableOn: null });
+
+    gateway.getChargeSettlement.mockResolvedValueOnce({ method: 'pix', availableOn: null });
+    expect(await service.fillSettlements()).toBe(0);
+    expect(await service.fillSettlements()).toBe(1);
+    expect(repo.rows.get(entry.id)).toMatchObject({
+      method: 'card',
+      availableOn: '2026-12-20T03:00:00.000Z',
+    });
+    expect(await service.fillSettlements()).toBe(0);
   });
 
   it('extrato: só os CNPJs pedidos, mais recentes primeiro, sem IDs do Stripe', async () => {

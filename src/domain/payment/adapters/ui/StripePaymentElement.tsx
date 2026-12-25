@@ -1,14 +1,26 @@
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import type { StripeElementsOptions } from '@stripe/stripe-js';
+import {
+  Elements,
+  ExpressCheckoutElement,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from '@stripe/react-stripe-js';
+import type {
+  StripeElementsOptions,
+  StripeError,
+  StripePaymentElementOptions,
+} from '@stripe/stripe-js';
 import { Loader2, Lock } from 'lucide-react';
-import React, { useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResolvedTheme } from '../../../../shared/context/ThemeContext';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../../shared/i18n';
 import { cn } from '../../../../shared/utils/cn';
+import { StickyBar } from '../../../../ui/components/StickyBar';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { isStripeConfigured } from '../stripeLoader';
 import { PaymentLoadFailed } from './PaymentLoadFailed';
+import { STRIPE_APPEARANCE } from './stripeAppearance';
 import { useStripeLoad } from './useStripeLoad';
 
 interface StripePaymentElementProps {
@@ -22,12 +34,72 @@ interface StripePaymentElementProps {
   disabled?: boolean;
   /** Reserva ou ingresso com vaga guardada enquanto o tempo corre: o aviso de falha lembra disso. */
   holdKept?: boolean;
+  /**
+   * Compra de ingresso ou reserva (D56): Apple Pay e Google Pay em cima, e o botão de pagar fixo no pé
+   * da página com esta linha por cima.
+   */
+  payNote?: ReactNode;
+  /** O Pix pede um e-mail: o da conta já entra no campo, e a pessoa pode trocar. */
+  payerEmail?: string;
   onPending?: () => void;
   onSuccess?: (intentId?: string) => void;
   onError?: (message: string) => void;
 }
 
 const UNPAID = new Set(['requires_action', 'requires_payment_method']);
+
+/** Pix primeiro para quem lê em português; quem vem de fora paga quase sempre com cartão. */
+const methodOrder = (language: string) =>
+  language === 'pt-BR' ? ['pix', 'card'] : ['card', 'pix'];
+
+/** Só a recusa do cartão e o campo errado têm texto para quem paga; o resto é mensagem técnica em inglês. */
+const reasonToShow = ({ type, message }: StripeError): string | undefined =>
+  type === 'card_error' || type === 'validation_error' ? message : undefined;
+
+function paymentOptions(
+  language: string,
+  walletsOnTop: boolean,
+  payerEmail: string | undefined
+): StripePaymentElementOptions {
+  return {
+    layout: { type: 'accordion', radios: 'always', spacedAccordionItems: false },
+    paymentMethodOrder: methodOrder(language),
+    ...(payerEmail ? { defaultValues: { billingDetails: { email: payerEmail } } } : {}),
+    // Já estão em cima, no botão próprio.
+    ...(walletsOnTop ? { wallets: { applePay: 'never', googlePay: 'never' } } : {}),
+  };
+}
+
+/** Só as carteiras que não pedem dados: Apple Pay e Google Pay, quando o aparelho tem. */
+function WalletButtons({ onConfirm }: { onConfirm: () => void }) {
+  const { t } = useTranslation();
+  const [available, setAvailable] = useState(false);
+  return (
+    <div className={available ? 'space-y-3' : 'h-0 overflow-hidden'}>
+      <ExpressCheckoutElement
+        options={{
+          buttonHeight: 48,
+          buttonType: { applePay: 'plain', googlePay: 'plain' },
+          paymentMethods: {
+            applePay: 'auto',
+            googlePay: 'auto',
+            link: 'never',
+            amazonPay: 'never',
+            paypal: 'never',
+            klarna: 'never',
+          },
+        }}
+        onReady={({ availablePaymentMethods }) => setAvailable(Boolean(availablePaymentMethods))}
+        onConfirm={onConfirm}
+      />
+      {available && (
+        <p className="flex items-center gap-3 text-meta text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+          {t('checkout.or')}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function PaymentForm({
   orderId,
@@ -36,17 +108,18 @@ function PaymentForm({
   submitLabel,
   disabled = false,
   holdKept = false,
+  payNote,
+  payerEmail,
   onPending,
   onSuccess,
   onError,
 }: Omit<StripePaymentElementProps, 'clientSecret'>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const confirm = async () => {
     if (!stripe || !elements || disabled || submitting) {
       return;
     }
@@ -68,7 +141,7 @@ function PaymentForm({
           redirect: 'if_required',
         });
         if (result.error) {
-          onError?.(result.error.message || t('payment.element.paymentFailed'));
+          onError?.(reasonToShow(result.error) ?? t('payment.element.paymentFailed'));
           return;
         }
         onPending?.();
@@ -81,7 +154,7 @@ function PaymentForm({
         redirect: 'if_required',
       });
       if (result.error) {
-        onError?.(result.error.message || t('payment.element.paymentFailed'));
+        onError?.(reasonToShow(result.error) ?? t('payment.element.paymentFailed'));
         return;
       }
       // QR do Pix fechado sem pagar: a vaga continua guardada e o formulário fica para tentar de novo.
@@ -100,28 +173,48 @@ function PaymentForm({
     submitLabel ??
     (intentType === 'setup' ? t('payment.element.saveCard') : t('payment.element.payNow'));
 
+  const isPurchase = payNote !== undefined;
+  const button = (
+    <button
+      type="submit"
+      disabled={!stripe || !elements || disabled || submitting}
+      className={cn(BUTTON_PRIMARY, 'w-full min-h-12 flex justify-center items-center gap-2')}
+    >
+      {submitting ? (
+        <>
+          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          <span>{t('payment.element.processing')}</span>
+        </>
+      ) : (
+        <>
+          <Lock size={16} aria-hidden="true" />
+          <span>{label}</span>
+        </>
+      )}
+    </button>
+  );
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="p-4 rounded-card bg-surface border border-line">
-        <PaymentElement />
+    <form
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault();
+        void confirm();
+      }}
+      className={isPurchase ? 'flex flex-1 flex-col gap-4' : 'space-y-4'}
+    >
+      {isPurchase && <WalletButtons onConfirm={() => void confirm()} />}
+      {/* Na compra, a lista do Stripe já é o cartão da página. */}
+      <div className={isPurchase ? undefined : 'p-4 rounded-card bg-surface border border-line'}>
+        <PaymentElement options={paymentOptions(i18n.language, isPurchase, payerEmail)} />
       </div>
-      <button
-        type="submit"
-        disabled={!stripe || !elements || disabled || submitting}
-        className={cn(BUTTON_PRIMARY, 'w-full min-h-12 flex justify-center items-center gap-2')}
-      >
-        {submitting ? (
-          <>
-            <Loader2 size={16} className="animate-spin" />
-            <span>{t('payment.element.processing')}</span>
-          </>
-        ) : (
-          <>
-            <Lock size={15} />
-            <span>{label}</span>
-          </>
-        )}
-      </button>
+      {isPurchase ? (
+        <StickyBar className="space-y-2">
+          {payNote}
+          {button}
+        </StickyBar>
+      ) : (
+        button
+      )}
     </form>
   );
 }
@@ -151,29 +244,7 @@ function LoadedPaymentElement({
   const options: StripeElementsOptions = {
     clientSecret,
     locale: normalizeLocale(i18n.language) ?? DEFAULT_LOCALE,
-    // O Stripe não lê as variáveis CSS do app: as cores repetem os tokens `--ug-*` de cada tema.
-    appearance:
-      theme === 'light'
-        ? {
-            theme: 'stripe',
-            variables: {
-              colorPrimary: '#0f766e',
-              colorBackground: '#faf6ee',
-              colorText: '#231d16',
-              colorDanger: '#9f1239',
-              borderRadius: '12px',
-            },
-          }
-        : {
-            theme: 'night',
-            variables: {
-              colorPrimary: '#11d450',
-              colorBackground: '#090d16',
-              colorText: '#f8fafc',
-              colorDanger: '#f87171',
-              borderRadius: '12px',
-            },
-          },
+    appearance: STRIPE_APPEARANCE[theme === 'light' ? 'light' : 'dark'],
   };
 
   return (

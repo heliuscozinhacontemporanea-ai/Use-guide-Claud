@@ -31,7 +31,9 @@ describe('stripeLoader (Stripe.js só na etapa de pagamento)', () => {
     await expect(getStripe()).resolves.toBe(stripe);
     await expect(getStripe()).resolves.toBe(stripe);
     expect(loadStripe).toHaveBeenCalledTimes(2);
-    expect(loadStripe).toHaveBeenCalledWith('pk_test_x');
+    expect(loadStripe).toHaveBeenCalledWith('pk_test_x', {
+      developerTools: { assistant: { enabled: false } },
+    });
   });
 
   it('sem chave publicável, não tenta baixar', async () => {

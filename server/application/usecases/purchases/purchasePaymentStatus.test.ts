@@ -16,6 +16,7 @@ vi.mock('../../../domain/bookings', async () => ({
   getBookingForActorUseCase: vi.fn(),
 }));
 vi.mock('../../../domain/payment', () => ({
+  cancelPaymentIntentUseCase: vi.fn().mockResolvedValue(true),
   getPaymentReferenceUseCase: vi.fn(),
   retrievePaymentIntentUseCase: vi.fn(),
 }));
@@ -25,7 +26,11 @@ vi.mock('../../../domain/notifications', () => ({
 
 import { expireOverdueBookingUseCase, getBookingForActorUseCase } from '../../../domain/bookings';
 import { createNotificationUseCase } from '../../../domain/notifications';
-import { getPaymentReferenceUseCase, retrievePaymentIntentUseCase } from '../../../domain/payment';
+import {
+  cancelPaymentIntentUseCase,
+  getPaymentReferenceUseCase,
+  retrievePaymentIntentUseCase,
+} from '../../../domain/payment';
 import { expireTicketOrderUseCase, getTicketOrderUseCase } from '../../../domain/ticketing';
 import { expireBookingApplicationUseCase } from '../bookings/expireBookingApplicationUseCase';
 import { expireTicketOrderApplicationUseCase } from './expireTicketOrderApplicationUseCase';
@@ -42,6 +47,8 @@ const recorded = (status: string | null) =>
     referenceType: 'ticket_order',
     referenceId: 'ord-1',
     status,
+    payerUid: 'b1',
+    amountMinor: 1000,
   });
 const live = (status: string, declined = false) =>
   vi.mocked(retrievePaymentIntentUseCase).mockResolvedValue({ status, declined } as never);
@@ -191,6 +198,7 @@ describe('o app avisa que o tempo acabou', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(expireTicketOrderUseCase).mockResolvedValue({ alreadyReleased: false } as never);
+    vi.mocked(cancelPaymentIntentUseCase).mockResolvedValue(true);
   });
 
   it('libera e manda "Compra não concluída" com a mesma chave do job (B124)', async () => {
@@ -215,6 +223,23 @@ describe('o app avisa que o tempo acabou', () => {
     await expireTicketOrderApplicationUseCase(BUYER, 'ord-1');
     expect(expireTicketOrderUseCase).toHaveBeenCalledWith('ord-1');
     expect(createNotificationUseCase).not.toHaveBeenCalled();
+  });
+
+  it('mudou a escolha antes do prazo: a cobrança cai antes de soltar os ingressos (B137)', async () => {
+    order({ expiresAt: FUTURE });
+    vi.mocked(cancelPaymentIntentUseCase).mockResolvedValueOnce(true);
+    await expireTicketOrderApplicationUseCase(BUYER, 'ord-1');
+    expect(cancelPaymentIntentUseCase).toHaveBeenCalledWith('pi_1');
+    expect(expireTicketOrderUseCase).toHaveBeenCalledWith('ord-1');
+  });
+
+  it('pagamento já feito ou em análise: não solta os ingressos', async () => {
+    order({ expiresAt: FUTURE });
+    vi.mocked(cancelPaymentIntentUseCase).mockResolvedValueOnce(false);
+    await expect(expireTicketOrderApplicationUseCase(BUYER, 'ord-1')).rejects.toMatchObject({
+      code: 'PAYMENT_ALREADY_STARTED',
+    });
+    expect(expireTicketOrderUseCase).not.toHaveBeenCalled();
   });
 
   it('reserva: avisa só quando expirou agora', async () => {

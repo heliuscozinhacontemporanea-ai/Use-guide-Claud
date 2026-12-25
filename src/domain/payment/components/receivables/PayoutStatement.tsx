@@ -1,26 +1,39 @@
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
+import { ListCard } from '../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
 import { BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
 import { usePartnerPayouts } from '../../hooks/usePartnerPayouts';
 import type { PartnerPaymentAccount } from '../../types/payment';
+import type { SaleRef } from '../../types/paymentDispute';
 import type { PayoutEntryView } from '../../types/receivables';
+import { disputedSaleOf } from '../../utils/disputeView';
 import { PayoutEntryRow } from './PayoutEntryRow';
+import { PayoutSaleSheet } from './PayoutSaleSheet';
 
 export function PayoutStatement({
   accounts,
   renderHelp,
+  onOpenDispute,
 }: {
   accounts: PartnerPaymentAccount[];
   renderHelp?: (entry: PayoutEntryView) => ReactNode;
+  onOpenDispute?: (sale: SaleRef) => void;
 }) {
   const { t } = useTranslation();
   const filterId = useId();
   const [accountKey, setAccountKey] = useState('');
+  const [sale, setSale] = useState<PayoutEntryView | null>(null);
   const { entries, loading, error, hasMore, reload, loadMore } = usePartnerPayouts(
     accountKey || undefined
   );
+  // A contestada abre a tela dela, que já diz o que acontece com o valor e como ajudar (D56).
+  const openSale = (entry: PayoutEntryView) => {
+    const disputed = onOpenDispute ? disputedSaleOf(entry) : null;
+    if (disputed) onOpenDispute?.(disputed);
+    else setSale(entry);
+  };
 
   return (
     <section className="space-y-3" aria-labelledby={`${filterId}-title`}>
@@ -58,11 +71,11 @@ export function PayoutStatement({
         <ListEmpty message={t('receivables.statement.empty')} />
       ) : (
         <>
-          <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <ListCard label={t('receivables.statement.title')}>
             {entries.map((entry) => (
-              <PayoutEntryRow key={entry.id} entry={entry} help={renderHelp?.(entry)} />
+              <PayoutEntryRow key={entry.id} entry={entry} onOpen={() => openSale(entry)} />
             ))}
-          </ul>
+          </ListCard>
           {hasMore && (
             <button
               type="button"
@@ -75,6 +88,7 @@ export function PayoutStatement({
           )}
         </>
       )}
+      <PayoutSaleSheet entry={sale} onClose={() => setSale(null)} renderHelp={renderHelp} />
     </section>
   );
 }

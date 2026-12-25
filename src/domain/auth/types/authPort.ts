@@ -1,4 +1,4 @@
-import { UserSession, AuthIdentity } from './auth';
+import type { AuthIdentity, SignInMethod, UserSession } from './auth';
 
 export interface AuthPort {
   registerWithEmail(email: string, password: string): Promise<UserSession>;
@@ -6,6 +6,9 @@ export interface AuthPort {
   loginWithEmail(email: string, password: string): Promise<UserSession>;
 
   loginWithSocialGoogle(): Promise<UserSession>;
+
+  /** Abre a sessão com o token que o servidor devolveu depois de conferir o código. */
+  loginWithToken(token: string): Promise<UserSession>;
 
   logout(): Promise<void>;
 
@@ -31,8 +34,8 @@ export interface AuthPort {
   /** Confirma a identidade de quem entrou com Google (não tem senha no Firebase Auth). */
   reauthenticateWithGoogle(): Promise<void>;
 
-  /** Se a conta atual tem login por e-mail e senha. */
-  hasPasswordSignIn(): boolean;
+  /** Como a conta atual entra; sem senha nem Google, é pelo código do e-mail. */
+  signInMethod(): SignInMethod;
 
   changePassword(newPassword: string): Promise<void>;
 

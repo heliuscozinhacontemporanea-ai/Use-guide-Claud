@@ -166,6 +166,7 @@ export const STAFF_ROLES: Readonly<Record<StaffRoleId, StaffRoleDefinition>> = {
     [
       'case.read',
       'case.claim',
+      'case.reply',
       'case.decide',
       'case.forward',
       'record.read',

@@ -1,29 +1,25 @@
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
-import { createTicketOrderSchema, joinWaitlistSchema } from '../schemas/ticketingSchema';
-import { createTicketOrderUseCase } from '../usecases/createTicketOrderUseCase';
+import { joinWaitlistSchema, quoteTicketOrderSchema } from '../schemas/ticketingSchema';
 import { getTicketOrderUseCase } from '../usecases/getTicketOrderUseCase';
 import { joinEventWaitlistUseCase } from '../usecases/joinEventWaitlistUseCase';
 import { listUserTicketOrdersUseCase } from '../usecases/listUserTicketOrdersUseCase';
+import { quoteTicketOrderUseCase } from '../usecases/quoteTicketOrderUseCase';
 import { toPartnerOrderView } from '../utils/partnerOrderView';
 import { getActor, handleTicketingError, sendError } from './ticketingHttp';
 
-/** Pedidos de quem compra: criar, ver e entrar na lista de espera. */
+/** Pedidos de quem compra: conferir o preço, ver e entrar na lista de espera. */
 export class TicketOrderController {
-  static async createOrder(req: AuthenticatedRequest, res: Response) {
+  /** Cupom conferido na hora: preço da escolha, sem criar pedido (D56). */
+  static async quoteOrder(req: AuthenticatedRequest, res: Response) {
     try {
       if (!req.user) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
-      const parsed = createTicketOrderSchema.safeParse(req.body);
+      const parsed = quoteTicketOrderSchema.safeParse(req.body);
       if (!parsed.success) {
         return sendError(res, 400, 'VALIDATION_ERROR', 'Dados inválidos.');
       }
-      const result = await createTicketOrderUseCase(getActor(req), parsed.data);
-      return res.status(result.isIdempotentReplay ? 200 : 201).json({
-        status: 'success',
-        id: result.order.id,
-        serverNow: result.serverNow,
-        data: result,
-      });
+      const quote = await quoteTicketOrderUseCase(getActor(req), parsed.data);
+      return res.status(200).json(quote);
     } catch (error) {
       return handleTicketingError(res, error);
     }

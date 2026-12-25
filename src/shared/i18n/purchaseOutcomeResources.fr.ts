@@ -20,9 +20,7 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
   payErrorTitle: 'Impossible d’ouvrir le paiement',
   payErrorText: 'Réessayez dans quelques instants.',
   total: 'Total',
-  payTotal: 'Total : {{amount}}',
   pay: 'Payer {{amount}}',
-  payTitle: 'Finaliser le paiement',
   payLoading: 'Chargement du paiement…',
   close: 'Fermer',
   signIn: {
@@ -40,7 +38,6 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
     lateRefundText:
       'Les billets avaient déjà été vendus. Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
     lateRefundAction: 'Voir l’événement',
-    hold: 'Vos billets sont réservés jusqu’à {{time}}.',
   },
   booking: {
     item: 'Réservation',
@@ -53,6 +50,5 @@ export const purchaseOutcomeFr: PurchaseOutcomeTranslation = {
     lateRefundText:
       'La place avait déjà été vendue. Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
     lateRefundAction: 'Voir l’annonce',
-    hold: 'Votre place est réservée jusqu’à {{time}}.',
   },
 };

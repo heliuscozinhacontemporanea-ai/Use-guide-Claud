@@ -1,10 +1,9 @@
 import type { Request, Response } from 'express';
+import { dispatchPurchaseEmailsApplicationUseCase } from '../../../application/usecases/emails/dispatchPurchaseEmailsApplicationUseCase';
+import { dispatchPushNotificationsApplicationUseCase } from '../../../application/usecases/notifications/dispatchPushNotificationsApplicationUseCase';
 import { sendPartnerDayRemindersApplicationUseCase } from '../../../application/usecases/notifications/sendPartnerDayRemindersApplicationUseCase';
 import { sendServiceRemindersApplicationUseCase } from '../../../application/usecases/notifications/sendServiceRemindersApplicationUseCase';
-import {
-  dispatchPushNotificationsUseCase,
-  enqueueDailySalesDigestUseCase,
-} from '../../../domain/notifications';
+import { enqueueDailySalesDigestUseCase } from '../../../domain/notifications';
 import { currentLogContext } from '../../../infrastructure/logging/structuredLog';
 
 function fail(res: Response, operation: string, error: unknown): Response {
@@ -23,13 +22,15 @@ function fail(res: Response, operation: string, error: unknown): Response {
 }
 
 /**
- * Jobs das notificações (Cloud Scheduler, `X-Internal-Job-Key`): fila, lembretes do comprador e
- * avisos do dia do parceiro (D41) e resumo das 20h.
+ * Jobs das notificações (Cloud Scheduler, `X-Internal-Job-Key`): filas do push e dos e-mails da compra
+ * (D56), lembretes do comprador e avisos do dia do parceiro (D41) e resumo das 20h.
  */
 export class InternalNotificationsController {
   static async dispatch(_req: Request, res: Response): Promise<Response> {
     try {
-      return res.status(200).json({ data: await dispatchPushNotificationsUseCase() });
+      const push = await dispatchPushNotificationsApplicationUseCase();
+      const emails = await dispatchPurchaseEmailsApplicationUseCase();
+      return res.status(200).json({ data: { ...push, emails } });
     } catch (error) {
       return fail(res, 'dispatch', error);
     }

@@ -4,20 +4,33 @@ vi.mock('../../domain/bookings', () => ({
   anonymizeBuyerBookingsUseCase: vi.fn(),
   archiveOffersByOwnerUseCase: vi.fn(),
 }));
-vi.mock('./accountClosure/closePartnerApplicationUseCase', () => ({
-  assertAccountCanCloseApplicationUseCase: vi.fn(),
+vi.mock('./accountClosure/assertAccountCanDeleteApplicationUseCase', () => ({
+  assertAccountCanDeleteApplicationUseCase: vi.fn(),
 }));
 vi.mock('./accountClosure/closeOwnerEventsApplicationUseCase', () => ({
   closeOwnerEventsApplicationUseCase: vi.fn(),
 }));
-vi.mock('../../domain/ticketing', () => ({ anonymizeTicketingUserUseCase: vi.fn() }));
+vi.mock('../../domain/casework', () => ({ eraseCasePersonUseCase: vi.fn() }));
+vi.mock('../../domain/notifications', () => ({ deleteUserNotificationsUseCase: vi.fn() }));
+vi.mock('../../domain/gateStaff', () => ({ anonymizeGateStaffUseCase: vi.fn() }));
+vi.mock('../../domain/favorites', () => ({ deleteUserFavoritesUseCase: vi.fn() }));
+vi.mock('../../domain/ticketing', () => ({
+  anonymizeCourtesyGuestUseCase: vi.fn(),
+  anonymizePromoterUseCase: vi.fn(),
+  anonymizeTicketingUserUseCase: vi.fn(),
+}));
 vi.mock('../../domain/guide', () => ({ deleteResourcesByOwnerUseCase: vi.fn() }));
 vi.mock('../../domain/partners', () => ({
+  deleteClaimantListingClaimsUseCase: vi.fn(),
   deleteOwnerListingPlansUseCase: vi.fn(),
   deleteOwnerListingVerificationsUseCase: vi.fn(),
   deletePartnerProfileUseCase: vi.fn(),
 }));
-vi.mock('../../domain/payment', () => ({ cancelPartnerPlanSubscriptionsUseCase: vi.fn() }));
+vi.mock('../../domain/payment', () => ({
+  cancelPartnerPlanSubscriptionsUseCase: vi.fn(),
+  eraseDisputePersonUseCase: vi.fn(),
+  eraseRefundRecoveryPersonUseCase: vi.fn(),
+}));
 vi.mock('../../domain/reviews', () => ({ deleteReviewsByUserUseCase: vi.fn() }));
 vi.mock('../../domain/users', () => ({
   releaseUsernamesUseCase: vi.fn(),
@@ -27,6 +40,7 @@ vi.mock('./listingVerification/deleteVerificationFiles', () => ({
   deleteVerificationFiles: vi.fn(),
 }));
 
+import { deleteUserFavoritesUseCase } from '../../domain/favorites';
 import { AccountClosureBlockedError } from './accountClosure/accountClosureBlockedError';
 import { deleteUserAccountApplicationUseCase } from './deleteUserAccountApplicationUseCase';
 
@@ -41,10 +55,21 @@ describe('deleteUserAccountApplicationUseCase', () => {
       deleteResourcesByOwner: step('resources'),
       anonymizeBuyerBookings: step('bookings'),
       anonymizeTicketing: step('ticketing'),
+      eraseRefundRecoveries: step('refunds'),
+      eraseDisputes: step('disputes'),
       deletePartnerProfile: step('partner'),
       deleteUserAccount: step('account'),
     });
-    expect(calls).toEqual(['reviews', 'resources', 'bookings', 'ticketing', 'partner', 'account']);
+    expect(calls).toEqual([
+      'reviews',
+      'resources',
+      'bookings',
+      'ticketing',
+      'refunds',
+      'disputes',
+      'partner',
+      'account',
+    ]);
   });
 
   it('com vendas em andamento como parceiro, recusa antes de apagar qualquer coisa', async () => {
@@ -101,5 +126,10 @@ describe('deleteUserAccountApplicationUseCase', () => {
         deleteUserAccount: vi.fn(),
       })
     ).rejects.toThrow('UID');
+  });
+
+  it('sem nada informado, apaga também os favoritos (§7.5)', async () => {
+    await deleteUserAccountApplicationUseCase('user-1');
+    expect(deleteUserFavoritesUseCase).toHaveBeenCalledWith('user-1');
   });
 });

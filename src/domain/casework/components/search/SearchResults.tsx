@@ -12,7 +12,7 @@ import { deskPersonName } from '../../utils/caseText';
 import { purchaseLine, purchaseStatus } from '../../utils/purchaseText';
 import { CaseRowItem } from '../CaseRowItem';
 import { caseworkPages, openRecordPage } from '../caseworkPages';
-import { purchaseIcon } from '../topicIcon';
+import { subjectIcon } from '../topicIcon';
 
 /** Abrir ficha sem atendimento pede motivo, ou o registro do contato que a pessoa fez (§7.10 A09). */
 function openPurchase(purchase: PurchaseRow, permissions: ReadonlySet<string>): void {
@@ -85,7 +85,7 @@ export function SearchResults({
               return (
                 <CardRow
                   key={purchase.id}
-                  leading={<CardRowIcon icon={purchaseIcon(purchase.type)} />}
+                  leading={<CardRowIcon icon={subjectIcon(purchase.type)} />}
                   title={purchase.title}
                   sub={purchaseLine(purchase, t)}
                   aside={<StatusText tone={status.tone}>{status.text}</StatusText>}

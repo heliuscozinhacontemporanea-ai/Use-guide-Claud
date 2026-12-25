@@ -47,11 +47,7 @@ export interface BookingsTranslation {
     participantsLegend: string;
     participantName: string;
     continue: string;
-    promoCode: string;
     back: string;
-    loginRequired: string;
-    login: string;
-    expiresIn: string;
     myBookingsTitle: string;
     detail: {
       bookingTitle: string;
@@ -249,12 +245,14 @@ export interface BookingsTranslation {
     INVALID_TRANSITION: string;
     LATE_PAYMENT_REJECTED: string;
     PAYMENT_WINDOW_CLOSED: string;
+    PAYMENT_ALREADY_STARTED: string;
     LISTING_NOT_PUBLISHED: string;
     VEHICLES_BELOW_BOOKED: string;
     DRIVER_LICENSE_REQUIRED: string;
     CANCELLATION_NOT_ALLOWED: string;
     TERMS_NOT_ACCEPTED: string;
     SELLER_ACCOUNT_NOT_ELIGIBLE: string;
+    SELLER_ACCOUNT_BLOCKED: string;
     CHECK_IN_NOT_APPLICABLE: string;
     CHECK_IN_WINDOW_CLOSED: string;
     INVALID_CHECK_IN_CODE: string;
@@ -263,6 +261,7 @@ export interface BookingsTranslation {
     ABSENCE_REPORT_NOT_ALLOWED: string;
     NOTHING_TO_ANSWER: string;
     INVALID_ENTRY_PASS: string;
+    BOOKING_DISPUTED: string;
     NAME_CHANGE_NOT_ALLOWED: string;
     CLAIM_ALREADY_EXISTS: string;
     CONTACT_UNAVAILABLE: string;
@@ -270,11 +269,6 @@ export interface BookingsTranslation {
     INTERNAL_ERROR: string;
     SERVICE_UNAVAILABLE: string;
     PAYMENT_DISPUTED: string;
-    PROMO_INVALID: string;
-    PROMO_NOT_STARTED: string;
-    PROMO_EXPIRED: string;
-    PROMO_EXHAUSTED: string;
-    PROMO_ALREADY_USED: string;
   };
 }
 
@@ -330,11 +324,7 @@ export const bookingsPtBR: BookingsTranslation = {
     participantsLegend: 'Nome dos participantes',
     participantName: 'Participante {{index}}',
     continue: 'Continuar',
-    promoCode: 'Cupom de desconto (opcional)',
     back: 'Voltar',
-    loginRequired: 'Entre na sua conta para reservar.',
-    login: 'Entrar',
-    expiresIn: 'Vagas reservadas por {{time}}.',
     myBookingsTitle: 'Minhas reservas',
     detail: {
       bookingTitle: 'Minha reserva',
@@ -549,12 +539,15 @@ export const bookingsPtBR: BookingsTranslation = {
     INVALID_TRANSITION: 'Esta mudança não é permitida agora.',
     LATE_PAYMENT_REJECTED: 'O pagamento chegou depois do prazo e será devolvido.',
     PAYMENT_WINDOW_CLOSED: 'O tempo para pagar acabou. Reserve de novo.',
+    PAYMENT_ALREADY_STARTED:
+      'O pagamento da reserva anterior já foi feito ou está em análise no banco. Confira em Compras antes de reservar outra.',
     LISTING_NOT_PUBLISHED: 'Publique o anúncio antes de pôr a oferta à venda.',
     VEHICLES_BELOW_BOOKED: 'Este dia já tem mais veículos reservados do que esse número.',
     DRIVER_LICENSE_REQUIRED: 'Confirme que quem vai dirigir tem CNH válida.',
     CANCELLATION_NOT_ALLOWED: 'Esta reserva não pode ser cancelada.',
     TERMS_NOT_ACCEPTED: 'Aceite os termos para continuar.',
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'O parceiro ainda não pode receber pagamentos online.',
+    SELLER_ACCOUNT_BLOCKED: 'As vendas deste estabelecimento estão pausadas. Nada foi cobrado.',
     CHECK_IN_NOT_APPLICABLE: 'Esta reserva não usa este tipo de check-in.',
     CHECK_IN_WINDOW_CLOSED: 'O check-in deste horário não está aberto agora.',
     INVALID_CHECK_IN_CODE: 'Código incorreto. Confira com o comprador.',
@@ -564,6 +557,7 @@ export const bookingsPtBR: BookingsTranslation = {
       'Só é possível relatar 30 min depois do horário, se o check-in não foi feito.',
     NOTHING_TO_ANSWER: 'Não há nada para responder nesta reserva.',
     INVALID_ENTRY_PASS: 'QR Code inválido para este horário.',
+    BOOKING_DISPUTED: 'Esta reserva foi contestada no banco e fica suspensa até a decisão.',
     NAME_CHANGE_NOT_ALLOWED:
       'O nome desta entrada já foi trocado ou a troca fechou (até 24 h antes).',
     CLAIM_ALREADY_EXISTS: 'Já existe uma reclamação para esta compra.',
@@ -574,10 +568,5 @@ export const bookingsPtBR: BookingsTranslation = {
     INTERNAL_ERROR: 'Não foi possível concluir agora. Tente de novo em instantes.',
     SERVICE_UNAVAILABLE: 'O pagamento está indisponível agora. Tente de novo em alguns minutos.',
     PAYMENT_DISPUTED: 'Esta compra foi contestada no banco. O reembolso depende da resposta dele.',
-    PROMO_INVALID: 'Cupom inválido para esta oferta.',
-    PROMO_NOT_STARTED: 'Este cupom ainda não está valendo.',
-    PROMO_EXPIRED: 'Este cupom já encerrou.',
-    PROMO_EXHAUSTED: 'Este cupom esgotou.',
-    PROMO_ALREADY_USED: 'Você já usou este cupom.',
   },
 };

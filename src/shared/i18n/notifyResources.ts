@@ -25,6 +25,8 @@ export interface NotifyTranslation {
   };
   choices: {
     title: string;
+    purchaseReminders: string;
+    purchaseRemindersHint: string;
     reviewRequests: string;
     reviewRequestsHint: string;
     news: string;
@@ -102,6 +104,8 @@ export const notifyPtBR: NotifyTranslation = {
   },
   choices: {
     title: 'Você decide',
+    purchaseReminders: 'Compras por terminar',
+    purchaseRemindersHint: 'Um aviso 5 minutos antes de a vaga ou o ingresso voltar à venda.',
     reviewRequests: 'Pedidos de avaliação',
     reviewRequestsHint: 'Depois de um passeio, evento ou estadia, pedimos sua opinião.',
     news: 'Novidades e ofertas',

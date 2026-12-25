@@ -1,8 +1,8 @@
 import type { Translate } from '../../../shared/i18n/translate';
 import { formatConsoleWhen } from '../../../shared/utils/consoleTime';
 import { formatMoneyMinor } from '../../../shared/utils/money';
-import type { CaseDetail, CaseEvent } from '../types/casework';
-import { caseCauseText, deskPersonName } from './caseText';
+import type { CaseDetail, CaseEvent, CaseTopic } from '../types/casework';
+import { caseCauseText, deskPersonName, OPENED_BY_SYSTEM } from './caseText';
 
 export interface HistoryLine {
   id: string;
@@ -20,6 +20,17 @@ const REASON_GROUP: Record<string, string> = {
   refund_requested: 'appFailureReasons',
   refunded: 'appFailureReasons',
   reopened: 'reopenReasons',
+  refund_refused: 'recovery.causes',
+  pix_declined: 'pixDeclineReasons',
+  pix_key_asked_again: 'pixKeyProblems',
+  dispute_accepted: 'dispute.acceptReasons',
+  deposit_refused: 'depositReasons',
+};
+
+/** Fim com o motivo de uma decisão; os outros casos dizem só o desfecho. */
+const OUTCOME_REASONS: Partial<Record<CaseTopic, string>> = {
+  dispute: 'dispute.conclusions',
+  refund_outside_app: 'outside.reasons',
 };
 
 /** Feitos por quem pediu ajuda ou recebeu o ingresso, e não pelo sistema, quando não há `staffUid`. */
@@ -30,6 +41,7 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
   const { params } = event;
   switch (event.type) {
     case 'opened':
+      if (OPENED_BY_SYSTEM.has(supportCase.topic)) return t('casework.events.openedBySystem');
       return params.from
         ? t('casework.events.incident', { from: params.from })
         : t('casework.events.opened');
@@ -54,6 +66,13 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
       });
     case 'refund_requested':
     case 'refunded':
+    case 'pix_requested':
+    case 'pix_paid':
+    case 'dispute_opened':
+    case 'dispute_returned':
+    case 'deposit_refused':
+    case 'outside_refund_found':
+    case 'unmatched_payment_found':
       return t(`casework.events.${event.type}`, {
         amount: formatMoneyMinor(Number(params.amountMinor), locale),
       });
@@ -75,6 +94,11 @@ function eventActor(event: CaseEvent, supportCase: CaseDetail, t: Translate): st
     return t('casework.events.transferredTo', { username: params.username });
   }
   if (staffUid) return supportCase.staffNames[staffUid] ?? t('casework.who.deleted');
+  if (event.type === 'pix_key_received') {
+    return deskPersonName(supportCase.purchase?.buyer ?? null, t);
+  }
+  if (event.type === 'opened' && OPENED_BY_SYSTEM.has(supportCase.topic))
+    return t('casework.who.system');
   if (BY_REQUESTER.has(event.type)) return deskPersonName(supportCase.requester, t);
   if (BY_RECEIVER.has(event.type)) return deskPersonName(supportCase.receiver, t);
   return t('casework.who.system');
@@ -89,11 +113,10 @@ export function caseHistory(
 ): HistoryLine[] {
   const separator = t('common.listSeparator');
   return supportCase.events.map((event) => {
-    const group = REASON_GROUP[event.type];
-    const reason =
-      group && event.params.reason
-        ? t(`casework.${group}.${event.params.reason}`, { defaultValue: '' })
-        : '';
+    const group =
+      event.type === 'resolved' ? OUTCOME_REASONS[supportCase.topic] : REASON_GROUP[event.type];
+    const code = event.params.reason ?? event.params.cause;
+    const reason = group && code ? t(`casework.${group}.${code}`, { defaultValue: '' }) : '';
     return {
       id: event.id,
       title: eventTitle(event, supportCase, t, locale),
