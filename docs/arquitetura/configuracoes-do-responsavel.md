@@ -48,43 +48,54 @@ O segredo deste é outro.
 
 ## 4. Google Cloud: guardar os segredos e ligar ao servidor
 
-Abra o **Cloud Shell** com a conta dona do projeto e cole um bloco de cada vez. Quando ele parar, cole a chave pedida e toque em Enter: nada aparece na tela, e é assim mesmo.
+Abra o **Cloud Shell** com a conta dona do projeto e cole um bloco de cada vez, na mesma janela.
+
+**4.1. Preparar.** Mostra só o nome do segredo do Stripe que já está ligado ao servidor, nunca o valor. Se aparecer `texto` ou nada, pare e avise o agente.
 
 ```bash
 gcloud config set project gen-lang-client-0788355965
 guardar() { read -rs V; echo; gcloud secrets describe "$1" >/dev/null 2>&1 || gcloud secrets create "$1" --replication-policy=automatic; printf %s "$V" | gcloud secrets versions add "$1" --data-file=-; unset V; }
+NOME=$(gcloud run services describe use-guide --region=us-east1 --format=json | jq -r '.spec.template.spec.containers[0].env[] | select(.name=="STRIPE_WEBHOOK_SECRET") | .valueFrom.secretKeyRef.name // "texto"')
+echo "Segredo atual: $NOME"
 ```
+
+**4.2. Guardar as três chaves.** Depois de cada linha, cole a chave pedida e toque em Enter. Nada aparece na tela, e é assim mesmo.
 
 ```bash
-guardar RESEND_API_KEY                  # cole a chave do Resend (item 1)
+guardar RESEND_API_KEY
 ```
+
+A chave do Resend (item 1).
 
 ```bash
-guardar STRIPE_WEBHOOK_SECRET           # cole o segredo do item 2
+guardar "$NOME"
 ```
+
+O segredo do item 2.
 
 ```bash
-guardar STRIPE_CONNECT_WEBHOOK_SECRET   # cole o segredo do item 3
+guardar STRIPE_CONNECT_WEBHOOK_SECRET
 ```
 
-O quarto segredo é sorteado na hora e ninguém precisa vê-lo. Rode uma vez só:
+O segredo do item 3.
+
+**4.3. Sortear o segredo do código de entrada.** Uma vez só. Ninguém precisa vê-lo.
 
 ```bash
 gcloud secrets create SIGN_IN_CODE_SECRET --replication-policy=automatic
 openssl rand -base64 48 | tr -d '\n' | gcloud secrets versions add SIGN_IN_CODE_SECRET --data-file=-
 ```
 
-Por fim, dê acesso ao servidor e ligue os quatro:
+**4.4. Dar acesso e ligar ao servidor.**
 
 ```bash
 SA=$(gcloud run services describe use-guide --region=us-east1 --format='value(spec.template.spec.serviceAccountName)')
-for N in RESEND_API_KEY STRIPE_WEBHOOK_SECRET STRIPE_CONNECT_WEBHOOK_SECRET SIGN_IN_CODE_SECRET; do
-  gcloud secrets add-iam-policy-binding "$N" --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null
-done
-gcloud run services update use-guide --region=us-east1 --update-secrets=RESEND_API_KEY=RESEND_API_KEY:latest,STRIPE_WEBHOOK_SECRET=STRIPE_WEBHOOK_SECRET:latest,STRIPE_CONNECT_WEBHOOK_SECRET=STRIPE_CONNECT_WEBHOOK_SECRET:latest,SIGN_IN_CODE_SECRET=SIGN_IN_CODE_SECRET:latest
+SA=${SA:-377157973786-compute@developer.gserviceaccount.com}
+for N in RESEND_API_KEY "$NOME" STRIPE_CONNECT_WEBHOOK_SECRET SIGN_IN_CODE_SECRET; do gcloud secrets add-iam-policy-binding "$N" --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null && echo "acesso: $N"; done
+gcloud run services update use-guide --region=us-east1 --update-secrets="RESEND_API_KEY=RESEND_API_KEY:latest,STRIPE_WEBHOOK_SECRET=$NOME:latest,STRIPE_CONNECT_WEBHOOK_SECRET=STRIPE_CONNECT_WEBHOOK_SECRET:latest,SIGN_IN_CODE_SECRET=SIGN_IN_CODE_SECRET:latest"
 ```
 
-Conferir: `curl -s https://useguide.com.br/api/health` responde `ok`. O último comando pode ser mandado no chat; os blocos de guardar, não.
+**4.5. Conferir.** `curl -s https://useguide.com.br/api/health` responde `ok`. O resultado de 4.1, 4.4 e 4.5 pode ir para o chat.
 
 ## 5. Dados do Use Guide
 
