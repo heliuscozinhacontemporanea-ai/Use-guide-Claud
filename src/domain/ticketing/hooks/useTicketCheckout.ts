@@ -89,6 +89,11 @@ export function useTicketCheckout({
     if (selection.totalQuantity > 0) setStep('details');
   }, [restoring, ticketTypes, selection.totalQuantity]);
 
+  // O gratuito sai pronto na própria página: a compra termina quando a pessoa sai dela.
+  const { finish } = login;
+  const ready = order?.status === 'paid';
+  useEffect(() => (ready ? finish : undefined), [ready, finish]);
+
   const items = selectedItems.map(({ ticketType, quantity }) => ({
     ticketTypeId: ticketType.id,
     quantity,
@@ -181,6 +186,7 @@ export function useTicketCheckout({
   };
 
   const reset = () => {
+    login.finish();
     attempt.renew();
     setStep('choose');
     setOrder(null);

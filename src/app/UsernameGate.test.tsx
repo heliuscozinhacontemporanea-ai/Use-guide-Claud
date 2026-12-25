@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({
@@ -40,6 +40,15 @@ describe('@ obrigatório (D21)', () => {
     rerender(<UsernameGate />);
     expect(waiting()).toBe(false);
     auth.value = before;
+  });
+
+  it('no meio de uma compra espera: só abre quando ela termina (D57)', () => {
+    act(() => useUIStore.getState().setUsernameWaits(true));
+    render(<UsernameGate />);
+    expect(screen.queryByText('escolha-do-arroba')).toBeNull();
+    expect(useUIStore.getState().accountStepOpen).toBe(false);
+    act(() => useUIStore.getState().setUsernameWaits(false));
+    expect(screen.getByText('escolha-do-arroba')).toBeTruthy();
   });
 
   it('não pede para quem já tem @, sem login ou antes do nome ser salvo', () => {

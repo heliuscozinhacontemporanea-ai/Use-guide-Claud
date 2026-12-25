@@ -59,13 +59,16 @@ export function useBookingPay(
       setPaying(false);
       attempt.renew();
     },
-    /** Compra encerrada: fecha a página, espera ela sair do histórico e limpa a escolha. */
-    restart: (clearChoice: () => void) => {
+    /**
+     * Compra encerrada: fecha a página, espera ela e os passos saírem do histórico e limpa a escolha;
+     * só então segue para onde a pessoa pediu (`next`).
+     */
+    restart: (clearChoice: () => Promise<void>, next: () => void) => {
       setPaying(false);
       attempt.renew();
       afterSheetsClose(() => {
         promo.remove();
-        clearChoice();
+        void clearChoice().then(next);
       });
     },
   };

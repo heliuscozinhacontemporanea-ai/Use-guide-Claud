@@ -127,13 +127,19 @@ export function BookingFlow({
     requestAnimationFrame(() => rootRef.current?.scrollIntoView?.({ block: 'start' }));
   };
 
-  const restart = () =>
-    pay.restart(() => {
-      leave();
-      setSlot(null);
-      setQuantities({});
-      setNames([]);
-    });
+  const restart = (leaveTo?: () => void) =>
+    pay.restart(
+      () => {
+        setSlot(null);
+        setQuantities({});
+        setNames([]);
+        return leave();
+      },
+      () => {
+        leaveTo?.();
+        login.finish();
+      }
+    );
 
   const payDialog = (
     <BookingCheckoutDialog

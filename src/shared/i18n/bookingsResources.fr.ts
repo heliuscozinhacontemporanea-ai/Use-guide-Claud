@@ -279,6 +279,8 @@ export const bookingsFr: BookingsTranslation = {
     CANCELLATION_NOT_ALLOWED: 'Cette réservation ne peut pas être annulée.',
     TERMS_NOT_ACCEPTED: 'Acceptez les conditions pour continuer.',
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'Ce partenaire ne peut pas encore recevoir de paiements en ligne.',
+    SELLER_ACCOUNT_BLOCKED:
+      'Les ventes de cet établissement sont suspendues. Vous n’avez pas été débité.',
     CHECK_IN_NOT_APPLICABLE: 'Cette réservation n’utilise pas ce type d’enregistrement.',
     CHECK_IN_WINDOW_CLOSED: 'L’enregistrement de ce créneau n’est pas ouvert maintenant.',
     INVALID_CHECK_IN_CODE: 'Code incorrect. Vérifiez avec l’acheteur.',

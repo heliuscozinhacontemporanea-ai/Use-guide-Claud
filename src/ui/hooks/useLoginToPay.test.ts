@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useUIStore } from '../../shared/stores/useUIStore';
 import { keepChoice } from '../../shared/utils/keptChoice';
-import { useLoginToPay } from './useLoginToPay';
+import { finishPurchase, useLoginToPay } from './useLoginToPay';
 
 const CHOICE = { kind: 'booking' as const, title: 'Passeio', details: '' };
 
@@ -27,6 +27,7 @@ describe('useLoginToPay', () => {
     resume.mockReset();
     sessionStorage.clear();
     useUIStore.getState().closeLoginModal();
+    useUIStore.getState().setUsernameWaits(false);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -42,7 +43,7 @@ describe('useLoginToPay', () => {
     expect(sessionStorage).toHaveLength(0);
   });
 
-  it('conta nova: espera o @ e a confirmação do e-mail antes de seguir', () => {
+  it('conta nova: espera a confirmação do e-mail antes de seguir', () => {
     const hook = mount();
     ask(hook);
     hook.rerender({ isAuthenticated: true });
@@ -53,6 +54,27 @@ describe('useLoginToPay', () => {
     act(() => useUIStore.getState().setAccountStepOpen(false));
     act(() => vi.advanceTimersByTime(2_000));
     expect(resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('o @ espera a compra terminar, e desistir dela não o pede na hora (D57)', () => {
+    const waits = () => useUIStore.getState().usernameWaits;
+    const hook = mount();
+    expect(waits()).toBe(false);
+    ask(hook);
+    expect(waits()).toBe(true);
+    hook.unmount();
+    act(() => vi.advanceTimersByTime(5_000));
+    expect(waits()).toBe(true);
+    act(() => finishPurchase());
+    expect(waits()).toBe(true);
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(waits()).toBe(false);
+  });
+
+  it('escolha guardada de antes de recarregar: o @ também espera (D57)', () => {
+    keepChoice('oferta-1', { people: 3 });
+    mount();
+    expect(useUIStore.getState().usernameWaits).toBe(true);
   });
 
   it('desistiu de entrar: não segue, nem quando entrar depois pelo menu', () => {

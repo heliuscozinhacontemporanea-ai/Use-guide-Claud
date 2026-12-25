@@ -65,11 +65,12 @@ export class PaymentAccountService {
         422
       );
     }
-    // Dívida vencida bloqueia novas vendas de todos os estabelecimentos do CNPJ (D16, 6A).
+    // Dívida vencida bloqueia novas vendas de todos os estabelecimentos do CNPJ (D16, 6A). Quem compra também
+    // recebe esta resposta: ela não diz o motivo, que é assunto do parceiro.
     if (await this.debts.hasOverdueDebt(accountKey)) {
       throw new PaymentDomainError(
         'SELLER_ACCOUNT_BLOCKED',
-        'Vendas pausadas: este CNPJ tem uma dívida vencida com a plataforma.',
+        'As vendas deste estabelecimento estão pausadas. Nada foi cobrado.',
         422
       );
     }

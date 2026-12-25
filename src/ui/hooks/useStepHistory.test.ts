@@ -23,7 +23,7 @@ describe('useStepHistory (P19)', () => {
     const { result } = renderHook(() => useStepHistory<Step>('reserva', 'select'));
     act(() => result.current.go('details'));
     act(() => result.current.go('checkout'));
-    act(() => result.current.leave());
+    act(() => void result.current.leave());
     expect(result.current.step).toBe('select');
     await waitFor(() => expect(pagesInHistory()).toEqual([]));
   });

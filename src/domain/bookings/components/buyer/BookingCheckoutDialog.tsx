@@ -8,7 +8,6 @@ import { MessageCard } from '../../../../ui/components/MessageCard';
 import type { PurchaseOutcomeActions } from '../../../../ui/components/purchases/PurchaseOutcomeCard';
 import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import { PurchasePaymentLoading } from '../../../../ui/components/purchases/PurchasePaymentLoading';
-import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { useBookingCheckout } from '../../hooks/useBookingCheckout';
 import type { CreateBookingPayload } from '../../types/bookings';
 import { BookingPaymentOutcome } from './BookingPaymentOutcome';
@@ -27,8 +26,8 @@ interface BookingCheckoutDialogProps {
   renderPaymentElement: RenderPaymentElement;
   /** Voltar para a escolha; a vaga continua guardada. */
   onClose: () => void;
-  /** Compra encerrada: a próxima começa do zero. */
-  onRestart: () => void;
+  /** Compra encerrada: a próxima começa do zero, e a pessoa segue para `leaveTo`, se pediu. */
+  onRestart: (leaveTo?: () => void) => void;
   /** O tempo de pagar acabou: volta aos dados com a mesma escolha (D56). */
   onChooseAgain: () => void;
   /** O cupom deixou de valer ao reservar: o motivo volta para o campo dele. */
@@ -102,10 +101,11 @@ export function BookingCheckoutDialog({
 }: BookingCheckoutDialogProps) {
   // Pago ou encerrado: sair daqui recomeça a reserva. Vencido: volta à escolha, que continua feita.
   const finished = useRef<PaymentOutcome | null>(null);
-  const restart = () => {
+  const leaveTo = (go?: () => void) => {
     finished.current = null;
-    onRestart();
+    onRestart(go);
   };
+  const restart = () => leaveTo();
   const chooseAgain = () => {
     finished.current = null;
     onChooseAgain();
@@ -114,10 +114,6 @@ export function BookingCheckoutDialog({
     if (finished.current === null) onClose();
     else if (finished.current === 'expired') chooseAgain();
     else restart();
-  };
-  const leaveTo = (go: () => void) => {
-    restart();
-    afterSheetsClose(go);
   };
   return (
     <PurchasePaymentDialog open={open} onClose={close}>

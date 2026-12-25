@@ -263,12 +263,18 @@ export function FleetBookingFlow({
         attempt={pay.attempt}
         renderPaymentElement={renderPaymentElement}
         onClose={pay.close}
-        onRestart={() =>
-          pay.restart(() => {
-            leave();
-            setSelection({ mode: firstMode });
-            void day.reload();
-          })
+        onRestart={(leaveTo) =>
+          pay.restart(
+            () => {
+              setSelection({ mode: firstMode });
+              void day.reload();
+              return leave();
+            },
+            () => {
+              leaveTo?.();
+              login.finish();
+            }
+          )
         }
         onChooseAgain={pay.again}
         onPromoRefused={pay.onPromoRefused}

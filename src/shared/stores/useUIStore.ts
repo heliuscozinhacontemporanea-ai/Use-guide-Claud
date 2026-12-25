@@ -26,6 +26,8 @@ export interface UIState {
   loginChoice: LoginChoice | null;
   /** A conta nova ainda deve um passo (escolher o @, confirmar o e-mail), que abre folha própria. */
   accountStepOpen: boolean;
+  /** Entrou para pagar: a escolha do @ espera a compra terminar. Recarregar o app desfaz a espera. */
+  usernameWaits: boolean;
   confirmDialog: ConfirmDialogData | null;
   openLoginModal: () => void;
   /** Entrar na hora de pagar, com a escolha à vista. */
@@ -38,6 +40,7 @@ export interface UIState {
   openPasswordRecovery: () => void;
   closeLoginModal: () => void;
   setAccountStepOpen: (open: boolean) => void;
+  setUsernameWaits: (waits: boolean) => void;
   showToast: (message: string, type?: ToastType) => void;
   confirmAction: (
     message: string,
@@ -59,6 +62,7 @@ export const useUIStore = create<UIState>((set) => ({
   loginNote: null,
   loginChoice: null,
   accountStepOpen: false,
+  usernameWaits: false,
   confirmDialog: null,
 
   openLoginModal: () => set(loginAt('entry')),
@@ -68,6 +72,7 @@ export const useUIStore = create<UIState>((set) => ({
   openPasswordRecovery: () => set(loginAt('forgot')),
   closeLoginModal: () => set({ isLoginModalOpen: false }),
   setAccountStepOpen: (accountStepOpen) => set({ accountStepOpen }),
+  setUsernameWaits: (usernameWaits) => set({ usernameWaits }),
 
   showToast: (message: string, type: ToastType = 'info') => {
     switch (type) {

@@ -302,6 +302,24 @@ describe('Casos e Busca pela API do console (D54)', () => {
     expect(claimed.body.data).toMatchObject({ mine: true, canClaim: false });
   });
 
+  it('o Analista financeiro responde na conversa do caso que assumiu (D57)', async () => {
+    const id = await openCase();
+    const moved = await call('support', 'POST', `/cases/${id}/forward`, {
+      to: 'finance',
+      reason: 'money',
+    });
+    expect(moved.status).toBe(200);
+    const reply = { text: 'O reembolso cai em até 5 dias úteis.', after: 'wait' };
+    expect((await call('analyst', 'POST', `/cases/${id}/replies`, reply)).status).toBe(409);
+    expect((await call('analyst', 'POST', `/cases/${id}/claim`)).status).toBe(200);
+    expect(await call('analyst', 'POST', `/cases/${id}/replies`, reply)).toMatchObject({
+      status: 200,
+      body: {
+        data: { messages: expect.arrayContaining([expect.objectContaining({ text: reply.text })]) },
+      },
+    });
+  });
+
   it('a ficha pede atendimento ou motivo, e a leitura fica na Auditoria sem PII', async () => {
     expect(await call('support', 'POST', '/record-openings', PURCHASE)).toMatchObject({
       status: 403,
