@@ -1,6 +1,6 @@
 # Compra e pagamento
 
-Como fica com o PR seguinte ao #57 (D56). Até ele ser publicado, valem as regras da D52.
+Como fica com o PR #58 (D56). Até ele ser publicado, valem as regras da D52.
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # Dia do passeio, aluguel ou translado
 
-Como é hoje (D20). A parada por contestação entra no PR seguinte ao #57 (D56).
+Como é hoje (D20). A parada por contestação entra no PR #58 (D56).
 
 ```mermaid
 flowchart TD

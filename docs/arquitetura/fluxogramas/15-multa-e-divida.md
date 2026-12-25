@@ -1,6 +1,6 @@
 # Multa e dívida do parceiro
 
-Como é hoje (D14 e D16). A multa em venda contestada entra no PR seguinte ao #57 (B145, D56).
+Como é hoje (D14 e D16). A multa em venda contestada entra no PR #58 (B145, D56).
 
 ```mermaid
 flowchart TD

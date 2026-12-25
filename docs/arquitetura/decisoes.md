@@ -1133,14 +1133,14 @@ Propostas: `propostas/codigo-da-compra.md` e `propostas/casos-do-atendimento.md`
 
 ## D55 — Testes do Stripe: decisões (aprovada em 2026-12-24)
 
-1. **Prints e textos do PR #57:** aprovados. A publicação ainda depende de "aprovado, pode publicar".
+1. **Prints e textos do PR #57:** aprovados. Publicado em 2026-12-25 com "aprovado, pode publicar" (merge 1cb4252).
 2. **Voo no translado (B132):** adiado. O app teria de saber quais ofertas saem de aeroporto, e o responsável não vê retorno que pague o custo agora. A regra de 60 min da D20 fica sem uso até lá, e todo translado segue com 30 min.
 3. **Reembolso recusado pelo banco (B135):** em aberto. A explicação e a proposta estão em `propostas/pagamentos-do-inicio-ao-fim.md` (item 1.4).
 4. **Contestação ganha (B136):** aprovado. A compra volta a valer se o serviço ainda não aconteceu.
 5. **Vaga solta na hora (B137):** aprovado. Quem volta do pagamento e muda a escolha libera a primeira vaga.
 6. **DESIGN.md P16:** retirado o aviso do B105, já resolvido.
 
-B136 e B137 entram num PR separado, depois da publicação do #57.
+B136 e B137 entram no PR #58.
 
 ## D56 — Pagamentos do início ao fim (aprovada em 2026-12-24)
 
@@ -1152,6 +1152,20 @@ Proposta: `propostas/pagamentos-do-inicio-ao-fim.md`. Telas para aprovar: `propo
 4. **Reembolso recusado pelo banco:** pago por Pix à chave que o comprador informar, com duas pessoas aprovando (B135). Textos do AGENTS.md §7.6, §7.11 e §8.7 autorizados em 2026-12-24.
 5. **Contestação de Pix:** mesma regra do cartão. Com check-in, o Use Guide paga; sem check-in, o valor sai do repasse ou vira dívida do parceiro. Texto do AGENTS.md §8.7 autorizado em 2026-12-24.
 6. **Dados da empresa no app:** aprovado mostrar. **Em aberto:** razão social, CNPJ e endereço, que o responsável ainda vai informar (B143).
-7. **Prazo do repasse:** textos corrigidos nos 3 idiomas (B141), no PR seguinte ao #57.
+7. **Prazo do repasse:** textos corrigidos nos 3 idiomas (B141), no PR #58.
 8. **Telas e regras:** as 30 telas e as 8 regras de `propostas/telas-de-pagamento/` aprovadas em 2026-12-24, com os textos novos e os termos.
 9. **Multa em venda contestada (B145):** quando o parceiro cancela a data de uma venda contestada e o banco depois decide a favor do Use Guide, a multa de 20% é cobrada.
+
+## D57 — Taxas novas, @ depois da compra e dados públicos (2026-12-25)
+
+1. **Razão social, CNPJ e endereço:** o responsável responde depois de confirmar com o contador (B143).
+2. **Analista financeiro responde ao comprador e ao parceiro** nos casos do Financeiro: aprovado. Pronto no PR #58 (`case.reply`).
+3. **O @ só depois da compra**, para quem entrou para pagar, ou na próxima vez que abrir o app: aprovado. Pronto no PR #58.
+4. **CNPJ de quem vende aparece inteiro:** aprovado. O texto do AGENTS.md §7.6 espera autorização (`propostas/taxas-e-detalhes.md`, seção 8).
+5. **Compras por etapa no Financeiro do console:** aprovado fazer. **Em aberto:** a tela, que espera aprovação.
+6. **Dinheiro devolvido pelo painel do Stripe depois do serviço (B148):** em aberto, explicação pedida.
+7. **Aviso de valor que não era da compra (B149):** em aberto, explicação pedida.
+8. **Taxas novas, taxa de transação do comprador, absorção pelo parceiro, descrição do lote e parcelamento:** critérios dados pelo responsável. **Em aberto:** a proposta completa, `propostas/taxas-e-detalhes.md`. Até a aprovação e a publicação, valem as taxas da D14.
+9. **Lembrete das configurações manuais:** o agente repete os itens abertos de `configuracoes-do-responsavel.md` em cada mensagem até o responsável dizer que cada um está feito.
+
+**Corrigido junto, no PR #58:** depois de pagar uma reserva, "Ver minhas reservas" voltava para a lista de passeios em vez de abrir as reservas (defeito criado dentro do próprio PR, nunca publicado). E o comprador de um parceiro bloqueado por dívida passa a ver "As vendas deste estabelecimento estão pausadas. Nada foi cobrado.", sem o motivo.

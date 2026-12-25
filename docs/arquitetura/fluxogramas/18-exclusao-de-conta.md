@@ -1,6 +1,6 @@
 # Exclusão de conta
 
-Como fica com o PR seguinte ao #57 (LGPD, D56).
+Como fica com o PR #58 (LGPD, D56).
 
 ```mermaid
 flowchart TD

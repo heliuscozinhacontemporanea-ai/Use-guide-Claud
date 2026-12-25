@@ -1,6 +1,6 @@
 # Dia do evento, na portaria
 
-Como é hoje (D20 e D21). A parada por contestação entra no PR seguinte ao #57 (D56). Vale também para a entrada de atração, com a janela dela.
+Como é hoje (D20 e D21). A parada por contestação entra no PR #58 (D56). Vale também para a entrada de atração, com a janela dela.
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # Comprador, da busca ao pós-venda
 
-Como fica com o PR seguinte ao #57 (D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
+Como fica com o PR #58 (D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
 
 ```mermaid
 flowchart TD
@@ -9,7 +9,7 @@ flowchart TD
   B2 --> C[Escolhe data, horário e quantidade]:::comprador
   C --> D{Já entrou na conta?}:::sistema
   D -- sim --> E
-  D -- não --> D2[Entra só agora, com Google<br/>ou código por e-mail,<br/>e a escolha continua lá · 2.1]:::comprador
+  D -- não --> D2[Entra só agora, com Google<br/>ou código por e-mail,<br/>a escolha continua lá, e o @<br/>fica para depois da compra · 2.1]:::comprador
   D2 --> E[Servidor confere o preço<br/>e segura a vaga]:::sistema
   E --> F[Uma tela só: resumo, total,<br/>até quando cancela grátis<br/>e quem vende · 1.2]:::comprador
   F --> G{Como quer pagar?}:::comprador

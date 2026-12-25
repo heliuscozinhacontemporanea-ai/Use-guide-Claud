@@ -1,6 +1,6 @@
 # Entrar com código por e-mail
 
-Como fica com o PR seguinte ao #57 (D56). O botão com Google e a senha continuam.
+Como fica com o PR #58 (D56). O botão com Google e a senha continuam.
 
 ```mermaid
 flowchart TD
@@ -16,8 +16,10 @@ flowchart TD
   G -- não --> H[Cria a conta com o e-mail confirmado]:::sistema
   G -- sim, e o e-mail nunca<br/>foi confirmado --> I[Confirma o e-mail, troca a senha antiga<br/>e encerra as outras sessões]:::sistema
   G -- sim --> J
-  H --> K[Escolhe nome e @]:::comprador
-  I & K --> J([Entra e continua de onde estava]):::fim
+  H --> K{Entrou para pagar?}:::sistema
+  K -- não --> L[Escolhe nome e @]:::comprador
+  K -- sim --> M[Paga primeiro. O @ só é pedido<br/>quando a compra termina<br/>ou na próxima vez que abrir o app]:::comprador
+  I & L & M --> J([Entra e continua de onde estava]):::fim
   classDef comprador fill:#dcfce7,stroke:#15803d,color:#14532d
   classDef parceiro fill:#e0e7ff,stroke:#4338ca,color:#312e81
   classDef equipe fill:#fef3c7,stroke:#b45309,color:#78350f

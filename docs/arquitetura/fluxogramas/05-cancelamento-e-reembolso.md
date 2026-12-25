@@ -1,6 +1,6 @@
 # Cancelamento e reembolso
 
-Como é hoje (D14, D16 e D18). O caminho da devolução recusada pelo banco e os e-mails entram no PR seguinte ao #57 (D56).
+Como é hoje (D14, D16 e D18). O caminho da devolução recusada pelo banco e os e-mails entram no PR #58 (D56).
 
 ```mermaid
 flowchart TD

@@ -38,6 +38,7 @@ flowchart TD
 ```
 
 * Alçadas: Atendimento 1 até R$ 500; Atendimento 2 até R$ 2.000; Líder até R$ 5.000; acima disso, Aprovador financeiro.
+* Quem responde ao comprador ou ao parceiro: Atendimento 1 e 2, Líder e, nos casos do Financeiro, o Analista financeiro (D57, no PR #58).
 * A primeira resposta sai em até 24 h. O prazo nunca para por causa de uma passagem. Tudo fica na Auditoria.
 * Casos e soluções: [`propostas/casos-do-atendimento.md`](../propostas/casos-do-atendimento.md).
 

@@ -1,6 +1,6 @@
 # Parceiro, do cadastro ao dinheiro na conta
 
-Como fica com o PR seguinte ao #57 (D12, D14, D15, D16, D20, D34 e D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
+Como fica com o PR #58 (D12, D14, D15, D16, D20, D34 e D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
 
 ```mermaid
 flowchart TD

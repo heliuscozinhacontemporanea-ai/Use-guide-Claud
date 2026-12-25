@@ -1,6 +1,6 @@
 # Reclamação e repasse ao parceiro
 
-Como é hoje (D14 e D16). As datas por venda e o depósito recusado entram no PR seguinte ao #57 (D56). A decisão ainda é feita no painel de administração do app e passa para o console.
+Como é hoje (D14 e D16). As datas por venda e o depósito recusado entram no PR #58 (D56). A decisão ainda é feita no painel de administração do app e passa para o console.
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # Console: problema de pagamento, do sinal à solução
 
-Como fica com o PR seguinte ao #57 (D56).
+Como fica com o PR #58 (D56).
 
 ```mermaid
 flowchart TD
