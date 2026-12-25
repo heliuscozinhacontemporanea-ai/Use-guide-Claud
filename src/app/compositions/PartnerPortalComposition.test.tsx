@@ -15,6 +15,7 @@ vi.mock('../../domain/partners', () => ({
   PartnerPanel: () => <div>partner-panel</div>,
   PartnerPanelFrame: () => <div>partner-panel-frame</div>,
   getPartnerProfileUseCase: vi.fn(),
+  localizePlanNames: (plans: unknown[]) => plans,
   openPartnerPanelUseCase: vi.fn(),
 }));
 vi.mock('../../domain/admin', () => ({

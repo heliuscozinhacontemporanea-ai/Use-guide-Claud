@@ -6,7 +6,7 @@ export function ListingPlanStatus({ view }: { view: ListingPlanView }) {
   const { t, i18n } = useTranslation();
 
   if (!view.planActive || !view.planType) {
-    return <p className="text-sm text-white/80">{t('listingPlan.status.none')}</p>;
+    return <p className="text-body text-ink-muted">{t('listingPlan.status.none')}</p>;
   }
 
   const sealMessage = view.sealSuspended
@@ -16,8 +16,8 @@ export function ListingPlanStatus({ view }: { view: ListingPlanView }) {
       : t('listingPlan.status.sealPendingVerification');
 
   return (
-    <div className="space-y-1.5 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-      <p className="text-sm font-semibold text-white">
+    <div className="space-y-1.5 p-[16px] rounded-card bg-surface border border-line break-words hyphens-auto">
+      <p className="text-body font-semibold text-ink">
         {view.planType === 'admin'
           ? t('listingPlan.status.adminGranted')
           : t('listingPlan.status.activeUntil', {
@@ -28,8 +28,8 @@ export function ListingPlanStatus({ view }: { view: ListingPlanView }) {
       <p
         className={
           view.sealSuspended || !view.seal.isVerified
-            ? 'text-xs text-warn'
-            : 'text-xs text-white/70'
+            ? 'text-meta text-warn'
+            : 'text-meta text-ink-muted'
         }
       >
         {sealMessage}

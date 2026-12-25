@@ -2,6 +2,7 @@ import type { TicketErrorsTranslation } from './ticketErrorsResources';
 
 export const ticketErrorsEn: TicketErrorsTranslation = {
   SERVICE_UNAVAILABLE: 'The service is unavailable right now. Try again in a few minutes.',
+  PAYMENT_DISPUTED: 'This purchase was disputed with the bank. The refund depends on its decision.',
   TERMS_NOT_ACCEPTED: 'Accept the terms to continue.',
   EVENT_DATE_NOT_ON_SALE: 'This date is not on sale. Choose another one.',
   SALES_NOT_STARTED: 'Sales for this date haven’t started yet.',

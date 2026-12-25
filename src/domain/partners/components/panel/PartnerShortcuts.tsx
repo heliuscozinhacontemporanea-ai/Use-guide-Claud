@@ -1,11 +1,16 @@
 import { CalendarDays, Home, LayoutGrid, type LucideIcon, Menu, Wallet } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
+import { scrollLeftToShow } from '../../../../ui/components/FilterPills';
 import { Skeleton } from '../../../../ui/components/Skeleton';
 import { PARTNER_PANEL_TABS, type PartnerPanelTab } from './partnerPanelTabs';
 
-// Tamanho fixo, o de cinco lado a lado (2rem = 4 espaços de 0,5rem); com menos, centraliza.
-const TAB_BOX = 'w-[calc((100%-2rem)/5)] min-w-0 shrink-0 aspect-square min-h-11 rounded-control';
+// Cinco lado a lado (2rem = 4 espaços de 0,5rem); com menos, centraliza. Com a letra grande, cada atalho
+// fica da largura da maior palavra e a fileira rola de lado, em vez de cortar o nome (P17, V14).
+const TAB_BOX =
+  'basis-[calc((100%-2rem)/5)] min-w-min shrink-0 aspect-square min-h-11 rounded-control';
+const ROW = 'flex justify-center-safe gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-0.5';
 
 const ICONS: Record<PartnerPanelTab, LucideIcon> = {
   home: Home,
@@ -32,11 +37,21 @@ export function PartnerShortcuts({
   catalogLabel?: string;
 }) {
   const { t } = useTranslation();
+  const rowRef = useRef<HTMLElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a rolagem acompanha a troca de aba.
+  useEffect(() => {
+    const row = rowRef.current;
+    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && current) row.scrollLeft = scrollLeftToShow(row, current);
+  }, [value]);
+
   return (
     <nav
+      ref={rowRef}
       aria-label={t('partnerPanel.shortcuts')}
       data-tour="shortcuts"
-      className="flex justify-center gap-2"
+      className={cn('relative', ROW)}
     >
       {tabs.map((tab) => {
         const Icon = ICONS[tab];
@@ -56,7 +71,7 @@ export function PartnerShortcuts({
             <Icon size={22} aria-hidden="true" />
             <span
               className={cn(
-                'max-w-full px-0.5 text-caption font-semibold tracking-tight leading-tight text-center break-words',
+                'px-0.5 text-caption font-semibold tracking-tight leading-tight text-center',
                 active ? 'text-app' : 'text-ink-muted'
               )}
             >
@@ -74,7 +89,7 @@ export function PartnerShortcuts({
 /** Linha de abas enquanto o painel ainda não sabe quais são (aparelho novo, D40): cheia, com cinco. */
 export function PanelTabsSkeleton() {
   return (
-    <div aria-hidden="true" className="flex justify-center gap-2">
+    <div aria-hidden="true" className={ROW}>
       {[0, 1, 2, 3, 4].map((slot) => (
         <Skeleton key={slot} className={TAB_BOX} />
       ))}

@@ -45,7 +45,8 @@ export const bookingsEn: BookingsTranslation = {
     quantityLegend: 'Participants',
     increase: 'Add {{label}}',
     decrease: 'Remove {{label}}',
-    maxParticipants: 'Up to {{count}} participants per booking.',
+    maxParticipants_one: 'Up to {{count}} participant per booking.',
+    maxParticipants_other: 'Up to {{count}} participants per booking.',
     totalLabel: 'Total',
     participantsLegend: 'Participant names',
     participantName: 'Participant {{index}}',
@@ -290,6 +291,9 @@ export const bookingsEn: BookingsTranslation = {
     CONTACT_IN_TEXT:
       'Remove phone numbers, emails, links, @ handles and Pix keys from the text. You talk to customers after the purchase, through the order.',
     INTERNAL_ERROR: 'Could not finish right now. Try again shortly.',
+    SERVICE_UNAVAILABLE: 'Payment is unavailable right now. Try again in a few minutes.',
+    PAYMENT_DISPUTED:
+      'This purchase was disputed with the bank. The refund depends on its decision.',
     PROMO_INVALID: 'Invalid promo code for this offer.',
     PROMO_NOT_STARTED: 'This promo code is not valid yet.',
     PROMO_EXPIRED: 'This promo code has ended.',

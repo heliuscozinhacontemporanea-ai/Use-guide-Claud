@@ -12,6 +12,8 @@ export interface StaffIdentityPort {
    * Só o script operacional chama; nunca uma rota da API.
    */
   ensureOwnerAccount(input: { workEmail: string; displayName: string }): Promise<string>;
+  /** Tira a claim `admin`; as outras claims e a conta ficam. Só o script operacional chama. */
+  removeOwnerClaim(uid: string): Promise<void>;
 }
 
 export class StaffAccountExistsError extends Error {

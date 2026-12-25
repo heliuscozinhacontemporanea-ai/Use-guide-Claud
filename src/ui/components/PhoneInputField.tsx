@@ -107,7 +107,7 @@ export const PhoneInputField = forwardRef<PhoneInputFieldRef, PhoneInputFieldPro
     return (
       <div className="w-full">
         <div className="flex flex-wrap gap-3">
-          <div className="relative w-28 shrink-0">
+          <div className="relative w-28 max-w-full shrink-0">
             <input
               type="text"
               inputMode="tel"

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { GuideItem } from '../domain/guide';
+import { openPageCount } from '../ui/hooks/pageStack';
 import { useMissingItemNotice } from './useMissingItemNotice';
 
 /**
@@ -41,9 +42,20 @@ export function useOpenListing({
     // por um toque aqui, a entrada é nossa e fechar é voltar; aberto por link, ela some no lugar.
     if (!item && itemId && tap?.id === itemId) {
       setTap(null);
-      navigate(-1);
+      // Os passos da reserva abertos no anúncio saem junto com ele.
+      navigate(-1 - openPageCount());
       return;
     }
+    const steps = item ? 0 : openPageCount();
+    if (steps > 0) {
+      window.addEventListener('popstate', () => changeItem(null), { once: true });
+      window.history.go(-steps);
+      return;
+    }
+    changeItem(item);
+  };
+
+  const changeItem = (item: GuideItem | null) => {
     setTap(item ? { id: item.id, seen: false } : null);
     setSearchParams(
       (prev) => {

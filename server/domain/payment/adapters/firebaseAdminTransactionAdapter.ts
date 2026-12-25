@@ -33,37 +33,27 @@ export class FirebaseAdminTransactionAdapter implements TransactionRepositoryPor
   async updateTransactionStatus(
     transactionId: string,
     status: string,
+    canReplace: (current: string) => boolean,
     statusDetail?: string
   ): Promise<boolean> {
-    const nowIso = new Date().toISOString();
     const docRef = adminDb.collection('transactions').doc(transactionId);
-    const docSnap = await docRef.get();
-
     const paymentTxRef = adminDb.collection('paymentTransactions').doc(transactionId);
-    const paymentTxSnap = await paymentTxRef.get();
-
-    if (paymentTxSnap.exists) {
-      await paymentTxRef.update({
+    return adminDb.runTransaction(async (tx) => {
+      const [docSnap, paymentTxSnap] = await Promise.all([tx.get(docRef), tx.get(paymentTxRef)]);
+      const current = docSnap.data()?.status ?? paymentTxSnap.data()?.status;
+      if (typeof current === 'string' && !canReplace(current)) return true;
+      const updatedAt = new Date().toISOString();
+      if (paymentTxSnap.exists) tx.update(paymentTxRef, { status, updatedAt });
+      if (!docSnap.exists) return paymentTxSnap.exists;
+      tx.update(docRef, {
         status,
-        updatedAt: nowIso,
+        updatedAt,
+        ...(statusDetail !== undefined
+          ? { 'paymentDetail.statusDetail': statusDetail || null }
+          : {}),
       });
-    }
-
-    if (!docSnap.exists) {
-      return paymentTxSnap.exists;
-    }
-
-    const updateData: Record<string, unknown> = {
-      status,
-      updatedAt: nowIso,
-    };
-
-    if (statusDetail !== undefined) {
-      updateData['paymentDetail.statusDetail'] = statusDetail || null;
-    }
-
-    await docRef.update(updateData);
-    return true;
+      return true;
+    });
   }
 
   async getTransaction(transactionId: string): Promise<TransactionRecord | null> {

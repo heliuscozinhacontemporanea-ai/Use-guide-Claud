@@ -54,4 +54,15 @@ export class FirebaseStaffIdentity implements StaffIdentityPort {
     await auth.setCustomUserClaims(user.uid, { ...(user.customClaims ?? {}), admin: true });
     return user.uid;
   }
+
+  async removeOwnerClaim(uid: string): Promise<void> {
+    const auth = staffTenantAuth();
+    const user = await auth.getUser(uid).catch((error: unknown) => {
+      ignoreMissingUser(error);
+      return null;
+    });
+    if (!user) return;
+    const { admin: _owner, ...claims } = user.customClaims ?? {};
+    await auth.setCustomUserClaims(uid, claims);
+  }
 }

@@ -11,6 +11,7 @@ import {
   type TicketOrderItem,
   type TicketOrderStatus,
 } from '../types/ticketingTypes';
+import { buildTicketOrderId } from '../utils/buildTicketOrderId';
 
 /** Leitura e status dos pedidos. Coleções só de backend; o cliente lê pela API (§6.2). */
 export class FirestoreOrderQueryStore {
@@ -27,18 +28,7 @@ export class FirestoreOrderQueryStore {
     buyerId: string,
     idempotencyKey: string
   ): Promise<TicketOrder | null> {
-    const snap = await adminDb
-      .collection('ticketOrders')
-      .where('buyerId', '==', buyerId)
-      .where('idempotencyKey', '==', idempotencyKey)
-      .limit(1)
-      .get();
-    const doc = snap.docs[0];
-    if (!doc) return null;
-    return TicketOrderPersistenceMapper.toDomain(
-      doc.id,
-      (doc.data() || {}) as Record<string, unknown>
-    );
+    return this.getOrderById(buildTicketOrderId(buyerId, idempotencyKey));
   }
 
   async listOrderItemsByOrderId(orderId: string): Promise<TicketOrderItem[]> {

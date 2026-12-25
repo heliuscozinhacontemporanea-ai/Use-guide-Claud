@@ -10,7 +10,6 @@ vi.mock('../../../domain/bookings', async () => {
     BookingDomainError,
     confirmBookingPaymentUseCase: vi.fn(),
     getBookingUseCase: vi.fn(),
-    markBookingDisputedUseCase: vi.fn().mockResolvedValue({}),
     markBookingPaymentFailedUseCase: vi.fn().mockResolvedValue(undefined),
     markBookingRefundedUseCase: vi.fn().mockResolvedValue({}),
   };
@@ -30,13 +29,11 @@ import {
   BookingDomainError,
   confirmBookingPaymentUseCase,
   getBookingUseCase,
-  markBookingDisputedUseCase,
   markBookingRefundedUseCase,
 } from '../../../domain/bookings';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
-  getPaymentReferenceUseCase,
   processProviderRefundUseCase,
   recordSalePayoutUseCase,
   updatePaymentTransactionStatusUseCase,
@@ -174,37 +171,13 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     expect(markBookingRefundedUseCase).toHaveBeenCalledTimes(1);
   });
 
-  it('disputa usa a referência gravada na transação', async () => {
-    vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
-      referenceType: 'booking',
-      referenceId: 'bk_1',
-      status: 'succeeded',
-    });
-    await expect(
-      reconcileBookingWebhookApplicationUseCase(
-        event('charge.dispute.created', { payment_intent: 'pi_1' })
-      )
-    ).resolves.toBe(true);
-    expect(markBookingDisputedUseCase).toHaveBeenCalledWith('bk_1');
-  });
-
   it('eventos que não são de reserva seguem para o fluxo de ingressos', async () => {
-    vi.mocked(getPaymentReferenceUseCase).mockResolvedValue({
-      referenceType: 'ticket_order',
-      referenceId: 'o1',
-      status: 'succeeded',
-    });
     await expect(
       reconcileBookingWebhookApplicationUseCase(
         event('payment_intent.succeeded', {
           id: 'pi_2',
           metadata: { referenceType: 'ticket_order' },
         })
-      )
-    ).resolves.toBe(false);
-    await expect(
-      reconcileBookingWebhookApplicationUseCase(
-        event('charge.dispute.created', { payment_intent: 'pi_2' })
       )
     ).resolves.toBe(false);
     await expect(

@@ -3,6 +3,8 @@ import type { TicketErrorsTranslation } from './ticketErrorsResources';
 export const ticketErrorsFr: TicketErrorsTranslation = {
   SERVICE_UNAVAILABLE:
     'Le service est indisponible pour le moment. Réessayez dans quelques minutes.',
+  PAYMENT_DISPUTED:
+    'Cet achat a été contesté auprès de la banque. Le remboursement dépend de sa décision.',
   TERMS_NOT_ACCEPTED: 'Acceptez les conditions pour continuer.',
   EVENT_DATE_NOT_ON_SALE: 'Cette date n’est pas en vente. Choisissez-en une autre.',
   SALES_NOT_STARTED: 'Les ventes pour cette date n’ont pas encore commencé.',

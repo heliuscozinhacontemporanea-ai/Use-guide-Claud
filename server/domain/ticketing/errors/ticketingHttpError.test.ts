@@ -32,7 +32,11 @@ describe('ticketingHttpError', () => {
 
   it('todo código que a pessoa vê tem texto na tela, e nenhum texto sobra', () => {
     const translated = Object.keys(ticketErrorsPtBR);
-    const needed = codes.filter((code) => !GENERIC.includes(code) && !ELSEWHERE.includes(code));
+    // A compra e o reembolso de ingresso também mostram a recusa que vem do pagamento.
+    const needed = [
+      ...codes.filter((code) => !GENERIC.includes(code) && !ELSEWHERE.includes(code)),
+      'PAYMENT_DISPUTED',
+    ];
     expect([...translated].sort()).toEqual([...needed].sort());
   });
 });

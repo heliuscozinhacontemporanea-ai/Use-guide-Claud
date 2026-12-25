@@ -45,7 +45,7 @@ export function BookingContactFields({
     <>
       {needsPickup && (
         <div className="space-y-1.5">
-          <label htmlFor={pickupId} className="text-[13px] font-semibold text-ink/80">
+          <label htmlFor={pickupId} className="text-meta font-semibold text-ink">
             {pickupLabel ?? t('serviceProof.checkout.pickupLabel')}
           </label>
           <input
@@ -58,14 +58,14 @@ export function BookingContactFields({
             aria-describedby={`${pickupId}-hint`}
             className={INPUT}
           />
-          <p id={`${pickupId}-hint`} className="text-[12px] text-ink/70">
+          <p id={`${pickupId}-hint`} className="text-meta text-ink-muted">
             {t('serviceProof.checkout.pickupHint')}
           </p>
         </div>
       )}
       {needsPhone && (
         <div className="space-y-1.5">
-          <label htmlFor={phoneId} className="text-[13px] font-semibold text-ink/80">
+          <label htmlFor={phoneId} className="text-meta font-semibold text-ink">
             {t('serviceProof.checkout.phoneLabel')}
           </label>
           <E164PhoneField
@@ -73,11 +73,11 @@ export function BookingContactFields({
             value={value.contactPhone}
             onChange={(contactPhone) => set({ contactPhone })}
           />
-          <p className="text-[12px] text-ink/70">{t('serviceProof.checkout.phoneHint')}</p>
+          <p className="text-meta text-ink-muted">{t('serviceProof.checkout.phoneHint')}</p>
         </div>
       )}
       <div className="space-y-1.5">
-        <label htmlFor={promoId} className="text-[13px] font-semibold text-ink/80">
+        <label htmlFor={promoId} className="text-meta font-semibold text-ink">
           {t('bookings.buyer.promoCode')}
         </label>
         <input
@@ -98,7 +98,7 @@ export function BookingContactFields({
         />
       </div>
       {!isAuthenticated && (
-        <p className="text-xs text-ink/70">{t('bookings.buyer.loginRequired')}</p>
+        <p className="text-meta text-ink-muted">{t('bookings.buyer.loginRequired')}</p>
       )}
       <TermsAcceptanceField
         audience="buyer"

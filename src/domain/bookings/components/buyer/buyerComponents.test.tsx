@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
+import { createAttemptKey } from '../../../../shared/utils/attemptKey';
 import { useBookingCheckout } from '../../hooks/useBookingCheckout';
 import type { PublicOffer } from '../../types/bookings';
 import { previewRefund } from '../../utils/refundPreview';
@@ -78,6 +79,14 @@ describe('componentes de compra', () => {
     expect(onChange).toHaveBeenCalledWith({ child: 1, adult: 1 });
   });
 
+  it('QuantitySelector usa o singular quando cabe uma pessoa só', () => {
+    const props = { options: OPTIONS, value: {}, onChange: vi.fn() };
+    const { rerender } = render(<QuantitySelector {...props} maxParticipants={1} />);
+    expect(screen.getByText('Máximo de 1 participante por reserva.')).toBeTruthy();
+    rerender(<QuantitySelector {...props} maxParticipants={2} />);
+    expect(screen.getByText('Máximo de 2 participantes por reserva.')).toBeTruthy();
+  });
+
   it('atração sem oferta publicada não mostra painel de reserva', async () => {
     vi.mocked(listPublishedOffersForItemUseCase).mockResolvedValue([]);
     const { container } = render(
@@ -136,7 +145,8 @@ describe('useBookingCheckout', () => {
 
   it('reenviar usa a mesma chave; "tentar novamente" gera outra', async () => {
     vi.mocked(createBookingUseCase).mockRejectedValue(new Error('INSUFFICIENT_CAPACITY'));
-    const { result } = renderHook(() => useBookingCheckout());
+    const attempt = createAttemptKey();
+    const { result } = renderHook(() => useBookingCheckout(attempt));
     const request = {
       offerId: 'o',
       slotId: 's',

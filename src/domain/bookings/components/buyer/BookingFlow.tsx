@@ -1,8 +1,9 @@
-import { ChevronLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
-import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
+import { createAttemptKey } from '../../../../shared/utils/attemptKey';
+import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
+import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import type { PublicOffer, PublicSlot } from '../../types/bookings';
 import { BookingCheckout } from './BookingCheckout';
 import {
@@ -10,6 +11,7 @@ import {
   bookingContactPayload,
   EMPTY_BOOKING_CONTACT,
 } from './BookingContactFields';
+import { BookingStepHeader } from './BookingStepHeader';
 import { OfferPriceOptions } from './OfferPriceOptions';
 import { ParticipantsForm } from './ParticipantsForm';
 import { QuantitySelector } from './QuantitySelector';
@@ -36,7 +38,9 @@ export function BookingFlow({
   renderPaymentElement,
 }: BookingFlowProps) {
   const { t } = useTranslation();
-  const [step, setStep] = useState<Step>('select');
+  const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
+  const [attempt] = useState(() => createAttemptKey());
+  const [finished, setFinished] = useState(false);
   const [slot, setSlot] = useState<PublicSlot | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [names, setNames] = useState<string[]>([]);
@@ -72,40 +76,56 @@ export function BookingFlow({
       return;
     }
     // Grupo não tem nome por pessoa: o cliente decide quem leva (D20).
-    setStep(offer.requiresParticipantNames && !group ? 'participants' : 'checkout');
+    go(offer.requiresParticipantNames && !group ? 'participants' : 'checkout');
   };
 
   const restart = () => {
-    setStep('select');
+    leave();
+    attempt.renew();
+    setFinished(false);
     setSlot(null);
     setQuantities({});
     setNames([]);
   };
 
-  if (step === 'checkout') {
+  const header = (
+    <BookingStepHeader
+      startsAt={slot?.startsAt}
+      endsAt={slot?.endsAt}
+      timeZone={offer.timeZone}
+      onBack={back}
+    />
+  );
+
+  if (finished || step === 'checkout') {
     return (
-      <BookingCheckout
-        request={request}
-        renderPaymentElement={renderPaymentElement}
-        onViewMyBookings={onViewMyBookings}
-        onViewPurchases={onViewPurchases}
-        onRestart={restart}
-      />
+      <div className="space-y-3">
+        {!finished && header}
+        <BookingCheckout
+          request={request}
+          attempt={attempt}
+          renderPaymentElement={renderPaymentElement}
+          onViewMyBookings={onViewMyBookings}
+          onViewPurchases={onViewPurchases}
+          onRestart={restart}
+          onFinal={() => {
+            setFinished(true);
+            leave();
+          }}
+        />
+      </div>
     );
   }
 
   if (step === 'participants') {
     return (
       <div className="space-y-3">
-        <button type="button" onClick={() => setStep('details')} className={BUTTON_SECONDARY}>
-          <ChevronLeft size={13} className="inline mr-1" aria-hidden="true" />
-          {t('bookings.buyer.back')}
-        </button>
+        {header}
         <ParticipantsForm
           count={participants}
           onSubmit={(submitted) => {
             setNames(submitted);
-            setStep('checkout');
+            go('checkout');
           }}
         />
       </div>
@@ -128,7 +148,7 @@ export function BookingFlow({
         <button
           type="button"
           disabled={!slot}
-          onClick={() => (isAuthenticated ? setStep('details') : onRequireLogin())}
+          onClick={() => (isAuthenticated ? go('details') : onRequireLogin())}
           className={`${BUTTON_PRIMARY} w-full min-h-[52px] text-body`}
         >
           {t('bookings.buyer.reserve')}
@@ -139,10 +159,7 @@ export function BookingFlow({
 
   return (
     <div className="space-y-4">
-      <button type="button" onClick={() => setStep('select')} className={BUTTON_SECONDARY}>
-        <ChevronLeft size={13} className="inline mr-1" aria-hidden="true" />
-        {t('bookings.buyer.back')}
-      </button>
+      {header}
       {slot && (
         <QuantitySelector
           options={offer.pricing.priceOptions}

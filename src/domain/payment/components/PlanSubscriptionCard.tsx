@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../ui/components/ConfirmDialog';
 import { GlassCard } from '../../../ui/components/GlassCard';
 import { Skeleton } from '../../../ui/components/Skeleton';
+import { BUTTON_SECONDARY } from '../../../ui/styles/controls';
 import { usePlanSubscriptionStatus } from '../hooks/usePlanSubscriptionStatus';
 import type { PlanPeriodOption } from '../types/payment';
 import { formatBillingDate } from '../utils/formatPlanAmount';
@@ -59,10 +60,10 @@ export function PlanSubscriptionCard({
   };
 
   return (
-    <GlassCard className="p-5 space-y-3 border border-white/10">
+    <GlassCard className="p-[16px] space-y-3 break-words hyphens-auto">
       <div className="flex items-center gap-2">
         <CreditCard size={18} className="text-accent" aria-hidden="true" />
-        <h2 className="text-sm font-bold text-white">{t('payment.subscription.title')}</h2>
+        <h2 className="text-title font-semibold text-ink">{t('payment.subscription.title')}</h2>
       </div>
       {loading && (
         <div role="status">
@@ -72,13 +73,13 @@ export function PlanSubscriptionCard({
       )}
       {!loading && error && (
         <div className="flex flex-wrap items-center gap-3" role="alert">
-          <p className="text-xs text-danger">{error}</p>
+          <p className="text-meta text-danger">{error}</p>
           <button
             type="button"
             onClick={() => void reload()}
-            className="press min-h-11 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-400/50"
+            className={`${BUTTON_SECONDARY} inline-flex items-center gap-2`}
           >
-            <RefreshCw size={13} aria-hidden="true" />
+            <RefreshCw size={16} aria-hidden="true" />
             <span>{t('payment.subscription.retry')}</span>
           </button>
         </div>

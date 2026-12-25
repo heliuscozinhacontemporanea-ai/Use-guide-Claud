@@ -982,6 +982,7 @@ export const consoleFr: ConsoleTranslation = {
     'staff.declarations.update': 'A mis à jour les comptes déclarés',
     'staff.sessions.revoke': 'S’est déconnecté de tous les appareils',
     'staff.owner.bootstrap': 'Compte du Responsable créé',
+    'staff.owner.revoke': 'A retiré le rôle de Responsable',
     'staff.onboarding.confidentiality': 'A accepté l’accord',
     'staff.onboarding.lgpdTraining': 'A terminé la LGPD',
     'staff.onboarding.roleTraining': 'A terminé la formation',

@@ -1769,6 +1769,7 @@ export const consolePtBR: ConsoleTranslation = {
     'staff.declarations.update': 'Atualizou as contas declaradas',
     'staff.sessions.revoke': 'Saiu de todos os aparelhos',
     'staff.owner.bootstrap': 'Conta do Responsável criada',
+    'staff.owner.revoke': 'Tirou o papel de Responsável',
     'staff.onboarding.confidentiality': 'Aceitou o termo',
     'staff.onboarding.lgpdTraining': 'Concluiu a LGPD',
     'staff.onboarding.roleTraining': 'Concluiu o treinamento',

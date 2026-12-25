@@ -63,7 +63,7 @@ export function usePayment({ itemId, planId, onSuccess }: UsePaymentProps) {
           setStatus('processing');
         }
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Aguardando confirmação final do pagamento.');
+        setError(getPaymentErrorMessage(err));
       }
     },
     [paymentIntentId, onSuccess]

@@ -6,6 +6,7 @@ import type {
   ProviderSubscriptionStatus,
   SubscriptionSnapshot,
 } from '../ports/billingGatewayPort';
+import { callStripe, lazyStripe } from './stripeClient';
 
 const PLAN_PRODUCT_ID = 'use_guide_partner_plan';
 
@@ -39,17 +40,10 @@ function priceIdOf(price: string | Stripe.Price | Stripe.DeletedPrice): string {
 }
 
 export class StripeBillingGatewayAdapter implements BillingGatewayPort {
-  private stripeClient: Stripe | null = null;
+  private readonly client = lazyStripe();
 
   private get stripe(): Stripe {
-    if (!this.stripeClient) {
-      const secretKey = process.env.STRIPE_SECRET_KEY;
-      if (!secretKey) {
-        throw new Error('STRIPE_SECRET_KEY não configurada.');
-      }
-      this.stripeClient = new Stripe(secretKey);
-    }
-    return this.stripeClient;
+    return this.client();
   }
 
   async ensureCustomer(params: {
@@ -61,13 +55,15 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
     if (params.existingCustomerId) {
       return params.existingCustomerId;
     }
-    const customer = await this.stripe.customers.create(
-      {
-        ...(params.email ? { email: params.email } : {}),
-        preferred_locales: [params.locale],
-        metadata: { partnerId: params.partnerId },
-      },
-      { idempotencyKey: `customer_partner_${params.partnerId}` }
+    const customer = await callStripe('customers.create', () =>
+      this.stripe.customers.create(
+        {
+          ...(params.email ? { email: params.email } : {}),
+          preferred_locales: [params.locale],
+          metadata: { partnerId: params.partnerId },
+        },
+        { idempotencyKey: `customer_partner_${params.partnerId}` }
+      )
     );
     return customer.id;
   }
@@ -79,39 +75,45 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
     intervalCount: number;
     nickname: string;
   }): Promise<string> {
-    const existing = await this.stripe.prices.list({
-      lookup_keys: [params.lookupKey],
-      active: true,
-      limit: 1,
-    });
+    const existing = await callStripe('prices.list', () =>
+      this.stripe.prices.list({
+        lookup_keys: [params.lookupKey],
+        active: true,
+        limit: 1,
+      })
+    );
     if (existing.data[0]) {
       return existing.data[0].id;
     }
     await this.ensurePlanProduct();
-    const price = await this.stripe.prices.create(
-      {
-        product: PLAN_PRODUCT_ID,
-        currency: 'brl',
-        unit_amount: params.amountMinor,
-        recurring: { interval: params.interval, interval_count: params.intervalCount },
-        lookup_key: params.lookupKey,
-        nickname: params.nickname,
-      },
-      { idempotencyKey: `price_${params.lookupKey}` }
+    const price = await callStripe('prices.create', () =>
+      this.stripe.prices.create(
+        {
+          product: PLAN_PRODUCT_ID,
+          currency: 'brl',
+          unit_amount: params.amountMinor,
+          recurring: { interval: params.interval, interval_count: params.intervalCount },
+          lookup_key: params.lookupKey,
+          nickname: params.nickname,
+        },
+        { idempotencyKey: `price_${params.lookupKey}` }
+      )
     );
     return price.id;
   }
 
   private async ensurePlanProduct(): Promise<void> {
     try {
-      await this.stripe.products.retrieve(PLAN_PRODUCT_ID);
+      await callStripe('products.retrieve', () => this.stripe.products.retrieve(PLAN_PRODUCT_ID));
     } catch (error) {
       if (!(error instanceof Stripe.errors.StripeInvalidRequestError) || error.statusCode !== 404) {
         throw error;
       }
-      await this.stripe.products.create(
-        { id: PLAN_PRODUCT_ID, name: 'Use Guide — Plano Parceiro' },
-        { idempotencyKey: `product_${PLAN_PRODUCT_ID}` }
+      await callStripe('products.create', () =>
+        this.stripe.products.create(
+          { id: PLAN_PRODUCT_ID, name: 'Use Guide — Plano Parceiro' },
+          { idempotencyKey: `product_${PLAN_PRODUCT_ID}` }
+        )
       );
     }
   }
@@ -124,21 +126,23 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
     metadata: Record<string, string>;
     idempotencyKey: string;
   }): Promise<CreateSubscriptionResult> {
-    const subscription = await this.stripe.subscriptions.create(
-      {
-        customer: params.customerId,
-        items: [{ price: params.priceId }],
-        description: params.description,
-        payment_behavior: 'default_incomplete',
-        payment_settings: {
-          save_default_payment_method: 'on_subscription',
-          payment_method_types: ['card'],
+    const subscription = await callStripe('subscriptions.create', () =>
+      this.stripe.subscriptions.create(
+        {
+          customer: params.customerId,
+          items: [{ price: params.priceId }],
+          description: params.description,
+          payment_behavior: 'default_incomplete',
+          payment_settings: {
+            save_default_payment_method: 'on_subscription',
+            payment_method_types: ['card'],
+          },
+          ...(params.trialEndUnixSeconds ? { trial_end: params.trialEndUnixSeconds } : {}),
+          metadata: params.metadata,
+          expand: ['latest_invoice.confirmation_secret', 'pending_setup_intent'],
         },
-        ...(params.trialEndUnixSeconds ? { trial_end: params.trialEndUnixSeconds } : {}),
-        metadata: params.metadata,
-        expand: ['latest_invoice.confirmation_secret', 'pending_setup_intent'],
-      },
-      { idempotencyKey: params.idempotencyKey }
+        { idempotencyKey: params.idempotencyKey }
+      )
     );
 
     // Referência: https://docs.stripe.com/billing/subscriptions/build-subscriptions
@@ -164,7 +168,11 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
   }
 
   async getSubscription(subscriptionId: string): Promise<SubscriptionSnapshot> {
-    return toSnapshot(await this.stripe.subscriptions.retrieve(subscriptionId));
+    return toSnapshot(
+      await callStripe('subscriptions.retrieve', () =>
+        this.stripe.subscriptions.retrieve(subscriptionId)
+      )
+    );
   }
 
   async setCancelAtPeriodEnd(
@@ -174,7 +182,9 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
     // Cancelar a renovação desfaz a troca agendada: a fase seguinte deixaria de existir.
     if (cancel) await this.releaseSchedule(subscriptionId);
     return toSnapshot(
-      await this.stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: cancel })
+      await callStripe('subscriptions.update', () =>
+        this.stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: cancel })
+      )
     );
   }
 
@@ -185,16 +195,22 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
     metadata: Record<string, string>;
     idempotencyKey: string;
   }): Promise<SubscriptionSnapshot> {
-    const subscription = await this.stripe.subscriptions.retrieve(params.subscriptionId);
+    const subscription = await callStripe('subscriptions.retrieve', () =>
+      this.stripe.subscriptions.retrieve(params.subscriptionId)
+    );
     const scheduleId =
       scheduleIdOf(subscription) ??
       (
-        await this.stripe.subscriptionSchedules.create(
-          { from_subscription: params.subscriptionId },
-          { idempotencyKey: `${params.idempotencyKey}_schedule` }
+        await callStripe('subscriptionSchedules.create', () =>
+          this.stripe.subscriptionSchedules.create(
+            { from_subscription: params.subscriptionId },
+            { idempotencyKey: `${params.idempotencyKey}_schedule` }
+          )
         )
       ).id;
-    const schedule = await this.stripe.subscriptionSchedules.retrieve(scheduleId);
+    const schedule = await callStripe('subscriptionSchedules.retrieve', () =>
+      this.stripe.subscriptionSchedules.retrieve(scheduleId)
+    );
     const nowSeconds = Math.floor(Date.now() / 1000);
     const current =
       schedule.phases.find(
@@ -204,44 +220,54 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
       throw new Error('Agendamento da assinatura sem fase atual.');
     }
     // O Stripe apaga o que não for repetido na atualização: a fase atual volta inteira.
-    await this.stripe.subscriptionSchedules.update(
-      scheduleId,
-      {
-        end_behavior: 'release',
-        phases: [
-          {
-            start_date: current.start_date,
-            end_date: current.end_date,
-            items: current.items.map((item) => ({
-              price: priceIdOf(item.price),
-              quantity: item.quantity ?? 1,
-            })),
-            metadata: current.metadata ?? subscription.metadata ?? {},
-            ...(current.trial_end ? { trial_end: current.trial_end } : {}),
-          },
-          {
-            items: [{ price: params.priceId, quantity: 1 }],
-            metadata: params.metadata,
-            proration_behavior: 'none',
-          },
-        ],
-      },
-      { idempotencyKey: params.idempotencyKey }
+    await callStripe('subscriptionSchedules.update', () =>
+      this.stripe.subscriptionSchedules.update(
+        scheduleId,
+        {
+          end_behavior: 'release',
+          phases: [
+            {
+              start_date: current.start_date,
+              end_date: current.end_date,
+              items: current.items.map((item) => ({
+                price: priceIdOf(item.price),
+                quantity: item.quantity ?? 1,
+              })),
+              metadata: current.metadata ?? subscription.metadata ?? {},
+              ...(current.trial_end ? { trial_end: current.trial_end } : {}),
+            },
+            {
+              items: [{ price: params.priceId, quantity: 1 }],
+              metadata: params.metadata,
+              proration_behavior: 'none',
+            },
+          ],
+        },
+        { idempotencyKey: params.idempotencyKey }
+      )
     );
     return this.getSubscription(params.subscriptionId);
   }
 
   async releaseSchedule(subscriptionId: string): Promise<SubscriptionSnapshot> {
-    const subscription = await this.stripe.subscriptions.retrieve(subscriptionId);
+    const subscription = await callStripe('subscriptions.retrieve', () =>
+      this.stripe.subscriptions.retrieve(subscriptionId)
+    );
     const scheduleId = scheduleIdOf(subscription);
     if (!scheduleId) return toSnapshot(subscription);
-    await this.stripe.subscriptionSchedules.release(scheduleId);
+    await callStripe('subscriptionSchedules.release', () =>
+      this.stripe.subscriptionSchedules.release(scheduleId)
+    );
     return this.getSubscription(subscriptionId);
   }
 
   async cancelNow(subscriptionId: string): Promise<SubscriptionSnapshot> {
     await this.releaseSchedule(subscriptionId);
-    return toSnapshot(await this.stripe.subscriptions.cancel(subscriptionId));
+    return toSnapshot(
+      await callStripe('subscriptions.cancel', () =>
+        this.stripe.subscriptions.cancel(subscriptionId)
+      )
+    );
   }
 
   async createBillingPortalSession(params: {
@@ -249,11 +275,13 @@ export class StripeBillingGatewayAdapter implements BillingGatewayPort {
     returnUrl: string;
     locale: BillingLocale;
   }): Promise<{ url: string }> {
-    const session = await this.stripe.billingPortal.sessions.create({
-      customer: params.customerId,
-      return_url: params.returnUrl,
-      locale: params.locale,
-    });
+    const session = await callStripe('billingPortal.sessions.create', () =>
+      this.stripe.billingPortal.sessions.create({
+        customer: params.customerId,
+        return_url: params.returnUrl,
+        locale: params.locale,
+      })
+    );
     return { url: session.url };
   }
 }

@@ -9,6 +9,8 @@ import {
   setPlanSubscriptionCancelAtPeriodEndUseCase,
 } from '../../../domain/payment';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import { publicAppUrl } from '../../../infrastructure/config/appUrl';
+import { sendError } from '../../../infrastructure/http/sendError';
 import {
   BillingPortalSchema,
   ChangePlanSubscriptionSchema,
@@ -16,15 +18,11 @@ import {
   StartPlanSubscriptionSchema,
 } from './schemas/billingSchemas';
 
-function sendError(res: Response, status: number, code: string, message: string): Response {
-  return res.status(status).json({ error: { code, message } });
-}
-
 function handleError(res: Response, operation: string, error: unknown): Response {
   if (error instanceof PaymentDomainError) {
     return sendError(res, error.statusCode, error.code, error.message);
   }
-  console.error(`[BillingController.${operation}]`, {
+  console.error({ domain: 'payment', operation: `billing.${operation}` }, 'falhou', {
     message: error instanceof Error ? error.message : 'Erro desconhecido',
   });
   return sendError(res, 503, 'BILLING_UNAVAILABLE', 'Assinaturas indisponíveis no momento.');
@@ -115,14 +113,14 @@ export class BillingController {
     if (!parsed.success) {
       return sendError(res, 400, 'VALIDATION_ERROR', 'Dados inválidos.');
     }
-    const appUrl = process.env.APP_URL;
-    if (!appUrl?.startsWith('https://')) {
+    const appUrl = publicAppUrl();
+    if (!appUrl) {
       return sendError(res, 503, 'BILLING_UNAVAILABLE', 'Portal de pagamento indisponível.');
     }
     try {
       const session = await createBillingPortalSessionUseCase(
         req.user.uid,
-        `${appUrl.replace(/\/$/, '')}/?partner=1`,
+        `${appUrl}/?partner=1`,
         parsed.data.locale
       );
       return res.status(200).json({ url: session.url });

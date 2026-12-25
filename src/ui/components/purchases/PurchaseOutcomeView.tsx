@@ -51,6 +51,8 @@ interface PurchaseOutcomeViewProps {
   /** Formulário que já veio com a criação da compra. */
   initialClientSecret?: string;
   heading?: 'h1' | 'h2';
+  /** A compra chegou ao fim (paga, vencida ou encerrada): não há passo para voltar. */
+  onFinal?: () => void;
   /** `false` quando a compra acontece dentro de um cartão do anúncio. */
   framed?: boolean;
 }
@@ -90,6 +92,7 @@ export function PurchaseOutcomeView({
   startPaying = false,
   initialClientSecret,
   heading = 'h2',
+  onFinal,
   framed = true,
 }: PurchaseOutcomeViewProps) {
   const { t, i18n } = useTranslation();
@@ -154,7 +157,9 @@ export function PurchaseOutcomeView({
   const release = useEffectEvent(() => void source.expire().catch(() => undefined));
   const leave = useEffectEvent(() => actions.viewPurchases({ leaving: true }));
   const current = status?.outcome;
+  const finish = useEffectEvent(() => onFinal?.());
   useEffect(() => {
+    if (isFinalOutcome(current)) finish();
     if (current === 'expired') release();
     // Reembolsada, cancelada ou contestada: a situação completa está em Compras.
     if (current === 'closed') leave();

@@ -1,10 +1,10 @@
-import type { PlanNumberPort } from '../ports/planNumberPort';
 import type {
   CreatePaymentIntentResult,
   PaymentGatewayPort,
   RefundPaymentResult,
   VerifiedWebhookEvent,
 } from '../ports/paymentGatewayPort';
+import type { PlanNumberPort } from '../ports/planNumberPort';
 import type { TransactionRepositoryPort } from '../ports/transactionRepositoryPort';
 import { paymentMethodsForService } from '../utils/payoutRules';
 import type { PaymentAccountService } from './paymentAccountService';
@@ -292,8 +292,12 @@ export class StripePaymentService {
   ): Promise<boolean> {
     // O Stripe não garante a ordem: a recusa de uma tentativa pode chegar depois da aprovação da seguinte.
     // Referência: https://docs.stripe.com/webhooks#event-ordering
-    const current = await this.transactionRepo.getTransaction(paymentIntentId);
-    if ((SETTLED_RANK[status] ?? 0) < (SETTLED_RANK[current?.status ?? ''] ?? 0)) return true;
-    return this.transactionRepo.updateTransactionStatus(paymentIntentId, status, statusDetail);
+    const rank = SETTLED_RANK[status] ?? 0;
+    return this.transactionRepo.updateTransactionStatus(
+      paymentIntentId,
+      status,
+      (current) => rank >= (SETTLED_RANK[current] ?? 0),
+      statusDetail
+    );
   }
 }

@@ -37,40 +37,11 @@ export class ApiPaymentAdapter implements PaymentApiPort {
   async createPlanPaymentIntent(
     payload: CreatePlanPaymentIntentPayload
   ): Promise<CreatePaymentIntentResponse> {
-    const response = await firebaseApiFetch(
-      '/api/payment/plans/intents',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      },
-      { requireAuth: true, requireAppCheck: true }
-    );
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      // A rota de Pix devolve o code no topo do corpo; sem code, cai no erro genérico traduzido.
-      throw new Error(typeof data?.code === 'string' ? data.code : 'BILLING_UNAVAILABLE');
-    }
-    return data;
+    return readJsonOrThrow(await postJson('/api/payment/plans/intents', payload));
   }
 
   async confirmPlanPaymentReturn(params: { paymentIntentId: string }): Promise<{ status: string }> {
-    const response = await firebaseApiFetch(
-      '/api/payment/plans/intents/confirm',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params),
-      },
-      { requireAuth: true, requireAppCheck: true }
-    );
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(
-        data.error?.message ?? data.error ?? 'Não foi possível verificar o pagamento.'
-      );
-    }
-    return data;
+    return readJsonOrThrow(await postJson('/api/payment/plans/intents/confirm', params));
   }
 
   async listPaymentAccounts(): Promise<PartnerPaymentAccount[]> {

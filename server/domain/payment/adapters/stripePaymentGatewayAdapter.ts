@@ -1,4 +1,5 @@
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
+import { PaymentDomainError } from '../errors/paymentDomainError';
 import type {
   CreatePaymentIntentInput,
   CreatePaymentIntentResult,
@@ -7,24 +8,17 @@ import type {
   RefundPaymentResult,
   VerifiedWebhookEvent,
 } from '../ports/paymentGatewayPort';
+import { callStripe, lazyStripe } from './stripeClient';
 
 export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
-  private stripeClient: Stripe | null = null;
-  private readonly explicitSecretKey?: string;
+  private readonly client: () => Stripe;
 
   constructor(secretKey?: string) {
-    this.explicitSecretKey = secretKey;
+    this.client = lazyStripe(secretKey);
   }
 
   private get stripe(): Stripe {
-    if (!this.stripeClient) {
-      const secretKey = this.explicitSecretKey || process.env.STRIPE_SECRET_KEY;
-      if (!secretKey) {
-        throw new Error('STRIPE_SECRET_KEY não configurada.');
-      }
-      this.stripeClient = new Stripe(secretKey);
-    }
-    return this.stripeClient;
+    return this.client();
   }
 
   async createPaymentIntent(input: CreatePaymentIntentInput): Promise<CreatePaymentIntentResult> {
@@ -55,9 +49,11 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
         : {}),
     };
 
-    const paymentIntent = await this.stripe.paymentIntents.create(params, {
-      idempotencyKey: input.idempotencyKey,
-    });
+    const paymentIntent = await callStripe('paymentIntents.create', () =>
+      this.stripe.paymentIntents.create(params, {
+        idempotencyKey: input.idempotencyKey,
+      })
+    );
 
     if (!paymentIntent.client_secret) {
       throw new Error('Stripe não retornou client_secret.');
@@ -72,9 +68,11 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
 
   async retrievePaymentIntent(paymentIntentId: string) {
     // O PaymentIntent só traz o ID do meio de pagamento; expandir evita uma segunda chamada.
-    const paymentIntent = await this.stripe.paymentIntents.retrieve(paymentIntentId, {
-      expand: ['payment_method'],
-    });
+    const paymentIntent = await callStripe('paymentIntents.retrieve', () =>
+      this.stripe.paymentIntents.retrieve(paymentIntentId, {
+        expand: ['payment_method'],
+      })
+    );
     const method = paymentIntent.payment_method;
     return {
       id: paymentIntent.id,
@@ -89,19 +87,21 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
   }
 
   async refundPayment(input: RefundPaymentInput): Promise<RefundPaymentResult> {
-    const refund = await this.stripe.refunds.create(
-      {
-        payment_intent: input.paymentIntentId,
-        ...(input.metadata ? { metadata: input.metadata } : {}),
-        ...(input.amountMinor !== undefined
-          ? {
-              amount: input.amountMinor,
-            }
-          : {}),
-      },
-      {
-        idempotencyKey: input.idempotencyKey,
-      }
+    const refund = await callStripe('refunds.create', () =>
+      this.stripe.refunds.create(
+        {
+          payment_intent: input.paymentIntentId,
+          ...(input.metadata ? { metadata: input.metadata } : {}),
+          ...(input.amountMinor !== undefined
+            ? {
+                amount: input.amountMinor,
+              }
+            : {}),
+        },
+        {
+          idempotencyKey: input.idempotencyKey,
+        }
+      )
     );
 
     return {
@@ -113,7 +113,11 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent {
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!webhookSecret) {
-      throw new Error('STRIPE_WEBHOOK_SECRET não configurada.');
+      throw new PaymentDomainError(
+        'WEBHOOK_NOT_CONFIGURED',
+        'STRIPE_WEBHOOK_SECRET não configurada.',
+        503
+      );
     }
 
     const event = this.stripe.webhooks.constructEvent(payload, signature, webhookSecret);

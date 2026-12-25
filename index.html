@@ -33,6 +33,11 @@
         document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0d0e10' : '#f3eee4');
       })();
     </script>
+    <style>
+      /* Tela de abertura com o fundo do app (`--ug-app`) antes de o CSS chegar (DESIGN.md P16). */
+      html.dark { background-color: #0d0e10; }
+      html.light { background-color: #f3eee4; }
+    </style>
     <script id="stale-html-guard">
       // Logo depois de uma publicação, uma cópia antiga deste HTML (cache da CDN) pode apontar para arquivos
       // do app que não existem mais. Se um deles falhar, recarrega uma vez com `_v`, que muda o endereço e
@@ -75,7 +80,6 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="apple-touch-startup-image" href="/apple-splash-1170x2532.png" />
-    <link rel="manifest" href="/site.webmanifest" />
     <style>
       @keyframes pulse {
         0%, 100% { transform: scale(1); opacity: 1; }
@@ -146,10 +150,10 @@
     }
     </script>
   </head>
-  <body style="background-color: #000000; margin: 0; color: #FFFFFF;">
+  <body style="margin: 0;">
     <div id="root">
-      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#000000;">
-        <img src="/pwa-192x192.png" width="96" height="96" style="animation: pulse 1.5s infinite ease-in-out;" alt="Use Guide" />
+      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh;">
+        <img src="/pwa-192x192.png" width="96" height="96" style="animation: pulse 1.5s infinite ease-in-out; border-radius: 22px;" alt="Use Guide" />
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

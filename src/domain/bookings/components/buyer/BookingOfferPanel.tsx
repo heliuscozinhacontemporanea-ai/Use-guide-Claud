@@ -8,7 +8,7 @@ import { BookingFlow, type BookingFlowProps } from './BookingFlow';
 import { FleetBookingFlow } from './FleetBookingFlow';
 import { OfferPolicySummary } from './OfferPolicySummary';
 
-const CARD = 'rounded-[20px] bg-surface border border-line';
+const CARD = 'rounded-card bg-surface border border-line';
 
 interface BookingOfferPanelProps extends Omit<BookingFlowProps, 'offer'> {
   guideItemId: string;
@@ -31,10 +31,10 @@ export function BookingOfferPanel({ guideItemId, between, ...flowProps }: Bookin
       {data.map((offer) => (
         <section
           key={offer.id}
-          className={`${CARD} p-4 space-y-3`}
+          className={`${CARD} p-[16px] space-y-3 break-words`}
           aria-label={textFor(offer.title, i18n.language)}
         >
-          <p className="text-[13px] text-ink/70">
+          <p className="text-meta text-ink-muted">
             {[
               many ? textFor(offer.title, i18n.language) : t('bookings.buyer.choose'),
               offer.durationMinutes ? formatDuration(offer.durationMinutes) : null,
@@ -43,7 +43,7 @@ export function BookingOfferPanel({ guideItemId, between, ...flowProps }: Bookin
               .join(' · ')}
           </p>
           {many && offer.description && (
-            <p className="text-[14px] text-ink/75 whitespace-pre-line">
+            <p className="text-body text-ink-muted whitespace-pre-line">
               {textFor(offer.description, i18n.language)}
             </p>
           )}
@@ -56,8 +56,8 @@ export function BookingOfferPanel({ guideItemId, between, ...flowProps }: Bookin
       ))}
       {between}
       {data.map((offer) => (
-        <section key={`policy-${offer.id}`} className={`${CARD} p-4 space-y-1.5`}>
-          <h2 className="text-[16px] font-semibold text-ink">
+        <section key={`policy-${offer.id}`} className={`${CARD} p-[16px] space-y-1.5 break-words`}>
+          <h2 className="text-title font-semibold text-ink">
             {many
               ? `${t('bookings.buyer.cancellationTitle')} · ${textFor(offer.title, i18n.language)}`
               : t('bookings.buyer.cancellationTitle')}
@@ -65,7 +65,7 @@ export function BookingOfferPanel({ guideItemId, between, ...flowProps }: Bookin
           <OfferPolicySummary offer={offer} />
         </section>
       ))}
-      <p className="px-1 text-center text-[13px] text-ink/70">
+      <p className="px-1 text-center text-meta text-ink-muted">
         {t('bookings.contact.afterBooking')}
       </p>
     </>

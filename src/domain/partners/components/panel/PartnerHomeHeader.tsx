@@ -30,33 +30,40 @@ export function PartnerHomeHeader({
     filterName ??
     (establishments.length === 1 ? (establishments[0]?.name ?? '') : t('partnerPanel.filter.all'));
   return (
-    <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-1">
-      <BackButton label={t('partnerPanel.backToGuide')} onClick={onBack} />
-      {/* Identidade do parceiro no painel (DESIGN.md §2.2): o roxo marca a área de parceiro. */}
-      <Store size={24} className="mr-2 shrink-0 text-partner" aria-hidden="true" />
-      {loading ? (
-        <Skeleton className="h-8 w-48" />
-      ) : (
-        <EstablishmentTitle
-          name={name}
-          canChoose={establishments.length > 1}
-          compact={!filterName && establishments.length > 1}
-          otherPending={otherPending}
-          onOpen={onOpenFilter}
-        />
-      )}
-      <p className="col-start-3 text-meta text-ink-muted first-letter:uppercase">
-        {formatBusinessDate(
-          new Date().toISOString(),
-          i18n.language,
-          {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          },
-          timeZone
+    // Com a letra grande, o nome desce para baixo do "<" e usa a largura toda (P17).
+    <div className="flex flex-wrap items-start gap-x-1">
+      <div className="flex min-h-11 items-center gap-x-1">
+        <BackButton label={t('partnerPanel.backToGuide')} onClick={onBack} />
+        {/* Identidade do parceiro no painel (DESIGN.md §2.2): o roxo marca a área de parceiro. */}
+        <Store size={24} className="mr-2 shrink-0 text-partner" aria-hidden="true" />
+      </div>
+      <div className="@container min-w-[min(12rem,100%)] flex-1">
+        {loading ? (
+          <div className="flex min-h-11 items-center">
+            <Skeleton className="h-8 w-48" />
+          </div>
+        ) : (
+          <EstablishmentTitle
+            name={name}
+            canChoose={establishments.length > 1}
+            compact={!filterName && establishments.length > 1}
+            otherPending={otherPending}
+            onOpen={onOpenFilter}
+          />
         )}
-      </p>
+        <p className="text-meta text-ink-muted first-letter:uppercase">
+          {formatBusinessDate(
+            new Date().toISOString(),
+            i18n.language,
+            {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            },
+            timeZone
+          )}
+        </p>
+      </div>
     </div>
   );
 }

@@ -19,32 +19,23 @@ import type {
   TicketOrderStatus,
   TicketType,
 } from '../types/ticketingTypes';
-
-import {
-  getOrderByIdempotencyKey,
-  listOrderItemsByOrderId,
-  listTicketsByOrderId,
-} from './firestoreTicketingQueries';
+import { buildTicketOrderId } from '../utils/buildTicketOrderId';
+import { listOrderItemsByOrderId, listTicketsByOrderId } from './firestoreTicketingQueries';
 
 /** Criação do pedido com reserva de estoque, em transação. Coleções só de backend; o cliente lê pela API (§6.2). */
 export class FirestoreOrderReservationStore {
   async reserveInventoryAndCreateOrderAtomic(
     input: ReserveOrderTransactionInput
   ): Promise<ReserveOrderTransactionResult> {
-    const existingOrder = await getOrderByIdempotencyKey(input.buyerId, input.idempotencyKey);
-    if (existingOrder) {
-      const existingItems = await listOrderItemsByOrderId(existingOrder.id);
-      const existingTickets = await listTicketsByOrderId(existingOrder.id);
-      return {
-        order: existingOrder,
-        items: existingItems,
-        reservations: [],
-        issuedTickets: existingTickets.map((ticket) => ({ ticket })),
-        isIdempotentReplay: true,
-      };
-    }
+    const orderRef = adminDb
+      .collection('ticketOrders')
+      .doc(buildTicketOrderId(input.buyerId, input.idempotencyKey));
 
-    return adminDb.runTransaction(async (tx) => {
+    const created = await adminDb.runTransaction(async (tx) => {
+      // Lido dentro da transação: dois toques ao mesmo tempo disputam o mesmo documento, e o segundo
+      // encontra o pedido do primeiro em vez de reservar outra vez.
+      if ((await tx.get(orderRef)).exists) return null;
+
       const allTypeSnap = await tx.get(
         adminDb.collection('ticketTypes').where('occurrenceId', '==', input.occurrenceId)
       );
@@ -85,7 +76,6 @@ export class FirestoreOrderReservationStore {
 
       const number = await drawPublicCode(tx);
       const nowIso = new Date().toISOString();
-      const orderRef = adminDb.collection('ticketOrders').doc();
       const orderStatus: TicketOrderStatus = input.issueImmediately ? 'paid' : 'pending_payment';
 
       number.claim('ticket_order', orderRef.id, nowIso);
@@ -218,5 +208,24 @@ export class FirestoreOrderReservationStore {
         isIdempotentReplay: false,
       };
     });
+    return created ?? this.replay(orderRef.id);
+  }
+
+  private async replay(orderId: string): Promise<ReserveOrderTransactionResult> {
+    const [snap, items, tickets] = await Promise.all([
+      adminDb.collection('ticketOrders').doc(orderId).get(),
+      listOrderItemsByOrderId(orderId),
+      listTicketsByOrderId(orderId),
+    ]);
+    return {
+      order: TicketOrderPersistenceMapper.toDomain(
+        snap.id,
+        (snap.data() || {}) as Record<string, unknown>
+      ),
+      items,
+      reservations: [],
+      issuedTickets: tickets.map((ticket) => ({ ticket })),
+      isIdempotentReplay: true,
+    };
   }
 }

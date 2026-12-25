@@ -37,6 +37,7 @@ describe('StaffMemberService', () => {
         calls.push(`delete:${uid}`);
       },
       ensureOwnerAccount: async () => 'x',
+      removeOwnerClaim: async () => undefined,
     };
     service = new StaffMemberService(store, identity, () => NOW);
   });

@@ -18,14 +18,17 @@ export function OfferPriceOptions({ offer }: { offer: PublicOffer }) {
             ? t('bookings.buyer.perPersonRange', { min, max })
             : t('bookings.buyer.perPerson');
         return (
-          <li key={option.id} className="py-2.5 first:pt-0 flex items-center justify-between gap-3">
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold text-ink">
+          <li
+            key={option.id}
+            className="py-2.5 first:pt-0 flex flex-wrap items-center justify-between gap-x-3"
+          >
+            <span className="min-w-[min(8rem,100%)] flex-1">
+              <span className="block text-body font-semibold text-ink">
                 {textFor(option.label, i18n.language)}
               </span>
-              <span className="block text-[13px] text-ink/70">{detail}</span>
+              <span className="block text-meta text-ink-muted">{detail}</span>
             </span>
-            <span className="shrink-0 font-display text-[20px] font-bold text-ink">
+            <span className="font-display text-heading font-bold text-ink">
               {formatMinor(option.unitAmountMinor, i18n.language)}
             </span>
           </li>

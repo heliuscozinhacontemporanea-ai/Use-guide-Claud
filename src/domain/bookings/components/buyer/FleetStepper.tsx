@@ -1,10 +1,11 @@
 import { Minus, Plus } from 'lucide-react';
 import { useId } from 'react';
 
+// Em px: com a letra do sistema a 200% em 320 px, os botões continuam na tela (P17, V14).
 const ROUND =
-  'press grid place-items-center size-11 rounded-full border border-line text-ink/80 focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none disabled:opacity-40 disabled:cursor-not-allowed';
+  'press grid place-items-center size-[44px] shrink-0 rounded-full border border-line text-ink focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none disabled:opacity-40 disabled:cursor-not-allowed';
 
-/** Linha com rótulo, dica e − valor + (horas do aluguel e veículos da reserva). */
+/** Linha com rótulo, dica e − valor + (pessoas, veículos e horas da reserva). */
 export function FleetStepper({
   label,
   hint,
@@ -32,13 +33,13 @@ export function FleetStepper({
     <div
       role="group"
       aria-labelledby={labelId}
-      className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-line"
+      className="flex flex-wrap items-center justify-between gap-[12px] p-[12px] rounded-control bg-surface border border-line"
     >
-      <div className="min-w-0">
-        <p id={labelId} className="text-sm font-semibold text-ink">
+      <div className="min-w-[min(6rem,100%)] flex-1 break-words">
+        <p id={labelId} className="text-control font-semibold text-ink">
           {label}
         </p>
-        {hint && <p className="text-xs text-ink/70">{hint}</p>}
+        {hint && <p className="text-meta text-ink-muted">{hint}</p>}
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
         <button
@@ -52,7 +53,7 @@ export function FleetStepper({
         </button>
         <output
           aria-live="polite"
-          className="min-w-10 text-center text-[15px] font-semibold text-ink"
+          className="min-w-[40px] text-center text-body font-semibold text-ink"
         >
           {display ?? value}
         </output>

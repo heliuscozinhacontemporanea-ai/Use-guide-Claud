@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 import type { PlanPeriodOption, PlanSubscription } from '../../types/payment';
 import { formatBillingDate, formatPlanAmount } from '../../utils/formatPlanAmount';
 import { LIVE_SUBSCRIPTION_STATUSES } from './subscriptionStatus';
-
-export const subscriptionButtonClass =
-  'min-h-11 px-4 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-teal-400/50';
 
 function useStatusMessage(subscription: PlanSubscription): string {
   const { t, i18n } = useTranslation();
@@ -56,14 +54,14 @@ export function SubscriptionDetails({
     <>
       <p
         className={
-          subscription.status === 'past_due' ? 'text-sm text-warn' : 'text-sm text-white/80'
+          subscription.status === 'past_due' ? 'text-body text-warn' : 'text-body text-ink-muted'
         }
       >
         {message}
       </p>
       {pending && subscription.pendingChangeAt && (
-        <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-info-soft border border-info-line">
-          <p className="text-xs text-info flex-1 min-w-[12rem]">
+        <div className="flex flex-wrap items-center gap-3 p-3 rounded-control bg-info-soft border border-info-line">
+          <p className="text-meta text-info flex-1 min-w-[min(12rem,100%)] break-words">
             {t('payment.subscription.pendingChange', {
               date: formatBillingDate(subscription.pendingChangeAt, i18n.language),
               plan: pending.name,
@@ -74,7 +72,7 @@ export function SubscriptionDetails({
             type="button"
             onClick={onKeepCurrent}
             disabled={acting}
-            className={`${subscriptionButtonClass} bg-white/10 hover:bg-white/15 text-white`}
+            className={BUTTON_SECONDARY}
           >
             {t('payment.subscription.keepCurrent')}
           </button>
@@ -82,12 +80,7 @@ export function SubscriptionDetails({
       )}
       {isLive && (
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onManage}
-            disabled={acting}
-            className={`${subscriptionButtonClass} bg-teal-400 hover:bg-teal-300 text-slate-950`}
-          >
+          <button type="button" onClick={onManage} disabled={acting} className={BUTTON_PRIMARY}>
             {t('payment.subscription.manageCard')}
           </button>
           {plans.length > 1 && subscription.status !== 'past_due' && (
@@ -95,7 +88,7 @@ export function SubscriptionDetails({
               type="button"
               onClick={onChangePeriod}
               disabled={acting}
-              className={`${subscriptionButtonClass} bg-white/10 hover:bg-white/15 text-white`}
+              className={BUTTON_SECONDARY}
             >
               {t('payment.subscription.changePeriod')}
             </button>
@@ -104,7 +97,7 @@ export function SubscriptionDetails({
             type="button"
             onClick={onToggleRenewal}
             disabled={acting}
-            className={`${subscriptionButtonClass} bg-white/10 hover:bg-white/15 text-white`}
+            className={BUTTON_SECONDARY}
           >
             {subscription.cancelAtPeriodEnd
               ? t('payment.subscription.resumeRenewal')

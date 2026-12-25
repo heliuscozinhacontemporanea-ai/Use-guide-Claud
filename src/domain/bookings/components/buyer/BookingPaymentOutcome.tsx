@@ -16,6 +16,7 @@ interface BookingPaymentOutcomeProps {
   renderPaying?: (frame: PurchasePayingFrame) => ReactNode;
   heading?: 'h1' | 'h2';
   framed?: boolean;
+  onFinal?: () => void;
 }
 
 /** Pagamento de uma reserva, do formulário ao resultado (D52). */

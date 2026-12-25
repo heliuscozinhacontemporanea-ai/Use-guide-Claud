@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../shared/i18n';
+import type { AttemptKey } from '../../../shared/utils/attemptKey';
 import { openEmailVerificationPromptUseCase } from '../../auth';
 import { createBookingUseCase } from '../application/usecases/createBookingUseCase';
 import type { CreateBookingPayload, CreateBookingResponse } from '../types/bookings';
@@ -8,14 +9,15 @@ import { getBookingErrorMessage } from '../utils/bookingErrorMessage';
 
 export type BookingCheckoutStatus = 'idle' | 'starting' | 'ready' | 'failed';
 
-/** Cria a reserva; o pagamento dela fica com `BookingPaymentOutcome`. */
-export function useBookingCheckout() {
+/**
+ * Cria a reserva; o pagamento dela fica com `BookingPaymentOutcome`. A chave da tentativa é de quem
+ * monta os passos: voltar e seguir com a mesma escolha reabre a mesma reserva, sem criar outra.
+ */
+export function useBookingCheckout(attempt: AttemptKey) {
   const { i18n } = useTranslation();
   const [status, setStatus] = useState<BookingCheckoutStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<CreateBookingResponse | null>(null);
-  // Uma chave por tentativa: reenviar o mesmo pedido não cria outra reserva.
-  const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
 
   const start = useCallback(
     async (payload: Omit<CreateBookingPayload, 'idempotencyKey' | 'locale'>) => {
@@ -25,7 +27,7 @@ export function useBookingCheckout() {
         setCheckout(
           await createBookingUseCase({
             ...payload,
-            idempotencyKey: idempotencyKeyRef.current,
+            idempotencyKey: attempt.keyFor(payload),
             locale: normalizeLocale(i18n.language) ?? DEFAULT_LOCALE,
           })
         );
@@ -38,15 +40,15 @@ export function useBookingCheckout() {
         setStatus('failed');
       }
     },
-    [i18n.language]
+    [attempt, i18n.language]
   );
 
   const reset = useCallback(() => {
-    idempotencyKeyRef.current = crypto.randomUUID();
+    attempt.renew();
     setCheckout(null);
     setError(null);
     setStatus('idle');
-  }, []);
+  }, [attempt]);
 
   return { status, error, checkout, start, reset };
 }

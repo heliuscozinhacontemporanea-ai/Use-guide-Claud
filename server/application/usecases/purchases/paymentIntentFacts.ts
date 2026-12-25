@@ -1,3 +1,10 @@
+/** Um reembolso recusado pelo banco chega como `refund.failed` e também como `refund.updated`. */
+export const REFUND_WEBHOOK_EVENTS: ReadonlySet<string> = new Set([
+  'refund.created',
+  'refund.updated',
+  'refund.failed',
+]);
+
 /** Valor recebido em centavos, do objeto PaymentIntent que o webhook traz. */
 export function receivedAmountMinor(paymentIntent: Record<string, unknown>): number {
   const received = paymentIntent.amount_received ?? paymentIntent.amount;

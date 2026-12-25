@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { deriveAccountStatus } from './stripeAccountStatus';
+
+const account = (
+  over: Partial<Parameters<typeof deriveAccountStatus>[0]> = {},
+  requirements: { disabled_reason?: string | null; currently_due?: string[] } = {}
+) =>
+  deriveAccountStatus({
+    charges_enabled: false,
+    payouts_enabled: false,
+    details_submitted: false,
+    ...over,
+    requirements: { disabled_reason: null, currently_due: [], ...requirements },
+  } as Parameters<typeof deriveAccountStatus>[0]);
+
+describe('situação da conta no Stripe', () => {
+  it('conta recém-criada, com dados a preencher, está incompleta e não desativada', () => {
+    expect(
+      account({}, { disabled_reason: 'requirements.past_due', currently_due: ['company.phone'] })
+    ).toBe('pending');
+  });
+
+  it('formulário enviado e ainda falta um documento: incompleta', () => {
+    expect(
+      account({ details_submitted: true }, { currently_due: ['representative.proof_of_liveness'] })
+    ).toBe('pending');
+  });
+
+  it('tudo enviado e o Stripe conferindo: em análise', () => {
+    expect(
+      account({ details_submitted: true }, { disabled_reason: 'requirements.pending_verification' })
+    ).toBe('restricted');
+  });
+
+  it('vendas e repasses liberados valem mais que uma pendência futura', () => {
+    expect(
+      account(
+        { charges_enabled: true, payouts_enabled: true, details_submitted: true },
+        { currently_due: ['company.address.line1'] }
+      )
+    ).toBe('enabled');
+  });
+
+  it('recusada pelo Stripe ou pausada pela plataforma: desativada', () => {
+    expect(account({ details_submitted: true }, { disabled_reason: 'rejected.fraud' })).toBe(
+      'disabled'
+    );
+    expect(account({ details_submitted: true }, { disabled_reason: 'platform_paused' })).toBe(
+      'disabled'
+    );
+  });
+});

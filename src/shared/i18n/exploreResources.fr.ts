@@ -96,7 +96,7 @@ export const exploreFr: ExploreTranslation = {
     sponsored: 'Sponsorisé',
     sponsoredTitle: 'Annonce sponsorisée',
     sponsoredBody:
-      'Cet établissement a payé cet emplacement avec le forfait Use Guide Vérifié. L’ordre des autres résultats ne change pas, et payer ne change ni la note, ni les avis, ni le prix.',
+      'Cet établissement a payé cet emplacement avec la formule Use Guide Vérifié. L’ordre des autres résultats ne change pas, et payer ne change ni la note, ni les avis, ni le prix.',
     sponsoredOk: 'Compris',
     newListing: 'Nouveau sur Use Guide',
     fromPrice: 'à partir de <b>{{price}}</b>',

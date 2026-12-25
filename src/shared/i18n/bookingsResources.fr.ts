@@ -47,7 +47,8 @@ export const bookingsFr: BookingsTranslation = {
     quantityLegend: 'Participants',
     increase: 'Ajouter {{label}}',
     decrease: 'Retirer {{label}}',
-    maxParticipants: 'Jusqu’à {{count}} participants par réservation.',
+    maxParticipants_one: 'Jusqu’à {{count}} participant par réservation.',
+    maxParticipants_other: 'Jusqu’à {{count}} participants par réservation.',
     totalLabel: 'Total',
     participantsLegend: 'Nom des participants',
     participantName: 'Participant {{index}}',
@@ -297,6 +298,10 @@ export const bookingsFr: BookingsTranslation = {
     CONTACT_IN_TEXT:
       'Retirez téléphone, e-mail, liens, @ et clé Pix du texte. Le contact avec le client se fait après l’achat, via la commande.',
     INTERNAL_ERROR: 'Impossible de terminer pour le moment. Réessayez dans un instant.',
+    SERVICE_UNAVAILABLE:
+      'Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.',
+    PAYMENT_DISPUTED:
+      'Cet achat a été contesté auprès de la banque. Le remboursement dépend de sa décision.',
     PROMO_INVALID: 'Code promo invalide pour cette offre.',
     PROMO_NOT_STARTED: 'Ce code promo n’est pas encore valable.',
     PROMO_EXPIRED: 'Ce code promo a expiré.',

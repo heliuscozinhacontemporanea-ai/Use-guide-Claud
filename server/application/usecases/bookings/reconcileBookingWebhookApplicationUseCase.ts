@@ -1,10 +1,8 @@
-import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import {
   BookingDomainError,
   bookingServiceEndsAt,
   confirmBookingPaymentUseCase,
   getBookingUseCase,
-  markBookingDisputedUseCase,
   markBookingPaymentFailedUseCase,
   markBookingRefundedUseCase,
   requiresServiceProof,
@@ -12,12 +10,12 @@ import {
 import { createNotificationUseCase } from '../../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
-  getPaymentReferenceUseCase,
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../../domain/payment';
+import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
-import { receivedAmountMinor } from '../purchases/paymentIntentFacts';
+import { REFUND_WEBHOOK_EVENTS, receivedAmountMinor } from '../purchases/paymentIntentFacts';
 import { returnUnacceptedPaymentApplicationUseCase } from '../purchases/returnUnacceptedPaymentApplicationUseCase';
 
 function readMetadata(obj: Record<string, unknown>): Record<string, string> {
@@ -153,21 +151,9 @@ export async function reconcileBookingWebhookApplicationUseCase(
     return true;
   }
 
-  if (event.type === 'refund.updated' || event.type === 'refund.created') {
+  if (REFUND_WEBHOOK_EVENTS.has(event.type)) {
     if (metadata.referenceType !== 'booking_refund' || !metadata.bookingId) return false;
     await handleRefundUpdate(metadata.bookingId, obj);
-    return true;
-  }
-
-  if (event.type === 'charge.dispute.created') {
-    const paymentIntentId = String(obj.payment_intent || '');
-    // O objeto Dispute não traz a metadata do pagamento; a referência vem da transação gravada.
-    const reference = paymentIntentId ? await getPaymentReferenceUseCase(paymentIntentId) : null;
-    if (reference?.referenceType !== 'booking') return false;
-    await updatePaymentTransactionStatusUseCase(paymentIntentId, 'disputed');
-    await markBookingDisputedUseCase(reference.referenceId).catch((error: unknown) => {
-      if (!(error instanceof BookingDomainError)) throw error;
-    });
     return true;
   }
 
