@@ -41,7 +41,7 @@ export class PaymentAccountService {
   /** Status atualizado no Stripe de cada conta do parceiro (o webhook pode chegar depois do cadastro). */
   async listForOwner(ownerUid: string): Promise<PaymentAccountView[]> {
     const records = await this.repository.listByOwner(ownerUid);
-    const synced = await Promise.all(records.map((record) => this.sync(record)));
+    const synced = await Promise.all(records.map((record) => this.syncOrLastKnown(record)));
     return synced.map((record) => toView(record, this.now()));
   }
 
@@ -57,7 +57,7 @@ export class PaymentAccountService {
 
   async assertReady(accountKey: string): Promise<PaymentAccountRecord> {
     const existing = await this.repository.get(accountKey);
-    const record = existing ? await this.sync(existing) : null;
+    const record = existing ? await this.syncIfChanged(existing) : null;
     if (!record || !isSellerAccountReady(record)) {
       throw new PaymentDomainError(
         'SELLER_ACCOUNT_NOT_ELIGIBLE',
@@ -209,8 +209,38 @@ export class PaymentAccountService {
     };
   }
 
+  /** Grava sempre: `updatedAt` diz à rotina do dia qual conta está há mais tempo sem conferência. */
   private async sync(record: PaymentAccountRecord): Promise<PaymentAccountRecord> {
+    return this.saveStatus(record, await this.marketplace.getAccountStatus(record.stripeAccountId));
+  }
+
+  /**
+   * Para o painel e a compra. Muitos compradores do mesmo CNPJ ao mesmo tempo disputariam o registro, e o
+   * Firestore recusa parte das transações: sem mudança no Stripe, não grava.
+   */
+  private async syncIfChanged(record: PaymentAccountRecord): Promise<PaymentAccountRecord> {
     const status = await this.marketplace.getAccountStatus(record.stripeAccountId);
+    return hasStatus(record, status) ? record : this.saveStatus(record, status);
+  }
+
+  /** Só para mostrar: com o Stripe fora do ar, a última situação gravada, que o webhook mantém em dia. */
+  private async syncOrLastKnown(record: PaymentAccountRecord): Promise<PaymentAccountRecord> {
+    try {
+      return await this.syncIfChanged(record);
+    } catch (error: unknown) {
+      console.error(
+        { domain: 'payment', operation: 'paymentAccount.listForOwner' },
+        'Conta de recebimento não conferida',
+        error instanceof Error ? error.name : 'unknown'
+      );
+      return record;
+    }
+  }
+
+  private async saveStatus(
+    record: PaymentAccountRecord,
+    status: ConnectedAccountStatus
+  ): Promise<PaymentAccountRecord> {
     const at = this.now().toISOString();
     return (
       (await this.repository.update(record.accountKey, (current) =>
@@ -218,6 +248,13 @@ export class PaymentAccountService {
       )) ?? record
     );
   }
+}
+
+function hasStatus(record: PaymentAccountRecord, status: ConnectedAccountStatus): boolean {
+  const next = withStatus(record, status, record.updatedAt);
+  return (Object.keys(next) as (keyof PaymentAccountRecord)[]).every(
+    (field) => JSON.stringify(next[field] ?? null) === JSON.stringify(record[field] ?? null)
+  );
 }
 
 function withStatus(

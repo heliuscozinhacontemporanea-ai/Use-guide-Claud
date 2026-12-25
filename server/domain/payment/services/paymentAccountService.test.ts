@@ -181,6 +181,49 @@ describe('PaymentAccountService (D14)', () => {
   });
 });
 
+describe('muitas leituras ao mesmo tempo da mesma conta', () => {
+  async function ready() {
+    const context = setup(ENABLED);
+    await context.service.createSession(INPUT);
+    return { ...context, update: vi.spyOn(context.repository, 'update') };
+  }
+
+  it('painel e compra não gravam quando nada mudou no Stripe', async () => {
+    const { service, update } = await ready();
+    await service.listForOwner('owner-1');
+    await service.assertReady('key-cnpj-1');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('o que mudou no Stripe é gravado e já vale na resposta', async () => {
+    const { service, marketplace, repository } = await ready();
+    marketplace.getAccountStatus.mockImplementation(async (accountId: string) => ({
+      accountId,
+      ...PENDING,
+    }));
+    await expect(service.assertReady('key-cnpj-1')).rejects.toMatchObject({
+      code: 'SELLER_ACCOUNT_NOT_ELIGIBLE',
+    });
+    expect(repository.records.get('key-cnpj-1')?.chargesEnabled).toBe(false);
+  });
+
+  it('a rotina do dia grava a conferência mesmo sem mudança, para a próxima conta ter a vez', async () => {
+    const { service, update } = await ready();
+    await service.refresh(1);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('com o Stripe fora do ar, o painel mostra a última situação gravada, e a compra é recusada', async () => {
+    const { service, marketplace } = await ready();
+    marketplace.getAccountStatus.mockRejectedValue(new Error('stripe'));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(service.listForOwner('owner-1')).resolves.toMatchObject([{ status: 'enabled' }]);
+    await expect(service.assertReady('key-cnpj-1')).rejects.toThrow('stripe');
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
+  });
+});
+
 describe('pendência com prazo e depósito devolvido (D56)', () => {
   const DEPOSIT = {
     payoutId: 'po_1',
