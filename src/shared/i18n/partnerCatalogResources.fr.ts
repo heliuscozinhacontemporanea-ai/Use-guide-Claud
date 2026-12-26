@@ -78,7 +78,7 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
     notePayout: 'Chaque date est versée 2 jours après sa fin.',
     notePayoutTo:
       'Chaque date est versée 2 jours après sa fin, sur le compte du CNPJ {{document}}.',
-    openEarnings: 'Voir les versements dans Revenus',
+    openEarnings: 'Voir les versements dans Gains',
   },
   fields: {
     establishment: 'Établissement ou profil de producteur',
