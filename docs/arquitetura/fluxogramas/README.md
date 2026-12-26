@@ -23,7 +23,7 @@
 | [Entrar com código por e-mail](17-entrar-com-codigo.md) | no PR #58 |
 | [Exclusão de conta](18-exclusao-de-conta.md) | no PR #58 |
 | [E-mails da compra](19-emails-da-compra.md) | no PR #58 |
-| [Taxas e forma de pagar](20-taxas-e-forma-de-pagar.md) | proposta (D57) |
+| [Taxas e forma de pagar](20-taxas-e-forma-de-pagar.md) | aprovado (D57), no PR seguinte ao #58 |
 
 **Cores:** verde é o comprador, azul é o parceiro, amarelo é a equipe, cinza é o sistema e preto é o fim. Nas propostas, vermelho é o que muda.
 

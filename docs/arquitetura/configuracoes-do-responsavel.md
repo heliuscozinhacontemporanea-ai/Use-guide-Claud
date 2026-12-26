@@ -24,7 +24,7 @@
 4. Volte ao Resend e toque em **Verify**. Espere aparecer **Verified**. Costuma ser rápido, mas pode levar até 72 h.
 5. Em **API Keys**, toque em **Create API Key**: nome `use-guide`, permissão **Sending access**, domínio `useguide.com.br`. Copie a chave e deixe a página aberta para o item 4.
 
-Conferido em 2026-12-25 no DNS público: os registros do Resend ainda não existem.
+Conferido em 2026-12-26: a conta do Resend já existe, mas o domínio ainda não foi adicionado nem os registros criados no DNS.
 
 ## 2. Stripe: aviso da sua conta
 

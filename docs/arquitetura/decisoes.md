@@ -1161,11 +1161,11 @@ Proposta: `propostas/pagamentos-do-inicio-ao-fim.md`. Telas para aprovar: `propo
 1. **Razão social, CNPJ e endereço:** o responsável responde depois de confirmar com o contador (B143).
 2. **Analista financeiro responde ao comprador e ao parceiro** nos casos do Financeiro: aprovado. Pronto no PR #58 (`case.reply`).
 3. **O @ só depois da compra**, para quem entrou para pagar, ou na próxima vez que abrir o app: aprovado. Pronto no PR #58.
-4. **CNPJ de quem vende aparece inteiro:** aprovado. O texto do AGENTS.md §7.6 espera autorização (`propostas/taxas-e-detalhes.md`, seção 8).
-5. **Compras por etapa no Financeiro do console:** aprovado fazer. **Em aberto:** a tela, que espera aprovação.
-6. **Dinheiro devolvido pelo painel do Stripe depois do serviço (B148):** em aberto, explicação pedida.
-7. **Aviso de valor que não era da compra (B149):** em aberto, explicação pedida.
-8. **Taxas novas, taxa de transação do comprador, absorção pelo parceiro, descrição do lote e parcelamento:** critérios dados pelo responsável. **Em aberto:** a proposta completa, `propostas/taxas-e-detalhes.md`. Até a aprovação e a publicação, valem as taxas da D14.
+4. **CNPJ de quem vende aparece inteiro:** aprovado. Texto do AGENTS.md §7.6 autorizado em 2026-12-26.
+5. **Compras por etapa no Financeiro do console:** tela aprovada em 2026-12-26.
+6. **Dinheiro devolvido pelo painel do Stripe depois do serviço (B148):** aprovado em 2026-12-26 pagar o parceiro por Pix, com duas pessoas, como no reembolso recusado. Continua a regra de nunca devolver pelo painel do Stripe.
+7. **Aviso de valor que não era da compra (B149):** aprovado em 2026-12-26, com o texto "Recebemos um valor que não era desta compra e devolvemos R$ X".
+8. **Taxas novas, taxa de transação do comprador, absorção pelo parceiro, descrição do lote e parcelamento:** proposta completa aprovada em 2026-12-26 (`propostas/taxas-e-detalhes.md`), com as telas das folhas 1, 2 e 3, os textos dos termos e o AGENTS.md §8.1 e §8.7. Taxa por unidade, depois do cupom, com R$ 50,00 exatos no percentual; preço mínimo de R$ 10,00 para o parceiro absorver; cartão de fora do Brasil só é cobrado depois de a pessoa confirmar o novo total; a taxa de transação volta ou não junto com a de serviço; lançamento sem parcelamento. Entra num PR próprio, depois do #58. Até ele ser publicado, o app cobra as taxas da D14, embora o AGENTS.md já traga as novas.
 9. **Lembrete das configurações manuais:** o agente repete os itens abertos de `configuracoes-do-responsavel.md` em cada mensagem até o responsável dizer que cada um está feito.
 
 **Corrigido junto, no PR #58:** depois de pagar uma reserva, "Ver minhas reservas" voltava para a lista de passeios em vez de abrir as reservas (defeito criado dentro do próprio PR, nunca publicado). E o comprador de um parceiro bloqueado por dívida passa a ver "As vendas deste estabelecimento estão pausadas. Nada foi cobrado.", sem o motivo.

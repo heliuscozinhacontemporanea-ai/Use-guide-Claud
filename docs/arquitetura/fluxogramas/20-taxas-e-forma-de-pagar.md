@@ -1,6 +1,6 @@
 # Taxas e forma de pagar
 
-**Proposta** de 2026-12-25 (D57), ainda sem código: [`propostas/taxas-e-detalhes.md`](../propostas/taxas-e-detalhes.md). Hoje valem as regras da D14.
+Aprovado em 2026-12-26 (D57). Entra num PR próprio, depois do #58: [`propostas/taxas-e-detalhes.md`](../propostas/taxas-e-detalhes.md). Hoje valem as regras da D14.
 
 ```mermaid
 flowchart TD

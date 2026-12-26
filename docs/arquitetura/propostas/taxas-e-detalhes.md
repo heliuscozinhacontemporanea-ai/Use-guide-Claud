@@ -1,6 +1,6 @@
 # Taxas, forma de pagar e descrição do lote
 
-> Proposta de 2026-12-25 (D57), a partir dos critérios do responsável. **Nada disto está no código.** Telas: pasta [`taxas-e-detalhes/`](taxas-e-detalhes/). Fluxo: [`fluxogramas/20-taxas-e-forma-de-pagar.md`](../fluxogramas/20-taxas-e-forma-de-pagar.md).
+> Proposta de 2026-12-25 (D57), a partir dos critérios do responsável. **Aprovada em 2026-12-26.** Entra num PR próprio, depois do #58; até lá valem as taxas da D14. Telas: pasta [`taxas-e-detalhes/`](taxas-e-detalhes/). Fluxo: [`fluxogramas/20-taxas-e-forma-de-pagar.md`](../fluxogramas/20-taxas-e-forma-de-pagar.md).
 
 ## 1. O que muda
 
@@ -84,7 +84,7 @@ A e B podem andar juntas.
 
 Referência: a Sympla cobra 10%, com mínimo de R$ 3,99, e deixa o organizador repassar ou absorver; a tarifa de processamento é sempre do comprador.
 
-## 7. Textos que precisam de autorização
+## 7. Textos autorizados em 2026-12-26
 
 **AGENTS.md §8.1, "Taxa da plataforma"**
 
