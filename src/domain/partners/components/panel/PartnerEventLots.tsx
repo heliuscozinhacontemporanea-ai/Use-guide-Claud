@@ -80,7 +80,7 @@ export function PartnerEventLots({
       {lots.length === 0 ? (
         <p className="px-1 text-control text-ink-muted">{t('partnerCatalog.lots.emptySession')}</p>
       ) : (
-        <ul className="rounded-[20px] bg-surface border border-line divide-y divide-line overflow-hidden">
+        <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
           {lots.map((lot) => (
             <li key={lot.id}>
               <button
