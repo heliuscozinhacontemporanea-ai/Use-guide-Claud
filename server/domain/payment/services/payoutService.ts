@@ -20,7 +20,7 @@ export interface RecordSaleInput {
   paymentIntentId: string;
   chargeId: string;
   grossMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   platformFeeMinor: number;
   serviceStartsAt: string;
   serviceEndsAt: string;
@@ -46,12 +46,12 @@ export interface PayoutDestinationLookup {
 function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
   const refunds = Object.values(entry.refunds);
   const refundedMinor = refunds.reduce((sum, refund) => sum + refund.amountMinor, 0);
-  const refundedServiceFee = refunds.reduce((sum, refund) => sum + refund.serviceFeeMinor, 0);
-  const serviceFeeMinor = Math.max(0, entry.serviceFeeMinor - refundedServiceFee);
+  const refundedFees = refunds.reduce((sum, refund) => sum + refund.buyerFeesMinor, 0);
+  const buyerFeesMinor = Math.max(0, entry.buyerFeesMinor - refundedFees);
   // O que sobra depois da taxa de serviço, dos reembolsos e da parte do proprietário é a taxa da plataforma.
   const platformFeeMinor = Math.max(
     0,
-    entry.grossMinor - serviceFeeMinor - refundedMinor - entry.partnerAmountMinor
+    entry.grossMinor - buyerFeesMinor - refundedMinor - entry.partnerAmountMinor
   );
   const expectedAt = payoutExpectedAt(entry);
   return {
@@ -62,7 +62,7 @@ function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
     title: entry.title ?? null,
     accountKey: entry.accountKey,
     grossMinor: entry.grossMinor,
-    serviceFeeMinor,
+    buyerFeesMinor,
     refundedMinor,
     platformFeeMinor,
     partnerAmountMinor: entry.partnerAmountMinor,
@@ -157,7 +157,7 @@ export class PayoutService {
       paymentIntentId: input.paymentIntentId,
       chargeId: input.chargeId,
       grossMinor: input.grossMinor,
-      serviceFeeMinor: input.serviceFeeMinor,
+      buyerFeesMinor: input.buyerFeesMinor,
       platformFeeMinor: input.platformFeeMinor,
       partnerAmountMinor: amounts.partnerAmountMinor,
       serviceStartsAt: input.serviceStartsAt,
@@ -220,7 +220,7 @@ export class PayoutService {
     referenceId: string;
     refundKey: string;
     amountMinor: number;
-    serviceFeeMinor: number;
+    buyerFeesMinor: number;
   }): Promise<PayoutEntry | null> {
     const id = entryIdFor(params.referenceType, params.referenceId);
     let owedBack = 0;
@@ -230,13 +230,13 @@ export class PayoutService {
         ...entry.refunds,
         [params.refundKey]: {
           amountMinor: params.amountMinor,
-          serviceFeeMinor: Math.min(params.serviceFeeMinor, params.amountMinor),
+          buyerFeesMinor: Math.min(params.buyerFeesMinor, params.amountMinor),
           at: this.now().toISOString(),
         },
       };
       const refundedMinor = Object.values(refunds).reduce((sum, r) => sum + r.amountMinor, 0);
       const refundedServiceMinor = Object.values(refunds).reduce(
-        (sum, r) => sum + (r.amountMinor - r.serviceFeeMinor),
+        (sum, r) => sum + (r.amountMinor - r.buyerFeesMinor),
         0
       );
       const { partnerAmountMinor } = partnerAmountAfterRefunds({ ...entry, refundedServiceMinor });

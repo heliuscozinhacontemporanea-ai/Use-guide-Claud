@@ -37,14 +37,15 @@ export async function completeRefundApplicationUseCase(
   }
 }
 
-/** Reserva sem taxa de serviço: o reembolso todo sai do valor do proprietário (D14). */
+/** A parte das taxas do comprador sai da plataforma; o resto, do valor do proprietário (D57). */
 export async function discountBookingRefund(bookingId: string, amountMinor: number): Promise<void> {
+  const cancellation = (await getBookingUseCase(bookingId))?.cancellation;
   await applyPayoutRefundUseCase({
     referenceType: 'booking',
     referenceId: bookingId,
     // Uma reserva tem um reembolso só; a nova tentativa e o Pix levam outro número.
     refundKey: `booking_${bookingId}`,
     amountMinor,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: Math.min(amountMinor, cancellation?.refundFeesMinor ?? 0),
   });
 }

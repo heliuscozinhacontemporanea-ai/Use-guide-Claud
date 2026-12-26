@@ -1,4 +1,6 @@
 import type { EventCancellationPolicy } from '../../../shared/utils/cancellationPolicy';
+import type { TranslatedTextView } from '../../../shared/utils/localizedText';
+import type { ServiceFeeMode } from '../../../shared/utils/platformFees';
 
 export type MoneyMinor = number;
 
@@ -38,7 +40,7 @@ export interface TicketType {
   occurrenceId: string;
   eventListingId: string;
   name: string;
-  description?: string;
+  description?: TranslatedTextView;
   kind: TicketTypeKind;
   priceMinor: MoneyMinor;
   currency: 'BRL';
@@ -61,11 +63,11 @@ export interface PublicTicketTypeProjection {
   id: string;
   occurrenceId: string;
   name: string;
-  description?: string;
+  description?: TranslatedTextView;
   kind: TicketTypeKind;
   priceMinor: MoneyMinor;
-  /** Taxa de serviço por ingresso, já no preço mostrado (D56); 0 quando é grátis ou o parceiro paga. */
-  serviceFeeMinor: MoneyMinor;
+  /** Quem paga a taxa de serviço: com ela e a tabela de taxas, a tela mostra o preço completo (D57). */
+  serviceFeeMode: ServiceFeeMode;
   currency: 'BRL';
   availableQuantity: number;
   minPerOrder: number;
@@ -80,7 +82,7 @@ export interface PublicTicketTypeProjection {
 /** Regras de venda gravadas na compra (D14): valem mesmo que o evento mude depois. */
 export interface TicketOrderSalesPolicySnapshot {
   cancellationPolicy: EventCancellationPolicy;
-  serviceFeeMode: 'pass_to_buyer' | 'absorb';
+  serviceFeeMode: ServiceFeeMode;
   allowTicketTransfer: boolean;
 }
 
@@ -98,7 +100,7 @@ export interface TicketOrder {
   discountMinor: MoneyMinor;
   platformFeeMinor: MoneyMinor;
   paymentFeeMinor: MoneyMinor;
-  /** Taxa de serviço paga pelo comprador; só volta no arrependimento (D14). */
+  /** Taxa de serviço paga pelo comprador; ela e a de transação só voltam no arrependimento (D14, D57). */
   serviceFeeMinor: MoneyMinor;
   totalMinor: MoneyMinor;
   paymentId?: string;
@@ -176,6 +178,8 @@ export interface Ticket {
     name: string;
     kind: TicketTypeKind;
     unitPriceMinor: MoneyMinor;
+    /** O que o lote oferecia na compra (D57). */
+    description?: TranslatedTextView;
   };
   eventSnapshot?: {
     title: string;

@@ -32,6 +32,12 @@ export class FirestoreTicketingAdapter implements TicketingPort {
   );
   readonly updateTicketType = this.ticketType.updateTicketType.bind(this.ticketType);
   readonly deleteTicketType = this.ticketType.deleteTicketType.bind(this.ticketType);
+  readonly listTicketTypesToTranslate = this.ticketType.listTicketTypesToTranslate.bind(
+    this.ticketType
+  );
+  readonly settleTicketTypeTranslation = this.ticketType.settleTicketTypeTranslation.bind(
+    this.ticketType
+  );
   readonly reserveInventoryAndCreateOrderAtomic =
     this.orderReservation.reserveInventoryAndCreateOrderAtomic.bind(this.orderReservation);
   readonly confirmOrderPaymentAndIssueTicketsAtomic =

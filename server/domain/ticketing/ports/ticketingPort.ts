@@ -1,5 +1,7 @@
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
 import type { Locale } from '../../../shared/kernel/locale';
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
+import type { TranslationResult } from '../../translation';
 import type {
   TicketTransferLink,
   EventCheckIn,
@@ -16,7 +18,6 @@ import type {
   TicketOrderItem,
   TicketOrderSalesPolicySnapshot,
   TicketOrderStatus,
-  TicketPaymentMethod,
   TicketStatus,
   TicketTransfer,
   TicketType,
@@ -32,7 +33,6 @@ export interface ReserveOrderTransactionInput {
   subtotalMinor: number;
   discountMinor: number;
   platformFeeMinor: number;
-  paymentFeeMinor: number;
   serviceFeeMinor: number;
   totalMinor: number;
   promoCodeId?: string;
@@ -56,13 +56,9 @@ export interface ReserveOrderTransactionInput {
     unitPriceMinor: number;
     discountMinor: number;
     allocatedPlatformFeeMinor: number;
-    allocatedPaymentFeeMinor: number;
     allocatedServiceFeeMinor: number;
     totalMinor: number;
-    ticketTypeSnapshot: {
-      name: string;
-      kind: TicketType['kind'];
-    };
+    ticketTypeSnapshot: TicketOrderItem['ticketTypeSnapshot'];
     holders: Array<{
       name: string;
       qrTokenHash: string;
@@ -84,7 +80,9 @@ export interface ConfirmOrderPaymentInput {
   orderId: string;
   paymentId?: string;
   paymentIntentId?: string;
-  paymentMethod?: TicketPaymentMethod;
+  /** Valor recebido; o que passa do total do pedido é a taxa de transação (D57). Ausente no grátis. */
+  amountMinor?: number;
+  paymentMethod?: PurchasePaymentMethod;
   /** Lugares da data, para o pagamento que chega depois do prazo; `null` = a data não aceita mais venda. */
   occurrenceCapacity: number | null;
   ticketsToIssue: Array<{
@@ -92,12 +90,7 @@ export interface ConfirmOrderPaymentInput {
     ticketTypeId: string;
     holderName: string;
     qrTokenHash: string;
-    ticketTypeSnapshot: {
-      name: string;
-      kind: TicketType['kind'];
-      unitPriceMinor: number;
-      effectivePaidMinor?: number;
-    };
+    ticketTypeSnapshot: NonNullable<Ticket['ticketTypeSnapshot']>;
   }>;
 }
 
@@ -109,6 +102,9 @@ export interface TicketingPort {
   listTicketTypesByOccurrenceId(occurrenceId: string): Promise<TicketType[]>;
   updateTicketType(id: string, patch: Partial<TicketType>): Promise<TicketType>;
   deleteTicketType(id: string): Promise<void>;
+  /** Lotes com a descrição esperando tradução, os mais antigos primeiro. */
+  listTicketTypesToTranslate(nowIso: string, limit: number): Promise<TicketType[]>;
+  settleTicketTypeTranslation(id: string, result: TranslationResult): Promise<void>;
 
   reserveInventoryAndCreateOrderAtomic(
     input: ReserveOrderTransactionInput
@@ -231,7 +227,7 @@ export interface TicketingPort {
     orderId: string;
     ticketId?: string;
     amountMinor: number;
-    serviceFeeMinor: number;
+    buyerFeesMinor: number;
     requestedBy: Refund['requestedBy'];
     reason: string;
     idempotencyKey: string;

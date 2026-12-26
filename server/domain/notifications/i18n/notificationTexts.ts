@@ -76,9 +76,9 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
   },
   purchase_refunded_app_failure: {
     title: 'Devolvemos o valor inteiro',
-    body: 'Tivemos uma falha com {{event}} e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+    body: 'Tivemos uma falha com {{event}} e cancelamos a compra. {{amount}} voltam para você, com as taxas.',
     bodyGeneric:
-      'Tivemos uma falha e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+      'Tivemos uma falha e cancelamos a compra. {{amount}} voltam para você, com as taxas.',
   },
   sale_refunded_app_failure: {
     title: 'Venda cancelada por falha do app',
@@ -146,7 +146,7 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
   },
   booking_absence_refunded_buyer: {
     title: 'Reembolso a caminho',
-    body: 'Você recebe de volta o valor pago, com a taxa de serviço.',
+    body: 'Você recebe de volta o valor pago, com as taxas.',
   },
   booking_confirmation_asked: {
     title: 'Deu tudo certo?',
@@ -493,9 +493,9 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   },
   purchase_refunded_app_failure: {
     title: 'We refunded the full amount',
-    body: 'We had a failure with {{event}} and canceled the purchase. {{amount}} is going back to you, service fee included.',
+    body: 'We had a failure with {{event}} and canceled the purchase. {{amount}} is going back to you, fees included.',
     bodyGeneric:
-      'We had a failure and canceled the purchase. {{amount}} is going back to you, service fee included.',
+      'We had a failure and canceled the purchase. {{amount}} is going back to you, fees included.',
   },
   sale_refunded_app_failure: {
     title: 'Sale canceled due to an app failure',
@@ -563,7 +563,7 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   },
   booking_absence_refunded_buyer: {
     title: 'Refund on its way',
-    body: 'You’ll get back what you paid, including the service fee.',
+    body: 'You’ll get back what you paid, including the fees.',
   },
   booking_confirmation_asked: {
     title: 'Did everything go well?',
@@ -908,9 +908,9 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   },
   purchase_refunded_app_failure: {
     title: 'Nous avons tout remboursé',
-    body: 'Nous avons eu un problème avec {{event}} et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
+    body: 'Nous avons eu un problème avec {{event}} et avons annulé l’achat. {{amount}} vous reviennent, frais compris.',
     bodyGeneric:
-      'Nous avons eu un problème et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
+      'Nous avons eu un problème et avons annulé l’achat. {{amount}} vous reviennent, frais compris.',
   },
   sale_refunded_app_failure: {
     title: 'Vente annulée à cause d’un problème de l’app',
@@ -978,7 +978,7 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   },
   booking_absence_refunded_buyer: {
     title: 'Remboursement en cours',
-    body: 'Vous récupérez le montant payé, frais de service compris.',
+    body: 'Vous récupérez le montant payé, frais compris.',
   },
   booking_confirmation_asked: {
     title: 'Tout s’est bien passé ?',

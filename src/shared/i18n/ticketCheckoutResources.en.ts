@@ -16,7 +16,6 @@ export const ticketCheckoutEn: TicketCheckoutTranslation = {
     available_one: '{{count}} available',
     available_other: '{{count}} available',
   },
-  feeIncluded: 'includes a {{amount}} service fee',
   buyer: {
     name: 'Full name',
   },

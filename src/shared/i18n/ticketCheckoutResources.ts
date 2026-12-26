@@ -15,8 +15,6 @@ export interface TicketCheckoutTranslation {
     available_one: string;
     available_other: string;
   };
-  /** Taxa de serviço já somada ao preço do lote. */
-  feeIncluded: string;
   buyer: { name: string };
   holder: string;
   holderOfLot: string;
@@ -57,7 +55,6 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
     available_one: '{{count}} disponível',
     available_other: '{{count}} disponíveis',
   },
-  feeIncluded: 'inclui {{amount}} de taxa de serviço',
   buyer: {
     name: 'Nome completo',
   },

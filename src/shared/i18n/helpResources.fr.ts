@@ -77,13 +77,13 @@ export const helpFr: HelpTranslation = {
       id: 'cancel-window',
       topic: 'refunds',
       q: 'Puis-je annuler un achat ?',
-      a: 'Jusqu’à 7 jours après l’achat et jusqu’à 48 heures avant le début, le remboursement est intégral, frais de service compris. Ensuite, c’est la politique d’annulation affichée avant le paiement qui s’applique. Les absences ne sont pas remboursées.',
+      a: 'Jusqu’à 7 jours après l’achat et jusqu’à 48 heures avant le début, le remboursement est intégral, frais compris. Ensuite, c’est la politique d’annulation affichée avant le paiement qui s’applique. Les absences ne sont pas remboursées.',
     },
     {
       id: 'organizer-cancels',
       topic: 'refunds',
       q: 'Et si l’organisateur ou le prestataire annule ?',
-      a: 'Vous êtes remboursé intégralement, frais de service compris. En cas de force majeure, une nouvelle date est d’abord proposée ; si elle ne vous convient pas, le remboursement est intégral.',
+      a: 'Vous êtes remboursé intégralement, frais compris. En cas de force majeure, une nouvelle date est d’abord proposée ; si elle ne vous convient pas, le remboursement est intégral.',
     },
     {
       id: 'refund-time',

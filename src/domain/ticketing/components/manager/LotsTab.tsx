@@ -3,7 +3,10 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
+import type { ServiceFeeMode } from '../../../../shared/utils/platformFees';
 import { PLATFORM_TIME_ZONE } from '../../../../shared/utils/timeZones';
+import { PartnerNetCard } from '../../../../ui/components/sales/PartnerNetCard';
+import { SaleDetailsField } from '../../../../ui/components/sales/SaleDetailsField';
 import {
   BUTTON_PRIMARY,
   BUTTON_SECONDARY,
@@ -12,6 +15,7 @@ import {
 } from '../../../../ui/styles/controls';
 import type { TicketLotForm } from '../../hooks/useTicketLotForm';
 import type { TicketType } from '../../types/ticketing';
+import { LotDetailsDialog } from './LotDetailsDialog';
 import { LotSalesWindowDialog } from './LotSalesWindowDialog';
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
@@ -25,21 +29,25 @@ function Field({ id, label, children }: { id: string; label: string; children: R
   );
 }
 
-/** Lotes de uma sessão: criar, ver o vendido, mudar as datas de venda, pausar e remover. */
+/** Lotes de uma data: criar vendo quanto recebe, mudar texto e datas de venda, pausar e remover. */
 export function LotsTab({
   form,
   ticketTypes,
   selectedOccurrenceId,
+  serviceFeeMode,
   timeZone = PLATFORM_TIME_ZONE,
 }: {
   form: TicketLotForm;
   ticketTypes: TicketType[];
   selectedOccurrenceId: string;
+  /** Quem paga a taxa de serviço das vendas do evento (D57). */
+  serviceFeeMode: ServiceFeeMode;
   /** Fuso do evento: a janela de vendas aparece na hora do lugar (D28). */
   timeZone?: string;
 }) {
   const { t, i18n } = useTranslation();
   const [datesFor, setDatesFor] = useState<TicketType | null>(null);
+  const [detailsFor, setDetailsFor] = useState<TicketType | null>(null);
   const dateTime = (iso: string) => formatBusinessDateTime(iso, i18n.language, timeZone);
   const free = form.newKind === 'free';
 
@@ -94,16 +102,6 @@ export function LotsTab({
               inputMode="numeric"
               value={form.newQuantity}
               onChange={(e) => form.setNewQuantity(e.target.value)}
-              className={INPUT}
-            />
-          </Field>
-          <Field id="lot-description" label={t('ticketLots.description')}>
-            <input
-              id="lot-description"
-              type="text"
-              value={form.newDescription}
-              onChange={(e) => form.setNewDescription(e.target.value)}
-              placeholder={t('ticketLots.descriptionPlaceholder')}
               className={INPUT}
             />
           </Field>
@@ -182,6 +180,19 @@ export function LotsTab({
           />
           {t('ticketLots.requiresEligibility')}
         </label>
+        <SaleDetailsField
+          label={t('salesPolicy.details.lotLabel')}
+          value={form.newDescription}
+          onChange={form.setNewDescription}
+          error={form.detailsError}
+        />
+        {form.newPriceMinor > 0 && (
+          <PartnerNetCard
+            title={t('salesPolicy.net.title.ticket')}
+            priceMinor={form.newPriceMinor}
+            sale={{ family: 'tickets', mode: serviceFeeMode }}
+          />
+        )}
         <button
           type="submit"
           disabled={form.creatingLot || !selectedOccurrenceId}
@@ -236,6 +247,14 @@ export function LotsTab({
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
+                  onClick={() => setDetailsFor(lot)}
+                  aria-label={t('ticketLots.detailsButtonAria', { name: lot.name })}
+                  className={BUTTON_SECONDARY}
+                >
+                  {t('ticketLots.detailsButton')}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setDatesFor(lot)}
                   aria-label={t('eventSessions.lotDates.buttonAria', { name: lot.name })}
                   className={BUTTON_SECONDARY}
@@ -262,6 +281,11 @@ export function LotsTab({
           ))}
         </ul>
       )}
+      <LotDetailsDialog
+        lot={detailsFor}
+        onClose={() => setDetailsFor(null)}
+        onSave={form.handleSaveLotDetails}
+      />
       <LotSalesWindowDialog
         lot={datesFor}
         timeZone={timeZone}

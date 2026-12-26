@@ -84,6 +84,12 @@ export class FirestoreOrderPaymentStore {
         ...(params.paymentId ? { paymentId: params.paymentId } : {}),
         ...(params.paymentIntentId ? { paymentIntentId: params.paymentIntentId } : {}),
         ...(params.paymentMethod ? { paymentMethod: params.paymentMethod } : {}),
+        ...(params.amountMinor !== undefined
+          ? {
+              paymentFeeMinor: Math.max(0, params.amountMinor - order.totalMinor),
+              totalMinor: params.amountMinor,
+            }
+          : {}),
       };
       tx.update(orderRef, paid);
 

@@ -1,4 +1,5 @@
 import type { EventCancellationPolicy } from '../../../shared/utils/cancellationPolicy';
+import type { ServiceFeeMode } from '../../../shared/utils/platformFees';
 
 export type EventListingStatus = 'draft' | 'published' | 'paused' | 'archived';
 
@@ -17,7 +18,7 @@ export interface EventLocation {
   longitude?: number;
 }
 
-export type ServiceFeeMode = 'pass_to_buyer' | 'absorb';
+export type { ServiceFeeMode };
 
 /** Regras de venda do evento (D14): política da plataforma, taxa de serviço e transferência de ingresso. */
 export interface EventSalesPolicy {

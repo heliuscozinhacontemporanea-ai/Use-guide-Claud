@@ -7,7 +7,7 @@ export function applyPayoutRefundUseCase(params: {
   referenceId: string;
   refundKey: string;
   amountMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
 }): Promise<PayoutEntry | null> {
   return payoutService.applyRefund(params);
 }

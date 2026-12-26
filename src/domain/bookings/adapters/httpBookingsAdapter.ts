@@ -2,6 +2,7 @@ import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResp
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
+import type { PayPurchaseInput, PayPurchaseResult } from '../../../shared/utils/purchaseCheckout';
 import type { BookingsApiPort } from '../ports/bookingsApiPort';
 import type {
   ArrivalLocation,
@@ -20,7 +21,7 @@ import type {
   EntryPassView,
   EstablishmentCheckInResult,
   NoCodeReason,
-  OfferFields,
+  OfferPayload,
   OfferStatus,
   OpenFleetDaysPayload,
   Page,
@@ -72,7 +73,7 @@ export class HttpBookingsAdapter implements BookingsApiPort {
     return call('/api/partners/offers', json('POST', payload));
   }
 
-  async updateOffer(offerId: string, payload: Partial<OfferFields>): Promise<PartnerOffer> {
+  async updateOffer(offerId: string, payload: Partial<OfferPayload>): Promise<PartnerOffer> {
     return call(offerPath(offerId), json('PATCH', payload));
   }
 
@@ -182,6 +183,12 @@ export class HttpBookingsAdapter implements BookingsApiPort {
   async getPaymentStatus(bookingId: string): Promise<PurchasePaymentStatus> {
     return (await call<{ data: PurchasePaymentStatus }>(`${bookingPath(bookingId)}/payment-status`))
       .data;
+  }
+
+  async payBooking(bookingId: string, input: PayPurchaseInput): Promise<PayPurchaseResult> {
+    return (
+      await call<{ data: PayPurchaseResult }>(`${bookingPath(bookingId)}/pay`, json('POST', input))
+    ).data;
   }
 
   async resumePayment(bookingId: string): Promise<CreateBookingResponse> {

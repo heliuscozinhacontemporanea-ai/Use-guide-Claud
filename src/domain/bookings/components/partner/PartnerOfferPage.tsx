@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { normalizeLocale } from '../../../../shared/i18n/locale';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
 import { createSlotsUseCase } from '../../application/usecases/createSlotsUseCase';
 import { openFleetDaysUseCase } from '../../application/usecases/openFleetDaysUseCase';
@@ -78,6 +79,7 @@ export function PartnerOfferPage({
   version,
 }: PartnerOfferPageProps) {
   const { t, i18n } = useTranslation();
+  const locale = normalizeLocale(i18n.language) ?? 'pt-BR';
   const offers = usePartnerOffers();
   const offerId = page.offerId;
   const offer = offerId ? offers.data.find((entry) => entry.id === offerId) : undefined;
@@ -92,13 +94,14 @@ export function PartnerOfferPage({
     const kind = offer?.kind ?? offerKindForCategory(page.category) ?? 'tour';
     return (
       <div className="space-y-4">
-        <p className="px-1 text-[13px] text-ink/70 break-words">
+        <p className="px-1 break-words text-meta text-ink-muted">
           {contextLine(t, i18n.language, kind, page.itemName, offer)}
         </p>
         <PartnerOfferEditor
           defaultValues={
-            offer ? offerToFormValues(offer) : emptyOfferFormValues(kind, page.listing)
+            offer ? offerToFormValues(offer, locale) : emptyOfferFormValues(kind, page.listing)
           }
+          savedDescription={offer?.description}
           listing={page.listing}
           publishedPolicy={offer && offer.status !== 'draft' ? offer.cancellationPolicy : undefined}
           registerSave={registerSave}
@@ -120,7 +123,7 @@ export function PartnerOfferPage({
   if (page.kind === 'openDays') {
     return (
       <div className="space-y-4">
-        <p className="px-1 text-[13px] text-ink/70 break-words">{title}</p>
+        <p className="px-1 break-words text-meta text-ink-muted">{title}</p>
         <FleetDaysForm
           today={today}
           rental={offer.kind === 'rental'}
@@ -138,7 +141,7 @@ export function PartnerOfferPage({
   if (page.kind === 'openSlots') {
     return (
       <div className="space-y-4">
-        <p className="px-1 text-[13px] text-ink/70 break-words">{title}</p>
+        <p className="px-1 break-words text-meta text-ink-muted">{title}</p>
         <SlotCreationForm
           today={today}
           timeZone={offer.timeZone}
@@ -154,7 +157,7 @@ export function PartnerOfferPage({
 
   return (
     <div className="space-y-4">
-      <p className="px-1 text-[13px] text-ink/70 break-words">{title}</p>
+      <p className="px-1 break-words text-meta text-ink-muted">{title}</p>
       {page.kind === 'slots' && isFleetOffer(offer) ? (
         <PartnerFleetDays
           offer={offer}

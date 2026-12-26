@@ -21,7 +21,7 @@ describe('regras do repasse (D14)', () => {
     expect(
       partnerAmountAfterRefunds({
         grossMinor: 10600,
-        serviceFeeMinor: 600,
+        buyerFeesMinor: 600,
         platformFeeMinor: 1000,
         refundedServiceMinor: 0,
       })
@@ -32,7 +32,7 @@ describe('regras do repasse (D14)', () => {
     expect(
       partnerAmountAfterRefunds({
         grossMinor: 10600,
-        serviceFeeMinor: 600,
+        buyerFeesMinor: 600,
         platformFeeMinor: 1000,
         refundedServiceMinor: 3333,
       })
@@ -40,7 +40,7 @@ describe('regras do repasse (D14)', () => {
     expect(
       partnerAmountAfterRefunds({
         grossMinor: 10600,
-        serviceFeeMinor: 600,
+        buyerFeesMinor: 600,
         platformFeeMinor: 1000,
         refundedServiceMinor: 10000,
       })

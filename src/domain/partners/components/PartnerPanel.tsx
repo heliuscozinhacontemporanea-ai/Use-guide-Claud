@@ -39,6 +39,7 @@ export function PartnerPanel({
   renderReports,
   renderCheckoutModal,
   renderEventTicketingManager,
+  renderLotNets,
   renderEventSessionsField,
   renderPlanSubscription,
   renderCatalog,
@@ -285,6 +286,7 @@ export function PartnerPanel({
           lockedSessionIds={eventEditor.lockedSessionIds}
           renderSessionsField={renderEventSessionsField}
           renderEventTicketingManager={renderEventTicketingManager}
+          renderLotNets={renderLotNets}
           renderAccountCard={renderEventAccountCard}
           hasSales={eventEditor.hasSales}
           showDeleteConfirm={showDeleteConfirm}

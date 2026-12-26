@@ -2,6 +2,7 @@ import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { isCancellationPolicyAllowed } from '../../../shared/kernel/cancellationPolicy';
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
+import { parseTranslatedText } from '../../translation';
 import type {
   EventCheckIn,
   EventWaitlistEntry,
@@ -66,7 +67,10 @@ export class TicketTypePersistenceMapper {
       occurrenceId: String(raw.occurrenceId || ''),
       eventListingId: typeof raw.eventListingId === 'string' ? raw.eventListingId : undefined,
       name: String(raw.name || ''),
-      description: typeof raw.description === 'string' ? raw.description : undefined,
+      description: parseTranslatedText(raw.description),
+      translationDueAt: typeof raw.translationDueAt === 'string' ? raw.translationDueAt : null,
+      translationAttempts:
+        typeof raw.translationAttempts === 'number' ? Math.trunc(raw.translationAttempts) : 0,
       kind:
         raw.kind === 'free' || raw.kind === 'courtesy' || raw.kind === 'half_entry'
           ? raw.kind
@@ -178,6 +182,7 @@ export class TicketOrderPersistenceMapper {
 export class TicketOrderItemPersistenceMapper {
   static toDomain(id: string, raw: Record<string, unknown>): TicketOrderItem {
     const snap = (raw.ticketTypeSnapshot as Record<string, unknown> | undefined) || {};
+    const description = parseTranslatedText(snap.description);
     return {
       id,
       orderId: String(raw.orderId || ''),
@@ -188,10 +193,6 @@ export class TicketOrderItemPersistenceMapper {
       allocatedPlatformFeeMinor:
         typeof raw.allocatedPlatformFeeMinor === 'number'
           ? Math.trunc(raw.allocatedPlatformFeeMinor)
-          : 0,
-      allocatedPaymentFeeMinor:
-        typeof raw.allocatedPaymentFeeMinor === 'number'
-          ? Math.trunc(raw.allocatedPaymentFeeMinor)
           : 0,
       allocatedServiceFeeMinor:
         typeof raw.allocatedServiceFeeMinor === 'number'
@@ -204,6 +205,7 @@ export class TicketOrderItemPersistenceMapper {
           snap.kind === 'free' || snap.kind === 'courtesy' || snap.kind === 'half_entry'
             ? snap.kind
             : 'paid',
+        ...(description ? { description } : {}),
       },
       holders: toHolders(raw.holders),
     };
@@ -214,6 +216,7 @@ export class TicketPersistenceMapper {
   static toDomain(id: string, raw: Record<string, unknown>): Ticket {
     const now = new Date().toISOString();
     const rawTypeSnap = raw.ticketTypeSnapshot as Record<string, unknown> | undefined;
+    const description = parseTranslatedText(rawTypeSnap?.description);
     const rawEventSnap = raw.eventSnapshot as Record<string, unknown> | undefined;
     return {
       id,
@@ -283,6 +286,7 @@ export class TicketPersistenceMapper {
                   effectivePaidMinor: Math.trunc(rawTypeSnap.effectivePaidMinor),
                 }
               : {}),
+            ...(description ? { description } : {}),
           }
         : undefined,
       eventSnapshot: rawEventSnap
@@ -307,8 +311,7 @@ export class RefundPersistenceMapper {
       orderId: String(raw.orderId || ''),
       ticketId: typeof raw.ticketId === 'string' ? raw.ticketId : undefined,
       amountMinor: typeof raw.amountMinor === 'number' ? Math.trunc(raw.amountMinor) : 0,
-      serviceFeeMinor:
-        typeof raw.serviceFeeMinor === 'number' ? Math.trunc(raw.serviceFeeMinor) : 0,
+      buyerFeesMinor: typeof raw.buyerFeesMinor === 'number' ? Math.trunc(raw.buyerFeesMinor) : 0,
       requestedBy:
         raw.requestedBy === 'partner' || raw.requestedBy === 'admin' || raw.requestedBy === 'system'
           ? raw.requestedBy

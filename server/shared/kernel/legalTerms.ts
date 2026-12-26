@@ -2,8 +2,8 @@
  * Versões dos termos da plataforma (D15). Mudou o texto, muda a versão: compras e vendas novas exigem o
  * aceite da versão atual, e o pedido guarda a versão aceita como prova.
  */
-export const BUYER_TERMS_VERSION = '2026-12-24';
-export const PARTNER_TERMS_VERSION = '2026-12-24';
+export const BUYER_TERMS_VERSION = '2026-12-26';
+export const PARTNER_TERMS_VERSION = '2026-12-26';
 /** Termos de uso e Política de privacidade, aceitos ao criar a conta (D35 1b). */
 export const USE_TERMS_VERSION = '2026-11-24';
 
@@ -23,19 +23,19 @@ export interface TermsRelease {
 }
 
 export const TERMS_RELEASES: readonly TermsRelease[] = [
-  // 2026-12-24 só diz que a contestação vale também para o Pix: redação, sem aviso.
+  // 2026-12-26: as duas taxas, no preço do anúncio e antes de pagar (D57). Vale por compra, no aceite dela.
   {
     audience: 'buyer',
     version: BUYER_TERMS_VERSION,
     major: false,
-    effectiveAt: '2026-12-24T03:00:00.000Z',
+    effectiveAt: '2026-12-26T03:00:00.000Z',
   },
-  // 2026-12-24: quando o dinheiro da venda no cartão fica disponível e contestação de Pix (D56).
+  // 2026-12-26: taxa de serviço por unidade e quem a paga; a de transação é do comprador (D57).
   {
     audience: 'partner',
     version: PARTNER_TERMS_VERSION,
     major: true,
-    effectiveAt: '2027-01-08T03:00:00.000Z',
+    effectiveAt: '2027-01-10T03:00:00.000Z',
   },
 ];
 

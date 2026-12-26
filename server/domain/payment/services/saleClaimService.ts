@@ -35,13 +35,13 @@ export interface SaleClaimDecision {
 
 type ClaimPayouts = Pick<PayoutService, 'getForReference' | 'setHold' | 'applyRefund'>;
 
-function refundedTotals(entry: PayoutEntry): { amountMinor: number; serviceFeeMinor: number } {
+function refundedTotals(entry: PayoutEntry): { amountMinor: number; buyerFeesMinor: number } {
   return Object.values(entry.refunds).reduce(
     (sum, refund) => ({
       amountMinor: sum.amountMinor + refund.amountMinor,
-      serviceFeeMinor: sum.serviceFeeMinor + refund.serviceFeeMinor,
+      buyerFeesMinor: sum.buyerFeesMinor + refund.buyerFeesMinor,
     }),
-    { amountMinor: 0, serviceFeeMinor: 0 }
+    { amountMinor: 0, buyerFeesMinor: 0 }
   );
 }
 
@@ -51,11 +51,8 @@ function refundableMinor(entry: PayoutEntry): number {
 
 /** Teto do reembolso parcial: a taxa de serviço só volta no reembolso integral. */
 function maxPartialRefund(entry: PayoutEntry): number {
-  const remainingServiceFee = Math.max(
-    0,
-    entry.serviceFeeMinor - refundedTotals(entry).serviceFeeMinor
-  );
-  return Math.max(0, refundableMinor(entry) - remainingServiceFee);
+  const remainingFees = Math.max(0, entry.buyerFeesMinor - refundedTotals(entry).buyerFeesMinor);
+  return Math.max(0, refundableMinor(entry) - remainingFees);
 }
 
 function toBuyerView(claim: SaleClaim): BuyerSaleClaimView {
@@ -193,7 +190,7 @@ export class SaleClaimService {
     const entry = await this.payouts.getForReference(claim.referenceType, claim.referenceId);
     if (!entry) throw new PaymentDomainError('NOT_FOUND', 'Venda não encontrada.', 404);
     const remaining = refundableMinor(entry);
-    const remainingServiceFee = remaining - maxPartialRefund(entry);
+    const remainingFees = remaining - maxPartialRefund(entry);
     const full = decision.outcome === 'refund_full';
     const amountMinor = full ? remaining : (decision.amountMinor ?? 0);
     if (amountMinor <= 0 || amountMinor > (full ? remaining : maxPartialRefund(entry))) {
@@ -203,7 +200,7 @@ export class SaleClaimService {
         422
       );
     }
-    const serviceFeeMinor = full ? remainingServiceFee : 0;
+    const buyerFeesMinor = full ? remainingFees : 0;
     const pending = await this.claims.update(claim.id, (current) =>
       current.status === 'open'
         ? {
@@ -211,7 +208,7 @@ export class SaleClaimService {
             status: 'refund_pending',
             refundAttempts: (current.refundAttempts ?? 0) + 1,
             refundAmountMinor: amountMinor,
-            refundServiceFeeMinor: serviceFeeMinor,
+            refundBuyerFeesMinor: buyerFeesMinor,
             decidedBy: adminUid,
             decidedAt: nowIso,
             updatedAt: nowIso,
@@ -256,7 +253,7 @@ export class SaleClaimService {
       // Uma reclamação tem um reembolso só; a nova tentativa e o Pix levam outro número.
       refundKey: claim.id,
       amountMinor: claim.refundAmountMinor ?? 0,
-      serviceFeeMinor: claim.refundServiceFeeMinor ?? 0,
+      buyerFeesMinor: claim.refundBuyerFeesMinor ?? 0,
     });
     const done = await this.finish(claim.id, 'refunded', { providerRefundId });
     await this.payouts.setHold(claim.payoutEntryId, 'claim', false);

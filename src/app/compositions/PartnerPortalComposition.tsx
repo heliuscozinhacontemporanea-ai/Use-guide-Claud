@@ -44,6 +44,7 @@ import { RecentItemReviews } from '../../domain/reviews';
 import { MySupportCasesProvider, SupportCaseAction } from '../../domain/support';
 import {
   EventGuestsPanel,
+  EventLotNets,
   EventPromotersPanel,
   GateStaffPage,
   PartnerSessionSheet,
@@ -252,6 +253,9 @@ export function PartnerPortalComposition() {
       }}
       renderEventTicketingManager={(eventListingId) => (
         <PartnerEventTicketingComposition eventListingId={eventListingId} lotsOnly />
+      )}
+      renderLotNets={(eventListingId, mode) => (
+        <EventLotNets eventListingId={eventListingId} mode={mode} />
       )}
       renderHomeTop={() => (
         <MyListingClaimsCards

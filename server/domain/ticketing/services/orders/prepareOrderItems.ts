@@ -2,7 +2,7 @@ import { computePromoDiscount, type PromoCode } from '../../../promotions';
 import {
   type PlatformFeeConfig,
   type ServiceFeeMode,
-  ticketOrderFees,
+  saleFeesOf,
 } from '../../../../shared/kernel/platformFees';
 import { TicketingDomainError } from '../../errors/ticketingDomainError';
 import { isCourtesyTicketTypeId } from '../../types/courtesyTypes';
@@ -17,7 +17,7 @@ export interface OrderItemRequest {
 
 /**
  * Confere cada lote (quantidade, estoque, janela de venda), aplica o cupom, gera os QR opacos dos titulares
- * e calcula as taxas do pedido (D14): a da plataforma, repartida entre os itens, e a de serviço por ingresso pago. Preço sempre do lote no servidor (AGENTS.md §8.5).
+ * e calcula a taxa de serviço, ingresso por ingresso (D57). Preço sempre do lote no servidor (AGENTS.md §8.5).
  */
 export function prepareOrderItems(params: {
   items: OrderItemRequest[];
@@ -40,7 +40,8 @@ export function prepareOrderItems(params: {
     unitPriceMinor: number;
     lineSubtotal: number;
     lineDiscount: number;
-    lineNetAfterDiscount: number;
+    /** Preço de cada ingresso depois do cupom. */
+    unitNets: number[];
     holders: Array<{
       name: string;
       qrTokenHash: string;
@@ -115,7 +116,7 @@ export function prepareOrderItems(params: {
       unitPriceMinor,
       lineSubtotal,
       lineDiscount: 0,
-      lineNetAfterDiscount: lineSubtotal,
+      unitNets: Array.from({ length: reqItem.quantity }, () => unitPriceMinor),
       holders,
     });
   }
@@ -132,61 +133,40 @@ export function prepareOrderItems(params: {
       }))
     );
     rawItemsPrepared.forEach((item, index) => {
-      const lineDiscount = Math.min(item.lineSubtotal, discounts[index] ?? 0);
-      item.lineDiscount = lineDiscount;
-      item.lineNetAfterDiscount = item.lineSubtotal - lineDiscount;
-      discountMinor += lineDiscount;
+      item.unitNets = item.unitNets.map((net, unit) => net - (discounts[index]?.[unit] ?? 0));
+      item.lineDiscount = item.lineSubtotal - item.unitNets.reduce((sum, net) => sum + net, 0);
+      discountMinor += item.lineDiscount;
     });
   }
 
-  const netSubtotalMinor = Math.max(0, subtotalMinor - discountMinor);
-  const paidTicketCount = rawItemsPrepared
-    .filter((item) => item.lineNetAfterDiscount > 0)
-    .reduce((sum, item) => sum + item.quantity, 0);
-  const { platformFeeMinor, serviceFeeMinor } = ticketOrderFees(
-    { netSubtotalMinor, paidTicketCount, mode: params.serviceFeeMode },
-    params.feeConfig
-  );
-  const serviceFeePerTicketMinor = paidTicketCount > 0 ? serviceFeeMinor / paidTicketCount : 0;
-  const paymentFeeMinor = 0;
-  // A taxa de serviço soma no que o comprador paga; o preço do ingresso não muda (D14).
-  const totalMinor = netSubtotalMinor + serviceFeeMinor;
-
-  let remainingFeeToAllocate = platformFeeMinor;
-  const preparedItems = rawItemsPrepared.map((item, idx) => {
-    const isLast = idx === rawItemsPrepared.length - 1;
-    const allocatedPlatformFeeMinor =
-      netSubtotalMinor > 0
-        ? isLast
-          ? remainingFeeToAllocate
-          : Math.floor((platformFeeMinor * item.lineNetAfterDiscount) / netSubtotalMinor)
-        : 0;
-    remainingFeeToAllocate = Math.max(0, remainingFeeToAllocate - allocatedPlatformFeeMinor);
-
+  const sale = { family: 'tickets', mode: params.serviceFeeMode } as const;
+  const preparedItems = rawItemsPrepared.map((item) => {
+    const fees = saleFeesOf(item.unitNets, sale, params.feeConfig);
     return {
       ticketTypeId: item.ticketType.id,
       quantity: item.quantity,
       unitPriceMinor: item.unitPriceMinor,
       discountMinor: item.lineDiscount,
-      allocatedPlatformFeeMinor,
-      allocatedPaymentFeeMinor: 0,
-      allocatedServiceFeeMinor:
-        item.lineNetAfterDiscount > 0 ? serviceFeePerTicketMinor * item.quantity : 0,
-      totalMinor: item.lineNetAfterDiscount,
+      allocatedPlatformFeeMinor: fees.platformFeeMinor,
+      allocatedServiceFeeMinor: fees.serviceFeeMinor,
+      totalMinor: item.lineSubtotal - item.lineDiscount,
       ticketTypeSnapshot: {
         name: item.ticketType.name,
         kind: item.ticketType.kind,
+        ...(item.ticketType.description ? { description: item.ticketType.description } : {}),
       },
       holders: item.holders,
     };
   });
+  const platformFeeMinor = preparedItems.reduce((sum, i) => sum + i.allocatedPlatformFeeMinor, 0);
+  const serviceFeeMinor = preparedItems.reduce((sum, i) => sum + i.allocatedServiceFeeMinor, 0);
   return {
     subtotalMinor,
     discountMinor,
     platformFeeMinor,
-    paymentFeeMinor,
     serviceFeeMinor,
-    totalMinor,
+    // Sem a taxa de transação: ela depende da forma de pagar e entra quando a compra é paga.
+    totalMinor: subtotalMinor - discountMinor + serviceFeeMinor,
     preparedItems,
   };
 }

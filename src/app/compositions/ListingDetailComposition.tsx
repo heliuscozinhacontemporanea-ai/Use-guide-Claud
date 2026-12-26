@@ -15,6 +15,7 @@ import {
   ReviewSection,
 } from '../lazy/screens';
 import { useSideMenu } from '../menu/useSideMenu';
+import { renderPurchasePayment } from './renderPurchasePayment';
 
 // Categorias com reserva pelo app (passeio, translado, aluguel e entrada de atração).
 const BOOKABLE_CATEGORIES = ['tour', 'transfer', 'rental', 'sight'];
@@ -125,6 +126,7 @@ export function ListingDetailComposition({
                 onViewTickets={() => openMenu('tickets', { closeItem: true })}
                 onViewPurchases={() => openMenu('purchases', { closeItem: true })}
                 onChosen={() => void trackInteractionUseCase(item.id, 'purchase_chosen', 'events')}
+                renderPayment={renderPurchasePayment}
               />
             </Suspense>
           ) : undefined

@@ -77,13 +77,13 @@ export const helpEn: HelpTranslation = {
       id: 'cancel-window',
       topic: 'refunds',
       q: 'Can I cancel a purchase?',
-      a: 'Up to 7 days after the purchase and up to 48 hours before the start, you get a full refund, including the service fee. After that, the cancellation policy shown before payment applies. No-shows are not refunded.',
+      a: 'Up to 7 days after the purchase and up to 48 hours before the start, you get a full refund, including the fees. After that, the cancellation policy shown before payment applies. No-shows are not refunded.',
     },
     {
       id: 'organizer-cancels',
       topic: 'refunds',
       q: 'What if the organizer or provider cancels?',
-      a: 'You get a full refund, including the service fee. In case of force majeure, a new date is offered first; if it doesn’t work for you, the refund is full.',
+      a: 'You get a full refund, including the fees. In case of force majeure, a new date is offered first; if it doesn’t work for you, the refund is full.',
     },
     {
       id: 'refund-time',

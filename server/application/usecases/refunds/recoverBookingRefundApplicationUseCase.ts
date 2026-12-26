@@ -1,3 +1,4 @@
+import { buyerFeesOf } from '../../../shared/kernel/platformFees';
 import { loadSupportPurchase } from '../support/supportPurchase';
 import { openRefundRecovery } from './openRefundRecovery';
 import type { RefundAttempt } from './refundAttempt';
@@ -22,7 +23,7 @@ export async function recoverBookingRefundApplicationUseCase(
     paymentIntentId: booking.paymentIntentId ?? '',
     buyerUid: booking.buyerId,
     amountMinor: booking.cancellation?.refundAmountMinor ?? booking.totalMinor,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: booking.cancellation?.refundFeesMinor ?? buyerFeesOf(booking),
     metadata: bookingRefundMetadata(booking.id),
   });
 }

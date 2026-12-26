@@ -19,6 +19,8 @@ export interface SharedResource<T> {
   subscribe(listener: () => void): () => void;
   /** @internal usado por `useSharedResource`. */
   snapshot(): Snapshot<T>;
+  /** @internal abrir uma tela relê em silêncio o que for mais velho que isto. */
+  readonly maxAgeMs: number;
 }
 
 export interface SharedResourceState<T> {
@@ -30,10 +32,12 @@ export interface SharedResourceState<T> {
   retry: () => void;
 }
 
-/** Abrir uma tela relê em silêncio o que tiver mais de 30 s; escritas releem na hora. */
 const MAX_AGE_MS = 30_000;
 
-export function createSharedResource<T>(load: () => Promise<T>): SharedResource<T> {
+export function createSharedResource<T>(
+  load: () => Promise<T>,
+  maxAgeMs = MAX_AGE_MS
+): SharedResource<T> {
   let state: Snapshot<T> = { key: null, data: null, error: null, loadedAt: 0 };
   let pending: { key: string; promise: Promise<void> } | null = null;
   const listeners = new Set<() => void>();
@@ -68,6 +72,7 @@ export function createSharedResource<T>(load: () => Promise<T>): SharedResource<
       return () => listeners.delete(listener);
     },
     snapshot: () => state,
+    maxAgeMs,
   };
 }
 
@@ -80,7 +85,7 @@ export function useSharedResource<T>(
   useEffect(() => {
     if (key === null) return;
     const current = resource.snapshot();
-    const fresh = current.key === key && Date.now() - current.loadedAt < MAX_AGE_MS;
+    const fresh = current.key === key && Date.now() - current.loadedAt < resource.maxAgeMs;
     if (!fresh) void resource.refresh(key);
   }, [resource, key]);
   const mine = key !== null && snapshot.key === key ? snapshot : null;

@@ -1,9 +1,12 @@
+import type { Locale } from '../../../shared/i18n/locale';
+import { readTranslatedText } from '../../../shared/utils/localizedText';
 import type { OfferFormValues } from '../schemas/offerFormSchema';
 import type {
   BookableGuideItem,
   LocalizedText,
   OfferFields,
   OfferKind,
+  OfferPayload,
   PartnerOffer,
   PriceOption,
 } from '../types/bookings';
@@ -14,8 +17,7 @@ const MINUTES_PER_HOUR = 60;
 // Opção única do translado privativo: o preço é por veículo (F3b).
 const VEHICLE_OPTION_ID = 'vehicle';
 
-// O texto vai na chave pt-BR do modelo (obrigatória) até a tradução automática da D5 existir; salvar
-// apaga as traduções escritas à mão antes da F3, que deixariam de acompanhar o texto.
+// Título e nomes de preço vão na chave pt-BR do modelo; só a descrição é traduzida (AGENTS.md §12.6).
 function toLocalized(value: string): LocalizedText {
   return { 'pt-BR': value.trim() };
 }
@@ -111,8 +113,7 @@ function transferFields(values: OfferFormValues): Partial<OfferFields> {
 }
 
 /** Converte o formulário (valores em reais digitados) no corpo da API (centavos inteiros). */
-export function offerFormToFields(values: OfferFormValues): OfferFields {
-  const description = toLocalized(values.description);
+export function offerFormToFields(values: OfferFormValues, locale: Locale): OfferPayload {
   const group = values.kind === 'tour' && values.sellingUnit === 'group';
   // Translado que busca no endereço do cliente não tem ponto de encontro (o campo some no editor).
   const meetingPoint =
@@ -121,7 +122,8 @@ export function offerFormToFields(values: OfferFormValues): OfferFields {
       : values.meetingPoint.trim();
   const common = {
     title: toLocalized(values.title),
-    ...(description['pt-BR'] ? { description } : {}),
+    description: { locale, text: values.description.trim() },
+    serviceFeeMode: values.serviceFeeMode,
     ...(meetingPoint ? { meetingPoint: { address: meetingPoint } } : {}),
     cancellationPolicy: values.cancellationPolicy,
     maxParticipantsPerBooking: values.maxParticipantsPerBooking,
@@ -132,7 +134,7 @@ export function offerFormToFields(values: OfferFormValues): OfferFields {
       ...rentalFields(values),
       pickupMode: values.pickupMode,
       requiresParticipantNames: false,
-    } as OfferFields;
+    } as OfferPayload;
   }
   if (values.kind === 'transfer') {
     return {
@@ -141,7 +143,7 @@ export function offerFormToFields(values: OfferFormValues): OfferFields {
       durationMinutes: values.durationHours * MINUTES_PER_HOUR + values.durationMins,
       pickupMode: values.pickupMode,
       requiresParticipantNames: false,
-    } as OfferFields;
+    } as OfferPayload;
   }
   return {
     ...common,
@@ -178,7 +180,7 @@ function blankKindFields(kind: OfferKind, item?: Pick<BookableGuideItem, 'vehicl
   };
 }
 
-export function offerToFormValues(offer: PartnerOffer): OfferFormValues {
+export function offerToFormValues(offer: PartnerOffer, locale: Locale): OfferFormValues {
   const minutes = offer.durationMinutes ?? MINUTES_PER_HOUR;
   const options = offer.pricing.priceOptions;
   const custom = offer.fleet?.custom;
@@ -191,7 +193,8 @@ export function offerToFormValues(offer: PartnerOffer): OfferFormValues {
     ...blankKindFields(offer.kind),
     kind: offer.kind,
     title: offer.title['pt-BR'],
-    description: offer.description?.['pt-BR'] ?? '',
+    description: offer.description ? readTranslatedText(offer.description, locale).text : '',
+    serviceFeeMode: offer.serviceFeeMode,
     priceOptions: fleetOffer
       ? []
       : options.map((option) => ({
@@ -247,6 +250,7 @@ export function emptyOfferFormValues(
     kind,
     title: '',
     description: '',
+    serviceFeeMode: 'pass_to_buyer',
     priceOptions: vehicleSale ? [] : [{ id: 'adult', label: '', amount: '' }],
     durationHours: kind === 'transfer' ? 1 : 2,
     durationMins: 0,

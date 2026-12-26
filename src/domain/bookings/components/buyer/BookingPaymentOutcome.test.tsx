@@ -36,7 +36,7 @@ describe('BookingPaymentOutcome (D52)', () => {
     render(
       <BookingPaymentOutcome
         bookingId={BOOKING_ID}
-        renderPaymentElement={() => null}
+        renderPayment={() => null}
         actions={{
           viewPurchase: vi.fn(),
           viewPurchases: vi.fn(),

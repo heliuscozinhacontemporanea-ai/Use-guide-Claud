@@ -73,9 +73,9 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
   },
   purchase_refunded_app_failure: {
     title: 'Devolvemos o valor inteiro',
-    body: 'Tivemos uma falha com {{event}} e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+    body: 'Tivemos uma falha com {{event}} e cancelamos a compra. {{amount}} voltam para você, com as taxas.',
     bodyGeneric:
-      'Tivemos uma falha e cancelamos a compra. {{amount}} voltam para você, com a taxa de serviço.',
+      'Tivemos uma falha e cancelamos a compra. {{amount}} voltam para você, com as taxas.',
   },
   sale_refunded_app_failure: {
     title: 'Venda cancelada por falha do app',
@@ -143,7 +143,7 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
   },
   booking_absence_refunded_buyer: {
     title: 'Reembolso a caminho',
-    body: 'Você recebe de volta o valor pago, com a taxa de serviço.',
+    body: 'Você recebe de volta o valor pago, com as taxas.',
   },
   booking_confirmation_asked: {
     title: 'Deu tudo certo?',

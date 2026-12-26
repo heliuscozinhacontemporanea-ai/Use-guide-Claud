@@ -1,14 +1,11 @@
 import {
-  PlatformFeeConfigError,
-  resolvePlatformFeeConfig,
-} from '../../../shared/kernel/platformFees';
-import {
   createEventAuditLogUseCase,
   getEventListingByIdUseCase,
   getEventOccurrenceByIdUseCase,
   listEventOccurrencesUseCase,
   updateEventListingPricingSummaryUseCase,
 } from '../../events';
+import { translationQueueFor, type WrittenText, writeTranslatedText } from '../../translation';
 import { TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import { isCourtesyTicketTypeId } from '../types/courtesyTypes';
@@ -24,7 +21,9 @@ import {
   type TicketingActorContext,
 } from './ticketingAccess';
 import { isUseGuideOwner } from '../../../shared/kernel/useGuideOwner';
+import type { ServiceFeeMode } from '../../../shared/kernel/platformFees';
 import { eventCardSummary } from '../utils/eventCardSummary';
+import { assertLotsCanAbsorb, assertNoContactInLot } from '../utils/lotRules';
 import { loadTicketFeeConfig } from './orders/ticketFeeConfig';
 
 /** Lotes de ingresso, cupons e o resumo de preço do evento. */
@@ -33,7 +32,6 @@ export class TicketTypeService {
 
   /**
    * Grátis ou pago e o "a partir de" do cartão do evento (D37 item 10), por todas as sessões que vêm.
-   * Sem as taxas configuradas, o cartão fica sem preço em vez de mostrar um valor sem a taxa.
    */
   async refreshListingPricingSummary(eventListingId: string): Promise<void> {
     const listing = await getEventListingByIdUseCase(eventListingId);
@@ -50,32 +48,31 @@ export class TicketTypeService {
       .flat()
       .filter((type) => type.status !== 'archived');
     if (activeTypes.length === 0) return;
-    let ticketServiceFeeMinor: number | null = null;
-    try {
-      ticketServiceFeeMinor = resolvePlatformFeeConfig().ticketServiceFeeMinor;
-    } catch (error) {
-      if (!(error instanceof PlatformFeeConfigError)) throw error;
-      console.error(
-        { domain: 'ticketing', operation: 'ticketTypes.refreshCardSummary' },
-        'taxas da plataforma não configuradas',
-        { message: error.message }
-      );
-    }
-    const cardSummary =
-      ticketServiceFeeMinor === null
-        ? null
-        : eventCardSummary({
-            occurrences,
-            typesByOccurrence,
-            serviceFeeMode: listing.salesPolicy.serviceFeeMode,
-            cancellationPolicy: listing.salesPolicy.cancellationPolicy,
-            ticketServiceFeeMinor,
-            nowMs: Date.now(),
-          });
     await updateEventListingPricingSummaryUseCase(eventListingId, {
       pricingMode: activeTypes.some((type) => type.priceMinor > 0) ? 'paid' : 'free',
-      cardSummary,
+      cardSummary: eventCardSummary({
+        occurrences,
+        typesByOccurrence,
+        serviceFeeMode: listing.salesPolicy.serviceFeeMode,
+        cancellationPolicy: listing.salesPolicy.cancellationPolicy,
+        nowMs: Date.now(),
+      }),
     });
+  }
+
+  /** Antes de o parceiro passar a assumir a taxa: os lotes pagos já criados precisam caber na regra (D57). */
+  async assertEventLotsAccept(eventListingId: string, mode: ServiceFeeMode): Promise<void> {
+    if (mode !== 'absorb') return;
+    const occurrences = await listEventOccurrencesUseCase(eventListingId);
+    const lots = await Promise.all(
+      occurrences.map((occurrence) => this.port.listTicketTypesByOccurrenceId(occurrence.id))
+    );
+    const active = lots.flat().filter((lot) => lot.status !== 'archived');
+    assertLotsCanAbsorb(
+      mode,
+      active.map((lot) => lot.priceMinor),
+      loadTicketFeeConfig
+    );
   }
 
   /** A mudança no lote já valeu: falha no resumo do cartão só vai para o log. */
@@ -96,7 +93,7 @@ export class TicketTypeService {
     input: {
       occurrenceId: string;
       name: string;
-      description?: string;
+      description?: WrittenText;
       kind: TicketType['kind'];
       priceMinor: number;
       currency?: 'BRL';
@@ -121,6 +118,10 @@ export class TicketTypeService {
       );
     }
 
+    assertNoContactInLot([input.name, input.description?.text]);
+    const priceMinor = input.kind === 'free' || input.kind === 'courtesy' ? 0 : input.priceMinor;
+    assertLotsCanAbsorb(listing.salesPolicy.serviceFeeMode, [priceMinor], loadTicketFeeConfig);
+
     if (input.quantity > occurrence.capacity) {
       throw new TicketingDomainError(
         'LOT_ABOVE_CAPACITY',
@@ -128,13 +129,15 @@ export class TicketTypeService {
       );
     }
 
+    const description = input.description && writeTranslatedText(undefined, input.description);
     const created = await this.port.createTicketType({
       occurrenceId: input.occurrenceId,
       eventListingId: listing.id,
       name: input.name.trim(),
-      description: input.description?.trim(),
+      ...(description ? { description } : {}),
+      ...translationQueueFor(description, new Date().toISOString()),
       kind: input.kind,
-      priceMinor: input.kind === 'free' || input.kind === 'courtesy' ? 0 : input.priceMinor,
+      priceMinor,
       currency: 'BRL',
       quantity: input.quantity,
       minPerOrder: input.minPerOrder ?? 1,
@@ -173,7 +176,6 @@ export class TicketTypeService {
       Pick<
         TicketType,
         | 'name'
-        | 'description'
         | 'priceMinor'
         | 'quantity'
         | 'minPerOrder'
@@ -184,6 +186,7 @@ export class TicketTypeService {
         | 'sortOrder'
       >
     > & {
+      description?: WrittenText;
       /** `null` tira a data de início ou de fim das vendas. */
       salesStartsAt?: string | null;
       salesEndsAt?: string | null;
@@ -196,6 +199,12 @@ export class TicketTypeService {
     }
 
     const { occurrence, listing } = await assertCanManageOccurrence(actor, existing.occurrenceId);
+
+    assertNoContactInLot([patch.name, patch.description?.text]);
+    if (patch.priceMinor !== undefined) {
+      const { serviceFeeMode } = listing.salesPolicy;
+      assertLotsCanAbsorb(serviceFeeMode, [patch.priceMinor], loadTicketFeeConfig);
+    }
 
     const committed = existing.soldCount + existing.reservedCount;
     if (patch.quantity !== undefined) {
@@ -234,8 +243,18 @@ export class TicketTypeService {
       );
     }
 
-    // O `null` vai gravado: a leitura só aceita texto, então a data some do lote.
-    const updated = await this.port.updateTicketType(ticketTypeId, patch as Partial<TicketType>);
+    const { description: written, ...fields } = patch;
+    const description = written && writeTranslatedText(existing.description, written);
+    // O `null` vai gravado: a leitura só aceita o formato certo, então a data ou a descrição some do lote.
+    const updated = await this.port.updateTicketType(ticketTypeId, {
+      ...fields,
+      ...(written
+        ? {
+            description: description ?? null,
+            ...translationQueueFor(description, new Date().toISOString()),
+          }
+        : {}),
+    } as Partial<TicketType>);
     await this.refreshCardQuietly(listing.id);
 
     await createEventAuditLogUseCase({
@@ -298,11 +317,6 @@ export class TicketTypeService {
     const publicTypes = types.filter(
       (t) => t.visibility === 'public' && t.status !== 'archived' && t.status !== 'draft'
     );
-    const buyerPaysFee =
-      listing.salesPolicy.serviceFeeMode === 'pass_to_buyer' &&
-      publicTypes.some((t) => t.priceMinor > 0);
-    const ticketServiceFeeMinor = buyerPaysFee ? loadTicketFeeConfig().ticketServiceFeeMinor : 0;
-
     return publicTypes.map((t) => {
       const { saleStatus, status, availableQuantity } = deriveTicketTypeSaleStatus({
         ticketType: t,
@@ -316,7 +330,7 @@ export class TicketTypeService {
         description: t.description,
         kind: t.priceMinor === 0 ? ('free' as const) : ('paid' as const),
         priceMinor: t.priceMinor,
-        serviceFeeMinor: t.priceMinor > 0 ? ticketServiceFeeMinor : 0,
+        serviceFeeMode: listing.salesPolicy.serviceFeeMode,
         currency: 'BRL' as const,
         availableQuantity,
         minPerOrder: t.minPerOrder,

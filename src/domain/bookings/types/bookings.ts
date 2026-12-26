@@ -1,5 +1,7 @@
 import type { PurchaseCheckout } from '../../../shared/utils/purchaseCheckout';
 import type { BookingCancellationPolicy } from '../../../shared/utils/cancellationPolicy';
+import type { TranslatedTextView, WrittenTextPayload } from '../../../shared/utils/localizedText';
+import type { ServiceFeeMode } from '../../../shared/utils/platformFees';
 
 /** Espelho neutro dos DTOs de saída da API de reservas (server/interfaces/http/bookings). */
 export type LocalizedText = { 'pt-BR': string; en?: string; fr?: string };
@@ -15,9 +17,11 @@ export interface PriceOption {
   maxQuantity?: number;
 }
 
+/** O que o parceiro escreve e o que o app mostra; a descrição muda de forma ao ser salva (D57). */
 export interface OfferFields {
   title: LocalizedText;
-  description?: LocalizedText;
+  /** Quem paga a taxa de serviço das vendas da oferta. */
+  serviceFeeMode: ServiceFeeMode;
   pricing: { currency: 'BRL'; priceOptions: PriceOption[] };
   durationMinutes?: number;
   meetingPoint?: { address: string; instructions?: LocalizedText };
@@ -103,6 +107,8 @@ export interface FleetBookingRequest {
 export type SellingUnit = 'person' | 'group';
 
 export interface PartnerOffer extends OfferFields {
+  /** O que a oferta inclui, com as traduções do app. */
+  description?: TranslatedTextView;
   id: string;
   guideItemId: string;
   kind: OfferKind;
@@ -114,7 +120,12 @@ export interface PartnerOffer extends OfferFields {
   updatedAt: string;
 }
 
-export interface CreateOfferPayload extends OfferFields {
+/** Corpo da criação e da edição; texto vazio tira a descrição. */
+export interface OfferPayload extends OfferFields {
+  description?: WrittenTextPayload;
+}
+
+export interface CreateOfferPayload extends OfferPayload {
   guideItemId: string;
   kind: OfferKind;
 }
@@ -172,9 +183,15 @@ export interface BookingSummary {
   status: BookingStatus;
   lines: Array<{ priceOptionId: string; quantity: number; unitAmountMinor: number }>;
   participantsCount: number;
-  /** Antes do cupom; `totalMinor` já vem com o desconto (B1c). */
-  subtotalMinor?: number;
-  discountMinor?: number;
+  /** Antes do cupom e das taxas. */
+  subtotalMinor: number;
+  discountMinor: number;
+  /** Taxa de serviço do comprador; zero quando o parceiro a absorve (D57). */
+  serviceFeeMinor: number;
+  /** Taxa de transação da forma usada; zero até pagar. */
+  paymentFeeMinor: number;
+  paymentMethod: 'pix' | 'card' | 'other' | null;
+  /** O que o comprador pagou, com as taxas. */
   totalMinor: number;
   expiresAt: string | null;
   offer: {
@@ -182,6 +199,8 @@ export interface BookingSummary {
     startsAt: string;
     durationMinutes: number | null;
     meetingPoint: string | null;
+    /** O que a oferta incluía na compra (D57). */
+    description?: TranslatedTextView | null;
     cancellationPolicy: BookingCancellationPolicy;
     /** Fuso e cidade da oferta na compra (D28). */
     timeZone?: string | null;
@@ -245,6 +264,8 @@ export interface BookableGuideItem {
 
 /** Oferta publicada lida da projeção pública `publicBookableOffers` (sem dono nem parceiro). */
 export interface PublicOffer extends OfferFields {
+  /** O que a oferta inclui, com as traduções do app. */
+  description?: TranslatedTextView;
   id: string;
   guideItemId: string;
   kind: OfferKind;
@@ -282,7 +303,6 @@ export type BookingQuotePayload = Pick<
 export interface CreateBookingResponse {
   bookingId: string;
   status: BookingStatus;
-  clientSecret: string;
   totalMinor: number;
   expiresAt: string | null;
   checkout: PurchaseCheckout;

@@ -1,10 +1,16 @@
 import { isCancellationPolicyAllowed } from '../../../shared/kernel/cancellationPolicy';
+import {
+  isBelowAbsorbMinimum,
+  type PlatformFeeConfig,
+  type ServiceFeeMode,
+} from '../../../shared/kernel/platformFees';
 import { BookingDomainError } from '../errors/bookingDomainError';
 import {
   type BookableOffer,
   type BookableOfferKind,
   cancellationFamilyOf,
 } from '../types/bookingTypes';
+import { HOURLY_PRICE_OPTION_ID } from '../types/fleetTypes';
 
 export function assertPolicyForKind(kind: BookableOfferKind, policy: string): void {
   if (!isCancellationPolicyAllowed(cancellationFamilyOf(kind), policy)) {
@@ -48,5 +54,28 @@ export function assertValidPricing(pricing: BookableOffer['pricing']): void {
         'Preço deve ser um valor inteiro em centavos.'
       );
     }
+  }
+}
+
+/** O parceiro só assume a taxa de serviço em preço a partir do mínimo: abaixo dele, não receberia nada (D57). */
+export function assertAbsorbMinimum(
+  mode: ServiceFeeMode,
+  { pricing, fleet }: Pick<BookableOffer, 'pricing' | 'fleet'>,
+  fees: PlatformFeeConfig | null
+): void {
+  if (mode !== 'absorb') return;
+  if (!fees) {
+    throw new BookingDomainError('SERVICE_UNAVAILABLE', 'Taxas indisponíveis no momento.');
+  }
+  // Por hora, a unidade vendida é o mínimo de horas: é o menor valor que alguém paga.
+  const minHours = fleet?.custom?.mode === 'hours' ? fleet.custom.minHours : 1;
+  const unitPrices = pricing.priceOptions.map(({ id, unitAmountMinor }) =>
+    id === HOURLY_PRICE_OPTION_ID ? unitAmountMinor * minHours : unitAmountMinor
+  );
+  if (unitPrices.some((price) => isBelowAbsorbMinimum(price, mode, fees))) {
+    throw new BookingDomainError(
+      'ABSORB_PRICE_TOO_LOW',
+      'Preço baixo demais para você assumir a taxa de serviço.'
+    );
   }
 }

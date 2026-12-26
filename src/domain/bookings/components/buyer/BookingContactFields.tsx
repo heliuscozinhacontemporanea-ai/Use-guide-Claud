@@ -1,9 +1,10 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { BuyerPriceState } from '../../../../shared/hooks/useBuyerPrice';
 import type { PromoCodeState } from '../../../../shared/hooks/usePromoCode';
 import { E164PhoneField } from '../../../../ui/components/E164PhoneField';
+import { ChoiceTotals } from '../../../../ui/components/purchases/ChoiceTotals';
 import { PromoCodeField } from '../../../../ui/components/purchases/PromoCodeField';
-import { PurchaseTotals } from '../../../../ui/components/purchases/PurchaseTotals';
 import { TermsAcceptanceField } from '../../../../ui/legal/TermsAcceptanceField';
 import { INPUT } from '../../../../ui/styles/controls';
 
@@ -19,7 +20,7 @@ export const EMPTY_BOOKING_CONTACT: BookingContactState = {
   termsAccepted: false,
 };
 
-/** Endereço de busca, telefone, cupom e termos da reserva (D20, D27, B1c, D15). */
+/** Endereço de busca, telefone, cupom, conta com as taxas e termos da reserva (D20, D27, D57, D15). */
 export function BookingContactFields({
   value,
   onChange,
@@ -27,6 +28,7 @@ export function BookingContactFields({
   needsPhone,
   pickupLabel,
   promo,
+  price,
   countLabel,
 }: {
   value: BookingContactState;
@@ -36,7 +38,8 @@ export function BookingContactFields({
   /** Rótulo do endereço quando não é o do passeio ("Onde você está hospedado?"). */
   pickupLabel?: string;
   promo: PromoCodeState;
-  /** "3 pessoas": a primeira linha da conta quando há cupom. */
+  price: BuyerPriceState;
+  /** "3 pessoas": a primeira linha da conta. */
   countLabel: string;
 }) {
   const { t } = useTranslation();
@@ -80,21 +83,11 @@ export function BookingContactFields({
         </div>
       )}
       <PromoCodeField promo={promo} copy="booking" />
-      {promo.quote && promo.applied && (
-        <PurchaseTotals
-          className="rounded-card border border-line bg-surface p-4"
-          lines={[
-            { key: 'count', label: countLabel, amountMinor: promo.quote.subtotalMinor },
-            {
-              key: 'promo',
-              label: t('checkout.totals.promo', { code: promo.applied.code }),
-              amountMinor: promo.quote.discountMinor,
-              credit: true,
-            },
-          ]}
-          totalMinor={promo.quote.totalMinor}
-        />
-      )}
+      <ChoiceTotals
+        label={countLabel}
+        state={price}
+        promo={promo.quote && promo.applied && { quote: promo.quote, code: promo.applied.code }}
+      />
       <TermsAcceptanceField
         audience="buyer"
         checked={value.termsAccepted}

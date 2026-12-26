@@ -49,7 +49,6 @@ export const bookingsFr: BookingsTranslation = {
     decrease: 'Retirer {{label}}',
     maxParticipants_one: 'Jusqu’à {{count}} participant par réservation.',
     maxParticipants_other: 'Jusqu’à {{count}} participants par réservation.',
-    totalLabel: 'Total',
     participantsLegend: 'Nom des participants',
     participantName: 'Participant {{index}}',
     continue: 'Continuer',
@@ -297,6 +296,8 @@ export const bookingsFr: BookingsTranslation = {
     CLAIM_ALREADY_EXISTS: 'Une réclamation existe déjà pour cet achat.',
     CONTACT_UNAVAILABLE:
       'Le contact n’est disponible que pour une réservation confirmée, jusqu’à la fin de la prestation.',
+    ABSORB_PRICE_TOO_LOW:
+      'L’un des prix est trop bas pour que vous payiez les frais de service. Augmentez le prix ou laissez les frais à l’acheteur.',
     CONTACT_IN_TEXT:
       'Retirez téléphone, e-mail, liens, @ et clé Pix du texte. Le contact avec le client se fait après l’achat, via la commande.',
     INTERNAL_ERROR: 'Impossible de terminer pour le moment. Réessayez dans un instant.',

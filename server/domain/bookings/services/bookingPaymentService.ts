@@ -1,5 +1,5 @@
 import { BookingDomainError } from '../errors/bookingDomainError';
-import type { BookingsPort } from '../ports/bookingsPort';
+import type { BookingPaymentFacts, BookingsPort } from '../ports/bookingsPort';
 import type { Booking } from '../types/bookingTypes';
 import { restoreBookingPromo } from '../utils/bookingPromo';
 
@@ -17,23 +17,29 @@ export class BookingPaymentService {
     );
   }
 
-  /** Repetir devolve a mesma reserva; pagamento que ela não pode mais aceitar → LATE_PAYMENT_REJECTED. */
+  /**
+   * Repetir devolve a mesma reserva; pagamento que ela não pode mais aceitar → LATE_PAYMENT_REJECTED. O que
+   * veio acima do preço com a taxa de serviço é a taxa de transação da forma de pagar escolhida (D57).
+   */
   async confirmPayment(
     bookingId: string,
-    payment: { paymentIntentId: string; amountMinor: number }
+    payment: BookingPaymentFacts & { paymentIntentId: string }
   ): Promise<Booking> {
     const booking = await this.port.getBooking(bookingId);
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
     if (
       booking.paymentIntentId !== payment.paymentIntentId ||
-      booking.totalMinor !== payment.amountMinor
+      payment.amountMinor < booking.totalMinor
     ) {
       throw new BookingDomainError(
         'PAYMENT_MISMATCH',
         'O pagamento não corresponde à reserva informada.'
       );
     }
-    const confirmed = await this.port.confirmBookingAndCommitCapacity(bookingId);
+    const confirmed = await this.port.confirmBookingAndCommitCapacity(bookingId, {
+      amountMinor: payment.amountMinor,
+      paymentMethod: payment.paymentMethod,
+    });
     if (booking.status === 'expired') await restoreBookingPromo(confirmed);
     return confirmed;
   }

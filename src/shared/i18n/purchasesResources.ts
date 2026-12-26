@@ -48,6 +48,7 @@ export interface PurchasesTranslation {
     participants_other: string;
     discount: string;
     serviceFee: string;
+    transactionFee: string;
     total: string;
     refund: string;
     finalAmount: string;
@@ -145,6 +146,7 @@ export const purchasesPtBR: PurchasesTranslation = {
     participants_other: '{{count}} participantes',
     discount: 'Desconto',
     serviceFee: 'Taxa de serviço',
+    transactionFee: 'Taxa de transação',
     total: 'Total pago',
     refund: 'Reembolso',
     finalAmount: 'Valor final',
@@ -165,13 +167,13 @@ export const purchasesPtBR: PurchasesTranslation = {
     refundLabel: 'Reembolso',
     withdrawal: 'Você está no prazo de arrependimento e recebe tudo de volta. Vale até {{date}}.',
     withdrawalWithFee:
-      'Você está no prazo de arrependimento: recebe tudo de volta, inclusive a taxa de serviço. Vale até {{date}}.',
+      'Você está no prazo de arrependimento: recebe tudo de volta, inclusive as taxas. Vale até {{date}}.',
     reschedule: 'A data mudou e você recebe tudo de volta. Vale até {{date}}.',
     rescheduleWithFee:
-      'A data mudou: você recebe tudo de volta, inclusive a taxa de serviço. Vale até {{date}}.',
+      'A data mudou: você recebe tudo de volta, inclusive as taxas. Vale até {{date}}.',
     policy: 'Pela política {{policy}}, você recebe {{percent}}% do valor. Vale até {{date}}.',
     policyKeepsFee:
-      'Pela política {{policy}}, você recebe {{percent}}% dos ingressos. A taxa de serviço não volta. Vale até {{date}}.',
+      'Pela política {{policy}}, você recebe {{percent}}% do preço. As taxas não voltam. Vale até {{date}}.',
     note: 'O valor volta para o mesmo meio de pagamento.',
     confirm: 'Cancelar compra',
     keep: 'Manter compra',

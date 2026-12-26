@@ -1,5 +1,6 @@
 import { ticketOrderService } from '../factory';
-import type { Ticket, TicketOrder, TicketPaymentMethod } from '../types/ticketingTypes';
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
+import type { Ticket, TicketOrder } from '../types/ticketingTypes';
 
 /**
  * Confirma o pedido com o pagamento criado para ele. Recusas: PAYMENT_MISMATCH (outro pagamento ou outro
@@ -10,7 +11,7 @@ export async function confirmTicketOrderPaymentUseCase(params: {
   paymentId?: string;
   paymentIntentId?: string;
   amountMinor?: number;
-  paymentMethod?: TicketPaymentMethod;
+  paymentMethod?: PurchasePaymentMethod;
 }): Promise<{ order: TicketOrder; tickets: Ticket[]; alreadyPaid: boolean }> {
   return ticketOrderService.confirmTicketOrderPayment(params);
 }

@@ -1,6 +1,7 @@
 import { Check, Star } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { usePlatformFees } from '../../../shared/hooks/usePlatformFees';
 import { formatBusinessDateTime } from '../../../shared/utils/businessDateTime';
 import { cn } from '../../../shared/utils/cn';
 import { capitalizeFirst, optimizeImage } from '../../../shared/utils/formatters';
@@ -15,7 +16,12 @@ import type { GuideItem } from '../types/guide';
 import { listingPlaceName } from '../utils/listingPlace';
 import { isListingSealVisible } from '../utils/listingSeal';
 import { isNewListing } from '../utils/newListing';
-import { cardBenefit, durationLabel, freeCancellationLabel } from '../utils/showcaseCardLines';
+import {
+  cardBenefit,
+  cardFullPrice,
+  durationLabel,
+  freeCancellationLabel,
+} from '../utils/showcaseCardLines';
 
 interface ShowcaseCardProps {
   item: GuideItem;
@@ -183,21 +189,29 @@ export function ShowcaseCard({
   );
 }
 
+/** Preço completo, com as taxas do dia (D57); sem a tabela, o cartão fica sem preço, nunca com um menor. */
 function PriceLine({ summary }: { summary: NonNullable<GuideItem['cardSummary']> }) {
   const { t, i18n } = useTranslation();
+  const { data: fees, loading } = usePlatformFees();
   if (summary.priceUnit === 'ticket' && summary.fromPriceMinor === 0) {
     return <span className="text-body text-ink-muted">{t('explore.card.freeEntry')}</span>;
   }
+  const price = fees && cardFullPrice(summary, fees, i18n.language);
+  // A linha guarda o lugar enquanto a tabela chega: o cartão não cresce depois de pintado.
+  if (!price)
+    return loading ? (
+      <span aria-hidden="true" className="text-body">
+        &nbsp;
+      </span>
+    ) : null;
   return (
     <span className="text-body text-ink-muted">
       <Trans
         i18nKey={PRICE_KEY[summary.priceUnit]}
-        values={{ price: formatMoneyMinorCompact(summary.fromPriceMinor, i18n.language) }}
+        values={{ price: formatMoneyMinorCompact(price.totalMinor, i18n.language) }}
         components={{ b: <b className="font-bold text-ink" /> }}
-      />
-      {summary.serviceFeeIncluded && (
-        <span className="text-caption"> · {t('explore.card.feeIncluded')}</span>
-      )}
+      />{' '}
+      <span className="text-caption">{t(`explore.card.priceWithFees.${price.method}`)}</span>
     </span>
   );
 }

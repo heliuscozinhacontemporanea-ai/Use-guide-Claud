@@ -12,8 +12,8 @@ const NOT_A_SALE = new Set([
 ]);
 
 /**
- * Vendas pelo link de cada divulgador: valor pago pelos ingressos (com cupom, sem a taxa de
- * serviço) menos o que voltou ao comprador, e os ingressos que continuam valendo.
+ * Vendas pelo link de cada divulgador: valor pago pelos ingressos (com cupom, sem as
+ * taxas do comprador) menos o que voltou ao comprador, e os ingressos que continuam valendo.
  */
 export function promoterSalesFromOrders(
   orders: TicketOrder[],
@@ -29,7 +29,7 @@ export function promoterSalesFromOrders(
   const refunded = new Map<string, number>();
   for (const refund of refunds) {
     if (refund.status !== 'approved') continue;
-    const ticketsPart = Math.max(0, refund.amountMinor - refund.serviceFeeMinor);
+    const ticketsPart = Math.max(0, refund.amountMinor - refund.buyerFeesMinor);
     refunded.set(refund.orderId, (refunded.get(refund.orderId) ?? 0) + ticketsPart);
   }
   const byPromoter = new Map<string, PromoterSaleInput>();

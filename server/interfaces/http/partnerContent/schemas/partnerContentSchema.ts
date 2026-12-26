@@ -2,13 +2,14 @@ import { z } from 'zod';
 import { GUIDE_DECLINED_LINKS } from '../../../../domain/guide';
 import { EVENT_CANCELLATION_POLICIES } from '../../../../shared/kernel/cancellationPolicy';
 import { E164_MESSAGE, E164_PATTERN } from '../../../../shared/kernel/phone';
+import { SERVICE_FEE_MODES } from '../../../../shared/kernel/platformFees';
 import { BR_STATES } from '../../../../shared/kernel/timeZones';
 
 // Política de venda do evento (D14); o admin usa as mesmas rotas do parceiro (escolhas da F4).
 const eventSalesPolicySchema = z
   .object({
     cancellationPolicy: z.enum(EVENT_CANCELLATION_POLICIES),
-    serviceFeeMode: z.enum(['pass_to_buyer', 'absorb']),
+    serviceFeeMode: z.enum(SERVICE_FEE_MODES),
     allowTicketTransfer: z.boolean(),
   })
   .strict();

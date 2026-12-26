@@ -8,8 +8,10 @@ export interface TicketLotsTranslation {
   kindFree: string;
   price: string;
   quantity: string;
-  description: string;
-  descriptionPlaceholder: string;
+  detailsButton: string;
+  detailsButtonAria: string;
+  detailsSave: string;
+  detailsSaving: string;
   visibility: string;
   visibilityPublic: string;
   visibilityHidden: string;
@@ -61,8 +63,10 @@ export const ticketLotsPtBR: TicketLotsTranslation = {
   kindFree: 'Inscrição gratuita',
   price: 'Preço (R$)',
   quantity: 'Quantidade total',
-  description: 'Descrição (opcional)',
-  descriptionPlaceholder: 'O que este lote inclui',
+  detailsButton: 'O que oferece',
+  detailsButtonAria: 'O que oferece: {{name}}',
+  detailsSave: 'Salvar',
+  detailsSaving: 'Salvando…',
   visibility: 'Quem vê',
   visibilityPublic: 'Público',
   visibilityHidden: 'Oculto',

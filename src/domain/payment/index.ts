@@ -1,4 +1,3 @@
-export { StripePaymentElement } from './adapters/ui/StripePaymentElement';
 export { acceptPartnerTermsUseCase } from './application/usecases/acceptPartnerTermsUseCase';
 export { confirmPlanPaymentReturnUseCase } from './application/usecases/confirmPlanPaymentReturnUseCase';
 export { createPlanPaymentIntentUseCase } from './application/usecases/createPlanPaymentIntentUseCase';
@@ -18,6 +17,7 @@ export { PartnerPaymentAccountsPage } from './components/earnings/PartnerPayment
 export { PartnerStatementPanel } from './components/earnings/PartnerStatementPanel';
 export { PartnerStripeConnectPortal } from './components/PartnerStripeConnectPortal';
 export { PaymentAccountNotice } from './components/PaymentAccountNotice';
+export { PurchasePaymentForm } from './components/purchase/PurchasePaymentForm';
 export { PlanSubscriptionCard } from './components/PlanSubscriptionCard';
 export { useBuyerDisputes } from './hooks/useBuyerDisputes';
 export { useRefundRowStatus } from './hooks/useRefundRowStatus';

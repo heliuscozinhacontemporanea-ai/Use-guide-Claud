@@ -15,11 +15,10 @@ export async function resumeBookingPaymentApplicationUseCase(
   if (booking.buyerId !== actor.uid) {
     throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
   }
-  const { clientSecret, checkout } = await startBookingPayment(booking);
+  const checkout = await startBookingPayment(booking);
   return {
     bookingId: booking.id,
     status: booking.status,
-    clientSecret,
     totalMinor: booking.totalMinor,
     expiresAt: booking.expiresAt,
     checkout,

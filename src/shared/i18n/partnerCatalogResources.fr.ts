@@ -75,7 +75,7 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
     feeNoPercent: 'Commission Use Guide',
     adjustments: 'Pénalités et ajustements',
     noteServiceFee:
-      'Frais de service payés par les acheteurs : {{amount}}. Ils ne sont pas déduits de votre montant.',
+      'Frais payés par les acheteurs : {{amount}}. Ils ne sont pas déduits de votre montant.',
     noteProcessing: 'Frais de carte et de Pix : à la charge de Use Guide.',
     notePayout: 'Chaque date est versée 2 jours après sa fin.',
     notePayoutTo:
@@ -177,10 +177,9 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
       in_progress:
         'Remboursement de {{amount}} en cours. Il revient sur le même moyen de paiement.',
       in_progress_full:
-        'Remboursement intégral de {{amount}}, frais de service compris, en cours. Il revient sur le même moyen de paiement.',
+        'Remboursement intégral de {{amount}}, frais compris, en cours. Il revient sur le même moyen de paiement.',
       done: 'Remboursement de {{amount}} effectué le {{date}}.',
-      done_full:
-        'Remboursement intégral de {{amount}}, frais de service compris, effectué le {{date}}.',
+      done_full: 'Remboursement intégral de {{amount}}, frais compris, effectué le {{date}}.',
       failed: "Le remboursement de {{amount}} n'a pas abouti. Contactez l'assistance.",
       rejected: 'La demande de remboursement a été refusée.',
     },

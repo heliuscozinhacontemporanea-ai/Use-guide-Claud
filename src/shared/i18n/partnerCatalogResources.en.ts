@@ -74,7 +74,7 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
     fee: 'Use Guide fee ({{percent}})',
     feeNoPercent: 'Use Guide fee',
     adjustments: 'Penalties and adjustments',
-    noteServiceFee: 'Service fee paid by buyers: {{amount}}. It does not come out of your amount.',
+    noteServiceFee: 'Fees paid by buyers: {{amount}}. They do not come out of your amount.',
     noteProcessing: 'Card and Pix processing fees: covered by Use Guide.',
     notePayout: 'Each date is paid out 2 days after it ends.',
     notePayoutTo:
@@ -173,9 +173,9 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
     refund: {
       in_progress: 'Refund of {{amount}} in progress. It goes back to the same payment method.',
       in_progress_full:
-        'Full refund of {{amount}}, service fee included, in progress. It goes back to the same payment method.',
+        'Full refund of {{amount}}, fees included, in progress. It goes back to the same payment method.',
       done: 'Refund of {{amount}} completed on {{date}}.',
-      done_full: 'Full refund of {{amount}}, service fee included, completed on {{date}}.',
+      done_full: 'Full refund of {{amount}}, fees included, completed on {{date}}.',
       failed: "The refund of {{amount}} wasn't completed. Contact support.",
       rejected: 'The refund request was declined.',
     },

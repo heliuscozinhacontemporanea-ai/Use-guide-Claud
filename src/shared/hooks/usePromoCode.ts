@@ -5,7 +5,8 @@ import { stableErrorCode } from '../utils/stableErrorCode';
 export interface PurchaseQuote {
   subtotalMinor: number;
   discountMinor: number;
-  serviceFeeMinor?: number;
+  serviceFeeMinor: number;
+  /** Sem a taxa de transação, que depende da forma de pagar (D57). */
   totalMinor: number;
   promo: { code: string; percentage: number | null } | null;
 }

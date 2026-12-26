@@ -1,3 +1,5 @@
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
+import type { TranslationResult } from '../../translation';
 import type {
   AvailabilitySlot,
   BookableOffer,
@@ -11,6 +13,12 @@ import type {
   PublicBookableOffer,
 } from '../types/bookingTypes';
 import type { FleetDay } from '../types/fleetTypes';
+
+/** O que o Stripe confirmou: o valor recebido e como foi pago. */
+export interface BookingPaymentFacts {
+  amountMinor: number;
+  paymentMethod?: PurchasePaymentMethod;
+}
 
 /** Abrir ou mudar um dia de uma oferta por veículo (F3b). */
 export interface FleetDayChange {
@@ -43,6 +51,10 @@ export interface BookingsPort {
   hasActiveBookings(offerId: string): Promise<boolean>;
   upsertPublicOfferProjection(offer: PublicBookableOffer): Promise<void>;
   deletePublicOfferProjection(offerId: string): Promise<void>;
+  /** Ofertas com a descrição esperando tradução, as mais antigas primeiro. */
+  listOffersToTranslate(nowIso: string, limit: number): Promise<BookableOffer[]>;
+  /** Grava a rodada só se o texto não mudou desde a leitura; devolve a oferta que ficou. */
+  settleOfferTranslation(offerId: string, result: TranslationResult): Promise<BookableOffer | null>;
 
   /**
    * Abre ou muda dias de ofertas por veículo numa transação; recusa baixar os veículos de um dia abaixo
@@ -76,8 +88,14 @@ export interface BookingsPort {
     booking: NewBooking,
     participants: BookingParticipant[]
   ): Promise<Booking>;
-  /** Idempotente: a que já foi paga devolve a atual. Pagamento que não pode ser aceito → LATE_PAYMENT_REJECTED. */
-  confirmBookingAndCommitCapacity(bookingId: string): Promise<Booking>;
+  /**
+   * Grava o valor recebido e a taxa de transação. Idempotente: a que já foi paga devolve a atual.
+   * Pagamento que não pode ser aceito → LATE_PAYMENT_REJECTED.
+   */
+  confirmBookingAndCommitCapacity(
+    bookingId: string,
+    payment: BookingPaymentFacts
+  ): Promise<Booking>;
   /** Devolve as vagas (reservadas ou vendidas, conforme o status atual) e muda o status. */
   releaseCapacityAndSetStatus(params: {
     bookingId: string;

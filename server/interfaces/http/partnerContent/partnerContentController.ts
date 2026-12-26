@@ -91,6 +91,11 @@ function sendControllerError(res: Response, error: unknown, fallbackMessage: str
     const status = code === 'CONFLICT' ? 409 : 422;
     return res.status(status).json({ error: { code: reason, message: (error as Error).message } });
   }
+  if (code === 'ABSORB_PRICE_TOO_LOW') {
+    return res.status(422).json({
+      error: { code, message: error instanceof Error ? error.message : 'Preço abaixo do mínimo' },
+    });
+  }
   if (code === 'LISTING_NAME_RESERVED') {
     return res.status(422).json({
       error: { code, message: error instanceof Error ? error.message : 'Nome reservado' },

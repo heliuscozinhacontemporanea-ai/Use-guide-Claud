@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../shared/utils/businessDateTime';
 import type { PlaceTime } from '../../../shared/utils/placeTime';
+import type { ServiceFeeMode } from '../../../shared/utils/platformFees';
 import { FilterPills } from '../../../ui/components/FilterPills';
 import { ListLoading } from '../../../ui/components/ListState';
 import { useEventOccurrences } from '../../events';
@@ -33,6 +34,8 @@ interface PartnerEventTicketingManagerProps {
   lotsOnly?: boolean;
   /** Fuso e cidade do evento (D28): sessões e janelas de venda na hora do lugar. */
   place?: PlaceTime;
+  /** Quem paga a taxa de serviço das vendas do evento (D57). */
+  serviceFeeMode?: ServiceFeeMode;
 }
 
 export function PartnerEventTicketingManager({
@@ -42,6 +45,7 @@ export function PartnerEventTicketingManager({
   financePanel,
   lotsOnly = false,
   place,
+  serviceFeeMode = 'pass_to_buyer',
 }: PartnerEventTicketingManagerProps) {
   const tz = place?.timeZone;
   const {
@@ -170,6 +174,7 @@ export function PartnerEventTicketingManager({
           form={lotForm}
           ticketTypes={ticketTypes}
           selectedOccurrenceId={selectedOccurrenceId}
+          serviceFeeMode={serviceFeeMode}
           timeZone={tz}
         />
       ) : activeTab === 'sales' ? (

@@ -4,6 +4,7 @@ import { confirmTicketOrderPaymentReturnUseCase } from '../application/usecases/
 import { createTicketOrderPaymentIntentUseCase } from '../application/usecases/createTicketOrderPaymentIntentUseCase';
 import { expireTicketOrderUseCase } from '../application/usecases/expireTicketOrderUseCase';
 import { getTicketOrderPaymentStatusUseCase } from '../application/usecases/getTicketOrderPaymentStatusUseCase';
+import { payTicketOrderUseCase } from '../application/usecases/payTicketOrderUseCase';
 
 const NOTHING_TO_PAY = new Set(['succeeded', 'processing']);
 
@@ -29,8 +30,9 @@ export function useTicketPaymentSource(
       resume: async () => {
         const intent = await createTicketOrderPaymentIntentUseCase(orderId);
         if (!intent.checkout || NOTHING_TO_PAY.has(intent.status)) return null;
-        return { clientSecret: intent.clientSecret, checkout: intent.checkout };
+        return { checkout: intent.checkout };
       },
+      pay: (input) => payTicketOrderUseCase(orderId, input),
       expire: () => expireTicketOrderUseCase(orderId),
       settle: (paymentIntentId) => {
         toSettle.current = paymentIntentId;

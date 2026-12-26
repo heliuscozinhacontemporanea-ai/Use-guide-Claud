@@ -407,7 +407,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     title: 'Rembourser le montant',
     amount: 'Montant à rembourser',
     intro:
-      'L’acheteur récupère le montant total, frais de service compris. Le partenaire ne paie pas de pénalité, la place est remise en vente et l’exploitation technique reçoit la cause.',
+      'L’acheteur récupère le montant total, frais compris. Le partenaire ne paie pas de pénalité, la place est remise en vente et l’exploitation technique reçoit la cause.',
     submit: 'Rembourser {{amount}}',
     done: 'Montant remboursé. L’exploitation technique a reçu la cause.',
     awaiting: 'Demande enregistrée. Une autre personne doit l’approuver sous 24 h.',

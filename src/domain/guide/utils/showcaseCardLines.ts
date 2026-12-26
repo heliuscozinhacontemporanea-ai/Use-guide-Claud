@@ -4,6 +4,14 @@ import {
   type OperatingHours,
 } from '../../../shared/utils/operatingHoursStatus';
 import { PLATFORM_TIME_ZONE } from '../../../shared/utils/timeZones';
+import {
+  buyerBaseOf,
+  type MethodPrice,
+  methodPricesOf,
+  type PlatformFees,
+  priceMethodsFor,
+} from '../../../shared/utils/platformFees';
+import type { ListingCardSummary } from '../types/cardSummary';
 import type { GuideItem } from '../types/guide';
 
 // Até 3 dias o prazo fica em horas ("48 h antes"), como na política; depois, em dias.
@@ -22,6 +30,27 @@ export function freeCancellationLabel(t: TFunction, hours: number): string {
   return hours < HOURS_LIMIT_FOR_DAYS || hours % 24 !== 0
     ? t('explore.card.freeCancelHours', { count: hours })
     : t('explore.card.freeCancelDays', { count: hours / 24 });
+}
+
+/**
+ * O "a partir de" com todas as taxas, na forma de pagar que vem primeiro no idioma (D57). O dia do serviço
+ * ainda não foi escolhido, por isso o Pix entra na conta.
+ */
+export function cardFullPrice(
+  summary: ListingCardSummary,
+  fees: PlatformFees,
+  language: string
+): MethodPrice | null {
+  // Por hora, a taxa é uma por veículo: a conta usa o menor aluguel e volta para o preço da hora.
+  const hours = summary.priceUnit === 'hour' ? (summary.minHours ?? 1) : 1;
+  const base = buyerBaseOf(
+    [{ priceMinor: summary.fromPriceMinor * hours, quantity: 1 }],
+    { family: summary.feeFamily, mode: summary.serviceFeeMode },
+    fees
+  );
+  const [first] = methodPricesOf(base, fees, priceMethodsFor(language));
+  if (!first) return null;
+  return { ...first, totalMinor: Math.ceil(first.totalMinor / hours) };
 }
 
 export type CardBenefit =

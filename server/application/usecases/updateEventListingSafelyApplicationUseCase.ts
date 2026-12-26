@@ -3,7 +3,11 @@ import {
   type EventListing,
   type UpdateEventListingInput,
 } from '../../domain/events';
-import { refreshEventCardSummaryUseCase, type TicketingActorContext } from '../../domain/ticketing';
+import {
+  assertEventLotsAcceptFeeModeUseCase,
+  refreshEventCardSummaryUseCase,
+  type TicketingActorContext,
+} from '../../domain/ticketing';
 import { hasEventCommercialHistoryApplicationUseCase } from './hasEventCommercialHistoryApplicationUseCase';
 
 export async function updateEventListingSafelyApplicationUseCase(
@@ -11,6 +15,8 @@ export async function updateEventListingSafelyApplicationUseCase(
   eventListingId: string,
   input: UpdateEventListingInput
 ): Promise<EventListing> {
+  const feeMode = input.salesPolicy?.serviceFeeMode;
+  if (feeMode) await assertEventLotsAcceptFeeModeUseCase(eventListingId, feeMode);
   // Na dúvida, aplica as travas de quem já vendeu (ex.: não mudar preço de lote vendido).
   const hasCommercialHistory = await hasEventCommercialHistoryApplicationUseCase(
     actor,

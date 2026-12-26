@@ -1,4 +1,5 @@
 import { getBookingPaymentService } from '../factory';
+import type { BookingPaymentFacts } from '../ports/bookingsPort';
 import type { Booking } from '../types/bookingTypes';
 
 /**
@@ -7,7 +8,7 @@ import type { Booking } from '../types/bookingTypes';
  */
 export function confirmBookingPaymentUseCase(
   bookingId: string,
-  payment: { paymentIntentId: string; amountMinor: number }
+  payment: BookingPaymentFacts & { paymentIntentId: string }
 ): Promise<Booking> {
   return getBookingPaymentService().confirmPayment(bookingId, payment);
 }

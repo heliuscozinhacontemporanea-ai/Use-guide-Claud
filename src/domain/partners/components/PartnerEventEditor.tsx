@@ -6,6 +6,7 @@ import {
   DEFAULT_EVENT_SALES_POLICY,
   type EventSessionsFieldProps,
   type EventSessionsLoadState,
+  type ServiceFeeMode,
 } from '../../events';
 import type { PartnerBusiness } from '../types/partner';
 import type { PartnerContentEditorState, PartnerContentRecord } from '../types/partnerContent';
@@ -35,6 +36,8 @@ interface PartnerEventEditorProps {
   lockedSessionIds?: readonly string[];
   renderSessionsField?: (props: EventSessionsFieldProps) => ReactNode;
   renderEventTicketingManager?: (eventListingId: string) => ReactNode;
+  /** Quanto o parceiro recebe em cada lote, com a escolha de quem paga a taxa (D57). */
+  renderLotNets?: (eventListingId: string, mode: ServiceFeeMode) => ReactNode;
   /** Conta de recebimento do estabelecimento do evento (payment), montada pela composição. */
   renderAccountCard?: (establishmentId: string, establishmentName: string) => ReactNode;
   /** Com vendas, o evento não é excluído: as sessões são canceladas pela folha da sessão. */
@@ -74,6 +77,7 @@ export function PartnerEventEditor({
   lockedSessionIds,
   renderSessionsField,
   renderEventTicketingManager,
+  renderLotNets,
   renderAccountCard,
   hasSales = false,
   showDeleteConfirm,
@@ -130,11 +134,7 @@ export function PartnerEventEditor({
             title: t('partnerCatalog.editor.policy'),
             sub: [
               t(`salesPolicy.policies.event.${policy.cancellationPolicy}.title`),
-              t(
-                policy.serviceFeeMode === 'absorb'
-                  ? 'salesPolicy.serviceFee.absorb.title'
-                  : 'salesPolicy.serviceFee.passToBuyer.title'
-              ),
+              t(`salesPolicy.serviceFee.summary.${policy.serviceFeeMode}`),
             ].join(' · '),
           },
         ]
@@ -190,7 +190,7 @@ export function PartnerEventEditor({
           </div>
         );
       case 'policy':
-        return <EventSalesPolicySection {...sectionProps} />;
+        return <EventSalesPolicySection {...sectionProps} renderLotNets={renderLotNets} />;
       case 'photos':
         return (
           <EventPhotosSection

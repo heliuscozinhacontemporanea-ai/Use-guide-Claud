@@ -37,7 +37,7 @@ export const ticketSessionsEn: TicketSessionsTranslation = {
   postponeDialog: {
     title: 'Postpone date',
     description:
-      'Tickets stay valid on the new date, with no penalty for you. Each buyer is notified and has 7 days to ask for a full refund, service fee included.',
+      'Tickets stay valid on the new date, with no penalty for you. Each buyer is notified and has 7 days to ask for a full refund, fees included.',
     newStart: 'New start date and time',
     durationKept: 'The duration stays the same.',
     reason: 'Reason',
@@ -50,10 +50,9 @@ export const ticketSessionsEn: TicketSessionsTranslation = {
   cancelDialog: {
     title: 'Cancel date',
     noSales: 'This date has no paid tickets. Canceling ends its sales.',
-    withSales_one:
-      'This date has {{count}} paid order. It will be fully refunded, service fee included.',
+    withSales_one: 'This date has {{count}} paid order. It will be fully refunded, fees included.',
     withSales_other:
-      'This date has {{count}} paid orders. All of them will be fully refunded, service fee included.',
+      'This date has {{count}} paid orders. All of them will be fully refunded, fees included.',
     penalty:
       'Your CNPJ pays a penalty of 20% of the amount sold, with 24 h to pay under Payouts › Debts. After that, the penalty is deducted from payouts and the CNPJ’s sales are paused.',
     forceMajeure:

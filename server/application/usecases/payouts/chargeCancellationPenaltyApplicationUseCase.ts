@@ -24,10 +24,10 @@ export async function chargeCancellationPenaltyApplicationUseCase(params: {
     const entry = await getPayoutEntryForReferenceUseCase(sale.referenceType, sale.referenceId);
     if (!entry || entry.status === 'canceled') continue;
     const refundedService = Object.values(entry.refunds).reduce(
-      (sum, refund) => sum + (refund.amountMinor - refund.serviceFeeMinor),
+      (sum, refund) => sum + (refund.amountMinor - refund.buyerFeesMinor),
       0
     );
-    const sold = Math.max(0, entry.grossMinor - entry.serviceFeeMinor - refundedService);
+    const sold = Math.max(0, entry.grossMinor - entry.buyerFeesMinor - refundedService);
     soldByAccount.set(entry.accountKey, (soldByAccount.get(entry.accountKey) ?? 0) + sold);
   }
   let total = 0;

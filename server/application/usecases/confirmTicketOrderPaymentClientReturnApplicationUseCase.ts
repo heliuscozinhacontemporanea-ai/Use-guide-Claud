@@ -12,7 +12,7 @@ import {
   type TicketOrder,
 } from '../../domain/ticketing';
 import type { OrchestrationActor } from './orchestrationActor';
-import { toTicketPaymentMethod } from './purchases/paymentIntentFacts';
+import { toPurchasePaymentMethod } from './purchases/paymentIntentFacts';
 
 type OrderWithTickets = { order: TicketOrder; tickets: Ticket[] };
 
@@ -42,7 +42,7 @@ export async function confirmTicketOrderPaymentClientReturnApplicationUseCase(
           paymentId: pi.id,
           paymentIntentId: pi.id,
           amountMinor: pi.amountMinor,
-          paymentMethod: toTicketPaymentMethod(pi.paymentMethodType),
+          paymentMethod: toPurchasePaymentMethod(pi.paymentMethodType),
         });
         return { order: paid, tickets };
       } catch (error) {

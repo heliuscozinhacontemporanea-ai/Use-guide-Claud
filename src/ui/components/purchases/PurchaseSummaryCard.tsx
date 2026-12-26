@@ -1,10 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { textFor } from '../../../shared/utils/localizedText';
-import { type PurchaseCheckout, purchaseWhenLine } from '../../../shared/utils/purchaseCheckout';
+import {
+  type PaymentQuote,
+  type PurchaseCheckout,
+  purchaseWhenLine,
+} from '../../../shared/utils/purchaseCheckout';
 import { PurchaseTotals, type PurchaseTotalsLine } from './PurchaseTotals';
 
-/** O que está sendo pago: nome, data na hora do lugar, quantidade e a conta. */
-export function PurchaseSummaryCard({ checkout }: { checkout: PurchaseCheckout }) {
+/** O que está sendo pago: nome, data na hora do lugar, quantidade e a conta da forma escolhida (D57). */
+export function PurchaseSummaryCard({
+  checkout,
+  method,
+  quote,
+}: {
+  checkout: PurchaseCheckout;
+  method: 'pix' | 'card';
+  quote: PaymentQuote;
+}) {
   const { t, i18n } = useTranslation();
   const { unit, discountMinor, serviceFeeMinor } = checkout;
 
@@ -13,7 +25,7 @@ export function PurchaseSummaryCard({ checkout }: { checkout: PurchaseCheckout }
     // O ingresso aparece num valor só, já com o cupom conferido no passo anterior.
     lines.push({
       key: 'tickets',
-      label: t('checkout.totals.tickets'),
+      label: t('checkout.units.ticket', { count: checkout.quantity }),
       amountMinor: checkout.subtotalMinor - discountMinor,
     });
   } else {
@@ -44,6 +56,12 @@ export function PurchaseSummaryCard({ checkout }: { checkout: PurchaseCheckout }
     });
   }
 
+  lines.push({
+    key: 'transaction',
+    label: t(`checkout.totals.transactionFee.${method}`),
+    amountMinor: quote.transactionFeeMinor,
+  });
+
   return (
     <section
       aria-label={checkout.title}
@@ -53,7 +71,7 @@ export function PurchaseSummaryCard({ checkout }: { checkout: PurchaseCheckout }
         <h2 className="break-words text-title font-semibold text-ink">{checkout.title}</h2>
         <p className="text-meta text-ink-muted">{purchaseWhenLine(t, checkout, i18n.language)}</p>
       </div>
-      <PurchaseTotals lines={lines} totalMinor={checkout.totalMinor} />
+      <PurchaseTotals lines={lines} totalMinor={quote.totalMinor} />
     </section>
   );
 }

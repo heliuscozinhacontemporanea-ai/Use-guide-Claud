@@ -39,7 +39,7 @@ export const receivablesFr: ReceivablesTranslation = {
     when: 'Date d’arrivée',
     situation: 'Statut',
     gross: 'Vente',
-    serviceFee: 'Frais de service (payés par l’acheteur)',
+    serviceFee: 'Frais (payés par l’acheteur)',
     refunded: 'Remboursé',
     platformFee: 'Commission de la plateforme',
     offset: 'Déduit pour dettes',

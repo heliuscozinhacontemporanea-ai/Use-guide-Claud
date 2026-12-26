@@ -11,7 +11,7 @@ import { PurchasePaymentLoading } from '../../../../ui/components/purchases/Purc
 import { useBookingCheckout } from '../../hooks/useBookingCheckout';
 import type { CreateBookingPayload } from '../../types/bookings';
 import { BookingPaymentOutcome } from './BookingPaymentOutcome';
-import type { RenderPaymentElement } from './types';
+import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 
 type BookingRequest = Omit<CreateBookingPayload, 'idempotencyKey' | 'locale'>;
 
@@ -23,7 +23,7 @@ interface BookingCheckoutDialogProps {
   open: boolean;
   request: BookingRequest;
   attempt: PurchaseAttempt;
-  renderPaymentElement: RenderPaymentElement;
+  renderPayment: RenderPurchasePayment;
   /** Voltar para a escolha; a vaga continua guardada. */
   onClose: () => void;
   /** Compra encerrada: a próxima começa do zero, e a pessoa segue para `leaveTo`, se pediu. */
@@ -45,7 +45,7 @@ function BookingCheckout({
   ...view
 }: Pick<
   BookingCheckoutDialogProps,
-  'request' | 'attempt' | 'onPromoRefused' | 'onRestart' | 'renderPaymentElement'
+  'request' | 'attempt' | 'onPromoRefused' | 'onRestart' | 'renderPayment'
 > & {
   actions: PurchaseOutcomeActions;
   onPayingChange: (paying: boolean) => void;

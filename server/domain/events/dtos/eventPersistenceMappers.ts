@@ -56,7 +56,8 @@ function toCardSummary(raw: unknown): ListingCardSummary | undefined {
   const summary: ListingCardSummary = {
     fromPriceMinor: value.fromPriceMinor,
     priceUnit: unit,
-    serviceFeeIncluded: value.serviceFeeIncluded === true,
+    feeFamily: value.feeFamily === 'services' ? 'services' : 'tickets',
+    serviceFeeMode: value.serviceFeeMode === 'absorb' ? 'absorb' : 'pass_to_buyer',
     ...(typeof value.durationMinutes === 'number'
       ? { durationMinutes: value.durationMinutes }
       : {}),

@@ -74,7 +74,7 @@ function renderDetails(target: BookingSummary) {
       onClose={vi.fn()}
       onViewBooking={vi.fn()}
       onOpenListing={vi.fn()}
-      renderPaymentElement={() => null}
+      renderPayment={() => null}
       onNotice={vi.fn()}
     />
   );

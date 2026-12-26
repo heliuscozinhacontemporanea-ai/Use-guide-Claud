@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import { type NextFunction, type Response, Router } from 'express';
+import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { verifyAuthToken } from '../../../infrastructure/auth/authMiddleware';
 import { rateLimitByUser } from '../../../infrastructure/http/rateLimitByUser';
 import { TicketOrderPaymentController } from './ticketOrderPaymentController';
@@ -6,17 +7,28 @@ import { TicketOrderPaymentController } from './ticketOrderPaymentController';
 const router = Router();
 const TEN_MINUTES = 10 * 60_000;
 
+// Operações com dinheiro recusam token revogado (AGENTS.md §7.3 item 3).
+function verifyAuthTokenStrict(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  return verifyAuthToken(req, res, next, { checkRevoked: true });
+}
+
 router.post(
   '/orders',
-  verifyAuthToken,
+  verifyAuthTokenStrict,
   rateLimitByUser('ticket-order', 30, TEN_MINUTES),
   TicketOrderPaymentController.createOrder
 );
 router.post(
   '/orders/:id/payment-intent',
-  verifyAuthToken,
+  verifyAuthTokenStrict,
   rateLimitByUser('ticket-payment', 30, TEN_MINUTES),
   TicketOrderPaymentController.createOrderPaymentIntent
+);
+router.post(
+  '/orders/:id/pay',
+  verifyAuthTokenStrict,
+  rateLimitByUser('purchase-pay', 30, TEN_MINUTES),
+  TicketOrderPaymentController.pay
 );
 router.post(
   '/orders/:id/confirm-return',
@@ -39,7 +51,7 @@ router.post(
 );
 router.post(
   '/orders/:id/refund',
-  verifyAuthToken,
+  verifyAuthTokenStrict,
   rateLimitByUser('ticket-refund', 30, TEN_MINUTES),
   TicketOrderPaymentController.requestRefund
 );

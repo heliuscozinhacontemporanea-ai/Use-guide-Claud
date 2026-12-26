@@ -5,6 +5,7 @@ import {
 } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
+import type { PayPurchaseInput, PayPurchaseResult } from '../../../shared/utils/purchaseCheckout';
 import type {
   CreateOrderPaymentIntentResult,
   CreateOrderResult,
@@ -119,6 +120,10 @@ export class HttpTicketingAdapter implements TicketingPort {
 
   createOrderPaymentIntent(orderId: string): Promise<CreateOrderPaymentIntentResult> {
     return sendData(`/api/ticketing/orders/${id(orderId)}/payment-intent`, 'POST', {});
+  }
+
+  payOrder(orderId: string, input: PayPurchaseInput): Promise<PayPurchaseResult> {
+    return sendData(`/api/ticketing/orders/${id(orderId)}/pay`, 'POST', input);
   }
 
   getOrderPaymentStatus(orderId: string): Promise<PurchasePaymentStatus> {

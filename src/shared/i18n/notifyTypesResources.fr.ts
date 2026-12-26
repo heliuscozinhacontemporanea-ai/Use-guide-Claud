@@ -72,9 +72,9 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   purchase_refunded_app_failure: {
     title: 'Nous avons tout remboursé',
-    body: 'Nous avons eu un problème avec {{event}} et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
+    body: 'Nous avons eu un problème avec {{event}} et avons annulé l’achat. {{amount}} vous reviennent, frais compris.',
     bodyGeneric:
-      'Nous avons eu un problème et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
+      'Nous avons eu un problème et avons annulé l’achat. {{amount}} vous reviennent, frais compris.',
   },
   sale_refunded_app_failure: {
     title: 'Vente annulée à cause d’un problème de l’app',
@@ -142,7 +142,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   booking_absence_refunded_buyer: {
     title: 'Remboursement en cours',
-    body: 'Vous récupérez le montant payé, frais de service compris.',
+    body: 'Vous récupérez le montant payé, frais compris.',
   },
   booking_confirmation_asked: {
     title: 'Tout s’est bien passé ?',

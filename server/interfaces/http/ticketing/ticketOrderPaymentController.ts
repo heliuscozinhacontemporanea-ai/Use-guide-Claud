@@ -4,11 +4,13 @@ import { createTicketOrderApplicationUseCase } from '../../../application/usecas
 import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../application/usecases/createTicketOrderPaymentIntentApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
 import { expireTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/expireTicketOrderApplicationUseCase';
+import { payTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/payTicketOrderApplicationUseCase';
 import { getTicketOrderPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase';
 import { PaymentDomainError } from '../../../domain/payment';
 import { ticketingHttpError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { sendError } from '../../../infrastructure/http/sendError';
+import { respondToPayment } from '../purchases/respondToPayment';
 import {
   confirmPaymentReturnSchema,
   createTicketOrderSchema,
@@ -62,6 +64,17 @@ export class TicketOrderPaymentController {
         orderId: String(req.params.id || ''),
       });
       return res.status(200).json({ status: 'success', data: result });
+    } catch (error) {
+      return handleTicketingError(res, error);
+    }
+  }
+
+  static async pay(req: AuthenticatedRequest, res: Response) {
+    try {
+      if (!req.user) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
+      return await respondToPayment(res, req.body, (input, appUrl) =>
+        payTicketOrderApplicationUseCase(getActor(req), String(req.params.id || ''), input, appUrl)
+      );
     } catch (error) {
       return handleTicketingError(res, error);
     }

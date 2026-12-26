@@ -1,5 +1,6 @@
 import type { PayoutEntryView } from '../../../domain/payment';
 import type { Refund, Ticket, TicketOrder } from '../../../domain/ticketing';
+import { buyerFeesOf } from '../../../shared/kernel/platformFees';
 
 export type RefundState = 'in_progress' | 'done' | 'failed' | 'rejected';
 
@@ -20,14 +21,15 @@ export interface PartnerEventOrderView {
   createdAt: string;
   status: PartnerOrderStatus;
   lines: Array<{ name: string; unitPriceMinor: number; quantity: number }>;
-  serviceFeeMinor: number;
+  /** Taxas de serviço e de transação pagas pelo comprador. */
+  buyerFeesMinor: number;
   /** Gravado pelo webhook; pedidos antigos ficam sem. */
   paymentMethod: 'card' | 'pix' | 'other' | null;
   /** Soma dos reembolsos do pedido (um pedido pode ter um por ingresso). */
   refund: {
     state: RefundState;
     amountMinor: number;
-    /** Devolve tudo, com a taxa de serviço (arrependimento ou cancelamento pelo proprietário). */
+    /** Devolve tudo, com as taxas (arrependimento ou cancelamento pelo proprietário). */
     full: boolean;
     at: string;
   } | null;
@@ -62,7 +64,7 @@ const SOLD_TICKETS = new Set(['issued', 'checked_in', 'disputed', 'refund_pendin
 interface OrderRefund {
   state: RefundState;
   doneMinor: number;
-  /** Parte já devolvida que era valor de ingresso (sem a taxa de serviço). */
+  /** Parte já devolvida que era valor de ingresso (sem as taxas do comprador). */
   doneTicketsMinor: number;
   amountMinor: number;
   at: string;
@@ -80,7 +82,7 @@ function summarize(refunds: Refund[]): OrderRefund | null {
   const approved = refunds.filter((refund) => refund.status === 'approved');
   const doneMinor = approved.reduce((sum, refund) => sum + refund.amountMinor, 0);
   const doneTicketsMinor = approved.reduce(
-    (sum, refund) => sum + refund.amountMinor - refund.serviceFeeMinor,
+    (sum, refund) => sum + refund.amountMinor - refund.buyerFeesMinor,
     0
   );
   const pending = refunds.filter((refund) => IN_PROGRESS.has(refund.status));
@@ -153,7 +155,7 @@ export function buildEventOrderRows(input: EventOrderRowsInput): EventOrderRow[]
           createdAt: order.paidAt ?? order.createdAt,
           status: statusOf(order, refund),
           lines: [...lines.values()],
-          serviceFeeMinor: order.serviceFeeMinor,
+          buyerFeesMinor: buyerFeesOf(order),
           paymentMethod: order.paymentMethod ?? null,
           refund: refund
             ? {
@@ -180,15 +182,15 @@ export interface EventSalesBreakdown {
   /** Preço dos ingressos dos pedidos que contam, antes dos cupons. */
   ticketsMinor: number;
   discountMinor: number;
-  /** Valor de ingresso que já voltou ao comprador (sem a taxa de serviço). */
+  /** Valor de ingresso que já voltou ao comprador (sem as taxas dele). */
   refundedMinor: number;
   platformFeeMinor: number;
   /** Valor sobre o qual a taxa da plataforma incidiu, para mostrar o percentual. */
   feeBaseMinor: number;
   /** Multas descontadas do repasse e vendas que saíram dele (contestação perdida). */
   adjustmentsMinor: number;
-  /** Taxa de serviço paga pelos compradores; não sai do valor do proprietário. */
-  buyerServiceFeeMinor: number;
+  /** Taxas pagas pelos compradores; não saem do valor do proprietário. */
+  buyerFeesMinor: number;
 }
 
 /** Totais da página do evento; quem chama já conferiu que o evento é do parceiro. */
@@ -196,7 +198,7 @@ export function buildEventSales(input: EventSalesInput) {
   const refundsByOrder = groupBy(input.refunds);
   const shown = shownOrders(input.orders, refundsByOrder);
 
-  // Vendido: valor dos ingressos, sem a taxa de serviço, menos o que já voltou ao comprador.
+  // Vendido: valor dos ingressos, sem as taxas do comprador, menos o que já voltou ao comprador.
   let soldMinor = 0;
   let ticketsMinor = 0;
   let discountMinor = 0;
@@ -228,9 +230,9 @@ export function buildEventSales(input: EventSalesInput) {
       discountMinor,
       refundedMinor: ticketsMinor - discountMinor - soldMinor,
       platformFeeMinor,
-      feeBaseMinor: sum((entry) => entry.grossMinor - entry.serviceFeeMinor - entry.refundedMinor),
+      feeBaseMinor: sum((entry) => entry.grossMinor - entry.buyerFeesMinor - entry.refundedMinor),
       adjustmentsMinor: soldMinor - platformFeeMinor - receiveMinor,
-      buyerServiceFeeMinor: sum((entry) => entry.serviceFeeMinor),
+      buyerFeesMinor: sum((entry) => entry.buyerFeesMinor),
     } satisfies EventSalesBreakdown,
   };
 }

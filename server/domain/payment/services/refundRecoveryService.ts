@@ -33,7 +33,7 @@ export interface RefundFailure {
   buyerUid: string;
   title: string;
   amountMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   metadata: Record<string, string>;
   cause: RefundFailureCause;
   failureReason: string | null;
@@ -101,7 +101,7 @@ export class RefundRecoveryService {
         buyerUid,
         title: title.slice(0, 160),
         amountMinor: failure.amountMinor,
-        serviceFeeMinor: failure.serviceFeeMinor,
+        buyerFeesMinor: failure.buyerFeesMinor,
         metadata: failure.metadata,
         ...outcome,
         requestedAt: failure.requestedAt ?? at,

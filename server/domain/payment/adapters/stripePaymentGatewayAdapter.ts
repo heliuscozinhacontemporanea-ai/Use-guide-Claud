@@ -2,7 +2,9 @@ import type Stripe from 'stripe';
 import { PLATFORM_TIME_ZONE, timeZoneOffsetMs } from '../../../shared/kernel/timeZones';
 import { PaymentDomainError } from '../errors/paymentDomainError';
 import type {
+  ChargeAttempt,
   ChargeSettlement,
+  ConfirmPaymentInput,
   CreatePaymentIntentInput,
   CreatePaymentIntentResult,
   PaymentGatewayPort,
@@ -92,7 +94,81 @@ export class StripePaymentGatewayAdapter implements PaymentGatewayPort {
       declined:
         paymentIntent.status === 'requires_payment_method' &&
         paymentIntent.last_payment_error !== null,
+      clientSecret: paymentIntent.client_secret,
     };
+  }
+
+  async readCardCountry(confirmationTokenId: string): Promise<string | null> {
+    const token = await callStripe('confirmationTokens.retrieve', () =>
+      this.stripe.confirmationTokens.retrieve(confirmationTokenId)
+    );
+    return token.payment_method_preview?.card?.country ?? null;
+  }
+
+  async changePaymentAmount(input: {
+    paymentIntentId: string;
+    amountMinor: number;
+    idempotencyKey: string;
+  }): Promise<void> {
+    await callStripe('paymentIntents.update', () =>
+      this.stripe.paymentIntents.update(
+        input.paymentIntentId,
+        { amount: input.amountMinor },
+        { idempotencyKey: input.idempotencyKey }
+      )
+    );
+  }
+
+  async confirmPayment(input: ConfirmPaymentInput): Promise<ChargeAttempt> {
+    const { method } = input;
+    try {
+      const paymentIntent = await callStripe('paymentIntents.confirm', () =>
+        this.stripe.paymentIntents.confirm(
+          input.paymentIntentId,
+          {
+            return_url: input.returnUrl,
+            ...(method.type === 'pix'
+              ? { payment_method_data: { type: 'pix' as const } }
+              : { confirmation_token: method.confirmationTokenId }),
+          },
+          { idempotencyKey: input.idempotencyKey }
+        )
+      );
+      return this.toAttempt(paymentIntent);
+    } catch (error: unknown) {
+      const { type, code, decline_code } = (error ?? {}) as Record<string, unknown>;
+      // A recusa do banco chega como erro, e não como resposta.
+      if (type !== 'StripeCardError') throw error;
+      const reason = decline_code ?? code;
+      return {
+        status: 'declined',
+        clientSecret: null,
+        declineCode: typeof reason === 'string' ? reason : null,
+      };
+    }
+  }
+
+  private toAttempt(paymentIntent: Stripe.PaymentIntent): ChargeAttempt {
+    switch (paymentIntent.status) {
+      case 'succeeded':
+        return { status: 'succeeded', clientSecret: null, declineCode: null };
+      case 'processing':
+        return { status: 'processing', clientSecret: null, declineCode: null };
+      case 'canceled':
+        return { status: 'canceled', clientSecret: null, declineCode: null };
+      case 'requires_action':
+        return {
+          status: 'requires_action',
+          clientSecret: paymentIntent.client_secret,
+          declineCode: null,
+        };
+      default:
+        return {
+          status: 'declined',
+          clientSecret: null,
+          declineCode: paymentIntent.last_payment_error?.decline_code ?? null,
+        };
+    }
   }
 
   async cancelPaymentIntent(paymentIntentId: string): Promise<boolean> {

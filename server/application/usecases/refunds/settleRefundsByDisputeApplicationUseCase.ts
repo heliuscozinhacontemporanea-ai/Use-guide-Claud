@@ -23,7 +23,7 @@ export async function settleRefundsByDisputeApplicationUseCase(
 }
 
 async function discount(recovery: RefundRecovery): Promise<void> {
-  const { source, amountMinor, serviceFeeMinor } = recovery;
+  const { source, amountMinor, buyerFeesMinor } = recovery;
   if (source.kind === 'booking') await discountBookingRefund(source.id, amountMinor);
   if (source.kind === 'claim') await completeSaleClaimRefundUseCase(source.id, recovery.id);
   if (source.kind === 'ticket') {
@@ -32,7 +32,7 @@ async function discount(recovery: RefundRecovery): Promise<void> {
       referenceId: recovery.referenceId,
       refundKey: source.id,
       amountMinor,
-      serviceFeeMinor,
+      buyerFeesMinor,
     });
   }
 }

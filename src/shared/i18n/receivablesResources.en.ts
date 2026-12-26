@@ -34,7 +34,7 @@ export const receivablesEn: ReceivablesTranslation = {
     when: 'When it arrives',
     situation: 'Status',
     gross: 'Sale',
-    serviceFee: 'Service fee (paid by the buyer)',
+    serviceFee: 'Fees (paid by the buyer)',
     refunded: 'Refunded',
     platformFee: 'Platform fee',
     offset: 'Deducted for debts',

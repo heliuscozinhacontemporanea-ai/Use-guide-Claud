@@ -42,11 +42,6 @@ export function BookingOfferPanel({ guideItemId, between, ...flowProps }: Bookin
               .filter(Boolean)
               .join(' · ')}
           </p>
-          {many && offer.description && (
-            <p className="text-body text-ink-muted whitespace-pre-line">
-              {textFor(offer.description, i18n.language)}
-            </p>
-          )}
           {isFleetOffer(offer) ? (
             <FleetBookingFlow offer={offer} {...flowProps} />
           ) : (

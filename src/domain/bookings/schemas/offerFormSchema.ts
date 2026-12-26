@@ -3,6 +3,7 @@ import {
   BOOKING_CANCELLATION_POLICIES,
   TRANSFER_CANCELLATION_POLICIES,
 } from '../../../shared/utils/cancellationPolicy';
+import { SALE_DETAILS_MAX } from '../../../shared/utils/saleDetails';
 import { parseReaisToMinor } from '../utils/money';
 
 // As mensagens são chaves de tradução; o formulário mostra t(mensagem) (AGENTS.md §12.5).
@@ -16,12 +17,13 @@ const optionalText = (max: number) => z.string().trim().max(max, tooLong);
 const positivePrice = (value: string) => (parseReaisToMinor(value) ?? 0) > 0;
 const minutesOf = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 
-// Um texto só, sem abas por idioma (F3, D34): a tradução automática da D5 fica pendente.
+// Um texto só, sem abas por idioma (F3, D34); a descrição é traduzida depois de salvar (AGENTS.md §12.6).
 export const offerFormSchema = z
   .object({
     kind: z.enum(['tour', 'private_entry', 'rental', 'transfer']),
     title: z.string().trim().min(1, required).max(120, tooLong),
-    description: optionalText(5000),
+    description: optionalText(SALE_DETAILS_MAX),
+    serviceFeeMode: z.enum(['pass_to_buyer', 'absorb']),
     // Passeio, entrada e translado compartilhado: opções de preço por pessoa.
     priceOptions: z
       .array(

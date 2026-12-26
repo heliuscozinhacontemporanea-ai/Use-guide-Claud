@@ -1,14 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { ListEmpty } from '../../../../ui/components/ListState';
+import { FullPrice } from '../../../../ui/components/purchases/FullPrice';
 import type { PublicFleetDay, PublicOffer } from '../../types/bookings';
 import { formatSlotTime, placeInputToIso } from '../../utils/dates';
 import { customStarts, maxHoursFrom } from '../../utils/fleetAvailability';
-import {
-  type FleetQuote,
-  type FleetSelection,
-  HOURLY_PRICE_OPTION_ID,
-} from '../../utils/fleetSelection';
-import { formatMinor } from '../../utils/money';
+import type { FleetQuote, FleetSelection } from '../../utils/fleetSelection';
+import { offerSale } from '../../utils/offerSale';
 import { FleetStartGrid } from './FleetStartGrid';
 import { FleetStepper } from './FleetStepper';
 
@@ -23,7 +20,7 @@ export function FleetCustomOptions({
   quote,
   onChange,
 }: {
-  offer: Pick<PublicOffer, 'kind' | 'durationMinutes' | 'pricing' | 'timeZone'>;
+  offer: Pick<PublicOffer, 'kind' | 'durationMinutes' | 'serviceFeeMode' | 'timeZone'>;
   day: PublicFleetDay;
   selection: FleetSelection;
   quote: FleetQuote | null;
@@ -39,7 +36,6 @@ export function FleetCustomOptions({
   if (!custom || starts.length === 0) return <ListEmpty message={t('fleet.booking.noTimes')} />;
   const rental = custom.mode === 'hours';
   const hours = selection.hours ?? (rental ? custom.minHours : 0);
-  const hourly = offer.pricing.priceOptions.find((option) => option.id === HOURLY_PRICE_OPTION_ID);
 
   return (
     <div className="space-y-3">
@@ -65,21 +61,15 @@ export function FleetCustomOptions({
             lessLabel={t('fleet.booking.lessHours')}
             moreLabel={t('fleet.booking.moreHours')}
           />
-          {hourly && (
-            <p className="flex justify-between gap-3 px-1 text-[13px] text-ink/70">
-              <span>
-                {t('fleet.booking.hourlyCalc', {
-                  hours,
-                  price: formatMinor(hourly.unitAmountMinor, i18n.language),
-                })}
-              </span>
-              <span className="text-ink">{formatMinor(quote.unitAmountMinor, i18n.language)}</span>
-            </p>
-          )}
+          <FullPrice
+            units={[{ priceMinor: quote.unitAmountMinor, quantity: 1 }]}
+            sale={offerSale(offer)}
+            serviceStartsAt={quote.startsAt}
+          />
         </>
       )}
       {!rental && (quote || starts.some((start) => start.free <= 0)) && (
-        <p className="text-[13px] text-ink/70">
+        <p className="text-meta text-ink-muted">
           {quote && <span>{t('fleet.booking.arrival', { time: time(quote.endsAt) })} </span>}
           {starts.some((start) => start.free <= 0) && (
             <span>{t('fleet.booking.crossedTransfer')}</span>

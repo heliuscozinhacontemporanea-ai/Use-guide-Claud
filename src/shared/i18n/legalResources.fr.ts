@@ -22,11 +22,11 @@ export const legalFr: LegalTranslation = {
     title: 'Achats, annulation et remboursement',
     paragraphs: [
       'Vous payez Use Guide, qui reverse le montant à l’organisateur après la prestation.',
-      'Avant le paiement, le total s’affiche avec les frais de service séparés. Les frais de service rémunèrent la plateforme.',
+      'Le prix de l’annonce comprend déjà les frais. Avant de payer, vous voyez le total et chaque frais séparément : les frais de service, qui rémunèrent Use Guide, et les frais de transaction, qui couvrent le coût du moyen de paiement et diffèrent donc entre le Pix et la carte.',
       'Chaque organisateur choisit l’une des politiques d’annulation de la plateforme, listées ci-dessous. La politique choisie s’affiche avant le paiement et est enregistrée avec la commande : les modifications ultérieures de l’annonce ne changent pas votre commande.',
-      'Droit de rétractation (Code brésilien de la consommation, art. 49) : en annulant dans les 7 jours suivant l’achat et au moins 48 heures avant le début, le remboursement est intégral, frais de service éventuels compris.',
-      'En dehors de ce délai, la politique de la commande s’applique et les frais de service ne sont pas remboursés. Après le début, ou en cas d’absence, il n’y a pas de remboursement.',
-      'Annulation par l’organisateur : remboursement intégral, frais de service compris. En cas de force majeure prouvée, l’organisateur peut proposer une nouvelle date ; si vous ne l’acceptez pas, vous êtes remboursé intégralement.',
+      'Droit de rétractation (Code brésilien de la consommation, art. 49) : en annulant dans les 7 jours suivant l’achat et au moins 48 heures avant le début, le remboursement est intégral, frais de service et de transaction compris.',
+      'En dehors de ce délai, la politique de la commande s’applique et les frais de service et de transaction ne sont pas remboursés. Après le début, ou en cas d’absence, il n’y a pas de remboursement.',
+      'Annulation par l’organisateur : remboursement intégral, frais de service et de transaction compris. En cas de force majeure prouvée, l’organisateur peut proposer une nouvelle date ; si vous ne l’acceptez pas, vous êtes remboursé intégralement.',
       'Le remboursement est effectué sur le moyen de paiement utilisé pour l’achat.',
       'Transfert de billet : autorisé lorsque l’organisateur le permet, jusqu’au délai indiqué sur la commande.',
       'Si vous contestez l’achat auprès de votre banque, par carte ou Pix, la commande est suspendue jusqu’à la décision.',
@@ -42,10 +42,10 @@ export const legalFr: LegalTranslation = {
     title: 'Conditions du partenaire',
     paragraphs: [
       'Chaque CNPJ vérifié reçoit sur son propre compte Stripe, et chaque établissement vend via le compte de son CNPJ. Les CPF ne vendent pas.',
-      'Les frais Stripe sont pris en charge par la plateforme. En cas de remboursement partiel, la commission de la plateforme porte sur le montant que vous conservez.',
+      'En cas de remboursement partiel, lorsque vous prenez les frais de service en charge, ils portent sur le montant que vous conservez.',
       'Versement : il part 48 heures après la fin de la prestation. Pour une vente par carte, l’argent n’est disponible que 30 jours après l’achat ; par Pix, 2 jours ouvrés. La date la plus tardive s’applique. Une réclamation ouverte dans les 48 heures suspend le versement de cette vente jusqu’à 5 jours.',
       'Politique d’annulation : vous choisissez l’une des options de la plateforme. Après la publication, vous ne pouvez passer qu’à une option plus flexible. Le droit de rétractation de l’acheteur s’applique toujours.',
-      'Annulation par le propriétaire : les acheteurs sont remboursés intégralement, frais de service compris, par la plateforme avant le versement. Vous payez une pénalité de 20 % du montant vendu (hors frais de service), par carte ou Pix, sous 24 heures. À défaut, la pénalité est déduite des versements en attente et futurs du CNPJ, qui est bloqué pour de nouvelles ventes jusqu’au paiement.',
+      'Annulation par le propriétaire : les acheteurs sont remboursés intégralement, frais de service et de transaction compris, par la plateforme avant le versement. Vous payez une pénalité de 20 % du montant vendu (hors frais), par carte ou Pix, sous 24 heures. À défaut, la pénalité est déduite des versements en attente et futurs du CNPJ, qui est bloqué pour de nouvelles ventes jusqu’au paiement.',
       'Force majeure prouvée : la première solution est le report. Les acheteurs qui n’acceptent pas la nouvelle date sont remboursés intégralement, sans pénalité pour vous.',
       'Contestation auprès de la banque, par carte ou Pix : avec une preuve d’utilisation (check-in), la plateforme prend le montant à sa charge. Sans preuve, il est déduit du versement de cette vente ou, si le versement a déjà été fait, devient une dette du CNPJ.',
       'Billets offerts : vous pouvez envoyer des billets offerts par @ ou par lien personnel, un par personne et par événement. Le billet offert occupe une place à la date de l’événement, n’a ni prix, ni frais, ni reversement, et ne peut être ni remboursé, ni transféré, ni vendu. Il est interdit d’offrir un billet à une personne qui a acheté, annulé ou été remboursée d’un billet du même événement.',
@@ -54,9 +54,9 @@ export const legalFr: LegalTranslation = {
       'Changements de ces conditions : quand le changement est important, nous prévenons dans l’application 15 jours à l’avance. Continuer à vendre après la date d’entrée en vigueur vaut acceptation de la nouvelle version ; l’acceptation peut aussi être enregistrée dans Gains › Comptes de versement.',
     ],
     feesWithValues:
-      'Commission de la plateforme : {{bookings}} sur les réservations (excursions, locations, transferts et entrées). Sur les billets, {{tickets}} plus des frais de service de {{serviceFee}} par billet payant, facturés à l’acheteur ; ou {{absorbed}} lorsque vous prenez les frais de service en charge.',
+      'Frais de service, par unité vendue : {{unit}} pour les prix jusqu’à {{unitUpTo}} ; à partir de {{percentFrom}}, {{tickets}} sur les billets et les entrées et {{bookings}} sur les excursions, les locations et les transferts. Ils sont payés par l’acheteur, ou déduits de votre versement si vous choisissez de les prendre en charge. Les frais de transaction sont toujours payés par l’acheteur.',
     feesGeneric:
-      'Commission de la plateforme : les taux en vigueur s’affichent dans Versements, sur le panneau du partenaire, avant l’acceptation de ces conditions.',
+      'Frais de service : les montants en vigueur s’affichent dans Versements, sur le panneau du partenaire, avant l’acceptation de ces conditions.',
   },
   privacy: {
     title: 'Confidentialité des données',

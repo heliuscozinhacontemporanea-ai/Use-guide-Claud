@@ -54,6 +54,8 @@ export interface PurchaseEmailData {
   discountMinor: number;
   promoCode: string | null;
   serviceFeeMinor: number;
+  /** Taxa de transação da forma de pagar usada (D57). */
+  paymentFeeMinor: number;
   totalMinor: number;
   paymentMethod: 'card' | 'pix' | 'other' | null;
   cancellation: CancellationTerms;

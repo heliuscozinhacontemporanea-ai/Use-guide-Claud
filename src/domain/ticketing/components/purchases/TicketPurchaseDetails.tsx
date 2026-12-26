@@ -2,18 +2,17 @@ import { Ticket as TicketIcon } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
-import {
-  formatBusinessDate,
-  formatBusinessDateTime,
-} from '../../../../shared/utils/businessDateTime';
-import { formatMoneyDeduction, formatMoneyMinor } from '../../../../shared/utils/money';
+import { formatBusinessDate } from '../../../../shared/utils/businessDateTime';
 import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
+import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
+import { PurchasedDetails } from '../../../../ui/components/purchases/PurchasedDetails';
+import { PurchaseReceiptSheet } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import {
-  PurchaseReceiptSheet,
-  type ReceiptLine,
-} from '../../../../ui/components/purchases/PurchaseReceiptSheet';
+  cancelPurchaseQuestion,
+  purchaseReceiptLines,
+} from '../../../../ui/components/purchases/purchaseReceipt';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { StatusText } from '../../../../ui/components/StatusText';
@@ -68,6 +67,8 @@ interface TicketPurchaseDetailsProps {
   onClose: () => void;
   onViewTickets: () => void;
   onOpenEvent: (eventId: string) => void;
+  /** Página de pagar, montada em src/app. */
+  renderPayment: RenderPurchasePayment;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
   /** Slot da composição para o reembolso que não chegou e a contestação no banco (D56). */
@@ -86,6 +87,7 @@ export function TicketPurchaseDetails({
   onClose,
   onViewTickets,
   onOpenEvent,
+  renderPayment,
   renderClaimAction,
   renderMoneyStatus,
   renderHelpAction,
@@ -97,7 +99,6 @@ export function TicketPurchaseDetails({
   const afterTransfer = useRef<(() => void) | null>(null);
   const order = orders.find((candidate) => candidate.id === orderId) ?? null;
   const now = new Date();
-  const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
   const canTransfer = (ticket: Ticket) =>
     canTransferTicket(
       ticket,
@@ -122,33 +123,17 @@ export function TicketPurchaseDetails({
   const askCancel = (target: TicketOrder) => {
     // Só para mostrar antes de confirmar; o valor devolvido é decidido pelo backend.
     const refund = previewOrderRefund(target, now);
-    if (!refund || refund.reason === 'none' || !refund.until) return;
-    const date = formatBusinessDateTime(refund.until, i18n.language);
-    const policyTitle = t(
-      `salesPolicy.policies.event.${target.salesPolicySnapshot.cancellationPolicy}.title`
-    );
-    const message =
-      refund.reason === 'policy'
-        ? t(
-            (target.serviceFeeMinor ?? 0) > 0
-              ? 'purchases.confirm.policyKeepsFee'
-              : 'purchases.confirm.policy',
-            { policy: policyTitle, percent: refund.percent, date }
-          )
-        : t(
-            `purchases.confirm.${refund.reason}${refund.serviceFeeRefundMinor > 0 ? 'WithFee' : ''}`,
-            { date }
-          );
+    const policy = target.salesPolicySnapshot.cancellationPolicy;
+    const question =
+      refund &&
+      cancelPurchaseQuestion(t, i18n.language, {
+        refund,
+        policyTitle: t(`salesPolicy.policies.event.${policy}.title`),
+        feesMinor: target.serviceFeeMinor + target.paymentFeeMinor,
+      });
+    if (!question) return;
     setConfirm({
-      title: t('purchases.confirm.title'),
-      highlight: {
-        label: t('purchases.confirm.refundLabel'),
-        value: money(refund.refundMinor + refund.serviceFeeRefundMinor),
-      },
-      message,
-      note: t('purchases.confirm.note'),
-      confirmLabel: t('purchases.confirm.confirm'),
-      cancelLabel: t('purchases.confirm.keep'),
+      ...question,
       onCancel: () => setConfirm(null),
       onConfirm: () => {
         setConfirm(null);
@@ -165,27 +150,19 @@ export function TicketPurchaseDetails({
       .filter((ticket) => ticket.orderId === order.id && ticket.status !== 'transferred')
       .sort((a, b) => a.position - b.position);
     const away = held.length > 0 ? Math.max(0, order.ticketCount - held.length) : 0;
+    // Um texto por lote: a compra pode ter ingressos de lotes diferentes.
+    const lotTexts = [
+      ...new Map(held.map((ticket) => [ticket.ticketTypeId, ticket.ticketTypeSnapshot])),
+    ].flatMap(([id, lot]) =>
+      lot?.description ? [{ id, name: lot.name, text: lot.description }] : []
+    );
     const upcoming = event ? new Date(event.startsAt).getTime() > now.getTime() : false;
-    const lines: ReceiptLine[] = [
-      {
-        label: t('purchases.receipt.tickets', { count: order.ticketCount }),
-        value: money(order.subtotalMinor),
-      },
-    ];
-    if (order.discountMinor > 0) {
-      lines.push({
-        label: t('purchases.receipt.discount'),
-        value: formatMoneyDeduction(order.discountMinor, i18n.language),
-      });
-    }
-    if ((order.serviceFeeMinor ?? 0) > 0) {
-      lines.push({ label: t('purchases.receipt.serviceFee'), value: money(order.serviceFeeMinor) });
-    }
-    lines.push({
-      label: t('purchases.receipt.total'),
-      value: money(order.totalMinor),
-      emphasis: 'total',
-    });
+    const lines = purchaseReceiptLines(
+      t,
+      i18n.language,
+      t('purchases.receipt.tickets', { count: order.ticketCount }),
+      order
+    );
 
     const policy = order.salesPolicySnapshot?.cancellationPolicy;
     const payable = isOrderPayable(order, now);
@@ -262,37 +239,46 @@ export function TicketPurchaseDetails({
         items={
           PAID.has(order.status) &&
           held.length > 0 && (
-            <section className="space-y-2">
-              <h4 className="px-1 text-meta font-semibold text-ink-muted">
-                {t('purchases.receipt.ticketsTitle')}
-              </h4>
-              <ListCard label={t('purchases.receipt.ticketsTitle')}>
-                {held.map((ticket) => (
-                  <CardRow
-                    key={ticket.id}
-                    leading={<CardRowIcon icon={TicketIcon} />}
-                    title={t('purchases.receipt.ticketRow', {
-                      number: ticket.position,
-                      name: ticket.holderName,
-                    })}
-                    sub={publicCodeWithPosition(ticket.purchaseCode, ticket.position)}
-                    aside={
-                      ticket.status === 'disputed' && (
-                        <StatusText tone="warn">
-                          {t('ticketWallet.ticketStatus.disputed')}
-                        </StatusText>
-                      )
-                    }
-                    onClick={() => openTicket.open(ticket)}
-                  />
-                ))}
-              </ListCard>
-              {away > 0 && (
-                <p className="px-1 text-meta text-ink-muted">
-                  {t('purchases.receipt.transferredTickets', { count: away })}
-                </p>
-              )}
-            </section>
+            <>
+              {lotTexts.map(({ id, name, text }) => (
+                <PurchasedDetails
+                  key={id}
+                  title={t('checkout.details.lotTitle', { name })}
+                  text={text}
+                />
+              ))}
+              <section className="space-y-2">
+                <h4 className="px-1 text-meta font-semibold text-ink-muted">
+                  {t('purchases.receipt.ticketsTitle')}
+                </h4>
+                <ListCard label={t('purchases.receipt.ticketsTitle')}>
+                  {held.map((ticket) => (
+                    <CardRow
+                      key={ticket.id}
+                      leading={<CardRowIcon icon={TicketIcon} />}
+                      title={t('purchases.receipt.ticketRow', {
+                        number: ticket.position,
+                        name: ticket.holderName,
+                      })}
+                      sub={publicCodeWithPosition(ticket.purchaseCode, ticket.position)}
+                      aside={
+                        ticket.status === 'disputed' && (
+                          <StatusText tone="warn">
+                            {t('ticketWallet.ticketStatus.disputed')}
+                          </StatusText>
+                        )
+                      }
+                      onClick={() => openTicket.open(ticket)}
+                    />
+                  ))}
+                </ListCard>
+                {away > 0 && (
+                  <p className="px-1 text-meta text-ink-muted">
+                    {t('purchases.receipt.transferredTickets', { count: away })}
+                  </p>
+                )}
+              </section>
+            </>
           )
         }
         footer={footer}
@@ -322,6 +308,7 @@ export function TicketPurchaseDetails({
       <TicketPaymentDialog
         orderId={source.payingOrderId}
         onClose={closePayment}
+        renderPayment={renderPayment}
         actions={{
           viewPurchase: () => leavePayment(onViewTickets),
           viewPurchases: closePayment,

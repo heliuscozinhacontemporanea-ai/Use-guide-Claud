@@ -1,5 +1,11 @@
+import { settleTranslation, type TranslationResult } from '../../translation';
 import { BookingDomainError, bookingDisputedError } from '../errors/bookingDomainError';
-import type { BookingsPort, FleetDayChange, PageRequest } from '../ports/bookingsPort';
+import type {
+  BookingPaymentFacts,
+  BookingsPort,
+  FleetDayChange,
+  PageRequest,
+} from '../ports/bookingsPort';
 import {
   type AvailabilitySlot,
   type BookableOffer,
@@ -26,6 +32,7 @@ import {
 } from '../utils/fleetLedger';
 import { fleetSlotKey } from '../utils/fleetTime';
 import { rescheduleFleetHolds } from '../utils/fleetReschedule';
+import { withPaymentFacts } from '../utils/paidBooking';
 import { newCheckIns } from '../utils/serviceProof';
 
 /** Usado SOMENTE por testes (AGENTS.md §2.2 item 7): mesmas regras de vagas do adapter do Firestore. */
@@ -93,6 +100,20 @@ export class InMemoryBookingsAdapter implements BookingsPort {
   }
   async deletePublicOfferProjection(offerId: string) {
     this.publicOffers.delete(offerId);
+  }
+  async listOffersToTranslate(nowIso: string, limit: number) {
+    return [...this.offers.values()]
+      .filter((offer) => offer.translationDueAt && offer.translationDueAt <= nowIso)
+      .slice(0, limit);
+  }
+  async settleOfferTranslation(offerId: string, result: TranslationResult) {
+    const offer = this.offers.get(offerId);
+    const settled = offer && settleTranslation(offer.description, result);
+    if (!settled) return null;
+    const { text, ...queue } = settled;
+    const updated = { ...offer, ...(text ? { description: text } : {}), ...queue };
+    this.offers.set(offerId, updated);
+    return updated;
   }
   async createSlots(slots: AvailabilitySlot[]) {
     const created = slots.filter((slot) => !this.slots.has(slot.id));
@@ -216,7 +237,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     return booking;
   }
 
-  async confirmBookingAndCommitCapacity(bookingId: string) {
+  async confirmBookingAndCommitCapacity(bookingId: string, payment: BookingPaymentFacts) {
     const booking = this.bookings.get(bookingId);
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
     if (wasBookingPaid(booking)) return booking;
@@ -242,7 +263,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
       throw new BookingDomainError('LATE_PAYMENT_REJECTED', 'Pagamento não aceito.');
     }
     const confirmed: Booking = {
-      ...booking,
+      ...withPaymentFacts(booking, payment),
       status: 'confirmed',
       expiresAt: null,
     };

@@ -3,6 +3,8 @@ import {
   BOOKING_CANCELLATION_POLICIES,
   TRANSFER_CANCELLATION_POLICIES,
 } from '../../../../shared/kernel/cancellationPolicy';
+import { SERVICE_FEE_MODES } from '../../../../shared/kernel/platformFees';
+import { writtenTextSchema } from '../../../../shared/kernel/schemas/writtenTextSchema';
 
 const isoDateTime = z.string().datetime({ offset: true });
 const documentId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
@@ -66,10 +68,13 @@ const priceOption = z
 
 const offerFields = {
   title: localizedText(120),
-  description: localizedText(5000).optional(),
+  // O que a oferta inclui, no idioma da tela de quem escreveu; texto vazio tira a descrição.
+  description: writtenTextSchema(500).optional(),
   pricing: z
     .object({ currency: z.literal('BRL'), priceOptions: z.array(priceOption).min(1).max(10) })
     .strict(),
+  // Quem paga a taxa de serviço (D57); o serviço confere o preço mínimo para o parceiro assumir.
+  serviceFeeMode: z.enum(SERVICE_FEE_MODES),
   durationMinutes: z
     .number()
     .int()

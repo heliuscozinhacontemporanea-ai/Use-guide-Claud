@@ -2,6 +2,9 @@ import type { EventCancellationPolicy } from '../../../shared/kernel/cancellatio
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
 import type { Locale } from '../../../shared/kernel/locale';
 import type { ServiceFeeMode } from '../../../shared/kernel/platformFees';
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
+import type { TranslatedText, TranslationQueueState } from '../../translation';
+
 export type MoneyMinor = number;
 
 export const CHECKOUT_RESERVATION_MINUTES = 10;
@@ -16,12 +19,13 @@ export type TicketTypeKind = 'paid' | 'free' | 'courtesy' | 'half_entry';
 
 export type TicketTypeStatus = 'draft' | 'on_sale' | 'paused' | 'sold_out' | 'ended' | 'archived';
 
-export interface TicketType {
+export interface TicketType extends TranslationQueueState {
   id: string;
   occurrenceId: string;
   eventListingId?: string;
   name: string;
-  description?: string;
+  /** O que o lote oferece, traduzido pelo app (D57). */
+  description?: TranslatedText;
   kind: TicketTypeKind;
   priceMinor: MoneyMinor;
   currency: 'BRL';
@@ -46,11 +50,11 @@ export interface PublicTicketTypeProjection {
   id: string;
   occurrenceId: string;
   name: string;
-  description?: string;
+  description?: TranslatedText;
   kind: 'paid' | 'free';
   priceMinor: MoneyMinor;
-  /** Taxa de serviço que o comprador paga por ingresso; zero quando o parceiro a absorve (D14). */
-  serviceFeeMinor: MoneyMinor;
+  /** Quem paga a taxa de serviço: o app soma as taxas ao preço do lote (D57). */
+  serviceFeeMode: ServiceFeeMode;
   currency: 'BRL';
   availableQuantity: number;
   minPerOrder: number;
@@ -74,8 +78,6 @@ export interface InventoryReservation {
   createdAt: string;
   releasedAt?: string;
 }
-
-export type TicketPaymentMethod = 'card' | 'pix' | 'other';
 
 export type TicketOrderStatus =
   | 'pending_payment'
@@ -111,15 +113,18 @@ export interface TicketOrder {
   currency: 'BRL';
   subtotalMinor: MoneyMinor;
   discountMinor: MoneyMinor;
+  /** Taxa de serviço absorvida pelo organizador (D57): sai do repasse. */
   platformFeeMinor: MoneyMinor;
+  /** Taxa de transação da forma de pagar usada; zero até o pedido ser pago. */
   paymentFeeMinor: MoneyMinor;
-  /** Taxa de serviço paga pelo comprador (D14); soma no total e fica com a plataforma. */
+  /** Taxa de serviço paga pelo comprador (D57); zero quando o organizador a absorve. */
   serviceFeeMinor: MoneyMinor;
+  /** Até pagar, preço e taxa de serviço; depois, o valor recebido. */
   totalMinor: MoneyMinor;
   paymentId?: string;
   paymentIntentId?: string;
   /** Meio de pagamento (classe Interna, §7.6); dados do cartão ficam só no Stripe. */
-  paymentMethod?: TicketPaymentMethod;
+  paymentMethod?: PurchasePaymentMethod;
   promoCodeId?: string;
   /** Uso do cupom guardado para o pedido; devolvido se o pedido expirar sem pagamento. */
   promoRedemptionId?: string;
@@ -161,12 +166,13 @@ export interface TicketOrderItem {
   unitPriceMinor: MoneyMinor;
   discountMinor: MoneyMinor;
   allocatedPlatformFeeMinor: MoneyMinor;
-  allocatedPaymentFeeMinor: MoneyMinor;
   allocatedServiceFeeMinor: MoneyMinor;
   totalMinor: MoneyMinor;
   ticketTypeSnapshot: {
     name: string;
     kind: TicketTypeKind;
+    /** O que o lote oferecia na compra: vale este texto, mesmo que o lote mude depois (D57). */
+    description?: TranslatedText;
   };
   /** Quem usa cada ingresso, digitado na compra; vai para o ingresso emitido. */
   holders: Array<{ name: string }>;
@@ -220,6 +226,7 @@ export interface Ticket {
     kind: TicketTypeKind;
     unitPriceMinor: MoneyMinor;
     effectivePaidMinor?: MoneyMinor;
+    description?: TranslatedText;
   };
   eventSnapshot?: {
     title: string;
@@ -244,8 +251,8 @@ export interface Refund {
   orderId: string;
   ticketId?: string;
   amountMinor: MoneyMinor;
-  /** Parte do reembolso que é taxa de serviço; o resto sai do valor do proprietário (D14). */
-  serviceFeeMinor: MoneyMinor;
+  /** Parte do reembolso que é taxa de serviço e de transação; o resto sai do valor do proprietário. */
+  buyerFeesMinor: MoneyMinor;
   requestedBy: 'buyer' | 'partner' | 'admin' | 'system';
   reason: string;
   status: RefundStatus;
@@ -359,17 +366,6 @@ export interface OfflineCheckInEvent {
 export interface OfflineCheckInSyncResultItem {
   clientEventId: string;
   status: 'accepted' | 'already_checked_in' | 'invalid' | 'expired' | 'wrong_occurrence';
-}
-
-export interface PlatformFeePolicy {
-  type: 'percentage' | 'fixed';
-  value: number;
-}
-
-export interface TicketingFeePolicy {
-  type: 'fixed' | 'percentage';
-  value: number;
-  payer: 'buyer' | 'partner' | 'platform';
 }
 
 export interface EventSalesAnalytics {

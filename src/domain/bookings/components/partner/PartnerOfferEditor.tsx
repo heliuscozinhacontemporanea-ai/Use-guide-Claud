@@ -3,40 +3,46 @@ import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCancellationPolicyOptions } from '../../../../shared/hooks/useCancellationPolicyOptions';
+import { normalizeLocale } from '../../../../shared/i18n/locale';
+import type { TranslatedTextView } from '../../../../shared/utils/localizedText';
 import { RadioCardGroup } from '../../../../ui/components/RadioCardGroup';
+import { StatusText } from '../../../../ui/components/StatusText';
 import {
   type OfferFormInput,
   type OfferFormValues,
   offerFormSchema,
 } from '../../schemas/offerFormSchema';
-import type { BookableGuideItem, OfferFields } from '../../types/bookings';
+import type { BookableGuideItem, OfferPayload } from '../../types/bookings';
 import { getBookingErrorMessage } from '../../utils/bookingErrorMessage';
 import { offerFormToFields } from '../../utils/offerFormMapping';
 import { OfferTextFields } from './OfferTextFields';
+import { OfferFeeFields } from './offerFields/OfferFeeFields';
 import { RentalOfferFields } from './offerFields/RentalOfferFields';
 import { TourOfferFields } from './offerFields/TourOfferFields';
 import { TransferOfferFields } from './offerFields/TransferOfferFields';
 
 interface PartnerOfferEditorProps {
   defaultValues: OfferFormValues;
+  savedDescription?: TranslatedTextView;
   /** Política da oferta já publicada: só pode trocar por uma igual ou mais flexível (D14). */
   publishedPolicy?: string;
   /** Veículos e trechos do anúncio, que o aluguel e o translado escolhem (F3b). */
   listing?: Pick<BookableGuideItem, 'vehicles' | 'routes'>;
   /** A página entrega o salvar à barra fixa, que tem o "Salvar" (F3, D33). */
   registerSave: (save: (() => void) | null) => void;
-  onSubmit: (fields: OfferFields, kind: OfferFormValues['kind']) => Promise<void>;
+  onSubmit: (fields: OfferPayload, kind: OfferFormValues['kind']) => Promise<void>;
 }
 
 /** Editor de oferta como página empilhada do painel; voltar descarta o que não foi salvo. */
 export function PartnerOfferEditor({
   defaultValues,
+  savedDescription,
   publishedPolicy,
   listing,
   registerSave,
   onSubmit,
 }: PartnerOfferEditorProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const kind = defaultValues.kind;
   // Translado tem opções próprias de cancelamento (Código Civil art. 740, D14).
   const policyOptions = useCancellationPolicyOptions(
@@ -48,6 +54,7 @@ export function PartnerOfferEditor({
     register,
     control,
     setValue,
+    setError,
     handleSubmit,
     formState: { errors },
   } = useForm<OfferFormInput, unknown, OfferFormValues>({
@@ -62,8 +69,12 @@ export function PartnerOfferEditor({
     saving.current = true;
     setSubmitError(null);
     try {
-      await onSubmit(offerFormToFields(values), values.kind);
+      const locale = normalizeLocale(i18n.language) ?? 'pt-BR';
+      await onSubmit(offerFormToFields(values, locale), values.kind);
     } catch (error: unknown) {
+      if (error instanceof Error && error.message === 'CONTACT_IN_TEXT') {
+        setError('description', { message: 'bookings.errors.CONTACT_IN_TEXT' });
+      }
       setSubmitError(getBookingErrorMessage(error));
     } finally {
       saving.current = false;
@@ -78,7 +89,13 @@ export function PartnerOfferEditor({
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      <OfferTextFields kind={kind} register={register} errors={errors} />
+      <OfferTextFields
+        kind={kind}
+        control={control}
+        register={register}
+        errors={errors}
+        savedDescription={savedDescription}
+      />
       {kind === 'rental' ? (
         <RentalOfferFields
           control={control}
@@ -103,6 +120,7 @@ export function PartnerOfferEditor({
       ) : (
         <TourOfferFields kind={kind} control={control} register={register} errors={errors} />
       )}
+      <OfferFeeFields control={control} />
       <Controller
         control={control}
         name="cancellationPolicy"
@@ -117,10 +135,10 @@ export function PartnerOfferEditor({
           />
         )}
       />
-      <p className="text-xs text-ink/70">{t('salesPolicy.withdrawalNoFee')}</p>
+      <p className="px-1 text-meta text-ink-muted">{t('salesPolicy.withdrawalNoFee')}</p>
       {submitError && (
-        <p role="alert" className="text-xs text-danger">
-          {submitError}
+        <p role="alert" className="px-1">
+          <StatusText tone="danger">{submitError}</StatusText>
         </p>
       )}
     </form>

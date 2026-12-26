@@ -112,7 +112,8 @@ export interface ExploreTranslation {
     fromPriceGroup: string;
     fromPriceVehicle: string;
     fromPriceHour: string;
-    feeIncluded: string;
+    /** Depois do preço: a forma de pagar dele e que as taxas já estão somadas (D57). */
+    priceWithFees: { pix: string; card: string };
     freeEntry: string;
     freeCancelHours: string;
     freeCancelDays_one: string;
@@ -238,7 +239,7 @@ export const explorePtBR: ExploreTranslation = {
     fromPriceGroup: 'a partir de <b>{{price}}</b> por grupo',
     fromPriceVehicle: 'a partir de <b>{{price}}</b> por veículo',
     fromPriceHour: 'a partir de <b>{{price}}</b> por hora',
-    feeIncluded: 'taxa de serviço inclusa',
+    priceWithFees: { pix: 'no Pix, com as taxas', card: 'no cartão, com as taxas' },
     freeEntry: 'Entrada grátis',
     freeCancelHours: 'Cancelamento grátis até {{count}} h antes',
     freeCancelDays_one: 'Cancelamento grátis até {{count}} dia antes',

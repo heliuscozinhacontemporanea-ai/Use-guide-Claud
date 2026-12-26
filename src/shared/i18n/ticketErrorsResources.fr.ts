@@ -29,6 +29,10 @@ export const ticketErrorsFr: TicketErrorsTranslation = {
   LOT_ABOVE_CAPACITY:
     'La quantité du lot dépasse la capacité de la date. Réduisez la quantité ou augmentez la capacité.',
   LOT_BELOW_SOLD: 'La quantité ne peut pas être inférieure aux billets déjà vendus ou réservés.',
+  CONTACT_IN_TEXT:
+    'Retirez du texte les téléphones, e-mails, liens, @ et clés Pix : le contact se fait dans l’application.',
+  ABSORB_PRICE_TOO_LOW:
+    'L’un des prix est trop bas pour que vous payiez les frais de service. Augmentez le prix ou laissez les frais à l’acheteur.',
   LOT_PRICE_LOCKED:
     'Ce lot a déjà des ventes : son prix ne peut plus changer. Créez un nouveau lot.',
   LOT_SALES_PERIOD_INVALID: 'La fin des ventes doit être après le début.',

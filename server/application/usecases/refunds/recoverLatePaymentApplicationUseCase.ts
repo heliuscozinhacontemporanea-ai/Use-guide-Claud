@@ -28,7 +28,7 @@ export async function recoverLatePaymentApplicationUseCase(
     paymentIntentId,
     buyerUid: payment?.payerUid ?? purchase.buyerUid,
     amountMinor: payment?.amountMinor ?? purchase.totalMinor,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: 0,
     metadata: latePaymentMetadata(ref),
   });
 }

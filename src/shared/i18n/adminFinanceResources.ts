@@ -124,8 +124,8 @@ export const adminFinancePtBR: AdminFinanceTranslation = {
     },
     outcomeHint: {
       release: 'O parceiro recebe normalmente.',
-      refund_full: 'Inclui a taxa de serviço.',
-      refund_partial: 'Até {{max}}, sem a taxa de serviço.',
+      refund_full: 'Inclui as taxas.',
+      refund_partial: 'Até {{max}}, sem as taxas.',
     },
     partialLabel: 'Valor do reembolso',
     partialInvalid: 'Informe um valor de até {{max}}.',

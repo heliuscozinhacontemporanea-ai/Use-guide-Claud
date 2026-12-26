@@ -1,11 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import type { PriceOption } from '../../types/bookings';
+import { useBuyerPrice } from '../../../../shared/hooks/useBuyerPrice';
 import { textFor } from '../../../../shared/utils/localizedText';
-import { formatMinor } from '../../utils/money';
+import { formatMoneyMinor } from '../../../../shared/utils/money';
+import type { FeeSale } from '../../../../shared/utils/platformFees';
+import type { PriceOption } from '../../types/bookings';
 import { FleetStepper } from './FleetStepper';
 
 interface QuantitySelectorProps {
   options: PriceOption[];
+  sale: FeeSale;
+  /** Início do horário escolhido: longe demais, o Pix não vale. */
+  startsAt: string;
   /** Limite da reserva, já limitado às vagas livres do horário. */
   maxParticipants: number;
   value: Record<string, number>;
@@ -14,20 +19,60 @@ interface QuantitySelectorProps {
   groupMaxPeople?: number;
 }
 
+/** Quantidade de uma opção, com o preço completo de uma unidade embaixo do nome. */
+function OptionStepper({
+  option,
+  sale,
+  startsAt,
+  quantity,
+  canIncrease,
+  onChange,
+}: {
+  option: PriceOption;
+  sale: FeeSale;
+  startsAt: string;
+  quantity: number;
+  canIncrease: boolean;
+  onChange: (quantity: number) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { price } = useBuyerPrice({
+    units: [{ priceMinor: option.unitAmountMinor, quantity: 1 }],
+    sale,
+    serviceStartsAt: startsAt,
+  });
+  const label = textFor(option.label, i18n.language);
+  return (
+    <FleetStepper
+      label={label}
+      hint={
+        price
+          ? t(`checkout.price.plain.${price.main.method}`, {
+              amount: formatMoneyMinor(price.main.totalMinor, i18n.language),
+            })
+          : undefined
+      }
+      value={quantity}
+      min={0}
+      max={canIncrease ? quantity + 1 : quantity}
+      onChange={onChange}
+      lessLabel={t('bookings.buyer.decrease', { label })}
+      moreLabel={t('bookings.buyer.increase', { label })}
+    />
+  );
+}
+
 export function QuantitySelector({
   options,
+  sale,
+  startsAt,
   maxParticipants,
   value,
   onChange,
   groupMaxPeople,
 }: QuantitySelectorProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const total = Object.values(value).reduce((sum, quantity) => sum + quantity, 0);
-  // Só para exibição: o backend recalcula o preço a partir da oferta (AGENTS.md §8.5).
-  const totalMinor = options.reduce(
-    (sum, option) => sum + (value[option.id] ?? 0) * option.unitAmountMinor,
-    0
-  );
 
   return (
     <fieldset className="min-w-0 space-y-2 break-words">
@@ -41,21 +86,18 @@ export function QuantitySelector({
       )}
       {options.map((option) => {
         const quantity = value[option.id] ?? 0;
-        const label = textFor(option.label, i18n.language);
-        const canIncrease =
-          total < maxParticipants &&
-          (option.maxQuantity === undefined || quantity < option.maxQuantity);
         return (
-          <FleetStepper
+          <OptionStepper
             key={option.id}
-            label={label}
-            hint={formatMinor(option.unitAmountMinor, i18n.language)}
-            value={quantity}
-            min={0}
-            max={canIncrease ? quantity + 1 : quantity}
+            option={option}
+            sale={sale}
+            startsAt={startsAt}
+            quantity={quantity}
+            canIncrease={
+              total < maxParticipants &&
+              (option.maxQuantity === undefined || quantity < option.maxQuantity)
+            }
             onChange={(next) => onChange({ ...value, [option.id]: next })}
-            lessLabel={t('bookings.buyer.decrease', { label })}
-            moreLabel={t('bookings.buyer.increase', { label })}
           />
         );
       })}
@@ -64,10 +106,6 @@ export function QuantitySelector({
           {t('bookings.buyer.maxParticipants', { count: maxParticipants })}
         </p>
       )}
-      <p className="flex flex-wrap justify-between gap-x-3 text-control font-bold text-ink">
-        <span>{t('bookings.buyer.totalLabel')}</span>
-        <span>{formatMinor(totalMinor, i18n.language)}</span>
-      </p>
     </fieldset>
   );
 }

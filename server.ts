@@ -53,6 +53,7 @@ import clientErrorRouter from './server/interfaces/http/clientErrors/clientError
 import { consoleRouter } from './server/interfaces/http/console/consoleRoutes';
 import { InternalConsoleController } from './server/interfaces/http/console/internalConsoleController';
 import { courtesyRouter } from './server/interfaces/http/courtesies/courtesyRoutes';
+import { feesRouter } from './server/interfaces/http/fees/feesRoutes';
 import { gateStaffRouter } from './server/interfaces/http/gateStaff/gateStaffRoutes';
 import listingStatsRouter from './server/interfaces/http/insights/listingStatsRoutes';
 import listingClaimRouter from './server/interfaces/http/listingClaims/listingClaimRoutes';
@@ -61,6 +62,7 @@ import listingVerificationRouter from './server/interfaces/http/listingVerificat
 import { apiNotFound } from './server/interfaces/http/middlewares/apiNotFound';
 import { adminMessageRouter } from './server/interfaces/http/notifications/adminMessageRoutes';
 import { InternalNotificationsController } from './server/interfaces/http/notifications/internalNotificationsController';
+import { InternalTranslationController } from './server/interfaces/http/translation/internalTranslationController';
 import { InternalTermsController } from './server/interfaces/http/notifications/internalTermsController';
 import partnerContentRouter from './server/interfaces/http/partnerContent/partnerContentRoutes';
 import partnerHomeRouter from './server/interfaces/http/partnerHome/partnerHomeRoutes';
@@ -171,6 +173,7 @@ async function startServer() {
     verifyInternalJobKey,
     InternalNotificationsController.dailyDigest
   );
+  app.post('/internal/translation/run', verifyInternalJobKey, InternalTranslationController.run);
   app.post(
     '/internal/partners/check-expiring-plans',
     verifyInternalJobKey,
@@ -244,6 +247,7 @@ async function startServer() {
   app.use('/api/admin/sale-claims', adminSaleClaimRouter);
   app.use('/api/admin/account-debts', adminAccountDebtRouter);
   app.use('/api/payment', paymentRouter);
+  app.use('/api/fees', feesRouter);
   app.use('/api/weather', climaWindRouter);
   app.use('/api/admin/notifications', adminMessageRouter);
   app.use('/api/notifications', notificationRouter);

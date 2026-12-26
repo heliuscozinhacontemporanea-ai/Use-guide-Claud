@@ -14,11 +14,13 @@ import { TicketOrderService } from './services/ticketOrderService';
 import { TicketRefundService } from './services/ticketRefundService';
 import { TicketTransferLinkService } from './services/ticketTransferLinkService';
 import { TicketTypeService } from './services/ticketTypeService';
+import { TicketTypeTranslationService } from './services/ticketTypeTranslationService';
 
 const ticketingAdapter = new FirestoreTicketingAdapter();
 const ticketQrTokenAdapter = new Ed25519TicketQrTokenAdapter();
 
 export const ticketTypeService = new TicketTypeService(ticketingAdapter);
+export const ticketTypeTranslationService = new TicketTypeTranslationService(ticketingAdapter);
 export const promoterService = new PromoterService(new FirestorePromoterStore(), ticketingAdapter);
 export const ticketOrderService = new TicketOrderService(ticketingAdapter, (listingId, raw, uid) =>
   promoterService.resolveForOrder(listingId, raw, uid)

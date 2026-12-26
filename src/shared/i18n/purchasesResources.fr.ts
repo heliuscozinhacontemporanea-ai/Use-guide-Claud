@@ -68,6 +68,7 @@ export const purchasesFr: PurchasesTranslation = {
     participants_other: '{{count}} participants',
     discount: 'Réduction',
     serviceFee: 'Frais de service',
+    transactionFee: 'Frais de transaction',
     total: 'Total payé',
     refund: 'Remboursement',
     finalAmount: 'Montant final',
@@ -89,14 +90,14 @@ export const purchasesFr: PurchasesTranslation = {
     withdrawal:
       'Vous êtes dans le délai de rétractation et tout vous est remboursé. Valable jusqu’au {{date}}.',
     withdrawalWithFee:
-      'Vous êtes dans le délai de rétractation : tout vous est remboursé, frais de service compris. Valable jusqu’au {{date}}.',
+      'Vous êtes dans le délai de rétractation : tout vous est remboursé, frais compris. Valable jusqu’au {{date}}.',
     reschedule: 'La date a changé et tout vous est remboursé. Valable jusqu’au {{date}}.',
     rescheduleWithFee:
-      'La date a changé : tout vous est remboursé, frais de service compris. Valable jusqu’au {{date}}.',
+      'La date a changé : tout vous est remboursé, frais compris. Valable jusqu’au {{date}}.',
     policy:
       'Selon la politique {{policy}}, vous récupérez {{percent}} % du montant. Valable jusqu’au {{date}}.',
     policyKeepsFee:
-      'Selon la politique {{policy}}, vous récupérez {{percent}} % des billets. Les frais de service ne sont pas remboursés. Valable jusqu’au {{date}}.',
+      'Selon la politique {{policy}}, vous récupérez {{percent}} % du prix. Les frais ne sont pas remboursés. Valable jusqu’au {{date}}.',
     note: 'Le montant revient sur le même moyen de paiement.',
     confirm: 'Annuler l’achat',
     keep: 'Garder l’achat',

@@ -213,7 +213,7 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
         onViewPurchases={vi.fn()}
-        renderPaymentElement={() => null}
+        renderPayment={() => null}
       />
     );
   }
@@ -290,7 +290,7 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
         onRequireLogin={onRequireLogin}
         onViewMyBookings={vi.fn()}
         onViewPurchases={vi.fn()}
-        renderPaymentElement={() => null}
+        renderPayment={() => null}
       />
     );
     const { rerender } = render(panel(false));
@@ -384,7 +384,7 @@ describe('reserva de translado na hora (F3b, protótipo tela 6)', () => {
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
         onViewPurchases={vi.fn()}
-        renderPaymentElement={() => null}
+        renderPayment={() => null}
       />
     );
     // Horários agrupados por parte do dia (resposta 4, 2026-11-21).

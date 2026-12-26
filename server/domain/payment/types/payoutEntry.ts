@@ -17,7 +17,7 @@ export type PayoutHoldReason = 'dispute' | 'claim' | 'service_proof' | 'refund';
 export interface PayoutRefundApplied {
   amountMinor: number;
   /** Parte do reembolso que era taxa de serviço (fica fora do valor do proprietário). */
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   at: string;
 }
 
@@ -34,7 +34,7 @@ export interface PayoutEntry {
   paymentIntentId: string;
   chargeId: string;
   grossMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   /** Taxa da plataforma sobre o valor do serviço, sem a taxa de serviço, na compra. */
   platformFeeMinor: number;
   partnerAmountMinor: number;
@@ -72,7 +72,7 @@ export interface PayoutEntryView {
   accountKey: string;
   grossMinor: number;
   /** Taxa de serviço paga pelo comprador que ainda não voltou para ele; não sai do valor do proprietário. */
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   refundedMinor: number;
   /** Taxa da plataforma sobre o que o proprietário fica (D14). */
   platformFeeMinor: number;

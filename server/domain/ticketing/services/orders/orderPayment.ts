@@ -2,8 +2,8 @@ import { TicketingDomainError } from '../../errors/ticketingDomainError';
 import type { TicketOrder } from '../../types/ticketingTypes';
 
 /**
- * O pedido só aceita o pagamento criado para ele, com o mesmo valor (D52). Pedido grátis é confirmado
- * sem pagamento.
+ * O pedido só aceita o pagamento criado para ele (D52), nunca com menos do que o preço e a taxa de serviço;
+ * o que vem acima é a taxa de transação (D57). Pedido grátis é confirmado sem pagamento.
  */
 export function assertPaymentBelongsToOrder(
   order: Pick<TicketOrder, 'totalMinor' | 'paymentIntentId'>,
@@ -13,7 +13,8 @@ export function assertPaymentBelongsToOrder(
   if (
     !order.paymentIntentId ||
     payment.paymentIntentId !== order.paymentIntentId ||
-    payment.amountMinor !== order.totalMinor
+    payment.amountMinor === undefined ||
+    payment.amountMinor < order.totalMinor
   ) {
     throw new TicketingDomainError(
       'PAYMENT_MISMATCH',

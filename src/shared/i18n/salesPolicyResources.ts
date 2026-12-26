@@ -15,12 +15,31 @@ export interface SalesPolicyTranslation {
   withdrawal: string;
   withdrawalNoFee: string;
   noShow: string;
+  /** Quem paga a taxa de serviço e quanto sobra para quem vende (D57). */
   serviceFee: {
     legend: string;
     passToBuyer: PolicyText;
     absorb: PolicyText;
-    line: string;
-    notRefundable: string;
+    /** Na linha da lista: "Flexível · taxa paga por você". */
+    summary: { pass_to_buyer: string; absorb: string };
+    note: { tickets: string; services: string };
+    tooLow: string;
+  };
+  net: {
+    title: { ticket: string; entry: string; person: string; group: string; vehicle: string };
+    price: string;
+    feeByBuyer: string;
+    feeByPartner: string;
+    buyerPays: { pix: string; card: string };
+  };
+  /** Campo do que o lote ou a oferta oferece, que vira o "Detalhes" do anúncio. */
+  details: {
+    lotLabel: string;
+    offerLabel: string;
+    placeholder: string;
+    hint: string;
+    counter: string;
+    translation: string;
   };
 }
 
@@ -64,22 +83,49 @@ export const salesPolicyPtBR: SalesPolicyTranslation = {
   policyLegend: 'Política de cancelamento',
   lockedHint: 'Depois de publicar, só é possível trocar por uma política mais flexível.',
   withdrawal:
-    'Direito de arrependimento: reembolso integral, inclusive a taxa de serviço, se cancelar em até 7 dias da compra e até 48 h antes do início.',
+    'Direito de arrependimento: reembolso integral, inclusive as taxas, se cancelar em até 7 dias da compra e até 48 h antes do início.',
   withdrawalNoFee:
     'Direito de arrependimento: reembolso integral se cancelar em até 7 dias da compra e até 48 h antes do início.',
   noShow: 'Quem não comparece não tem reembolso.',
   serviceFee: {
-    legend: 'Taxa de serviço',
+    legend: 'Quem paga a taxa de serviço',
     passToBuyer: {
-      title: 'O comprador paga',
-      description: 'Uma taxa de serviço por ingresso pago é somada ao preço do ingresso.',
+      title: 'O comprador',
+      description: 'A taxa soma ao preço. Você recebe o preço inteiro.',
     },
     absorb: {
-      title: 'Eu absorvo',
-      description: 'O comprador paga só o preço do ingresso, e a comissão da plataforma é maior.',
+      title: 'Você',
+      description: 'O preço fica menor para o comprador, e a taxa sai do que você recebe.',
     },
-    line: 'Taxa de serviço',
-    notRefundable:
-      'A taxa de serviço só é devolvida no direito de arrependimento ou se o organizador cancelar.',
+    summary: { pass_to_buyer: 'taxa paga pelo comprador', absorb: 'taxa paga por você' },
+    note: {
+      tickets:
+        '{{unit}} por ingresso de até {{upTo}}, ou {{percent}} a partir de {{from}}. A taxa de transação (Pix ou cartão) é sempre do comprador.',
+      services:
+        '{{unit}} por pessoa, grupo ou veículo de até {{upTo}}, ou {{percent}} a partir de {{from}}. A taxa de transação (Pix ou cartão) é sempre do comprador.',
+    },
+    tooLow: 'O preço precisa ser de {{amount}} ou mais',
+  },
+  net: {
+    title: {
+      ticket: 'Você recebe por ingresso',
+      entry: 'Você recebe por entrada',
+      person: 'Você recebe por pessoa',
+      group: 'Você recebe por grupo',
+      vehicle: 'Você recebe por veículo',
+    },
+    price: 'Preço',
+    feeByBuyer: 'Taxa, paga pelo comprador',
+    feeByPartner: 'Taxa, paga por você',
+    buyerPays: { pix: 'O comprador paga no Pix', card: 'O comprador paga no cartão' },
+  },
+  details: {
+    lotLabel: 'O que este lote oferece (opcional)',
+    offerLabel: 'O que a oferta inclui (opcional)',
+    placeholder: 'Ex.: o que está incluído, os lugares do caminho, o que levar',
+    hint: 'Aparece em Detalhes, no anúncio, e fica guardado na compra.',
+    counter: '{{count}} de {{max}}',
+    translation:
+      'Você está vendo a tradução. Se mudar e salvar, este texto passa a ser o original e os outros idiomas são traduzidos de novo.',
   },
 };

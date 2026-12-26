@@ -7,8 +7,12 @@ import {
   type PurchasePaymentStatus,
   usePaymentOutcome,
 } from '../../../shared/hooks/usePaymentOutcome';
-import { formatMoneyMinor } from '../../../shared/utils/money';
-import type { PurchasePayment } from '../../../shared/utils/purchaseCheckout';
+import type {
+  PayPurchaseInput,
+  PayPurchaseResult,
+  PurchaseCheckout,
+  PurchasePayment,
+} from '../../../shared/utils/purchaseCheckout';
 import { TextButton } from '../TextButton';
 import { PurchaseHoldNote } from './PurchaseHoldNote';
 import {
@@ -18,34 +22,40 @@ import {
   type PurchaseOutcomeStep,
 } from './PurchaseOutcomeCard';
 import { PurchasePaymentLoading } from './PurchasePaymentLoading';
-import { PurchaseSummaryCard } from './PurchaseSummaryCard';
-import { PurchaseTerms } from './PurchaseTerms';
 
 /** Como o domínio que vendeu consulta e retoma o pagamento. As funções precisam ser estáveis. */
 export interface PurchasePaymentSource {
   load: () => Promise<PurchasePaymentStatus>;
-  /** Cobrança da mesma compra, com o resumo dela; `null` quando já não há o que pagar. */
+  /** O resumo da mesma compra, para pagar de novo; `null` quando já não há o que pagar. */
   resume: () => Promise<PurchasePayment | null>;
+  /** Cobra pela forma escolhida (D57). */
+  pay: (input: PayPurchaseInput) => Promise<PayPurchaseResult>;
   /** Devolve a vaga para a venda sem esperar a rotina. */
   expire: () => Promise<unknown>;
   /** O Stripe avisou o navegador; adianta a confirmação, que continua sendo do webhook. */
   settle?: (paymentIntentId?: string) => void;
 }
 
+/** O formulário de pagar, do domínio de pagamento; quem o monta é a composição. */
 export interface PurchasePaymentFormProps {
-  clientSecret: string;
-  submitLabel: string;
+  checkout: PurchaseCheckout;
+  /** Fim da reserva no relógio do aparelho. */
+  deadlineAt: number | null;
   /** Linha em cima do botão: por quanto tempo a compra fica guardada e o que deu errado. */
   payNote: ReactNode;
+  pay: PurchasePaymentSource['pay'];
   onSucceeded: (paymentIntentId?: string) => void;
-  onFailed: (message: string) => void;
+  /** Vazio limpa o aviso anterior. */
+  onFailed: (message: string | null) => void;
 }
+
+export type RenderPurchasePayment = (props: PurchasePaymentFormProps) => ReactNode;
 
 interface PurchaseOutcomeViewProps {
   copy: PurchaseCopy;
   source: PurchasePaymentSource;
   actions: PurchaseOutcomeActions;
-  renderForm: (props: PurchasePaymentFormProps) => ReactNode;
+  renderPayment: RenderPurchasePayment;
   /** Começa pelo formulário: compra recém-criada ou "Pagar" em Compras. */
   startPaying?: boolean;
   /** Cobrança que já veio com a criação da compra. */
@@ -87,14 +97,14 @@ export function PurchaseOutcomeView({
   copy,
   source,
   actions,
-  renderForm,
+  renderPayment,
   startPaying = false,
   initialPayment,
   onPayingChange,
   heading = 'h2',
   onFinal,
 }: PurchaseOutcomeViewProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [payment, setPayment] = useState(initialPayment ?? null);
   const [opening, setOpening] = useState(startPaying && !initialPayment);
   const [payFailed, setPayFailed] = useState(false);
@@ -193,13 +203,10 @@ export function PurchaseOutcomeView({
           )}
           {payment ? (
             <>
-              <PurchaseSummaryCard checkout={payment.checkout} />
-              <PurchaseTerms checkout={payment.checkout} />
-              {renderForm({
-                clientSecret: payment.clientSecret,
-                submitLabel: t('purchaseOutcome.pay', {
-                  amount: formatMoneyMinor(payment.checkout.totalMinor, i18n.language),
-                }),
+              {renderPayment({
+                checkout: payment.checkout,
+                deadlineAt,
+                pay: source.pay,
                 payNote: <PurchaseHoldNote copy={copy} deadlineAt={deadlineAt} error={formError} />,
                 onSucceeded: (paymentIntentId) => {
                   source.settle?.(paymentIntentId);

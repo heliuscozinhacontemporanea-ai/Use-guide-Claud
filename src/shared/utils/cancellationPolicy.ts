@@ -79,15 +79,17 @@ export function canChangeCancellationPolicy(
 export interface BuyerRefund {
   reason: 'withdrawal' | 'reschedule' | 'policy' | 'none';
   percent: number;
+  /** Parte do preço que volta. */
   refundMinor: number;
-  serviceFeeRefundMinor: number;
+  /** Parte das taxas de serviço e de transação que volta. */
+  feesRefundMinor: number;
   /** Até quando vale este reembolso (ISO); depois o valor muda ou acaba. `null` quando não há reembolso. */
   until: string | null;
 }
 
 /**
- * Quanto volta ao comprador que cancela. `paidMinor` é o valor do serviço (sem a taxa de serviço), que só
- * volta no arrependimento e no reagendamento. Depois do início (ou no-show) não há reembolso.
+ * Quanto volta ao comprador que cancela. `paidMinor` é o preço pago; `feesMinor`, as taxas de serviço e de
+ * transação, que só voltam no arrependimento e no reagendamento, ou no translado, com a mesma parte do preço. Depois do início (ou no-show) não há reembolso.
  * `rescheduledAt` é o aviso da nova data: até 7 dias depois dele, volta tudo, sem multa ao proprietário.
  */
 export function calculateBuyerRefund(params: {
@@ -97,7 +99,7 @@ export function calculateBuyerRefund(params: {
   startsAt: string;
   now: Date;
   paidMinor: number;
-  serviceFeeMinor: number;
+  feesMinor: number;
   rescheduledAt?: string;
 }): BuyerRefund {
   const nowMs = params.now.getTime();
@@ -105,7 +107,7 @@ export function calculateBuyerRefund(params: {
   const hoursUntilStart = (startsAtMs - nowMs) / HOUR_MS;
   const iso = (ms: number) => new Date(ms).toISOString();
   if (hoursUntilStart <= 0) {
-    return { reason: 'none', percent: 0, refundMinor: 0, serviceFeeRefundMinor: 0, until: null };
+    return { reason: 'none', percent: 0, refundMinor: 0, feesRefundMinor: 0, until: null };
   }
   const daysSinceReschedule = params.rescheduledAt
     ? (nowMs - new Date(params.rescheduledAt).getTime()) / (24 * HOUR_MS)
@@ -116,7 +118,7 @@ export function calculateBuyerRefund(params: {
       reason: 'reschedule',
       percent: 100,
       refundMinor: params.paidMinor,
-      serviceFeeRefundMinor: params.serviceFeeMinor,
+      feesRefundMinor: params.feesMinor,
       until: iso(Math.min(rescheduledAtMs + RESCHEDULE_REFUND_DAYS * 24 * HOUR_MS, startsAtMs)),
     };
   }
@@ -130,7 +132,7 @@ export function calculateBuyerRefund(params: {
       reason: 'withdrawal',
       percent: 100,
       refundMinor: params.paidMinor,
-      serviceFeeRefundMinor: params.serviceFeeMinor,
+      feesRefundMinor: params.feesMinor,
       until: iso(
         Math.min(
           purchasedAtMs + WITHDRAWAL_DAYS * 24 * HOUR_MS,
@@ -142,12 +144,16 @@ export function calculateBuyerRefund(params: {
   const tiers = POLICY_TIERS[params.family][params.policy] ?? [];
   const tier = tiers.find((candidate) => hoursUntilStart >= candidate.hoursBefore);
   const percent = tier?.percent ?? 0;
+  const isTransfer = params.family === 'transfer';
   return {
     reason: percent > 0 ? 'policy' : 'none',
     percent,
-    // Arredonda para baixo: nunca devolve mais do que o percentual da política.
-    refundMinor: Math.floor((params.paidMinor * percent) / 100),
-    serviceFeeRefundMinor: 0,
+    // Arredonda para baixo: nunca devolve mais do que o percentual da política. No translado, para cima e
+    // sobre as taxas também: a lei manda devolver pelo menos 95% do que foi pago (CC art. 740).
+    refundMinor: isTransfer
+      ? Math.ceil((params.paidMinor * percent) / 100)
+      : Math.floor((params.paidMinor * percent) / 100),
+    feesRefundMinor: isTransfer ? Math.ceil((params.feesMinor * percent) / 100) : 0,
     until: tier && percent > 0 ? iso(startsAtMs - tier.hoursBefore * HOUR_MS) : null,
   };
 }

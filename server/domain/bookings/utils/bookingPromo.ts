@@ -5,11 +5,7 @@ import {
   reservePromoUseUseCase,
   restorePromoUseUseCase,
 } from '../../promotions';
-import {
-  bookingPlatformFeeMinor,
-  type PlatformFeeConfig,
-} from '../../../shared/kernel/platformFees';
-import type { PricedBooking } from './bookingPricing';
+import type { LineDiscounts } from './bookingPricing';
 
 type CheckoutPromo = Awaited<ReturnType<typeof getPromoCodeForCheckoutUseCase>>;
 
@@ -20,34 +16,21 @@ export function loadBookingPromo(code: string | undefined, offerId: string, buye
 }
 
 /**
- * Preço com o cupom: desconto por pessoa ou unidade nas opções que valem (ou uma vez por reserva, no
- * valor fixo). No aluguel, vale sobre o total do período; caução não entra (aprovado em 2026-11-08).
+ * Desconto do cupom: por pessoa ou unidade nas opções que valem (ou uma vez por reserva, no valor fixo).
+ * No aluguel, vale sobre o total do período; caução não entra (aprovado em 2026-11-08).
  */
-export function applyBookingPromo(
-  priced: PricedBooking,
-  { promo, optionIds }: CheckoutPromo,
-  feeConfig: PlatformFeeConfig
-): PricedBooking & { discountMinor: number } {
-  const discounts = computePromoDiscount(
-    promo,
-    optionIds,
-    priced.lines.map((line) => ({
-      optionId: line.priceOptionId,
-      unitPriceMinor: line.unitAmountMinor,
-      quantity: line.quantity,
-    }))
-  );
-  const discountMinor = Math.min(
-    priced.subtotalMinor,
-    discounts.reduce((sum, value) => sum + value, 0)
-  );
-  const totalMinor = priced.subtotalMinor - discountMinor;
-  return {
-    ...priced,
-    discountMinor,
-    platformFeeMinor: bookingPlatformFeeMinor(totalMinor, feeConfig),
-    totalMinor,
-  };
+export function bookingPromoDiscounts(applied: CheckoutPromo | null): LineDiscounts | undefined {
+  if (!applied) return undefined;
+  return (lines) =>
+    computePromoDiscount(
+      applied.promo,
+      applied.optionIds,
+      lines.map((line) => ({
+        optionId: line.priceOptionId,
+        unitPriceMinor: line.unitAmountMinor,
+        quantity: line.quantity,
+      }))
+    );
 }
 
 /** Guarda o uso do cupom antes de criar a reserva e o devolve se ela não for criada. */

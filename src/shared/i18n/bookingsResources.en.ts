@@ -47,7 +47,6 @@ export const bookingsEn: BookingsTranslation = {
     decrease: 'Remove {{label}}',
     maxParticipants_one: 'Up to {{count}} participant per booking.',
     maxParticipants_other: 'Up to {{count}} participants per booking.',
-    totalLabel: 'Total',
     participantsLegend: 'Participant names',
     participantName: 'Participant {{index}}',
     continue: 'Continue',
@@ -289,6 +288,8 @@ export const bookingsEn: BookingsTranslation = {
     CLAIM_ALREADY_EXISTS: 'There is already a claim for this purchase.',
     CONTACT_UNAVAILABLE:
       'Contact is only available for confirmed bookings, until the service ends.',
+    ABSORB_PRICE_TOO_LOW:
+      'One of the prices is too low for you to pay the service fee. Raise the price or let the buyer pay the fee.',
     CONTACT_IN_TEXT:
       'Remove phone numbers, emails, links, @ handles and Pix keys from the text. You talk to customers after the purchase, through the order.',
     INTERNAL_ERROR: 'Could not finish right now. Try again shortly.',

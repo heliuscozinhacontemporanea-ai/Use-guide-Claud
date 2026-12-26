@@ -103,13 +103,13 @@ export const helpPtBR: HelpTranslation = {
       id: 'cancel-window',
       topic: 'refunds',
       q: 'Posso cancelar uma compra?',
-      a: 'Até 7 dias depois da compra e até 48 horas antes do início, o reembolso é integral, inclusive a taxa de serviço. Depois disso, vale a política de cancelamento mostrada antes do pagamento. Quem não comparece não tem reembolso.',
+      a: 'Até 7 dias depois da compra e até 48 horas antes do início, o reembolso é integral, inclusive as taxas. Depois disso, vale a política de cancelamento mostrada antes do pagamento. Quem não comparece não tem reembolso.',
     },
     {
       id: 'organizer-cancels',
       topic: 'refunds',
       q: 'E se o organizador ou o prestador cancelar?',
-      a: 'Você recebe o reembolso integral, inclusive a taxa de serviço. Em caso de força maior, primeiro é oferecida uma nova data; se ela não servir, o reembolso é integral.',
+      a: 'Você recebe o reembolso integral, inclusive as taxas. Em caso de força maior, primeiro é oferecida uma nova data; se ela não servir, o reembolso é integral.',
     },
     {
       id: 'refund-time',

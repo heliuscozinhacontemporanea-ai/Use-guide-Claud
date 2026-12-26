@@ -3,7 +3,12 @@ import { createOfferUseCase } from '../application/usecases/createOfferUseCase';
 import { listPartnerOffersUseCase } from '../application/usecases/listPartnerOffersUseCase';
 import { setOfferStatusUseCase } from '../application/usecases/setOfferStatusUseCase';
 import { updateOfferUseCase } from '../application/usecases/updateOfferUseCase';
-import type { CreateOfferPayload, OfferFields, OfferStatus, PartnerOffer } from '../types/bookings';
+import type {
+  CreateOfferPayload,
+  OfferPayload,
+  OfferStatus,
+  PartnerOffer,
+} from '../types/bookings';
 import { getBookingErrorMessage } from '../utils/bookingErrorMessage';
 
 export function usePartnerOffers() {
@@ -42,7 +47,7 @@ export function usePartnerOffers() {
     [replace]
   );
   const update = useCallback(
-    async (offerId: string, payload: Partial<OfferFields>) =>
+    async (offerId: string, payload: Partial<OfferPayload>) =>
       replace(await updateOfferUseCase(offerId, payload)),
     [replace]
   );

@@ -29,6 +29,9 @@ export const ticketErrorsPtBR = {
   LOT_ABOVE_CAPACITY:
     'A quantidade do lote passa da capacidade da data. Diminua a quantidade ou aumente a capacidade.',
   LOT_BELOW_SOLD: 'A quantidade não pode ser menor que os ingressos já vendidos ou reservados.',
+  CONTACT_IN_TEXT: 'Tire telefone, e-mail, links, @ e chave Pix do texto: o contato é pelo app.',
+  ABSORB_PRICE_TOO_LOW:
+    'Um dos preços é baixo demais para você pagar a taxa de serviço. Aumente o preço ou deixe a taxa com o comprador.',
   LOT_PRICE_LOCKED: 'Este lote já tem vendas, e o preço não muda mais. Crie um novo lote.',
   LOT_SALES_PERIOD_INVALID: 'O fim das vendas precisa ser depois do início.',
   TICKET_NOT_FOUND: 'Nenhum ingresso encontrado para este QR Code.',

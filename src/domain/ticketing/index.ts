@@ -22,6 +22,7 @@ export { TicketPaymentOutcome } from './components/checkout/TicketPaymentOutcome
 export { CourtesyLinkReceiverPage } from './components/courtesy/CourtesyLinkReceiverPage';
 export { EventGuestsPanel } from './components/courtesy/EventGuestsPanel';
 export { EventTicketingPurchasePanel } from './components/EventTicketingPurchasePanel';
+export { EventLotNets } from './components/manager/EventLotNets';
 export { PartnerEventTicketingManager } from './components/PartnerEventTicketingManager';
 export { PartnerSessionSheet } from './components/PartnerSessionSheet';
 export { EventPromotersPanel } from './components/promoters/EventPromotersPanel';

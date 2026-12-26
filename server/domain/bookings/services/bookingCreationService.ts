@@ -14,7 +14,11 @@ import {
   type NewBooking,
 } from '../types/bookingTypes';
 import { priceBookingLines } from '../utils/bookingPricing';
-import { applyBookingPromo, loadBookingPromo, withBookingPromoUse } from '../utils/bookingPromo';
+import {
+  bookingPromoDiscounts,
+  loadBookingPromo,
+  withBookingPromoUse,
+} from '../utils/bookingPromo';
 import { buildBookingId } from '../utils/buildBookingId';
 import {
   type FleetBookingRequest,
@@ -46,6 +50,8 @@ export interface BookingSelection {
 export interface BookingQuote {
   subtotalMinor: number;
   discountMinor: number;
+  serviceFeeMinor: number;
+  /** Sem a taxa de transação, que depende da forma de pagar. */
   totalMinor: number;
   /** Cupom que deu desconto nesta escolha; `percentage` nulo é valor fixo. */
   promo: { code: string; percentage: number | null } | null;
@@ -128,10 +134,13 @@ export class BookingCreationService {
     if (place.fleet && input.lines.length !== 1) {
       throw new BookingDomainError('VALIDATION_ERROR', 'Escolha quantos veículos.');
     }
-    const listed = priceBookingLines(pricedOffer, input.lines, feeConfig);
-    // Cupom (B1c): desconto sobre o valor da reserva; a taxa da plataforma incide no valor com desconto.
     const promo = await loadBookingPromo(input.promoCode, offer.id, actor.uid);
-    const priced = promo ? applyBookingPromo(listed, promo, feeConfig) : listed;
+    const priced = priceBookingLines(
+      pricedOffer,
+      input.lines,
+      feeConfig,
+      bookingPromoDiscounts(promo)
+    );
     return { offer, place, priced, promo };
   }
 
@@ -142,13 +151,13 @@ export class BookingCreationService {
     feeConfig: PlatformFeeConfig
   ): Promise<BookingQuote> {
     const { priced, promo } = await this.priceSelection(actor, input, feeConfig);
-    const discountMinor = priced.discountMinor ?? 0;
     return {
       subtotalMinor: priced.subtotalMinor,
-      discountMinor,
+      discountMinor: priced.discountMinor,
+      serviceFeeMinor: priced.serviceFeeMinor,
       totalMinor: priced.totalMinor,
       promo:
-        promo && discountMinor > 0
+        promo && priced.discountMinor > 0
           ? { code: promo.promo.code, percentage: promo.promo.percentage }
           : null,
     };
@@ -217,6 +226,7 @@ export class BookingCreationService {
       expiresAt: new Date(nowDate.getTime() + PAYMENT_WINDOW_MS).toISOString(),
       offerSnapshot: {
         title: offer.title['pt-BR'],
+        ...(offer.description ? { description: offer.description } : {}),
         startsAt: place.startsAt,
         ...(place.durationMinutes ? { durationMinutes: place.durationMinutes } : {}),
         ...(offer.meetingPoint ? { meetingPoint: offer.meetingPoint.address } : {}),
@@ -258,7 +268,7 @@ export class BookingCreationService {
     // A mesma chave de idempotência devolve a reserva já criada, sem gastar outro uso do cupom.
     const existing = await this.port.getBooking(booking.id);
     if (existing) return existing;
-    const promoId = promo && (priced.discountMinor ?? 0) > 0 ? promo.promo.id : null;
+    const promoId = promo && priced.discountMinor > 0 ? promo.promo.id : null;
     return withBookingPromoUse({ promoId, buyerUid: actor.uid }, (use) =>
       this.port.reserveCapacityAndCreateBooking({ ...booking, ...use }, participants)
     );

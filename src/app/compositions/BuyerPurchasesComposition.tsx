@@ -16,7 +16,7 @@ import { PurchaseHistoryView } from '../../ui/components/purchases/PurchaseHisto
 import type { PurchaseEntry, PurchaseSection } from '../../ui/components/purchases/purchaseEntry';
 import { BUTTON_SECONDARY } from '../../ui/styles/controls';
 import { usePayLink } from '../usePayLink';
-import { renderBookingPayment } from './renderBookingPayment';
+import { renderPurchasePayment } from './renderPurchasePayment';
 
 /** Compra que o servidor ainda decide: a página de pagar diz se dá tempo, se venceu ou se foi paga. */
 const UNDECIDED = new Set(['pending_payment', 'payment_failed', 'payment_processing']);
@@ -139,6 +139,7 @@ function BuyerPurchases({
       }
     >
       <TicketPurchaseDetails
+        renderPayment={renderPurchasePayment}
         source={tickets}
         orderId={idOf('ticket:')}
         onClose={close}
@@ -154,7 +155,7 @@ function BuyerPurchases({
         onClose={close}
         onViewBooking={onOpenBookings}
         onOpenListing={openItem}
-        renderPaymentElement={renderBookingPayment}
+        renderPayment={renderPurchasePayment}
         onNotice={setNotice}
         renderClaimAction={(sale) => <SaleClaimAction sale={sale} />}
         renderMoneyStatus={renderMoneyStatus}

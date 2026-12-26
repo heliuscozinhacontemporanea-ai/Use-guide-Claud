@@ -27,6 +27,7 @@ import { DisputeService } from './services/disputeService';
 import { PaymentAccountService } from './services/paymentAccountService';
 import { PaymentCheckService } from './services/paymentCheckService';
 import { PayoutService } from './services/payoutService';
+import { PurchaseChargeService } from './services/purchaseChargeService';
 import { RefundPixPaymentService } from './services/refundPixPaymentService';
 import { RefundRecoveryInspector } from './services/refundRecoveryInspector';
 import { RefundRecoveryService } from './services/refundRecoveryService';
@@ -50,6 +51,11 @@ export const paymentAccountService = new PaymentAccountService(
   new FirestorePaymentAccountAdapter(),
   marketplaceAccountAdapter,
   debtService
+);
+
+export const purchaseChargeService = new PurchaseChargeService(
+  paymentGatewayAdapter,
+  transactionRepository
 );
 
 export const stripePaymentService = new StripePaymentService(

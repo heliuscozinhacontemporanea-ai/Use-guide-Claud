@@ -27,15 +27,14 @@ function countsForCard(type: TicketType, nowMs: number): boolean {
 
 /**
  * "A partir de" do evento (D37 item 10): o ingresso inteiro mais barato à venda nas próximas sessões.
- * Meia-entrada e cortesia não entram. Quando o comprador paga a taxa de serviço (D14), ela já vem
- * somada. Só ingresso gratuito à venda: R$ 0. Nada à venda: sem preço.
+ * Meia-entrada e cortesia não entram. Sem taxas: o app as soma ao mostrar (D57). Só ingresso gratuito à
+ * venda: R$ 0. Nada à venda: sem preço.
  */
 export function eventCardSummary(params: {
   occurrences: readonly CardSummaryOccurrence[];
   typesByOccurrence: ReadonlyMap<string, readonly TicketType[]>;
   serviceFeeMode: ServiceFeeMode;
   cancellationPolicy: EventCancellationPolicy;
-  ticketServiceFeeMinor: number;
   nowMs: number;
 }): ListingCardSummary | null {
   const upcoming = params.occurrences.filter(
@@ -50,15 +49,11 @@ export function eventCardSummary(params: {
   const paid = types.filter((type) => type.kind === 'paid' && type.priceMinor > 0);
   const freeHours = freeCancellationHoursOf('event', params.cancellationPolicy);
   const cancellation = freeHours !== null ? { freeCancellationHours: freeHours } : {};
-  if (paid.length === 0) {
-    return { fromPriceMinor: 0, priceUnit: 'ticket', serviceFeeIncluded: false, ...cancellation };
-  }
-  const cheapest = Math.min(...paid.map((type) => type.priceMinor));
-  const withFee = params.serviceFeeMode === 'pass_to_buyer';
   return {
-    fromPriceMinor: cheapest + (withFee ? params.ticketServiceFeeMinor : 0),
+    fromPriceMinor: paid.length > 0 ? Math.min(...paid.map((type) => type.priceMinor)) : 0,
     priceUnit: 'ticket',
-    serviceFeeIncluded: withFee,
+    feeFamily: 'tickets',
+    serviceFeeMode: params.serviceFeeMode,
     ...cancellation,
   };
 }

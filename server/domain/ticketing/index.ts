@@ -45,7 +45,6 @@ export {
   type Refund,
   type RefundStatus,
   type Ticket,
-  type TicketingFeePolicy,
   type TicketOrder,
   type TicketOrderItem,
   type TicketOrderStatus,
@@ -60,6 +59,7 @@ export { anonymizeCourtesyGuestUseCase } from './usecases/anonymizeCourtesyGuest
 export { anonymizePromoterUseCase } from './usecases/anonymizePromoterUseCase';
 export { anonymizeTicketingUserUseCase } from './usecases/anonymizeTicketingUserUseCase';
 export { archiveTicketTypeUseCase } from './usecases/archiveTicketTypeUseCase';
+export { assertEventLotsAcceptFeeModeUseCase } from './usecases/assertEventLotsAcceptFeeModeUseCase';
 export { cancelCourtesyUseCase } from './usecases/cancelCourtesyUseCase';
 export { cancelOccurrenceCourtesiesUseCase } from './usecases/cancelOccurrenceCourtesiesUseCase';
 export { cancelTicketTransferLinkUseCase } from './usecases/cancelTicketTransferLinkUseCase';
@@ -120,4 +120,5 @@ export { summarizeOrderTicketsUseCase } from './usecases/summarizeOrderTicketsUs
 export { swapTicketQrUseCase } from './usecases/swapTicketQrUseCase';
 export { syncOfflineCheckInsUseCase } from './usecases/syncOfflineCheckInsUseCase';
 export { transferTicketUseCase } from './usecases/transferTicketUseCase';
+export { translateTicketTypesUseCase } from './usecases/translateTicketTypesUseCase';
 export { updateTicketTypeUseCase } from './usecases/updateTicketTypeUseCase';

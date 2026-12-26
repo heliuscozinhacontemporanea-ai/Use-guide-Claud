@@ -9,19 +9,11 @@ import { isPartnerSuspended } from '../isPartnerSuspended';
 import { describePurchaseSeller } from '../purchases/describePurchaseSeller';
 import { firstPaymentOpened } from '../purchases/firstPaymentOpened';
 import { bookingCheckoutOf, type PurchaseCheckout } from '../purchases/purchaseCheckout';
+import { assertBookingPayable } from './assertBookingPayable';
 
-/** Cobrança da reserva: uma só, reaproveitada em toda nova tentativa (D52). */
-export async function startBookingPayment(
-  booking: Booking
-): Promise<{ clientSecret: string; checkout: PurchaseCheckout }> {
-  const timeIsUp =
-    booking.expiresAt !== null && new Date(booking.expiresAt).getTime() <= Date.now();
-  if (booking.status !== 'pending_payment' || timeIsUp) {
-    throw new BookingDomainError(
-      'PAYMENT_WINDOW_CLOSED',
-      'O tempo para pagar terminou. Reserve de novo.'
-    );
-  }
+/** Abre a cobrança da reserva: uma só, reaproveitada em toda nova tentativa (D52). */
+export async function startBookingPayment(booking: Booking): Promise<PurchaseCheckout> {
+  assertBookingPayable(booking);
   if (await isPartnerSuspended(booking.sellerPartnerId)) {
     throw new BookingDomainError(
       'PARTNER_SUSPENDED',
@@ -30,7 +22,7 @@ export async function startBookingPayment(
   }
   // Rechecado na compra: a verificação pode ter sido revista depois de a oferta ser publicada.
   const { accountKey } = await assertListingCanSellUseCase(booking.guideItemId);
-  const { clientSecret, paymentIntentId } = await createMarketplacePaymentIntentUseCase({
+  const { paymentIntentId } = await createMarketplacePaymentIntentUseCase({
     referenceType: 'booking',
     referenceId: booking.id,
     orderReference: booking.code,
@@ -40,7 +32,7 @@ export async function startBookingPayment(
     description: `Use Guide — ${booking.offerSnapshot.title}`,
     serviceStartsAt: booking.offerSnapshot.startsAt,
     totalMinor: booking.totalMinor,
-    platformFeeMinor: booking.platformFeeMinor,
+    platformFeeMinor: booking.platformFeeMinor + booking.serviceFeeMinor,
     payBy: booking.expiresAt ?? undefined,
     idempotencyKey: `pi_booking_${booking.id}`,
   });
@@ -61,5 +53,5 @@ export async function startBookingPayment(
     accountKey,
     booking.offerSnapshot.businessName ?? booking.offerSnapshot.title
   );
-  return { clientSecret, checkout: bookingCheckoutOf(booking, seller) };
+  return bookingCheckoutOf(booking, seller);
 }

@@ -4,7 +4,13 @@ import {
   type ListingCardSummary,
 } from '../../../shared/kernel/listingCardSummary';
 import { HOURLY_PRICE_OPTION_ID } from '../types/fleetTypes';
-import { type BookableOffer, cancellationFamilyOf, isFleetOffer } from '../types/bookingTypes';
+import {
+  type BookableOffer,
+  cancellationFamilyOf,
+  feeFamilyOf,
+  isFleetOffer,
+} from '../types/bookingTypes';
+import { type PlatformFeeConfig, saleFeesOf } from '../../../shared/kernel/platformFees';
 
 function cheapest(amounts: number[]): number | null {
   return amounts.length > 0 ? Math.min(...amounts) : null;
@@ -37,23 +43,42 @@ export function offerCardSummary(offer: BookableOffer): ListingCardSummary | nul
     cancellationFamilyOf(offer.kind),
     offer.cancellationPolicy
   );
+  const custom = isFleetOffer(offer) ? offer.fleet?.custom : undefined;
   return {
     fromPriceMinor: price,
     priceUnit: unit,
-    serviceFeeIncluded: false,
+    feeFamily: feeFamilyOf(offer.kind),
+    serviceFeeMode: offer.serviceFeeMode,
+    ...(unit === 'hour' && custom?.mode === 'hours' ? { minHours: custom.minHours } : {}),
     ...(offer.durationMinutes ? { durationMinutes: offer.durationMinutes } : {}),
     ...(freeHours !== null ? { freeCancellationHours: freeHours } : {}),
   };
 }
 
-/** Resumo do anúncio: a oferta à venda mais barata; sem oferta à venda, o cartão fica sem preço. */
-export function itemCardSummary(offers: readonly BookableOffer[]): ListingCardSummary | null {
+/**
+ * Resumo do anúncio: a oferta à venda mais barata para o comprador; sem oferta à venda, o cartão fica sem
+ * preço. `fees` nulo (taxas não configuradas): compara só os preços, e a venda já responde 503.
+ */
+export function itemCardSummary(
+  offers: readonly BookableOffer[],
+  fees: PlatformFeeConfig | null
+): ListingCardSummary | null {
   return cheapestCardSummary(
     offers
       .filter((offer) => offer.status === 'published')
       .flatMap((offer) => {
         const summary = offerCardSummary(offer);
         return summary ? [summary] : [];
-      })
+      }),
+    ({ fromPriceMinor, feeFamily, serviceFeeMode, minHours = 1 }) => {
+      if (!fees) return fromPriceMinor;
+      const saleMinor = fromPriceMinor * minHours;
+      const { serviceFeeMinor } = saleFeesOf(
+        [saleMinor],
+        { family: feeFamily, mode: serviceFeeMode },
+        fees
+      );
+      return (saleMinor + serviceFeeMinor) / minHours;
+    }
   );
 }

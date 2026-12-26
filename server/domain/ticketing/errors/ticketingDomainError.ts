@@ -34,6 +34,8 @@ export type TicketingErrorCode =
   | 'LOT_BELOW_SOLD'
   | 'LOT_PRICE_LOCKED'
   | 'LOT_SALES_PERIOD_INVALID'
+  | 'ABSORB_PRICE_TOO_LOW'
+  | 'CONTACT_IN_TEXT'
   // Entrada
   | 'TICKET_NOT_FOUND'
   | 'TICKET_WRONG_DATE'

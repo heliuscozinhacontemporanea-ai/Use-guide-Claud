@@ -1,5 +1,6 @@
 import type { PaymentOutcome } from '../../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseOutcomeActions } from '../../../../ui/components/purchases/PurchaseOutcomeCard';
+import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import { TicketPaymentOutcome } from './TicketPaymentOutcome';
 
@@ -9,12 +10,14 @@ export function TicketPaymentDialog({
   onClose,
   onFinal,
   actions,
+  renderPayment,
 }: {
   /** `null` fecha a página. */
   orderId: string | null;
   onClose: () => void;
   onFinal?: (outcome: PaymentOutcome) => void;
   actions: PurchaseOutcomeActions;
+  renderPayment: RenderPurchasePayment;
 }) {
   return (
     <PurchasePaymentDialog open={orderId !== null} onClose={onClose}>
@@ -27,6 +30,7 @@ export function TicketPaymentDialog({
             onPayingChange={onPayingChange}
             onFinal={onFinal}
             actions={actions}
+            renderPayment={renderPayment}
           />
         )
       }

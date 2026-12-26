@@ -22,11 +22,11 @@ export const legalEn: LegalTranslation = {
     title: 'Purchases, cancellation and refunds',
     paragraphs: [
       'You pay Use Guide, which passes the amount on to the organizer after the service.',
-      'Before payment you see the total with the service fee shown separately. The service fee pays the platform.',
+      'The listing price already includes the fees. Before you pay, you see the total and each fee separately: the service fee, which pays Use Guide, and the transaction fee, which covers the cost of the payment method and therefore differs between Pix and card.',
       'Each organizer chooses one of the platform cancellation policies listed below. The chosen policy is shown before payment and saved with the order: later changes to the listing do not affect your order.',
-      'Right of withdrawal (Brazilian Consumer Code, art. 49): if you cancel within 7 days of purchase and at least 48 hours before the start, you get a full refund, including any service fee.',
-      'Outside that window the order policy applies and the service fee is not refunded. After the start, or if you do not show up, there is no refund.',
-      'Cancellation by the organizer: full refund, service fee included. In proven force majeure, the organizer may offer a new date; if you do not accept it, you get a full refund.',
+      'Right of withdrawal (Brazilian Consumer Code, art. 49): if you cancel within 7 days of purchase and at least 48 hours before the start, you get a full refund, including the service and transaction fees.',
+      'Outside that window the order policy applies and the service and transaction fees are not refunded. After the start, or if you do not show up, there is no refund.',
+      'Cancellation by the organizer: full refund, service and transaction fees included. In proven force majeure, the organizer may offer a new date; if you do not accept it, you get a full refund.',
       'Refunds go back to the payment method used for the purchase.',
       'Ticket transfer: allowed when the organizer permits it, up to the deadline shown on the order.',
       'If you dispute the purchase with your bank, by card or Pix, the order is suspended until the decision.',
@@ -42,10 +42,10 @@ export const legalEn: LegalTranslation = {
     title: 'Partner terms',
     paragraphs: [
       'Each verified CNPJ receives into its own Stripe account, and each business sells through the account of its CNPJ. Individual CPFs do not sell.',
-      'Stripe fees are paid by the platform. On a partial refund, the platform fee applies to the amount you keep.',
+      'On a partial refund, when you cover the service fee, it applies to the amount you keep.',
       'Payouts: they go out 48 hours after the service ends. For card sales, the money is only available 30 days after the purchase; for Pix, 2 business days. The later date applies. A complaint opened within the 48 hours holds that sale’s payout for up to 5 days.',
       'Cancellation policy: you choose one of the platform options. After publishing, you can only switch to a more flexible option. The buyer’s right of withdrawal always applies.',
-      'Cancellation by the owner: buyers get a full refund, service fee included, paid by the platform before the payout. You pay a penalty of 20% of the amount sold (excluding service fees), by card or Pix, within 24 hours. If unpaid, the penalty is deducted from the CNPJ’s pending and future payouts, and the CNPJ is blocked from new sales until it is settled.',
+      'Cancellation by the owner: buyers get a full refund, service and transaction fees included, paid by the platform before the payout. You pay a penalty of 20% of the amount sold (excluding fees), by card or Pix, within 24 hours. If unpaid, the penalty is deducted from the CNPJ’s pending and future payouts, and the CNPJ is blocked from new sales until it is settled.',
       'Proven force majeure: the first solution is rescheduling. Buyers who do not accept the new date get a full refund, with no penalty for you.',
       'Bank disputes, by card or Pix: with proof of use (check-in), the platform covers the amount. Without proof, it comes out of that sale’s payout or, if the payout was already made, becomes a debt of the CNPJ.',
       'Complimentary tickets: you can send complimentary tickets by @ or by personal link, one per person per event. A complimentary ticket takes a spot on the event date, has no price, fee or payout, and cannot be refunded, transferred or sold. You may not give a complimentary ticket to anyone who bought, canceled or was refunded a ticket for the same event.',
@@ -54,9 +54,9 @@ export const legalEn: LegalTranslation = {
       'Changes to these terms: when the change is important, we notify you in the app 15 days in advance. Continuing to sell after the effective date counts as acceptance of the new version; acceptance can also be recorded in Earnings › Payout accounts.',
     ],
     feesWithValues:
-      'Platform fee: {{bookings}} on bookings (tours, rentals, transfers and entries). On tickets, {{tickets}} plus a service fee of {{serviceFee}} per paid ticket, charged to the buyer; or {{absorbed}} when you absorb the service fee.',
+      'Service fee, per unit sold: {{unit}} for prices up to {{unitUpTo}}; from {{percentFrom}} upwards, {{tickets}} on tickets and entries and {{bookings}} on tours, rentals and transfers. The buyer pays it, or it comes out of your payout if you choose to cover it. The transaction fee is always paid by the buyer.',
     feesGeneric:
-      'Platform fee: the current rates are shown under Payouts, in the partner panel, before you accept these terms.',
+      'Service fee: the current rates are shown under Payouts, in the partner panel, before you accept these terms.',
   },
   privacy: {
     title: 'Data privacy',

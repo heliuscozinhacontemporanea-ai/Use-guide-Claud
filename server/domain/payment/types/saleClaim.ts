@@ -33,7 +33,7 @@ export interface SaleClaim {
   decidedAt?: string;
   refundAmountMinor?: number;
   /** Parte do reembolso que é taxa de serviço (só no reembolso integral). */
-  refundServiceFeeMinor?: number;
+  refundBuyerFeesMinor?: number;
   providerRefundId?: string;
   /** Cada decisão de reembolso é uma tentativa: depois de uma recusa, a próxima usa outra chave no Stripe. */
   refundAttempts?: number;

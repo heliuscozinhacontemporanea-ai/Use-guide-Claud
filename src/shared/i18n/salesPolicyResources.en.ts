@@ -31,22 +31,49 @@ export const salesPolicyEn: SalesPolicyTranslation = {
   policyLegend: 'Cancellation policy',
   lockedHint: 'After publishing, you can only switch to a more flexible policy.',
   withdrawal:
-    'Right of withdrawal: full refund, service fee included, if you cancel within 7 days of purchase and at least 48 h before the start.',
+    'Right of withdrawal: full refund, fees included, if you cancel within 7 days of purchase and at least 48 h before the start.',
   withdrawalNoFee:
     'Right of withdrawal: full refund if you cancel within 7 days of purchase and at least 48 h before the start.',
   noShow: 'No-shows are not refunded.',
   serviceFee: {
-    legend: 'Service fee',
+    legend: 'Who pays the service fee',
     passToBuyer: {
-      title: 'The buyer pays',
-      description: 'A service fee per paid ticket is added to the ticket price.',
+      title: 'The buyer',
+      description: 'The fee is added to the price. You receive the full price.',
     },
     absorb: {
-      title: 'I absorb it',
-      description: 'The buyer pays only the ticket price, and the platform commission is higher.',
+      title: 'You',
+      description: 'The buyer pays less, and the fee comes out of what you receive.',
     },
-    line: 'Service fee',
-    notRefundable:
-      'The service fee is only refunded under the right of withdrawal or if the organizer cancels.',
+    summary: { pass_to_buyer: 'fee paid by the buyer', absorb: 'fee paid by you' },
+    note: {
+      tickets:
+        '{{unit}} per ticket up to {{upTo}}, or {{percent}} from {{from}}. The transaction fee (Pix or card) is always paid by the buyer.',
+      services:
+        '{{unit}} per person, group or vehicle up to {{upTo}}, or {{percent}} from {{from}}. The transaction fee (Pix or card) is always paid by the buyer.',
+    },
+    tooLow: 'The price must be {{amount}} or more',
+  },
+  net: {
+    title: {
+      ticket: 'You receive per ticket',
+      entry: 'You receive per entry',
+      person: 'You receive per person',
+      group: 'You receive per group',
+      vehicle: 'You receive per vehicle',
+    },
+    price: 'Price',
+    feeByBuyer: 'Fee, paid by the buyer',
+    feeByPartner: 'Fee, paid by you',
+    buyerPays: { pix: 'The buyer pays with Pix', card: 'The buyer pays by card' },
+  },
+  details: {
+    lotLabel: 'What this ticket tier offers (optional)',
+    offerLabel: 'What the offer includes (optional)',
+    placeholder: 'E.g. what’s included, stops along the way, what to bring',
+    hint: 'Shown under Details in the listing and saved with the purchase.',
+    counter: '{{count}} of {{max}}',
+    translation:
+      'You are viewing the translation. If you change and save it, this text becomes the original and the other languages are translated again.',
   },
 };

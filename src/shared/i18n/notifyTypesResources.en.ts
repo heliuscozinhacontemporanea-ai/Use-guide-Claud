@@ -72,9 +72,9 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   purchase_refunded_app_failure: {
     title: 'We refunded the full amount',
-    body: 'We had a failure with {{event}} and canceled the purchase. {{amount}} is going back to you, service fee included.',
+    body: 'We had a failure with {{event}} and canceled the purchase. {{amount}} is going back to you, fees included.',
     bodyGeneric:
-      'We had a failure and canceled the purchase. {{amount}} is going back to you, service fee included.',
+      'We had a failure and canceled the purchase. {{amount}} is going back to you, fees included.',
   },
   sale_refunded_app_failure: {
     title: 'Sale canceled due to an app failure',
@@ -142,7 +142,7 @@ export const notifyTypesEn: NotificationTypeTexts = {
   },
   booking_absence_refunded_buyer: {
     title: 'Refund on its way',
-    body: 'You’ll get back what you paid, including the service fee.',
+    body: 'You’ll get back what you paid, including the fees.',
   },
   booking_confirmation_asked: {
     title: 'Did everything go well?',

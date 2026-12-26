@@ -1,4 +1,5 @@
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PayPurchaseInput, PayPurchaseResult } from '../../../shared/utils/purchaseCheckout';
 import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import type {
   ArrivalLocation,
@@ -17,7 +18,7 @@ import type {
   EntryPassView,
   EstablishmentCheckInResult,
   NoCodeReason,
-  OfferFields,
+  OfferPayload,
   OfferStatus,
   OpenFleetDaysPayload,
   Page,
@@ -34,7 +35,7 @@ import type {
 export interface BookingsApiPort {
   listPartnerOffers(): Promise<PartnerOffer[]>;
   createOffer(payload: CreateOfferPayload): Promise<PartnerOffer>;
-  updateOffer(offerId: string, payload: Partial<OfferFields>): Promise<PartnerOffer>;
+  updateOffer(offerId: string, payload: Partial<OfferPayload>): Promise<PartnerOffer>;
   setOfferStatus(offerId: string, status: Exclude<OfferStatus, 'draft'>): Promise<PartnerOffer>;
   listPartnerSlots(offerId: string, fromIso: string, toIso: string): Promise<PartnerSlot[]>;
   getPartnerSlotDetail(offerId: string, slotId: string): Promise<PartnerSlotDetail>;
@@ -58,6 +59,8 @@ export interface BookingsApiPort {
   createBooking(payload: CreateBookingPayload): Promise<CreateBookingResponse>;
   getPaymentStatus(bookingId: string): Promise<PurchasePaymentStatus>;
   resumePayment(bookingId: string): Promise<CreateBookingResponse>;
+  /** Cobra pela forma escolhida, com a conta refeita no servidor (D57). */
+  payBooking(bookingId: string, input: PayPurchaseInput): Promise<PayPurchaseResult>;
   expireBooking(bookingId: string): Promise<void>;
   /** Reserva ainda não paga que a pessoa trocou por outra: a vaga volta para a venda. */
   releaseBooking(bookingId: string): Promise<void>;

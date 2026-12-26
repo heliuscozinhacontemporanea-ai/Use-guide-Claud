@@ -5,6 +5,7 @@ export type {
 } from './ports/billingGatewayPort';
 export type { ConnectedAccountStatus } from './ports/marketplaceAccountPort';
 export type {
+  ChargeAttempt,
   CreatePaymentIntentResult,
   PaymentGatewayPort,
   RefundPaymentResult,
@@ -60,6 +61,7 @@ export {
   type RefundRecoveryStatus,
   type RefundSource,
 } from './types/refundRecovery';
+export { paymentMethodsForService } from './utils/payoutRules';
 export { applyPayoutRefundUseCase } from './usecases/applyPayoutRefundUseCase';
 export { assertPaymentAccountReadyUseCase } from './usecases/assertPaymentAccountReadyUseCase';
 export { cancelListingPlanSubscriptionUseCase } from './usecases/billing/cancelListingPlanSubscriptionUseCase';
@@ -76,6 +78,7 @@ export { closePayoutDisputeUseCase } from './usecases/closePayoutDisputeUseCase'
 export { completeStripeWebhookEventUseCase } from './usecases/completeStripeWebhookEventUseCase';
 export { constructStripeWebhookEventUseCase } from './usecases/constructStripeWebhookEventUseCase';
 export { createAccountDebtUseCase } from './usecases/createAccountDebtUseCase';
+export { chargePurchaseUseCase } from './usecases/chargePurchaseUseCase';
 export { createMarketplacePaymentIntentUseCase } from './usecases/createMarketplacePaymentIntentUseCase';
 export { createPaymentAccountSessionUseCase } from './usecases/createPaymentAccountSessionUseCase';
 export { createPaymentForTicketOrderUseCase } from './usecases/createPaymentForTicketOrderUseCase';
@@ -110,6 +113,7 @@ export { releasePayoutHoldUseCase } from './usecases/releasePayoutHoldUseCase';
 export { releaseStripeWebhookEventUseCase } from './usecases/releaseStripeWebhookEventUseCase';
 export { reopenWonDisputeUseCase } from './usecases/reopenWonDisputeUseCase';
 export { reschedulePayoutUseCase } from './usecases/reschedulePayoutUseCase';
+export { readCardVariantUseCase } from './usecases/readCardVariantUseCase';
 export { retrievePaymentIntentUseCase } from './usecases/retrievePaymentIntentUseCase';
 export { completeSaleClaimRefundUseCase } from './usecases/completeSaleClaimRefundUseCase';
 export { startAccountDebtPaymentUseCase } from './usecases/startAccountDebtPaymentUseCase';

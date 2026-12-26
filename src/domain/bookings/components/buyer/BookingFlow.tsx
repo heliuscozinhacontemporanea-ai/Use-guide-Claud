@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
+import { useBuyerPrice } from '../../../../shared/hooks/useBuyerPrice';
 import type { LoginChoice } from '../../../../shared/stores/useUIStore';
 import { formatSessionLabel } from '../../../../shared/utils/businessDateTime';
 import { textFor } from '../../../../shared/utils/localizedText';
@@ -10,6 +11,7 @@ import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { useBookingPay } from '../../hooks/useBookingPay';
 import type { PublicOffer, PublicSlot } from '../../types/bookings';
 import { bookingChoiceScope, type KeptBooking } from '../../utils/keptBooking';
+import { offerSale } from '../../utils/offerSale';
 import { BookingCheckoutDialog } from './BookingCheckoutDialog';
 import {
   BookingContactFields,
@@ -21,7 +23,7 @@ import { OfferPriceOptions } from './OfferPriceOptions';
 import { ParticipantsForm } from './ParticipantsForm';
 import { QuantitySelector } from './QuantitySelector';
 import { SlotPicker } from './SlotPicker';
-import type { RenderPaymentElement } from './types';
+import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 
 export interface BookingFlowProps {
   offer: PublicOffer;
@@ -32,7 +34,7 @@ export interface BookingFlowProps {
   onViewPurchases: () => void;
   /** Escolheu e tocou em Reservar: a contagem por etapa (D56). */
   onChosen?: () => void;
-  renderPaymentElement: RenderPaymentElement;
+  renderPayment: RenderPurchasePayment;
 }
 
 type Step = 'select' | 'details' | 'participants';
@@ -44,7 +46,7 @@ export function BookingFlow({
   onViewMyBookings,
   onViewPurchases,
   onChosen,
-  renderPaymentElement,
+  renderPayment,
 }: BookingFlowProps) {
   const { t, i18n } = useTranslation();
   const scope = bookingChoiceScope(offer.id);
@@ -102,6 +104,16 @@ export function BookingFlow({
     );
   const pay = useBookingPay(selection, isAuthenticated ? undefined : requireLogin);
   const promoCode = pay.promo.applied?.code;
+  const sale = offerSale(offer);
+  const price = useBuyerPrice({
+    units: offer.pricing.priceOptions.map(({ id, unitAmountMinor }) => ({
+      priceMinor: unitAmountMinor,
+      quantity: quantities[id] ?? 0,
+    })),
+    sale,
+    serviceStartsAt: slot?.startsAt,
+    quote: pay.promo.quote,
+  });
   const request = useMemo(
     () => ({
       ...selection,
@@ -146,7 +158,7 @@ export function BookingFlow({
       open={pay.paying}
       request={request}
       attempt={pay.attempt}
-      renderPaymentElement={renderPaymentElement}
+      renderPayment={renderPayment}
       onClose={pay.close}
       onRestart={restart}
       onChooseAgain={pay.again}
@@ -215,6 +227,8 @@ export function BookingFlow({
       {slot && (
         <QuantitySelector
           options={offer.pricing.priceOptions}
+          sale={sale}
+          startsAt={slot.startsAt}
           maxParticipants={maxParticipants}
           value={quantities}
           onChange={setQuantities}
@@ -228,6 +242,7 @@ export function BookingFlow({
           needsPickup={needsPickup}
           needsPhone={needsPhone}
           promo={pay.promo}
+          price={price}
           countLabel={countLabel}
         />
       )}

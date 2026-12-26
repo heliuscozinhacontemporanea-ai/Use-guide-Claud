@@ -71,7 +71,7 @@ export interface RefundRecovery {
   /** Nome do evento ou da oferta, para o aviso e a tela (classe pública). */
   title: string;
   amountMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   /** Metadata do reembolso original: o novo leva a mesma, e o webhook termina o mesmo pedido. */
   metadata: Record<string, string>;
   status: RefundRecoveryStatus;

@@ -98,7 +98,7 @@ export const ticketSessionsPtBR: TicketSessionsTranslation = {
   postponeDialog: {
     title: 'Adiar data',
     description:
-      'Os ingressos valem na nova data, sem multa para você. Cada comprador é avisado e tem 7 dias para pedir reembolso integral, com a taxa de serviço.',
+      'Os ingressos valem na nova data, sem multa para você. Cada comprador é avisado e tem 7 dias para pedir reembolso integral, com as taxas.',
     newStart: 'Nova data e hora de início',
     durationKept: 'A duração continua a mesma.',
     reason: 'Motivo',
@@ -112,9 +112,9 @@ export const ticketSessionsPtBR: TicketSessionsTranslation = {
     title: 'Cancelar data',
     noSales: 'Esta data não tem ingressos pagos. Cancelar encerra as vendas dela.',
     withSales_one:
-      'Esta data tem {{count}} pedido pago. Ele será reembolsado por inteiro, com a taxa de serviço.',
+      'Esta data tem {{count}} pedido pago. Ele será reembolsado por inteiro, com as taxas.',
     withSales_other:
-      'Esta data tem {{count}} pedidos pagos. Todos serão reembolsados por inteiro, com a taxa de serviço.',
+      'Esta data tem {{count}} pedidos pagos. Todos serão reembolsados por inteiro, com as taxas.',
     penalty:
       'Seu CNPJ paga multa de 20% do valor vendido, com 24 h para pagar em Recebimentos › Dívidas. Depois disso, a multa é descontada dos repasses e as vendas do CNPJ ficam pausadas.',
     forceMajeure:

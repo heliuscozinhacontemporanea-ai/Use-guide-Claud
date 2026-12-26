@@ -132,7 +132,7 @@ describe('reembolso de reserva recusado, do aviso do Stripe ao fim (D56)', () =>
       paymentIntentId: 'pi_1',
       chargeId: 'ch_1',
       grossMinor: 15_000,
-      serviceFeeMinor: 0,
+      buyerFeesMinor: 0,
       platformFeeMinor: 2_250,
       serviceStartsAt: '2026-12-20T23:00:00.000Z',
       timeZone: 'America/Fortaleza',

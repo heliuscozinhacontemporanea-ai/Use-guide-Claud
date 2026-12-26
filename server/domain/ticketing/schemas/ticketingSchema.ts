@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { writtenTextSchema } from '../../../shared/kernel/schemas/writtenTextSchema';
 
 export const ticketTypeKindSchema = z.enum(['paid', 'free', 'courtesy', 'half_entry']);
 
@@ -15,7 +16,7 @@ export const createTicketTypeSchema = z
   .object({
     occurrenceId: z.string().trim().min(1),
     name: z.string().trim().min(1).max(120),
-    description: z.string().trim().max(1000).optional(),
+    description: writtenTextSchema(500).optional(),
     kind: ticketTypeKindSchema,
     priceMinor: z.number().int().min(0),
     currency: z.literal('BRL').default('BRL'),
@@ -57,7 +58,8 @@ export const createTicketTypeSchema = z
 export const updateTicketTypeSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
-    description: z.string().trim().max(1000).optional(),
+    // Texto vazio tira a descrição.
+    description: writtenTextSchema(500).optional(),
     priceMinor: z.number().int().min(0).optional(),
     quantity: z.number().int().positive().max(100000).optional(),
     minPerOrder: z.number().int().positive().max(50).optional(),

@@ -13,28 +13,28 @@ export function canTransferTicket(ticket: Ticket, order: TicketOrder | undefined
 
 /**
  * Mesma conta do backend (arrependimento, reagendamento ou política do pedido), só para mostrar antes de
- * pedir. A taxa de serviço só volta no arrependimento (D14) e no reagendamento (D16).
+ * pedir. As taxas de serviço e de transação só voltam no arrependimento (D14) e no reagendamento (D16).
  */
 export function previewOrderRefund(order: TicketOrder, now: Date): BuyerRefund | null {
   if (order.status !== 'paid' || !order.eventSnapshot?.startsAt || !order.salesPolicySnapshot) {
     return null;
   }
-  const serviceFeeMinor = order.serviceFeeMinor ?? 0;
+  const feesMinor = order.serviceFeeMinor + order.paymentFeeMinor;
   return calculateBuyerRefund({
     family: 'event',
     policy: order.salesPolicySnapshot.cancellationPolicy,
     purchasedAt: order.paidAt ?? order.createdAt,
     startsAt: order.eventSnapshot.startsAt,
     now,
-    paidMinor: order.totalMinor - serviceFeeMinor,
-    serviceFeeMinor,
+    paidMinor: order.totalMinor - feesMinor,
+    feesMinor,
     rescheduledAt: order.rescheduledAt,
   });
 }
 
 export function previewOrderRefundMinor(order: TicketOrder, now: Date): number {
   const refund = previewOrderRefund(order, now);
-  return refund ? refund.refundMinor + refund.serviceFeeRefundMinor : 0;
+  return refund ? refund.refundMinor + refund.feesRefundMinor : 0;
 }
 
 export function canRequestRefund(order: TicketOrder, tickets: Ticket[], now: Date) {

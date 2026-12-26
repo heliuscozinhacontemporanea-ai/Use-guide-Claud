@@ -67,7 +67,19 @@ function plural(one: string, other: string, count: number, locale: Locale): stri
   return fillEmailText(template, { count });
 }
 
-function amountRows({ data, locale, texts }: Context): EmailRow[] {
+/** As duas taxas do comprador (D57), cada uma na sua linha. */
+function feeRows({ data, locale, texts }: Context): EmailRow[] {
+  const { rows } = texts;
+  return [
+    { label: rows.serviceFee, minor: data.serviceFeeMinor },
+    { label: rows.transactionFee, minor: data.paymentFeeMinor },
+  ]
+    .filter(({ minor }) => minor > 0)
+    .map(({ label, minor }) => ({ label, value: money(minor, locale) }));
+}
+
+function amountRows(context: Context): EmailRow[] {
+  const { data, locale, texts } = context;
   const { rows } = texts;
   const amount = (minor: number) => (minor === 0 ? rows.free : money(minor, locale));
   if (data.type === 'booking') {
@@ -84,6 +96,7 @@ function amountRows({ data, locale, texts }: Context): EmailRow[] {
             },
           ]
         : []),
+      ...feeRows(context),
     ];
   }
   const item = plural(rows.tickets_one, rows.tickets_other, data.quantity, locale);
@@ -95,9 +108,7 @@ function amountRows({ data, locale, texts }: Context): EmailRow[] {
           : item,
       value: amount(data.subtotalMinor - data.discountMinor),
     },
-    ...(data.serviceFeeMinor > 0
-      ? [{ label: rows.serviceFee, value: money(data.serviceFeeMinor, locale) }]
-      : []),
+    ...feeRows(context),
   ];
 }
 
@@ -115,7 +126,7 @@ function totalRow({ data, locale, texts }: Context): EmailRow[] {
 /** Até quando cancelar devolve o dinheiro desta compra (AGENTS.md §8.7), como na tela de pagar. */
 function cancellationText(context: Context): string {
   const { data, texts } = context;
-  const { fullUntil, withFeeUntil, partial } = data.cancellation;
+  const { fullUntil, withFeesUntil, partial } = data.cancellation;
   const { confirmed } = texts;
   const until = (iso: string) => momentAt(iso, context);
   const partialText = (template: string) =>
@@ -123,12 +134,13 @@ function cancellationText(context: Context): string {
       ? fillEmailText(template, { percent: partial.percent, time: until(partial.until) })
       : '';
   if (!fullUntil) return partial ? partialText(confirmed.partial) : confirmed.none;
-  const feeEndsFirst = data.serviceFeeMinor > 0 && withFeeUntil !== fullUntil;
+  const feeEndsFirst =
+    data.serviceFeeMinor + data.paymentFeeMinor > 0 && withFeesUntil !== fullUntil;
   return [
     fillEmailText(feeEndsFirst ? confirmed.withoutFee : confirmed.full, { time: until(fullUntil) }),
     feeEndsFirst &&
-      (withFeeUntil
-        ? fillEmailText(confirmed.feeUntil, { time: until(withFeeUntil) })
+      (withFeesUntil
+        ? fillEmailText(confirmed.feeUntil, { time: until(withFeesUntil) })
         : confirmed.feeKept),
     partialText(confirmed.thenPartial),
   ]

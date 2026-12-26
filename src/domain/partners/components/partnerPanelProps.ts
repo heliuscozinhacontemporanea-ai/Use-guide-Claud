@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { EventSessionsFieldProps } from '../../events';
+import type { EventSessionsFieldProps, ServiceFeeMode } from '../../events';
 import type { PartnerProfile, SubscriptionPlan } from '../types/partner';
 import type { PartnerContentRecord } from '../types/partnerContent';
 import type { PartnerTodayItem } from '../types/partnerHome';
@@ -41,6 +41,8 @@ export interface PartnerPanelProps {
     onPaymentSuccess: () => void;
   }) => ReactNode;
   renderEventTicketingManager?: (eventListingId: string) => ReactNode;
+  /** Quanto o parceiro recebe em cada lote do evento, pela escolha de quem paga a taxa (D57). */
+  renderLotNets?: (eventListingId: string, mode: ServiceFeeMode) => ReactNode;
   /** Campo de sessões do evento (domínio events), montado pela composição do app. */
   renderEventSessionsField?: (props: EventSessionsFieldProps) => ReactNode;
   /** Topo do Início: pedidos de "Sou o dono" em análise, recusados ou recém-aprovados (D35). */

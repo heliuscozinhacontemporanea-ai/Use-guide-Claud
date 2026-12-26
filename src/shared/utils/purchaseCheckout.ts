@@ -9,8 +9,13 @@ export type PurchaseUnit = 'ticket' | 'person' | 'group' | 'vehicle';
 /** Até quando cancelar devolve dinheiro; `null` quando já não devolve. */
 export interface CancellationTerms {
   fullUntil: string | null;
-  withFeeUntil: string | null;
+  withFeesUntil: string | null;
   partial: { percent: number; until: string } | null;
+}
+
+export interface PaymentQuote {
+  transactionFeeMinor: number;
+  totalMinor: number;
 }
 
 /** Resumo da tela de pagar (D56), montado pelo servidor e igual para ingressos e reservas. */
@@ -26,17 +31,45 @@ export interface PurchaseCheckout {
   subtotalMinor: number;
   discountMinor: number;
   serviceFeeMinor: number;
+  /** Taxa de transação; zero até pagar, porque depende da forma escolhida em `quotes`. */
+  paymentFeeMinor: number;
   totalMinor: number;
+  /** Quanto custa em cada forma de pagar (D57); `null` quando já não há o que pagar. */
+  quotes: { pix: PaymentQuote | null; card: PaymentQuote } | null;
   cancellation: CancellationTerms;
   /** CNPJ só com os números. */
   seller: { name: string; cnpj: string } | null;
 }
 
-/** Cobrança aberta de uma compra: o segredo do formulário e o resumo dela. */
+/** Compra com o pagamento aberto. */
 export interface PurchasePayment {
-  clientSecret: string;
   checkout: PurchaseCheckout;
 }
+
+/** O toque em "Pagar": a forma escolhida e o total que a pessoa viu. */
+export interface PayPurchaseInput {
+  method: { type: 'pix' } | { type: 'card'; confirmationTokenId: string };
+  acceptedTotalMinor: number;
+  /** Uma por toque: o servidor não cobra duas vezes o mesmo pedido. */
+  attemptKey: string;
+}
+
+export type PayPurchaseResult =
+  /** Nada foi cobrado: o total é maior do que o visto e precisa do "sim" da pessoa. */
+  | {
+      outcome: 'total_changed';
+      foreignCard: boolean;
+      transactionFeeMinor: number;
+      totalMinor: number;
+    }
+  | {
+      outcome: 'submitted';
+      paymentIntentId: string;
+      status: 'succeeded' | 'processing' | 'requires_action' | 'declined' | 'canceled';
+      /** Só para abrir o QR do Pix ou a confirmação do banco. */
+      clientSecret: string | null;
+      declineCode: string | null;
+    };
 
 const placeOf = ({ timeZone, city }: PurchaseCheckout) => ({
   timeZone: timeZone ?? undefined,

@@ -1,3 +1,5 @@
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
+
 /** Um reembolso recusado pelo banco chega como `refund.failed` e também como `refund.updated`. */
 export const REFUND_WEBHOOK_EVENTS: ReadonlySet<string> = new Set([
   'refund.created',
@@ -14,10 +16,10 @@ export function receivedAmountMinor(paymentIntent: Record<string, unknown>): num
   return typeof received === 'number' ? received : 0;
 }
 
-/** Pix ou cartão, para a folha do pedido do parceiro (p12); só informativo. */
-export function toTicketPaymentMethod(
+/** Pix ou cartão, para mostrar qual taxa de transação foi paga; só informativo. */
+export function toPurchasePaymentMethod(
   type: string | null | undefined
-): 'card' | 'pix' | 'other' | undefined {
+): PurchasePaymentMethod | undefined {
   if (!type) return undefined;
   return type === 'card' || type === 'pix' ? type : 'other';
 }

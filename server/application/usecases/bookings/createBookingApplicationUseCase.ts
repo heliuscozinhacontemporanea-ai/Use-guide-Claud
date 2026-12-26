@@ -18,7 +18,6 @@ export interface BookingBuyer {
 export interface CreateBookingResult {
   bookingId: string;
   status: string;
-  clientSecret: string;
   totalMinor: number;
   expiresAt: string | null;
   /** Resumo da tela de pagar (D56). */
@@ -45,11 +44,10 @@ export async function createBookingApplicationUseCase(
   );
 
   try {
-    const { clientSecret, checkout } = await startBookingPayment(booking);
+    const checkout = await startBookingPayment(booking);
     return {
       bookingId: booking.id,
       status: booking.status,
-      clientSecret,
       totalMinor: booking.totalMinor,
       expiresAt: booking.expiresAt,
       checkout,

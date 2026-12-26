@@ -4,7 +4,7 @@ import { BookingOfferPanel } from '../../domain/bookings';
 import { trackInteractionUseCase } from '../../domain/insights';
 import { useUI } from '../../shared/stores/useUIStore';
 import { useSideMenu } from '../menu/useSideMenu';
-import { renderBookingPayment } from './renderBookingPayment';
+import { renderPurchasePayment } from './renderPurchasePayment';
 
 /** Liga o painel de reserva (bookings) ao login (auth), ao menu e ao pagamento (payment). */
 export function ItemBookingComposition({
@@ -28,7 +28,7 @@ export function ItemBookingComposition({
       onViewMyBookings={() => openMenu('bookings', { closeItem: true })}
       onViewPurchases={() => openMenu('purchases', { closeItem: true })}
       onChosen={() => void trackInteractionUseCase(guideItemId, 'purchase_chosen', 'items')}
-      renderPaymentElement={renderBookingPayment}
+      renderPayment={renderPurchasePayment}
     />
   );
 }

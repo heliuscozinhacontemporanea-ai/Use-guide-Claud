@@ -43,7 +43,6 @@ export interface BookingsTranslation {
     decrease: string;
     maxParticipants_one: string;
     maxParticipants_other: string;
-    totalLabel: string;
     participantsLegend: string;
     participantName: string;
     continue: string;
@@ -265,6 +264,7 @@ export interface BookingsTranslation {
     NAME_CHANGE_NOT_ALLOWED: string;
     CLAIM_ALREADY_EXISTS: string;
     CONTACT_UNAVAILABLE: string;
+    ABSORB_PRICE_TOO_LOW: string;
     CONTACT_IN_TEXT: string;
     INTERNAL_ERROR: string;
     SERVICE_UNAVAILABLE: string;
@@ -320,7 +320,6 @@ export const bookingsPtBR: BookingsTranslation = {
     decrease: 'Remover {{label}}',
     maxParticipants_one: 'Máximo de {{count}} participante por reserva.',
     maxParticipants_other: 'Máximo de {{count}} participantes por reserva.',
-    totalLabel: 'Total',
     participantsLegend: 'Nome dos participantes',
     participantName: 'Participante {{index}}',
     continue: 'Continuar',
@@ -563,6 +562,8 @@ export const bookingsPtBR: BookingsTranslation = {
     CLAIM_ALREADY_EXISTS: 'Já existe uma reclamação para esta compra.',
     CONTACT_UNAVAILABLE:
       'O contato fica disponível só com a reserva confirmada, até o fim do serviço.',
+    ABSORB_PRICE_TOO_LOW:
+      'Um dos preços é baixo demais para você pagar a taxa de serviço. Aumente o preço ou deixe a taxa com o comprador.',
     CONTACT_IN_TEXT:
       'Tire telefone, e-mail, links, @ e chave Pix do texto. O contato com o cliente acontece depois da compra, pelo pedido.',
     INTERNAL_ERROR: 'Não foi possível concluir agora. Tente de novo em instantes.',

@@ -306,7 +306,7 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     fee: 'Taxa Use Guide ({{percent}})',
     feeNoPercent: 'Taxa Use Guide',
     adjustments: 'Multas e ajustes',
-    noteServiceFee: 'Taxa de serviço paga pelos compradores: {{amount}}. Não sai do seu valor.',
+    noteServiceFee: 'Taxas pagas pelos compradores: {{amount}}. Não saem do seu valor.',
     noteProcessing: 'Tarifas do cartão e do Pix: por conta da Use Guide.',
     notePayout: 'Cada data é repassada 2 dias depois de acabar.',
     notePayoutTo: 'Cada data é repassada 2 dias depois de acabar, na conta do CNPJ {{document}}.',
@@ -406,9 +406,9 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
       in_progress:
         'Reembolso de {{amount}} em andamento. O valor volta pelo mesmo meio de pagamento.',
       in_progress_full:
-        'Reembolso integral de {{amount}}, com a taxa de serviço, em andamento. O valor volta pelo mesmo meio de pagamento.',
+        'Reembolso integral de {{amount}}, com as taxas, em andamento. O valor volta pelo mesmo meio de pagamento.',
       done: 'Reembolso de {{amount}} concluído em {{date}}.',
-      done_full: 'Reembolso integral de {{amount}}, com a taxa de serviço, concluído em {{date}}.',
+      done_full: 'Reembolso integral de {{amount}}, com as taxas, concluído em {{date}}.',
       failed: 'O reembolso de {{amount}} não foi concluído. Fale com o suporte.',
       rejected: 'O pedido de reembolso foi recusado.',
     },

@@ -36,8 +36,8 @@ export const adminFinanceEn: AdminFinanceTranslation = {
     },
     outcomeHint: {
       release: 'The partner is paid as usual.',
-      refund_full: 'Service fee included.',
-      refund_partial: 'Up to {{max}}, without the service fee.',
+      refund_full: 'Fees included.',
+      refund_partial: 'Up to {{max}}, without the fees.',
     },
     partialLabel: 'Refund amount',
     partialInvalid: 'Enter an amount up to {{max}}.',

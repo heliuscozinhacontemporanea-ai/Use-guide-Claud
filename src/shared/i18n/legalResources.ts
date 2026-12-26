@@ -61,11 +61,11 @@ export const legalPtBR: LegalTranslation = {
     title: 'Compras, cancelamento e reembolso',
     paragraphs: [
       'Você paga ao Use Guide, que repassa o valor ao organizador depois do serviço.',
-      'Antes do pagamento aparecem o total e a taxa de serviço destacada. A taxa de serviço remunera a plataforma.',
+      'O preço do anúncio já inclui as taxas. Antes de pagar, você vê o total e cada taxa separada: a taxa de serviço, que remunera o Use Guide, e a taxa de transação, que cobre o custo da forma de pagamento e por isso muda entre Pix e cartão.',
       'Cada organizador escolhe uma das políticas de cancelamento da plataforma, listadas abaixo. A política escolhida aparece antes do pagamento e fica gravada no pedido: mudanças posteriores no anúncio não alteram o seu pedido.',
-      'Direito de arrependimento (Código de Defesa do Consumidor, art. 49): cancelando em até 7 dias da compra e até 48 horas antes do início, o reembolso é integral, inclusive a taxa de serviço, quando houver.',
-      'Fora desse prazo vale a política do pedido, e a taxa de serviço não é devolvida. Depois do início, ou se você não comparecer, não há reembolso.',
-      'Cancelamento pelo organizador: reembolso integral, inclusive a taxa de serviço. Em caso de força maior comprovada, o organizador pode oferecer uma nova data; se você não aceitar, recebe o reembolso integral.',
+      'Direito de arrependimento (Código de Defesa do Consumidor, art. 49): cancelando em até 7 dias da compra e até 48 horas antes do início, o reembolso é integral, inclusive as taxas de serviço e de transação.',
+      'Fora desse prazo vale a política do pedido, e as taxas de serviço e de transação não são devolvidas. Depois do início, ou se você não comparecer, não há reembolso.',
+      'Cancelamento pelo organizador: reembolso integral, inclusive as taxas de serviço e de transação. Em caso de força maior comprovada, o organizador pode oferecer uma nova data; se você não aceitar, recebe o reembolso integral.',
       'O reembolso volta pelo mesmo meio de pagamento usado na compra.',
       'Transferência de ingresso: permitida quando o organizador autoriza, até o prazo informado no pedido.',
       'Se você contestar a compra no banco, no cartão ou no Pix, o pedido fica suspenso até a decisão.',
@@ -81,10 +81,10 @@ export const legalPtBR: LegalTranslation = {
     title: 'Termos do parceiro',
     paragraphs: [
       'Cada CNPJ verificado recebe numa conta própria no Stripe, e cada estabelecimento vende pela conta do seu CNPJ. CPF não vende.',
-      'As tarifas do Stripe são pagas pela plataforma. Num reembolso parcial, a taxa da plataforma incide sobre o valor que você fica.',
+      'Num reembolso parcial, quando você assume a taxa de serviço, ela incide sobre o valor que você fica.',
       'Repasse: sai 48 horas depois do fim do serviço. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra; no Pix, 2 dias úteis. Vale a data que vier depois. Uma reclamação aberta nas 48 horas suspende o repasse daquela venda por até 5 dias.',
       'Política de cancelamento: você escolhe uma das opções da plataforma. Depois de publicar, só pode trocar por uma opção mais flexível. O direito de arrependimento do comprador vale sempre.',
-      'Cancelamento pelo proprietário: os compradores recebem reembolso integral, inclusive a taxa de serviço, pago pela plataforma antes do repasse. Você paga multa de 20% sobre o valor vendido (sem as taxas de serviço), no cartão ou por Pix, em até 24 horas. Sem pagamento, a multa é descontada dos repasses pendentes e futuros do CNPJ, que fica bloqueado para novas vendas até quitar.',
+      'Cancelamento pelo proprietário: os compradores recebem reembolso integral, inclusive as taxas de serviço e de transação, pago pela plataforma antes do repasse. Você paga multa de 20% sobre o valor vendido (sem as taxas), no cartão ou por Pix, em até 24 horas. Sem pagamento, a multa é descontada dos repasses pendentes e futuros do CNPJ, que fica bloqueado para novas vendas até quitar.',
       'Força maior comprovada: a primeira solução é remarcar. Quem não aceitar a nova data recebe reembolso integral, sem multa para você.',
       'Contestação no banco, no cartão ou no Pix: com prova de uso (check-in), a plataforma arca com o valor. Sem prova, ele sai do repasse da venda ou, se o repasse já foi feito, vira dívida do CNPJ.',
       'Cortesias: você pode enviar cortesias pelo @ ou por link pessoal, uma por pessoa por evento. A cortesia ocupa um lugar na data do evento, não tem preço, taxa nem repasse, e não pode ser reembolsada, transferida nem vendida. Não é permitido dar cortesia a quem comprou, cancelou ou teve reembolso de ingresso do mesmo evento.',
@@ -93,9 +93,9 @@ export const legalPtBR: LegalTranslation = {
       'Mudanças nestes termos: quando a mudança for importante, avisamos pelo aplicativo com 15 dias de antecedência. Continuar vendendo depois da data de vigência vale como aceite da versão nova; o aceite também pode ser registrado em Ganhos › Contas de recebimento.',
     ],
     feesWithValues:
-      'Taxa da plataforma: {{bookings}} nas reservas (passeios, aluguéis, translados e entradas). Nos ingressos, {{tickets}} mais a taxa de serviço de {{serviceFee}} por ingresso pago, cobrada do comprador; ou {{absorbed}} quando você absorve a taxa de serviço.',
+      'Taxa de serviço, por unidade vendida: {{unit}} para preços até {{unitUpTo}}; de {{percentFrom}} em diante, {{tickets}} em ingressos e entradas e {{bookings}} em passeios, aluguéis e translados. Ela é cobrada do comprador, ou sai do seu recebimento se você escolher assumi-la. A taxa de transação é sempre do comprador.',
     feesGeneric:
-      'Taxa da plataforma: os percentuais vigentes aparecem em Recebimentos, no painel do parceiro, antes do aceite destes termos.',
+      'Taxa de serviço: os valores vigentes aparecem em Recebimentos, no painel do parceiro, antes do aceite destes termos.',
   },
   privacy: {
     title: 'Privacidade de dados',

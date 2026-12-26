@@ -6,6 +6,7 @@ import {
   cancellationTermsOf,
 } from '../../../shared/kernel/cancellationPolicy';
 import type { PurchaseSeller } from './describePurchaseSeller';
+import { type PayableAmount, type PurchaseQuotes, purchaseQuotesOf } from './purchaseQuotes';
 
 /** O que se conta na compra: ingressos, pessoas, grupos ou veículos. */
 export type PurchaseUnit = 'ticket' | 'person' | 'group' | 'vehicle';
@@ -31,9 +32,18 @@ export interface PurchaseCheckout {
   subtotalMinor: number;
   discountMinor: number;
   serviceFeeMinor: number;
+  /** Zero até pagar: depende da forma escolhida em `quotes`. */
+  paymentFeeMinor: number;
+  /** Até pagar, sem a taxa de transação; depois, o valor pago. */
   totalMinor: number;
+  /** Quanto custa em cada forma de pagar; `null` na compra já paga ou grátis. */
+  quotes: PurchaseQuotes | null;
   cancellation: CancellationTerms;
   seller: PurchaseSeller | null;
+}
+
+function quotesToPay(unpaid: boolean, payable: PayableAmount): PurchaseQuotes | null {
+  return unpaid && payable.baseMinor > 0 ? purchaseQuotesOf(payable) : null;
 }
 
 export function ticketCheckoutOf(
@@ -54,7 +64,13 @@ export function ticketCheckoutOf(
     subtotalMinor: order.subtotalMinor,
     discountMinor: order.discountMinor,
     serviceFeeMinor: order.serviceFeeMinor,
+    paymentFeeMinor: order.paymentFeeMinor,
     totalMinor: order.totalMinor,
+    quotes: quotesToPay(!order.paidAt, {
+      baseMinor: order.totalMinor,
+      serviceStartsAt: event?.startsAt ?? order.createdAt,
+      payBy: order.expiresAt,
+    }),
     cancellation: cancellationTermsOf({
       family: 'event',
       policy: order.salesPolicySnapshot.cancellationPolicy,
@@ -95,9 +111,15 @@ export function bookingCheckoutOf(
       unitAmountMinor: line.unitAmountMinor,
     })),
     subtotalMinor: booking.subtotalMinor,
-    discountMinor: booking.discountMinor ?? 0,
-    serviceFeeMinor: 0,
+    discountMinor: booking.discountMinor,
+    serviceFeeMinor: booking.serviceFeeMinor,
+    paymentFeeMinor: booking.paymentFeeMinor,
     totalMinor: booking.totalMinor,
+    quotes: quotesToPay(booking.status === 'pending_payment', {
+      baseMinor: booking.totalMinor,
+      serviceStartsAt: startsAt,
+      payBy: booking.expiresAt ?? undefined,
+    }),
     cancellation: cancellationTermsOf({
       family: familyOf(booking),
       policy: cancellationPolicy,

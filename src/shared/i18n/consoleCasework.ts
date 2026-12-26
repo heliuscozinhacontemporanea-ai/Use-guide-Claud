@@ -408,7 +408,7 @@ export const consoleCaseworkPtBR = {
     title: 'Devolver o valor',
     amount: 'Valor a devolver',
     intro:
-      'O comprador recebe o valor inteiro, com a taxa de serviço. O parceiro não paga multa, a vaga volta à venda e a Operação técnica recebe a causa.',
+      'O comprador recebe o valor inteiro, com as taxas. O parceiro não paga multa, a vaga volta à venda e a Operação técnica recebe a causa.',
     submit: 'Devolver {{amount}}',
     done: 'Valor devolvido. A Operação técnica recebeu a causa.',
     awaiting: 'Pedido registrado. Outra pessoa precisa aprovar em até 24 h.',

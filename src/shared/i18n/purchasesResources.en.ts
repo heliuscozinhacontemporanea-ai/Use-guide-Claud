@@ -68,6 +68,7 @@ export const purchasesEn: PurchasesTranslation = {
     participants_other: '{{count}} participants',
     discount: 'Discount',
     serviceFee: 'Service fee',
+    transactionFee: 'Transaction fee',
     total: 'Total paid',
     refund: 'Refund',
     finalAmount: 'Final amount',
@@ -87,13 +88,13 @@ export const purchasesEn: PurchasesTranslation = {
     withdrawal:
       'You are within the withdrawal period and get everything back. Valid until {{date}}.',
     withdrawalWithFee:
-      'You are within the withdrawal period: you get everything back, including the service fee. Valid until {{date}}.',
+      'You are within the withdrawal period: you get everything back, including the fees. Valid until {{date}}.',
     reschedule: 'The date changed and you get everything back. Valid until {{date}}.',
     rescheduleWithFee:
-      'The date changed: you get everything back, including the service fee. Valid until {{date}}.',
+      'The date changed: you get everything back, including the fees. Valid until {{date}}.',
     policy: 'Under the {{policy}} policy, you get {{percent}}% back. Valid until {{date}}.',
     policyKeepsFee:
-      'Under the {{policy}} policy, you get {{percent}}% of the tickets back. The service fee is not refunded. Valid until {{date}}.',
+      'Under the {{policy}} policy, you get {{percent}}% of the price back. The fees are not refunded. Valid until {{date}}.',
     note: 'The amount goes back to the same payment method.',
     confirm: 'Cancel purchase',
     keep: 'Keep purchase',

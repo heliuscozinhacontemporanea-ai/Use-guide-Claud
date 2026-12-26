@@ -55,6 +55,21 @@ export class FirebaseAdminTransactionAdapter implements TransactionRepositoryPor
     });
   }
 
+  async updateTransactionAmount(transactionId: string, amountMinor: number): Promise<void> {
+    const updatedAt = new Date().toISOString();
+    const batch = adminDb.batch();
+    batch.update(adminDb.collection('paymentTransactions').doc(transactionId), {
+      amountMinor,
+      updatedAt,
+    });
+    batch.update(adminDb.collection('transactions').doc(transactionId), {
+      amount: amountMinor / 100,
+      amountMinor,
+      updatedAt,
+    });
+    await batch.commit();
+  }
+
   async getTransaction(transactionId: string): Promise<TransactionRecord | null> {
     const snapshot = await adminDb.collection('transactions').doc(transactionId).get();
     if (!snapshot.exists) {

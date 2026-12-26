@@ -17,7 +17,7 @@ export function purchaseCheckout(overrides: Partial<PurchaseCheckout> = {}): Pur
     totalMinor: 15000,
     cancellation: {
       fullUntil: '2026-12-31T14:00:00.000Z',
-      withFeeUntil: '2026-12-31T14:00:00.000Z',
+      withFeesUntil: '2026-12-31T14:00:00.000Z',
       partial: null,
     },
     seller: { name: 'Duna Eventos Ltda.', cnpj: '12345678000190' },

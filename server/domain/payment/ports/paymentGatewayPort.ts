@@ -52,6 +52,27 @@ export interface CreatePaymentIntentResult {
   status: PaymentStatus;
 }
 
+/** Situação da cobrança depois de uma tentativa; `declined`: o banco recusou e dá para tentar de novo. */
+export type ChargeAttemptStatus =
+  'succeeded' | 'processing' | 'requires_action' | 'declined' | 'canceled';
+
+export interface ChargeAttempt {
+  status: ChargeAttemptStatus;
+  /** Para o app mostrar o QR do Pix ou a etapa do banco; `null` quando não há o que fazer. */
+  clientSecret: string | null;
+  /** Motivo da recusa no Stripe (`insufficient_funds`...); a tela traduz. */
+  declineCode: string | null;
+}
+
+export interface ConfirmPaymentInput {
+  paymentIntentId: string;
+  /** Pix, ou os dados do cartão que o app entregou ao Stripe e recebeu de volta como um código. */
+  method: { type: 'pix' } | { type: 'card'; confirmationTokenId: string };
+  /** Para onde o banco devolve a pessoa quando a etapa dele abre outra página. */
+  returnUrl: string;
+  idempotencyKey: string;
+}
+
 export interface RefundPaymentInput {
   paymentIntentId: string;
   amountMinor?: number;
@@ -104,7 +125,16 @@ export interface PaymentGatewayPort {
     paymentMethodType: string | null;
     /** A última tentativa foi recusada e o pagamento espera outra. */
     declined: boolean;
+    clientSecret: string | null;
   }>;
+  /** País do cartão, antes de cobrar (`BR`, `FR`...); `null` quando o Stripe não informa. */
+  readCardCountry(confirmationTokenId: string): Promise<string | null>;
+  changePaymentAmount(input: {
+    paymentIntentId: string;
+    amountMinor: number;
+    idempotencyKey: string;
+  }): Promise<void>;
+  confirmPayment(input: ConfirmPaymentInput): Promise<ChargeAttempt>;
   getChargeSettlement(chargeId: string): Promise<ChargeSettlement>;
   /** Desiste da cobrança. Devolve `false` quando ela já foi paga ou está em análise no banco. */
   cancelPaymentIntent(paymentIntentId: string): Promise<boolean>;

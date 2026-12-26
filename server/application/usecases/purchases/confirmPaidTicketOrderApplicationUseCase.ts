@@ -1,23 +1,12 @@
 import { createNotificationUseCase } from '../../../domain/notifications';
-import {
-  retrievePaymentIntentUseCase,
-  updatePaymentTransactionStatusUseCase,
-} from '../../../domain/payment';
+import { updatePaymentTransactionStatusUseCase } from '../../../domain/payment';
 import { confirmTicketOrderPaymentUseCase, TicketingDomainError } from '../../../domain/ticketing';
+import { buyerFeesOf } from '../../../shared/kernel/platformFees';
 import { queuePurchaseConfirmedEmail } from '../emails/queuePurchaseEmail';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
 import { countPurchaseStep } from './countPurchaseStep';
-import {
-  type PaidPurchaseResult,
-  receivedAmountMinor,
-  toTicketPaymentMethod,
-} from './paymentIntentFacts';
-
-/** Sem resposta do Stripe o pedido é confirmado mesmo assim: o meio de pagamento é só informativo. */
-async function paymentMethodOf(paymentIntentId: string) {
-  const live = await retrievePaymentIntentUseCase(paymentIntentId).catch(() => null);
-  return toTicketPaymentMethod(live?.paymentMethodType);
-}
+import { type PaidPurchaseResult, receivedAmountMinor } from './paymentIntentFacts';
+import { readPurchasePaymentMethod } from './readPurchasePaymentMethod';
 
 /**
  * Pedido pago no Stripe passa a pago no app, com repasse, e-mail e avisos. Quando o pedido não aceita mais o
@@ -36,7 +25,7 @@ export async function confirmPaidTicketOrderApplicationUseCase(
       paymentId: paymentIntentId,
       paymentIntentId,
       amountMinor: receivedAmountMinor(paymentIntent),
-      paymentMethod: await paymentMethodOf(paymentIntentId),
+      paymentMethod: await readPurchasePaymentMethod(paymentIntentId),
     });
   } catch (error) {
     const code = error instanceof TicketingDomainError ? error.code : null;
@@ -51,7 +40,7 @@ export async function confirmPaidTicketOrderApplicationUseCase(
     referenceId: order.id,
     code: order.code,
     grossMinor: order.totalMinor,
-    serviceFeeMinor: order.serviceFeeMinor,
+    buyerFeesMinor: buyerFeesOf(order),
     platformFeeMinor: order.platformFeeMinor,
     serviceStartsAt: order.eventSnapshot?.startsAt || '',
     serviceEndsAt: order.eventSnapshot?.endsAt || order.eventSnapshot?.startsAt || '',

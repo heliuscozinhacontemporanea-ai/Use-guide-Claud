@@ -10,7 +10,7 @@ import {
   usePartnerContentMedia,
   usePartnerEventSessions,
 } from '../../../domain/partners';
-import { PartnerEventTicketingManager } from '../../../domain/ticketing';
+import { EventLotNets, PartnerEventTicketingManager } from '../../../domain/ticketing';
 import { isUseGuideOwner } from '../../../shared/constants/useGuideOwner';
 import { INFO_NOTE_STRONG, InfoNote } from '../../../ui/components/InfoNote';
 import { toListingRecord } from './adminListingRecord';
@@ -113,7 +113,11 @@ function AdminEventEditor({
           eventListingId={eventListingId}
           asAdmin
           place={{ timeZone: draft.timeZone, city: draft.city }}
+          serviceFeeMode={draft.salesPolicy?.serviceFeeMode}
         />
+      )}
+      renderLotNets={(eventListingId, mode) => (
+        <EventLotNets eventListingId={eventListingId} mode={mode} />
       )}
       showDeleteConfirm={event.deleteConfirm}
       onRequestDelete={(deleteConfirm) => setAdminEvent({ deleteConfirm })}

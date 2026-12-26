@@ -1,10 +1,12 @@
 import type { Response } from 'express';
 import { expireBookingApplicationUseCase } from '../../../application/usecases/bookings/expireBookingApplicationUseCase';
+import { payBookingApplicationUseCase } from '../../../application/usecases/bookings/payBookingApplicationUseCase';
 import { releaseBookingByBuyerApplicationUseCase } from '../../../application/usecases/bookings/releaseBookingByBuyerApplicationUseCase';
 import { resumeBookingPaymentApplicationUseCase } from '../../../application/usecases/bookings/resumeBookingPaymentApplicationUseCase';
 import { getBookingPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getBookingPaymentStatusApplicationUseCase';
 import type { BookingActor } from '../../../domain/bookings';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
+import { respondToPayment } from '../purchases/respondToPayment';
 import { handleBookingError, sendError } from './bookingHttpErrors';
 import { DocumentIdSchema } from './schemas/bookingSchemas';
 
@@ -37,6 +39,14 @@ export class BookingPaymentController {
   static resume(req: AuthenticatedRequest, res: Response): Promise<Response> {
     return respond(req, res, 'resumePayment', async (actor, bookingId) =>
       res.status(200).json(await resumeBookingPaymentApplicationUseCase(actor, bookingId))
+    );
+  }
+
+  static pay(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    return respond(req, res, 'pay', (actor, bookingId) =>
+      respondToPayment(res, req.body, (input, appUrl) =>
+        payBookingApplicationUseCase(actor, bookingId, input, appUrl)
+      )
     );
   }
 

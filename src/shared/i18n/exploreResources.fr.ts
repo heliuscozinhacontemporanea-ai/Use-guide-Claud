@@ -104,7 +104,7 @@ export const exploreFr: ExploreTranslation = {
     fromPriceGroup: 'à partir de <b>{{price}}</b> par groupe',
     fromPriceVehicle: 'à partir de <b>{{price}}</b> par véhicule',
     fromPriceHour: 'à partir de <b>{{price}}</b> par heure',
-    feeIncluded: 'frais de service inclus',
+    priceWithFees: { pix: 'avec Pix, frais inclus', card: 'par carte, frais inclus' },
     freeEntry: 'Entrée gratuite',
     freeCancelHours: 'Annulation gratuite jusqu’à {{count}} h avant',
     freeCancelDays_one: 'Annulation gratuite jusqu’à {{count}} jour avant',

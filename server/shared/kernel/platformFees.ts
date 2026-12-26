@@ -1,21 +1,40 @@
-/** Quem paga a taxa de serviço do ingresso (D14): o comprador, ou o organizador, que absorve. */
-export type ServiceFeeMode = 'pass_to_buyer' | 'absorb';
+/** Quem paga a taxa de serviço (D57): o comprador, ou o parceiro, que a absorve. */
+export const SERVICE_FEE_MODES = ['pass_to_buyer', 'absorb'] as const;
+export type ServiceFeeMode = (typeof SERVICE_FEE_MODES)[number];
 
-export interface PlatformFeeConfig {
-  bookingsBps: number;
-  ticketsBps: number;
-  ticketsAbsorbedBps: number;
-  ticketServiceFeeMinor: number;
+/** Ingresso e entrada de atração têm um percentual; passeio, aluguel e translado, outro (AGENTS.md §8.1). */
+export type FeeFamily = 'tickets' | 'services';
+
+/** Custo de cada forma de pagar; Apple Pay e Google Pay custam como o cartão. */
+export const PAYMENT_VARIANTS = ['pix', 'card', 'foreign_card'] as const;
+export type PaymentVariant = (typeof PAYMENT_VARIANTS)[number];
+
+export interface TransactionFeeRates {
+  pixBps: number;
+  cardBps: number;
+  /** Parte fixa do cartão, uma vez por compra. */
+  cardFixedMinor: number;
+  /** Somado ao cartão emitido fora do Brasil. */
+  foreignCardBps: number;
 }
 
-const BPS_VARS = {
-  bookingsBps: 'BOOKINGS_PLATFORM_FEE_BPS',
-  ticketsBps: 'TICKETS_PLATFORM_FEE_BPS',
-  ticketsAbsorbedBps: 'TICKETS_ABSORBED_FEE_BPS',
-} as const;
-const SERVICE_FEE_VAR = 'TICKET_SERVICE_FEE_MINOR';
+/** Tabela de taxas (D57): classe pública, a mesma que o app mostra antes da compra. */
+export interface PlatformFeeConfig {
+  /** Taxa de serviço por unidade abaixo de `percentFromMinor`. */
+  unitFeeMinor: number;
+  /** Preço da unidade a partir do qual vale o percentual. */
+  percentFromMinor: number;
+  ticketsBps: number;
+  servicesBps: number;
+  /** Menor preço em que o parceiro pode absorver a taxa de serviço. */
+  absorbMinPriceMinor: number;
+  transaction: TransactionFeeRates;
+}
+
 const MAX_BPS = 10_000;
-const MAX_SERVICE_FEE_MINOR = 100_000;
+/** Teto de sanidade: pega erro de digitação, como centavos no lugar de reais. */
+const MAX_TRANSACTION_BPS = 2_000;
+const MAX_MINOR = 100_000;
 
 /** Falta ou erro na configuração de taxas: a venda para com 503 em vez de cobrar uma taxa inventada. */
 export class PlatformFeeConfigError extends Error {
@@ -35,47 +54,119 @@ function readInteger(env: Record<string, string | undefined>, name: string, max:
   return value;
 }
 
-/**
- * Taxas da plataforma por tipo de produto (D14, AGENTS.md §8.1), em pontos-base e centavos.
- * Sem valor padrão no código: a configuração vem só das variáveis de ambiente (§2.2.1).
- */
+/** Sem valor padrão no código: a configuração vem só das variáveis de ambiente (§2.2.1). */
 export function resolvePlatformFeeConfig(
   env: Record<string, string | undefined> = process.env
 ): PlatformFeeConfig {
   return {
-    bookingsBps: readInteger(env, BPS_VARS.bookingsBps, MAX_BPS),
-    ticketsBps: readInteger(env, BPS_VARS.ticketsBps, MAX_BPS),
-    ticketsAbsorbedBps: readInteger(env, BPS_VARS.ticketsAbsorbedBps, MAX_BPS),
-    ticketServiceFeeMinor: readInteger(env, SERVICE_FEE_VAR, MAX_SERVICE_FEE_MINOR),
+    unitFeeMinor: readInteger(env, 'PLATFORM_FEE_UNIT_MINOR', MAX_MINOR),
+    percentFromMinor: readInteger(env, 'PLATFORM_FEE_PERCENT_FROM_MINOR', MAX_MINOR),
+    ticketsBps: readInteger(env, 'TICKETS_PLATFORM_FEE_BPS', MAX_BPS),
+    servicesBps: readInteger(env, 'BOOKINGS_PLATFORM_FEE_BPS', MAX_BPS),
+    absorbMinPriceMinor: readInteger(env, 'PLATFORM_FEE_ABSORB_MIN_PRICE_MINOR', MAX_MINOR),
+    transaction: {
+      pixBps: readInteger(env, 'STRIPE_PIX_FEE_BPS', MAX_TRANSACTION_BPS),
+      cardBps: readInteger(env, 'STRIPE_CARD_FEE_BPS', MAX_TRANSACTION_BPS),
+      cardFixedMinor: readInteger(env, 'STRIPE_CARD_FEE_FIXED_MINOR', MAX_MINOR),
+      foreignCardBps: readInteger(env, 'STRIPE_FOREIGN_CARD_FEE_BPS', MAX_TRANSACTION_BPS),
+    },
   };
 }
 
-// Arredonda para baixo: a diferença de centavo fica com o proprietário, nunca com a plataforma.
-function applyBps(amountMinor: number, bps: number): number {
-  return Math.floor((amountMinor * bps) / MAX_BPS);
+/** Para o que não é venda (cartão de vitrine): sem as taxas configuradas, segue sem elas. */
+export function platformFeeConfigOrNull(): PlatformFeeConfig | null {
+  try {
+    return resolvePlatformFeeConfig();
+  } catch (error) {
+    if (error instanceof PlatformFeeConfigError) return null;
+    throw error;
+  }
 }
 
-/** Passeio, aluguel, translado e entrada: taxa sobre o subtotal, descontada do proprietário. */
-export function bookingPlatformFeeMinor(subtotalMinor: number, config: PlatformFeeConfig): number {
-  return applyBps(subtotalMinor, config.bookingsBps);
+/** Taxa de serviço de uma unidade, pelo preço dela depois do cupom. Grátis não tem taxa. */
+export function unitServiceFeeMinor(
+  unitNetMinor: number,
+  family: FeeFamily,
+  config: PlatformFeeConfig
+): number {
+  if (unitNetMinor <= 0) return 0;
+  if (unitNetMinor < config.percentFromMinor) return config.unitFeeMinor;
+  const bps = family === 'tickets' ? config.ticketsBps : config.servicesBps;
+  // Arredonda para baixo: a diferença de centavo nunca fica com a plataforma.
+  return Math.floor((unitNetMinor * bps) / MAX_BPS);
+}
+
+export interface SaleFees {
+  /** Parte que o comprador paga além do preço. */
+  serviceFeeMinor: number;
+  /** Parte que sai do valor do parceiro. */
+  platformFeeMinor: number;
+}
+
+/** Taxas de um grupo de unidades (o preço de cada uma depois do cupom), conforme quem paga. */
+export function saleFeesOf(
+  unitNetsMinor: readonly number[],
+  sale: { family: FeeFamily; mode: ServiceFeeMode },
+  config: PlatformFeeConfig
+): SaleFees {
+  const fees = unitNetsMinor.map((net) => {
+    const fee = unitServiceFeeMinor(net, sale.family, config);
+    // Um cupom pode deixar a unidade abaixo da taxa fixa: o parceiro nunca fica devendo pela venda.
+    return sale.mode === 'absorb' ? Math.min(fee, net) : fee;
+  });
+  const total = fees.reduce((sum, fee) => sum + fee, 0);
+  return sale.mode === 'absorb'
+    ? { serviceFeeMinor: 0, platformFeeMinor: total }
+    : { serviceFeeMinor: total, platformFeeMinor: 0 };
+}
+
+/** O que o comprador pagou além do preço: a taxa de serviço, quando é dele, e a de transação. */
+export function buyerFeesOf(purchase: {
+  serviceFeeMinor: number;
+  paymentFeeMinor: number;
+}): number {
+  return purchase.serviceFeeMinor + purchase.paymentFeeMinor;
+}
+
+/** Preço pago baixo demais para o parceiro absorver a taxa (D57). */
+export function isBelowAbsorbMinimum(
+  priceMinor: number,
+  mode: ServiceFeeMode,
+  config: PlatformFeeConfig
+): boolean {
+  return mode === 'absorb' && priceMinor > 0 && priceMinor < config.absorbMinPriceMinor;
 }
 
 /**
- * Ingressos: taxa da plataforma sobre o valor líquido e, se o organizador repassa, taxa de serviço por
- * ingresso pago, paga pelo comprador. Ingresso gratuito não tem taxa de serviço.
+ * Taxa de transação: exatamente o que o Stripe cobra pela forma de pagar. O Stripe cobra sobre o total,
+ * inclusive sobre esta taxa, por isso a divisão: total = (base + fixo) ÷ (1 − percentual), para cima.
  */
-export function ticketOrderFees(
-  params: { netSubtotalMinor: number; paidTicketCount: number; mode: ServiceFeeMode },
-  config: PlatformFeeConfig
-): { platformFeeMinor: number; serviceFeeMinor: number } {
-  if (params.mode === 'absorb') {
-    return {
-      platformFeeMinor: applyBps(params.netSubtotalMinor, config.ticketsAbsorbedBps),
-      serviceFeeMinor: 0,
-    };
-  }
-  return {
-    platformFeeMinor: applyBps(params.netSubtotalMinor, config.ticketsBps),
-    serviceFeeMinor: config.ticketServiceFeeMinor * params.paidTicketCount,
+export function transactionFeeMinor(
+  baseMinor: number,
+  variant: PaymentVariant,
+  rates: TransactionFeeRates
+): number {
+  if (baseMinor <= 0) return 0;
+  const bps =
+    variant === 'pix'
+      ? rates.pixBps
+      : rates.cardBps + (variant === 'foreign_card' ? rates.foreignCardBps : 0);
+  const fixedMinor = variant === 'pix' ? 0 : rates.cardFixedMinor;
+  return Math.ceil((baseMinor * bps + fixedMinor * MAX_BPS) / (MAX_BPS - bps));
+}
+
+export interface PaymentQuote {
+  transactionFeeMinor: number;
+  totalMinor: number;
+}
+
+export type PaymentQuotes = Record<PaymentVariant, PaymentQuote>;
+
+/** Quanto a compra custa em cada forma de pagar. `baseMinor`: preço, já com cupom e taxa de serviço. */
+export function paymentQuotesOf(baseMinor: number, rates: TransactionFeeRates): PaymentQuotes {
+  const quote = (variant: PaymentVariant): PaymentQuote => {
+    const fee = transactionFeeMinor(baseMinor, variant, rates);
+    return { transactionFeeMinor: fee, totalMinor: baseMinor + fee };
   };
+  return { pix: quote('pix'), card: quote('card'), foreign_card: quote('foreign_card') };
 }

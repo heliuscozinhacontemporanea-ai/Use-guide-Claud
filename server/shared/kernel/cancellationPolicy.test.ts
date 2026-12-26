@@ -24,22 +24,22 @@ function refund(
     startsAt: STARTS,
     now: hoursBefore(hours),
     paidMinor: 10000,
-    serviceFeeMinor: 300,
+    feesMinor: 300,
   });
 }
 
 describe('políticas de cancelamento (D14)', () => {
-  it('arrependimento: 7 dias da compra e 48 h antes do início devolve tudo, com a taxa de serviço', () => {
+  it('arrependimento: 7 dias da compra e 48 h antes do início devolve tudo, com as taxas', () => {
     const purchased = hoursBefore(100).toISOString();
     // Vale até 48 h antes do início, que chega antes dos 7 dias da compra.
     expect(refund('event', 'none', 72, purchased)).toEqual({
       reason: 'withdrawal',
       percent: 100,
       refundMinor: 10000,
-      serviceFeeRefundMinor: 300,
+      feesRefundMinor: 300,
       until: hoursBefore(48).toISOString(),
     });
-    // Menos de 48 h antes do início: vale a política, e a taxa de serviço não volta.
+    // Menos de 48 h antes do início: vale a política, e as taxas não voltam.
     expect(refund('event', 'none', 40, purchased)).toMatchObject({
       reason: 'none',
       refundMinor: 0,
@@ -47,7 +47,7 @@ describe('políticas de cancelamento (D14)', () => {
     expect(refund('event', 'flexible', 40, purchased)).toMatchObject({
       reason: 'policy',
       refundMinor: 10000,
-      serviceFeeRefundMinor: 0,
+      feesRefundMinor: 0,
     });
   });
 
@@ -58,7 +58,7 @@ describe('políticas de cancelamento (D14)', () => {
       purchasedAt: OLD_PURCHASE,
       startsAt: STARTS,
       paidMinor: 10000,
-      serviceFeeMinor: 300,
+      feesMinor: 300,
     };
     const now = hoursBefore(24);
     const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
@@ -67,7 +67,7 @@ describe('políticas de cancelamento (D14)', () => {
       reason: 'reschedule',
       percent: 100,
       refundMinor: 10000,
-      serviceFeeRefundMinor: 300,
+      feesRefundMinor: 300,
       until: now.toISOString(),
     });
     expect(calculateBuyerRefund({ ...base, now, rescheduledAt: daysAgo(7.1) })).toMatchObject({
@@ -107,8 +107,26 @@ describe('políticas de cancelamento (D14)', () => {
     expect(refund('booking', 'strict', 6 * 24).refundMinor).toBe(0);
   });
 
-  it('translado retém no máximo 5% com aviso de 24 h (CC art. 740)', () => {
-    expect(refund('transfer', 'transfer_standard', 30).refundMinor).toBe(9500);
+  it('no translado, o centavo que sobra fica com o comprador', () => {
+    const result = calculateBuyerRefund({
+      family: 'transfer',
+      policy: 'transfer_standard',
+      purchasedAt: OLD_PURCHASE,
+      startsAt: STARTS,
+      now: hoursBefore(30),
+      paidMinor: 12_001,
+      feesMinor: 1_967,
+    });
+    expect(result.refundMinor + result.feesRefundMinor).toBeGreaterThanOrEqual(13_968 * 0.95);
+  });
+
+  it('translado retém no máximo 5% de tudo que foi pago, com aviso de 24 h (CC art. 740)', () => {
+    expect(refund('transfer', 'transfer_standard', 30)).toMatchObject({
+      refundMinor: 9500,
+      feesRefundMinor: 285,
+    });
+    expect(refund('transfer', 'transfer_flexible', 30).feesRefundMinor).toBe(300);
+    expect(refund('transfer', 'transfer_standard', 10).feesRefundMinor).toBe(0);
     expect(refund('transfer', 'transfer_flexible', 30).refundMinor).toBe(10000);
     expect(refund('transfer', 'transfer_standard', 10).refundMinor).toBe(0);
   });
@@ -147,13 +165,13 @@ describe('prazos de cancelamento mostrados antes de pagar (D56)', () => {
     // Arrependimento até 48 h antes; a política flexível vai até 24 h antes.
     expect(terms('event', 'flexible', recent)).toEqual({
       fullUntil: hoursBefore(24).toISOString(),
-      withFeeUntil: hoursBefore(48).toISOString(),
+      withFeesUntil: hoursBefore(48).toISOString(),
       partial: null,
     });
     // Sem reembolso pela política: vale só o arrependimento.
     expect(terms('event', 'none', recent)).toEqual({
       fullUntil: hoursBefore(48).toISOString(),
-      withFeeUntil: hoursBefore(48).toISOString(),
+      withFeesUntil: hoursBefore(48).toISOString(),
       partial: null,
     });
   });
@@ -171,12 +189,12 @@ describe('prazos de cancelamento mostrados antes de pagar (D56)', () => {
     const late = hoursBefore(10).toISOString();
     expect(terms('event', 'none', late)).toEqual({
       fullUntil: null,
-      withFeeUntil: null,
+      withFeesUntil: null,
       partial: null,
     });
     expect(terms('event', 'flexible', late)).toEqual({
       fullUntil: null,
-      withFeeUntil: null,
+      withFeesUntil: null,
       partial: null,
     });
   });
@@ -199,15 +217,15 @@ describe('prazos de cancelamento mostrados antes de pagar (D56)', () => {
           startsAt: STARTS,
           now: new Date(Date.parse(iso) + deltaMs),
           paidMinor: 10000,
-          serviceFeeMinor: 300,
+          feesMinor: 300,
         });
       if (shown.fullUntil) {
         expect(at(shown.fullUntil, -60_000).percent).toBe(100);
         expect(at(shown.fullUntil, 60_000).percent).toBeLessThan(100);
       }
-      if (shown.withFeeUntil) {
-        expect(at(shown.withFeeUntil, -60_000).serviceFeeRefundMinor).toBe(300);
-        expect(at(shown.withFeeUntil, 60_000).serviceFeeRefundMinor).toBe(0);
+      if (shown.withFeesUntil) {
+        expect(at(shown.withFeesUntil, -60_000).feesRefundMinor).toBeGreaterThan(0);
+        expect(at(shown.withFeesUntil, 60_000).feesRefundMinor).toBe(0);
       }
       if (shown.partial) {
         expect(at(shown.partial.until, -60_000).percent).toBe(shown.partial.percent);

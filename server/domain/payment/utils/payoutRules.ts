@@ -53,11 +53,11 @@ export function paymentMethodsForService(
  */
 export function partnerAmountAfterRefunds(params: {
   grossMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   platformFeeMinor: number;
   refundedServiceMinor: number;
 }): { platformFeeMinor: number; partnerAmountMinor: number } {
-  const serviceValueMinor = Math.max(0, params.grossMinor - params.serviceFeeMinor);
+  const serviceValueMinor = Math.max(0, params.grossMinor - params.buyerFeesMinor);
   const keptMinor = Math.max(0, serviceValueMinor - params.refundedServiceMinor);
   if (serviceValueMinor === 0 || keptMinor === 0) {
     return { platformFeeMinor: 0, partnerAmountMinor: 0 };

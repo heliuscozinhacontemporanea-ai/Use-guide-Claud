@@ -12,7 +12,6 @@ export {
 } from './components/buyer/BookingPurchaseDetails';
 export { BookingPaymentOutcome } from './components/buyer/BookingPaymentOutcome';
 export { MyBookingsView } from './components/buyer/MyBookingsView';
-export type { PaymentElementSlotProps, RenderPaymentElement } from './components/buyer/types';
 export { EntryOfflineKeys } from './components/partner/EntryOfflineKeys';
 export { EstablishmentCodeSheet } from './components/partner/EstablishmentCodeSheet';
 export { ListingOffersLink } from './components/partner/ListingOffersLink';

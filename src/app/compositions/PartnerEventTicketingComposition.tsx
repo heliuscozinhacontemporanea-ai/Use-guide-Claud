@@ -8,6 +8,7 @@ import {
 } from '../../domain/payment';
 import { PartnerEventTicketingManager } from '../../domain/ticketing';
 import type { PlaceTime } from '../../shared/utils/placeTime';
+import type { ServiceFeeMode } from '../../shared/utils/platformFees';
 
 /**
  * Painel de ingressos do parceiro com a conta financeira certa: o evento vende pela conta do CNPJ do
@@ -24,6 +25,7 @@ export function PartnerEventTicketingComposition({
   const { t } = useTranslation();
   const [ready, setReady] = useState<boolean | null>(null);
   const [place, setPlace] = useState<PlaceTime | undefined>(undefined);
+  const [feeMode, setFeeMode] = useState<ServiceFeeMode | undefined>(undefined);
 
   const loadStatus = useCallback(() => {
     let active = true;
@@ -39,6 +41,7 @@ export function PartnerEventTicketingComposition({
         if (active) {
           setReady(isReady);
           setPlace(listing ? { timeZone: listing.timeZone, city: listing.city } : undefined);
+          setFeeMode(listing?.salesPolicy.serviceFeeMode);
         }
       })
       .catch(() => {
@@ -63,6 +66,7 @@ export function PartnerEventTicketingComposition({
       financePanel={lotsOnly ? undefined : <PartnerStripeConnectPortal />}
       lotsOnly={lotsOnly}
       place={place}
+      serviceFeeMode={feeMode}
     />
   );
 }

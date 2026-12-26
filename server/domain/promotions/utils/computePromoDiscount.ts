@@ -6,25 +6,35 @@ export interface PromoLine {
   quantity: number;
 }
 
+/** Divide o valor entre as unidades; os centavos que sobram ficam nas primeiras. */
+function splitEvenly(totalMinor: number, quantity: number): number[] {
+  const share = Math.floor(totalMinor / quantity);
+  const rest = totalMinor - share * quantity;
+  return Array.from({ length: quantity }, (_, index) => share + (index < rest ? 1 : 0));
+}
+
 /**
- * Desconto de cada linha do pedido, em centavos. Porcentagem: por ingresso, só nos `maxTicketsPerOrder`
- * primeiros que valem. Valor fixo: uma vez por pedido, dividido entre as linhas que valem. Nunca passa de
- * 90% do valor das linhas com desconto (ingresso grátis só por cortesia).
+ * Desconto de cada unidade, por linha do pedido, em centavos: a taxa de serviço é calculada unidade por
+ * unidade (D57). Porcentagem: por ingresso, só nos `maxTicketsPerOrder` primeiros que valem. Valor fixo:
+ * uma vez por pedido, dividido entre as linhas que valem. Nunca passa de 90% do valor das linhas com
+ * desconto (ingresso grátis só por cortesia).
  */
 export function computePromoDiscount(
   promo: Pick<PromoCode, 'type' | 'percentage' | 'valueMinor' | 'maxTicketsPerOrder'>,
   optionIds: string[] | null,
   lines: PromoLine[]
-): number[] {
+): number[][] {
+  const none = (line: PromoLine) => splitEvenly(0, line.quantity);
   const eligible = lines.map((line) => !optionIds || optionIds.includes(line.optionId));
   if (promo.type === 'percentage') {
     const percent = Math.min(promo.percentage ?? 0, PROMO_MAX_PERCENT);
     let remaining = promo.maxTicketsPerOrder ?? Number.POSITIVE_INFINITY;
     return lines.map((line, index) => {
-      if (!eligible[index] || remaining <= 0) return 0;
-      const tickets = Math.min(line.quantity, remaining);
-      remaining -= tickets;
-      return tickets * Math.floor((line.unitPriceMinor * percent) / 100);
+      if (!eligible[index] || remaining <= 0) return none(line);
+      const discounted = Math.min(line.quantity, remaining);
+      remaining -= discounted;
+      const perUnit = Math.floor((line.unitPriceMinor * percent) / 100);
+      return none(line).map((_, unit) => (unit < discounted ? perUnit : 0));
     });
   }
 
@@ -36,14 +46,17 @@ export function computePromoDiscount(
     promo.valueMinor ?? 0,
     Math.floor((eligibleSubtotal * PROMO_MAX_PERCENT) / 100)
   );
-  if (total <= 0) return lines.map(() => 0);
+  if (total <= 0) return lines.map(none);
   const lastEligible = subtotals.findLastIndex((value) => value > 0);
   let allocated = 0;
-  return subtotals.map((subtotal, index) => {
-    if (subtotal === 0) return 0;
-    if (index === lastEligible) return total - allocated;
-    const share = Math.floor((total * subtotal) / eligibleSubtotal);
+  return lines.map((line, index) => {
+    const subtotal = subtotals[index] ?? 0;
+    if (subtotal === 0) return none(line);
+    const share =
+      index === lastEligible
+        ? total - allocated
+        : Math.floor((total * subtotal) / eligibleSubtotal);
     allocated += share;
-    return share;
+    return splitEvenly(share, line.quantity);
   });
 }

@@ -74,7 +74,7 @@ function show(isAuthenticated = true) {
       onViewMyBookings={vi.fn()}
       onViewPurchases={vi.fn()}
       onChosen={onChosen}
-      renderPaymentElement={() => <p>Formulário</p>}
+      renderPayment={() => <p>Formulário</p>}
     />
   );
   const view = render(panel(isAuthenticated));

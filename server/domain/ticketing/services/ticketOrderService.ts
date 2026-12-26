@@ -1,5 +1,6 @@
 import { isCurrentBuyerTermsVersion } from '../../../shared/kernel/legalTerms';
 import type { Locale } from '../../../shared/kernel/locale';
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import {
   createEventAuditLogUseCase,
@@ -13,7 +14,6 @@ import {
   type Ticket,
   type TicketOrder,
   type TicketOrderItem,
-  type TicketPaymentMethod,
   type WalletTicket,
 } from '../types/ticketingTypes';
 import { generateOpaqueTicketQrToken } from '../utils/qrToken';
@@ -30,6 +30,7 @@ export interface TicketOrderQuote {
   subtotalMinor: number;
   discountMinor: number;
   serviceFeeMinor: number;
+  /** Sem a taxa de transação, que depende da forma de pagar. */
   totalMinor: number;
   /** Cupom que deu desconto nesta escolha; `percentage` nulo é valor fixo. */
   promo: { code: string; percentage: number | null } | null;
@@ -110,7 +111,6 @@ export class TicketOrderService {
       subtotalMinor,
       discountMinor,
       platformFeeMinor,
-      paymentFeeMinor,
       serviceFeeMinor,
       totalMinor,
       preparedItems,
@@ -142,7 +142,6 @@ export class TicketOrderService {
         subtotalMinor,
         discountMinor,
         platformFeeMinor,
-        paymentFeeMinor,
         serviceFeeMinor,
         totalMinor,
         ...promoUse,
@@ -228,7 +227,7 @@ export class TicketOrderService {
     paymentId?: string;
     paymentIntentId?: string;
     amountMinor?: number;
-    paymentMethod?: TicketPaymentMethod;
+    paymentMethod?: PurchasePaymentMethod;
   }): Promise<{
     order: TicketOrder;
     tickets: Ticket[];
@@ -251,8 +250,7 @@ export class TicketOrderService {
         holderName: item.holders[index]?.name || order.buyerSnapshot.name,
         qrTokenHash: generateOpaqueTicketQrToken().qrTokenHash,
         ticketTypeSnapshot: {
-          name: item.ticketTypeSnapshot.name,
-          kind: item.ticketTypeSnapshot.kind,
+          ...item.ticketTypeSnapshot,
           unitPriceMinor: item.unitPriceMinor,
           effectivePaidMinor: Math.floor(item.totalMinor / item.quantity),
         },
@@ -263,6 +261,7 @@ export class TicketOrderService {
       orderId: order.id,
       paymentId: params.paymentId,
       paymentIntentId: params.paymentIntentId,
+      amountMinor: params.amountMinor,
       paymentMethod: params.paymentMethod,
       occurrenceCapacity:
         occurrence?.status === 'scheduled' && new Date(occurrence.endsAt).getTime() > Date.now()

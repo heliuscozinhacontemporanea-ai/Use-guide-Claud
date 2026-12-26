@@ -1,4 +1,5 @@
 import { calculateBuyerRefund } from '../../../shared/kernel/cancellationPolicy';
+import { buyerFeesOf } from '../../../shared/kernel/platformFees';
 import {
   createEventAuditLogUseCase,
   getEventListingByIdUseCase,
@@ -9,15 +10,15 @@ import type { TicketingPort } from '../ports/ticketingPort';
 import type { Refund, RefundStatusOptions, TicketOrder } from '../types/ticketingTypes';
 import { getAuditActorType, isActorAdmin, type TicketingActorContext } from './ticketingAccess';
 
-/**
- * Cancelamento pelo próprio comprador (D14): arrependimento de 7 dias até 48 h antes do início, ou a política
- * gravada no pedido. A taxa de serviço só volta no arrependimento.
- */
 interface RefundAmount {
   amountMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
 }
 
+/**
+ * Cancelamento pelo próprio comprador (D14): arrependimento de 7 dias até 48 h antes do início, ou a política
+ * gravada no pedido. As taxas de serviço e de transação só voltam no arrependimento.
+ */
 function buyerSelfServiceRefund(order: TicketOrder, startsAt: string | undefined): RefundAmount {
   if (!startsAt) {
     throw new TicketingDomainError(
@@ -31,18 +32,18 @@ function buyerSelfServiceRefund(order: TicketOrder, startsAt: string | undefined
     purchasedAt: order.paidAt ?? order.createdAt,
     startsAt,
     now: new Date(),
-    paidMinor: order.totalMinor - order.serviceFeeMinor,
-    serviceFeeMinor: order.serviceFeeMinor,
+    paidMinor: order.subtotalMinor - order.discountMinor,
+    feesMinor: buyerFeesOf(order),
     rescheduledAt: order.rescheduledAt,
   });
-  const amountMinor = refund.refundMinor + refund.serviceFeeRefundMinor;
+  const amountMinor = refund.refundMinor + refund.feesRefundMinor;
   if (amountMinor <= 0) {
     throw new TicketingDomainError(
       'REFUND_NOT_IN_POLICY',
       'Pela política deste evento, o cancelamento agora não tem reembolso.'
     );
   }
-  return { amountMinor, serviceFeeMinor: refund.serviceFeeRefundMinor };
+  return { amountMinor, buyerFeesMinor: refund.feesRefundMinor };
 }
 
 /** Reembolso pedido pelo comprador e conclusão pelo webhook. */
@@ -95,12 +96,12 @@ export class TicketRefundService {
       occurrence?.status === 'postponed' ||
       params.isEventCanceledByOrganizer === true;
 
-    const { amountMinor, serviceFeeMinor } = params.ticketId
+    const { amountMinor, buyerFeesMinor } = params.ticketId
       ? await this.ticketRefund(order, params.ticketId)
       : !isAdmin && !isPartnerOwner && !occurrenceCanceledOrPostponed
         ? buyerSelfServiceRefund(order, occurrence?.startsAt)
-        : // Cancelamento pelo organizador (ou pelo admin): reembolso integral, com a taxa de serviço (D14).
-          { amountMinor: order.totalMinor, serviceFeeMinor: order.serviceFeeMinor };
+        : // Cancelamento pelo organizador (ou pelo admin): reembolso integral, com as duas taxas (D14).
+          { amountMinor: order.totalMinor, buyerFeesMinor: buyerFeesOf(order) };
 
     const requestedBy: Refund['requestedBy'] = isAdmin
       ? 'admin'
@@ -112,7 +113,7 @@ export class TicketRefundService {
       orderId: order.id,
       ticketId: params.ticketId,
       amountMinor,
-      serviceFeeMinor,
+      buyerFeesMinor,
       requestedBy,
       reason: params.reason.trim(),
       idempotencyKey: params.idempotencyKey,
@@ -142,7 +143,7 @@ export class TicketRefundService {
     return [...refunds].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
-  /** Ingresso avulso (só organizador ou admin): o que foi pago por ele, com a parte da taxa de serviço. */
+  /** Ingresso avulso (só organizador ou admin): o que foi pago por ele, com a parte das taxas. */
   private async ticketRefund(order: TicketOrder, ticketId: string): Promise<RefundAmount> {
     const ticket = await this.port.getTicketById(ticketId);
     if (!ticket || ticket.orderId !== order.id) {
@@ -159,7 +160,14 @@ export class TicketRefundService {
     const paidMinor =
       ticket.ticketTypeSnapshot?.effectivePaidMinor ?? Math.floor(item.totalMinor / item.quantity);
     const serviceFeeMinor = Math.floor(item.allocatedServiceFeeMinor / item.quantity);
-    return { amountMinor: paidMinor + serviceFeeMinor, serviceFeeMinor };
+    // A taxa de transação é do pedido inteiro: volta a parte deste ingresso.
+    const baseMinor = order.totalMinor - order.paymentFeeMinor;
+    const paymentFeeMinor =
+      baseMinor > 0
+        ? Math.floor((order.paymentFeeMinor * (paidMinor + serviceFeeMinor)) / baseMinor)
+        : 0;
+    const buyerFeesMinor = serviceFeeMinor + paymentFeeMinor;
+    return { amountMinor: paidMinor + buyerFeesMinor, buyerFeesMinor };
   }
 
   async finalizeRefundStatus(

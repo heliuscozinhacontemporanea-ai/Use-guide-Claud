@@ -15,7 +15,7 @@ import {
 } from '../../ui/components/purchases/PurchaseOutcomeCard';
 import { finishPurchase } from '../../ui/hooks/useLoginToPay';
 import { type MenuView, menuParamFor } from '../menu/menuViews';
-import { renderBookingPayment } from './renderBookingPayment';
+import { renderPurchasePayment } from './renderPurchasePayment';
 
 /** Retorno do Stripe (`return_url`) quando o método de pagamento exige redirecionamento. */
 export function CheckoutResultComposition() {
@@ -76,7 +76,7 @@ export function CheckoutResultComposition() {
           bookingId={bookingId}
           heading="h1"
           actions={actionsFor('item')}
-          renderPaymentElement={renderBookingPayment}
+          renderPayment={renderPurchasePayment}
         />
       </SignedInResult>
     );
@@ -102,6 +102,7 @@ export function CheckoutResultComposition() {
         returnedPaymentIntentId={paymentIntentId}
         heading="h1"
         actions={actionsFor('event')}
+        renderPayment={renderPurchasePayment}
       />
     </SignedInResult>
   );

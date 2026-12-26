@@ -36,8 +36,8 @@ export const adminFinanceFr: AdminFinanceTranslation = {
     },
     outcomeHint: {
       release: 'Le partenaire est payé normalement.',
-      refund_full: 'Frais de service compris.',
-      refund_partial: 'Jusqu’à {{max}}, sans les frais de service.',
+      refund_full: 'Frais compris.',
+      refund_partial: 'Jusqu’à {{max}}, sans les frais.',
     },
     partialLabel: 'Montant du remboursement',
     partialInvalid: 'Indiquez un montant jusqu’à {{max}}.',

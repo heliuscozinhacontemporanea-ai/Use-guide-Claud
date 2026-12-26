@@ -13,7 +13,7 @@ import {
 import { RESCHEDULE_REFUND_DAYS } from '../../../shared/kernel/cancellationPolicy';
 import type { Locale } from '../../../shared/kernel/locale';
 import { describePurchaseSeller } from '../purchases/describePurchaseSeller';
-import { toTicketPaymentMethod } from '../purchases/paymentIntentFacts';
+import { toPurchasePaymentMethod } from '../purchases/paymentIntentFacts';
 import { bookingCheckoutOf, ticketCheckoutOf } from '../purchases/purchaseCheckout';
 
 const SYSTEM_ACTOR = { uid: 'system:emails', admin: true };
@@ -37,7 +37,7 @@ async function sellerOf(entry: PurchaseEmailEntry, fallbackName: string) {
 async function paymentMethodOf(paymentIntentId: string | undefined) {
   if (!paymentIntentId) return null;
   const live = await retrievePaymentIntentUseCase(paymentIntentId).catch(() => null);
-  return toTicketPaymentMethod(live?.paymentMethodType) ?? null;
+  return toPurchasePaymentMethod(live?.paymentMethodType) ?? null;
 }
 
 const promoTextOf = (promoCodeId: string | undefined) =>
@@ -106,10 +106,10 @@ const textIn = (text: LocalizedText | null, locale: Locale) =>
 async function loadBooking(entry: PurchaseEmailEntry): Promise<PurchaseForEmail | null> {
   const booking = await getBookingUseCase(entry.purchase.id);
   if (!booking) return null;
-  const [seller, promoCode, paymentMethod] = await Promise.all([
+  const [seller, promoCode, paidWith] = await Promise.all([
     sellerOf(entry, booking.offerSnapshot.businessName ?? booking.offerSnapshot.title),
     promoTextOf(booking.promoCodeId),
-    paymentMethodOf(booking.paymentIntentId),
+    booking.paymentMethod ?? paymentMethodOf(booking.paymentIntentId),
   ]);
   const checkout = bookingCheckoutOf(booking, seller);
   const { meetingPoint, city } = booking.offerSnapshot;
@@ -125,7 +125,7 @@ async function loadBooking(entry: PurchaseEmailEntry): Promise<PurchaseForEmail 
       amountMinor: quantity * unitAmountMinor,
     })),
     promoCode,
-    paymentMethod,
+    paymentMethod: paidWith,
     ...(cancellation
       ? {
           refund: {

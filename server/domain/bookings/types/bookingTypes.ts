@@ -1,6 +1,9 @@
 import type { BookingCancellationPolicy } from '../../../shared/kernel/cancellationPolicy';
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
 import type { Locale } from '../../../shared/kernel/locale';
+import type { FeeFamily, ServiceFeeMode } from '../../../shared/kernel/platformFees';
+import type { PurchasePaymentMethod } from '../../../shared/kernel/purchasePaymentMethod';
+import type { TranslatedText, TranslationQueueState } from '../../translation';
 import type { FleetSchedule } from './fleetTypes';
 
 /** Texto cadastrado pelo parceiro; pt-BR é obrigatório (AGENTS.md §12.6). */
@@ -42,6 +45,11 @@ export function cancellationFamilyOf(kind: BookableOfferKind): 'booking' | 'tran
   return kind === 'transfer' ? 'transfer' : 'booking';
 }
 
+/** Entrada de atração paga a mesma taxa do ingresso; os serviços têm outro percentual (D57). */
+export function feeFamilyOf(kind: BookableOfferKind): FeeFamily {
+  return kind === 'private_entry' ? 'tickets' : 'services';
+}
+
 export interface MeetingPoint {
   address: string;
   lat?: number;
@@ -49,15 +57,18 @@ export interface MeetingPoint {
   instructions?: LocalizedText;
 }
 
-export interface BookableOffer {
+export interface BookableOffer extends TranslationQueueState {
   id: string;
   guideItemId: string;
   ownerId: string;
   partnerId: string;
   kind: BookableOfferKind;
   title: LocalizedText;
-  description?: LocalizedText;
+  /** O que a oferta inclui, traduzido pelo app (D57). */
+  description?: TranslatedText;
   status: BookableOfferStatus;
+  /** Quem paga a taxa de serviço das vendas desta oferta (D57). */
+  serviceFeeMode: ServiceFeeMode;
   pricing: { currency: 'BRL'; priceOptions: PriceOption[] };
   durationMinutes?: number;
   meetingPoint?: MeetingPoint;
@@ -92,7 +103,10 @@ export function isFleetOffer(offer: Pick<BookableOffer, 'kind' | 'sellingUnit'>)
 }
 
 /** Projeção pública lida pelo cliente em `publicBookableOffers` (sem dono nem parceiro). */
-export type PublicBookableOffer = Omit<BookableOffer, 'ownerId' | 'partnerId' | 'createdAt'>;
+export type PublicBookableOffer = Omit<
+  BookableOffer,
+  'ownerId' | 'partnerId' | 'createdAt' | keyof TranslationQueueState
+>;
 
 export type AvailabilitySlotStatus = 'open' | 'closed' | 'canceled';
 
@@ -145,6 +159,8 @@ export interface BookingCancellation {
   by: 'buyer' | 'partner' | 'system';
   refundPercent: number;
   refundAmountMinor: number;
+  /** Parte do reembolso que é taxa de serviço e de transação; o resto sai do valor do proprietário. */
+  refundFeesMinor: number;
   reason: string;
   at: string;
 }
@@ -223,16 +239,25 @@ export interface Booking {
   participantsCount: number;
   subtotalMinor: number;
   /** Desconto do cupom (B1c); `totalMinor` já vem com ele. */
-  discountMinor?: number;
+  discountMinor: number;
   promoCodeId?: string;
   /** Uso do cupom guardado para a reserva; devolvido se ela expirar sem pagamento. */
   promoRedemptionId?: string;
+  /** Taxa de serviço paga pelo comprador (D57); zero quando o parceiro a absorve. */
+  serviceFeeMinor: number;
+  /** Taxa de serviço absorvida pelo parceiro: sai do repasse. */
   platformFeeMinor: number;
+  /** Taxa de transação da forma de pagar usada; zero até a compra ser paga. */
+  paymentFeeMinor: number;
+  /** Até pagar, preço e taxa de serviço; depois, o valor recebido. */
   totalMinor: number;
+  paymentMethod?: PurchasePaymentMethod;
   expiresAt: string | null;
   paymentIntentId?: string;
   offerSnapshot: {
     title: string;
+    /** O que a oferta incluía na compra: vale este texto, mesmo que ela mude depois (D57). */
+    description?: TranslatedText;
     startsAt: string;
     durationMinutes?: number;
     meetingPoint?: string;

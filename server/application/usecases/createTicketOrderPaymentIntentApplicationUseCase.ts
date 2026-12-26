@@ -10,17 +10,21 @@ import {
 } from '../../domain/ticketing';
 import { isPartnerSuspended } from './isPartnerSuspended';
 import { OrchestrationActor } from './orchestrationActor';
+import { assertTicketOrderPayable } from './purchases/assertTicketOrderPayable';
 import { describePurchaseSeller } from './purchases/describePurchaseSeller';
 import { firstPaymentOpened } from './purchases/firstPaymentOpened';
 import { type PurchaseCheckout, ticketCheckoutOf } from './purchases/purchaseCheckout';
 
+/**
+ * Abre o pagamento do pedido e devolve quanto ele custa em cada forma de pagar. O segredo da cobrança não
+ * sai daqui: quem define o valor e cobra é o servidor, no toque em "Pagar" (D57).
+ */
 export async function createTicketOrderPaymentIntentApplicationUseCase(
   actor: OrchestrationActor,
   input: { orderId: string }
 ): Promise<{
   orderId: string;
   paymentIntentId: string;
-  clientSecret: string;
   status: string;
   orderStatus: TicketOrder['status'];
   /** Resumo da tela de pagar; `null` quando já não há o que pagar. */
@@ -35,24 +39,13 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     return {
       orderId: order.id,
       paymentIntentId: order.paymentIntentId || order.paymentId || '',
-      clientSecret: '',
       status: 'succeeded',
       orderStatus: 'paid',
       checkout: null,
     };
   }
 
-  if (order.status === 'canceled') {
-    throw new TicketingDomainError('ORDER_CANCELED', 'Este pedido foi cancelado.');
-  }
-
-  const reservationEnded = !!order.expiresAt && new Date(order.expiresAt).getTime() <= Date.now();
-  if (order.status === 'expired' || reservationEnded) {
-    throw new TicketingDomainError(
-      'ORDER_EXPIRED',
-      'O tempo para pagar terminou. Escolha os ingressos de novo.'
-    );
-  }
+  assertTicketOrderPayable(order);
 
   if (order.totalMinor <= 0) {
     const confirmed = await confirmTicketOrderPaymentUseCase({
@@ -62,7 +55,6 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     return {
       orderId: confirmed.order.id,
       paymentIntentId: 'free_order',
-      clientSecret: '',
       status: 'succeeded',
       orderStatus: confirmed.order.status,
       checkout: null,
@@ -110,7 +102,7 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
     eventTitle: order.eventSnapshot?.title || listing.title,
     serviceStartsAt: order.eventSnapshot?.startsAt ?? new Date().toISOString(),
     totalMinor: order.totalMinor,
-    // A taxa de serviço do comprador também fica com a plataforma (D14).
+    // A taxa de serviço fica com a plataforma, seja quem for que a pague (D57).
     platformFeeMinor: order.platformFeeMinor + order.serviceFeeMinor,
     payBy: order.expiresAt,
     // Uma cobrança por pedido: voltar ou tentar de novo reaproveita a mesma (D52).
@@ -135,7 +127,6 @@ export async function createTicketOrderPaymentIntentApplicationUseCase(
   return {
     orderId: order.id,
     paymentIntentId: paymentResult.paymentIntentId,
-    clientSecret: paymentResult.clientSecret,
     status: paymentResult.status,
     orderStatus: order.status,
     checkout: ticketCheckoutOf(order, items, seller),

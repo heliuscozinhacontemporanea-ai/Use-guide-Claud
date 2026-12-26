@@ -7,11 +7,13 @@ import {
 } from '../../../domain/bookings';
 import { createNotificationUseCase } from '../../../domain/notifications';
 import { updatePaymentTransactionStatusUseCase } from '../../../domain/payment';
+import { buyerFeesOf } from '../../../shared/kernel/platformFees';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { queuePurchaseConfirmedEmail } from '../emails/queuePurchaseEmail';
 import { recordPaidSalePayoutApplicationUseCase } from '../payouts/recordPaidSalePayoutApplicationUseCase';
 import { countPurchaseStep } from '../purchases/countPurchaseStep';
 import { type PaidPurchaseResult, receivedAmountMinor } from '../purchases/paymentIntentFacts';
+import { readPurchasePaymentMethod } from '../purchases/readPurchasePaymentMethod';
 
 /**
  * Reserva paga no Stripe passa a confirmada no app, com repasse, e-mail e avisos. Quando a reserva não
@@ -28,6 +30,7 @@ export async function confirmPaidBookingApplicationUseCase(
     booking = await confirmBookingPaymentUseCase(bookingId, {
       paymentIntentId,
       amountMinor: receivedAmountMinor(paymentIntent),
+      paymentMethod: await readPurchasePaymentMethod(paymentIntentId),
     });
   } catch (error) {
     const code = error instanceof BookingDomainError ? error.code : null;
@@ -41,7 +44,7 @@ export async function confirmPaidBookingApplicationUseCase(
     referenceId: booking.id,
     code: booking.code,
     grossMinor: booking.totalMinor,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: buyerFeesOf(booking),
     platformFeeMinor: booking.platformFeeMinor,
     title: booking.offerSnapshot.title,
     serviceStartsAt: booking.offerSnapshot.startsAt,

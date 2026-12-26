@@ -118,6 +118,7 @@ export { setParticipantNameUseCase } from './usecases/setParticipantNameUseCase'
 export { startSlotServiceUseCase } from './usecases/startSlotServiceUseCase';
 export { summarizeBookingUnitsUseCase } from './usecases/summarizeBookingUnitsUseCase';
 export { syncOffersPlaceFromItemUseCase } from './usecases/syncOffersPlaceFromItemUseCase';
+export { translateOffersUseCase } from './usecases/translateOffersUseCase';
 export { updateBookableOfferUseCase } from './usecases/updateBookableOfferUseCase';
 export { priceBookingLines } from './utils/bookingPricing';
 export type { FleetBookingRequest } from './utils/fleetBookingRequest';

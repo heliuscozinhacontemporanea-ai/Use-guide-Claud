@@ -12,7 +12,7 @@ const SALE: RecordSaleInput = {
   paymentIntentId: 'pi_1',
   chargeId: 'ch_1',
   grossMinor: 10600,
-  serviceFeeMinor: 600,
+  buyerFeesMinor: 600,
   platformFeeMinor: 1000,
   serviceStartsAt: '2026-12-20T23:00:00.000Z',
   timeZone: 'America/Fortaleza',
@@ -98,7 +98,7 @@ describe('PayoutService (D14)', () => {
   it('reembolso antes do repasse recalcula a parte do proprietário e conta uma vez', async () => {
     const { service, repo } = setup();
     await service.recordSale(SALE);
-    const refund = { ...SALE, refundKey: 'ref_1', amountMinor: 5300, serviceFeeMinor: 300 };
+    const refund = { ...SALE, refundKey: 'ref_1', amountMinor: 5300, buyerFeesMinor: 300 };
     await service.applyRefund(refund);
     await service.applyRefund(refund);
     expect(repo.rows.get('po_ticket_order_ord_1')?.partnerAmountMinor).toBe(4500);
@@ -145,7 +145,7 @@ describe('PayoutService (D14)', () => {
     const { service, repo, debtRows } = setup();
     await service.recordSale(SALE);
     await service.releaseDue();
-    const refund = { ...SALE, refundKey: 'ref_1', amountMinor: 5300, serviceFeeMinor: 300 };
+    const refund = { ...SALE, refundKey: 'ref_1', amountMinor: 5300, buyerFeesMinor: 300 };
     await service.applyRefund(refund);
     await service.applyRefund(refund);
     expect(repo.rows.get('po_ticket_order_ord_1')).toMatchObject({
@@ -268,7 +268,7 @@ describe('PayoutService (D14)', () => {
     // 106,00 = 6,00 de taxa de serviço + 10,00 de taxa da plataforma + 90,00 do proprietário.
     expect(second.data[0]).toMatchObject({
       grossMinor: 10600,
-      serviceFeeMinor: 600,
+      buyerFeesMinor: 600,
       platformFeeMinor: 1000,
       partnerAmountMinor: 9000,
     });

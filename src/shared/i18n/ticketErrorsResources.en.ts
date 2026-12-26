@@ -27,6 +27,10 @@ export const ticketErrorsEn: TicketErrorsTranslation = {
   LOT_ABOVE_CAPACITY:
     'The tier quantity goes over the date’s capacity. Lower the quantity or raise the capacity.',
   LOT_BELOW_SOLD: 'The quantity can’t be lower than the tickets already sold or reserved.',
+  CONTACT_IN_TEXT:
+    'Remove phone numbers, emails, links, @ and Pix keys from the text: contact happens in the app.',
+  ABSORB_PRICE_TOO_LOW:
+    'One of the prices is too low for you to pay the service fee. Raise the price or let the buyer pay the fee.',
   LOT_PRICE_LOCKED: 'This tier already has sales, so its price can’t change. Create a new tier.',
   LOT_SALES_PERIOD_INVALID: 'Sales must end after they start.',
   TICKET_NOT_FOUND: 'No ticket found for this QR code.',

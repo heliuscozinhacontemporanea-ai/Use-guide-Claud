@@ -43,9 +43,9 @@ export function reportBuckets(period: ReportPeriod, nowIso: string, timeZone: st
   return Array.from({ length: days }, (_, i) => new Date(first + i * DAY_MS).toISOString());
 }
 
-/** Valor do ingresso ou da reserva: sem a taxa de serviço e sem o que voltou ao comprador. */
+/** Valor do ingresso ou da reserva: sem as taxas do comprador e sem o que voltou ao comprador. */
 const sold = (entry: PayoutEntryView) =>
-  Math.max(0, entry.grossMinor - entry.serviceFeeMinor - entry.refundedMinor);
+  Math.max(0, entry.grossMinor - entry.buyerFeesMinor - entry.refundedMinor);
 
 /** Unidades de cada venda, pelo ID do pedido ou da reserva; sem entrada, só valor e vendas. */
 export interface ReportSaleUnits {

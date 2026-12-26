@@ -37,7 +37,7 @@ export const ticketSessionsFr: TicketSessionsTranslation = {
   postponeDialog: {
     title: 'Reporter la date',
     description:
-      'Les billets restent valables à la nouvelle date, sans pénalité pour vous. Chaque acheteur est prévenu et a 7 jours pour demander un remboursement intégral, frais de service compris.',
+      'Les billets restent valables à la nouvelle date, sans pénalité pour vous. Chaque acheteur est prévenu et a 7 jours pour demander un remboursement intégral, frais compris.',
     newStart: 'Nouvelle date et heure de début',
     durationKept: 'La durée reste la même.',
     reason: 'Motif',
@@ -51,9 +51,9 @@ export const ticketSessionsFr: TicketSessionsTranslation = {
     title: 'Annuler la date',
     noSales: 'Cette date n’a aucun billet payé. L’annuler met fin à ses ventes.',
     withSales_one:
-      'Cette date a {{count}} commande payée. Elle sera remboursée intégralement, frais de service compris.',
+      'Cette date a {{count}} commande payée. Elle sera remboursée intégralement, frais compris.',
     withSales_other:
-      'Cette date a {{count}} commandes payées. Toutes seront remboursées intégralement, frais de service compris.',
+      'Cette date a {{count}} commandes payées. Toutes seront remboursées intégralement, frais compris.',
     penalty:
       'Votre CNPJ paie une pénalité de 20 % du montant vendu, avec 24 h pour payer dans Versements › Dettes. Ensuite, la pénalité est déduite des versements et les ventes du CNPJ sont suspendues.',
     forceMajeure:

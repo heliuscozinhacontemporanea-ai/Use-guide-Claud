@@ -9,6 +9,6 @@ export async function applyTicketRefundToPayoutApplicationUseCase(refund: Refund
     referenceId: refund.orderId,
     refundKey: refund.id,
     amountMinor: refund.amountMinor,
-    serviceFeeMinor: refund.serviceFeeMinor,
+    buyerFeesMinor: refund.buyerFeesMinor,
   });
 }

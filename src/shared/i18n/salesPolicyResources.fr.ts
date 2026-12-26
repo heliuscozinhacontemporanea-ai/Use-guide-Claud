@@ -53,23 +53,49 @@ export const salesPolicyFr: SalesPolicyTranslation = {
   policyLegend: 'Politique d’annulation',
   lockedHint: 'Après la publication, vous ne pouvez passer qu’à une politique plus flexible.',
   withdrawal:
-    'Droit de rétractation : remboursement intégral, frais de service compris, si vous annulez dans les 7 jours suivant l’achat et au moins 48 h avant le début.',
+    'Droit de rétractation : remboursement intégral, frais compris, si vous annulez dans les 7 jours suivant l’achat et au moins 48 h avant le début.',
   withdrawalNoFee:
     'Droit de rétractation : remboursement intégral si vous annulez dans les 7 jours suivant l’achat et au moins 48 h avant le début.',
   noShow: 'Aucun remboursement en cas d’absence.',
   serviceFee: {
-    legend: 'Frais de service',
+    legend: 'Qui paie les frais de service',
     passToBuyer: {
-      title: 'L’acheteur paie',
-      description: 'Des frais de service par billet payant s’ajoutent au prix du billet.',
+      title: 'L’acheteur',
+      description: 'Les frais s’ajoutent au prix. Vous recevez le prix entier.',
     },
     absorb: {
-      title: 'Je les prends en charge',
-      description:
-        'L’acheteur ne paie que le prix du billet, et la commission de la plateforme est plus élevée.',
+      title: 'Vous',
+      description: 'L’acheteur paie moins, et les frais sont pris sur ce que vous recevez.',
     },
-    line: 'Frais de service',
-    notRefundable:
-      'Les frais de service ne sont remboursés qu’en cas de rétractation ou d’annulation par l’organisateur.',
+    summary: { pass_to_buyer: 'frais payés par l’acheteur', absorb: 'frais payés par vous' },
+    note: {
+      tickets:
+        '{{unit}} par billet jusqu’à {{upTo}}, ou {{percent}} à partir de {{from}}. Les frais de transaction (Pix ou carte) sont toujours payés par l’acheteur.',
+      services:
+        '{{unit}} par personne, groupe ou véhicule jusqu’à {{upTo}}, ou {{percent}} à partir de {{from}}. Les frais de transaction (Pix ou carte) sont toujours payés par l’acheteur.',
+    },
+    tooLow: 'Le prix doit être de {{amount}} ou plus',
+  },
+  net: {
+    title: {
+      ticket: 'Vous recevez par billet',
+      entry: 'Vous recevez par entrée',
+      person: 'Vous recevez par personne',
+      group: 'Vous recevez par groupe',
+      vehicle: 'Vous recevez par véhicule',
+    },
+    price: 'Prix',
+    feeByBuyer: 'Frais, payés par l’acheteur',
+    feeByPartner: 'Frais, payés par vous',
+    buyerPays: { pix: 'L’acheteur paie avec Pix', card: 'L’acheteur paie par carte' },
+  },
+  details: {
+    lotLabel: 'Ce que ce lot comprend (facultatif)',
+    offerLabel: 'Ce que l’offre comprend (facultatif)',
+    placeholder: 'Ex. : ce qui est inclus, les étapes du trajet, quoi apporter',
+    hint: 'Visible dans Détails, sur l’annonce, et conservé avec l’achat.',
+    counter: '{{count}} sur {{max}}',
+    translation:
+      'Vous voyez la traduction. Si vous la modifiez et l’enregistrez, ce texte devient l’original et les autres langues sont traduites à nouveau.',
   },
 };

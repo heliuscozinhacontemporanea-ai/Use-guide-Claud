@@ -1,7 +1,12 @@
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import type { Locale } from '../../../shared/i18n/locale';
-import type { PurchaseCheckout } from '../../../shared/utils/purchaseCheckout';
+import type { WrittenTextPayload } from '../../../shared/utils/localizedText';
+import type {
+  PayPurchaseInput,
+  PayPurchaseResult,
+  PurchaseCheckout,
+} from '../../../shared/utils/purchaseCheckout';
 import type {
   EventCheckIn,
   EventSalesAnalytics,
@@ -31,7 +36,6 @@ export interface CreateOrderResult {
 
 export interface CreateOrderPaymentIntentResult {
   paymentIntentId: string;
-  clientSecret: string;
   status: string;
   transactionId: string;
   orderStatus: TicketOrder['status'];
@@ -51,7 +55,7 @@ export interface TicketingPort {
   createTicketType(input: {
     occurrenceId: string;
     name: string;
-    description?: string;
+    description?: WrittenTextPayload;
     kind: TicketType['kind'];
     priceMinor: number;
     quantity: number;
@@ -69,7 +73,6 @@ export interface TicketingPort {
       Pick<
         TicketType,
         | 'name'
-        | 'description'
         | 'priceMinor'
         | 'quantity'
         | 'minPerOrder'
@@ -80,6 +83,8 @@ export interface TicketingPort {
         | 'sortOrder'
       >
     > & {
+      /** Texto vazio tira a descrição. */
+      description?: WrittenTextPayload;
       /** `null` tira a data de início ou de fim das vendas. */
       salesStartsAt?: string | null;
       salesEndsAt?: string | null;
@@ -105,6 +110,8 @@ export interface TicketingPort {
     locale: Locale;
   }): Promise<CreateOrderResult>;
   createOrderPaymentIntent(orderId: string): Promise<CreateOrderPaymentIntentResult>;
+  /** Cobra pela forma escolhida, com a conta refeita no servidor (D57). */
+  payOrder(orderId: string, input: PayPurchaseInput): Promise<PayPurchaseResult>;
   getOrderPaymentStatus(orderId: string): Promise<PurchasePaymentStatus>;
   confirmOrderPaymentReturn(
     orderId: string,

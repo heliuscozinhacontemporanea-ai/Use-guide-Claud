@@ -23,7 +23,7 @@ export async function recoverTicketRefundApplicationUseCase(
     paymentIntentId: order.paymentIntentId || order.paymentId || '',
     buyerUid: order.buyerId,
     amountMinor: refund.amountMinor,
-    serviceFeeMinor: refund.serviceFeeMinor,
+    buyerFeesMinor: refund.buyerFeesMinor,
     metadata: ticketRefundMetadata(refund),
   });
 }

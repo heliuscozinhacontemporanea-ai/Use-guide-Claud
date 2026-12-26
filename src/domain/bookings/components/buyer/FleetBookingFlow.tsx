@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
+import { useBuyerPrice } from '../../../../shared/hooks/useBuyerPrice';
 import { formatSessionLabel } from '../../../../shared/utils/businessDateTime';
 import { textFor } from '../../../../shared/utils/localizedText';
 import { type LoginReason, useLoginToPay } from '../../../../ui/hooks/useLoginToPay';
@@ -19,7 +20,7 @@ import {
   fleetRequest,
 } from '../../utils/fleetSelection';
 import { bookingChoiceScope, type KeptFleet } from '../../utils/keptBooking';
-import { formatMinor } from '../../utils/money';
+import { offerSale } from '../../utils/offerSale';
 import { BookingCheckoutDialog } from './BookingCheckoutDialog';
 import {
   BookingContactFields,
@@ -48,7 +49,7 @@ export function FleetBookingFlow({
   onViewMyBookings,
   onViewPurchases,
   onChosen,
-  renderPaymentElement,
+  renderPayment,
 }: Omit<BookingFlowProps, 'offer'> & { offer: PublicOffer & { kind: 'rental' | 'transfer' } }) {
   const { t, i18n } = useTranslation();
   const scope = bookingChoiceScope(offer.id);
@@ -131,6 +132,12 @@ export function FleetBookingFlow({
     requestAnimationFrame(() => rootRef.current?.scrollIntoView?.({ block: 'start' }));
   };
   const promoCode = pay.promo.applied?.code;
+  const price = useBuyerPrice({
+    units: [{ priceMinor: quote?.unitAmountMinor ?? 0, quantity: vehicles }],
+    sale: offerSale(offer),
+    serviceStartsAt: quote?.startsAt,
+    quote: pay.promo.quote,
+  });
   const request = useMemo(
     () => ({
       ...choice,
@@ -230,24 +237,21 @@ export function FleetBookingFlow({
           <span>{t('fleet.booking.license')}</span>
         </label>
       )}
-      <BookingContactFields
-        value={contact}
-        onChange={setContact}
-        needsPickup={needsPickup}
-        pickupLabel={t(
-          offer.kind === 'transfer'
-            ? 'fleet.booking.pickupAddressLabel'
-            : 'fleet.booking.deliveryAddressLabel'
-        )}
-        needsPhone
-        promo={pay.promo}
-        countLabel={countLabel}
-      />
-      {quote && !pay.promo.applied && (
-        <p className="flex flex-wrap justify-between gap-x-3 text-control font-bold text-ink">
-          <span>{t('fleet.booking.totalLabel')}</span>
-          <span>{formatMinor(quote.unitAmountMinor * vehicles, i18n.language)}</span>
-        </p>
+      {quote && (
+        <BookingContactFields
+          value={contact}
+          onChange={setContact}
+          needsPickup={needsPickup}
+          pickupLabel={t(
+            offer.kind === 'transfer'
+              ? 'fleet.booking.pickupAddressLabel'
+              : 'fleet.booking.deliveryAddressLabel'
+          )}
+          needsPhone
+          promo={pay.promo}
+          price={price}
+          countLabel={countLabel}
+        />
       )}
       <button
         type="button"
@@ -261,7 +265,7 @@ export function FleetBookingFlow({
         open={pay.paying}
         request={request}
         attempt={pay.attempt}
-        renderPaymentElement={renderPaymentElement}
+        renderPayment={renderPayment}
         onClose={pay.close}
         onRestart={(leaveTo) =>
           pay.restart(

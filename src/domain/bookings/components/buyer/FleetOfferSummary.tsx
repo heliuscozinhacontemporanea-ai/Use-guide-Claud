@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { textFor } from '../../../../shared/utils/localizedText';
+import { FullPrice } from '../../../../ui/components/purchases/FullPrice';
+import { OfferDetails } from '../../../../ui/components/purchases/OfferDetails';
 import type { PublicOffer } from '../../types/bookings';
 import { HOURLY_PRICE_OPTION_ID } from '../../utils/fleetSelection';
 import { formatDuration } from '../../utils/formatDuration';
-import { formatMinor } from '../../utils/money';
+import { offerSale } from '../../utils/offerSale';
 
 /** "08:00" do cadastro no formato de hora do idioma ativo (a hora já é a do lugar). */
 function placeClock(hhmm: string, locale: string): string {
@@ -23,39 +26,45 @@ export function FleetOfferSummary({
   offer: PublicOffer & { kind: 'rental' | 'transfer' };
 }) {
   const { t, i18n } = useTranslation();
-  const money = (amountMinor: number) => formatMinor(amountMinor, i18n.language);
   const options = offer.pricing.priceOptions;
   const rental = offer.kind === 'rental';
   const tag = rental ? offer.vehicle : t('fleet.booking.privateTag');
   const custom = offer.fleet?.custom;
   const hourly = options.find((option) => option.id === HOURLY_PRICE_OPTION_ID);
 
-  const lines = rental
+  const prices = rental
     ? [
         ...(offer.fleet?.fixed ?? []).flatMap((period) => {
           const option = options.find((entry) => entry.id === period.id);
           return option
             ? [
-                t('fleet.booking.periodLine', {
-                  time: placeClock(period.start, i18n.language),
-                  duration: formatDuration(period.minutes),
-                  price: money(option.unitAmountMinor),
-                }),
+                {
+                  id: period.id,
+                  label: t('fleet.booking.periodLine', {
+                    time: placeClock(period.start, i18n.language),
+                    duration: formatDuration(period.minutes),
+                  }),
+                  priceMinor: option.unitAmountMinor,
+                },
               ]
             : [];
         }),
+        // Por hora, o preço é o do mínimo de horas: é o menor valor que dá para pagar.
         ...(custom?.mode === 'hours' && hourly
           ? [
-              t('fleet.booking.hourlyLine', {
-                count: custom.minHours,
-                price: money(hourly.unitAmountMinor),
-              }),
+              {
+                id: hourly.id,
+                label: t('fleet.booking.hourlyLine', { count: custom.minHours }),
+                priceMinor: hourly.unitAmountMinor * custom.minHours,
+              },
             ]
           : []),
       ]
-    : options[0]
-      ? [t('fleet.booking.vehicleLine', { price: money(options[0].unitAmountMinor) })]
-      : [];
+    : options.slice(0, 1).map(({ id, unitAmountMinor }) => ({
+        id,
+        label: t('fleet.booking.perVehicleUnit'),
+        priceMinor: unitAmountMinor,
+      }));
 
   const buyerAddress = offer.pickupMode === 'buyer_address';
   const details = [
@@ -74,24 +83,28 @@ export function FleetOfferSummary({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         {tag && (
-          <span className="px-2 py-0.5 rounded-full bg-accent-soft text-[12px] font-semibold text-ink">
+          <span className="px-2 py-0.5 rounded-full bg-accent-soft text-caption font-semibold text-ink">
             {tag}
           </span>
         )}
         {offer.route && (
-          <span className="text-[14px] font-semibold text-ink">
+          <span className="text-control font-semibold text-ink">
             {t('fleet.booking.route', { from: offer.route.from, to: offer.route.to })}
           </span>
         )}
       </div>
-      <p className="text-[13px] text-ink/70">{details.join(' · ')}</p>
+      <p className="text-meta text-ink-muted">{details.join(' · ')}</p>
       <ul className="divide-y divide-line">
-        {lines.map((line) => (
-          <li key={line} className="py-2 first:pt-0 text-[15px] font-semibold text-ink">
-            {line}
+        {prices.map(({ id, label, priceMinor }) => (
+          <li key={id} className="space-y-1 py-2.5 first:pt-0">
+            <p className="text-body font-semibold text-ink">{label}</p>
+            <FullPrice units={[{ priceMinor, quantity: 1 }]} sale={offerSale(offer)} />
           </li>
         ))}
       </ul>
+      {offer.description && (
+        <OfferDetails name={textFor(offer.title, i18n.language)} text={offer.description} />
+      )}
     </div>
   );
 }

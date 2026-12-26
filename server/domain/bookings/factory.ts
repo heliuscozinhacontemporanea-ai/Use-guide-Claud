@@ -14,10 +14,12 @@ import { BookingServiceProofService } from './services/bookingServiceProofServic
 import { FleetService } from './services/fleetService';
 import { OfferPlaceService } from './services/offerPlaceService';
 import { OfferService } from './services/offerService';
+import { OfferTranslationService } from './services/offerTranslationService';
 import { OwnerAgendaService } from './services/ownerAgendaService';
 import { SlotService } from './services/slotService';
 
 let offerService: OfferService | null = null;
+let offerTranslationService: OfferTranslationService | null = null;
 let slotService: SlotService | null = null;
 let fleetService: FleetService | null = null;
 let offerPlaceService: OfferPlaceService | null = null;
@@ -44,6 +46,11 @@ export function getOfferService(): OfferService {
     new GuideListingCardSummaryAdapter()
   );
   return offerService;
+}
+
+export function getOfferTranslationService(): OfferTranslationService {
+  offerTranslationService ??= new OfferTranslationService(getPort());
+  return offerTranslationService;
 }
 
 export function getSlotService(): SlotService {

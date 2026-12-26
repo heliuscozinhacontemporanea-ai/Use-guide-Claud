@@ -90,7 +90,6 @@ export interface FleetTranslation {
     hoursHint: string;
     lessHours: string;
     moreHours: string;
-    hourlyCalc: string;
     arrival: string;
     crossedTransfer: string;
     pickupAddressLabel: string;
@@ -103,11 +102,11 @@ export interface FleetTranslation {
     passengers_one: string;
     passengers_other: string;
     license: string;
-    totalLabel: string;
     dayPart: { dawn: string; morning: string; afternoon: string; evening: string };
     periodLine: string;
     hourlyLine: string;
     vehicleLine: string;
+    perVehicleUnit: string;
     peopleUpTo_one: string;
     peopleUpTo_other: string;
     passengersUpTo_one: string;
@@ -223,7 +222,6 @@ export const fleetPtBR: FleetTranslation = {
     hoursHint: 'mínimo {{min}} h · devolução {{time}}',
     lessHours: 'Menos uma hora',
     moreHours: 'Mais uma hora',
-    hourlyCalc: '{{hours}} h × {{price}}',
     arrival: 'Chegada prevista {{time}}.',
     crossedTransfer: 'Horários riscados: sem veículo livre (cada viagem ocupa ida e volta).',
     pickupAddressLabel: 'Endereço de busca',
@@ -236,16 +234,16 @@ export const fleetPtBR: FleetTranslation = {
     passengers_one: 'até {{count}} passageiro cada',
     passengers_other: 'até {{count}} passageiros cada',
     license: 'Quem vai dirigir tem CNH válida e vai apresentá-la na retirada.',
-    totalLabel: 'Total',
     dayPart: {
       dawn: 'Madrugada',
       morning: 'Manhã',
       afternoon: 'Tarde',
       evening: 'Noite',
     },
-    periodLine: '{{time}} · {{duration}} · {{price}} por veículo',
-    hourlyLine: 'Por hora, mínimo {{count}} h · {{price}}',
+    periodLine: '{{time}} · {{duration}} · por veículo',
+    hourlyLine: 'Por hora · {{count}} h (mínimo)',
     vehicleLine: '{{price}} por veículo',
+    perVehicleUnit: 'Por veículo',
     peopleUpTo_one: 'até {{count}} pessoa',
     peopleUpTo_other: 'até {{count}} pessoas',
     passengersUpTo_one: 'até {{count}} passageiro',

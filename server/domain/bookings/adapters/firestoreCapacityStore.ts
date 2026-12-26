@@ -4,6 +4,7 @@ import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import { drawPublicCode } from '../../../infrastructure/firebase/publicCodes';
 import { BookingPersistenceMapper, SlotPersistenceMapper } from '../dtos/bookingPersistenceMappers';
 import { BookingDomainError } from '../errors/bookingDomainError';
+import type { BookingPaymentFacts } from '../ports/bookingsPort';
 import {
   type AvailabilitySlot,
   type Booking,
@@ -20,6 +21,7 @@ import {
   releaseFleetBooking,
 } from '../utils/fleetLedger';
 import { fleetSlotKey } from '../utils/fleetTime';
+import { withPaymentFacts } from '../utils/paidBooking';
 import {
   available,
   BOOKINGS,
@@ -123,7 +125,10 @@ export class FirestoreCapacityStore {
     return { ...booking, slotId: result.slot.id };
   }
 
-  async confirmBookingAndCommitCapacity(bookingId: string): Promise<Booking> {
+  async confirmBookingAndCommitCapacity(
+    bookingId: string,
+    payment: BookingPaymentFacts
+  ): Promise<Booking> {
     return adminDb.runTransaction(async (tx) => {
       const booking = await readBooking(tx, bookingId);
       if (wasBookingPaid(booking)) return booking;
@@ -163,7 +168,7 @@ export class FirestoreCapacityStore {
       }
 
       const confirmed: Booking = {
-        ...booking,
+        ...withPaymentFacts(booking, payment),
         status: 'confirmed',
         expiresAt: null,
         updatedAt: nowIso(),

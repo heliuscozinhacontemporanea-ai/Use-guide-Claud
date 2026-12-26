@@ -1,5 +1,5 @@
 import { calculateBuyerRefund } from '../../../shared/kernel/cancellationPolicy';
-import type { PlatformFeeConfig } from '../../../shared/kernel/platformFees';
+import { buyerFeesOf, type PlatformFeeConfig } from '../../../shared/kernel/platformFees';
 import { BookingDomainError } from '../errors/bookingDomainError';
 import type { BookableItemLookupPort } from '../ports/bookableItemLookupPort';
 import type { BookingsPort, PageRequest } from '../ports/bookingsPort';
@@ -230,8 +230,8 @@ export class BookingService {
       purchasedAt: booking.createdAt,
       startsAt: booking.offerSnapshot.startsAt,
       now: nowDate,
-      paidMinor: booking.totalMinor,
-      serviceFeeMinor: 0,
+      paidMinor: booking.subtotalMinor - booking.discountMinor,
+      feesMinor: buyerFeesOf(booking),
       rescheduledAt: booking.rescheduledAt,
     });
     // Sem reembolso não há o que cancelar: a reserva paga continua valendo até a data do serviço.
@@ -243,11 +243,12 @@ export class BookingService {
     }
     const refund = {
       refundPercent: calculated.percent,
-      refundAmountMinor: calculated.refundMinor,
+      refundAmountMinor: calculated.refundMinor + calculated.feesRefundMinor,
     };
     const cancellation: BookingCancellation = {
       by: 'buyer',
       ...refund,
+      refundFeesMinor: calculated.feesRefundMinor,
       reason: reason.slice(0, 300),
       at: nowDate.toISOString(),
     };
@@ -291,6 +292,7 @@ export class BookingService {
         by: 'partner',
         refundPercent: 100,
         refundAmountMinor: booking.status === 'confirmed' ? booking.totalMinor : 0,
+        refundFeesMinor: booking.status === 'confirmed' ? buyerFeesOf(booking) : 0,
         reason: 'slot_canceled',
         at: this.now().toISOString(),
       },
@@ -322,6 +324,7 @@ export class BookingService {
         by: 'system',
         refundPercent: 100,
         refundAmountMinor: booking.totalMinor,
+        refundFeesMinor: buyerFeesOf(booking),
         reason,
         at: this.now().toISOString(),
       },

@@ -2,6 +2,8 @@ import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { businessDateTimeToIso } from '../../../shared/utils/businessDateTime';
+import { normalizeLocale } from '../../../shared/i18n/locale';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { createTicketTypeUseCase } from '../application/usecases/createTicketTypeUseCase';
 import { deleteOrArchiveTicketTypeUseCase } from '../application/usecases/deleteOrArchiveTicketTypeUseCase';
 import { updateTicketTypeUseCase } from '../application/usecases/updateTicketTypeUseCase';
@@ -35,16 +37,20 @@ export function useTicketLotForm({
   const [newRequiresEligibility, setNewRequiresEligibility] = useState(false);
   const [newSortOrder, setNewSortOrder] = useState('0');
   const [creatingLot, setCreatingLot] = useState(false);
+  const [detailsError, setDetailsError] = useState<string | null>(null);
+  const newPriceMinor =
+    newKind === 'free' ? 0 : Math.round(Number(newPriceReais.replace(',', '.')) * 100) || 0;
+  // O texto fica guardado no idioma da tela de quem escreve (AGENTS.md §12.6).
+  const written = (text: string) => ({ locale: normalizeLocale(i18n.language) ?? 'pt-BR', text });
 
   const handleCreateLot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOccurrenceId || !newName.trim()) return;
     setCreatingLot(true);
     setFeedback(null);
+    setDetailsError(null);
 
     try {
-      const priceMinor =
-        newKind === 'free' ? 0 : Math.round(Number(newPriceReais.replace(',', '.')) * 100);
       const quantity = Math.max(1, Number.parseInt(newQuantity, 10) || 1);
       const minPerOrder = Math.max(1, Number.parseInt(newMinPerOrder, 10) || 1);
       const maxPerOrder = Math.max(minPerOrder, Number.parseInt(newMaxPerOrder, 10) || 5);
@@ -53,9 +59,9 @@ export function useTicketLotForm({
       await createTicketTypeUseCase({
         occurrenceId: selectedOccurrenceId,
         name: newName.trim(),
-        ...(newDescription.trim() ? { description: newDescription.trim() } : {}),
+        ...(newDescription.trim() ? { description: written(newDescription.trim()) } : {}),
         kind: newKind,
-        priceMinor,
+        priceMinor: newPriceMinor,
         quantity,
         minPerOrder,
         maxPerOrder,
@@ -73,10 +79,9 @@ export function useTicketLotForm({
       await reloadLots();
       setFeedback({ type: 'success', message: t('ticketLots.created') });
     } catch (err) {
-      setFeedback({
-        type: 'error',
-        message: ticketErrorText(err, t('ticketLots.createError'), i18n.language),
-      });
+      const message = ticketErrorText(err, t('ticketLots.createError'), i18n.language);
+      if (stableErrorCode(err) === 'CONTACT_IN_TEXT') setDetailsError(message);
+      else setFeedback({ type: 'error', message });
     } finally {
       setCreatingLot(false);
     }
@@ -123,8 +128,16 @@ export function useTicketLotForm({
     await reloadLots();
   };
 
+  const handleSaveLotDetails = async (lotId: string, text: string) => {
+    await updateTicketTypeUseCase(lotId, { description: written(text.trim()) });
+    await reloadLots();
+  };
+
   return {
     handleSaveLotDates,
+    handleSaveLotDetails,
+    detailsError,
+    newPriceMinor,
     newName,
     setNewName,
     newDescription,

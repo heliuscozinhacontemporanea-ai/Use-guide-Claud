@@ -30,7 +30,8 @@ export type BookingErrorCode =
   | 'BOOKING_DISPUTED'
   | 'NAME_CHANGE_NOT_ALLOWED'
   | 'CONTACT_UNAVAILABLE'
-  | 'CONTACT_IN_TEXT';
+  | 'CONTACT_IN_TEXT'
+  | 'ABSORB_PRICE_TOO_LOW';
 
 const STATUS_BY_CODE: Record<BookingErrorCode, number> = {
   VALIDATION_ERROR: 400,
@@ -65,6 +66,7 @@ const STATUS_BY_CODE: Record<BookingErrorCode, number> = {
   NAME_CHANGE_NOT_ALLOWED: 422,
   CONTACT_UNAVAILABLE: 422,
   CONTACT_IN_TEXT: 422,
+  ABSORB_PRICE_TOO_LOW: 422,
 };
 
 export class BookingDomainError extends Error {

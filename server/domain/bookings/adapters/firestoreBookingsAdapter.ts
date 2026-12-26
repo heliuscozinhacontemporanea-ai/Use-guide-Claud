@@ -1,5 +1,6 @@
 import type { Query } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import { settleTranslation, type TranslationResult } from '../../translation';
 import {
   BookingPersistenceMapper,
   OfferPersistenceMapper,
@@ -118,6 +119,34 @@ export class FirestoreBookingsAdapter implements BookingsPort {
 
   async deletePublicOfferProjection(offerId: string): Promise<void> {
     await adminDb.collection(PUBLIC_OFFERS).doc(offerId).delete();
+  }
+
+  async listOffersToTranslate(nowIsoDate: string, limit: number): Promise<BookableOffer[]> {
+    const snapshot = await adminDb
+      .collection(OFFERS)
+      .where('translationDueAt', '<=', nowIsoDate)
+      .orderBy('translationDueAt')
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => OfferPersistenceMapper.toDomain(doc.id, doc.data()));
+  }
+
+  async settleOfferTranslation(
+    offerId: string,
+    result: TranslationResult
+  ): Promise<BookableOffer | null> {
+    const ref = adminDb.collection(OFFERS).doc(offerId);
+    return adminDb.runTransaction(async (tx) => {
+      const snapshot = await tx.get(ref);
+      if (!snapshot.exists) return null;
+      const offer = OfferPersistenceMapper.toDomain(offerId, snapshot.data() ?? {});
+      const settled = settleTranslation(offer.description, result);
+      if (!settled) return null;
+      const { text, ...queue } = settled;
+      const change = { ...(text ? { description: text } : {}), ...queue };
+      tx.update(ref, change);
+      return { ...offer, ...change };
+    });
   }
 
   readonly saveFleetDays = this.fleet.saveFleetDays.bind(this.fleet);

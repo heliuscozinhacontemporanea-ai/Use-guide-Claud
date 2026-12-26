@@ -9,4 +9,5 @@ export { notificationsDailyDigest } from './notificationsDailyDigest';
 export { releasePayouts } from './releasePayouts';
 export { runDailyPayments } from './runDailyPayments';
 export { sendServiceReminders } from './sendServiceReminders';
+export { translateTexts } from './translateTexts';
 export { watchStripeEvents } from './watchStripeEvents';

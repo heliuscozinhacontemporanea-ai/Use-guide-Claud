@@ -1,13 +1,15 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
 import { formatMoneyDeduction } from '../../../../shared/utils/money';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
 import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
+import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
+import { PurchasedDetails } from '../../../../ui/components/purchases/PurchasedDetails';
+import { PurchaseReceiptSheet } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import {
-  PurchaseReceiptSheet,
-  type ReceiptLine,
-} from '../../../../ui/components/purchases/PurchaseReceiptSheet';
+  cancelPurchaseQuestion,
+  purchaseReceiptLines,
+} from '../../../../ui/components/purchases/purchaseReceipt';
 import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { TextButton } from '../../../../ui/components/TextButton';
 import type { BookingPurchasesSource } from '../../hooks/useBookingPurchases';
@@ -16,11 +18,10 @@ import { getBookingErrorMessage } from '../../utils/bookingErrorMessage';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import { formatSlotDateTime } from '../../utils/dates';
 import { formatMinor } from '../../utils/money';
-import { previewRefund } from '../../utils/refundPreview';
+import { bookingFeesMinor, previewRefund } from '../../utils/refundPreview';
 import { isBookingAwaitingPayment } from '../../utils/bookingPurchaseSection';
 import { BookingPaymentOutcome } from './BookingPaymentOutcome';
 import { BookingServiceActions, hasServiceActions } from './BookingServiceActions';
-import type { RenderPaymentElement } from './types';
 
 /** Venda que o comprador pode reclamar; o formato é o de `ClaimableSale` do payment. */
 export interface BookingClaimSale {
@@ -65,7 +66,7 @@ interface BookingPurchaseDetailsProps {
   onClose: () => void;
   onViewBooking: () => void;
   onOpenListing: (guideItemId: string) => void;
-  renderPaymentElement: RenderPaymentElement;
+  renderPayment: RenderPurchasePayment;
   onNotice: (message: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: BookingClaimSale) => ReactNode;
@@ -85,7 +86,7 @@ export function BookingPurchaseDetails({
   onClose,
   onViewBooking,
   onOpenListing,
-  renderPaymentElement,
+  renderPayment,
   onNotice,
   renderClaimAction,
   renderMoneyStatus,
@@ -110,29 +111,16 @@ export function BookingPurchaseDetails({
 
   const askCancel = (target: BookingSummary) => {
     // Só para mostrar antes de confirmar; o valor devolvido é decidido pelo backend.
-    const preview = previewRefund(target, now);
-    if (preview.reason === 'none' || !preview.until) return;
-    const date = formatBusinessDateTime(preview.until, i18n.language);
-    const policyTitle = t(
-      `salesPolicy.policies.${family(target.kind)}.${target.offer.cancellationPolicy}.title`
-    );
+    const question = cancelPurchaseQuestion(t, i18n.language, {
+      refund: previewRefund(target, now),
+      policyTitle: t(
+        `salesPolicy.policies.${family(target.kind)}.${target.offer.cancellationPolicy}.title`
+      ),
+      feesMinor: bookingFeesMinor(target),
+    });
+    if (!question) return;
     setConfirm({
-      title: t('purchases.confirm.title'),
-      highlight: {
-        label: t('purchases.confirm.refundLabel'),
-        value: money(preview.refundAmountMinor),
-      },
-      message:
-        preview.reason === 'policy'
-          ? t('purchases.confirm.policy', {
-              policy: policyTitle,
-              percent: preview.refundPercent,
-              date,
-            })
-          : t(`purchases.confirm.${preview.reason}`, { date }),
-      note: t('purchases.confirm.note'),
-      confirmLabel: t('purchases.confirm.confirm'),
-      cancelLabel: t('purchases.confirm.keep'),
+      ...question,
       onCancel: () => setConfirm(null),
       onConfirm: async () => {
         setConfirm(null);
@@ -152,23 +140,12 @@ export function BookingPurchaseDetails({
   if (booking) {
     const upcoming = new Date(booking.offer.startsAt).getTime() > now.getTime();
     const refund = booking.cancellation?.refundAmountMinor ?? 0;
-    const discount = booking.discountMinor ?? 0;
-    const lines: ReceiptLine[] = [
-      {
-        label: t('purchases.receipt.participants', { count: booking.participantsCount }),
-        value: money(booking.subtotalMinor ?? booking.totalMinor),
-      },
-      ...(discount > 0
-        ? [
-            {
-              label: t('purchases.receipt.discount'),
-              value: formatMoneyDeduction(discount, i18n.language),
-              emphasis: 'credit' as const,
-            },
-          ]
-        : []),
-      { label: t('purchases.receipt.total'), value: money(booking.totalMinor), emphasis: 'total' },
-    ];
+    const lines = purchaseReceiptLines(
+      t,
+      i18n.language,
+      t('purchases.receipt.participants', { count: booking.participantsCount }),
+      booking
+    );
     if (refund > 0) {
       lines.push(
         {
@@ -187,7 +164,7 @@ export function BookingPurchaseDetails({
     let footer: ReactNode = null;
     if (booking.status === 'confirmed' && upcoming) {
       footer =
-        previewRefund(booking, now).refundAmountMinor > 0 ? (
+        previewRefund(booking, now).refundMinor > 0 ? (
           <div className="flex justify-center">
             <TextButton tone="danger" onClick={() => askCancel(booking)}>
               {t('purchases.receipt.cancel')}
@@ -223,6 +200,14 @@ export function BookingPurchaseDetails({
           .join(' · ')}
         alert={renderMoneyStatus?.({ referenceType: 'booking', referenceId: booking.id })}
         lines={lines}
+        items={
+          booking.offer.description && (
+            <PurchasedDetails
+              title={t('checkout.details.offerTitle')}
+              text={booking.offer.description}
+            />
+          )
+        }
         policy={t('purchases.receipt.policy', {
           title: t(`${policyKey}.title`),
           description: t(`${policyKey}.description`),
@@ -262,7 +247,7 @@ export function BookingPurchaseDetails({
               bookingId={source.payingBookingId}
               startPaying
               onPayingChange={onPayingChange}
-              renderPaymentElement={renderPaymentElement}
+              renderPayment={renderPayment}
               actions={{
                 viewPurchase: () => leavePayment(onViewBooking),
                 viewPurchases: closePayment,

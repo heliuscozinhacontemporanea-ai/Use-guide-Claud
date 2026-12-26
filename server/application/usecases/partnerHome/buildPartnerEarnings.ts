@@ -12,7 +12,7 @@ export interface PartnerPayoutLine {
   /** Fuso do estabelecimento, para o dia do serviço. */
   timeZone: string | null;
   grossMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   refundedMinor: number;
   platformFeeMinor: number;
   offsetMinor: number;
@@ -70,7 +70,7 @@ function line(entry: PayoutEntryView): PartnerPayoutLine {
     serviceStartsAt: entry.serviceStartsAt,
     timeZone: entry.timeZone,
     grossMinor: entry.grossMinor,
-    serviceFeeMinor: entry.serviceFeeMinor,
+    buyerFeesMinor: entry.buyerFeesMinor,
     refundedMinor: entry.refundedMinor,
     platformFeeMinor: entry.platformFeeMinor,
     offsetMinor: entry.offsetMinor,

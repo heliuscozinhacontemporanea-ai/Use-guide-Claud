@@ -1,4 +1,5 @@
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
+import { parseTranslatedText, settleTranslation, type TranslationResult } from '../../translation';
 import { TicketTypePersistenceMapper } from '../dtos/ticketingPersistenceMappers';
 import type { TicketType } from '../types/ticketingTypes';
 import { compareLots } from '../utils/compareLots';
@@ -61,5 +62,27 @@ export class FirestoreTicketTypeStore {
 
   async deleteTicketType(id: string): Promise<void> {
     await adminDb.collection('ticketTypes').doc(id).delete();
+  }
+
+  async listTicketTypesToTranslate(nowIso: string, limit: number): Promise<TicketType[]> {
+    const snap = await adminDb
+      .collection('ticketTypes')
+      .where('translationDueAt', '<=', nowIso)
+      .orderBy('translationDueAt')
+      .limit(limit)
+      .get();
+    return snap.docs.map((doc) => TicketTypePersistenceMapper.toDomain(doc.id, doc.data()));
+  }
+
+  async settleTicketTypeTranslation(id: string, result: TranslationResult): Promise<void> {
+    const ref = adminDb.collection('ticketTypes').doc(id);
+    await adminDb.runTransaction(async (transaction) => {
+      const snap = await transaction.get(ref);
+      if (!snap.exists) return;
+      const settled = settleTranslation(parseTranslatedText(snap.data()?.description), result);
+      if (!settled) return;
+      const { text, ...queue } = settled;
+      transaction.update(ref, { ...(text ? { description: text } : {}), ...queue });
+    });
   }
 }

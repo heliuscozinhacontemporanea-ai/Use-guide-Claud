@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../shared/constants/legalTerms';
+import { useBuyerPrice } from '../../../shared/hooks/useBuyerPrice';
 import { usePromoCode } from '../../../shared/hooks/usePromoCode';
 import { DEFAULT_LOCALE, normalizeLocale } from '../../../shared/i18n/locale';
 import { type LoginReason, useLoginToPay } from '../../../ui/hooks/useLoginToPay';
@@ -19,6 +20,8 @@ import { useTicketSelection } from './useTicketSelection';
 
 interface UseTicketCheckoutParams {
   occurrenceId: string;
+  /** Início da data escolhida: longe demais, o Pix não vale (D57). */
+  startsAt?: string;
   ticketTypes: PublicTicketTypeProjection[];
   maxTicketsPerUser: number;
   initialBuyerName?: string;
@@ -43,6 +46,7 @@ const PROMO_ERROR = /^PROMO_/;
 /** Seleção, dados e reserva de ingressos de uma data. */
 export function useTicketCheckout({
   occurrenceId,
+  startsAt,
   ticketTypes,
   maxTicketsPerUser,
   initialBuyerName,
@@ -101,6 +105,13 @@ export function useTicketCheckout({
   const promo = usePromoCode({
     choice: JSON.stringify([occurrenceId, items]),
     quote: (promoCode) => quoteTicketOrderUseCase({ occurrenceId, items, promoCode }),
+  });
+  const price = useBuyerPrice({
+    units: selection.units,
+    // A escolha é por evento: todos os lotes dele têm o mesmo jeito de cobrar a taxa.
+    sale: { family: 'tickets', mode: ticketTypes[0]?.serviceFeeMode ?? 'pass_to_buyer' },
+    serviceStartsAt: startsAt,
+    quote: promo.quote,
   });
 
   const requireLogin = (reason: LoginReason) => {
@@ -206,7 +217,8 @@ export function useTicketCheckout({
       setError(null);
       setStep(next);
     },
-    totalMinor: promo.quote?.totalMinor ?? selection.subtotalMinor + selection.serviceFeeMinor,
+    /** Preço completo da escolha, com o cupom, em cada forma de pagar. */
+    price,
     promo: user
       ? promo
       : {

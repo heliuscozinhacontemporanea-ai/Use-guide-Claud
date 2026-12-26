@@ -30,7 +30,7 @@ const STRONG = { b: <strong className="font-semibold" /> };
 /** Até quando cancelar devolve o dinheiro, com a data desta compra (AGENTS.md §8.7). */
 function CancellationLine({ checkout }: { checkout: PurchaseCheckout }) {
   const { t, i18n } = useTranslation();
-  const { fullUntil, withFeeUntil, partial } = checkout.cancellation;
+  const { fullUntil, withFeesUntil, partial } = checkout.cancellation;
   const at = (iso: string) => cancelUntilLabel(iso, i18n.language, checkout.timeZone);
 
   if (!fullUntil && !partial) {
@@ -40,13 +40,15 @@ function CancellationLine({ checkout }: { checkout: PurchaseCheckout }) {
       </TermsLine>
     );
   }
-  // A taxa de serviço só volta no arrependimento; o ingresso pode voltar por mais tempo.
-  const feeEndsFirst =
-    checkout.serviceFeeMinor > 0 && fullUntil !== null && withFeeUntil !== fullUntil;
+  // As taxas só voltam no arrependimento; o preço pode voltar por mais tempo.
+  const hasFees = checkout.quotes !== null || checkout.serviceFeeMinor > 0;
+  const feesEndFirst =
+    hasFees && fullUntil !== null && (withFeesUntil === null || withFeesUntil < fullUntil);
+  const partialWithoutFees = hasFees && fullUntil === null && withFeesUntil === null;
   const notes = [
-    feeEndsFirst &&
-      (withFeeUntil
-        ? t('checkout.cancel.feeUntil', { time: at(withFeeUntil) })
+    (feesEndFirst || partialWithoutFees) &&
+      (withFeesUntil
+        ? t('checkout.cancel.feeUntil', { time: at(withFeesUntil) })
         : t('checkout.cancel.feeKept')),
     fullUntil &&
       partial &&
@@ -56,7 +58,11 @@ function CancellationLine({ checkout }: { checkout: PurchaseCheckout }) {
     <TermsLine icon={ShieldCheck} tone="text-success">
       {fullUntil ? (
         <Trans
-          i18nKey={feeEndsFirst ? 'checkout.cancel.withoutFee' : 'checkout.cancel.full'}
+          i18nKey={
+            feesEndFirst
+              ? `checkout.cancel.withoutFee.${checkout.unit === 'ticket' ? 'ticket' : 'booking'}`
+              : 'checkout.cancel.full'
+          }
           values={{ time: at(fullUntil) }}
           components={STRONG}
         />

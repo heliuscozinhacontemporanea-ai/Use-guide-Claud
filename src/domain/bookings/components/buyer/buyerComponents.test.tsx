@@ -101,7 +101,7 @@ describe('componentes de compra', () => {
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
         onViewPurchases={vi.fn()}
-        renderPaymentElement={() => null}
+        renderPayment={() => null}
       />
     );
     await waitFor(() =>
@@ -133,7 +133,7 @@ describe('componentes de compra', () => {
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
         onViewPurchases={vi.fn()}
-        renderPaymentElement={() => null}
+        renderPayment={() => null}
       />
     );
     // Uma oferta só: o cartão abre com "Choose" e a duração, sem repetir o nome do anúncio.

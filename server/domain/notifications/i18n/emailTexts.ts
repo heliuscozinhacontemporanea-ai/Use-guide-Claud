@@ -12,6 +12,7 @@ export interface EmailTexts {
     line: string;
     discount: string;
     serviceFee: string;
+    transactionFee: string;
     totalPix: string;
     totalCard: string;
     total: string;
@@ -93,6 +94,7 @@ export const EMAIL_TEXTS_PT_BR: EmailTexts = {
     line: '{{count}} × {{label}}',
     discount: 'Cupom {{promo}}',
     serviceFee: 'Taxa de serviço',
+    transactionFee: 'Taxa de transação',
     totalPix: 'Total pago no Pix',
     totalCard: 'Total pago no cartão',
     total: 'Total pago',
@@ -110,8 +112,8 @@ export const EMAIL_TEXTS_PT_BR: EmailTexts = {
     cancellation: 'Cancelamento:',
     full: 'tudo de volta até {{time}}.',
     withoutFee: 'o valor dos ingressos de volta até {{time}}.',
-    feeUntil: 'A taxa de serviço volta só até {{time}}.',
-    feeKept: 'A taxa de serviço não volta.',
+    feeUntil: 'As taxas voltam só até {{time}}.',
+    feeKept: 'As taxas não voltam.',
     partial: '{{percent}}% de volta até {{time}}.',
     thenPartial: 'Depois, {{percent}}% até {{time}}.',
     none: 'o valor desta compra não volta.',

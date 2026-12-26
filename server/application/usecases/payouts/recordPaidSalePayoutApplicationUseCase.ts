@@ -5,7 +5,7 @@ export interface PaidSale {
   referenceId: string;
   code: string;
   grossMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   platformFeeMinor: number;
   serviceStartsAt: string;
   serviceEndsAt: string;

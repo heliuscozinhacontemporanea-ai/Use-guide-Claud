@@ -4,17 +4,18 @@ import type { PaymentOutcome } from '../../../shared/hooks/usePaymentOutcome';
 import type { LoginChoice } from '../../../shared/stores/useUIStore';
 import { formatSessionLabel } from '../../../shared/utils/businessDateTime';
 import { readKeptChoice } from '../../../shared/utils/keptChoice';
-import { formatMoneyMinor } from '../../../shared/utils/money';
 import { type PlaceTime, placeTimeSuffix } from '../../../shared/utils/placeTime';
 import { Dialog } from '../../../ui/components/Dialog';
 import { ListError, ListLoading } from '../../../ui/components/ListState';
 import { CheckoutBar } from '../../../ui/components/purchases/CheckoutBar';
+import type { RenderPurchasePayment } from '../../../ui/components/purchases/PurchaseOutcomeView';
 import { afterSheetsClose } from '../../../ui/components/sheet/useSheetHistory';
 import { useEventOccurrences } from '../../events';
 import { useEventSalesPolicy } from '../hooks/useEventSalesPolicy';
 import { useTicketCheckout } from '../hooks/useTicketCheckout';
 import { usePublicTicketTypes } from '../hooks/useTicketTypes';
 import { type KeptTickets, ticketChoiceScope } from '../utils/keptTickets';
+import { ticketBarTotal } from '../utils/ticketBarTotal';
 import { IssuedTicketsCard } from './checkout/IssuedTicketsCard';
 import { OccurrencePicker } from './checkout/OccurrencePicker';
 import { TicketDetailsStep } from './checkout/TicketDetailsStep';
@@ -32,6 +33,8 @@ interface EventTicketingPurchasePanelProps {
   onViewPurchases: () => void;
   /** Escolheu e tocou em Continuar: a contagem por etapa (D56). */
   onChosen?: () => void;
+  /** Página de pagar, montada em src/app. */
+  renderPayment: RenderPurchasePayment;
   /** Fuso e cidade do evento: as datas aparecem na hora do lugar (D28). */
   place?: PlaceTime;
 }
@@ -50,6 +53,7 @@ export function EventTicketingPurchasePanel({
   onViewTickets,
   onViewPurchases,
   onChosen,
+  renderPayment,
   place,
 }: EventTicketingPurchasePanelProps) {
   const { t, i18n } = useTranslation();
@@ -78,6 +82,7 @@ export function EventTicketingPurchasePanel({
   const startsAt = occurrences.find(({ id }) => id === occurrenceId)?.startsAt;
   const checkout = useTicketCheckout({
     occurrenceId,
+    startsAt,
     ticketTypes,
     maxTicketsPerUser,
     initialBuyerName: userName,
@@ -160,7 +165,7 @@ export function EventTicketingPurchasePanel({
         />
       )}
 
-      <TicketTypeList ticketTypes={ticketTypes} selection={checkout} />
+      <TicketTypeList ticketTypes={ticketTypes} selection={checkout} startsAt={startsAt} />
 
       {checkout.totalQuantity > 0 && (
         <div
@@ -168,12 +173,7 @@ export function EventTicketingPurchasePanel({
           className="sticky bottom-[var(--page-bar-bottom,1rem)] z-10 rounded-card border border-line bg-surface-solid p-3.5 shadow-lg"
         >
           <CheckoutBar
-            label={t('checkout.units.ticket', { count: checkout.totalQuantity })}
-            total={
-              checkout.isAllFree
-                ? t('ticketCheckout.free')
-                : formatMoneyMinor(checkout.totalMinor, i18n.language)
-            }
+            {...ticketBarTotal(t, i18n.language, checkout)}
             action={t('checkout.continue')}
             onAction={() => {
               onChosen?.();
@@ -204,6 +204,7 @@ export function EventTicketingPurchasePanel({
         />
         <TicketPaymentDialog
           orderId={step === 'pay' ? (order?.id ?? null) : null}
+          renderPayment={renderPayment}
           onClose={closePayment}
           onFinal={(outcome) => {
             finished.current = outcome;

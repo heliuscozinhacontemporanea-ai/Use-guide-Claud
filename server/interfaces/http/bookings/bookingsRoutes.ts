@@ -44,6 +44,12 @@ bookingsRouter.post(
   BookingPaymentController.resume
 );
 bookingsRouter.post(
+  '/:bookingId/pay',
+  verifyAuthTokenStrict,
+  rateLimitByUser('purchase-pay', 30, TEN_MINUTES),
+  BookingPaymentController.pay
+);
+bookingsRouter.post(
   '/:bookingId/expire',
   verifyAuthToken,
   rateLimitByUser('booking-expire', 30, TEN_MINUTES),

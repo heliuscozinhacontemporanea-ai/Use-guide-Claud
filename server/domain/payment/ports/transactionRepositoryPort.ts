@@ -25,6 +25,8 @@ export interface TransactionRepositoryPort {
     canReplace: (current: string) => boolean,
     statusDetail?: string
   ): Promise<boolean>;
+  /** Valor da forma de pagar escolhida, gravado antes de confirmar a cobrança. */
+  updateTransactionAmount(transactionId: string, amountMinor: number): Promise<void>;
   getTransaction(transactionId: string): Promise<TransactionRecord | null>;
   getTransactionByIdempotencyKey(idempotencyKey: string): Promise<TransactionRecord | null>;
   saveTransactionRecord(record: {

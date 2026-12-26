@@ -1,9 +1,9 @@
 import { bookingsApi } from '../../factory';
-import type { OfferFields, PartnerOffer } from '../../types/bookings';
+import type { OfferPayload, PartnerOffer } from '../../types/bookings';
 
 export async function updateOfferUseCase(
   offerId: string,
-  payload: Partial<OfferFields>
+  payload: Partial<OfferPayload>
 ): Promise<PartnerOffer> {
   return bookingsApi.updateOffer(offerId, payload);
 }

@@ -37,7 +37,7 @@ async function setup(now = '2026-12-21T10:00:00.000Z', refundStatus = 'succeeded
     paymentIntentId: 'pi_1',
     chargeId: 'ch_1',
     grossMinor: 10600,
-    serviceFeeMinor: 600,
+    buyerFeesMinor: 600,
     platformFeeMinor: 1000,
     serviceStartsAt: '2026-12-20T23:00:00.000Z',
     timeZone: 'America/Fortaleza',
@@ -118,7 +118,7 @@ describe('SaleClaimService (D16 2A)', () => {
       idempotencyKey: `refund_claim_${claim.id}_1`,
       metadata: { referenceType: 'claim_refund', claimId: claim.id },
     });
-    expect(decided).toMatchObject({ status: 'refunded', refundServiceFeeMinor: 600 });
+    expect(decided).toMatchObject({ status: 'refunded', refundBuyerFeesMinor: 600 });
     expect(entries.rows.get(ENTRY_ID)).toMatchObject({
       status: 'canceled',
       canceledReason: 'fully_refunded',

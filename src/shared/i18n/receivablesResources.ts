@@ -161,7 +161,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
     when: 'Quando cai',
     situation: 'Situação',
     gross: 'Venda',
-    serviceFee: 'Taxa de serviço (paga pelo comprador)',
+    serviceFee: 'Taxas (pagas pelo comprador)',
     refunded: 'Reembolsado',
     platformFee: 'Taxa da plataforma',
     offset: 'Descontado de dívidas',

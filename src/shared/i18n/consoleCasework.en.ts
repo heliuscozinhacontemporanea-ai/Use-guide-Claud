@@ -404,7 +404,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     title: 'Refund the amount',
     amount: 'Amount to refund',
     intro:
-      'The buyer gets the full amount back, service fee included. The partner pays no penalty, the spot goes back on sale and technical operations gets the cause.',
+      'The buyer gets the full amount back, fees included. The partner pays no penalty, the spot goes back on sale and technical operations gets the cause.',
     submit: 'Refund {{amount}}',
     done: 'Amount refunded. Technical operations got the cause.',
     awaiting: 'Request recorded. Someone else must approve it within 24 h.',

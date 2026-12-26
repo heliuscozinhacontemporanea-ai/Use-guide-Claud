@@ -1,6 +1,11 @@
 import { canChangeCancellationPolicy } from '../../../shared/kernel/cancellationPolicy';
 import { findContactsInText } from '../../../shared/kernel/contactInText';
+import {
+  type PlatformFeeConfig,
+  platformFeeConfigOrNull,
+} from '../../../shared/kernel/platformFees';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
+import { translationQueueFor, type WrittenText, writeTranslatedText } from '../../translation';
 import { BookingDomainError } from '../errors/bookingDomainError';
 import type { BookableItemLookupPort } from '../ports/bookableItemLookupPort';
 import type { BookingsPort } from '../ports/bookingsPort';
@@ -15,7 +20,12 @@ import {
 } from '../types/bookingTypes';
 import { assertKindFields, normalizeFleet } from '../utils/fleetOfferRules';
 import { itemCardSummary } from '../utils/offerCardSummary';
-import { assertPolicyForKind, assertSellingUnit, assertValidPricing } from '../utils/offerRules';
+import {
+  assertAbsorbMinimum,
+  assertPolicyForKind,
+  assertSellingUnit,
+  assertValidPricing,
+} from '../utils/offerRules';
 import { getOwnedOffer } from '../utils/ownedOffer';
 
 // Passeio vende horário; atração privada, entrada; aluguel e translado, por veículo (D3; F3 da D34).
@@ -36,8 +46,8 @@ const OFFER_STATUS_TRANSITIONS: Record<BookableOfferStatus, readonly BookableOff
 export type OfferInput = Pick<
   BookableOffer,
   | 'title'
-  | 'description'
   | 'pricing'
+  | 'serviceFeeMode'
   | 'durationMinutes'
   | 'meetingPoint'
   | 'pickupMode'
@@ -50,7 +60,7 @@ export type OfferInput = Pick<
   | 'route'
   | 'requiresDriverLicense'
   | 'fleet'
->;
+> & { description?: WrittenText };
 
 /** O que define como a oferta vende (por veículo ou por pessoa, qual veículo, qual trecho). */
 function changesSaleModel(before: BookableOffer, after: BookableOffer): boolean {
@@ -63,27 +73,33 @@ function changesSaleModel(before: BookableOffer, after: BookableOffer): boolean 
 }
 
 export function toPublicOffer(offer: BookableOffer): PublicBookableOffer {
-  const { ownerId: _owner, partnerId: _partner, createdAt: _created, ...publicFields } = offer;
+  const {
+    ownerId: _owner,
+    partnerId: _partner,
+    createdAt: _created,
+    translationDueAt: _due,
+    translationAttempts: _attempts,
+    ...publicFields
+  } = offer;
   return publicFields;
 }
 
 /** Textos da oferta sem contato nem chave Pix (C2/B37): o contato vem com o pedido. */
 function assertNoContactInOffer(input: Partial<OfferInput>): void {
-  const texts = [
+  const localized = [
     input.title,
-    input.description,
     input.meetingPoint?.instructions,
     ...(input.pricing?.priceOptions ?? []).map((option) => option.label),
   ];
-  for (const text of texts) {
-    for (const value of Object.values(text ?? {})) {
-      if (typeof value === 'string' && findContactsInText(value).length > 0) {
-        throw new BookingDomainError(
-          'CONTACT_IN_TEXT',
-          'Tire telefone, e-mail, links, @ e chave Pix dos textos da oferta.'
-        );
-      }
-    }
+  const texts = [
+    input.description?.text,
+    ...localized.flatMap((text) => Object.values<string | undefined>(text ?? {})),
+  ];
+  if (texts.some((text) => text && findContactsInText(text).length > 0)) {
+    throw new BookingDomainError(
+      'CONTACT_IN_TEXT',
+      'Tire telefone, e-mail, links, @ e chave Pix dos textos da oferta.'
+    );
   }
 }
 
@@ -93,7 +109,8 @@ export class OfferService {
     private readonly items: BookableItemLookupPort,
     private readonly cardSummaries: ListingCardSummaryPort,
     private readonly now: () => Date = () => new Date(),
-    private readonly newId: () => string = () => crypto.randomUUID()
+    private readonly newId: () => string = () => crypto.randomUUID(),
+    private readonly fees: () => PlatformFeeConfig | null = platformFeeConfigOrNull
   ) {}
 
   async createOffer(
@@ -111,6 +128,7 @@ export class OfferService {
       throw new BookingDomainError('VALIDATION_ERROR', 'Tipo de oferta incompatível com o item.');
     }
     assertValidPricing(input.pricing);
+    assertAbsorbMinimum(input.serviceFeeMode, input, this.fees());
     assertNoContactInOffer(input);
     assertPolicyForKind(input.kind, input.cancellationPolicy);
     assertSellingUnit(input.kind, input.sellingUnit, input.groupMaxPeople);
@@ -118,8 +136,12 @@ export class OfferService {
 
     const timestamp = this.now().toISOString();
     const fleet = normalizeFleet(input.kind, input);
+    const { description: written, ...fields } = input;
+    const description = written && writeTranslatedText(undefined, written);
     const offer: BookableOffer = {
-      ...input,
+      ...fields,
+      ...(description ? { description } : {}),
+      ...translationQueueFor(description, timestamp),
       ...(fleet ? { fleet } : {}),
       ...(item.name ? { businessName: item.name } : {}),
       ...placeTimeOf(item),
@@ -144,6 +166,11 @@ export class OfferService {
       throw new BookingDomainError('INVALID_TRANSITION', 'Oferta arquivada não pode ser editada.');
     }
     if (input.pricing) assertValidPricing(input.pricing);
+    assertAbsorbMinimum(
+      input.serviceFeeMode ?? offer.serviceFeeMode,
+      { pricing: input.pricing ?? offer.pricing, fleet: input.fleet ?? offer.fleet },
+      this.fees()
+    );
     assertNoContactInOffer(input);
     assertSellingUnit(
       offer.kind,
@@ -166,7 +193,8 @@ export class OfferService {
     }
     // O fuso segue o do estabelecimento, que pode ter mudado de cidade desde a criação (D28).
     const item = await this.items.getItem(offer.guideItemId);
-    const merged = { ...offer, ...input };
+    const { description: written, ...fields } = input;
+    const merged: BookableOffer = { ...offer, ...fields };
     if (offer.status !== 'draft' && changesSaleModel(offer, merged)) {
       throw new BookingDomainError(
         'VALIDATION_ERROR',
@@ -175,11 +203,14 @@ export class OfferService {
     }
     if (item) assertKindFields(offer.kind, merged, item);
     const fleet = normalizeFleet(offer.kind, merged);
+    const timestamp = this.now().toISOString();
+    const description = written && writeTranslatedText(offer.description, written);
     const updated: BookableOffer = {
       ...merged,
+      ...(written ? { description, ...translationQueueFor(description, timestamp) } : {}),
       ...(fleet ? { fleet } : {}),
       ...(item ? placeTimeOf(item) : {}),
-      updatedAt: this.now().toISOString(),
+      updatedAt: timestamp,
     };
     await this.port.saveOffer(updated);
     if (updated.status === 'published') {
@@ -226,7 +257,7 @@ export class OfferService {
   /** "A partir de", duração e cancelamento do cartão do anúncio, pelas ofertas à venda (D37 item 10). */
   async refreshItemCardSummary(guideItemId: string): Promise<void> {
     const offers = await this.port.listPublishedOffersByGuideItem(guideItemId);
-    await this.cardSummaries.setItemCardSummary(guideItemId, itemCardSummary(offers));
+    await this.cardSummaries.setItemCardSummary(guideItemId, itemCardSummary(offers, this.fees()));
   }
 
   async listOwnerOffers(actor: BookingActor): Promise<BookableOffer[]> {
