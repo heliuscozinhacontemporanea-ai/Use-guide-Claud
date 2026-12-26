@@ -22,7 +22,7 @@ export const ticketCheckoutFr: TicketCheckoutTranslation = {
   holder: 'Nom sur le billet {{number}}',
   holderOfLot: 'Nom sur le billet {{number}} · {{lot}}',
   policy: {
-    title: 'Politique {{name}}',
+    title: 'Politique {{name}}\u00a0:',
   },
   registerFree: 'S’inscrire gratuitement',
   errors: {

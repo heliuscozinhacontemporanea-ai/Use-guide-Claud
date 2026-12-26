@@ -18,7 +18,7 @@ export function SalesPolicyNotice({ policy }: SalesPolicyNoticeProps) {
       <ShieldCheck size={16} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
       <span>
         <span className="font-semibold">
-          {t('ticketCheckout.policy.title', { name: t(`${key}.title`) })}:
+          {t('ticketCheckout.policy.title', { name: t(`${key}.title`) })}
         </span>{' '}
         {t(`${key}.description`)}
       </span>

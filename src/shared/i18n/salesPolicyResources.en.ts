@@ -1,6 +1,7 @@
 import type { SalesPolicyTranslation } from './salesPolicyResources';
 
 export const salesPolicyEn: SalesPolicyTranslation = {
+  named: '{{policy}}:',
   policies: {
     event: {
       flexible: { title: 'Flexible', description: 'Full refund up to 24 h before the start.' },

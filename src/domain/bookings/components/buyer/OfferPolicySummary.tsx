@@ -7,10 +7,12 @@ export function OfferPolicySummary({ offer }: { offer: PublicOffer }) {
   const policy = offer.cancellationPolicy;
   const family = (offer.kind as string) === 'transfer' ? 'transfer' : 'booking';
   return (
-    <div className="space-y-1 text-[14px] text-ink/75">
+    <div className="space-y-1 text-meta text-ink-muted">
       <p>
         <span className="font-semibold text-ink">
-          {t(`salesPolicy.policies.${family}.${policy}.title`)}:
+          {t('salesPolicy.named', {
+            policy: t(`salesPolicy.policies.${family}.${policy}.title`),
+          })}
         </span>{' '}
         {t(`salesPolicy.policies.${family}.${policy}.description`)} {t('salesPolicy.noShow')}
       </p>

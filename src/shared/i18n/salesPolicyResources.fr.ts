@@ -1,6 +1,7 @@
 import type { SalesPolicyTranslation } from './salesPolicyResources';
 
 export const salesPolicyFr: SalesPolicyTranslation = {
+  named: '{{policy}}\u00a0:',
   policies: {
     event: {
       flexible: {

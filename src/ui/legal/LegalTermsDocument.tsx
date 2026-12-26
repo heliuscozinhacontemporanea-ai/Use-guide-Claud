@@ -106,7 +106,9 @@ export function LegalTermsDocument({
                     {policiesOf(family).map((policy) => (
                       <li key={policy}>
                         <span className="font-semibold">
-                          {t(`salesPolicy.policies.${family}.${policy}.title`)}:
+                          {t('salesPolicy.named', {
+                            policy: t(`salesPolicy.policies.${family}.${policy}.title`),
+                          })}
                         </span>{' '}
                         {t(`salesPolicy.policies.${family}.${policy}.description`)}
                       </li>

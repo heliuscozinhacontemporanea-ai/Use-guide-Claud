@@ -61,7 +61,7 @@ export const ticketCheckoutPtBR: TicketCheckoutTranslation = {
   holder: 'Nome no ingresso {{number}}',
   holderOfLot: 'Nome no ingresso {{number}} · {{lot}}',
   policy: {
-    title: 'Política {{name}}',
+    title: 'Política {{name}}:',
   },
   registerFree: 'Inscrever-se gratuitamente',
   errors: {

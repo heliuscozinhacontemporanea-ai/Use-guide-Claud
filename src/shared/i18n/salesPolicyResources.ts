@@ -5,6 +5,7 @@ interface PolicyText {
 }
 
 export interface SalesPolicyTranslation {
+  named: string;
   policies: {
     event: Record<'flexible' | 'moderate' | 'strict' | 'none', PolicyText>;
     booking: Record<'flexible' | 'moderate' | 'strict' | 'none', PolicyText>;
@@ -44,6 +45,7 @@ export interface SalesPolicyTranslation {
 }
 
 export const salesPolicyPtBR: SalesPolicyTranslation = {
+  named: '{{policy}}:',
   policies: {
     event: {
       flexible: { title: 'Flexível', description: 'Reembolso integral até 24 h antes do início.' },
