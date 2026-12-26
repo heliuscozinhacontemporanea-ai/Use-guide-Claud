@@ -37,6 +37,12 @@ vi.mock('../../../domain/casework/factory', async () => {
 vi.mock('../../../domain/payment/factory', async () => {
   const { DisputeService } = await import('../../../domain/payment/services/disputeService');
   const { PayoutService } = await import('../../../domain/payment/services/payoutService');
+  const { PartnerShareService } = await import(
+    '../../../domain/payment/services/partnerShareService'
+  );
+  const { InMemoryRefundRecoveryAdapter } = await import(
+    '../../../domain/payment/adapters/inMemoryRefundRecoveryAdapter'
+  );
   const gateway = {
     getDispute: async () => world.provider,
     sendDefense: async (_id: string, defense: unknown) => {
@@ -61,6 +67,11 @@ vi.mock('../../../domain/payment/factory', async () => {
         { offsetFromPayout: vi.fn(), createDebt: world.debts },
         { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
       );
+    },
+    get partnerShareService() {
+      return new PartnerShareService(new InMemoryRefundRecoveryAdapter(), world.entries, {
+        offsetFromPayout: vi.fn(),
+      });
     },
     stripePaymentService: {
       getPaymentReference: async () => ({
