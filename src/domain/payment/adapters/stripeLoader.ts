@@ -7,6 +7,7 @@ const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 export const isStripeConfigured = Boolean(publishableKey);
 
 let pending: Promise<Stripe | null> | null = null;
+let loaded: Stripe | null = null;
 
 /**
  * Baixa o Stripe.js só quando a etapa de pagamento abre (decisão de 2026-11-29): o pacote `pure` não
@@ -18,9 +19,23 @@ export function getStripe(): Promise<Stripe | null> {
   // O selo de testes do Stripe cobria o botão de pagar no celular.
   pending ??= loadStripe(publishableKey, {
     developerTools: { assistant: { enabled: false } },
-  }).catch((error: unknown) => {
-    pending = null;
-    throw error;
-  });
+  }).then(
+    (stripe) => {
+      loaded = stripe;
+      return stripe;
+    },
+    (error: unknown) => {
+      pending = null;
+      throw error;
+    }
+  );
   return pending;
+}
+
+/**
+ * O Stripe já carregado, para o `Elements`. Com a promessa no lugar dele, o react-stripe-js 8 não cria os
+ * campos no StrictMode do React 19 (desenvolvimento): o segundo cálculo do estado volta vazio.
+ */
+export function loadedStripe(): Stripe | null {
+  return loaded;
 }

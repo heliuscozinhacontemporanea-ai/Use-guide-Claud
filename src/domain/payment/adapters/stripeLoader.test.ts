@@ -25,11 +25,13 @@ describe('stripeLoader (Stripe.js só na etapa de pagamento)', () => {
     loadStripe
       .mockRejectedValueOnce(new Error('Failed to load Stripe.js'))
       .mockResolvedValue(stripe);
-    const { getStripe } = await importLoader('pk_test_x');
+    const { getStripe, loadedStripe } = await importLoader('pk_test_x');
 
     await expect(getStripe()).rejects.toThrow('Failed to load Stripe.js');
+    expect(loadedStripe()).toBeNull();
     await expect(getStripe()).resolves.toBe(stripe);
     await expect(getStripe()).resolves.toBe(stripe);
+    expect(loadedStripe()).toBe(stripe);
     expect(loadStripe).toHaveBeenCalledTimes(2);
     expect(loadStripe).toHaveBeenCalledWith('pk_test_x', {
       developerTools: { assistant: { enabled: false } },

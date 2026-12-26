@@ -3,7 +3,7 @@ import type { StripePaymentElementOptions } from '@stripe/stripe-js';
 import { type Ref, useImperativeHandle } from 'react';
 import { cn } from '../../../../shared/utils/cn';
 import type { CardTokenResult } from '../../types/purchasePayment';
-import { getStripe } from '../stripeLoader';
+import { loadedStripe } from '../stripeLoader';
 import { cardReason } from './stripeErrorReason';
 import { usePurchaseElementsOptions } from './usePurchaseElementsOptions';
 
@@ -39,7 +39,7 @@ function CardForm({ ref }: { ref: Ref<CardFieldsHandle> }) {
   return <PaymentElement options={OPTIONS} />;
 }
 
-/** Campos do cartão, do Stripe: o número nunca passa pelo app (AGENTS.md §8.4). */
+/** Campos do cartão, do Stripe já carregado: o número nunca passa pelo app (AGENTS.md §8.4). */
 export function StripeCardFields({
   amountMinor,
   hidden,
@@ -53,7 +53,7 @@ export function StripeCardFields({
   const options = usePurchaseElementsOptions(amountMinor);
   return (
     <div className={cn('rounded-card border border-line bg-surface p-4', hidden && 'hidden')}>
-      <Elements stripe={getStripe()} options={options}>
+      <Elements stripe={loadedStripe()} options={options}>
         <CardForm ref={ref} />
       </Elements>
     </div>

@@ -4,7 +4,7 @@ import type {
   StripeExpressCheckoutElementOptions,
 } from '@stripe/stripe-js';
 import type { CardTokenResult } from '../../types/purchasePayment';
-import { getStripe } from '../stripeLoader';
+import { loadedStripe } from '../stripeLoader';
 import { cardReason } from './stripeErrorReason';
 import { usePurchaseElementsOptions } from './usePurchaseElementsOptions';
 
@@ -70,7 +70,7 @@ export function StripeWalletButton({
   const options = usePurchaseElementsOptions(amountMinor);
   return (
     <div className={hidden ? 'h-0 overflow-hidden' : undefined} aria-hidden={hidden || undefined}>
-      <Elements stripe={getStripe()} options={options}>
+      <Elements stripe={loadedStripe()} options={options}>
         <WalletButton {...button} />
       </Elements>
     </div>
