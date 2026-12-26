@@ -1,6 +1,6 @@
 # Multa e dívida do parceiro
 
-Como é hoje (D14 e D16). A multa em venda contestada entra no PR #58 (B145, D56).
+Como é hoje (D14 e D16). A multa em venda contestada entra no PR #58 (B145, D56), e a correção do desconto repetido, no seguinte (B150).
 
 ```mermaid
 flowchart TD
@@ -36,6 +36,7 @@ flowchart TD
   classDef novo fill:#ffe4e6,stroke:#be123c,color:#881337,stroke-width:3px
 ```
 
-* Código: `chargeCancellationPenaltyApplicationUseCase.ts`, `debtRules.ts` (`DEBT_DUE_HOURS` = 24) e `declarePartnerForceMajeureApplicationUseCase.ts`.
+* Cada desconto fica gravado na dívida com o repasse de onde saiu. Se a transferência falhar no meio, a próxima rodada usa o mesmo desconto: não cobra duas vezes nem paga ao parceiro o que já virou desconto (B150).
+* Código: `chargeCancellationPenaltyApplicationUseCase.ts`, `debtRules.ts` (`DEBT_DUE_HOURS` = 24), `debtService.ts` (`offsetFromPayout`) e `declarePartnerForceMajeureApplicationUseCase.ts`.
 
 Imagem: [`imagens/15-multa-e-divida.png`](imagens/15-multa-e-divida.png)

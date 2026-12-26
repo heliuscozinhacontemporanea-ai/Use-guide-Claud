@@ -1,6 +1,6 @@
 # Parceiro, do cadastro ao dinheiro na conta
 
-Como fica com o PR #58 (D12, D14, D15, D16, D20, D34 e D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
+Como fica com o PR #58 (D12, D14, D15, D16, D20, D34 e D56) e com o seguinte (D57: quem paga a taxa e o que o lote oferece). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
 
 ```mermaid
 flowchart TD
@@ -17,7 +17,7 @@ flowchart TD
   G1 --> H{Conta liberada?}:::sistema
   H -- falta documento --> H1[Aviso com o que falta<br/>e a data limite, na hora,<br/>3 dias antes e na véspera · 3.2]:::sistema
   H1 --> G
-  H -- sim --> I[Cria a oferta ou o evento:<br/>preço, vagas, política]:::parceiro
+  H -- sim --> I[Cria a oferta ou o evento: preço, vagas,<br/>política, quem paga a taxa e o que oferece.<br/>Vê quanto recebe por unidade]:::parceiro
   I --> J[Publica e vende]:::parceiro
   J --> K[Aviso de venda e lista do dia]:::sistema
   K --> L{O serviço vai acontecer?}:::parceiro

@@ -1,6 +1,6 @@
 # Contestação no banco e reembolso recusado
 
-Como fica com o PR #58 (B136, B144, B135 e B145; D56).
+Como fica com o PR #58 (B136, B144, B135 e B145; D56). O parceiro que recebe por Pix (B148) entra no PR seguinte (D57).
 
 ```mermaid
 flowchart TD
@@ -45,6 +45,7 @@ flowchart TD
 * No Pix não há defesa a enviar: o Stripe não aceita.
 * Concluir a favor do parceiro sem entrada registrada: até R$ 200 com o Analista; acima, com o Aprovador (D44 §4.6).
 * Contestação aberta durante um reembolso recusado: se o banco devolver o valor, o pagamento por Pix é encerrado, e ninguém recebe duas vezes.
+* Os passos da chave, da aprovação e do pagamento são os mesmos quando quem recebe é o parceiro: a venda foi devolvida pelo painel do Stripe depois do serviço, e o Stripe não transfere mais a parte dele ([Console: problema de pagamento](16-console-problemas-de-pagamento.md)).
 * A compra que espera a chave Pix aparece no alto de Compras › Pendentes, antes das compras por terminar.
 * Contestação de plano, multa ou dívida ainda não abre caso (B146).
 * Código: `openDisputeApplicationUseCase.ts`, `closeDisputeApplicationUseCase.ts`, `settleDisputeApplicationUseCase.ts`, `completeRefundApplicationUseCase.ts`, `openRefundRecovery.ts`, `informRefundPixKeyApplicationUseCase.ts` e `support/desk/`.

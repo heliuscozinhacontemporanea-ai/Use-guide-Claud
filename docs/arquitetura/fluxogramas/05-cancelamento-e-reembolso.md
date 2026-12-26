@@ -1,14 +1,14 @@
 # Cancelamento e reembolso
 
-Como é hoje (D14, D16 e D18). O caminho da devolução recusada pelo banco e os e-mails entram no PR #58 (D56).
+Como é hoje (D14, D16 e D18). O caminho da devolução recusada pelo banco e os e-mails entram no PR #58 (D56). As duas taxas seguem a D57, no PR seguinte.
 
 ```mermaid
 flowchart TD
   A{Quem cancela?}:::sistema
   A -- comprador --> B{Quando?}:::comprador
-  B -- até 7 dias da compra<br/>e 48 h antes do início --> C[Volta tudo, com a taxa de serviço]:::sistema
+  B -- até 7 dias da compra<br/>e 48 h antes do início --> C[Volta tudo, com a taxa de serviço<br/>e a taxa de transação]:::sistema
   B -- depois disso --> D{A política da compra<br/>devolve algo?}:::sistema
-  D -- sim --> E[Volta o percentual da política<br/>sem a taxa de serviço]:::sistema
+  D -- sim --> E[Volta o percentual da política<br/>sobre o preço. As taxas não voltam]:::sistema
   D -- não --> F([Compra continua valendo]):::fim
   C & E --> Z{O banco aceitou devolver?}:::sistema
   Z -- sim --> Z1([Pix em alguns minutos;<br/>cartão em 5 a 10 dias úteis]):::fim
@@ -33,7 +33,10 @@ flowchart TD
 
 * O valor só aparece na confirmação, com o motivo e até quando vale (D18).
 * O comprador recebe aviso no app e e-mail em cada cancelamento, mudança de data e devolução.
-* Translado retém no máximo 5% (Código Civil, art. 740).
+* Translado devolve pelo menos 95% de tudo que foi pago, com as taxas (Código Civil, art. 740).
+* Quando volta tudo, a tarifa do Stripe fica com o Use Guide. O comprador vê as datas e os valores em "Se você cancelar", na compra.
+* Taxa paga pelo parceiro: num reembolso parcial, ela incide só sobre o que ele fica (exemplo: R$ 120,00, volta R$ 60,00, taxa de 15% sobre R$ 60,00, e ele recebe R$ 51,00).
+* A multa de 20% é sobre o preço, sem as taxas.
 * Reembolso recusado pelo banco: veja [Contestação no cartão e reembolso recusado](10-contestacao-e-reembolso-recusado.md).
 * Código: `cancellationPolicy.ts`, `chargeCancellationPenaltyApplicationUseCase.ts`, `debtService.ts`.
 

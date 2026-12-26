@@ -40,6 +40,7 @@
 | reviews | notifications | `adapters/reviewNotificationAdapter.ts` | OK (port + adapter = anti-corruption layer) |
 | reviews | ticketing | `services/reviewService.ts` | OK (verificação de compra) |
 | ticketing | events | `services/ticketingService.ts` | OK |
+| ticketing, bookings | translation | textos do lote e da oferta (`LocalizedText`, D57) | OK via index (folha: `translation` não importa nenhum domínio; a composição é `application/usecases/translation/translatePendingTextsApplicationUseCase.ts`) |
 | bookings | guide | `adapters/guideBookableItemLookupAdapter.ts` | OK (port `BookableItemLookupPort`; guide não importa bookings; prompt 11) |
 
 ### 2.2. Dependências indiretas (fecho transitivo, só domínios)
@@ -216,6 +217,8 @@ graph TD
     partners --> ticketing
     ticketing --> events
     bookings[bookings - novo] --> guide
+    ticketing --> translation
+    bookings --> translation
     notifications
     payment
     admin

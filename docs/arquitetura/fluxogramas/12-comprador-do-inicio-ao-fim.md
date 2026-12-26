@@ -1,11 +1,11 @@
 # Comprador, da busca ao pós-venda
 
-Como fica com o PR #58 (D56). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
+Como fica com o PR #58 (D56) e com o seguinte (D57: total por forma de pagar e Detalhes). A caixa em vermelho ainda é **proposta** (`../propostas/pagamentos-do-inicio-ao-fim.md`).
 
 ```mermaid
 flowchart TD
-  A[Acha o anúncio no Explorar,<br/>no Google ou por um link]:::comprador --> B[Vê fotos, o que inclui, onde é,<br/>política e nota]:::comprador
-  B --> B2[Preço completo desde o anúncio,<br/>com a taxa de serviço · 1.1]:::comprador
+  A[Acha o anúncio no Explorar,<br/>no Google ou por um link]:::comprador --> B[Vê fotos, onde é, política, nota<br/>e o que cada lote oferece, em Detalhes]:::comprador
+  B --> B2[Total desde o anúncio, no Pix<br/>e no cartão, com as taxas · 1.1]:::comprador
   B2 --> C[Escolhe data, horário e quantidade]:::comprador
   C --> D{Já entrou na conta?}:::sistema
   D -- sim --> E

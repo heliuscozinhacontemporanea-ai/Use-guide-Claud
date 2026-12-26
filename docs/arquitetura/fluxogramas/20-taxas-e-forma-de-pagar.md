@@ -1,6 +1,6 @@
 # Taxas e forma de pagar
 
-Aprovado em 2026-12-26 (D57). Entra num PR próprio, depois do #58: [`propostas/taxas-e-detalhes.md`](../propostas/taxas-e-detalhes.md). Hoje valem as regras da D14.
+Aprovado em 2026-12-26 (D57) e programado. Entra num PR próprio, depois do #58: [`propostas/taxas-e-detalhes.md`](../propostas/taxas-e-detalhes.md). Até a publicação, valem as regras da D14.
 
 ```mermaid
 flowchart TD
@@ -28,6 +28,9 @@ flowchart TD
 ```
 
 * Tudo é calculado no servidor. A tela só mostra.
+* As nove regras (valores, percentuais e tarifas do Stripe) são variáveis de ambiente do servidor. Sem elas, nada é vendido: o servidor responde que o pagamento está indisponível.
+* Todo dia, às 6h10, o app compara a tarifa que o Stripe cobrou com a configurada e abre um caso no Financeiro quando não batem ([Console: problema de pagamento](16-console-problemas-de-pagamento.md)).
 * A taxa de transação é sempre do comprador e cobre só o que o Stripe cobra por aquela forma de pagar.
+* Código: `server/shared/kernel/platformFees.ts`, `purchaseQuotes.ts`, `payPurchase.ts` e `checkProviderFees.ts`.
 
 Imagem: [`imagens/20-taxas-e-forma-de-pagar.png`](imagens/20-taxas-e-forma-de-pagar.png)
