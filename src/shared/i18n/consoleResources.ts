@@ -884,7 +884,7 @@ export const consolePtBR: ConsoleTranslation = {
     inicio: { name: 'Início', description: 'O que é seu agora' },
     casos: { name: 'Casos', description: 'Pedidos de ajuda e filas' },
     busca: { name: 'Busca', description: 'Compras e pessoas' },
-    financeiro: { name: 'Financeiro', description: 'Conferência dos pagamentos com o Stripe' },
+    financeiro: { name: 'Financeiro', description: 'Conferência com o Stripe e compras por etapa' },
     sistema: { name: 'Sistema', description: 'Avisos do Stripe ao app' },
     equipe: { name: 'Equipe', description: 'Pessoas, grupos, papéis e acesso' },
     auditoria: { name: 'Auditoria', description: 'Tudo que a equipe faz e lê' },

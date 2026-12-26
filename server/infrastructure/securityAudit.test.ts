@@ -153,6 +153,7 @@ describe('Security Audit - Mass Assignment and Cross-Owner Defenses', () => {
       const mockRepo: InsightsRepositoryPort = {
         recordInteraction: vi.fn(),
         getItemStats: vi.fn(),
+        sumPurchaseSteps: vi.fn(),
       };
 
       const insightsService = new InsightsService(mockRepo, { keyFor: (viewer) => viewer });
@@ -181,6 +182,7 @@ describe('Security Audit - Mass Assignment and Cross-Owner Defenses', () => {
       const mockRepo: InsightsRepositoryPort = {
         recordInteraction: vi.fn(),
         getItemStats: vi.fn().mockResolvedValue(mockStats),
+        sumPurchaseSteps: vi.fn(),
       };
 
       const insightsService = new InsightsService(mockRepo, { keyFor: (viewer) => viewer });
@@ -210,6 +212,7 @@ describe('Security Audit - Mass Assignment and Cross-Owner Defenses', () => {
       const mockRepo: InsightsRepositoryPort = {
         recordInteraction: vi.fn(),
         getItemStats: vi.fn().mockResolvedValue(mockStats),
+        sumPurchaseSteps: vi.fn(),
       };
 
       const insightsService = new InsightsService(mockRepo, { keyFor: (viewer) => viewer });

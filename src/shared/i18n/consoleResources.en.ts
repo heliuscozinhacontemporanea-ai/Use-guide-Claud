@@ -79,7 +79,7 @@ export const consoleEn: ConsoleTranslation = {
     inicio: { name: 'Home', description: 'What is yours right now' },
     casos: { name: 'Cases', description: 'Help requests and queues' },
     busca: { name: 'Search', description: 'Purchases and people' },
-    financeiro: { name: 'Finance', description: 'Checking payments against Stripe' },
+    financeiro: { name: 'Finance', description: 'Check against Stripe and purchases by step' },
     sistema: { name: 'System', description: 'Stripe notifications to the app' },
     equipe: { name: 'Team', description: 'People, groups, roles and access' },
     auditoria: { name: 'Audit', description: 'Everything the team does and reads' },

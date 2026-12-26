@@ -80,7 +80,7 @@ export const consoleFr: ConsoleTranslation = {
     inicio: { name: 'Accueil', description: 'Ce qui vous revient maintenant' },
     casos: { name: 'Dossiers', description: 'Demandes d’aide et files' },
     busca: { name: 'Recherche', description: 'Achats et personnes' },
-    financeiro: { name: 'Finances', description: 'Vérification des paiements avec Stripe' },
+    financeiro: { name: 'Finances', description: 'Vérification avec Stripe et achats par étape' },
     sistema: { name: 'Système', description: 'Notifications de Stripe à l’application' },
     equipe: { name: 'Équipe', description: 'Personnes, groupes, rôles et accès' },
     auditoria: { name: 'Audit', description: 'Tout ce que l’équipe fait et consulte' },

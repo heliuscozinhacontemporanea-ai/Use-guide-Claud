@@ -79,6 +79,55 @@ export const consolePaymentMonitorPtBR = {
       },
     },
   },
+  /** Compras por etapa (D57). Em português, zero conta como singular: por isso as chaves `_zero`. */
+  steps: {
+    title: 'Compras por etapa',
+    section: 'Vendas',
+    hint: 'Onde as pessoas param antes de pagar',
+    period: 'Período',
+    days: '{{days}} dias',
+    rate_zero: 'De cada 100 que escolheram, ninguém pagou',
+    rate_one: 'De cada 100 que escolheram, {{count}} pagou',
+    rate_other: 'De cada 100 que escolheram, {{count}} pagaram',
+    names: {
+      chosen: 'Escolheram data e quantidade',
+      reserved: 'Reservaram',
+      paymentOpened: 'Abriram o pagamento',
+      paid: 'Pagaram',
+    },
+    stopped_zero: 'Ninguém parou antes desta etapa',
+    stopped_one: '{{total}} parou antes desta etapa ({{percent}})',
+    stopped_other: '{{total}} pararam antes desta etapa ({{percent}})',
+    where: 'Onde mais param',
+    before: {
+      reserved: {
+        title: 'Antes de reservar',
+        text_one: '{{total}} de {{from}} escolheu e não seguiu',
+        text_other: '{{total}} de {{from}} escolheram e não seguiram',
+      },
+      paymentOpened: {
+        title: 'Antes de abrir o pagamento',
+        text_one: '{{total}} de {{from}} reservou e não seguiu',
+        text_other: '{{total}} de {{from}} reservaram e não seguiram',
+      },
+      paid: {
+        title: 'Antes de pagar',
+        text_one: '{{total}} de {{from}} abriu o pagamento e não pagou',
+        text_other: '{{total}} de {{from}} abriram o pagamento e não pagaram',
+      },
+    },
+    byKind: 'Por tipo',
+    tickets: 'Ingressos',
+    bookings: 'Passeios, aluguéis, translados e entradas',
+    chose_zero: 'ninguém escolheu',
+    chose_one: '{{total}} escolheu',
+    chose_other: '{{total}} escolheram',
+    paid_zero: 'ninguém pagou',
+    paid_one: '{{total}} pagou',
+    paid_other: '{{total}} pagaram',
+    privacy: 'Só quantidades por dia. Não mostra quem comprou nem quem desistiu.',
+    none: 'Nenhuma compra começou neste período.',
+  },
 };
 
 export type ConsolePaymentMonitorTranslation = typeof consolePaymentMonitorPtBR;

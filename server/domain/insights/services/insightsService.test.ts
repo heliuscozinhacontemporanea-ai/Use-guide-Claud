@@ -39,9 +39,21 @@ describe('InsightsService', () => {
     repoPort = {
       recordInteraction: vi.fn().mockResolvedValue(true),
       getItemStats: vi.fn().mockResolvedValue(stats),
+      sumPurchaseSteps: vi.fn(),
     };
     viewerKeys = { keyFor: vi.fn((viewer: string) => `key(${viewer})`) };
     service = new InsightsService(repoPort, viewerKeys);
+  });
+
+  it('compras por etapa: os últimos dias contando hoje, no fuso do negócio (D57)', async () => {
+    const tickets = { chosen: 298, reserved: 200, paymentOpened: 170, paid: 141 };
+    const bookings = { chosen: 114, reserved: 68, paymentOpened: 61, paid: 46 };
+    vi.mocked(repoPort.sumPurchaseSteps).mockImplementation(async (collection) =>
+      collection === 'events' ? tickets : bookings
+    );
+    await expect(service.getPurchaseFunnel(7, now)).resolves.toEqual({ tickets, bookings });
+    expect(repoPort.sumPurchaseSteps).toHaveBeenCalledWith('events', '2026-10-12');
+    expect(repoPort.sumPurchaseSteps).toHaveBeenCalledWith('items', '2026-10-12');
   });
 
   it('etapa da compra conta uma vez por compra, sem guardar quem comprou (D56)', async () => {

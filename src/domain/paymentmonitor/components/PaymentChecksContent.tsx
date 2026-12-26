@@ -1,4 +1,4 @@
-import { CircleCheck, GitCompare, TriangleAlert } from 'lucide-react';
+import { CircleCheck, GitCompare, TrendingDown, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAsyncData } from '../../../shared/hooks/useAsyncData';
 import { formatBusinessDay } from '../../../shared/utils/businessDateTime';
@@ -14,6 +14,7 @@ import { StatusText } from '../../../ui/components/StatusText';
 import { ConsoleSection } from '../../../ui/console/ConsoleSection';
 import { getPaymentChecksUseCase } from '../application/usecases/getPaymentChecksUseCase';
 import type { PaymentCheckCase, PaymentCheckDay, PaymentChecks } from '../types/paymentMonitor';
+import { paymentMonitorPages } from './paymentMonitorPages';
 
 /** Conferência diária dos pagamentos (D56): o que o app corrigiu sozinho e o que espera uma pessoa. */
 export function PaymentChecksContent({
@@ -40,9 +41,28 @@ export function PaymentChecksContent({
       <div className="min-w-0">
         <Today checks={data} />
         {data.cases.length > 0 && <FoundCases cases={data.cases} onOpenCase={onOpenCase} />}
+        <Sales />
       </div>
       <LastDays days={data.days} hasToday={data.today !== null} wide={wide} />
     </div>
+  );
+}
+
+/** Caminho para "Compras por etapa" (D57). */
+function Sales() {
+  const { t } = useTranslation();
+  const title = t('paymentMonitor.steps.section');
+  return (
+    <ConsoleSection title={title}>
+      <ListCard label={title}>
+        <CardRow
+          leading={<CardRowIcon icon={TrendingDown} />}
+          title={t('paymentMonitor.steps.title')}
+          sub={t('paymentMonitor.steps.hint')}
+          onClick={() => paymentMonitorPages.push({ view: 'purchaseSteps' })}
+        />
+      </ListCard>
+    </ConsoleSection>
   );
 }
 

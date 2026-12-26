@@ -17,7 +17,7 @@ const { paymentMonitorPages } = await import('./paymentMonitorPages');
 const onOpenCase = vi.fn();
 const NOW = new Date('2026-12-24T13:32:00.000Z');
 
-function System() {
+function Tool({ children }: { children: React.ReactNode }) {
   const stack = usePaymentMonitorConsoleStack();
   return (
     <PushStack
@@ -28,13 +28,18 @@ function System() {
           key: 'tool',
           navBar: false,
           bare: true,
-          render: () => <StripeWatchContent wide={false} onOpenCase={onOpenCase} />,
+          render: () => children,
         },
         ...stack.entries,
       ]}
     />
   );
 }
+const System = () => (
+  <Tool>
+    <StripeWatchContent wide={false} onOpenCase={onOpenCase} />
+  </Tool>
+);
 const show = async (tool: React.ReactNode) => {
   await act(async () => {
     render(<I18nextProvider i18n={consoleI18n}>{tool}</I18nextProvider>);
@@ -78,7 +83,8 @@ describe('Financeiro: conferência com o Stripe (D56, tela 29)', () => {
     await show(tool());
     expect(screen.getByText('198 pagamentos · tudo certo')).toBeTruthy();
     expect(screen.getByText('1 pagamento · 1 corrigido · 2 casos')).toBeTruthy();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    // O caso e o caminho para "Compras por etapa": os dias são só leitura.
+    expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
   it('antes de rodar pela primeira vez, diz a hora e não inventa números', async () => {
@@ -141,5 +147,47 @@ describe('Sistema: avisos do Stripe (D56, tela 30)', () => {
     await show(<System />);
     expect(screen.getByText('A vigia dos avisos não roda há 1 h.')).toBeTruthy();
     expect(screen.queryByText(/está faltando/)).toBeNull();
+  });
+});
+
+describe('Financeiro: compras por etapa (D57, protótipo 3)', () => {
+  const open = async () => {
+    await show(
+      <Tool>
+        <PaymentChecksContent wide={false} onOpenCase={onOpenCase} />
+      </Tool>
+    );
+    await click(/Compras por etapa/);
+    await screen.findByRole('group', { name: 'Período' });
+  };
+
+  it('abre de Financeiro e mostra etapas, onde mais param e o total por tipo', async () => {
+    await open();
+    expect(await screen.findByText('De cada 100 que escolheram, 45 pagaram')).toBeTruthy();
+    expect(screen.getByText('144 pararam antes desta etapa (35%)')).toBeTruthy();
+    expect(screen.getByText('144 de 412 escolheram e não seguiram')).toBeTruthy();
+    expect(screen.getByText('298 escolheram · 141 pagaram')).toBeTruthy();
+    expect(screen.getByText('114 escolheram · 46 pagaram')).toBeTruthy();
+  });
+
+  it('troca o período; com uma compra só, singular e zero ficam certos', async () => {
+    await open();
+    await click('30 dias');
+    expect(await screen.findByText('De cada 100 que escolheram, ninguém pagou')).toBeTruthy();
+    expect(screen.getAllByText('Ninguém parou antes desta etapa')).toHaveLength(2);
+    expect(screen.getByText('1 parou antes desta etapa (100%)')).toBeTruthy();
+    expect(screen.getByText('1 de 1 abriu o pagamento e não pagou')).toBeTruthy();
+    expect(screen.getByText('ninguém escolheu · ninguém pagou')).toBeTruthy();
+  });
+
+  it('sem compras no período, diz isso; sem resposta, tenta de novo', async () => {
+    await open();
+    await click('90 dias');
+    expect(await screen.findByText('Nenhuma compra começou neste período.')).toBeTruthy();
+    fakes.api.failure = new Error('fora do ar');
+    await click('7 dias');
+    fakes.api.failure = null;
+    await click('Tentar de novo');
+    expect(await screen.findByText('De cada 100 que escolheram, 45 pagaram')).toBeTruthy();
   });
 });

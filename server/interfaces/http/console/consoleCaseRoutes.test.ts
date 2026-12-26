@@ -10,6 +10,7 @@ import type { StaffSessionClaims } from '../../../domain/staff/types/staffSessio
 import type { Ticket, TicketOrder } from '../../../domain/ticketing';
 
 const STARTS = '2099-12-07T01:00:00.000Z';
+const STEPS = { chosen: 12, reserved: 9, paymentOpened: 7, paid: 5 };
 
 const world = vi.hoisted(() => ({
   staff: null as unknown as StaffStorePort,
@@ -29,6 +30,15 @@ vi.mock('../../../domain/staff/factory', async () => {
     getStaffMemberService: () => new StaffMemberService(world.staff, {} as never),
   };
 });
+vi.mock('../../../domain/insights/factory', () => ({
+  insightsService: {
+    // O documento interno pode ganhar campos: a resposta leva só as quantidades.
+    getPurchaseFunnel: async () => ({
+      tickets: { ...STEPS, itemId: 'ev' },
+      bookings: { ...STEPS, itemId: 'it' },
+    }),
+  },
+}));
 vi.mock('../../../domain/audit/factory', async () => {
   const { AuditService } = await import('../../../domain/audit/services/auditService');
   const store = {
@@ -459,6 +469,23 @@ describe('Casos e Busca pela API do console (D54)', () => {
       ],
       cases: [{ id, topic: 'refund_outside_app', code: 'UG-7K4M-9XWR', amountMinor: 36_900 }],
     });
+  });
+
+  it('compras por etapa: só o Financeiro, num dos três períodos, e só quantidades (D57)', async () => {
+    await expect(call('support', 'GET', '/purchase-steps?days=7')).resolves.toMatchObject({
+      status: 403,
+    });
+    const { status, body } = await call('analyst', 'GET', '/purchase-steps?days=30');
+    expect(status).toBe(200);
+    expect(body.data).toEqual({ tickets: STEPS, bookings: STEPS });
+    for (const query of ['', '?days=365', '?days=7&days=30']) {
+      await expect(call('analyst', 'GET', `/purchase-steps${query}`), query).resolves.toMatchObject(
+        {
+          status: 400,
+          body: { error: { code: 'VALIDATION_ERROR' } },
+        }
+      );
+    }
   });
 
   it('vigia dos avisos: da Operação técnica, não do Atendimento nem do Financeiro', async () => {

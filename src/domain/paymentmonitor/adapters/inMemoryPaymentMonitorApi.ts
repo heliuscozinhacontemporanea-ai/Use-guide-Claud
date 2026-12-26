@@ -1,5 +1,10 @@
 import type { PaymentMonitorApiPort } from '../ports/paymentMonitorApiPort';
-import type { PaymentChecks, StripeWatch } from '../types/paymentMonitor';
+import type {
+  PaymentChecks,
+  PurchaseFunnel,
+  PurchaseStepsPeriod,
+  StripeWatch,
+} from '../types/paymentMonitor';
 
 /** Só para testes (AGENTS.md §2.2.7). */
 export class InMemoryPaymentMonitorApi implements PaymentMonitorApiPort {
@@ -42,6 +47,21 @@ export class InMemoryPaymentMonitorApi implements PaymentMonitorApiPort {
     alert: null,
   };
 
+  steps: Record<PurchaseStepsPeriod, PurchaseFunnel> = {
+    '7': {
+      tickets: { chosen: 298, reserved: 200, paymentOpened: 172, paid: 141 },
+      bookings: { chosen: 114, reserved: 68, paymentOpened: 59, paid: 46 },
+    },
+    '30': {
+      tickets: { chosen: 1, reserved: 1, paymentOpened: 1, paid: 0 },
+      bookings: { chosen: 0, reserved: 0, paymentOpened: 0, paid: 0 },
+    },
+    '90': {
+      tickets: { chosen: 0, reserved: 0, paymentOpened: 0, paid: 0 },
+      bookings: { chosen: 0, reserved: 0, paymentOpened: 0, paid: 0 },
+    },
+  };
+
   async getChecks(): Promise<PaymentChecks> {
     this.reads += 1;
     if (this.failure) throw this.failure;
@@ -52,5 +72,11 @@ export class InMemoryPaymentMonitorApi implements PaymentMonitorApiPort {
     this.reads += 1;
     if (this.failure) throw this.failure;
     return this.watch;
+  }
+
+  async getPurchaseSteps(days: PurchaseStepsPeriod): Promise<PurchaseFunnel> {
+    this.reads += 1;
+    if (this.failure) throw this.failure;
+    return this.steps[days];
   }
 }

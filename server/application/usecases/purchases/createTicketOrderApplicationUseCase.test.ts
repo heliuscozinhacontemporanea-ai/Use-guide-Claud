@@ -24,6 +24,12 @@ describe('createTicketOrderApplicationUseCase', () => {
     expect(m.queue).toHaveBeenCalledWith({ type: 'ticket_order', id: 'o1' }, 'ana');
     expect(m.step.mock.calls.map(([input]) => input)).toEqual([
       { itemId: 'ev', itemCollection: 'events', purchaseId: 'o1', step: 'purchase_reserved' },
+      {
+        itemId: 'ev',
+        itemCollection: 'events',
+        purchaseId: 'o1',
+        step: 'purchase_payment_opened',
+      },
       { itemId: 'ev', itemCollection: 'events', purchaseId: 'o1', step: 'purchase_paid' },
     ]);
   });

@@ -1,6 +1,11 @@
 import { staffApiRequest } from '../../../shared/infrastructure/firebase/staffApiFetch';
 import type { PaymentMonitorApiPort } from '../ports/paymentMonitorApiPort';
-import type { PaymentChecks, StripeWatch } from '../types/paymentMonitor';
+import type {
+  PaymentChecks,
+  PurchaseFunnel,
+  PurchaseStepsPeriod,
+  StripeWatch,
+} from '../types/paymentMonitor';
 
 export class HttpPaymentMonitorApi implements PaymentMonitorApiPort {
   getChecks(): Promise<PaymentChecks> {
@@ -9,5 +14,9 @@ export class HttpPaymentMonitorApi implements PaymentMonitorApiPort {
 
   getStripeWatch(): Promise<StripeWatch> {
     return staffApiRequest('/stripe-watch');
+  }
+
+  getPurchaseSteps(days: PurchaseStepsPeriod): Promise<PurchaseFunnel> {
+    return staffApiRequest(`/purchase-steps?days=${days}`);
   }
 }

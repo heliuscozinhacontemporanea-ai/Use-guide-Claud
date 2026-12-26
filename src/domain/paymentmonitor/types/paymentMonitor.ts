@@ -1,4 +1,4 @@
-/** Respostas de `/api/console/payment-checks` e `/api/console/stripe-watch` (D56), espelho do servidor. */
+/** Respostas de `/api/console/{payment-checks,stripe-watch,purchase-steps}` (D56, D57), espelho do servidor. */
 
 /** Conferência de um dia (Brasília) entre o Stripe e o app. */
 export interface PaymentCheckDay {
@@ -42,3 +42,19 @@ export interface StripeWatch {
     caseId: string | null;
   } | null;
 }
+
+/** Quantas compras chegaram a cada etapa. */
+export interface PurchaseStepCounts {
+  chosen: number;
+  reserved: number;
+  paymentOpened: number;
+  paid: number;
+}
+
+/** Compras por etapa de um período. */
+export interface PurchaseFunnel {
+  tickets: PurchaseStepCounts;
+  bookings: PurchaseStepCounts;
+}
+
+export type PurchaseStepsPeriod = '7' | '30' | '90';

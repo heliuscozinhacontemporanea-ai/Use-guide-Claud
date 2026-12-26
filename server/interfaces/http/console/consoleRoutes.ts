@@ -4,6 +4,7 @@ import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin
 import { ConsoleAccessController } from './consoleAccessController';
 import { ConsoleCaseController } from './consoleCaseController';
 import { ConsolePaymentCheckController } from './consolePaymentCheckController';
+import { ConsolePurchaseStepsController } from './consolePurchaseStepsController';
 import { ConsoleRefundRecoveryController } from './consoleRefundRecoveryController';
 import { ConsoleDisputeController } from './consoleDisputeController';
 import { rateLimitByStaff } from './consoleHttp';
@@ -213,6 +214,11 @@ consoleRouter.get(
   '/payment-checks',
   requireStaff('reconciliation.read'),
   ConsolePaymentCheckController.checks
+);
+consoleRouter.get(
+  '/purchase-steps',
+  requireStaff('reconciliation.read'),
+  ConsolePurchaseStepsController.read
 );
 consoleRouter.get(
   '/stripe-watch',

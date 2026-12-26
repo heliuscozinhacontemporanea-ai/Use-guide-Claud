@@ -1065,6 +1065,78 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "interactionStats",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "itemCollection",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "day",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "purchase_chosen",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "interactionStats",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "itemCollection",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "day",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "purchase_reserved",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "interactionStats",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "itemCollection",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "day",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "purchase_payment_opened",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "interactionStats",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "itemCollection",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "day",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "purchase_paid",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [

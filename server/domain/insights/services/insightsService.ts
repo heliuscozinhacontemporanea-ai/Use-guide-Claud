@@ -7,9 +7,10 @@ import type {
   InteractionCounter,
   InteractionType,
   ItemStats,
+  PurchaseFunnel,
   PurchaseStepInput,
 } from '../types/interaction';
-import { businessDayKey } from '../utils/businessDay';
+import { businessDayKey, lastBusinessDays } from '../utils/businessDay';
 
 /** O mesmo visitante abrindo o mesmo item de novo em até 30 minutos conta uma vez só. */
 export const INTERACTION_GUARD_WINDOW_MS = 30 * 60 * 1000;
@@ -67,6 +68,16 @@ export class InsightsService {
       now,
       guardWindowMs: PURCHASE_GUARD_WINDOW_MS,
     });
+  }
+
+  /** Compras por etapa nos últimos `days` dias, contando hoje (Brasília). */
+  async getPurchaseFunnel(days: number, now: Date = new Date()): Promise<PurchaseFunnel> {
+    const fromDay = lastBusinessDays(now, days)[0] ?? businessDayKey(now);
+    const [tickets, bookings] = await Promise.all([
+      this.repoPort.sumPurchaseSteps('events', fromDay),
+      this.repoPort.sumPurchaseSteps('items', fromDay),
+    ]);
+    return { tickets, bookings };
   }
 
   async getItemStats(

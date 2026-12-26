@@ -176,3 +176,8 @@ export const auditQuerySchema = z
         : !query.actorUid && !query.targetType && (query.scope === 'area' || !query.area);
     if (!targetPair || !allowed) ctx.addIssue({ code: 'custom', message: 'filtro inválido' });
   });
+
+/** Período de "Compras por etapa", em dias (D57). */
+export const purchaseStepsQuerySchema = z.object({
+  days: z.enum(['7', '30', '90']).transform(Number),
+});

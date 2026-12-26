@@ -1,10 +1,10 @@
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { AggregateField, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import type {
   InsightsRepositoryPort,
   RecordInteractionInput,
 } from '../ports/insightsRepositoryPort';
-import type { InteractionCounter, ItemStats } from '../types/interaction';
+import type { InteractionCounter, ItemStats, PurchaseStepCounts } from '../types/interaction';
 import { businessMonthKeys, lastBusinessDays } from '../utils/businessDay';
 
 // Coleções só do backend (firestore.rules nega leitura e escrita ao cliente).
@@ -108,5 +108,29 @@ export class FirebaseAdminInsightsAdapter implements InsightsRepositoryPort {
       })),
       month,
     };
+  }
+
+  async sumPurchaseSteps(
+    itemCollection: 'items' | 'events',
+    fromDay: string
+  ): Promise<PurchaseStepCounts> {
+    // Uma soma por consulta: numa consulta com várias somas, o Firestore só conta o documento que tem
+    // todos os campos. A soma lê o índice e não baixa os documentos.
+    const sum = async (counter: InteractionCounter): Promise<number> => {
+      const snapshot = await adminDb
+        .collection(STATS_COLLECTION)
+        .where('itemCollection', '==', itemCollection)
+        .where('day', '>=', fromDay)
+        .aggregate({ total: AggregateField.sum(counter) })
+        .get();
+      return snapshot.data().total;
+    };
+    const [chosen, reserved, paymentOpened, paid] = await Promise.all([
+      sum('purchase_chosen'),
+      sum('purchase_reserved'),
+      sum('purchase_payment_opened'),
+      sum('purchase_paid'),
+    ]);
+    return { chosen, reserved, paymentOpened, paid };
   }
 }

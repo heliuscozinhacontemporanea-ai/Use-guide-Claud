@@ -11,6 +11,20 @@ export interface PurchaseStepInput {
   step: PurchaseStep;
 }
 
+/** Quantas compras chegaram a cada etapa; nenhum número identifica quem comprou. */
+export interface PurchaseStepCounts {
+  chosen: number;
+  reserved: number;
+  paymentOpened: number;
+  paid: number;
+}
+
+/** Compras por etapa de um período (D57): ingressos e reservas em contas separadas. */
+export interface PurchaseFunnel {
+  tickets: PurchaseStepCounts;
+  bookings: PurchaseStepCounts;
+}
+
 export interface InteractionHistoryItem {
   /** Dia no fuso do negócio, `AAAA-MM-DD`; a tela formata no idioma ativo. */
   date: string;
