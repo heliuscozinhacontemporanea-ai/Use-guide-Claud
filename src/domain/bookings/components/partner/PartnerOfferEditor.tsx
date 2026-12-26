@@ -6,7 +6,7 @@ import { useCancellationPolicyOptions } from '../../../../shared/hooks/useCancel
 import { normalizeLocale } from '../../../../shared/i18n/locale';
 import type { TranslatedTextView } from '../../../../shared/utils/localizedText';
 import { RadioCardGroup } from '../../../../ui/components/RadioCardGroup';
-import { StatusText } from '../../../../ui/components/StatusText';
+import { FormAlert } from '../../../../ui/components/FormAlert';
 import {
   type OfferFormInput,
   type OfferFormValues,
@@ -136,11 +136,7 @@ export function PartnerOfferEditor({
         )}
       />
       <p className="px-1 text-meta text-ink-muted">{t('salesPolicy.withdrawalNoFee')}</p>
-      {submitError && (
-        <p role="alert" className="px-1">
-          <StatusText tone="danger">{submitError}</StatusText>
-        </p>
-      )}
+      <FormAlert message={submitError} />
     </form>
   );
 }
