@@ -39,6 +39,7 @@ const REASON_KEYS: Record<string, string> = {
   'case.dispute.conclude': 'casework.dispute.conclusions',
   'case.outsideRefund.cancel': 'casework.outside.reasons',
   'case.outsideRefund.keep': 'casework.outside.reasons',
+  'case.outsideRefund.payPartner': 'casework.outside.reasons',
   'case.payment.return': 'casework.outside.paymentReasons',
   'case.contact': 'casework.channels',
   // Com atendimento, o motivo é o protocolo dele, e aparece como veio.

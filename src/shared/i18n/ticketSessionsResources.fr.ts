@@ -26,7 +26,7 @@ export const ticketSessionsFr: TicketSessionsTranslation = {
     open: 'Voir qui est entré',
     count_one: '{{count}} entrée',
     count_other: '{{count}} entrées',
-    empty: "Personne n'est encore entré.",
+    empty: 'Personne n’est encore entré.',
     error: 'Impossible de charger les entrées.',
     buyer: 'Acheteur',
     guest: 'Invité',

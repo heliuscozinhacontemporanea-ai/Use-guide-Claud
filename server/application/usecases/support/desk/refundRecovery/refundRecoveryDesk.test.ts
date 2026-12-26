@@ -47,9 +47,12 @@ vi.mock('../../../../../domain/payment/factory', async () => {
     },
   };
   const inspector = () =>
-    new RefundRecoveryInspector(world.rows, world.provider, {
-      getTransaction: async () => ({ status: 'succeeded', amountMinor: 15_000 }) as never,
-    });
+    new RefundRecoveryInspector(
+      world.rows,
+      world.provider,
+      { getTransaction: async () => ({ status: 'succeeded', amountMinor: 15_000 }) as never },
+      { get: async () => null }
+    );
   return {
     get refundPixPaymentService() {
       return world.pix;
@@ -139,7 +142,7 @@ function recoveryRow(over: Partial<RefundRecovery> = {}): RefundRecovery {
     referenceType: 'booking',
     referenceId: 'bk_1',
     paymentIntentId: 'pi_1',
-    buyerUid: 'ana',
+    recipientUid: 'ana',
     title: 'Passeio ao pôr do sol',
     amountMinor: 15_000,
     buyerFeesMinor: 0,
@@ -197,15 +200,19 @@ beforeEach(async () => {
   world.provider.listRefunds.mockReset().mockResolvedValue([]);
   world.pix = new PixService(
     world.rows,
-    new RefundRecoveryInspector(world.rows, world.provider, {
-      getTransaction: async () => ({ status: 'succeeded', amountMinor: 15_000 }) as never,
-    }),
+    new RefundRecoveryInspector(
+      world.rows,
+      world.provider,
+      { getTransaction: async () => ({ status: 'succeeded', amountMinor: 15_000 }) as never },
+      { get: async () => null }
+    ),
     new LocalFieldEncryptionAdapter({
       FIELD_ENCRYPTION_DEV_KEY: randomBytes(32).toString('base64'),
     })
   );
   world.rows.rows.set(ID, recoveryRow());
   const opened = await openRefundRecoveryCaseUseCase({
+    topic: 'refund_rejected',
     linked: { type: 'refund_recovery', id: ID },
     subject: {
       type: 'booking',
@@ -239,7 +246,7 @@ describe('reembolso por Pix no console, com duas pessoas (D56)', () => {
     expect(await revealRefundPixKeyApplicationUseCase(analyst, caseId)).toEqual({
       kind: 'email',
       value: KEY,
-      buyerName: 'Ana Souza',
+      holderName: 'Ana Souza',
       visibleForSeconds: 300,
     });
 

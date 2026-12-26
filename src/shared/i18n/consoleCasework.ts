@@ -26,6 +26,7 @@ export const consoleCaseworkPtBR = {
     other: 'Outro assunto',
     app_failure: 'Falha do app',
     refund_rejected: 'Reembolso recusado',
+    partner_pix: 'Pagar o parceiro por Pix',
     dispute: 'Contestação no banco',
     deposit_refused: 'Depósito recusado',
     refund_outside_app: 'Reembolso feito fora do app',
@@ -64,6 +65,7 @@ export const consoleCaseworkPtBR = {
     receiver: 'esperando quem recebeu o ingresso',
     ops: 'esperando a Operação técnica',
     pix_key: 'esperando a chave Pix do comprador',
+    pix_key_partner: 'esperando a chave Pix do parceiro',
     bank: 'esperando o banco',
     decideBy: 'decidir até {{when}}',
     open: 'aberto',
@@ -126,6 +128,7 @@ export const consoleCaseworkPtBR = {
     concludeDispute: 'Concluir caso',
     cancelPurchase: 'Cancelar a compra',
     keepPurchase: 'Manter a compra',
+    payPartner: 'Pagar o parceiro por Pix',
     returnPayment: 'Devolver ao comprador',
   },
   causes: {
@@ -307,6 +310,7 @@ export const consoleCaseworkPtBR = {
     refunded: '{{amount}} devolvidos',
     openedBySystem: 'Caso aberto',
     refund_refused: 'Reembolso recusado',
+    pix_key_asked: 'Chave Pix pedida ao parceiro',
     pix_key_received: 'Chave Pix recebida',
     pix_key_asked_again: 'Outra chave Pix pedida',
     pix_requested: 'Aprovação pedida para pagar {{amount}} por Pix',
@@ -334,12 +338,14 @@ export const consoleCaseworkPtBR = {
     fixed: 'Falha corrigida',
     refund_sent: 'Resolvido com o reembolso enviado',
     paid_by_pix: 'Resolvido com o Pix ao comprador',
+    paid_by_pix_partner: 'Resolvido com o Pix ao parceiro',
     dispute_won: 'Resolvido: o banco manteve a venda',
     dispute_platform_pays: 'Resolvido: o Use Guide cobriu o valor',
     dispute_partner_pays: 'Resolvido: o valor saiu do parceiro',
     bank_account_fixed: 'Resolvido: conta bancária corrigida',
     purchase_canceled: 'Resolvido com a compra cancelada',
     purchase_kept: 'Resolvido: a compra continua valendo',
+    purchase_kept_pix: 'Resolvido: o parceiro vai receber por Pix',
     payment_returned: 'Resolvido com o valor devolvido',
     stripe_back: 'Resolvido: os avisos voltaram',
     stripe_fees_match: 'Resolvido: a tarifa voltou a bater',
@@ -520,29 +526,40 @@ export const consoleCaseworkPtBR = {
   recovery: {
     moneyBack: 'O dinheiro voltou ao saldo',
     moneyKept: 'O dinheiro não saiu do saldo',
+    moneyKept_partner: 'A parte do parceiro já pode ser paga',
     moneyMissing: 'O dinheiro ainda não voltou ao saldo',
+    moneyMissing_partner: 'A parte do parceiro ainda não pode ser paga',
     moneyMissingHint: 'Espere antes de pagar por Pix.',
+    moneyMissingHint_partner:
+      'Uma reclamação, uma contestação ou o prazo de 48 h segura esta venda.',
     unchecked: 'O Stripe não respondeu agora',
     uncheckedHint: 'Abra o caso de novo para conferir o saldo e as contestações.',
     keyReceived: 'O comprador informou a chave Pix',
+    keyReceived_partner: 'O parceiro informou a chave Pix',
     keyAwaited: 'Falta a chave Pix do comprador',
+    keyAwaited_partner: 'Falta a chave Pix do parceiro',
     keyAwaitedHint: 'O aviso já foi enviado no app.',
     disputed: 'A compra está em contestação no banco',
     disputedHint: 'Espere a decisão: não pague nem devolva.',
     otherRefund: 'Já existe outro reembolso desta compra',
+    otherRefund_partner: 'O repasse desta venda mudou',
     otherRefundHint: 'Pagar de novo passaria do que o comprador pagou.',
+    otherRefundHint_partner:
+      'Não pague este valor. Peça a aprovação de novo: ela sai com o valor atual.',
     keyWithKind: '{{kind}} {{key}}',
     found: {
       bank: 'O banco recusou a devolução',
       balance: 'Faltou saldo para a devolução',
       dispute: 'Uma contestação parou a devolução',
       provider: 'O Stripe não fez a devolução',
+      outside_refund: 'O Stripe não repassa mais esta venda',
     },
     causes: {
       bank: 'Banco recusou a devolução',
       balance: 'Falta de saldo',
       dispute: 'Contestação no banco',
       provider: 'Falha no Stripe',
+      outside_refund: 'Valor devolvido fora do app',
     },
     failures: {
       lost_or_stolen_card: 'Cartão perdido ou roubado',
@@ -568,6 +585,7 @@ export const consoleCaseworkPtBR = {
   },
   pixApproval: {
     title: 'Pagar reembolso por Pix',
+    title_partner: 'Pagar o parceiro por Pix',
     requestedBy: 'Pedido por {{name}} · {{when}}',
     amount: 'Valor',
     receiver: 'Quem recebe',
@@ -576,7 +594,9 @@ export const consoleCaseworkPtBR = {
     returned: 'Já devolvido',
     checked: 'Conferido pelo sistema',
     checkMoney: 'O valor voltou ao saldo do Use Guide',
+    checkMoney_partner: 'O serviço terminou há mais de 48 h, e nada segura a venda',
     checkRefunds: 'Nenhum outro reembolso desta compra',
+    checkRefunds_partner: 'O valor é o do repasse desta venda',
     checkFits: 'Com o que já foi devolvido, não passa do que o comprador pagou',
     checkDispute: 'Sem contestação aberta no banco',
     approve: 'Aprovar',
@@ -606,16 +626,21 @@ export const consoleCaseworkPtBR = {
     code: 'Código da transação, no comprovante',
     codeError: 'Confira o código: começa com E e tem 32 letras e números.',
     after: 'O comprador recebe o aviso e o código assim que você marcar.',
+    after_partner: 'O parceiro recebe o aviso e o código assim que você marcar.',
     submit: 'Marcar como pago',
     done: 'Reembolso pago. O comprador recebeu o aviso.',
+    done_partner: 'Pagamento registrado. O parceiro recebeu o aviso.',
     problem: 'O nome é outro ou a chave não existe',
   },
   pixKeyProblem: {
     title: 'Pedir outra chave Pix',
     intro:
       'Não pague. A chave atual é apagada, o comprador recebe um aviso para informar outra, e o pagamento passa de novo pela aprovação.',
+    intro_partner:
+      'Não pague. A chave atual é apagada, o parceiro recebe um aviso para informar outra, e o pagamento passa de novo pela aprovação.',
     submit: 'Pedir outra chave',
     done: 'O comprador foi avisado para informar outra chave.',
+    done_partner: 'O parceiro foi avisado para informar outra chave.',
   },
   pixKeyProblems: {
     other_name: 'O banco mostra outro nome',
@@ -705,10 +730,15 @@ export const consoleCaseworkPtBR = {
       'Cancelar: a vaga volta à venda. O parceiro não recebe esta venda nem paga multa, e o comprador não recebe outro reembolso.',
     ifKeep:
       'Manter: a compra continua valendo, o parceiro recebe inteiro e o Use Guide paga {{amount}}.',
-    cannotKeep:
-      'Manter não dá: o Stripe não repassa ao parceiro o que já voltou ao comprador. Quem ainda quer ir compra de novo.',
-    stuck:
-      'Manter também não dá: o Stripe não repassa ao parceiro o que já voltou ao comprador. O repasse continua parado até o Use Guide combinar o pagamento com ele.',
+    pix: {
+      ready:
+        'Pagar o parceiro por Pix: a compra continua valendo. O Stripe não repassa mais esta venda, e o Use Guide paga {{amount}} ao parceiro, com a aprovação de uma segunda pessoa.',
+      early:
+        'O Stripe não repassa mais esta venda. Se a compra continuar valendo, a parte do parceiro, {{amount}}, sai por Pix a partir de {{date}}, 48 h depois do serviço.',
+      held: 'O Stripe não repassa mais esta venda. A parte do parceiro, {{amount}}, sai por Pix quando terminar o que segura a venda: reclamação, contestação ou prova do serviço.',
+      limit:
+        'Pagar o parceiro por Pix, {{amount}}, passa da sua alçada: passe o caso ao Aprovador financeiro.',
+    },
     aboveLimit: 'Manter passa da sua alçada: passe o caso ao Aprovador financeiro.',
     blocked: {
       partial: 'Só parte do valor voltou: não dá para cancelar a compra por aqui.',
@@ -737,6 +767,13 @@ export const consoleCaseworkPtBR = {
       intro: 'A compra continua valendo, e o parceiro recebe inteiro, na data de sempre.',
       effects: 'O Use Guide paga {{amount}}. Ninguém recebe aviso, porque nada muda para eles.',
       done: 'Compra mantida.',
+    },
+    payPartner: {
+      intro:
+        'A compra continua valendo, e a parte do parceiro sai por Pix, porque o Stripe não repassa mais esta venda.',
+      effects:
+        'O Use Guide paga {{amount}}. O parceiro recebe um aviso para informar a chave Pix, e o pagamento passa pela aprovação de uma segunda pessoa.',
+      done: 'Chave Pix pedida ao parceiro.',
     },
     return: {
       intro: '{{amount}} voltam inteiros ao comprador, pelo mesmo meio do pagamento.',

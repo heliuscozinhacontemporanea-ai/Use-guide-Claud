@@ -10,7 +10,7 @@ import { recordCaseAudit } from '../caseAudit';
 import { assertMoneyStepUp } from '../moneyStep';
 import { heldRefundRecovery } from './heldRefundRecovery';
 
-/** No banco apareceu outro nome, ou a chave não existe (D56): ninguém paga, e o comprador informa outra. */
+/** No banco apareceu outro nome, ou a chave não existe (D56): ninguém paga, e quem recebe informa outra. */
 export async function askAnotherPixKeyApplicationUseCase(
   actor: StaffActor,
   caseId: string,

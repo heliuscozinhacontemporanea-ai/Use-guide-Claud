@@ -1,5 +1,5 @@
 import { refundRecoveryService } from '../factory';
 
-export function listMyRefundRecoveriesUseCase(buyerUid: string) {
-  return refundRecoveryService.listForBuyer(buyerUid);
+export function listMyRefundRecoveriesUseCase(recipientUid: string) {
+  return refundRecoveryService.listForRecipient(recipientUid);
 }

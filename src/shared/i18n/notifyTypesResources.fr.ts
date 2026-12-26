@@ -390,6 +390,22 @@ export const notifyTypesFr: NotificationTypeTexts = {
     title: 'Dépôt refusé par la banque',
     body: '{{amount}}. Corrigez le compte bancaire pour être payé.',
   },
+  payout_pix_key: {
+    title: 'Nous avons besoin de votre clé Pix',
+    body: 'La vente de {{offer}} sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
+    bodyGeneric: 'Une vente sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
+  },
+  payout_pix_key_again: {
+    title: 'Nous avons besoin d’une autre clé Pix',
+    body: 'La clé indiquée n’existe pas ou n’est pas au nom de votre entreprise. Touchez pour en indiquer une autre et recevoir {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'La clé indiquée n’existe pas ou n’est pas au nom de votre entreprise. Touchez pour en indiquer une autre et recevoir {{amount}}.',
+  },
+  payout_pix_sent: {
+    title: 'Vente payée par Pix',
+    body: '{{amount}} de {{offer}} ont été envoyés à la clé que vous avez indiquée.',
+    bodyGeneric: '{{amount}} ont été envoyés à la clé que vous avez indiquée.',
+  },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',
     body: '{{event}}, {{date}}. Le code de sécurité apparaît à partir de minuit.',

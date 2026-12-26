@@ -5,14 +5,19 @@ import {
   type RefundRecovery,
   type RefundRecoveryChecks,
 } from '../../../../../domain/payment';
+import { sellerNameOf } from './sellerNameOf';
 
 type Shown = Pick<
   RefundRecovery,
   'amountMinor' | 'status' | 'cause' | 'failureReason' | 'requestedAt' | 'failedAt'
 >;
 
-/** Reembolso recusado, para quem está com o caso (D56): sem IDs do Stripe, com a chave só coberta. */
+/** Dinheiro que sai por Pix, para quem está com o caso (D56): sem IDs do Stripe, com a chave só coberta. */
 export interface RefundRecoveryDeskView extends Shown {
+  /** `partner`: a parte de quem vendeu, numa compra devolvida fora do app (D57). */
+  recipient: 'buyer' | 'partner';
+  /** Quem recebe a parte do parceiro; no reembolso é quem comprou, que o caso já mostra. */
+  sellerName: string | null;
   pixKey: { kind: string; masked: string; receivedAt: string } | null;
   approval: RefundRecovery['approval'];
   payment: RefundRecovery['payment'];
@@ -37,7 +42,10 @@ export async function toRefundRecoveryDeskView(
   const recovery = await getRefundRecoveryUseCase(supportCase.linked.id);
   if (!recovery) return null;
   const { pixKey } = recovery;
+  const toPartner = recovery.source.kind === 'partner_share';
   return {
+    recipient: toPartner ? 'partner' : 'buyer',
+    sellerName: toPartner ? await sellerNameOf(recovery) : null,
     amountMinor: recovery.amountMinor,
     status: recovery.status,
     cause: recovery.cause,

@@ -15,6 +15,7 @@ import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { ConsoleSection } from '../../../../ui/console/ConsoleSection';
 import type { RefundRecoveryDesk } from '../../types/casework';
+import { payeeContext } from '../../utils/caseText';
 import { pixKeyText } from '../../utils/recoveryText';
 
 interface Finding {
@@ -34,7 +35,7 @@ const CHECKED: ReadonlySet<RefundRecoveryDesk['status']> = new Set([
   'approved',
 ]);
 
-/** "O que o sistema encontrou" num reembolso recusado: a recusa, o dinheiro, a chave e o que impede (D56). */
+/** "O que o sistema encontrou" no dinheiro que sai por Pix: o motivo, o dinheiro, a chave e o que impede (D56). */
 export function RecoveryFindings({
   recovery,
   mine,
@@ -64,7 +65,8 @@ export function RecoveryFindings({
 function useFindings(recovery: RefundRecoveryDesk, mine: boolean): Finding[] {
   const { t, i18n } = useTranslation();
   const { cause, checks, pixKey, payment } = recovery;
-  const text = (key: string) => t(`casework.recovery.${key}`);
+  const payee = payeeContext(recovery.recipient === 'partner');
+  const text = (key: string) => t(`casework.recovery.${key}`, payee);
   const line = (...parts: string[]) => parts.filter(Boolean).join(t('common.listSeparator'));
   const when = (iso: string) => formatConsoleWhen(iso, t, i18n.language);
   const amount = formatMoneyMinor(recovery.amountMinor, i18n.language);

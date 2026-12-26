@@ -10,10 +10,10 @@ vi.mock('../../../domain/casework', async () => {
 });
 vi.mock('../../../domain/payment', async () => {
   const { PaymentDomainError } = await import('../../../domain/payment/errors/paymentDomainError');
-  const { toBuyerRecoveryView } = await import('../../../domain/payment/utils/refundRecoveryRules');
+  const { toMyRecoveryView } = await import('../../../domain/payment/utils/refundRecoveryRules');
   return {
     PaymentDomainError,
-    toBuyerRecoveryView,
+    toMyRecoveryView,
     receiveRefundPixKeyUseCase: m.receive,
     listMyRefundRecoveriesUseCase: m.mine,
   };

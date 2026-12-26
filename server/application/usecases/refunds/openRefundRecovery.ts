@@ -24,11 +24,12 @@ export async function openRefundRecovery(
   });
   if (!opened && (recovery.caseId || recovery.finishedAt)) return recovery;
 
-  const profile = await getUserProfileUseCase(failure.buyerUid);
+  const profile = await getUserProfileUseCase(failure.recipientUid);
   const supportCase = await openRefundRecoveryCaseUseCase({
+    topic: 'refund_rejected',
     linked: { type: 'refund_recovery', id: recovery.id },
     subject: purchase.subject,
-    relatedUids: [failure.buyerUid, purchase.sellerUid].filter((uid): uid is string => !!uid),
+    relatedUids: [failure.recipientUid, purchase.sellerUid].filter((uid): uid is string => !!uid),
     locale: profile?.preferredLocale ?? DEFAULT_LOCALE,
     cause: recovery.cause,
     needsKey: recovery.status === 'awaiting_key',

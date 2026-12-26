@@ -384,6 +384,22 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     title: 'Depósito recusado pelo banco',
     body: '{{amount}}. Corrija a conta bancária para receber.',
   },
+  payout_pix_key: {
+    title: 'Precisamos da sua chave Pix',
+    body: 'A venda de {{offer}} vai ser paga por Pix: {{amount}}. Toque para dizer a chave.',
+    bodyGeneric: 'Uma venda vai ser paga por Pix: {{amount}}. Toque para dizer a chave.',
+  },
+  payout_pix_key_again: {
+    title: 'Precisamos de outra chave Pix',
+    body: 'A chave informada não existe ou não está no nome da sua empresa. Toque para informar outra e receber {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'A chave informada não existe ou não está no nome da sua empresa. Toque para informar outra e receber {{amount}}.',
+  },
+  payout_pix_sent: {
+    title: 'Venda paga por Pix',
+    body: '{{amount}} de {{offer}} foram para a chave que você informou.',
+    bodyGeneric: '{{amount}} foram para a chave que você informou.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',

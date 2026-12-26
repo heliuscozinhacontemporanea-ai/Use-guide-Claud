@@ -24,6 +24,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     other: 'Something else',
     app_failure: 'App failure',
     refund_rejected: 'Refund refused',
+    partner_pix: 'Pay the partner by Pix',
     dispute: 'Bank dispute',
     deposit_refused: 'Deposit declined',
     refund_outside_app: 'Refund made outside the app',
@@ -62,6 +63,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     receiver: 'waiting for the ticket receiver',
     ops: 'waiting for technical operations',
     pix_key: 'waiting for the buyer’s Pix key',
+    pix_key_partner: 'waiting for the partner’s Pix key',
     bank: 'waiting for the bank',
     decideBy: 'decide by {{when}}',
     open: 'open',
@@ -122,6 +124,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     concludeDispute: 'Close the case',
     cancelPurchase: 'Cancel the purchase',
     keepPurchase: 'Keep the purchase',
+    payPartner: 'Pay the partner by Pix',
     returnPayment: 'Refund the buyer',
   },
   causes: {
@@ -303,6 +306,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     refunded: '{{amount}} refunded',
     openedBySystem: 'Case opened',
     refund_refused: 'Refund refused',
+    pix_key_asked: 'Partner asked for a Pix key',
     pix_key_received: 'Pix key received',
     pix_key_asked_again: 'Another Pix key requested',
     pix_requested: 'Approval requested to pay {{amount}} by Pix',
@@ -330,12 +334,14 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     fixed: 'Failure fixed',
     refund_sent: 'Resolved with the refund sent',
     paid_by_pix: 'Resolved with a Pix to the buyer',
+    paid_by_pix_partner: 'Resolved with a Pix to the partner',
     dispute_won: 'Resolved: the bank upheld the sale',
     dispute_platform_pays: 'Resolved: Use Guide covered the amount',
     dispute_partner_pays: 'Resolved: the partner lost the amount',
     bank_account_fixed: 'Resolved: bank account fixed',
     purchase_canceled: 'Resolved with the purchase canceled',
     purchase_kept: 'Resolved: the purchase is still valid',
+    purchase_kept_pix: 'Resolved: the partner will be paid by Pix',
     payment_returned: 'Resolved with a full refund',
     stripe_back: 'Resolved: notifications are back',
     stripe_fees_match: 'Resolved: the fee matches again',
@@ -516,29 +522,39 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
   recovery: {
     moneyBack: 'The money is back in the balance',
     moneyKept: 'The money never left the balance',
+    moneyKept_partner: 'The partner’s share can be paid now',
     moneyMissing: 'The money is not back in the balance yet',
+    moneyMissing_partner: 'The partner’s share cannot be paid yet',
     moneyMissingHint: 'Wait before paying by Pix.',
+    moneyMissingHint_partner: 'A claim, a dispute or the 48-hour period is holding this sale.',
     unchecked: 'Stripe is not responding right now',
     uncheckedHint: 'Open the case again to check the balance and disputes.',
     keyReceived: 'The buyer gave a Pix key',
+    keyReceived_partner: 'The partner gave a Pix key',
     keyAwaited: 'The buyer’s Pix key is missing',
+    keyAwaited_partner: 'The partner’s Pix key is missing',
     keyAwaitedHint: 'The buyer was already notified in the app.',
     disputed: 'The purchase is under dispute at the bank',
     disputedHint: 'Wait for the decision: do not pay or refund.',
     otherRefund: 'This purchase already has another refund',
+    otherRefund_partner: 'The payout for this sale changed',
     otherRefundHint: 'Paying again would exceed what the buyer paid.',
+    otherRefundHint_partner:
+      'Do not pay this amount. Ask for approval again: it goes out with the current amount.',
     keyWithKind: '{{kind}} {{key}}',
     found: {
       bank: 'The bank refused the refund',
       balance: 'There was not enough balance for the refund',
       dispute: 'A dispute stopped the refund',
       provider: 'Stripe did not make the refund',
+      outside_refund: 'Stripe no longer pays out this sale',
     },
     causes: {
       bank: 'Bank refused the refund',
       balance: 'Not enough balance',
       dispute: 'Bank dispute',
       provider: 'Stripe failure',
+      outside_refund: 'Amount refunded outside the app',
     },
     failures: {
       lost_or_stolen_card: 'Lost or stolen card',
@@ -564,6 +580,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
   },
   pixApproval: {
     title: 'Pay refund by Pix',
+    title_partner: 'Pay the partner by Pix',
     requestedBy: 'Requested by {{name}} · {{when}}',
     amount: 'Amount',
     receiver: 'Recipient',
@@ -572,7 +589,9 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     returned: 'Already refunded',
     checked: 'Checked by the system',
     checkMoney: 'The amount is back in the Use Guide balance',
+    checkMoney_partner: 'The service ended over 48 hours ago, and nothing holds the sale',
     checkRefunds: 'No other refund for this purchase',
+    checkRefunds_partner: 'The amount matches the payout for this sale',
     checkFits: 'With earlier refunds, it stays within what the buyer paid',
     checkDispute: 'No open dispute at the bank',
     approve: 'Approve',
@@ -603,16 +622,21 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     code: 'Transaction code, on the receipt',
     codeError: 'Check the code: it starts with E and has 32 letters and numbers.',
     after: 'The buyer gets the notice and the code as soon as you mark it.',
+    after_partner: 'The partner gets the notice and the code as soon as you mark it.',
     submit: 'Mark as paid',
     done: 'Refund paid. The buyer was notified.',
+    done_partner: 'Payment recorded. The partner was notified.',
     problem: 'The name is different or the key does not exist',
   },
   pixKeyProblem: {
     title: 'Ask for another Pix key',
     intro:
       'Do not pay. The current key is deleted, the buyer is asked for another one, and the payment goes through approval again.',
+    intro_partner:
+      'Do not pay. The current key is deleted, the partner is asked for another one, and the payment goes through approval again.',
     submit: 'Ask for another key',
     done: 'The buyer was asked for another key.',
+    done_partner: 'The partner was asked for another key.',
   },
   pixKeyProblems: {
     other_name: 'The bank shows a different name',
@@ -704,10 +728,15 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       'Cancel: the spot goes back on sale. The partner is not paid for this sale and pays no penalty, and the buyer gets no second refund.',
     ifKeep:
       'Keep: the purchase stays valid, the partner is paid in full and Use Guide pays {{amount}}.',
-    cannotKeep:
-      'It cannot be kept: Stripe does not pay the partner what already went back to the buyer. Anyone who still wants to go buys again.',
-    stuck:
-      'It cannot be kept either: Stripe does not pay the partner what already went back to the buyer. The payout stays on hold until Use Guide arranges the payment with them.',
+    pix: {
+      ready:
+        'Pay the partner by Pix: the purchase stays valid. Stripe no longer pays out this sale, and Use Guide pays the partner {{amount}}, with a second person’s approval.',
+      early:
+        'Stripe no longer pays out this sale. If the purchase stays valid, the partner’s share, {{amount}}, goes out by Pix from {{date}}, 48 hours after the service.',
+      held: 'Stripe no longer pays out this sale. The partner’s share, {{amount}}, goes out by Pix once whatever holds the sale is over: a claim, a dispute or proof of service.',
+      limit:
+        'Paying the partner by Pix, {{amount}}, is above your limit: forward the case to the finance approver.',
+    },
     aboveLimit: 'Keeping it is above your limit: forward the case to the finance approver.',
     blocked: {
       partial: 'Only part of the amount went back: the purchase cannot be canceled here.',
@@ -736,6 +765,13 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       intro: 'The purchase stays valid, and the partner is paid in full, on the usual date.',
       effects: 'Use Guide pays {{amount}}. Nobody is notified, because nothing changes for them.',
       done: 'Purchase kept.',
+    },
+    payPartner: {
+      intro:
+        'The purchase stays valid, and the partner’s share goes out by Pix, because Stripe no longer pays out this sale.',
+      effects:
+        'Use Guide pays {{amount}}. The partner is asked for a Pix key, and the payment needs a second person’s approval.',
+      done: 'The partner was asked for a Pix key.',
     },
     return: {
       intro: '{{amount}} go back to the buyer in full, through the same payment method.',

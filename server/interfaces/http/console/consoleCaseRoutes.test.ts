@@ -504,11 +504,13 @@ describe('Casos e Busca pela API do console (D54)', () => {
       cancelBlock: null,
       canDecide: true,
       keepBlock: 'limit',
+      partnerPix: null,
     });
     const decision = { reason: 'buyer_asked', note: '' };
     for (const [path, sent] of [
       ['outside-refund-cancellations', decision],
       ['outside-refund-coverages', decision],
+      ['partner-pix-payments', decision],
       ['payment-returns', { note: '' }],
     ] as const) {
       const denied = await call('support', 'POST', `/cases/${id}/${path}`, sent);
@@ -526,6 +528,8 @@ describe('Casos e Busca pela API do console (D54)', () => {
       ['outside-refund-cancellations', { reason: 'porque sim', note: '' }],
       ['outside-refund-cancellations', { reason: 'buyer_asked', note: '', amountMinor: 1 }],
       ['outside-refund-coverages', { note: '' }],
+      ['partner-pix-payments', { reason: 'porque sim', note: '' }],
+      ['partner-pix-payments', { reason: 'buyer_asked', note: '', pixKey: 'x@exemplo.com' }],
       ['payment-returns', { note: '', amountMinor: 1 }],
     ] as const) {
       const refused = await call('analyst', 'POST', `/cases/case-1/${path}`, sent);

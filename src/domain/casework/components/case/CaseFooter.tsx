@@ -20,6 +20,7 @@ const DECISIONS = [
   'concludeDispute',
   'cancelPurchase',
   'keepPurchase',
+  'payPartner',
   'returnPayment',
 ] as const;
 

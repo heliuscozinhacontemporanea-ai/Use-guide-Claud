@@ -15,7 +15,7 @@ vi.mock('../factory', () => ({ getCaseworkApi: () => fakes.api }));
 vi.mock('sonner', () => ({ toast: { success: (text: string) => fakes.toasts.push(text) } }));
 
 const { InMemoryCaseworkApi: Api } = await import('../adapters/inMemoryCaseworkApi');
-const { refundRecoveryCase } = await import('../adapters/inMemoryCaseworkFixtures');
+const { partnerPixCase, refundRecoveryCase } = await import('../adapters/inMemoryCaseworkFixtures');
 const { caseworkPages, openCasePage } = await import('./caseworkPages');
 const { useCaseworkConsoleStack } = await import('./useCaseworkConsoleStack');
 
@@ -229,5 +229,71 @@ describe('reembolso recusado no console (D56, telas k1 a k3)', () => {
     expect(fakes.api.callsTo('askAnotherPixKey')).toEqual([[approved.id, 'other_name']]);
     await waitFor(() => expect(caseworkPages.getPages()).toHaveLength(1));
     expect(await screen.findByText('Falta a chave Pix do comprador')).toBeTruthy();
+  });
+});
+
+describe('parte do parceiro que sai por Pix (B148)', () => {
+  const PENDING = { requestedBy: 'staff-lia', requestedAt: APPROVAL.requestedAt };
+
+  it('o caso fala do parceiro, não oferece devolução e pede a aprovação', async () => {
+    await openCase(partnerPixCase());
+    expect(screen.getByRole('heading', { name: 'Pagar o parceiro por Pix' })).toBeTruthy();
+    expect(screen.getByText('O Stripe não repassa mais esta venda')).toBeTruthy();
+    expect(screen.getByText('A parte do parceiro já pode ser paga')).toBeTruthy();
+    expect(screen.getByText('O parceiro informou a chave Pix')).toBeTruthy();
+    expect(screen.getByText(/^o parceiro · /)).toBeTruthy();
+    expect(screen.queryByText(/comprador/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tentar a devolução de novo' })).toBeNull();
+    fakes.api.after = null;
+    await press('Pedir aprovação do Pix');
+    await waitFor(() => expect(fakes.api.callsTo('requestPix')).toHaveLength(1));
+  });
+
+  it('quem aprova vê a razão social de quem recebe, sem nada do comprador', async () => {
+    await openCase(partnerPixCase({ status: 'approval_pending', approval: PENDING }), APPROVER);
+    await press('Conferir o pagamento');
+    expect(await screen.findByText('Duna Eventos Ltda.')).toBeTruthy();
+    expect(screen.getByText('O valor é o do repasse desta venda')).toBeTruthy();
+    expect(screen.getByText(/^O serviço terminou há mais de 48 h/)).toBeTruthy();
+    expect(screen.queryByText('Já devolvido')).toBeNull();
+    expect(screen.queryByText(/quem comprou/)).toBeNull();
+    await press('Recusar');
+    expect(screen.queryByRole('radio', { name: 'Tentar a devolução de novo antes' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Os dados não conferem' })).toBeTruthy();
+  });
+
+  it('o repasse mudou: quem aprova só recusa, e o pedido novo leva o valor atual', async () => {
+    const checks = {
+      alreadyReturnedMinor: 0,
+      returnedToBalance: true,
+      noOtherRefund: false,
+      notDisputed: true,
+    };
+    await openCase(
+      partnerPixCase({ status: 'approval_pending', approval: PENDING, checks }),
+      APPROVER
+    );
+    await press('Conferir o pagamento');
+    const approve = await screen.findByRole('button', { name: 'Aprovar' });
+    expect((approve as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByText('O repasse desta venda mudou').length).toBeGreaterThan(0);
+  });
+
+  it('paga com a razão social na conferência do nome, e o aviso é do parceiro', async () => {
+    const approved = partnerPixCase({ status: 'approved', approval: APPROVAL });
+    fakes.api.pixKey = { ...fakes.api.pixKey, holderName: 'Duna Eventos Ltda.' };
+    await openCase(approved);
+    await press('Pagar por Pix');
+    await press('Ver a chave');
+    expect(screen.getByText(/confira se o nome é Duna Eventos Ltda\./)).toBeTruthy();
+    expect(screen.getByText(/^O parceiro recebe o aviso e o código/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Código da transação, no comprovante'), {
+      target: { value: CODE },
+    });
+    fakes.api.after = partnerPixCase({ status: 'paid' }, { state: 'resolved' });
+    await press('Marcar como pago');
+    await waitFor(() =>
+      expect(fakes.toasts).toEqual(['Pagamento registrado. O parceiro recebeu o aviso.'])
+    );
   });
 });

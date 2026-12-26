@@ -381,6 +381,22 @@ export const notifyTypesEn: NotificationTypeTexts = {
     title: 'Deposit declined by the bank',
     body: '{{amount}}. Fix your bank account to get paid.',
   },
+  payout_pix_key: {
+    title: 'We need your Pix key',
+    body: 'Your sale of {{offer}} will be paid by Pix: {{amount}}. Tap to give us the key.',
+    bodyGeneric: 'One of your sales will be paid by Pix: {{amount}}. Tap to give us the key.',
+  },
+  payout_pix_key_again: {
+    title: 'We need another Pix key',
+    body: 'The key you gave us doesn’t exist or isn’t in your company’s name. Tap to give us another one and receive {{amount}} from {{offer}}.',
+    bodyGeneric:
+      'The key you gave us doesn’t exist or isn’t in your company’s name. Tap to give us another one and receive {{amount}}.',
+  },
+  payout_pix_sent: {
+    title: 'Sale paid by Pix',
+    body: '{{amount}} from {{offer}} went to the key you gave us.',
+    bodyGeneric: '{{amount}} went to the key you gave us.',
+  },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
     body: '{{event}}, {{date}}. The security code appears from midnight.',

@@ -21,7 +21,7 @@ export async function recoverBookingRefundApplicationUseCase(
     referenceType: 'booking',
     referenceId: booking.id,
     paymentIntentId: booking.paymentIntentId ?? '',
-    buyerUid: booking.buyerId,
+    recipientUid: booking.buyerId,
     amountMinor: booking.cancellation?.refundAmountMinor ?? booking.totalMinor,
     buyerFeesMinor: booking.cancellation?.refundFeesMinor ?? buyerFeesOf(booking),
     metadata: bookingRefundMetadata(booking.id),

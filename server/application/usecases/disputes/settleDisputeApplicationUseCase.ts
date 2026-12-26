@@ -1,5 +1,10 @@
-import { finishDisputeCaseUseCase, type SupportCase } from '../../../domain/casework';
 import {
+  finishDisputeCaseUseCase,
+  finishRefundRecoveryCaseUseCase,
+  type SupportCase,
+} from '../../../domain/casework';
+import {
+  cancelPartnerShareByDisputeUseCase,
   closePayoutDisputeUseCase,
   type DisputeOutcome,
   getPayoutEntryForReferenceUseCase,
@@ -28,6 +33,10 @@ export async function settleDisputeApplicationUseCase(
   // Lido antes: encerrar com o parceiro sem o valor zera o repasse.
   const entry = await getPayoutEntryForReferenceUseCase(dispute.referenceType, dispute.referenceId);
   await closePayoutDisputeUseCase(dispute.paymentIntentId, outcome);
+  const partnerShare = await cancelPartnerShareByDisputeUseCase(dispute.paymentIntentId);
+  if (partnerShare?.caseId) {
+    await finishRefundRecoveryCaseUseCase(partnerShare.caseId, 'settled_by_dispute');
+  }
   const settled = await settleDisputeUseCase(dispute.id, outcome);
   const supportCase = dispute.caseId
     ? await finishDisputeCaseUseCase(dispute.caseId, CASE_OUTCOME[outcome], details.by ?? null)

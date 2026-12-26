@@ -25,6 +25,7 @@ import { CheckoutService } from './services/checkoutService';
 import { DebtService } from './services/debtService';
 import { DisputeService } from './services/disputeService';
 import { PaymentAccountService } from './services/paymentAccountService';
+import { PartnerShareService } from './services/partnerShareService';
 import { PaymentCheckService } from './services/paymentCheckService';
 import { PayoutService } from './services/payoutService';
 import { PurchaseChargeService } from './services/purchaseChargeService';
@@ -65,8 +66,10 @@ export const stripePaymentService = new StripePaymentService(
   new FirestorePlanNumberAdapter()
 );
 
+const payoutEntryRepository = new FirestorePayoutEntryAdapter();
+
 export const payoutService = new PayoutService(
-  new FirestorePayoutEntryAdapter(),
+  payoutEntryRepository,
   new StripePayoutTransferAdapter(),
   paymentAccountService,
   debtService,
@@ -84,7 +87,8 @@ const refundRecoveryRepository = new FirestoreRefundRecoveryAdapter();
 export const refundRecoveryInspector = new RefundRecoveryInspector(
   refundRecoveryRepository,
   paymentGatewayAdapter,
-  transactionRepository
+  transactionRepository,
+  payoutEntryRepository
 );
 
 export const refundRecoveryService = new RefundRecoveryService(
@@ -98,6 +102,12 @@ export const refundPixPaymentService = new RefundPixPaymentService(
   refundRecoveryRepository,
   refundRecoveryInspector,
   fieldEncryption
+);
+
+export const partnerShareService = new PartnerShareService(
+  refundRecoveryRepository,
+  payoutEntryRepository,
+  debtService
 );
 
 export const disputeService = new DisputeService(

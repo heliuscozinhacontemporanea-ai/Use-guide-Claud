@@ -23,6 +23,7 @@ export type CaseDecisionView =
   // Conferência com o Stripe (D56).
   | 'cancelPurchase'
   | 'keepPurchase'
+  | 'payPartner'
   | 'returnPayment';
 
 export type CaseworkPage =

@@ -5,7 +5,7 @@ import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { ConsoleSection } from '../../../../ui/console/ConsoleSection';
 import type { CaseDetail, OutsideRefundDesk } from '../../types/casework';
-import { caseCauseText } from '../../utils/caseText';
+import { caseCauseText, serviceDateTime } from '../../utils/caseText';
 
 /** O valor que saiu pelo painel do Stripe e o que cada decisão muda para comprador, parceiro e Use Guide (D56). */
 export function OutsideRefundFindings({
@@ -20,8 +20,7 @@ export function OutsideRefundFindings({
   const title = t('casework.page.found');
   const cause = caseCauseText(supportCase, null, t, i18n.language);
   const amount = money(refund.refundedMinor);
-  const { cancelBlock, keepBlock } = refund;
-  const stuck = cancelBlock !== null && keepBlock === 'transfer';
+  const { cancelBlock, keepBlock, partnerPix } = refund;
   return (
     <>
       <ConsoleSection title={title}>
@@ -45,11 +44,15 @@ export function OutsideRefundFindings({
                 ? t(`casework.outside.blocked.${cancelBlock}`)
                 : t('casework.outside.ifCancel')}
             </p>
-            <p>
-              {keepBlock === 'transfer'
-                ? t(`casework.outside.${stuck ? 'stuck' : 'cannotKeep'}`)
-                : t('casework.outside.ifKeep', { amount })}
-            </p>
+            {keepBlock !== 'transfer' && <p>{t('casework.outside.ifKeep', { amount })}</p>}
+            {partnerPix && (
+              <p>
+                {t(`casework.outside.pix.${partnerPix.block ?? 'ready'}`, {
+                  amount: money(partnerPix.amountMinor),
+                  date: serviceDateTime(partnerPix.from, supportCase.subject, t, i18n.language),
+                })}
+              </p>
+            )}
             {refund.canDecide && keepBlock === 'limit' && <p>{t('casework.outside.aboveLimit')}</p>}
           </div>
         </ConsoleSection>

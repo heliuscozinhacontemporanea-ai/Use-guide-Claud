@@ -16,20 +16,23 @@ import { assertHoldsLink, finishLinkedCase } from '../utils/linkedCase';
 import { newCase } from '../utils/newCase';
 
 export interface RefundRefusal {
+  /** Reembolso que o comprador não recebeu, ou a parte do parceiro que sai por Pix (D57). */
+  topic: 'refund_rejected' | 'partner_pix';
   linked: CaseLink;
   subject: CaseSubject;
   relatedUids: readonly string[];
   locale: Locale;
   /** Motivo, como código, para o histórico. */
   cause: string;
-  /** O comprador ainda precisa informar a chave Pix. */
+  /** Quem recebe ainda precisa informar a chave Pix. */
   needsKey: boolean;
 }
 
 type Move = Partial<Pick<SupportCase, 'state' | 'waitingFor' | 'assigneeUid' | 'queue' | 'dueAt'>>;
 
 /**
- * Caso do Financeiro para o reembolso que não chegou ao comprador (D56). O sistema abre e fecha; aqui não há
+ * Caso do Financeiro para o dinheiro que sai por fora do Stripe: o reembolso que não chegou ao comprador
+ * (D56) e a parte do parceiro numa compra devolvida pelo painel (D57). O sistema abre e fecha; aqui não há
  * conversa. O dinheiro é decidido no `payment`: o caso guarda com quem está e o que aconteceu.
  */
 export class CaseRecoveryService {
@@ -46,7 +49,12 @@ export class CaseRecoveryService {
       ? { state: 'waiting', waitingFor: 'pix_key' }
       : { state: 'queued', waitingFor: null };
     const dueAt = refundRecoveryDueAt(now);
-    const refused = caseEvent('refund_refused', at, null, { cause: input.cause });
+    const refused = caseEvent(
+      input.topic === 'partner_pix' ? 'pix_key_asked' : 'refund_refused',
+      at,
+      null,
+      { cause: input.cause }
+    );
     const { type, id } = input.subject;
     const current = (await this.store.listBySubject(type, id, CASE_LIST_MAX)).find(
       (item) => item.linked?.id === input.linked.id && item.state !== 'resolved'
@@ -55,7 +63,7 @@ export class CaseRecoveryService {
       return this.store.create(
         newCase(
           {
-            topic: 'refund_rejected',
+            topic: input.topic,
             subject: input.subject,
             requesterUid: null,
             relatedUids: input.relatedUids,
@@ -67,7 +75,7 @@ export class CaseRecoveryService {
           },
           now
         ),
-        [caseEvent('opened', at, null, { topic: 'refund_rejected' }), refused],
+        [caseEvent('opened', at, null, { topic: input.topic }), refused],
         []
       );
     }

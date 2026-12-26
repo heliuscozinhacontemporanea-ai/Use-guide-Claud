@@ -1,6 +1,7 @@
 import {
   Activity,
   Ban,
+  Banknote,
   Building2,
   CircleHelp,
   CircleSlash,
@@ -29,6 +30,7 @@ export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
   other: CircleHelp,
   app_failure: Wrench,
   refund_rejected: Ban,
+  partner_pix: Banknote,
   dispute: Scale,
   deposit_refused: Landmark,
   refund_outside_app: Undo2,

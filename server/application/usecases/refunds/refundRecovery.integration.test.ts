@@ -36,9 +36,12 @@ vi.mock('../../../domain/payment/factory', async () => {
       { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
     );
   const inspector = () =>
-    new RefundRecoveryInspector(world.rows, world.provider, {
-      getTransaction: async () => ({ status: 'succeeded', amountMinor: 15_000 }) as never,
-    });
+    new RefundRecoveryInspector(
+      world.rows,
+      world.provider,
+      { getTransaction: async () => ({ status: 'succeeded', amountMinor: 15_000 }) as never },
+      world.entries
+    );
   return {
     get payoutService() {
       return payouts();

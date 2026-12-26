@@ -29,6 +29,15 @@ export function recoveryAlreadyReturned(): PaymentDomainError {
   );
 }
 
+/** Entre o pedido e o pagamento, o repasse saiu, foi cancelado, mudou de valor ou voltou a ficar retido. */
+export function partnerShareNotDue(): PaymentDomainError {
+  return new PaymentDomainError(
+    'PARTNER_SHARE_NOT_DUE',
+    'A parte do parceiro ainda não pode ser paga ou mudou. Atualize a tela.',
+    409
+  );
+}
+
 export function assertRecoveryStatus(
   recovery: RefundRecovery,
   allowed: readonly RefundRecoveryStatus[]

@@ -76,6 +76,7 @@ function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
     method: entry.method,
     releaseAt: entry.releaseAt,
     releasedAt: entry.releasedAt ?? null,
+    pixPayment: entry.pixPayment ?? null,
     expectedAt,
     arrived: entry.status === 'released' && expectedAt <= now.toISOString(),
     canceledReason: entry.canceledReason ?? null,
@@ -83,7 +84,7 @@ function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
   };
 }
 
-function entryIdFor(referenceType: string, referenceId: string): string {
+export function entryIdFor(referenceType: string, referenceId: string): string {
   return `po_${referenceType}_${referenceId}`;
 }
 

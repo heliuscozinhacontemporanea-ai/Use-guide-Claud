@@ -178,6 +178,27 @@ describe('PayoutService (D14)', () => {
     });
   });
 
+  it('transferência que falhou depois do desconto: a nova rodada desconta o mesmo valor', async () => {
+    const { service, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
+    await debts.createDebt({
+      accountKey: 'key-1',
+      reason: 'cancellation_penalty',
+      referenceType: 'booking_slot',
+      referenceId: 'slot-1',
+      amountMinor: 2500,
+    });
+    await service.recordSale(SALE);
+    clock.value = new Date('2026-12-23T04:00:00.000Z');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    transfers.createTransfer.mockRejectedValueOnce(new Error('stripe fora do ar'));
+    expect((await service.releaseDue()).failed).toBe(1);
+    await service.releaseDue();
+    expect(transfers.createTransfer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amountMinor: 6500 })
+    );
+    expect(repo.rows.get('po_ticket_order_ord_1')?.offsetMinor).toBe(2500);
+  });
+
   it('dívida que consome todo o repasse: libera sem transferir', async () => {
     const { service, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
     await debts.createDebt({

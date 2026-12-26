@@ -27,7 +27,7 @@ export class InMemoryCaseworkApi implements CaseworkApiPort {
   pixKey: RevealedPixKey = {
     kind: 'email',
     value: 'ana@exemplo.com',
-    buyerName: 'Ana Souza',
+    holderName: 'Ana Souza',
     visibleForSeconds: 300,
   };
   contact: CaseSummary = caseSummary({ id: 'case-new' });
@@ -86,6 +86,7 @@ export class InMemoryCaseworkApi implements CaseworkApiPort {
   concludeDispute = this.action('concludeDispute');
   cancelRefundedPurchase = this.action('cancelRefundedPurchase');
   keepRefundedPurchase = this.action('keepRefundedPurchase');
+  payPartnerByPix = this.action('payPartnerByPix');
   returnPayment = this.action('returnPayment');
 
   retryRefund(...args: [string]): Promise<RefundRetry> {

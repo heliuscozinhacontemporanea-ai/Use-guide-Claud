@@ -59,6 +59,8 @@ export interface CaseworkApiPort {
   concludeDispute(id: string, input: DisputeConcludeInput): CaseActionResult;
   cancelRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult;
   keepRefundedPurchase(id: string, input: OutsideRefundInput): CaseActionResult;
+  /** A compra continua valendo e a parte do parceiro sai por Pix, com duas pessoas (D57). */
+  payPartnerByPix(id: string, input: OutsideRefundInput): CaseActionResult;
   returnPayment(id: string, note: string): CaseActionResult;
   recordContact(ref: PurchaseRef, input: ContactInput): Promise<CaseSummary>;
 }

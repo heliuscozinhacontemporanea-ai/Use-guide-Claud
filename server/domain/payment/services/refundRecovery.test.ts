@@ -13,7 +13,7 @@ const FAILURE: RefundFailure = {
   referenceType: 'booking',
   referenceId: 'bk_1',
   paymentIntentId: 'pi_1',
-  buyerUid: 'ana',
+  recipientUid: 'ana',
   title: 'Passeio ao pôr do sol',
   amountMinor: 15_000,
   buyerFeesMinor: 0,
@@ -74,7 +74,7 @@ async function setup() {
   const transactions = {
     getTransaction: vi.fn().mockResolvedValue({ status: 'succeeded', amountMinor: 15_000 }),
   };
-  const inspector = new RefundRecoveryInspector(rows, gateway, transactions);
+  const inspector = new RefundRecoveryInspector(rows, gateway, transactions, entries, now);
   return {
     clock,
     rows,
@@ -109,7 +109,7 @@ describe('reembolso que não chegou ao comprador (D56)', () => {
   ] as const)('falha por "%s" não pede nada ao comprador', async (cause, status) => {
     const { recovery } = await t.service.recordFailure({ ...FAILURE, cause });
     expect(recovery.status).toBe(status);
-    const [view] = await t.service.listForBuyer('ana');
+    const [view] = await t.service.listForRecipient('ana');
     expect(view).toMatchObject({ status: 'in_progress', refusedByBank: false });
   });
 
@@ -214,7 +214,7 @@ describe('reembolso pago por Pix (D56)', () => {
       pixKey: { masked: 'a***@exemplo.com' },
     });
     expect(JSON.stringify(t.rows.rows.get(ID))).not.toContain('ana@exemplo.com');
-    const [view] = await t.service.listForBuyer('ana');
+    const [view] = await t.service.listForRecipient('ana');
     expect(JSON.stringify(view)).not.toMatch(/"(value|ct|metadata|caseId|failureReason)"/);
     // Corrige a chave até a equipe pedir a aprovação.
     await t.pix.receiveKey(ID, 'ana', { kind: 'phone', value: '+5588999991234' });
@@ -307,13 +307,13 @@ describe('reembolso pago por Pix (D56)', () => {
 
   it('exclusão de conta: a chave e a pessoa saem, o pagamento fica', async () => {
     await t.pix.receiveKey(ID, 'ana', KEY);
-    expect(await t.service.hasOpenForBuyer('ana')).toBe(true);
+    expect(await t.service.hasOpenFor('ana')).toBe(true);
     expect(await t.service.erasePerson('ana')).toBe(1);
     expect(t.rows.rows.get(ID)).toMatchObject({
-      buyerUid: null,
+      recipientUid: null,
       pixKey: null,
       amountMinor: 15_000,
     });
-    expect(await t.service.hasOpenForBuyer('ana')).toBe(false);
+    expect(await t.service.hasOpenFor('ana')).toBe(false);
   });
 });

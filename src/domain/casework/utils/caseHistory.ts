@@ -2,7 +2,13 @@ import type { Translate } from '../../../shared/i18n/translate';
 import { formatConsoleWhen } from '../../../shared/utils/consoleTime';
 import { formatMoneyMinor } from '../../../shared/utils/money';
 import type { CaseDetail, CaseEvent, CaseTopic } from '../types/casework';
-import { caseCauseText, deskPersonName, OPENED_BY_SYSTEM } from './caseText';
+import {
+  caseCauseText,
+  deskPersonName,
+  OPENED_BY_SYSTEM,
+  payeeContext,
+  requesterRole,
+} from './caseText';
 
 export interface HistoryLine {
   id: string;
@@ -21,6 +27,7 @@ const REASON_GROUP: Record<string, string> = {
   refunded: 'appFailureReasons',
   reopened: 'reopenReasons',
   refund_refused: 'recovery.causes',
+  pix_key_asked: 'recovery.causes',
   pix_declined: 'pixDeclineReasons',
   pix_key_asked_again: 'pixKeyProblems',
   dispute_accepted: 'dispute.acceptReasons',
@@ -79,6 +86,7 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
       });
     case 'resolved':
       return t(`casework.outcomes.${params.outcome}`, {
+        ...payeeContext(supportCase.topic === 'partner_pix'),
         defaultValue: t('casework.status.resolved'),
       });
     default:
@@ -96,7 +104,9 @@ function eventActor(event: CaseEvent, supportCase: CaseDetail, t: Translate): st
   }
   if (staffUid) return supportCase.staffNames[staffUid] ?? t('casework.who.deleted');
   if (event.type === 'pix_key_received') {
-    return deskPersonName(supportCase.purchase?.buyer ?? null, t);
+    return supportCase.topic === 'partner_pix'
+      ? requesterRole(supportCase.topic, t)
+      : deskPersonName(supportCase.purchase?.buyer ?? null, t);
   }
   if (event.type === 'opened' && OPENED_BY_SYSTEM.has(supportCase.topic))
     return t('casework.who.system');

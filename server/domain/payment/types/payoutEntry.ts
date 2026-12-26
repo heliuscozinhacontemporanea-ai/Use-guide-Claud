@@ -55,6 +55,8 @@ export interface PayoutEntry {
   /** Reembolsos já descontados, por chave do reembolso: repetir o mesmo não desconta de novo. */
   refunds: Record<string, PayoutRefundApplied>;
   transferId?: string;
+  /** Pago por Pix, fora do Stripe, com o código do comprovante (D57). */
+  pixPayment?: { paidAt: string; transactionCode: string };
   /** Parte do repasse usada para quitar dívidas vencidas do CNPJ (D14). */
   offsetMinor?: number;
   releasedAt?: string;
@@ -88,6 +90,7 @@ export interface PayoutEntryView {
   method: PaymentMethod | null;
   releaseAt: string;
   releasedAt: string | null;
+  pixPayment: { paidAt: string; transactionCode: string } | null;
   /** Dia em que o dinheiro fica com o parceiro: o que vier depois entre o repasse e o prazo do Stripe. */
   expectedAt: string;
   /** Já saiu da plataforma e o Stripe já o liberou. */

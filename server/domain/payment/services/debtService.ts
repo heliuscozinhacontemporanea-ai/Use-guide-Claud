@@ -72,7 +72,8 @@ export class DebtService {
 
   /**
    * Desconta dívidas vencidas de um repasse, das mais antigas para as mais novas. Cada desconto fica
-   * gravado na dívida pela entrada: rodar de novo devolve o mesmo total, sem descontar duas vezes.
+   * gravado na dívida pela entrada: rodar de novo devolve o mesmo total, sem descontar duas vezes, mesmo
+   * que a rodada anterior tenha quitado a dívida e a transferência tenha falhado depois.
    */
   async offsetFromPayout(params: {
     accountKey: string;
@@ -80,16 +81,17 @@ export class DebtService {
     availableMinor: number;
   }): Promise<number> {
     const nowDate = this.now();
-    let available = params.availableMinor;
-    let offsetTotal = 0;
-    const open = await this.debts.listOpenByAccountKey(params.accountKey);
+    const [open, already] = await Promise.all([
+      this.debts.listOpenByAccountKey(params.accountKey),
+      this.debts.listOffsetBy(params.payoutEntryId),
+    ]);
+    let offsetTotal = already.reduce(
+      (sum, debt) => sum + (debt.offsets[params.payoutEntryId] ?? 0),
+      0
+    );
+    let available = params.availableMinor - offsetTotal;
     for (const debt of open) {
-      const alreadyFromEntry = debt.offsets[params.payoutEntryId];
-      if (alreadyFromEntry !== undefined) {
-        offsetTotal += alreadyFromEntry;
-        available -= alreadyFromEntry;
-        continue;
-      }
+      if (debt.offsets[params.payoutEntryId] !== undefined) continue;
       if (available <= 0 || !isDebtOverdue(debt, nowDate)) continue;
       const updated = await this.debts.update(debt.id, (current) => {
         if (current.status !== 'open' || current.offsets[params.payoutEntryId] !== undefined) {

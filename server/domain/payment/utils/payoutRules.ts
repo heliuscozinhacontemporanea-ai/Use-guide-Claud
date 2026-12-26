@@ -27,8 +27,9 @@ export function computeReleaseAt(serviceEndsAt: string): string {
  * Stripe libera a cobrança de origem (`source_transaction`). Vale a data que vier depois.
  */
 export function payoutExpectedAt(
-  entry: Pick<PayoutEntry, 'releaseAt' | 'releasedAt' | 'availableOn'>
+  entry: Pick<PayoutEntry, 'releaseAt' | 'releasedAt' | 'availableOn' | 'pixPayment'>
 ): string {
+  if (entry.pixPayment) return entry.pixPayment.paidAt;
   const leaves = entry.releasedAt ?? entry.releaseAt;
   return entry.availableOn && entry.availableOn > leaves ? entry.availableOn : leaves;
 }
@@ -66,9 +67,30 @@ export function partnerAmountAfterRefunds(params: {
   return { platformFeeMinor, partnerAmountMinor: keptMinor - platformFeeMinor };
 }
 
+/** O que fica com o parceiro depois das dívidas já descontadas. */
+export function payoutNetMinor(entry: PayoutEntry): number {
+  return Math.max(0, entry.partnerAmountMinor - (entry.offsetMinor ?? 0));
+}
+
+export function isPayoutOpen(entry: PayoutEntry): boolean {
+  return entry.status === 'pending' || entry.status === 'on_hold';
+}
+
+/**
+ * Pagar por fora segue o prazo do Stripe (AGENTS.md §8.1): 48 h depois do serviço e sem nada segurando a
+ * venda além do valor que voltou ao comprador.
+ */
+export function isDueOutsideStripe(entry: PayoutEntry, now: Date): boolean {
+  return (
+    isPayoutOpen(entry) &&
+    entry.releaseAt <= now.toISOString() &&
+    (entry.holdReasons ?? []).every((reason) => reason === 'refund')
+  );
+}
+
 /** Acrescenta uma retenção; `null` quando não muda nada (já retida assim, liberada ou cancelada). */
 export function withHold(entry: PayoutEntry, reason: PayoutHoldReason): PayoutEntry | null {
-  if (entry.status !== 'pending' && entry.status !== 'on_hold') return null;
+  if (!isPayoutOpen(entry)) return null;
   const holds = entry.holdReasons ?? [];
   if (holds.includes(reason)) return null;
   return { ...entry, status: 'on_hold', holdReasons: [...holds, reason] };

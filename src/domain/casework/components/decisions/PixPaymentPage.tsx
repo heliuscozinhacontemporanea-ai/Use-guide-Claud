@@ -18,7 +18,7 @@ import { useStepUpAction } from '../../hooks/useStepUpAction';
 import { type PixPaymentForm, pixPaymentSchema } from '../../schemas/caseworkSchemas';
 import type { CaseDetail, RefundRecoveryDesk } from '../../types/casework';
 import type { CaseworkSession } from '../../types/caseworkSession';
-import { deskPersonName } from '../../utils/caseText';
+import { deskPersonName, payeeContext } from '../../utils/caseText';
 import { caseworkPages } from '../caseworkPages';
 import { PixKeyCard } from './PixKeyCard';
 
@@ -36,6 +36,7 @@ export function PixPaymentPage({
   const formId = useId();
   const { id, staffNames, purchase } = supportCase;
   const { approval } = recovery;
+  const payee = payeeContext(recovery.recipient === 'partner');
   const finish = useFinishDecision(id);
   const { pixKey, secondsLeft, reveal } = useRevealedPixKey(id);
   const { run, busy, error, sheet } = useStepUpAction({
@@ -87,7 +88,11 @@ export function PixPaymentPage({
         <div className="mt-4">
           <ConsoleNote icon={TriangleAlert} tone="warn">
             {t('casework.pixPay.nameNote', {
-              name: pixKey.buyerName || deskPersonName(purchase?.buyer ?? null, t),
+              name:
+                pixKey.holderName ||
+                (payee.context
+                  ? t('casework.who.partner')
+                  : deskPersonName(purchase?.buyer ?? null, t)),
             })}
           </ConsoleNote>
         </div>
@@ -102,7 +107,10 @@ export function PixPaymentPage({
         noValidate
         onSubmit={form.handleSubmit(({ transactionCode }) =>
           run(() =>
-            finish(() => markPaidByPixUseCase(id, transactionCode), t('casework.pixPay.done'))
+            finish(
+              () => markPaidByPixUseCase(id, transactionCode),
+              t('casework.pixPay.done', payee)
+            )
           )
         )}
       >
@@ -111,7 +119,7 @@ export function PixPaymentPage({
           label={t('casework.pixPay.code')}
           registration={form.register('transactionCode')}
           error={form.formState.errors.transactionCode?.message}
-          hint={t('casework.pixPay.after')}
+          hint={t('casework.pixPay.after', payee)}
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"

@@ -52,7 +52,7 @@ export {
   type SaleClaimStatus,
 } from './types/saleClaim';
 export {
-  type BuyerRefundRecoveryView,
+  type MyRefundRecoveryView,
   PIX_KEY_KINDS,
   type PixKeyKind,
   type RefundFailureCause,
@@ -124,9 +124,10 @@ export { syncPaymentAccountFromWebhookUseCase } from './usecases/syncPaymentAcco
 export { updatePaymentTransactionStatusUseCase } from './usecases/updatePaymentTransactionStatusUseCase';
 export { waiveAccountDebtUseCase } from './usecases/waiveAccountDebtUseCase';
 export { cancellationPenaltyMinor } from './utils/debtRules';
-export { payoutExpectedAt } from './utils/payoutRules';
+export { isDueOutsideStripe, payoutExpectedAt } from './utils/payoutRules';
 export { askAnotherRefundPixKeyUseCase } from './usecases/askAnotherRefundPixKeyUseCase';
 export { attachRefundRecoveryCaseUseCase } from './usecases/attachRefundRecoveryCaseUseCase';
+export { cancelPartnerShareByDisputeUseCase } from './usecases/cancelPartnerShareByDisputeUseCase';
 export { decideRefundPixUseCase } from './usecases/decideRefundPixUseCase';
 export { eraseExpiredRefundPixKeysUseCase } from './usecases/eraseExpiredRefundPixKeysUseCase';
 export { eraseRefundRecoveryPersonUseCase } from './usecases/eraseRefundRecoveryPersonUseCase';
@@ -136,18 +137,20 @@ export { hasOpenRefundRecoveryUseCase } from './usecases/hasOpenRefundRecoveryUs
 export { listMyRefundRecoveriesUseCase } from './usecases/listMyRefundRecoveriesUseCase';
 export { markRefundPaidByPixUseCase } from './usecases/markRefundPaidByPixUseCase';
 export { markRefundRecoveryRefundedUseCase } from './usecases/markRefundRecoveryRefundedUseCase';
+export { openPartnerShareUseCase } from './usecases/openPartnerShareUseCase';
 export { receiveRefundPixKeyUseCase } from './usecases/receiveRefundPixKeyUseCase';
 export { recordRefundFailureUseCase } from './usecases/recordRefundFailureUseCase';
 export { releaseRefundRecoveryPayoutUseCase } from './usecases/releaseRefundRecoveryPayoutUseCase';
 export { requestRefundPixUseCase } from './usecases/requestRefundPixUseCase';
 export { retryRefundRecoveryUseCase } from './usecases/retryRefundRecoveryUseCase';
 export { revealRefundPixKeyUseCase } from './usecases/revealRefundPixKeyUseCase';
+export { settlePartnerShareUseCase } from './usecases/settlePartnerShareUseCase';
 export { settleRefundRecoveriesByDisputeUseCase } from './usecases/settleRefundRecoveriesByDisputeUseCase';
 export {
   causeOfFailedRefund,
   PIX_TRANSACTION_CODE,
   refundRecoveryId,
-  toBuyerRecoveryView,
+  toMyRecoveryView,
 } from './utils/refundRecoveryRules';
 export type { DisputeDefense } from './ports/disputeGatewayPort';
 export type {

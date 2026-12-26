@@ -1,8 +1,10 @@
 import { recoveryNotFound } from '../errors/refundRecoveryErrors';
 import type { PaymentGatewayPort, ProviderRefund } from '../ports/paymentGatewayPort';
+import type { PayoutEntryRepositoryPort } from '../ports/payoutEntryRepositoryPort';
 import type { RefundRecoveryRepositoryPort } from '../ports/refundRecoveryRepositoryPort';
 import type { TransactionRepositoryPort } from '../ports/transactionRepositoryPort';
 import type { RefundRecovery, RefundRecoveryChecks } from '../types/refundRecovery';
+import { isDueOutsideStripe, isPayoutOpen, payoutNetMinor } from '../utils/payoutRules';
 import { alreadyReturnedMinor, findSentRefund } from '../utils/refundRecoveryRules';
 
 export const RECOVERY_LIST_LIMIT = 50;
@@ -18,7 +20,9 @@ export class RefundRecoveryInspector {
   constructor(
     private readonly recoveries: RefundRecoveryRepositoryPort,
     private readonly gateway: Pick<PaymentGatewayPort, 'listRefunds'>,
-    private readonly transactions: Pick<TransactionRepositoryPort, 'getTransaction'>
+    private readonly transactions: Pick<TransactionRepositoryPort, 'getTransaction'>,
+    private readonly entries: Pick<PayoutEntryRepositoryPort, 'get'>,
+    private readonly now: () => Date = () => new Date()
   ) {}
 
   async required(id: string): Promise<RefundRecovery> {
@@ -40,6 +44,7 @@ export class RefundRecoveryInspector {
   }
 
   async inspect(recovery: RefundRecovery): Promise<RefundInspection> {
+    if (recovery.source.kind === 'partner_share') return this.inspectPartnerShare(recovery);
     const [refunds, recoveries, transaction] = await Promise.all([
       this.gateway.listRefunds(recovery.paymentIntentId),
       this.recoveries.listByPayment(recovery.paymentIntentId, RECOVERY_LIST_LIMIT),
@@ -62,6 +67,32 @@ export class RefundRecoveryInspector {
         returnedToBalance,
         noOtherRefund: !sent && fits,
         notDisputed: transaction?.status !== 'disputed',
+      },
+    };
+  }
+
+  /** A parte do parceiro acompanha o repasse: um reembolso parcial depois do pedido muda o valor. */
+  async refreshAmount(recovery: RefundRecovery): Promise<RefundRecovery> {
+    if (recovery.source.kind !== 'partner_share') return recovery;
+    const entry = await this.entries.get(recovery.source.id);
+    const amountMinor = entry && isPayoutOpen(entry) ? payoutNetMinor(entry) : 0;
+    if (amountMinor === 0 || amountMinor === recovery.amountMinor) return recovery;
+    return this.change(recovery.id, (current) => ({ ...current, amountMinor }));
+  }
+
+  private async inspectPartnerShare(recovery: RefundRecovery): Promise<RefundInspection> {
+    const [entry, transaction] = await Promise.all([
+      this.entries.get(recovery.source.id),
+      this.transactions.getTransaction(recovery.paymentIntentId),
+    ]);
+    return {
+      sent: undefined,
+      checks: {
+        alreadyReturnedMinor: 0,
+        returnedToBalance: entry !== null && isDueOutsideStripe(entry, this.now()),
+        noOtherRefund:
+          entry !== null && isPayoutOpen(entry) && payoutNetMinor(entry) === recovery.amountMinor,
+        notDisputed: transaction?.status !== 'disputed' && !entry?.holdReasons?.includes('dispute'),
       },
     };
   }

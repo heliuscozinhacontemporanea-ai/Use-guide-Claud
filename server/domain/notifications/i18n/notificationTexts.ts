@@ -387,6 +387,22 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     title: 'Depósito recusado pelo banco',
     body: '{{amount}}. Corrija a conta bancária para receber.',
   },
+  payout_pix_key: {
+    title: 'Precisamos da sua chave Pix',
+    body: 'A venda de {{offer}} vai ser paga por Pix: {{amount}}. Toque para dizer a chave.',
+    bodyGeneric: 'Uma venda vai ser paga por Pix: {{amount}}. Toque para dizer a chave.',
+  },
+  payout_pix_key_again: {
+    title: 'Precisamos de outra chave Pix',
+    body: 'A chave informada não existe ou não está no nome da sua empresa. Toque para informar outra e receber {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'A chave informada não existe ou não está no nome da sua empresa. Toque para informar outra e receber {{amount}}.',
+  },
+  payout_pix_sent: {
+    title: 'Venda paga por Pix',
+    body: '{{amount}} de {{offer}} foram para a chave que você informou.',
+    bodyGeneric: '{{amount}} foram para a chave que você informou.',
+  },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
     body: '{{event}}, {{date}}. O código de segurança aparece a partir da meia-noite.',
@@ -807,6 +823,22 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
   deposit_refused: {
     title: 'Deposit declined by the bank',
     body: '{{amount}}. Fix your bank account to get paid.',
+  },
+  payout_pix_key: {
+    title: 'We need your Pix key',
+    body: 'Your sale of {{offer}} will be paid by Pix: {{amount}}. Tap to give us the key.',
+    bodyGeneric: 'One of your sales will be paid by Pix: {{amount}}. Tap to give us the key.',
+  },
+  payout_pix_key_again: {
+    title: 'We need another Pix key',
+    body: 'The key you gave us doesn’t exist or isn’t in your company’s name. Tap to give us another one and receive {{amount}} from {{offer}}.',
+    bodyGeneric:
+      'The key you gave us doesn’t exist or isn’t in your company’s name. Tap to give us another one and receive {{amount}}.',
+  },
+  payout_pix_sent: {
+    title: 'Sale paid by Pix',
+    body: '{{amount}} from {{offer}} went to the key you gave us.',
+    bodyGeneric: '{{amount}} went to the key you gave us.',
   },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
@@ -1237,6 +1269,22 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   deposit_refused: {
     title: 'Dépôt refusé par la banque',
     body: '{{amount}}. Corrigez le compte bancaire pour être payé.',
+  },
+  payout_pix_key: {
+    title: 'Nous avons besoin de votre clé Pix',
+    body: 'La vente de {{offer}} sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
+    bodyGeneric: 'Une vente sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
+  },
+  payout_pix_key_again: {
+    title: 'Nous avons besoin d’une autre clé Pix',
+    body: 'La clé indiquée n’existe pas ou n’est pas au nom de votre entreprise. Touchez pour en indiquer une autre et recevoir {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'La clé indiquée n’existe pas ou n’est pas au nom de votre entreprise. Touchez pour en indiquer une autre et recevoir {{amount}}.',
+  },
+  payout_pix_sent: {
+    title: 'Vente payée par Pix',
+    body: '{{amount}} de {{offer}} ont été envoyés à la clé que vous avez indiquée.',
+    bodyGeneric: '{{amount}} ont été envoyés à la clé que vous avez indiquée.',
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',

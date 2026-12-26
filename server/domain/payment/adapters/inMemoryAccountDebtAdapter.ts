@@ -22,6 +22,10 @@ export class InMemoryAccountDebtAdapter implements AccountDebtRepositoryPort {
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }
 
+  async listOffsetBy(payoutEntryId: string): Promise<AccountDebt[]> {
+    return [...this.rows.values()].filter((debt) => (debt.offsets[payoutEntryId] ?? 0) > 0);
+  }
+
   async listByAccountKeys(accountKeys: string[], limit: number): Promise<AccountDebt[]> {
     return [...this.rows.values()]
       .filter((debt) => accountKeys.includes(debt.accountKey))

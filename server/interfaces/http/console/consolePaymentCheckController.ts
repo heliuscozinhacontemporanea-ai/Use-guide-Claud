@@ -1,6 +1,7 @@
 import { getPaymentChecksApplicationUseCase } from '../../../application/usecases/paymentChecks/getPaymentChecksApplicationUseCase';
 import { cancelOutsideRefundedPurchaseApplicationUseCase } from '../../../application/usecases/support/desk/paymentCheck/cancelOutsideRefundedPurchaseApplicationUseCase';
 import { keepOutsideRefundedPurchaseApplicationUseCase } from '../../../application/usecases/support/desk/paymentCheck/keepOutsideRefundedPurchaseApplicationUseCase';
+import { payPartnerByPixApplicationUseCase } from '../../../application/usecases/support/desk/paymentCheck/payPartnerByPixApplicationUseCase';
 import { returnUnmatchedPaymentApplicationUseCase } from '../../../application/usecases/support/desk/paymentCheck/returnUnmatchedPaymentApplicationUseCase';
 import type { SupportCase } from '../../../domain/casework';
 import { getStripeWatchSummaryUseCase, type PaymentCheckDay } from '../../../domain/payment';
@@ -47,6 +48,9 @@ export const ConsolePaymentCheckController = {
       id,
       parse(caseOutsideRefundSchema, req.body)
     )
+  ),
+  payPartnerByPix: caseAction('cases.partnerPix', (actor, id, req) =>
+    payPartnerByPixApplicationUseCase(actor, id, parse(caseOutsideRefundSchema, req.body))
   ),
   returnPayment: caseAction('cases.paymentReturn', (actor, id, req) =>
     returnUnmatchedPaymentApplicationUseCase(actor, id, parse(casePaymentReturnSchema, req.body))

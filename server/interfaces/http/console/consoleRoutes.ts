@@ -236,6 +236,11 @@ consoleRouter.post(
   ConsolePaymentCheckController.keepPurchase
 );
 consoleRouter.post(
+  '/cases/:id/partner-pix-payments',
+  requireStaff('ready'),
+  ConsolePaymentCheckController.payPartnerByPix
+);
+consoleRouter.post(
   '/cases/:id/payment-returns',
   requireStaff('refund.retry'),
   rateLimitByStaff('console-refund', 60, HOUR),

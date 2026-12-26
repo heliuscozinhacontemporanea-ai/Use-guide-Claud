@@ -26,10 +26,10 @@ export class FirestoreRefundRecoveryAdapter implements RefundRecoveryRepositoryP
     });
   }
 
-  async listByBuyer(buyerUid: string, limit: number): Promise<RefundRecovery[]> {
+  async listByRecipient(recipientUid: string, limit: number): Promise<RefundRecovery[]> {
     const snapshot = await adminDb
       .collection(RECOVERIES)
-      .where('buyerUid', '==', buyerUid)
+      .where('recipientUid', '==', recipientUid)
       .orderBy('failedAt', 'desc')
       .limit(limit)
       .get();

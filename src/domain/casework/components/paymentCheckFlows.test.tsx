@@ -81,12 +81,15 @@ afterEach(async () => {
 });
 
 describe('o que a conferência com o Stripe achou, no console (D56)', () => {
-  it('voltou tudo: só dá para cancelar, e a tela diz por quê', async () => {
+  it('voltou tudo antes do serviço: dá para cancelar, e a tela diz quando o parceiro recebe', async () => {
     await openCase(outsideRefundCase());
     expect(screen.getByRole('heading', { name: 'Reembolso feito fora do app' })).toBeTruthy();
     expect(screen.getByText(/^Cancelar: a vaga volta à venda/)).toBeTruthy();
-    expect(screen.getByText(/^Manter não dá: o Stripe não repassa/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Manter a compra' })).toBeNull();
+    expect(
+      screen.getByText(/a parte do parceiro, R\$\s80,00, sai por Pix a partir de 05 de jan/)
+    ).toBeTruthy();
+    expect(screen.queryByText(/^Manter:/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /(Manter|Pagar)/ })).toBeNull();
     expect(screen.getAllByText(/R\$\s83,00 devolvidos fora do app/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/conta excluída/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Responder/ })).toBeNull();
@@ -116,7 +119,12 @@ describe('o que a conferência com o Stripe achou, no console (D56)', () => {
 
   it('voltou uma parte pequena: não cancela, e manter diz quanto o Use Guide paga', async () => {
     await openCase(
-      outsideRefundCase({ cancelBlock: 'partial', keepBlock: null, refundedMinor: 1_000 })
+      outsideRefundCase({
+        cancelBlock: 'partial',
+        keepBlock: null,
+        partnerPix: null,
+        refundedMinor: 1_000,
+      })
     );
     expect(screen.getByText(/^Só parte do valor voltou/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cancelar a compra' })).toBeNull();
@@ -133,17 +141,50 @@ describe('o que a conferência com o Stripe achou, no console (D56)', () => {
     ]);
   });
 
-  it('já usada e com tudo devolvido: nenhuma decisão serve, e a tela diz o que falta', async () => {
-    await openCase(outsideRefundCase({ cancelBlock: 'used' }));
+  const partnerPix = { amountMinor: 8_000, from: '2026-12-20T23:00:00.000Z' };
+
+  it('já usada e com tudo devolvido: o parceiro recebe por Pix, com motivo (B148)', async () => {
+    await openCase(
+      outsideRefundCase({ cancelBlock: 'used', partnerPix: { ...partnerPix, block: null } })
+    );
     expect(screen.getByText(/A compra já foi usada/)).toBeTruthy();
-    expect(screen.getByText(/^Manter também não dá/)).toBeTruthy();
+    expect(screen.getByText(/o Use Guide paga R\$\s80,00 ao parceiro/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /(Cancelar|Manter) a compra/ })).toBeNull();
+    await press('Pagar o parceiro por Pix');
+    expect(
+      screen.getByText(/O Use Guide paga R\$\s80,00\. O parceiro recebe um aviso/)
+    ).toBeTruthy();
+    await choose('Devolvido por engano');
+    fakes.api.after = outsideRefundCase({}, { state: 'resolved', outcome: 'purchase_kept_pix' });
+    const buttons = screen.getAllByRole('button', { name: 'Pagar o parceiro por Pix' });
+    await act(async () => {
+      fireEvent.click(buttons.at(-1) as HTMLElement);
+    });
+    await waitFor(() => expect(fakes.toasts).toEqual(['Chave Pix pedida ao parceiro.']));
+    expect(fakes.api.callsTo('payPartnerByPix')).toEqual([
+      [outsideRefundCase().id, { reason: 'by_mistake', note: '' }],
+    ]);
   });
+
+  it.each([
+    ['held', /sai por Pix quando terminar o que segura a venda/],
+    ['limit', /passa da sua alçada: passe o caso ao Aprovador financeiro/],
+  ] as const)(
+    'parte do parceiro por Pix, %s: explica e não mostra o botão',
+    async (block, text) => {
+      await openCase(
+        outsideRefundCase({ cancelBlock: 'used', partnerPix: { ...partnerPix, block } })
+      );
+      expect(screen.getByText(text)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Pagar o parceiro por Pix' })).toBeNull();
+    }
+  );
 
   it('acima da alçada: explica a quem passar, sem o botão de manter', async () => {
     await openCase(
       outsideRefundCase({
         keepBlock: 'limit',
+        partnerPix: null,
         refundedMinor: 30_000,
         paidMinor: 90_000,
         cancelBlock: 'partial',

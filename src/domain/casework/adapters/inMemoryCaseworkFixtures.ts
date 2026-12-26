@@ -133,6 +133,8 @@ export function caseDetail(overrides: Partial<CaseDetail> = {}): CaseDetail {
 /** Reembolso recusado pelo banco, com a chave informada e tudo conferido (D56). */
 export function refundRecovery(overrides: Partial<RefundRecoveryDesk> = {}): RefundRecoveryDesk {
   return {
+    recipient: 'buyer',
+    sellerName: null,
     amountMinor: 15_000,
     status: 'key_received',
     cause: 'bank',
@@ -185,6 +187,44 @@ export function refundRecoveryCase(
     ],
     ...overrides,
   });
+}
+
+/** A parte do parceiro numa compra devolvida fora do app, com a chave já informada (D57). */
+export function partnerPixCase(
+  recovery: Partial<RefundRecoveryDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  return refundRecoveryCase(
+    {
+      recipient: 'partner',
+      sellerName: 'Duna Eventos Ltda.',
+      amountMinor: 8_000,
+      cause: 'outside_refund',
+      failureReason: null,
+      ...recovery,
+    },
+    {
+      topic: 'partner_pix',
+      events: [
+        { id: 'e1', type: 'opened', at: '2026-12-09T19:20:00.000Z', staffUid: null, params: {} },
+        {
+          id: 'e2',
+          type: 'pix_key_asked',
+          at: '2026-12-09T19:20:00.000Z',
+          staffUid: null,
+          params: { cause: 'outside_refund' },
+        },
+        {
+          id: 'e3',
+          type: 'pix_key_received',
+          at: '2026-12-09T21:02:00.000Z',
+          staffUid: null,
+          params: {},
+        },
+      ],
+      ...overrides,
+    }
+  );
 }
 
 /** Compra contestada no cartão, com a defesa por enviar. */
@@ -283,6 +323,7 @@ export function outsideRefundCase(
     cancelBlock: null,
     canDecide: true,
     keepBlock: 'transfer',
+    partnerPix: { amountMinor: 8_000, from: '2027-01-05T23:00:00.000Z', block: 'early' },
     ...refund,
   };
   const { refundedMinor: amountMinor, paidMinor } = outsideRefund;

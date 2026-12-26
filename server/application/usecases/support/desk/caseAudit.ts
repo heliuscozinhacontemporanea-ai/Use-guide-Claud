@@ -14,6 +14,8 @@ const MONEY_TOPICS: ReadonlySet<SupportCase['topic']> = new Set([
   'deposit_refused',
   'refund_outside_app',
   'payment_unmatched',
+  'stripe_fees',
+  'partner_pix',
 ]);
 
 function areaOf({ topic, queue }: SupportCase): AuditArea {

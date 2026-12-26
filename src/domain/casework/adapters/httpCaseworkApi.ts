@@ -136,6 +136,10 @@ export class HttpCaseworkApi implements CaseworkApiPort {
     return post(casePath(id, 'outside-refund-coverages'), input);
   }
 
+  payPartnerByPix(id: string, input: OutsideRefundInput): CaseActionResult {
+    return post(casePath(id, 'partner-pix-payments'), input);
+  }
+
   returnPayment(id: string, note: string): CaseActionResult {
     return post(casePath(id, 'payment-returns'), { note });
   }

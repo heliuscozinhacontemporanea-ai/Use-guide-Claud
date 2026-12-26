@@ -18,6 +18,7 @@ const agent = (overrides: Partial<CaseAgent> = {}): CaseAgent => ({
 const approver = agent({ uid: 'rui', name: 'Rui', queues: ['financeApprover'] });
 
 const REFUSAL: RefundRefusal = {
+  topic: 'refund_rejected',
   linked: { type: 'refund_recovery', id: 'rr_booking_bk_1' },
   subject: {
     type: 'booking',

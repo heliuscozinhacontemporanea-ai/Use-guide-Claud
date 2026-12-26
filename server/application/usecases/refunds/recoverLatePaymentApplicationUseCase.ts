@@ -26,7 +26,7 @@ export async function recoverLatePaymentApplicationUseCase(
     referenceType: ref.type,
     referenceId: ref.id,
     paymentIntentId,
-    buyerUid: payment?.payerUid ?? purchase.buyerUid,
+    recipientUid: payment?.payerUid ?? purchase.buyerUid,
     amountMinor: payment?.amountMinor ?? purchase.totalMinor,
     buyerFeesMinor: 0,
     metadata: latePaymentMetadata(ref),

@@ -1,21 +1,31 @@
 import type { EncryptedField } from '../../../shared/kernel/fieldEncryption';
 
-/** De onde veio o reembolso: o mesmo pedido nunca abre duas recuperações. */
-export const REFUND_SOURCE_KINDS = ['ticket', 'booking', 'late_payment', 'claim'] as const;
+/**
+ * De onde veio o valor: o mesmo pedido nunca abre duas recuperações. `partner_share` é a parte do parceiro
+ * numa compra devolvida pelo painel do Stripe depois do serviço: ele não a transfere mais, e ela sai por Pix
+ * com os mesmos passos do reembolso recusado (D57).
+ */
+export const REFUND_SOURCE_KINDS = [
+  'ticket',
+  'booking',
+  'late_payment',
+  'claim',
+  'partner_share',
+] as const;
 export type RefundSourceKind = (typeof REFUND_SOURCE_KINDS)[number];
 
 export interface RefundSource {
   kind: RefundSourceKind;
-  /** Reembolso do pedido, reserva, pagamento fora do prazo ou reclamação. */
+  /** Reembolso do pedido, reserva, pagamento fora do prazo, reclamação ou repasse da venda. */
   id: string;
 }
 
 /**
  * Por que o reembolso não saiu. `bank`: o banco devolveu o dinheiro ao saldo e só outra conta resolve;
  * `balance`: faltou saldo na plataforma; `dispute`: o banco já analisa a compra; `provider`: o Stripe não
- * aceitou o pedido ou não respondeu.
+ * aceitou o pedido ou não respondeu. `outside_refund`: o valor já tinha voltado ao comprador fora do app.
  */
-export type RefundFailureCause = 'bank' | 'balance' | 'dispute' | 'provider';
+export type RefundFailureCause = 'bank' | 'balance' | 'dispute' | 'provider' | 'outside_refund';
 
 export type RefundRecoveryStatus =
   /** A equipe tenta de novo; nada a pedir ao comprador. */
@@ -67,7 +77,8 @@ export interface RefundRecovery {
   referenceType: string;
   referenceId: string;
   paymentIntentId: string;
-  buyerUid: string | null;
+  /** Quem recebe: quem comprou ou, em `partner_share`, quem vendeu. */
+  recipientUid: string | null;
   /** Nome do evento ou da oferta, para o aviso e a tela (classe pública). */
   title: string;
   amountMinor: number;
@@ -101,8 +112,8 @@ export interface RefundRecovery {
   updatedAt: string;
 }
 
-/** O que o comprador vê: sem IDs do Stripe, sem quem é a equipe (AGENTS.md §7.9 regra 4). */
-export interface BuyerRefundRecoveryView {
+/** O que quem recebe vê: sem IDs do Stripe, sem quem é a equipe (AGENTS.md §7.9 regra 4). */
+export interface MyRefundRecoveryView {
   id: string;
   sourceKind: RefundSourceKind;
   referenceType: string;
@@ -125,7 +136,9 @@ export interface BuyerRefundRecoveryView {
 export interface RefundRecoveryChecks {
   /** O que já voltou ao comprador neste pagamento, pelo Stripe ou por Pix. */
   alreadyReturnedMinor: number;
+  /** Na parte do parceiro: o serviço e as 48 h passaram, e nada mais segura o repasse. */
   returnedToBalance: boolean;
+  /** Na parte do parceiro: o repasse não saiu e o valor continua o mesmo. */
   noOtherRefund: boolean;
   notDisputed: boolean;
 }

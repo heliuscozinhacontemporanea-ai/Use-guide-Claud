@@ -2,7 +2,11 @@ import type { SupportCase } from '../../../../../domain/casework';
 import type { StaffActor } from '../../../../../domain/staff';
 import type { SupportPurchase } from '../../supportPurchase';
 import { coverLimitOf } from '../caseAccess';
-import { type CancelBlock, outsideRefundLimitsOf } from './outsideRefundRules';
+import {
+  type CancelBlock,
+  outsideRefundLimitsOf,
+  type PartnerPixOption,
+} from './outsideRefundRules';
 
 /** O que a tela mostra e libera no caso de um reembolso feito fora do app (D56). */
 export interface OutsideRefundDeskView {
@@ -16,6 +20,10 @@ export interface OutsideRefundDeskView {
    * do parceiro. `limit`: o valor devolvido passa da alçada de quem lê e é com o Aprovador.
    */
   keepBlock: 'transfer' | 'limit' | null;
+  /** Quando não dá para transferir: a parte do parceiro sai por Pix. `limit` vale também aqui. */
+  partnerPix:
+    | (Omit<PartnerPixOption, 'block'> & { block: PartnerPixOption['block'] | 'limit' })
+    | null;
 }
 
 export async function toOutsideRefundDeskView(
@@ -27,7 +35,7 @@ export async function toOutsideRefundDeskView(
   const refundedMinor = Number(cause?.facts.amountMinor ?? 0);
   const paidMinor = Number(cause?.facts.paidMinor ?? purchase.totalMinor);
   const limit = coverLimitOf(actor);
-  const { cancelBlock, partnerPayable } = await outsideRefundLimitsOf(purchase, {
+  const { cancelBlock, partnerPayable, partnerPix } = await outsideRefundLimitsOf(purchase, {
     refundedMinor,
     paidMinor,
   });
@@ -38,5 +46,9 @@ export async function toOutsideRefundDeskView(
     cancelBlock,
     canDecide: limit !== undefined,
     keepBlock: partnerPayable ? (aboveLimit ? 'limit' : null) : 'transfer',
+    partnerPix: partnerPix && {
+      ...partnerPix,
+      block: partnerPix.block ?? (aboveLimit ? 'limit' : null),
+    },
   };
 }

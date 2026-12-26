@@ -75,11 +75,10 @@ STRIPE_SECRET_KEY="sua_chave_secreta_stripe"
 STRIPE_WEBHOOK_SECRET="seu_webhook_secret_stripe"
 STRIPE_CONNECT_WEBHOOK_SECRET="segredo_do_destino_de_contas_conectadas"
 VITE_STRIPE_PUBLISHABLE_KEY="sua_chave_publicavel_stripe"
-BOOKINGS_PLATFORM_FEE_BPS="1500"
-TICKETS_PLATFORM_FEE_BPS="1000"
-TICKETS_ABSORBED_FEE_BPS="1250"
-TICKET_SERVICE_FEE_MINOR="300"
 
+# Taxas: as nove variáveis estão no .env.example
+PLATFORM_FEE_UNIT_MINOR="500"
+STRIPE_PIX_FEE_BPS="119"
 ```
 
 ---

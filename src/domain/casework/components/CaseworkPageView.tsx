@@ -94,11 +94,12 @@ function CaseDecision({
       return <DisputeDecision view={view} supportCase={supportCase} session={session} />;
     case 'cancelPurchase':
     case 'keepPurchase':
+    case 'payPartner':
       return supportCase.outsideRefund ? (
         <OutsideRefundPage
           id={id}
           refund={supportCase.outsideRefund}
-          decision={view === 'cancelPurchase' ? 'cancel' : 'keep'}
+          decision={view}
           session={session}
         />
       ) : null;

@@ -26,7 +26,12 @@ export function caseTopicText(topic: CaseTopic, type: CaseSubject['type'], t: Tr
   return t(`casework.topics.${event ? 'partner_problem_event' : topic}`);
 }
 
-const FROM_PARTNER: ReadonlySet<CaseTopic> = new Set(['payout', 'dispute', 'deposit_refused']);
+const FROM_PARTNER: ReadonlySet<CaseTopic> = new Set([
+  'payout',
+  'partner_pix',
+  'dispute',
+  'deposit_refused',
+]);
 
 /** Com quem a equipe conversa: o parceiro fala do dinheiro dele e da venda contestada; o resto é de quem comprou. */
 export function requesterRole(topic: CaseTopic, t: Translate): string {
@@ -36,6 +41,7 @@ export function requesterRole(topic: CaseTopic, t: Translate): string {
 /** Casos que o sistema abre: ninguém pediu ajuda (D56). */
 export const OPENED_BY_SYSTEM: ReadonlySet<CaseTopic> = new Set([
   'refund_rejected',
+  'partner_pix',
   'dispute',
   'deposit_refused',
   'refund_outside_app',
@@ -63,6 +69,11 @@ export function caseHolderText(supportCase: CaseDetail, t: Translate): string {
   return name ? t('casework.holder.other', { queue, name }) : t('casework.holder.none', { queue });
 }
 
+/** Quem recebe por Pix: o texto é do comprador, com variante para o parceiro (D57). */
+export function payeeContext(toPartner: boolean): { context: 'partner' | undefined } {
+  return { context: toPartner ? 'partner' : undefined };
+}
+
 export interface CaseStatus {
   tone: StatusTone;
   text: string;
@@ -81,7 +92,8 @@ export function caseStatus(
   if (supportCase.state === 'waiting') {
     const who = requesterRole(supportCase.topic, t);
     const waitingFor = supportCase.waitingFor ?? 'requester';
-    return { tone: 'muted', text: t(`casework.status.${waitingFor}`, { who }) };
+    const payee = payeeContext(supportCase.topic === 'partner_pix');
+    return { tone: 'muted', text: t(`casework.status.${waitingFor}`, { who, ...payee }) };
   }
   const when = formatConsoleWhen(supportCase.dueAt, t, locale, now);
   const left = Date.parse(supportCase.dueAt) - now.getTime();

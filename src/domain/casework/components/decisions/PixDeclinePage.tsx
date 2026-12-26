@@ -23,7 +23,10 @@ export function PixDeclinePage({
         {
           name: 'reason',
           legend: t('common.reason'),
-          options: PIX_DECLINE_REASONS.map((reason) => ({
+          // Ao parceiro não há devolução a tentar de novo: a parte dele só sai por Pix.
+          options: PIX_DECLINE_REASONS.filter(
+            (reason) => reason !== 'return_again' || supportCase.topic !== 'partner_pix'
+          ).map((reason) => ({
             value: reason,
             label: t(`casework.pixDeclineReasons.${reason}`),
           })),

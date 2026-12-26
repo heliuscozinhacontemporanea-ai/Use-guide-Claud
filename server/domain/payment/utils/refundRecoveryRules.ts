@@ -1,7 +1,7 @@
 import { E164_PATTERN } from '../../../shared/kernel/phone';
 import type { ProviderRefund } from '../ports/paymentGatewayPort';
 import type {
-  BuyerRefundRecoveryView,
+  MyRefundRecoveryView,
   PixKeyKind,
   RefundFailureCause,
   RefundRecovery,
@@ -114,7 +114,7 @@ export function alreadyReturnedMinor(
   return byProvider + byPix;
 }
 
-function buyerStatus(status: RefundRecoveryStatus): BuyerRefundRecoveryView['status'] {
+function recipientStatus(status: RefundRecoveryStatus): MyRefundRecoveryView['status'] {
   switch (status) {
     case 'awaiting_key':
       return 'needs_key';
@@ -128,7 +128,7 @@ function buyerStatus(status: RefundRecoveryStatus): BuyerRefundRecoveryView['sta
   }
 }
 
-export function toBuyerRecoveryView(recovery: RefundRecovery): BuyerRefundRecoveryView {
+export function toMyRecoveryView(recovery: RefundRecovery): MyRefundRecoveryView {
   const { pixKey, payment } = recovery;
   return {
     id: recovery.id,
@@ -137,7 +137,7 @@ export function toBuyerRecoveryView(recovery: RefundRecovery): BuyerRefundRecove
     referenceId: recovery.referenceId,
     title: recovery.title,
     amountMinor: recovery.amountMinor,
-    status: buyerStatus(recovery.status),
+    status: recipientStatus(recovery.status),
     refusedByBank: recovery.cause === 'bank',
     requestedAt: recovery.requestedAt,
     refusedAt: recovery.failedAt,

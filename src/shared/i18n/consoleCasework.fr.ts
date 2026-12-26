@@ -24,6 +24,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     other: 'Autre sujet',
     app_failure: 'Panne de l’application',
     refund_rejected: 'Remboursement refusé',
+    partner_pix: 'Payer le partenaire par Pix',
     dispute: 'Contestation bancaire',
     deposit_refused: 'Dépôt refusé',
     refund_outside_app: 'Remboursement fait hors de l’application',
@@ -62,6 +63,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     receiver: 'en attente : la personne qui a reçu le billet',
     ops: 'en attente : l’exploitation technique',
     pix_key: 'en attente : la clé Pix de l’acheteur',
+    pix_key_partner: 'en attente : la clé Pix du partenaire',
     bank: 'en attente : la banque',
     decideBy: 'décider avant {{when}}',
     open: 'ouvert',
@@ -125,6 +127,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     concludeDispute: 'Conclure le dossier',
     cancelPurchase: 'Annuler l’achat',
     keepPurchase: 'Maintenir l’achat',
+    payPartner: 'Payer le partenaire par Pix',
     returnPayment: 'Rembourser l’acheteur',
   },
   causes: {
@@ -306,6 +309,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     refunded: '{{amount}} remboursés',
     openedBySystem: 'Dossier ouvert',
     refund_refused: 'Remboursement refusé',
+    pix_key_asked: 'Clé Pix demandée au partenaire',
     pix_key_received: 'Clé Pix reçue',
     pix_key_asked_again: 'Autre clé Pix demandée',
     pix_requested: 'Approbation demandée pour payer {{amount}} par Pix',
@@ -333,12 +337,14 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     fixed: 'Panne corrigée',
     refund_sent: 'Résolu avec le remboursement envoyé',
     paid_by_pix: 'Résolu avec un Pix à l’acheteur',
+    paid_by_pix_partner: 'Résolu avec un Pix au partenaire',
     dispute_won: 'Résolu : la banque a maintenu la vente',
     dispute_platform_pays: 'Résolu : Use Guide a pris le montant en charge',
     dispute_partner_pays: 'Résolu : le montant a été retiré au partenaire',
     bank_account_fixed: 'Résolu : compte bancaire corrigé',
     purchase_canceled: 'Résolu avec l’annulation de l’achat',
     purchase_kept: 'Résolu : l’achat reste valable',
+    purchase_kept_pix: 'Résolu : le partenaire sera payé par Pix',
     payment_returned: 'Résolu avec un remboursement total',
     stripe_back: 'Résolu : les notifications sont de retour',
     stripe_fees_match: 'Résolu : les frais correspondent à nouveau',
@@ -520,29 +526,40 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
   recovery: {
     moneyBack: 'L’argent est revenu dans le solde',
     moneyKept: 'L’argent n’a pas quitté le solde',
+    moneyKept_partner: 'La part du partenaire peut être payée',
     moneyMissing: 'L’argent n’est pas encore revenu dans le solde',
+    moneyMissing_partner: 'La part du partenaire ne peut pas encore être payée',
     moneyMissingHint: 'Attendez avant de payer par Pix.',
+    moneyMissingHint_partner:
+      'Une réclamation, une contestation ou le délai de 48 h bloque cette vente.',
     unchecked: 'Stripe ne répond pas pour le moment',
     uncheckedHint: 'Rouvrez le dossier pour vérifier le solde et les contestations.',
     keyReceived: 'L’acheteur a indiqué une clé Pix',
+    keyReceived_partner: 'Le partenaire a indiqué une clé Pix',
     keyAwaited: 'Il manque la clé Pix de l’acheteur',
+    keyAwaited_partner: 'Il manque la clé Pix du partenaire',
     keyAwaitedHint: 'L’acheteur a déjà été averti dans l’application.',
     disputed: 'L’achat est contesté auprès de la banque',
     disputedHint: 'Attendez la décision : ne payez pas et ne remboursez pas.',
     otherRefund: 'Cet achat a déjà un autre remboursement',
+    otherRefund_partner: 'Le versement de cette vente a changé',
     otherRefundHint: 'Payer à nouveau dépasserait ce que l’acheteur a payé.',
+    otherRefundHint_partner:
+      'Ne payez pas ce montant. Redemandez l’approbation : elle part avec le montant actuel.',
     keyWithKind: '{{kind}} {{key}}',
     found: {
       bank: 'La banque a refusé le remboursement',
       balance: 'Solde insuffisant pour le remboursement',
       dispute: 'Une contestation a bloqué le remboursement',
       provider: 'Stripe n’a pas effectué le remboursement',
+      outside_refund: 'Stripe ne verse plus cette vente',
     },
     causes: {
       bank: 'Remboursement refusé par la banque',
       balance: 'Solde insuffisant',
       dispute: 'Contestation bancaire',
       provider: 'Échec chez Stripe',
+      outside_refund: 'Montant remboursé hors de l’application',
     },
     failures: {
       lost_or_stolen_card: 'Carte perdue ou volée',
@@ -568,6 +585,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
   },
   pixApproval: {
     title: 'Payer le remboursement par Pix',
+    title_partner: 'Payer le partenaire par Pix',
     requestedBy: 'Demandé par {{name}} · {{when}}',
     amount: 'Montant',
     receiver: 'Destinataire',
@@ -576,7 +594,9 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     returned: 'Déjà remboursé',
     checked: 'Vérifié par le système',
     checkMoney: 'Le montant est revenu dans le solde de Use Guide',
+    checkMoney_partner: 'Le service est terminé depuis plus de 48 h, et rien ne bloque la vente',
     checkRefunds: 'Aucun autre remboursement pour cet achat',
+    checkRefunds_partner: 'Le montant est celui du versement de cette vente',
     checkFits: 'Avec ce qui a déjà été remboursé, cela ne dépasse pas le montant payé',
     checkDispute: 'Aucune contestation ouverte auprès de la banque',
     approve: 'Approuver',
@@ -607,16 +627,21 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     code: 'Code de la transaction, sur le reçu',
     codeError: 'Vérifiez le code : il commence par E et compte 32 lettres et chiffres.',
     after: 'L’acheteur reçoit l’avis et le code dès que vous le marquez.',
+    after_partner: 'Le partenaire reçoit l’avis et le code dès que vous le marquez.',
     submit: 'Marquer comme payé',
     done: 'Remboursement payé. L’acheteur a été averti.',
+    done_partner: 'Paiement enregistré. Le partenaire a été averti.',
     problem: 'Le nom est différent ou la clé n’existe pas',
   },
   pixKeyProblem: {
     title: 'Demander une autre clé Pix',
     intro:
       'Ne payez pas. La clé actuelle est effacée, l’acheteur est invité à en indiquer une autre et le paiement repasse par l’approbation.',
+    intro_partner:
+      'Ne payez pas. La clé actuelle est effacée, le partenaire est invité à en indiquer une autre et le paiement repasse par l’approbation.',
     submit: 'Demander une autre clé',
     done: 'L’acheteur a été invité à indiquer une autre clé.',
+    done_partner: 'Le partenaire a été invité à indiquer une autre clé.',
   },
   pixKeyProblems: {
     other_name: 'La banque affiche un autre nom',
@@ -712,10 +737,15 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
       'Annuler : la place revient en vente. Le partenaire n’est pas payé pour cette vente et ne paie aucune pénalité, et l’acheteur ne reçoit pas d’autre remboursement.',
     ifKeep:
       'Maintenir : l’achat reste valable, le partenaire est payé intégralement et Use Guide paie {{amount}}.',
-    cannotKeep:
-      'L’achat ne peut pas être maintenu : Stripe ne verse pas au partenaire ce qui est déjà revenu à l’acheteur. Qui veut encore y aller achète de nouveau.',
-    stuck:
-      'L’achat ne peut pas être maintenu non plus : Stripe ne verse pas au partenaire ce qui est déjà revenu à l’acheteur. Le versement reste bloqué jusqu’à ce que Use Guide convienne du paiement avec lui.',
+    pix: {
+      ready:
+        'Payer le partenaire par Pix : l’achat reste valable. Stripe ne verse plus cette vente, et Use Guide paie {{amount}} au partenaire, avec l’approbation d’une deuxième personne.',
+      early:
+        'Stripe ne verse plus cette vente. Si l’achat reste valable, la part du partenaire, {{amount}}, part par Pix à partir du {{date}}, 48 h après le service.',
+      held: 'Stripe ne verse plus cette vente. La part du partenaire, {{amount}}, part par Pix quand prend fin ce qui bloque la vente : réclamation, contestation ou preuve du service.',
+      limit:
+        'Payer le partenaire par Pix, {{amount}}, dépasse votre plafond : transmettez le dossier à l’approbateur financier.',
+    },
     aboveLimit:
       'Maintenir dépasse votre plafond : transmettez le dossier à l’approbateur financier.',
     blocked: {
@@ -747,6 +777,13 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
         'L’achat reste valable, et le partenaire est payé intégralement, à la date habituelle.',
       effects: 'Use Guide paie {{amount}}. Personne n’est prévenu, car rien ne change pour eux.',
       done: 'Achat maintenu.',
+    },
+    payPartner: {
+      intro:
+        'L’achat reste valable, et la part du partenaire part par Pix, car Stripe ne verse plus cette vente.',
+      effects:
+        'Use Guide paie {{amount}}. Le partenaire est invité à indiquer une clé Pix, et le paiement passe par l’approbation d’une deuxième personne.',
+      done: 'Clé Pix demandée au partenaire.',
     },
     return: {
       intro: '{{amount}} reviennent intégralement à l’acheteur, par le même moyen de paiement.',

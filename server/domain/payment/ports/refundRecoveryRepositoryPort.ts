@@ -10,7 +10,7 @@ export interface RefundRecoveryRepositoryPort {
     id: string,
     change: (current: RefundRecovery | null) => RefundRecovery | null
   ): Promise<RefundRecovery | null>;
-  listByBuyer(buyerUid: string, limit: number): Promise<RefundRecovery[]>;
+  listByRecipient(recipientUid: string, limit: number): Promise<RefundRecovery[]>;
   listByPayment(paymentIntentId: string, limit: number): Promise<RefundRecovery[]>;
   /** Código de comprovante já anotado em outro reembolso. */
   isTransactionCodeUsed(transactionCode: string, exceptId: string): Promise<boolean>;

@@ -186,6 +186,7 @@ describe('erros do servidor', () => {
     'RECOVERY_NOT_RETURNED',
     'RECOVERY_SAME_PERSON',
     'RECOVERY_CODE_USED',
+    'PARTNER_SHARE_NOT_DUE',
   ];
   // Da compra contestada no banco (D56).
   const disputeCodes = [

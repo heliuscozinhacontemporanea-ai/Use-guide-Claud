@@ -34,8 +34,13 @@ vi.mock('../../../../../domain/payment', () => ({
   getPaymentReferenceUseCase: async () => world.reference,
   getPayoutEntryForReferenceUseCase: async () =>
     world.payoutStatus
-      ? { status: world.payoutStatus, partnerAmountMinor: world.partnerAmountMinor }
+      ? {
+          status: world.payoutStatus,
+          partnerAmountMinor: world.partnerAmountMinor,
+          releaseAt: '2099-01-01T00:00:00.000Z',
+        }
       : null,
+  isDueOutsideStripe: () => false,
   releasePayoutHoldUseCase: async (type: string, id: string, reason: string) => {
     world.released.push(`${type}/${id}/${reason}`);
   },
@@ -326,9 +331,13 @@ describe('reembolso feito fora do app: manter a compra (D56)', () => {
       cancelBlock: 'partial',
       canDecide: true,
       keepBlock: null,
+      partnerPix: null,
     });
     world.partnerAmountMinor = 7_001;
-    await expect(view(analyst)).resolves.toMatchObject({ keepBlock: 'transfer' });
+    await expect(view(analyst)).resolves.toMatchObject({
+      keepBlock: 'transfer',
+      partnerPix: { amountMinor: 7_001, from: '2099-01-01T00:00:00.000Z', block: 'early' },
+    });
     await expect(view(actor('ana.s', 'support2'))).resolves.toMatchObject({ canDecide: false });
     await expect(
       toOutsideRefundDeskView(analyst, { ...supportCase, topic: 'payment' }, world.purchase)

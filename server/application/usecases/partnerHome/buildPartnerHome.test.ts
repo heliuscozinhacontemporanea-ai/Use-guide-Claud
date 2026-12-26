@@ -28,6 +28,7 @@ function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
     serviceEndsAt: NOW,
     releaseAt: '2026-11-10T15:00:00.000Z',
     releasedAt: null,
+    pixPayment: null,
     canceledReason: null,
     createdAt: NOW,
     ...overrides,

@@ -2,6 +2,7 @@ import type { FieldEncryptionPort } from '../../../shared/kernel/fieldEncryption
 import { PaymentDomainError } from '../errors/paymentDomainError';
 import {
   assertRecoveryStatus,
+  partnerShareNotDue,
   recoveryAlreadyReturned,
   recoveryDisputed,
   recoveryNotFound,
@@ -15,7 +16,8 @@ import type { RefundRecoveryInspector } from './refundRecoveryInspector';
 const KEY_FIELD = 'pixKey';
 
 /**
- * Reembolso pago por Pix à chave que o próprio comprador informou (D56): uma pessoa pede, outra aprova vendo
+ * Pagamento por Pix à chave que a própria pessoa informou, o reembolso do comprador (D56) ou a parte do
+ * parceiro (D57): uma pessoa pede, outra aprova vendo
  * só a chave coberta, e quem pediu paga e anota o código do comprovante. O papel de cada um é conferido pela
  * aplicação. Repetir um passo já dado não muda nada: se o caso não acompanhou, a nova tentativa o alcança.
  */
@@ -30,17 +32,17 @@ export class RefundPixPaymentService {
   /** A de outra pessoa responde como se não existisse (AGENTS.md §7.10). */
   async receiveKey(
     id: string,
-    buyerUid: string,
+    recipientUid: string,
     input: { kind: PixKeyKind; value: string }
   ): Promise<RefundRecovery> {
     const key = normalizePixKey(input.kind, input.value);
     if (!key) throw new PaymentDomainError('PIX_KEY_INVALID', 'Confira a chave Pix.', 422);
     const existing = await this.recoveries.get(id);
-    if (!existing || existing.buyerUid !== buyerUid) throw recoveryNotFound();
+    if (!existing || existing.recipientUid !== recipientUid) throw recoveryNotFound();
     const value = await this.encryption.encrypt(key, { documentId: id, field: KEY_FIELD });
     const at = this.nowIso();
     return this.inspector.change(id, (current) => {
-      // Enquanto ninguém pediu a aprovação, o comprador ainda corrige a chave.
+      // Enquanto ninguém pediu a aprovação, a pessoa ainda corrige a chave.
       assertRecoveryStatus(current, ['awaiting_key', 'key_received']);
       return {
         ...current,
@@ -51,7 +53,7 @@ export class RefundPixPaymentService {
     });
   }
 
-  /** O nome na conta é de outra pessoa, ou a chave não existe: o comprador informa outra. */
+  /** O nome na conta é de outra pessoa, ou a chave não existe: quem recebe informa outra. */
   async askAnotherKey(id: string): Promise<RefundRecovery> {
     const at = this.nowIso();
     return this.inspector.change(id, (current) => {
@@ -69,7 +71,7 @@ export class RefundPixPaymentService {
   }
 
   async request(id: string, staffUid: string): Promise<RefundRecovery> {
-    await this.assertPayable(id);
+    await this.assertPayable(await this.inspector.refreshAmount(await this.inspector.required(id)));
     const at = this.nowIso();
     return this.inspector.change(id, (current) => {
       if (current.status === 'approval_pending' && current.approval?.requestedBy === staffUid) {
@@ -92,7 +94,7 @@ export class RefundPixPaymentService {
     staffUid: string,
     decision: { approve: boolean; alone: boolean }
   ): Promise<RefundRecovery> {
-    if (decision.approve) await this.assertPayable(id);
+    if (decision.approve) await this.assertPayable(await this.inspector.required(id));
     const at = this.nowIso();
     return this.inspector.change(id, (current) => {
       const alreadyDecided = decision.approve
@@ -135,7 +137,7 @@ export class RefundPixPaymentService {
     if (await this.recoveries.isTransactionCodeUsed(transactionCode, id)) {
       throw new PaymentDomainError(
         'RECOVERY_CODE_USED',
-        'Este código já está em outro reembolso.',
+        'Este código já está em outro pagamento.',
         409
       );
     }
@@ -172,10 +174,13 @@ export class RefundPixPaymentService {
     return due.length;
   }
 
-  private async assertPayable(id: string): Promise<void> {
-    const recovery = await this.inspector.required(id);
+  private async assertPayable(recovery: RefundRecovery): Promise<void> {
     const { checks } = await this.inspector.inspect(recovery);
     if (!checks.notDisputed) throw recoveryDisputed();
+    if (recovery.source.kind === 'partner_share') {
+      if (!checks.noOtherRefund || !checks.returnedToBalance) throw partnerShareNotDue();
+      return;
+    }
     if (!checks.noOtherRefund) throw recoveryAlreadyReturned();
     if (!checks.returnedToBalance) {
       throw new PaymentDomainError(

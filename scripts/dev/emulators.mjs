@@ -42,11 +42,11 @@ function devKeys() {
   return merged;
 }
 
-// Taxas da plataforma (D14): sem elas o servidor recusa vendas. O valor vem do .env.example, a fonte única.
+// Taxas da compra (D57): sem elas o servidor recusa vendas. O valor vem do .env.example, a fonte única.
 function platformFees() {
   const example = readFileSync(path.join(root, '.env.example'), 'utf8');
   return Object.fromEntries(
-    [...example.matchAll(/^(\w*_FEE_(?:BPS|MINOR))=(\d+)$/gm)].map(([, name, value]) => [name, value])
+    [...example.matchAll(/^(\w*_FEE_\w*(?:BPS|MINOR))=(\d+)$/gm)].map(([, name, value]) => [name, value])
   );
 }
 

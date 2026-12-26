@@ -21,7 +21,7 @@ export async function recoverTicketRefundApplicationUseCase(
     referenceType: 'ticket_order',
     referenceId: order.id,
     paymentIntentId: order.paymentIntentId || order.paymentId || '',
-    buyerUid: order.buyerId,
+    recipientUid: order.buyerId,
     amountMinor: refund.amountMinor,
     buyerFeesMinor: refund.buyerFeesMinor,
     metadata: ticketRefundMetadata(refund),

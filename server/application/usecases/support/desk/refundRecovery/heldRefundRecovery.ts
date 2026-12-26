@@ -16,7 +16,7 @@ export async function heldRefundRecovery(
   const agent = caseAgentOf(actor);
   const { linkId } = await getHeldRecoveryCaseUseCase(agent, caseId);
   const recovery = await getRefundRecoveryUseCase(linkId);
-  // O caso só nasce depois do reembolso recusado gravado.
+  // O caso só nasce depois da recuperação gravada.
   if (!recovery) throw new Error(`refundRecovery ausente: ${linkId}`);
   return { agent, recovery };
 }

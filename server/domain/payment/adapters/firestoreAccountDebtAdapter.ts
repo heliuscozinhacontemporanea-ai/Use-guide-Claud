@@ -1,3 +1,4 @@
+import { FieldPath } from 'firebase-admin/firestore';
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import type { AccountDebtRepositoryPort } from '../ports/accountDebtRepositoryPort';
 import type { AccountDebt, AccountDebtStatus } from '../types/accountDebt';
@@ -27,6 +28,15 @@ export class FirestoreAccountDebtAdapter implements AccountDebtRepositoryPort {
       .where('accountKey', '==', accountKey)
       .where('status', '==', 'open')
       .orderBy('createdAt', 'asc')
+      .limit(50)
+      .get();
+    return snapshot.docs.map((doc) => doc.data() as AccountDebt);
+  }
+
+  async listOffsetBy(payoutEntryId: string): Promise<AccountDebt[]> {
+    const snapshot = await adminDb
+      .collection(DEBTS)
+      .where(new FieldPath('offsets', payoutEntryId), '>', 0)
       .limit(50)
       .get();
     return snapshot.docs.map((doc) => doc.data() as AccountDebt);

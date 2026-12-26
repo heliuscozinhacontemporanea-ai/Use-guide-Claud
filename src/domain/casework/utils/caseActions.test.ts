@@ -112,6 +112,20 @@ describe('caseActionsOf no reembolso recusado (D56)', () => {
     expect(steps({}, ANALYST, { mine: false })).toEqual([]);
   });
 
+  it('a parte do parceiro nunca vira devolução, e o valor que mudou só pede de novo (B148)', () => {
+    const partner = { recipient: 'partner', cause: 'outside_refund' } as const;
+    const checks = {
+      alreadyReturnedMinor: 0,
+      returnedToBalance: true,
+      noOtherRefund: false,
+      notDisputed: true,
+    };
+    expect(steps({ ...partner, status: 'awaiting_key', pixKey: null })).toEqual([]);
+    expect(steps({ ...partner, checks })).toEqual(['requestPix']);
+    expect(steps({ ...partner, checks: { ...checks, returnedToBalance: false } })).toEqual([]);
+    expect(steps({ ...partner, status: 'approved' })).toEqual(['payPix']);
+  });
+
   it('com contestação aberta não se tenta nem se paga; sem saldo de volta, só se tenta', () => {
     const checks = {
       alreadyReturnedMinor: 0,
@@ -176,6 +190,13 @@ describe('caseActionsOf na compra contestada (D56)', () => {
       analyst
     );
     expect(blocked).toEqual(['forward', 'release']);
+    const partnerPix = { amountMinor: 8_000, from: '2026-12-05T12:00:00.000Z', block: null };
+    const payable = outsideRefundCase({ cancelBlock: 'used', partnerPix });
+    expect(allowed(payable, analyst)).toEqual(['forward', 'release', 'payPartner']);
+    expect(allowed(outsideRefundCase({ partnerPix, canDecide: false }), analyst)).toEqual([
+      'forward',
+      'release',
+    ]);
     expect(allowed(outsideRefundCase({}, { mine: false }), analyst)).toEqual([]);
     expect(allowed(unmatchedPaymentCase(), analyst)).toEqual([
       'forward',

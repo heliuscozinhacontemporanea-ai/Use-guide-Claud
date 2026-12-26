@@ -24,7 +24,7 @@ export async function recoverClaimRefundApplicationUseCase(
     referenceType,
     referenceId,
     paymentIntentId: entry?.paymentIntentId ?? '',
-    buyerUid: claim.buyerUid,
+    recipientUid: claim.buyerUid,
     amountMinor: claim.refundAmountMinor ?? 0,
     buyerFeesMinor: claim.refundBuyerFeesMinor ?? 0,
     metadata: { referenceType: 'claim_refund', claimId: claim.id },

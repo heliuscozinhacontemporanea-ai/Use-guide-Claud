@@ -14,11 +14,11 @@ import { useFinishDecision } from '../../hooks/useFinishDecision';
 import { useStepUpAction } from '../../hooks/useStepUpAction';
 import type { CaseDetail, RefundRecoveryDesk } from '../../types/casework';
 import type { CaseworkSession } from '../../types/caseworkSession';
-import { deskPersonName } from '../../utils/caseText';
+import { deskPersonName, payeeContext } from '../../utils/caseText';
 import { pixKeyText } from '../../utils/recoveryText';
 import { caseworkPages } from '../caseworkPages';
 
-/** A segunda pessoa confere e aprova o reembolso por Pix, com a chave coberta (D56, tela k2). */
+/** A segunda pessoa confere e aprova o pagamento por Pix, com a chave coberta (D56, tela k2). */
 export function PixApprovalPage({
   supportCase,
   recovery,
@@ -36,7 +36,8 @@ export function PixApprovalPage({
     Sheet: session.StepUpSheet,
     description: t('casework.stepUp.money'),
   });
-  const text = (key: string) => t(`casework.pixApproval.${key}`);
+  const toPartner = recovery.recipient === 'partner';
+  const text = (key: string) => t(`casework.pixApproval.${key}`, payeeContext(toPartner));
   const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
   const blocked = Boolean(
     checks && !(checks.returnedToBalance && checks.noOtherRefund && checks.notDisputed)
@@ -90,9 +91,11 @@ export function PixApprovalPage({
             {
               key: 'receiver',
               label: text('receiver'),
-              value: t('casework.pixApproval.buyer', {
-                person: deskPersonName(purchase?.buyer ?? null, t),
-              }),
+              value: toPartner
+                ? (recovery.sellerName ?? t('casework.who.partner'))
+                : t('casework.pixApproval.buyer', {
+                    person: deskPersonName(purchase?.buyer ?? null, t),
+                  }),
             },
             {
               key: 'key',
@@ -104,7 +107,7 @@ export function PixApprovalPage({
               label: t('common.reason'),
               value: t(`casework.recovery.causes.${cause}`),
             },
-            ...(checks
+            ...(checks && !toPartner
               ? [
                   {
                     key: 'returned',
@@ -116,14 +119,21 @@ export function PixApprovalPage({
           ]}
         />
       </div>
-      <SystemChecks checks={checks} />
+      <SystemChecks checks={checks} toPartner={toPartner} />
       {sheet}
     </ConsoleScreen>
   );
 }
 
-function SystemChecks({ checks }: { checks: RefundRecoveryDesk['checks'] }) {
+function SystemChecks({
+  checks,
+  toPartner,
+}: {
+  checks: RefundRecoveryDesk['checks'];
+  toPartner: boolean;
+}) {
   const { t } = useTranslation();
+  const payee = payeeContext(toPartner);
   const title = t('casework.pixApproval.checked');
   const rows = checks
     ? [
@@ -157,8 +167,8 @@ function SystemChecks({ checks }: { checks: RefundRecoveryDesk['checks'] }) {
           <CardRow
             key={key}
             leading={<CardRowIcon icon={ok ? CircleCheck : TriangleAlert} done={ok} warn={!ok} />}
-            title={ok ? t(done) : t(`casework.recovery.${problem}`)}
-            sub={ok ? undefined : t(`casework.recovery.${problem}Hint`)}
+            title={ok ? t(done, payee) : t(`casework.recovery.${problem}`, payee)}
+            sub={ok ? undefined : t(`casework.recovery.${problem}Hint`, payee)}
           />
         ))}
         {!checks && (

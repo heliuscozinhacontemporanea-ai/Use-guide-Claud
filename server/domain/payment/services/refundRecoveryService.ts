@@ -8,7 +8,7 @@ import {
 import type { PaymentGatewayPort, ProviderRefund } from '../ports/paymentGatewayPort';
 import type { RefundRecoveryRepositoryPort } from '../ports/refundRecoveryRepositoryPort';
 import type {
-  BuyerRefundRecoveryView,
+  MyRefundRecoveryView,
   RefundFailureCause,
   RefundRecovery,
   RefundRecoveryStatus,
@@ -19,7 +19,7 @@ import {
   isFinished,
   refundRecoveryId,
   statusAfterFailure,
-  toBuyerRecoveryView,
+  toMyRecoveryView,
   withoutKey,
 } from '../utils/refundRecoveryRules';
 import type { PayoutService } from './payoutService';
@@ -30,7 +30,7 @@ export interface RefundFailure {
   referenceType: string;
   referenceId: string;
   paymentIntentId: string;
-  buyerUid: string;
+  recipientUid: string;
   title: string;
   amountMinor: number;
   buyerFeesMinor: number;
@@ -91,14 +91,14 @@ export class RefundRecoveryService {
       if (current) {
         return { ...current, ...outcome, approval: null, providerRefundId: null, finishedAt: null };
       }
-      const { source, referenceType, referenceId, paymentIntentId, buyerUid, title } = failure;
+      const { source, referenceType, referenceId, paymentIntentId, recipientUid, title } = failure;
       return {
         id,
         source,
         referenceType,
         referenceId,
         paymentIntentId,
-        buyerUid,
+        recipientUid,
         title: title.slice(0, 160),
         amountMinor: failure.amountMinor,
         buyerFeesMinor: failure.buyerFeesMinor,
@@ -132,21 +132,23 @@ export class RefundRecoveryService {
     return this.recoveries.get(id);
   }
 
-  async listForBuyer(buyerUid: string): Promise<BuyerRefundRecoveryView[]> {
-    return (await this.recoveries.listByBuyer(buyerUid, RECOVERY_LIST_LIMIT)).map(
-      toBuyerRecoveryView
+  async listForRecipient(recipientUid: string): Promise<MyRefundRecoveryView[]> {
+    return (await this.recoveries.listByRecipient(recipientUid, RECOVERY_LIST_LIMIT)).map(
+      toMyRecoveryView
     );
   }
 
-  /** Dinheiro do comprador ainda por devolver: trava a exclusão da conta. */
-  async hasOpenForBuyer(buyerUid: string): Promise<boolean> {
-    const rows = await this.recoveries.listByBuyer(buyerUid, RECOVERY_LIST_LIMIT);
+  /** Dinheiro da pessoa ainda por chegar: trava a exclusão da conta. */
+  async hasOpenFor(recipientUid: string): Promise<boolean> {
+    const rows = await this.recoveries.listByRecipient(recipientUid, RECOVERY_LIST_LIMIT);
     return rows.some((recovery) => !isFinished(recovery));
   }
 
   /** Novo reembolso no Stripe. Antes, confere se um dos anteriores não saiu afinal. */
   async retry(id: string): Promise<RefundRetryResult> {
     const before = await this.inspector.required(id);
+    // A parte do parceiro nunca saiu pelo Stripe: não há o que tentar de novo lá.
+    if (before.source.kind === 'partner_share') throw recoveryWrongStep();
     const { checks, sent } = await this.inspector.inspect(before);
     if (!checks.notDisputed) throw recoveryDisputed();
     if (sent) return this.adopt(id, sent);
@@ -217,6 +219,8 @@ export class RefundRecoveryService {
     const at = this.nowIso();
     const settled: RefundRecovery[] = [];
     for (const row of await this.recoveries.listByPayment(paymentIntentId, RECOVERY_LIST_LIMIT)) {
+      // A parte do parceiro depende de quem paga a contestação (`PartnerShareService`).
+      if (row.source.kind === 'partner_share') continue;
       // Já encerrada por esta contestação: o aviso repetido só termina o que faltou.
       if (isFinished(row) && row.status !== 'settled_by_dispute') continue;
       const updated = await this.inspector.change(row.id, (current) =>
@@ -243,12 +247,12 @@ export class RefundRecoveryService {
   }
 
   /** Exclusão de conta (§7.5): o pagamento fica, sem ligação com a pessoa. */
-  async erasePerson(buyerUid: string): Promise<number> {
-    const rows = await this.recoveries.listByBuyer(buyerUid, 500);
+  async erasePerson(recipientUid: string): Promise<number> {
+    const rows = await this.recoveries.listByRecipient(recipientUid, 500);
     for (const { id } of rows) {
       await this.inspector.change(id, (current) => ({
         ...current,
-        buyerUid: null,
+        recipientUid: null,
         pixKey: null,
         eraseKeyAt: null,
         updatedAt: this.nowIso(),
@@ -276,7 +280,7 @@ export class RefundRecoveryService {
     const failed = refunds.find((refund) => refund.id === providerRefundId);
     return this.recordFailure({
       ...started,
-      buyerUid: started.buyerUid ?? '',
+      recipientUid: started.recipientUid ?? '',
       cause: providerRefundId
         ? causeOfFailedRefund(failed?.status ?? 'failed', failed?.failureReason ?? null)
         : 'provider',

@@ -6,7 +6,8 @@ import type { CaseCauseCode } from './caseCauses';
  * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, `dispute`, quando o comprador
  * contesta a compra no banco, e `deposit_refused`, quando o banco do parceiro devolve um depósito. A
  * conferência com o Stripe abre `refund_outside_app`, `payment_unmatched` (D56) e `stripe_fees` (D57); o
- * vigia dos avisos abre `stripe_events` (D56).
+ * vigia dos avisos abre `stripe_events` (D56). `partner_pix` nasce da decisão de pagar o parceiro por fora do
+ * Stripe (D57).
  */
 export const CASE_TOPICS = [
   'ticket_missing',
@@ -23,6 +24,7 @@ export const CASE_TOPICS = [
   'payment_unmatched',
   'stripe_events',
   'stripe_fees',
+  'partner_pix',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
 
@@ -98,6 +100,7 @@ export type CaseOutcome =
   | 'bank_account_fixed'
   | 'purchase_canceled'
   | 'purchase_kept'
+  | 'purchase_kept_pix'
   | 'payment_returned'
   | 'stripe_back'
   | 'stripe_fees_match';
@@ -149,7 +152,7 @@ export interface SupportCase {
   /** Fila de onde o caso veio: quem não responde ao comprador devolve o caso para lá. */
   previousQueue: CaseQueue | null;
   state: CaseState;
-  /** `pix_key`: o comprador ainda não informou a chave; `bank`: a nova tentativa está no banco (D56). */
+  /** `pix_key`: quem recebe ainda não informou a chave; `bank`: a nova tentativa está no banco (D56). */
   waitingFor: 'requester' | 'receiver' | 'ops' | 'pix_key' | 'bank' | null;
   assigneeUid: string | null;
   cause: CaseCause | null;
@@ -200,6 +203,7 @@ export type CaseEventType =
   | 'refund_requested'
   | 'refunded'
   | 'refund_refused'
+  | 'pix_key_asked'
   | 'pix_key_received'
   | 'pix_key_asked_again'
   | 'pix_requested'

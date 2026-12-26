@@ -1,5 +1,5 @@
 import { refundRecoveryService } from '../factory';
 
-export function hasOpenRefundRecoveryUseCase(buyerUid: string): Promise<boolean> {
-  return refundRecoveryService.hasOpenForBuyer(buyerUid);
+export function hasOpenRefundRecoveryUseCase(recipientUid: string): Promise<boolean> {
+  return refundRecoveryService.hasOpenFor(recipientUid);
 }

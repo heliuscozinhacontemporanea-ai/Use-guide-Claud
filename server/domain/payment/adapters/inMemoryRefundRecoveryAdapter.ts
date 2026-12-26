@@ -19,9 +19,9 @@ export class InMemoryRefundRecoveryAdapter implements RefundRecoveryRepositoryPo
     return next ?? current;
   }
 
-  async listByBuyer(buyerUid: string, limit: number): Promise<RefundRecovery[]> {
+  async listByRecipient(recipientUid: string, limit: number): Promise<RefundRecovery[]> {
     return [...this.rows.values()]
-      .filter((row) => row.buyerUid === buyerUid)
+      .filter((row) => row.recipientUid === recipientUid)
       .sort((a, b) => b.failedAt.localeCompare(a.failedAt))
       .slice(0, limit);
   }

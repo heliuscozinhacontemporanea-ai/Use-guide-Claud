@@ -9,6 +9,7 @@ export type CaseTopic =
   | 'payout'
   | 'app_failure'
   | 'refund_rejected'
+  | 'partner_pix'
   | 'dispute'
   | 'deposit_refused'
   | 'refund_outside_app'
@@ -45,6 +46,7 @@ export type CaseOutcome =
   | 'bank_account_fixed'
   | 'purchase_canceled'
   | 'purchase_kept'
+  | 'purchase_kept_pix'
   | 'payment_returned'
   | 'stripe_back'
   | 'stripe_fees_match';
@@ -143,6 +145,10 @@ export type PixKeyKind = 'email' | 'phone' | 'random';
 
 /** Reembolso que não chegou ao comprador, visto por quem está com o caso; a chave vem só coberta. */
 export interface RefundRecoveryDesk {
+  /** `partner`: a parte de quem vendeu, numa compra devolvida fora do app (D57). */
+  recipient: 'buyer' | 'partner';
+  /** Razão social de quem vendeu; `null` no reembolso ou quando ainda não a temos. */
+  sellerName: string | null;
   amountMinor: number;
   status:
     | 'retry'
@@ -154,7 +160,7 @@ export interface RefundRecoveryDesk {
     | 'paid'
     | 'refunded'
     | 'settled_by_dispute';
-  cause: 'bank' | 'balance' | 'dispute' | 'provider';
+  cause: 'bank' | 'balance' | 'dispute' | 'provider' | 'outside_refund';
   /** Motivo do Stripe, como código. */
   failureReason: string | null;
   requestedAt: string;
@@ -180,7 +186,8 @@ export interface RefundRecoveryDesk {
 export interface RevealedPixKey {
   kind: PixKeyKind;
   value: string;
-  buyerName: string;
+  /** Nome que o banco precisa mostrar: quem comprou ou a razão social de quem vendeu. */
+  holderName: string;
   visibleForSeconds: number;
 }
 
@@ -227,6 +234,14 @@ export interface OutsideRefundDesk {
    * parceiro. `limit`: o valor passa da alçada de quem lê e é com o Aprovador.
    */
   keepBlock: 'transfer' | 'limit' | null;
+  /** Sem transferência, a parte do parceiro sai por Pix (D57); `null` quando o Stripe ainda repassa. */
+  partnerPix: {
+    amountMinor: number;
+    /** 48 h depois do serviço. */
+    from: string;
+    /** `held`: reclamação, contestação ou prova do serviço seguram a venda. */
+    block: 'early' | 'held' | 'limit' | null;
+  } | null;
 }
 
 export interface CaseDetail extends CaseSummary {
