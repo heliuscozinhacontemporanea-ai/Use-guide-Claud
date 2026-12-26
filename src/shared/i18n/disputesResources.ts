@@ -90,7 +90,7 @@ export const disputesPtBR: DisputesTranslation = {
     see: 'Ver contestação',
     loading: 'Carregando a venda…',
     loadError: 'Não foi possível carregar a venda.',
-    missing: 'Não encontramos uma contestação para esta venda. Veja o Extrato, em Ganhos.',
+    missing: 'Não há nada em aberto nesta venda. Veja o Extrato, em Ganhos.',
     units: {
       ticket_order_one: '{{count}} ingresso · {{amount}}',
       ticket_order_other: '{{count}} ingressos · {{amount}}',

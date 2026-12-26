@@ -12,6 +12,7 @@ import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumb
 import type { PayoutEntryView } from '../../types/receivables';
 import {
   isPayoutClosed,
+  isPayoutReceived,
   payoutNetMinor,
   payoutSaleLine,
   payoutStatusKey,
@@ -75,7 +76,7 @@ function PayoutSale({ entry, help }: { entry: PayoutEntryView; help?: ReactNode 
             : [
                 {
                   key: 'net',
-                  label: text(status === 'released' ? 'received' : 'toReceive'),
+                  label: text(isPayoutReceived(status) ? 'received' : 'toReceive'),
                   value: formatMoneyMinor(payoutNetMinor(entry), locale),
                 },
               ]),
@@ -91,10 +92,13 @@ function PayoutSale({ entry, help }: { entry: PayoutEntryView; help?: ReactNode 
             : [
                 {
                   key: 'date',
-                  label: text(status === 'released' ? 'releasedOn' : 'releaseOn'),
+                  label: text(isPayoutReceived(status) ? 'releasedOn' : 'releaseOn'),
                   value: formatBusinessDay(entry.expectedAt, locale),
                 },
               ]),
+          ...(entry.pixPayment
+            ? [{ key: 'pixCode', label: text('pixCode'), value: entry.pixPayment.transactionCode }]
+            : []),
         ]}
       />
       {status === 'expected' && <p className="px-1 text-meta text-ink-muted">{text('hint')}</p>}

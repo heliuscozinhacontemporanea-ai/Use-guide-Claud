@@ -14,9 +14,10 @@ import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { Timeline } from '../../../../ui/components/Timeline';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
 import { useMyRefundRecoveries } from '../../hooks/myRefundRecoveriesContext';
-import type { BuyerRefundRecovery } from '../../types/refundRecovery';
+import type { MyRefundRecovery } from '../../types/refundRecovery';
 import {
   type RefundRecoveryCard,
+  recipientContext,
   refundRecoveryCard,
   refundTimeline,
 } from '../../utils/refundRecoveryView';
@@ -34,7 +35,7 @@ const LOOK: Record<RefundRecoveryCard, { icon: LucideIcon; tone: string }> = {
   settled_by_dispute: { icon: Scale, tone: 'text-ink' },
 };
 
-/** O reembolso desta compra que não chegou: o que falta, para onde vai e cada passo (telas r1 a r3). */
+/** O dinheiro desta compra que não chegou: o que falta, para onde vai e cada passo (telas r1 a r3). */
 export function RefundRecoveryStatus({
   sale,
 }: {
@@ -49,20 +50,22 @@ export function RefundRecoveryStatus({
     .map((recovery) => <RecoveryBlock key={recovery.id} recovery={recovery} />);
 }
 
-function RecoveryBlock({ recovery }: { recovery: BuyerRefundRecovery }) {
+function RecoveryBlock({ recovery }: { recovery: MyRefundRecovery }) {
   const { t, i18n } = useTranslation();
   const [asking, setAsking] = useState(false);
   const card = refundRecoveryCard(recovery);
-  const title = t('refundRecovery.title');
+  const partner = recipientContext(recovery);
+  const title = t('refundRecovery.title', partner);
   return (
     <section aria-label={title} className="space-y-4">
       <MoneyNoticeCard
         {...LOOK[card]}
-        title={t(`refundRecovery.card.${card}.title`)}
+        title={t(`refundRecovery.card.${card}.title`, partner)}
         lines={[
           t(`refundRecovery.card.${card}.text`, {
             amount: formatMoneyMinor(recovery.amountMinor, i18n.language),
             key: recovery.pixKey?.masked,
+            ...partner,
           }),
         ]}
       >

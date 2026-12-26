@@ -8,6 +8,7 @@ import {
   ReceiptText,
   ScrollText,
   UserRoundX,
+  Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,10 +22,18 @@ import { usePanelTimeZone } from '../../hooks/panelTimeZone';
 import type { PartnerAttentionItem, PartnerAttentionKind } from '../../types/partnerHome';
 import type { PartnerPanelTab } from './partnerPanelTabs';
 
-/** Onde cada pendência se resolve. As da conta de recebimento abrem a própria conta. */
+/** Pendências cuja linha de baixo diz o que acontece: o prazo, quando há, já está no título. */
+const EXPLAINED: ReadonlySet<PartnerAttentionKind> = new Set([
+  'account_due',
+  'deposit_refused',
+  'payout_pix_key',
+]);
+
+/** Onde cada pendência se resolve. As da conta de recebimento abrem a conta, e a do Pix, a venda. */
 export const ATTENTION_TAB: Record<PartnerAttentionKind, PartnerPanelTab> = {
   provider_absence: 'agenda',
   sale_claim: 'earnings',
+  payout_pix_key: 'earnings',
   debt: 'earnings',
   payment_account: 'earnings',
   account_due: 'earnings',
@@ -37,6 +46,7 @@ export const ATTENTION_TAB: Record<PartnerAttentionKind, PartnerPanelTab> = {
 const ICON: Record<PartnerAttentionKind, LucideIcon> = {
   provider_absence: UserRoundX,
   sale_claim: MessageSquareWarning,
+  payout_pix_key: Zap,
   debt: ReceiptText,
   payment_account: Landmark,
   account_due: FileCheck,
@@ -95,8 +105,6 @@ export function PartnerAttentionList({
         <ListCard label={t('partnerPanel.home.attentionTitle')}>
           {items.map((item) => {
             const { title, detail } = textOf(item);
-            // O prazo destas duas já está no título; a linha de baixo diz o que acontece.
-            const explained = item.kind === 'account_due' || item.kind === 'deposit_refused';
             return (
               <CardRow
                 key={`${item.kind}-${item.refId}`}
@@ -105,7 +113,7 @@ export function PartnerAttentionList({
                 sub={
                   <>
                     {item.title && <span className="block">{item.title}</span>}
-                    {explained ? (
+                    {EXPLAINED.has(item.kind) ? (
                       <span className="block">{detail}</span>
                     ) : (
                       <span className="mt-1 block">

@@ -44,6 +44,7 @@ function input(overrides: Partial<EarningsInput> = {}): EarningsInput {
     monthStartIso: '2026-11-01T03:00:00.000Z',
     open: [],
     released: [],
+    pixShares: [],
     accounts: [
       { accountKey: 'acc1', maskedDocument: '••••/0001-81', itemIds: ['buggy'], ready: true },
       { accountKey: 'acc2', maskedDocument: '••••/0001-22', itemIds: ['pousada'], ready: false },
@@ -122,5 +123,43 @@ describe('buildPartnerEarnings', () => {
     );
     expect(view).toMatchObject({ toReceiveMinor: 25500, receivedThisMonthMinor: 0 });
     expect(view.payouts).toMatchObject([{ status: 'scheduled', date: '2026-11-20T03:00:00.000Z' }]);
+  });
+
+  it('venda paga por Pix fica sozinha e diz se falta a chave; contestada, vale a contestação (B148)', () => {
+    const share = (referenceId: string, status: 'needs_key' | 'in_progress') => ({
+      referenceType: 'booking',
+      referenceId,
+      title: 'Passeio de buggy',
+      amountMinor: 25500,
+      status,
+    });
+    const held = (referenceId: string, holdReasons: PayoutEntryView['holdReasons']) =>
+      entry({ id: referenceId, referenceId, status: 'on_hold', holdReasons });
+    const releasedAt = '2026-11-05T15:00:00.000Z';
+    const pixPayment = { paidAt: releasedAt, transactionCode: 'E1' };
+    const view = buildPartnerEarnings(
+      input({
+        open: [
+          held('b1', ['refund']),
+          held('b2', ['refund']),
+          held('b3', ['refund', 'dispute']),
+          held('b4', ['refund']),
+        ],
+        pixShares: [share('b1', 'needs_key'), share('b2', 'in_progress'), share('b3', 'needs_key')],
+        released: [
+          entry({ id: 'b5', referenceId: 'b5', status: 'released', releasedAt, pixPayment }),
+          entry({ id: 'b6', referenceId: 'b6', status: 'released', releasedAt }),
+        ],
+      })
+    );
+    const sale = (referenceId: string) => ({ referenceType: 'booking', referenceId });
+    expect(view.payouts.map((group) => [group.lines[0]?.id, group.pix])).toEqual([
+      ['b1', { ...sale('b1'), status: 'needs_key' }],
+      ['b2', { ...sale('b2'), status: 'in_progress' }],
+      ['b3', null],
+      ['b4', null],
+      ['b6', null],
+      ['b5', { ...sale('b5'), status: 'paid' }],
+    ]);
   });
 });

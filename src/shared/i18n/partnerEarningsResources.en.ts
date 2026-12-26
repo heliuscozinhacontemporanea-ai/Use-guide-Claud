@@ -11,6 +11,12 @@ export const partnerEarningsEn: PartnerEarningsTranslation = {
   empty: 'No payouts yet.',
   loadError: "Couldn't load your earnings.",
   status: { scheduled: 'Scheduled', held: 'Held until a decision', paid: 'Paid' },
+  pix: {
+    needs_key: 'Your Pix key is missing',
+    in_progress: 'Pix on the way',
+    paid: 'Paid by Pix',
+    sub: 'This sale will be paid by Pix',
+  },
   hold: {
     claim: 'Customer opened a claim',
     dispute: 'Disputed with the bank',

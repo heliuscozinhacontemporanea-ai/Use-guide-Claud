@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
-import type { BuyerRefundRecovery } from '../../types/refundRecovery';
+import type { MyRefundRecovery } from '../../types/refundRecovery';
 
 const m = vi.hoisted(() => ({ list: vi.fn(), inform: vi.fn() }));
 vi.mock('../../application/usecases/listMyRefundRecoveriesUseCase', () => ({
@@ -17,12 +17,13 @@ import { MyRefundRecoveriesProvider } from './MyRefundRecoveriesProvider';
 import { RefundRecoveryStatus } from './RefundRecoveryStatus';
 
 const CODE = 'E12345678202701051331abcdefghijk';
-const recovery = (overrides: Partial<BuyerRefundRecovery> = {}): BuyerRefundRecovery => ({
+const recovery = (overrides: Partial<MyRefundRecovery> = {}): MyRefundRecovery => ({
   id: 'rr_ticket_rf-1',
   sourceKind: 'ticket',
   referenceType: 'ticket_order',
   referenceId: 'ord-1',
   title: 'Luau na Duna',
+  code: null,
   amountMinor: 15_000,
   status: 'needs_key',
   refusedByBank: true,

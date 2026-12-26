@@ -70,6 +70,10 @@ export const partnerPanelFr: PartnerPanelTranslation = {
       detail: 'Répondez avant {{time}}',
     },
     sale_claim: { title: 'Réclamation ouverte', detail: 'Versement bloqué jusqu’à la décision' },
+    payout_pix_key: {
+      title: 'Indiquez votre clé Pix',
+      detail: '{{amount}} de cette vente partiront par Pix. Dites-nous où les envoyer.',
+    },
     debt: { title: 'Pénalité ou dette à payer', detail: 'Payez avant le {{date}}' },
     partner_terms: {
       title: 'Nouvelles conditions du partenaire',

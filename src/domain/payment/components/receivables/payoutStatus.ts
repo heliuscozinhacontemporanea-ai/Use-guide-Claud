@@ -1,7 +1,10 @@
 import type { Translate } from '../../../../shared/i18n/translate';
 import { formatBusinessDay } from '../../../../shared/utils/businessDateTime';
 import type { StatusTone } from '../../../../ui/components/StatusText';
+import type { SaleRef } from '../../types/paymentDispute';
 import type { PayoutEntryView, PayoutHoldReason } from '../../types/receivables';
+import type { MyRefundRecovery } from '../../types/refundRecovery';
+import { disputedSaleOf } from '../../utils/disputeView';
 
 export type PayoutStatusKey =
   | 'expected'
@@ -10,9 +13,14 @@ export type PayoutStatusKey =
   | 'dispute'
   | 'refund'
   | 'service_proof'
+  | 'pix_key'
+  | 'pix_on_way'
+  | 'paid_by_pix'
   | 'released'
   | 'fully_refunded'
   | 'dispute_lost';
+
+export type PixShareStatus = MyRefundRecovery['status'];
 
 const TONE: Record<PayoutStatusKey, StatusTone> = {
   expected: 'muted',
@@ -21,6 +29,9 @@ const TONE: Record<PayoutStatusKey, StatusTone> = {
   dispute: 'warn',
   refund: 'warn',
   service_proof: 'warn',
+  pix_key: 'warn',
+  pix_on_way: 'info',
+  paid_by_pix: 'success',
   released: 'success',
   fully_refunded: 'muted',
   dispute_lost: 'danger',
@@ -30,15 +41,38 @@ const TONE: Record<PayoutStatusKey, StatusTone> = {
 const HOLD_ORDER: readonly PayoutHoldReason[] = ['claim', 'dispute', 'refund', 'service_proof'];
 
 /** Transferida, mas ainda presa no Stripe, a venda continua com a previsão (D56). */
-export function payoutStatusKey(entry: PayoutEntryView, now: Date = new Date()): PayoutStatusKey {
+export function payoutStatusKey(
+  entry: PayoutEntryView,
+  pix?: PixShareStatus,
+  now: Date = new Date()
+): PayoutStatusKey {
+  if (entry.pixPayment) return 'paid_by_pix';
   if (entry.status === 'released' && entry.arrived) return 'released';
   if (entry.status === 'canceled') {
     return entry.canceledReason === 'dispute_lost' ? 'dispute_lost' : 'fully_refunded';
   }
   if (entry.status === 'on_hold') {
-    return HOLD_ORDER.find((reason) => entry.holdReasons.includes(reason)) ?? 'service_proof';
+    const hold = HOLD_ORDER.find((reason) => entry.holdReasons.includes(reason)) ?? 'service_proof';
+    if (hold !== 'refund' || !pix) return hold;
+    return pix === 'needs_key' ? 'pix_key' : 'pix_on_way';
   }
   return entry.expectedAt > now.toISOString() ? 'expected' : 'pending';
+}
+
+/** A venda que tem tela própria: contestada no banco (D56) ou à espera do Pix (D57). */
+export function noticeSaleOf(entry: PayoutEntryView, pix?: PixShareStatus): SaleRef | null {
+  const disputed = disputedSaleOf(entry);
+  const status = payoutStatusKey(entry, pix);
+  if (disputed || (status !== 'pix_key' && status !== 'pix_on_way')) return disputed;
+  return {
+    referenceType: entry.referenceType === 'booking' ? 'booking' : 'ticket_order',
+    referenceId: entry.referenceId,
+  };
+}
+
+/** O dinheiro já ficou com o parceiro. */
+export function isPayoutReceived(status: PayoutStatusKey): boolean {
+  return status === 'released' || status === 'paid_by_pix';
 }
 
 /** Não há mais valor a receber nesta venda. */
@@ -50,9 +84,10 @@ export function isPayoutClosed(status: PayoutStatusKey): boolean {
 export function payoutStatusLine(
   entry: PayoutEntryView,
   t: Translate,
-  locale: string
+  locale: string,
+  pix?: PixShareStatus
 ): { tone: StatusTone; text: string } {
-  const status = payoutStatusKey(entry);
+  const status = payoutStatusKey(entry, pix);
   return {
     tone: TONE[status],
     text: t(`receivables.statement.short.${status}`, {

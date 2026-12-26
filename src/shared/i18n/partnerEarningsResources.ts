@@ -10,6 +10,8 @@ export interface PartnerEarningsTranslation {
   empty: string;
   loadError: string;
   status: { scheduled: string; held: string; paid: string };
+  /** Venda paga por Pix, fora do Stripe (D57). */
+  pix: { needs_key: string; in_progress: string; paid: string; sub: string };
   hold: { claim: string; dispute: string; service_proof: string; refund: string };
   single: string;
   many_one: string;
@@ -69,6 +71,12 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
   empty: 'Nenhum repasse ainda.',
   loadError: 'Não foi possível carregar os ganhos.',
   status: { scheduled: 'Programado', held: 'Segurado até a decisão', paid: 'Pago' },
+  pix: {
+    needs_key: 'Falta a sua chave Pix',
+    in_progress: 'Pix a caminho',
+    paid: 'Pago por Pix',
+    sub: 'O valor desta venda vai por Pix',
+  },
   hold: {
     claim: 'Cliente abriu reclamação',
     dispute: 'Contestação no banco',

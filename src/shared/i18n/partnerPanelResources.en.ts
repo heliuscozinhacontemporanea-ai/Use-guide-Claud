@@ -70,6 +70,10 @@ export const partnerPanelEn: PartnerPanelTranslation = {
       detail: 'Reply by {{time}}',
     },
     sale_claim: { title: 'Open claim', detail: 'Payout on hold until the decision' },
+    payout_pix_key: {
+      title: 'Add your Pix key',
+      detail: '{{amount}} from this sale will go by Pix. Tell us where to send it.',
+    },
     debt: { title: 'Fee or debt to pay', detail: 'Pay by {{date}}' },
     partner_terms: {
       title: 'New partner terms',

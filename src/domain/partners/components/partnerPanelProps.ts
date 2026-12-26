@@ -6,7 +6,7 @@ import type { PartnerTodayItem } from '../types/partnerHome';
 import type { PanelOpenTarget } from '../types/panelOpenTarget';
 import type { PartnerAgoraRenders } from './panel/PartnerAgoraSection';
 import type { PartnerCatalogRenders } from './panel/PartnerCatalogSection';
-import type { PartnerEarningsRenders } from './panel/PartnerEarningsTab';
+import type { OpenPartnerSale, PartnerEarningsRenders } from './panel/PartnerEarningsTab';
 import type { PartnerAccountView } from './panel/PartnerMoreSection';
 
 /** O que a composição recebe para abrir a folha de um item da Agenda. */
@@ -73,8 +73,8 @@ export interface PartnerPanelProps {
   renderAccountView?: (view: PartnerAccountView) => ReactNode;
   /** Destino de um aviso (D41, D56): o painel abre ali quando as abas são conhecidas. */
   openAt?: PanelOpenTarget | null;
-  /** A venda que o aviso pediu (D56): a composição abre a folha dela, por cima de Ganhos. */
-  onOpenSale?: (sale: NonNullable<PanelOpenTarget['sale']>) => void;
+  /** A venda contestada (D56) ou que vai por Pix (D57): a composição abre a folha dela, por cima do painel. */
+  onOpenSale?: OpenPartnerSale;
   /** Chamado quando o painel assume o destino, para a composição limpar a URL. */
   onOpenAtDone?: () => void;
 }

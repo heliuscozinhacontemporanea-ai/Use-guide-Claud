@@ -1,14 +1,18 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
-import type { PartnerEarnings, PartnerPayoutLine } from '../../types/partnerHome';
+import type {
+  PartnerEarnings,
+  PartnerPayoutGroup,
+  PartnerPayoutLine,
+} from '../../types/partnerHome';
 
 const m = vi.hoisted(() => ({ earnings: vi.fn() }));
 vi.mock('../../application/usecases/getPartnerEarningsUseCase', () => ({
   getPartnerEarningsUseCase: m.earnings,
 }));
 
-import { PartnerEarningsTab } from './PartnerEarningsTab';
+import { type PartnerEarningsRenders, PartnerEarningsTab } from './PartnerEarningsTab';
 
 const line = (id: string, serviceStartsAt: string, netMinor: number): PartnerPayoutLine => ({
   id,
@@ -37,6 +41,7 @@ const EARNINGS: PartnerEarnings = {
       account: { maskedDocument: 'CNPJ ••••/0001-81', name: 'Buggy do Preá' },
       amountMinor: 518000,
       holdReasons: [],
+      pix: null,
       lines: [
         line('a', '2026-11-03T15:00:00.000Z', 275400),
         line('b', '2026-11-04T15:00:00.000Z', 242600),
@@ -50,9 +55,16 @@ const EARNINGS: PartnerEarnings = {
       account: { maskedDocument: 'CNPJ ••••/0001-81', name: 'Buggy do Preá' },
       amountMinor: 34000,
       holdReasons: ['claim'],
+      pix: null,
       lines: [{ ...line('c', '2026-11-02T15:00:00.000Z', 34000), title: 'Kitesurf' }],
     },
   ],
+};
+
+const show = (renders: PartnerEarningsRenders = {}) => {
+  const actions = { onOpenReports: vi.fn(), onOpenAccounts: vi.fn(), onOpenSale: vi.fn() };
+  render(<PartnerEarningsTab renders={renders} {...actions} />);
+  return actions;
 };
 
 describe('Ganhos (p20, p21)', () => {
@@ -63,7 +75,7 @@ describe('Ganhos (p20, p21)', () => {
   });
 
   it('mostra a receber, recebido no mês, repasses programados e a venda retida', async () => {
-    render(<PartnerEarningsTab renders={{}} onOpenReports={vi.fn()} onOpenAccounts={vi.fn()} />);
+    show();
     expect(await screen.findByText('em 2 repasses')).toBeTruthy();
     expect(screen.getByText('Passeio de buggy (3 de nov. e 4 de nov.)')).toBeTruthy();
     expect(screen.getByText('Cliente abriu reclamação')).toBeTruthy();
@@ -72,7 +84,7 @@ describe('Ganhos (p20, p21)', () => {
   });
 
   it('a folha do repasse mostra a conta, a taxa e cada venda', async () => {
-    render(<PartnerEarningsTab renders={{}} onOpenReports={vi.fn()} onOpenAccounts={vi.fn()} />);
+    show();
     fireEvent.click(await screen.findByRole('button', { name: /6 de nov\./ }));
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText('Repasse de 6 de nov.')).toBeTruthy();
@@ -81,19 +93,37 @@ describe('Ganhos (p20, p21)', () => {
     expect(within(sheet).getAllByText(/Passeio de buggy · /)).toHaveLength(2);
   });
 
-  it('Extrato, Dívidas e Contas usam o que a composição monta', async () => {
-    const onOpenAccounts = vi.fn();
-    const onOpenReports = vi.fn();
-    render(
-      <PartnerEarningsTab
-        renders={{
-          renderStatement: () => <p>extrato</p>,
-          renderDebts: () => <p>dívidas</p>,
-        }}
-        onOpenReports={onOpenReports}
-        onOpenAccounts={onOpenAccounts}
-      />
+  it('venda que vai por Pix diz o que falta e abre a venda; ao fechar, Ganhos busca de novo (B148)', async () => {
+    const held = EARNINGS.payouts[1] as PartnerPayoutGroup;
+    const pix = (id: string, status: 'needs_key' | 'in_progress') => ({
+      ...held,
+      id,
+      holdReasons: ['refund'],
+      pix: { referenceType: 'ticket_order' as const, referenceId: id, status },
+    });
+    m.earnings.mockResolvedValue({
+      ...EARNINGS,
+      payouts: [pix('ord_1', 'needs_key'), pix('ord_2', 'in_progress')],
+    });
+    const { onOpenSale } = show();
+    expect(await screen.findByText('Falta a sua chave Pix')).toBeTruthy();
+    expect(screen.getByText('Pix a caminho')).toBeTruthy();
+    expect(screen.getAllByText('O valor desta venda vai por Pix')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /Falta a sua chave Pix/ }));
+    expect(onOpenSale).toHaveBeenCalledWith(
+      expect.objectContaining({ referenceType: 'ticket_order', referenceId: 'ord_1' }),
+      expect.any(Function)
     );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    onOpenSale.mock.calls[0]?.[1]();
+    await waitFor(() => expect(m.earnings).toHaveBeenCalledTimes(2));
+  });
+
+  it('Extrato, Dívidas e Contas usam o que a composição monta', async () => {
+    const { onOpenAccounts, onOpenReports } = show({
+      renderStatement: () => <p>extrato</p>,
+      renderDebts: () => <p>dívidas</p>,
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Extrato' }));
     expect(screen.getByText('extrato')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dívidas' }));

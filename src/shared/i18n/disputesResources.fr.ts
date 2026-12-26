@@ -27,8 +27,7 @@ export const disputesFr: DisputesTranslation = {
     see: 'Voir la contestation',
     loading: 'Chargement de la vente…',
     loadError: 'Impossible de charger la vente.',
-    missing:
-      'Nous n’avons pas trouvé de contestation pour cette vente. Consultez le Relevé, dans Gains.',
+    missing: 'Rien n’est en attente pour cette vente. Consultez le Relevé, dans Gains.',
     units: {
       ticket_order_one: '{{count}} billet · {{amount}}',
       ticket_order_other: '{{count}} billets · {{amount}}',

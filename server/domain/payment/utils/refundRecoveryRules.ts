@@ -136,6 +136,7 @@ export function toMyRecoveryView(recovery: RefundRecovery): MyRefundRecoveryView
     referenceType: recovery.referenceType,
     referenceId: recovery.referenceId,
     title: recovery.title,
+    code: recovery.code ?? null,
     amountMinor: recovery.amountMinor,
     status: recipientStatus(recovery.status),
     refusedByBank: recovery.cause === 'bank',

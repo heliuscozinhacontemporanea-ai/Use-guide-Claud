@@ -6,7 +6,6 @@ export { listPaymentAccountsUseCase } from './application/usecases/listPaymentAc
 export { AdminFinanceQueues } from './components/admin/AdminFinanceQueues';
 export { CheckoutModal } from './components/CheckoutModal';
 export { PurchaseDisputeStatus } from './components/disputes/PurchaseDisputeStatus';
-export { SaleDisputeSheet } from './components/disputes/SaleDisputeSheet';
 export { MySaleClaimsProvider } from './components/claims/MySaleClaimsProvider';
 export { MyRefundRecoveriesProvider } from './components/refunds/MyRefundRecoveriesProvider';
 export { RefundRecoveryStatus } from './components/refunds/RefundRecoveryStatus';
@@ -17,6 +16,7 @@ export { PartnerPaymentAccountsPage } from './components/earnings/PartnerPayment
 export { PartnerStatementPanel } from './components/earnings/PartnerStatementPanel';
 export { PartnerStripeConnectPortal } from './components/PartnerStripeConnectPortal';
 export { PaymentAccountNotice } from './components/PaymentAccountNotice';
+export { SaleNoticeSheet } from './components/receivables/SaleNoticeSheet';
 export { PurchasePaymentForm } from './components/purchase/PurchasePaymentForm';
 export { PlanSubscriptionCard } from './components/PlanSubscriptionCard';
 export { useBuyerDisputes } from './hooks/useBuyerDisputes';

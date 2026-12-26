@@ -27,7 +27,7 @@ export const disputesEn: DisputesTranslation = {
     see: 'See the dispute',
     loading: 'Loading the sale…',
     loadError: "Couldn't load the sale.",
-    missing: "We couldn't find a dispute for this sale. See the Statement in Earnings.",
+    missing: 'There’s nothing open on this sale. See the Statement in Earnings.',
     units: {
       ticket_order_one: '{{count}} ticket · {{amount}}',
       ticket_order_other: '{{count}} tickets · {{amount}}',

@@ -81,6 +81,8 @@ export interface RefundRecovery {
   recipientUid: string | null;
   /** Nome do evento ou da oferta, para o aviso e a tela (classe pública). */
   title: string;
+  /** Número da compra (AGENTS.md §9.6), na parte do parceiro: ele tem várias vendas com o mesmo nome. */
+  code?: string;
   amountMinor: number;
   buyerFeesMinor: number;
   /** Metadata do reembolso original: o novo leva a mesma, e o webhook termina o mesmo pedido. */
@@ -119,6 +121,7 @@ export interface MyRefundRecoveryView {
   referenceType: string;
   referenceId: string;
   title: string;
+  code: string | null;
   amountMinor: number;
   /** `needs_key`: falta a chave; `in_progress`: com a equipe ou com o banco. */
   status: 'needs_key' | 'in_progress' | 'paid_by_pix' | 'refunded' | 'settled_by_dispute';

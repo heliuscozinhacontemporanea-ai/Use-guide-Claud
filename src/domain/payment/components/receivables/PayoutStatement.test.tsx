@@ -40,6 +40,7 @@ const sale = (overrides: Partial<PayoutEntryView>): PayoutEntryView => ({
   method: 'card',
   releaseAt: '2099-01-06T07:00:00.000Z',
   releasedAt: null,
+  pixPayment: null,
   expectedAt: '2099-01-23T03:00:00.000Z',
   arrived: false,
   canceledReason: null,
@@ -94,12 +95,12 @@ describe('Extrato por venda (D56, tela t1)', () => {
   });
 
   it('a contestada abre a tela da contestação', () => {
-    const onOpenDispute = vi.fn();
+    const onOpenSale = vi.fn();
     m.entries = [sale({ status: 'on_hold', holdReasons: ['dispute'] })];
-    render(<PayoutStatement accounts={[]} onOpenDispute={onOpenDispute} />);
+    render(<PayoutStatement accounts={[]} onOpenSale={onOpenSale} />);
     expect(row(/Luau/).textContent).toContain('Contestada');
     fireEvent.click(row(/Luau/));
-    expect(onOpenDispute).toHaveBeenCalledWith({
+    expect(onOpenSale).toHaveBeenCalledWith({
       referenceType: 'ticket_order',
       referenceId: 'ord_1',
     });

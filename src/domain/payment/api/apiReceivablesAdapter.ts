@@ -2,7 +2,7 @@ import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/fireba
 import type { ReceivablesApiPort } from '../ports/receivablesApiPort';
 import type { AccountDebtView, PayoutPage } from '../types/receivables';
 import type { BuyerDispute, SellerDispute } from '../types/paymentDispute';
-import type { BuyerRefundRecovery, PixKeyKind } from '../types/refundRecovery';
+import type { MyRefundRecovery, PixKeyKind } from '../types/refundRecovery';
 import type { BuyerSaleClaim, SaleClaimReason } from '../types/saleClaims';
 
 const API_OPTIONS = { requireAuth: true, requireAppCheck: true } as const;
@@ -90,24 +90,24 @@ export class ApiReceivablesAdapter implements ReceivablesApiPort {
     return (await readJsonOrThrow<{ data: BuyerSaleClaim[] }>(response)).data;
   }
 
-  async listMyRefundRecoveries(): Promise<BuyerRefundRecovery[]> {
+  async listMyRefundRecoveries(): Promise<MyRefundRecovery[]> {
     const response = await firebaseApiFetch(
       '/api/refund-recoveries/mine',
       { method: 'GET' },
       API_OPTIONS
     );
-    return (await readJsonOrThrow<{ data: BuyerRefundRecovery[] }>(response)).data;
+    return (await readJsonOrThrow<{ data: MyRefundRecovery[] }>(response)).data;
   }
 
   async informRefundPixKey(
     id: string,
     key: { kind: PixKeyKind; value: string }
-  ): Promise<BuyerRefundRecovery> {
+  ): Promise<MyRefundRecovery> {
     const response = await postJson(
       `/api/refund-recoveries/${encodeURIComponent(id)}/pix-key`,
       key
     );
-    return (await readJsonOrThrow<{ data: BuyerRefundRecovery }>(response)).data;
+    return (await readJsonOrThrow<{ data: MyRefundRecovery }>(response)).data;
   }
 
   listBuyerDisputes(): Promise<BuyerDispute[]> {

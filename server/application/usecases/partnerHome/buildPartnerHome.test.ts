@@ -78,6 +78,7 @@ function input(overrides: Partial<PartnerHomeInput> = {}): PartnerHomeInput {
     planUntil: [],
     recentEntries: [],
     openEntries: [],
+    pixShares: [],
     ...overrides,
   };
 }
@@ -147,6 +148,37 @@ describe('buildPartnerHome', () => {
     expect(home.attention.map((item) => [item.kind, item.establishmentIds])).toEqual([
       ['sale_claim', ['buggy']],
       ['payment_account', ['buggy']],
+    ]);
+  });
+
+  it('venda que vai por Pix pede a chave só enquanto ela falta (B148)', () => {
+    const share = {
+      referenceType: 'ticket_order',
+      referenceId: 'ord_1',
+      title: 'Luau na Duna',
+      amountMinor: 8000,
+    };
+    const home = buildPartnerHome(
+      input({
+        openEntries: [
+          entry({ status: 'on_hold', holdReasons: ['refund'], ...share, partnerAmountMinor: 9000 }),
+        ],
+        pixShares: [
+          { ...share, status: 'needs_key' },
+          { ...share, referenceId: 'ord_2', status: 'in_progress' },
+        ],
+      })
+    );
+    expect(home.attention).toEqual([
+      {
+        kind: 'payout_pix_key',
+        refId: 'ord_1',
+        establishmentIds: ['buggy'],
+        title: 'Luau na Duna',
+        deadline: null,
+        amountMinor: 8000,
+        sale: { referenceType: 'ticket_order', referenceId: 'ord_1' },
+      },
     ]);
   });
 

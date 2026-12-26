@@ -116,6 +116,7 @@ export class PartnerShareService {
       paymentIntentId: entry.paymentIntentId,
       recipientUid: input.recipientUid,
       title: input.title.slice(0, 160),
+      code: entry.code,
       amountMinor: entry.partnerAmountMinor - (entry.offsetMinor ?? 0),
       buyerFeesMinor: 0,
       metadata: {},

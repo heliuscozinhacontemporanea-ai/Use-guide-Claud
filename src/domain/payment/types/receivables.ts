@@ -31,6 +31,8 @@ export interface PayoutEntryView {
   method: 'card' | 'pix' | null;
   releaseAt: string;
   releasedAt: string | null;
+  /** Paga por Pix, fora do Stripe, com o código do comprovante (D57). */
+  pixPayment: { paidAt: string; transactionCode: string } | null;
   /** Dia em que o dinheiro fica com o parceiro, e se já chegou (D56). */
   expectedAt: string;
   arrived: boolean;

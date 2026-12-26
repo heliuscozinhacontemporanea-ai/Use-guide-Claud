@@ -6,6 +6,7 @@ import type { PromoCodesSummary } from '../../../domain/promotions';
 export type PartnerAttentionKind =
   | 'provider_absence'
   | 'sale_claim'
+  | 'payout_pix_key'
   | 'debt'
   | 'payment_account'
   | 'account_due'
@@ -24,6 +25,14 @@ export interface PartnerAttentionItem {
   amountMinor?: number;
   /** Só em `account_due`: o que falta enviar. */
   dueKind?: PaymentAccountDueKind;
+  /** Só em `payout_pix_key`: a venda que o app abre para pedir a chave. */
+  sale?: PartnerSaleRef;
+}
+
+export interface PartnerSaleRef {
+  /** 'ticket_order' ou 'booking'. */
+  referenceType: string;
+  referenceId: string;
 }
 
 export interface PartnerTodayItem {

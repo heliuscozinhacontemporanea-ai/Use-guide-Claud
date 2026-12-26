@@ -6,6 +6,7 @@ import { StatusText } from '../../../../ui/components/StatusText';
 import type { PayoutEntryView } from '../../types/receivables';
 import {
   isPayoutClosed,
+  type PixShareStatus,
   payoutNetMinor,
   payoutSaleLine,
   payoutStatusKey,
@@ -14,11 +15,20 @@ import {
 } from './payoutStatus';
 
 /** Uma venda no extrato (tela t1): o que foi vendido, quanto fica com o parceiro e quando cai. */
-export function PayoutEntryRow({ entry, onOpen }: { entry: PayoutEntryView; onOpen: () => void }) {
+export function PayoutEntryRow({
+  entry,
+  pix,
+  onOpen,
+}: {
+  entry: PayoutEntryView;
+  /** Situação do Pix, quando a venda vai por fora do Stripe (D57). */
+  pix?: PixShareStatus;
+  onOpen: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
-  const status = payoutStatusKey(entry);
-  const line = payoutStatusLine(entry, t, locale);
+  const status = payoutStatusKey(entry, pix);
+  const line = payoutStatusLine(entry, t, locale, pix);
   const icon = status === 'dispute' ? Scale : entry.method === 'pix' ? Zap : CreditCard;
 
   return (

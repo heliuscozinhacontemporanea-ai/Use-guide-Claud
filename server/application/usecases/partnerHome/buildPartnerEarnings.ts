@@ -1,5 +1,7 @@
 import type { PayoutEntryView } from '../../../domain/payment';
 import { businessDayStartMs } from '../../../shared/kernel/businessDay';
+import type { PartnerSaleRef } from './partnerHomeTypes';
+import { isSameSale, type PartnerPixShare } from './partnerPixShares';
 
 export type PartnerPayoutStatus = 'scheduled' | 'held' | 'paid';
 
@@ -33,6 +35,8 @@ export interface PartnerPayoutGroup {
   account: { maskedDocument: string; name: string | null };
   amountMinor: number;
   holdReasons: string[];
+  /** Venda paga por Pix, fora do Stripe (D57): fica sozinha, e o app abre a venda, com a chave e o código. */
+  pix: (PartnerSaleRef & { status: 'needs_key' | 'in_progress' | 'paid' }) | null;
   lines: PartnerPayoutLine[];
 }
 
@@ -50,6 +54,7 @@ export interface EarningsInput {
   monthStartIso: string;
   open: PayoutEntryView[];
   released: PayoutEntryView[];
+  pixShares: PartnerPixShare[];
   accounts: Array<{
     accountKey: string;
     maskedDocument: string;
@@ -103,6 +108,7 @@ export function buildPartnerEarnings(input: EarningsInput): PartnerEarningsView 
         account: accountOf(entry.accountKey),
         amountMinor: 0,
         holdReasons: [],
+        pix: null,
         lines: [],
       };
       group.amountMinor += net(entry);
@@ -116,27 +122,50 @@ export function buildPartnerEarnings(input: EarningsInput): PartnerEarningsView 
   const onTheWay = input.released.filter((entry) => !entry.arrived);
   const arrived = input.released.filter((entry) => entry.arrived);
   const pending = input.open.filter((entry) => entry.status === 'pending');
+  const alone = (
+    entry: PayoutEntryView,
+    status: PartnerPayoutStatus,
+    pix: PartnerPayoutGroup['pix']
+  ): PartnerPayoutGroup => ({
+    id: `${status}_${entry.id}`,
+    status,
+    date: entry.expectedAt,
+    accountKey: entry.accountKey,
+    account: accountOf(entry.accountKey),
+    amountMinor: net(entry),
+    holdReasons: entry.holdReasons,
+    pix,
+    lines: [line(entry)],
+  });
+  const saleOf = ({ referenceType, referenceId }: PayoutEntryView) => ({
+    referenceType,
+    referenceId,
+  });
+  const pixOf = (entry: PayoutEntryView): PartnerPayoutGroup['pix'] => {
+    // Uma reclamação ou contestação nesse meio-tempo é o que segura a venda.
+    if (entry.holdReasons.some((reason) => reason !== 'refund')) return null;
+    const status = input.pixShares.find((share) => isSameSale(share, entry))?.status;
+    return status === 'needs_key' || status === 'in_progress' ? { ...saleOf(entry), status } : null;
+  };
   // Retida fica sozinha: cada uma espera a própria decisão (reclamação, disputa, prova do serviço).
   const held = input.open
     .filter((entry) => entry.status === 'on_hold')
-    .map(
-      (entry): PartnerPayoutGroup => ({
-        id: `held_${entry.id}`,
-        status: 'held',
-        date: entry.expectedAt,
-        accountKey: entry.accountKey,
-        account: accountOf(entry.accountKey),
-        amountMinor: net(entry),
-        holdReasons: entry.holdReasons,
-        lines: [line(entry)],
-      })
-    );
+    .map((entry) => alone(entry, 'held', pixOf(entry)));
   const scheduled = grouped(
     [...pending, ...onTheWay],
     'scheduled',
     (entry) => entry.expectedAt
   ).sort((a, b) => a.date.localeCompare(b.date));
-  const paid = grouped(arrived, 'paid', (entry) => entry.expectedAt)
+  const paid = [
+    ...grouped(
+      arrived.filter((entry) => !entry.pixPayment),
+      'paid',
+      (entry) => entry.expectedAt
+    ),
+    ...arrived
+      .filter((entry) => entry.pixPayment)
+      .map((entry) => alone(entry, 'paid', { ...saleOf(entry), status: 'paid' })),
+  ]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, PAID_GROUPS);
 

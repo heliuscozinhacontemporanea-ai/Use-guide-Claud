@@ -37,6 +37,7 @@ import type {
   PartnerHomeView,
   PartnerSessionInput,
 } from './partnerHomeTypes';
+import { loadPartnerPixShares } from './partnerPixShares';
 import { listOwnerOccurrences, type OwnerEvent, toSessionInput } from './partnerSessions';
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -110,6 +111,7 @@ export async function getPartnerHomeApplicationUseCase(
     planUntil,
     recentEntries,
     openEntries,
+    pixShares: await loadPartnerPixShares(ownerUid, openEntries),
   });
   const [promoters, termsOk, tour, promoCodes, offers] = await Promise.all([
     loadNextPromoters(ownerUid, view.upcomingSessions),

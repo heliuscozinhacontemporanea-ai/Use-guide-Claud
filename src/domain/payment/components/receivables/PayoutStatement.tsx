@@ -4,22 +4,23 @@ import { cn } from '../../../../shared/utils/cn';
 import { ListCard } from '../../../../ui/components/ListRows';
 import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
 import { BUTTON_SECONDARY, INPUT } from '../../../../ui/styles/controls';
+import { usePixShareOf } from '../../hooks/myRefundRecoveriesContext';
 import { usePartnerPayouts } from '../../hooks/usePartnerPayouts';
 import type { PartnerPaymentAccount } from '../../types/payment';
 import type { SaleRef } from '../../types/paymentDispute';
 import type { PayoutEntryView } from '../../types/receivables';
-import { disputedSaleOf } from '../../utils/disputeView';
 import { PayoutEntryRow } from './PayoutEntryRow';
 import { PayoutSaleSheet } from './PayoutSaleSheet';
+import { noticeSaleOf } from './payoutStatus';
 
 export function PayoutStatement({
   accounts,
   renderHelp,
-  onOpenDispute,
+  onOpenSale,
 }: {
   accounts: PartnerPaymentAccount[];
   renderHelp?: (entry: PayoutEntryView) => ReactNode;
-  onOpenDispute?: (sale: SaleRef) => void;
+  onOpenSale?: (sale: SaleRef) => void;
 }) {
   const { t } = useTranslation();
   const filterId = useId();
@@ -28,10 +29,11 @@ export function PayoutStatement({
   const { entries, loading, error, hasMore, reload, loadMore } = usePartnerPayouts(
     accountKey || undefined
   );
-  // A contestada abre a tela dela, que já diz o que acontece com o valor e como ajudar (D56).
+  const pixShareOf = usePixShareOf();
+  // A contestada e a que vai por Pix abrem a tela delas, que já diz o que acontece com o valor (D56, D57).
   const openSale = (entry: PayoutEntryView) => {
-    const disputed = onOpenDispute ? disputedSaleOf(entry) : null;
-    if (disputed) onOpenDispute?.(disputed);
+    const pending = noticeSaleOf(entry, pixShareOf(entry)?.status);
+    if (pending && onOpenSale) onOpenSale(pending);
     else setSale(entry);
   };
 
@@ -73,7 +75,12 @@ export function PayoutStatement({
         <>
           <ListCard label={t('receivables.statement.title')}>
             {entries.map((entry) => (
-              <PayoutEntryRow key={entry.id} entry={entry} onOpen={() => openSale(entry)} />
+              <PayoutEntryRow
+                key={entry.id}
+                entry={entry}
+                pix={pixShareOf(entry)?.status}
+                onOpen={() => openSale(entry)}
+              />
             ))}
           </ListCard>
           {hasMore && (

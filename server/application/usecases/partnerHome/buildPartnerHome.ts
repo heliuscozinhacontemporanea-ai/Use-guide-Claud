@@ -12,6 +12,7 @@ import type {
   PartnerSessionInput,
   PartnerTodayItem,
 } from './partnerHomeTypes';
+import { isSameSale, type PartnerPixShare } from './partnerPixShares';
 
 const DAY_MS = 24 * 60 * 60_000;
 // Plano vencendo entra em "Resolva agora" na última semana.
@@ -37,6 +38,8 @@ export interface PartnerHomeInput {
   /** Extrato do mês corrente e do anterior, mais recentes primeiro. */
   recentEntries: PayoutEntryView[];
   openEntries: PayoutEntryView[];
+  /** Vendas que vão por Pix, porque o Stripe não as repassa mais (D57). */
+  pixShares: PartnerPixShare[];
 }
 
 /** Depósito recusado, o que enviar com prazo ou o cadastro por terminar (D56). */
@@ -88,6 +91,20 @@ export function buildPartnerHome(input: PartnerHomeInput): PartnerHomeView {
       title: entry.title,
       deadline: null,
       amountMinor: entry.partnerAmountMinor,
+    });
+  }
+  for (const share of input.pixShares) {
+    if (share.status !== 'needs_key') continue;
+    const { referenceType, referenceId } = share;
+    const entry = input.openEntries.find((item) => isSameSale(item, share));
+    attention.push({
+      kind: 'payout_pix_key',
+      refId: referenceId,
+      establishmentIds: entry ? itemsOf(entry.accountKey) : [],
+      title: share.title,
+      deadline: null,
+      amountMinor: share.amountMinor,
+      sale: { referenceType, referenceId },
     });
   }
   for (const debt of input.debts) {

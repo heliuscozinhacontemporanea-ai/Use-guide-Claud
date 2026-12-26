@@ -12,16 +12,16 @@ import { BUTTON_PRIMARY, INPUT } from '../../../../ui/styles/controls';
 import { informRefundPixKeyUseCase } from '../../application/usecases/informRefundPixKeyUseCase';
 import { useMyRefundRecoveries } from '../../hooks/myRefundRecoveriesContext';
 import { type RefundPixKeyForm, refundPixKeySchema } from '../../schemas/refundPixKeySchema';
-import { type BuyerRefundRecovery, PIX_KEY_KINDS } from '../../types/refundRecovery';
-import { refundPixKeyErrorKey } from '../../utils/refundRecoveryView';
+import { type MyRefundRecovery, PIX_KEY_KINDS } from '../../types/refundRecovery';
+import { recipientContext, refundPixKeyErrorKey } from '../../utils/refundRecoveryView';
 
-/** Para onde enviar o reembolso que o banco recusou (tela r2): e-mail, telefone ou chave aleatória. */
+/** Para onde enviar o Pix de um reembolso recusado (tela r2) ou de uma venda: e-mail, telefone ou chave aleatória. */
 export function RefundPixKeySheet({
   recovery,
   open,
   onClose,
 }: {
-  recovery: BuyerRefundRecovery;
+  recovery: MyRefundRecovery;
   open: boolean;
   onClose: () => void;
 }) {
@@ -38,8 +38,9 @@ export function RefundPixKeySheet({
   );
 }
 
-function PixKeyForm({ recovery, onSent }: { recovery: BuyerRefundRecovery; onSent: () => void }) {
+function PixKeyForm({ recovery, onSent }: { recovery: MyRefundRecovery; onSent: () => void }) {
   const { t, i18n } = useTranslation();
+  const partner = recipientContext(recovery);
   const id = useId();
   const { update, reload } = useMyRefundRecoveries();
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +72,7 @@ function PixKeyForm({ recovery, onSent }: { recovery: BuyerRefundRecovery; onSen
           {formatMoneyMinor(recovery.amountMinor, i18n.language)}
         </h3>
         <p className="text-meta text-ink-muted break-words">
-          {t('refundRecovery.sheet.refundOf', { title: recovery.title })}
+          {t('refundRecovery.sheet.refundOf', { title: recovery.title, ...partner })}
         </p>
       </header>
       <SegmentedControl
@@ -132,7 +133,7 @@ function PixKeyForm({ recovery, onSent }: { recovery: BuyerRefundRecovery; onSen
           </>
         )}
         <p id={`${id}-hint`} className="mt-2 text-meta text-ink-muted">
-          {t('refundRecovery.sheet.hint')}
+          {t('refundRecovery.sheet.hint', partner)}
         </p>
       </div>
       <ul className="space-y-3">
@@ -142,7 +143,7 @@ function PixKeyForm({ recovery, onSent }: { recovery: BuyerRefundRecovery; onSen
       <div className="mt-auto space-y-3 pt-2">
         {error && (
           <p role="alert" className="text-meta text-danger">
-            {t(error)}
+            {t(error, partner)}
           </p>
         )}
         <button

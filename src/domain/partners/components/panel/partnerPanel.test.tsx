@@ -183,6 +183,14 @@ describe('casca do painel do parceiro (D27)', () => {
             deadline: '2027-01-16T02:00:00.000Z',
           },
           { ...account, kind: 'deposit_refused', deadline: null, amountMinor: 124000 },
+          {
+            ...account,
+            kind: 'payout_pix_key',
+            title: 'Luau na Duna',
+            deadline: null,
+            amountMinor: 8000,
+            sale: { referenceType: 'ticket_order', referenceId: 'ord_1' },
+          },
         ]}
         cards={cardsState()}
         labelFor={() => null}
@@ -194,6 +202,8 @@ describe('casca do painel do parceiro (D27)', () => {
     expect(due).toHaveTextContent('Depois desse dia, as vendas param. Leva uns 3 minutos.');
     expect(screen.getByText('O banco recusou o seu depósito')).toBeInTheDocument();
     expect(screen.getByText(/1\.240,00 voltaram para a sua conta no Stripe/)).toBeInTheDocument();
+    const pix = screen.getByRole('button', { name: /Informe a sua chave Pix/ });
+    expect(pix).toHaveTextContent(/80,00 desta venda vão por Pix\. Diga para onde enviar\./);
     fireEvent.click(due);
     expect(onOpenAttention).toHaveBeenCalledWith(expect.objectContaining({ refId: 'k1' }));
   });

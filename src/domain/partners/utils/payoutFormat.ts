@@ -26,7 +26,7 @@ export function payoutRow(group: PartnerPayoutGroup, t: TFunction, locale: strin
     const reason = group.holdReasons.find((item) => HOLD_REASONS.has(item)) ?? 'claim';
     return {
       title: [first?.title, serviceDays(group, locale), amount].filter(Boolean).join(' · '),
-      sub: t(`partnerEarnings.hold.${reason}`),
+      sub: t(group.pix ? 'partnerEarnings.pix.sub' : `partnerEarnings.hold.${reason}`),
     };
   }
   const titles = new Set(group.lines.map((line) => line.title));

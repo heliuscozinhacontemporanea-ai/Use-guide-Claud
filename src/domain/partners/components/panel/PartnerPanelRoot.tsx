@@ -15,7 +15,7 @@ import { PartnerAgoraSection } from './PartnerAgoraSection';
 import { ATTENTION_TAB } from './PartnerAttentionList';
 import { PartnerCatalogSection } from './PartnerCatalogSection';
 import type { CatalogSegment } from './PartnerCatalogTab';
-import { PartnerEarningsTab } from './PartnerEarningsTab';
+import { type OpenPartnerSale, PartnerEarningsTab } from './PartnerEarningsTab';
 import { PartnerHomeTab } from './PartnerHomeTab';
 import { PartnerMoreSection } from './PartnerMoreSection';
 import { PANEL_ROOT_CLASS, PANEL_STACK_CLASS } from './panelLayout';
@@ -48,6 +48,7 @@ export function PartnerPanelRoot({
   onOpenGate,
   onAgendaChanged,
   onAddSegment,
+  onOpenSale,
   onReplayTour,
 }: {
   home: PanelHome;
@@ -84,6 +85,7 @@ export function PartnerPanelRoot({
   onOpenGate: (item: PartnerTodayItem) => void;
   onAgendaChanged: () => void;
   onAddSegment: () => void;
+  onOpenSale: OpenPartnerSale;
   onReplayTour: () => void;
 }) {
   const { t } = useTranslation();
@@ -112,14 +114,18 @@ export function PartnerPanelRoot({
             cards={homeCards}
             leadingCard={visitsCard}
             labelFor={home.labelFor}
-            onOpenAttention={(item) =>
-              item.kind === 'account_due' || item.kind === 'deposit_refused'
-                ? nav.openAccount({
-                    key: item.refId,
-                    title: item.title ?? t('partnerPanel.more.account'),
-                  })
-                : setPanelTab(ATTENTION_TAB[item.kind])
-            }
+            onOpenAttention={(item) => {
+              if (item.sale) {
+                onOpenSale(item.sale);
+              } else if (item.kind === 'account_due' || item.kind === 'deposit_refused') {
+                nav.openAccount({
+                  key: item.refId,
+                  title: item.title ?? t('partnerPanel.more.account'),
+                });
+              } else {
+                setPanelTab(ATTENTION_TAB[item.kind]);
+              }
+            }}
             onOpenListingStep={nav.openListingStep}
             onOpenStep={(step) =>
               openGuideStep(step, {
@@ -185,6 +191,7 @@ export function PartnerPanelRoot({
             renders={renders.renderEarnings ?? {}}
             onOpenReports={nav.openReports}
             onOpenAccounts={nav.openAccounts}
+            onOpenSale={onOpenSale}
           />
         ) : (
           <PartnerMoreSection

@@ -58,6 +58,7 @@ export interface PartnerPanelTranslation {
   attention: {
     provider_absence: AttentionTexts;
     sale_claim: AttentionTexts;
+    payout_pix_key: AttentionTexts;
     debt: AttentionTexts;
     payment_account: AttentionTexts;
     account_due: AttentionTexts & {
@@ -246,6 +247,10 @@ export const partnerPanelPtBR: PartnerPanelTranslation = {
       detail: 'Responda até {{time}}',
     },
     sale_claim: { title: 'Reclamação aberta', detail: 'Repasse retido até a decisão' },
+    payout_pix_key: {
+      title: 'Informe a sua chave Pix',
+      detail: '{{amount}} desta venda vão por Pix. Diga para onde enviar.',
+    },
     debt: { title: 'Multa ou dívida a pagar', detail: 'Pague até {{date}}' },
     partner_terms: {
       title: 'Novos termos do parceiro',

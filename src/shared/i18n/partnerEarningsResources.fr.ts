@@ -11,6 +11,12 @@ export const partnerEarningsFr: PartnerEarningsTranslation = {
   empty: 'Aucun versement pour le moment.',
   loadError: 'Impossible de charger vos gains.',
   status: { scheduled: 'Programmé', held: 'Retenu jusqu’à la décision', paid: 'Payé' },
+  pix: {
+    needs_key: 'Il manque votre clé Pix',
+    in_progress: 'Pix en route',
+    paid: 'Payé par Pix',
+    sub: 'Le montant de cette vente part par Pix',
+  },
   hold: {
     claim: 'Le client a ouvert une réclamation',
     dispute: 'Contestée auprès de la banque',

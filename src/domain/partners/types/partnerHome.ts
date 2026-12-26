@@ -2,6 +2,7 @@
 export type PartnerAttentionKind =
   | 'provider_absence'
   | 'sale_claim'
+  | 'payout_pix_key'
   | 'debt'
   | 'payment_account'
   | 'account_due'
@@ -19,6 +20,14 @@ export interface PartnerAttentionItem {
   amountMinor?: number;
   /** Só em `account_due`: o que falta enviar. */
   dueKind?: 'person_document' | 'company_document' | 'bank_account' | 'details';
+  /** Só em `payout_pix_key`: a venda que pede a chave. */
+  sale?: PartnerSaleRef;
+}
+
+/** Venda que abre na folha dela (domínio payment, montada pela composição). */
+export interface PartnerSaleRef {
+  referenceType: 'ticket_order' | 'booking';
+  referenceId: string;
 }
 
 export interface PartnerTodayItem {
@@ -308,6 +317,8 @@ export interface PartnerPayoutGroup {
   account: { maskedDocument: string; name: string | null };
   amountMinor: number;
   holdReasons: string[];
+  /** Venda paga por Pix, fora do Stripe (D57). */
+  pix: (PartnerSaleRef & { status: 'needs_key' | 'in_progress' | 'paid' }) | null;
   lines: PartnerPayoutLine[];
 }
 

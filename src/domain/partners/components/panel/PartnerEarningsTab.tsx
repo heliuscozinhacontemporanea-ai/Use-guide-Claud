@@ -10,7 +10,7 @@ import { SegmentedControl } from '../../../../ui/components/SegmentedControl';
 import { StatTile } from '../../../../ui/components/StatTile';
 import type { StatusTone } from '../../../../ui/components/StatusText';
 import { usePartnerEarnings } from '../../hooks/usePartnerEarnings';
-import type { PartnerPayoutGroup } from '../../types/partnerHome';
+import type { PartnerPayoutGroup, PartnerSaleRef } from '../../types/partnerHome';
 import { payoutRow } from '../../utils/payoutFormat';
 import { PartnerPayoutSheet } from './PartnerPayoutSheet';
 
@@ -22,9 +22,18 @@ const TONE: Record<PartnerPayoutGroup['status'], StatusTone> = {
   paid: 'success',
 };
 
+const PIX_TONE = {
+  needs_key: 'warn',
+  in_progress: 'info',
+  paid: 'success',
+} as const satisfies Record<NonNullable<PartnerPayoutGroup['pix']>['status'], StatusTone>;
+
+/** Abre a folha de uma venda; `onClosed` busca de novo o que pode ter mudado nela. */
+export type OpenPartnerSale = (sale: PartnerSaleRef, onClosed?: () => void) => void;
+
 /** O que a composição monta em Ganhos (domínio payment). */
 export interface PartnerEarningsRenders {
-  renderStatement?: () => ReactNode;
+  renderStatement?: (props: { onOpenSale: OpenPartnerSale }) => ReactNode;
   renderDebts?: () => ReactNode;
   /** Contas de recebimento (p22); o toque numa conta abre a página dela por cima. */
   renderAccounts?: (props: {
@@ -42,8 +51,10 @@ export function PartnerEarningsTab({
   renders,
   onOpenReports,
   onOpenAccounts,
+  onOpenSale,
 }: {
   renders: PartnerEarningsRenders;
+  onOpenSale: OpenPartnerSale;
   onOpenReports: () => void;
   onOpenAccounts: () => void;
 }) {
@@ -55,6 +66,7 @@ export function PartnerEarningsTab({
   const [open, setOpen] = useState<PartnerPayoutGroup | null>(null);
 
   const toReceiveCount = data?.payouts.filter((group) => group.status !== 'paid').length ?? 0;
+  const openSale: OpenPartnerSale = (sale) => onOpenSale(sale, () => void reload());
   const month = formatBusinessDate(new Date().toISOString(), locale, { month: 'long' }, timeZone);
 
   return (
@@ -96,7 +108,7 @@ export function PartnerEarningsTab({
       </div>
 
       {segment === 'statement' ? (
-        renders.renderStatement?.()
+        renders.renderStatement?.({ onOpenSale: openSale })
       ) : segment === 'debts' ? (
         renders.renderDebts?.()
       ) : data && data.payouts.length === 0 ? (
@@ -110,11 +122,18 @@ export function PartnerEarningsTab({
                 key={group.id}
                 title={row.title}
                 sub={row.sub}
-                status={{
-                  tone: TONE[group.status],
-                  text: t(`partnerEarnings.status.${group.status}`),
-                }}
-                onClick={() => setOpen(group)}
+                status={
+                  group.pix
+                    ? {
+                        tone: PIX_TONE[group.pix.status],
+                        text: t(`partnerEarnings.pix.${group.pix.status}`),
+                      }
+                    : {
+                        tone: TONE[group.status],
+                        text: t(`partnerEarnings.status.${group.status}`),
+                      }
+                }
+                onClick={() => (group.pix ? openSale(group.pix) : setOpen(group))}
               />
             );
           })}

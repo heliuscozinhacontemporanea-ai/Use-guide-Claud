@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoneyMinor } from '../../../../shared/utils/money';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
-import { Dialog } from '../../../../ui/components/Dialog';
 import { ListCard } from '../../../../ui/components/ListRows';
-import { ListEmpty, ListError, ListLoading } from '../../../../ui/components/ListState';
+import { ListError, ListLoading } from '../../../../ui/components/ListState';
 import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import { useSellerDispute } from '../../hooks/useSellerDispute';
 import type { SaleRef, SellerDispute } from '../../types/paymentDispute';
@@ -30,40 +29,14 @@ const LOOK: Record<SaleDisputeCard, { icon: LucideIcon; tone: string }> = {
 export type RenderSaleConversation = (props: { caseId: string; label: string }) => ReactNode;
 
 /** Venda contestada no banco, para o parceiro (tela t2): o que acontece com o repasse e como ajudar. */
-export function SaleDisputeSheet({
+export function SaleDispute({
   sale,
-  onClose,
-  renderConversation,
-}: {
-  sale: SaleRef | null;
-  onClose: () => void;
-  renderConversation: RenderSaleConversation;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Dialog
-      size="full"
-      pages
-      open={sale !== null}
-      onOpenChange={(open) => !open && onClose()}
-      title={t('disputes.sale.title')}
-    >
-      {sale && (
-        <SaleDispute
-          key={`${sale.referenceType}:${sale.referenceId}`}
-          sale={sale}
-          renderConversation={renderConversation}
-        />
-      )}
-    </Dialog>
-  );
-}
-
-function SaleDispute({
-  sale,
+  missing,
   renderConversation,
 }: {
   sale: SaleRef;
+  /** O que aparece quando a venda não tem contestação. */
+  missing: ReactNode;
   renderConversation: RenderSaleConversation;
 }) {
   const { t } = useTranslation();
@@ -72,7 +45,7 @@ function SaleDispute({
   if (state.status === 'error') {
     return <ListError message={t('disputes.sale.loadError')} onRetry={() => void reload()} />;
   }
-  if (state.status === 'missing') return <ListEmpty message={t('disputes.sale.missing')} />;
+  if (state.status === 'missing') return missing;
   return <SaleDisputeDetails dispute={state.dispute} renderConversation={renderConversation} />;
 }
 

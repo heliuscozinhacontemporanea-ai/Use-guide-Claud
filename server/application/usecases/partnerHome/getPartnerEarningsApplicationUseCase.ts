@@ -7,6 +7,7 @@ import { listPartnerPaymentAccountsApplicationUseCase } from '../paymentAccounts
 import { buildPartnerEarnings, type PartnerEarningsView } from './buildPartnerEarnings';
 import { panelTimeZone } from './panelTimeZone';
 import { businessMonthStarts } from './partnerHomeCardsData';
+import { loadPartnerPixShares } from './partnerPixShares';
 
 const OPEN_LIMIT = 200;
 const RELEASED_LIMIT = 300;
@@ -35,6 +36,7 @@ export async function getPartnerEarningsApplicationUseCase(
     monthStartIso: new Date(months.current).toISOString(),
     open,
     released,
+    pixShares: await loadPartnerPixShares(ownerUid, open),
     accounts: accounts.map((account) => ({
       accountKey: account.accountKey,
       maskedDocument: account.maskedDocument,

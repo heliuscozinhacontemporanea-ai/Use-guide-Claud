@@ -30,13 +30,14 @@ import { useAccount } from '../../domain/user';
 import {
   CheckoutModal,
   isPaidPlanId,
+  MyRefundRecoveriesProvider,
   PartnerDebtsPanel,
   PartnerPaymentAccountPage,
   PartnerPaymentAccountsPage,
   PartnerStatementPanel,
   type PlanPeriodOption,
   PlanSubscriptionCard,
-  SaleDisputeSheet,
+  SaleNoticeSheet,
   type SaleRef,
 } from '../../domain/payment';
 import { PromoCodesPage } from '../../domain/promotions';
@@ -90,8 +91,8 @@ export function PartnerPortalComposition() {
     version: profileVersion,
     reload: reloadProfile,
   } = usePartnerPortalProfile(user, loading);
-  /** Venda contestada aberta pelo extrato ou por um aviso (D56). */
-  const [sale, setSale] = useState<SaleRef | null>(null);
+  /** Venda contestada (D56) ou que vai por Pix (D57), aberta pelo painel ou por um aviso. */
+  const [sale, setSale] = useState<{ ref: SaleRef; onClosed?: () => void } | null>(null);
   const [catalogPlans, setPlans] = useState<SubscriptionPlan[]>([]);
   const plans = useMemo(
     () => localizePlanNames(catalogPlans, i18n.language, (id) => t(`listingPlan.planNames.${id}`)),
@@ -177,7 +178,7 @@ export function PartnerPortalComposition() {
       onPlanPurchased={reloadProfile}
       openAt={openAt}
       onOpenAtDone={clearOpenAt}
-      onOpenSale={setSale}
+      onOpenSale={(ref, onClosed) => setSale({ ref, onClosed })}
       subscriptionPlans={plans}
       renderReports={({ items, events, unansweredReviews, itemId, onOpenItem }) => (
         <ReportsView
@@ -281,11 +282,11 @@ export function PartnerPortalComposition() {
       )}
       renderEventSessionsField={(props) => <EventSessionsField {...props} />}
       renderEarnings={{
-        renderStatement: () => (
+        renderStatement: ({ onOpenSale }) => (
           <MySupportCasesProvider>
             <PartnerStatementPanel
               renderHelp={(entry) => <PayoutHelpAction entry={entry} />}
-              onOpenDispute={setSale}
+              onOpenSale={onOpenSale}
             />
           </MySupportCasesProvider>
         ),
@@ -365,13 +366,16 @@ export function PartnerPortalComposition() {
   );
 
   return (
-    <>
+    <MyRefundRecoveriesProvider side="seller">
       {panel}
-      <SaleDisputeSheet
-        sale={sale}
-        onClose={() => setSale(null)}
+      <SaleNoticeSheet
+        sale={sale?.ref ?? null}
+        onClose={() => {
+          sale?.onClosed?.();
+          setSale(null);
+        }}
         renderConversation={(conversation) => <SupportCaseAction {...conversation} />}
       />
-    </>
+    </MyRefundRecoveriesProvider>
   );
 }

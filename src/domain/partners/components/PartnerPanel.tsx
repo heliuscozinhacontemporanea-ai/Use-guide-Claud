@@ -21,6 +21,7 @@ import type { PartnerPanelProps } from './partnerPanelProps';
 export type { AgendaSheetProps, PartnerPanelProps } from './partnerPanelProps';
 
 import type { CatalogSegment } from './panel/PartnerCatalogTab';
+import type { OpenPartnerSale } from './panel/PartnerEarningsTab';
 import {
   PartnerPanelPageContent,
   type PartnerPanelPageContext,
@@ -146,6 +147,12 @@ export function PartnerPanel({
           setPlanListing({ id: shownPlace.id, name: shownPlace.name })
         )
       : undefined;
+  // Informar a chave Pix resolve a pendência do Início: ao fechar a venda, ele busca de novo.
+  const openSale: OpenPartnerSale = (sale, onClosed) =>
+    onOpenSale?.(sale, () => {
+      void home.reload();
+      onClosed?.();
+    });
   const chapterLabel = (tab: PartnerPanelTab) =>
     tab === 'catalog' && segments.catalogLabel !== 'catalog'
       ? t(`partnerPanel.catalogTab.${segments.catalogLabel}`)
@@ -186,7 +193,7 @@ export function PartnerPanel({
       }),
     openSale: (sale) => {
       if (segments.tabs.includes('earnings')) nav.openTab('earnings');
-      onOpenSale?.(sale);
+      openSale(sale);
     },
     openAccount: (key) => {
       if (segments.tabs.includes('earnings')) nav.openTab('earnings');
@@ -346,6 +353,7 @@ export function PartnerPanel({
             }}
             onAgendaChanged={agendaChanged}
             onAddSegment={() => setAddSegmentOpen(true)}
+            onOpenSale={openSale}
             onReplayTour={() => tour.setChooserOpen(true)}
           />
         }

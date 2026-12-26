@@ -25,7 +25,7 @@ import {
 } from '../../utils/disputeView';
 import { MyRefundRecoveriesProvider } from '../refunds/MyRefundRecoveriesProvider';
 import { PurchaseDisputeStatus } from './PurchaseDisputeStatus';
-import { SaleDisputeSheet } from './SaleDisputeSheet';
+import { SaleNoticeSheet } from '../receivables/SaleNoticeSheet';
 
 const SALE = { referenceType: 'ticket_order', referenceId: 'ord-1' } as const;
 const DAY = 86_400_000;
@@ -68,13 +68,15 @@ const linesOf = (dispute: SellerDispute) => saleDisputeLines(dispute, t, 'pt-BR'
 
 const showSale = () =>
   render(
-    <SaleDisputeSheet
-      sale={SALE}
-      onClose={vi.fn()}
-      renderConversation={({ caseId, label }) => (
-        <button type="button">{`${label} ${caseId}`}</button>
-      )}
-    />
+    <MyRefundRecoveriesProvider side="seller">
+      <SaleNoticeSheet
+        sale={SALE}
+        onClose={vi.fn()}
+        renderConversation={({ caseId, label }) => (
+          <button type="button">{`${label} ${caseId}`}</button>
+        )}
+      />
+    </MyRefundRecoveriesProvider>
   );
 const showPurchase = (dispute: BuyerDispute) =>
   render(
@@ -162,7 +164,7 @@ describe('venda contestada no banco, para o parceiro (D56, tela t2)', () => {
     showSale();
     const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
     retry.click();
-    expect(await screen.findByText(/Não encontramos uma contestação/)).toBeTruthy();
+    expect(await screen.findByText(/Não há nada em aberto nesta venda/)).toBeTruthy();
   });
 
   it('no extrato, só a venda à espera ou perdida leva à contestação', () => {

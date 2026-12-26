@@ -37,6 +37,7 @@ export interface ReceivablesTranslation {
     received: string;
     releaseOn: string;
     releasedOn: string;
+    pixCode: string;
     /** Situação na linha do extrato, em poucas palavras. */
     short: {
       expected: string;
@@ -45,6 +46,9 @@ export interface ReceivablesTranslation {
       dispute: string;
       service_proof: string;
       refund: string;
+      pix_key: string;
+      pix_on_way: string;
+      paid_by_pix: string;
       released: string;
       fully_refunded: string;
       dispute_lost: string;
@@ -56,6 +60,9 @@ export interface ReceivablesTranslation {
       dispute: string;
       service_proof: string;
       refund: string;
+      pix_key: string;
+      pix_on_way: string;
+      paid_by_pix: string;
       released: string;
       fully_refunded: string;
       dispute_lost: string;
@@ -169,6 +176,7 @@ export const receivablesPtBR: ReceivablesTranslation = {
     received: 'Repassado',
     releaseOn: 'Previsão',
     releasedOn: 'Repassado em',
+    pixCode: 'Código do Pix',
     short: {
       expected: 'Previsão: {{date}}',
       pending: 'Aguardando liberação',
@@ -176,6 +184,9 @@ export const receivablesPtBR: ReceivablesTranslation = {
       dispute: 'Contestada',
       service_proof: 'Falta confirmar o serviço',
       refund: 'Em reembolso',
+      pix_key: 'Falta a sua chave Pix',
+      pix_on_way: 'Pix a caminho',
+      paid_by_pix: 'Pago por Pix',
       released: 'Repassado',
       fully_refunded: 'Reembolsada',
       dispute_lost: 'Contestação perdida',
@@ -187,6 +198,9 @@ export const receivablesPtBR: ReceivablesTranslation = {
       dispute: 'Retido: contestação no banco',
       service_proof: 'Retido: aguardando o check-in ou a confirmação do comprador',
       refund: 'Retido: reembolso ao comprador em andamento',
+      pix_key: 'Vai por Pix: falta a sua chave',
+      pix_on_way: 'Vai por Pix: a caminho',
+      paid_by_pix: 'Pago por Pix',
       released: 'Repassado',
       fully_refunded: 'Reembolsado ao comprador',
       dispute_lost: 'Contestação perdida',
