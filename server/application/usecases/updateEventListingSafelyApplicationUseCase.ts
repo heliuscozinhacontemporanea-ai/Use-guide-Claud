@@ -28,10 +28,11 @@ export async function updateEventListingSafelyApplicationUseCase(
   // A taxa de serviço e a política entram no "a partir de" do cartão (D37 item 10). Falhar aqui não
   // desfaz a edição: o cartão se corrige na próxima mudança de lote.
   await refreshEventCardSummaryUseCase(eventListingId).catch((error: unknown) =>
-    console.error('[events] resumo do cartão não atualizado', {
-      eventListingId,
-      message: error instanceof Error ? error.message : String(error),
-    })
+    console.error(
+      { domain: 'events', operation: 'events.cardSummary' },
+      'resumo do cartão não atualizado',
+      { eventListingId, reason: error instanceof Error ? error.name : 'desconhecido' }
+    )
   );
   return updated;
 }

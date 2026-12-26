@@ -116,7 +116,10 @@ function sendControllerError(res: Response, error: unknown, fallbackMessage: str
       error: error instanceof Error ? error.message : 'Dados inválidos',
     });
   }
-  console.error('[PartnerContentController]', error);
+  // Sem a mensagem do erro: ela pode trazer o que o parceiro escreveu (AGENTS.md §10.3).
+  console.error({ domain: 'partners', operation: 'partnerContent' }, 'falhou', {
+    reason: error instanceof Error ? error.name : 'desconhecido',
+  });
   return res.status(500).json({
     error: fallbackMessage,
   });
