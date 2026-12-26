@@ -65,6 +65,7 @@ export const legalFr: LegalTranslation = {
       'Nous utilisons ces données pour afficher des lieux et des produits, personnaliser les recommandations, améliorer les performances et la sécurité et envoyer des notifications.',
       'Si vous activez les notifications, nous conservons un identifiant de l’appareil pour les envoyer. Vous pouvez les désactiver à tout moment dans Paramètres › Notifications ou dans votre navigateur ; l’identifiant est supprimé lorsque vous vous déconnectez sur cet appareil ou supprimez votre compte.',
       'Les services tiers, comme Google et Stripe, suivent leurs propres règles de confidentialité, compatibles avec la LGPD. Les données de carte restent chez Stripe et ne passent jamais par Use Guide.',
+      'Les descriptions des offres et des billets sont traduites automatiquement par Google. Seul le texte de la description est envoyé, sans données sur la personne qui l’a écrit ni sur celle qui le lit.',
       'Les données sont stockées sur des serveurs protégés par chiffrement et consultées uniquement par des personnes autorisées.',
       'Vous pouvez demander l’accès, la correction ou la suppression de vos données à ajuda@useguide.com.br. Les données d’achat sont anonymisées, et non supprimées, pendant la durée légale.',
     ],

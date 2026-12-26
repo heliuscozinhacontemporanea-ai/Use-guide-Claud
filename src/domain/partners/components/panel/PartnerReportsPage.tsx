@@ -152,7 +152,9 @@ export function PartnerReportsPage({ onOpenProfile }: { onOpenProfile: () => voi
             <p className="px-1 text-meta text-warn">{t('partnerEarnings.reports.truncated')}</p>
           )}
           <section className="space-y-3">
-            <h3 className="px-1 text-title text-ink">{t('partnerEarnings.reports.byItem')}</h3>
+            <h3 className="px-1 text-title font-semibold text-ink">
+              {t('partnerEarnings.reports.byItem')}
+            </h3>
             {data.items.length === 0 ? (
               <ListEmpty message={t('partnerEarnings.reports.empty')} />
             ) : (

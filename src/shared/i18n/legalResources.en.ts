@@ -65,6 +65,7 @@ export const legalEn: LegalTranslation = {
       'We use the data to show places and products, personalize recommendations, improve performance and security, and send notifications.',
       'If you turn on notifications, we store an identifier for the device to send them. You can turn them off at any time in Settings › Notifications or in your browser; the identifier is deleted when you sign out on this device or delete your account.',
       'Third-party services such as Google and Stripe follow their own privacy rules, compatible with the LGPD. Card data stays with Stripe and never passes through Use Guide.',
+      'Descriptions of offers and tickets are translated automatically by Google. Only the text of the description is sent, with no data about who wrote it or who reads it.',
       'Data is stored on servers protected by encryption and accessed only by authorized people.',
       'You can request access to, correction of or deletion of your data at ajuda@useguide.com.br. Purchase records are anonymized, not deleted, for the legal period.',
     ],

@@ -187,7 +187,7 @@ export function PartnerEventPage({
 
           {data.sessions.length > 0 && (
             <section className="space-y-3">
-              <h3 className="px-1 text-title text-ink">
+              <h3 className="px-1 text-title font-semibold text-ink">
                 {t('partnerCatalog.event.sessionsTitle')}
               </h3>
               <ListCard>

@@ -104,6 +104,7 @@ export const legalPtBR: LegalTranslation = {
       'Usamos os dados para mostrar lugares e produtos, personalizar recomendações, melhorar o desempenho e a segurança e enviar notificações.',
       'Se você ativar as notificações, guardamos um identificador do aparelho para enviá-las. Você pode desativar a qualquer momento em Configurações › Notificações ou no navegador; o identificador é apagado quando você sair da conta neste aparelho ou excluir a conta.',
       'Serviços de terceiros, como os do Google e o Stripe, seguem regras de privacidade próprias e compatíveis com a LGPD. Dados de cartão ficam no Stripe e nunca passam pelo Use Guide.',
+      'As descrições de ofertas e de lotes são traduzidas automaticamente pelo Google. Vai só o texto da descrição, sem dados de quem escreveu nem de quem lê.',
       'Os dados ficam em servidores protegidos por criptografia e são acessados só por pessoas autorizadas.',
       'Você pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail ajuda@useguide.com.br. Registros de compra são anonimizados, e não apagados, pelo prazo legal.',
     ],

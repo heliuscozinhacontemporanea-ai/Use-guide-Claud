@@ -71,6 +71,21 @@ describe('OfferService', () => {
     ).rejects.toMatchObject({ code: 'CONTACT_IN_TEXT' });
   });
 
+  it('apagar a descrição tira o texto e a oferta da fila de tradução (B72)', async () => {
+    const { service } = setup();
+    const { id } = await service.createOffer(OWNER, {
+      ...INPUT,
+      description: { locale: 'pt-BR', text: 'Passa pela Pedra Furada' },
+      guideItemId: 'item-1',
+      kind: 'tour',
+    });
+    const cleared = await service.updateOffer(OWNER, id, {
+      description: { locale: 'pt-BR', text: '' },
+    });
+    expect(cleared.description).toBeUndefined();
+    expect(cleared.translationDueAt).toBeNull();
+  });
+
   it('cria oferta em rascunho com dono e parceiro vindos do item', async () => {
     const { service } = setup();
     const offer = await service.createOffer(OWNER, {
