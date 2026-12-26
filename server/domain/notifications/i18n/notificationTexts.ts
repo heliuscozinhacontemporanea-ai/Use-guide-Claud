@@ -298,6 +298,12 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
     bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
   },
+  purchase_unmatched_refund: {
+    title: 'Pagamento devolvido',
+    body: 'Recebemos um valor que não era da sua compra de {{offer}} e devolvemos {{amount}}, pelo mesmo meio de pagamento.',
+    bodyGeneric:
+      'Recebemos um valor que não era desta compra e devolvemos {{amount}}, pelo mesmo meio de pagamento.',
+  },
   refund_refused: {
     title: 'O banco não aceitou o reembolso',
     body: 'Os {{amount}} de {{offer}} voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
@@ -712,6 +718,12 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
     bodyGeneric:
       'A refund of {{amount}} has been requested and will go back to the same payment method.',
+  },
+  purchase_unmatched_refund: {
+    title: 'Payment returned',
+    body: 'We received an amount that wasn’t for your {{offer}} purchase and returned {{amount}} to the same payment method.',
+    bodyGeneric:
+      'We received an amount that wasn’t for this purchase and returned {{amount}} to the same payment method.',
   },
   refund_refused: {
     title: 'Your bank declined the refund',
@@ -1135,6 +1147,12 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
     bodyGeneric:
       'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
+  },
+  purchase_unmatched_refund: {
+    title: 'Paiement rendu',
+    body: 'Nous avons reçu un montant qui ne correspondait pas à votre achat de {{offer}} et nous avons rendu {{amount}}, par le même moyen de paiement.',
+    bodyGeneric:
+      'Nous avons reçu un montant qui ne correspondait pas à cet achat et nous avons rendu {{amount}}, par le même moyen de paiement.',
   },
   refund_refused: {
     title: 'La banque a refusé le remboursement',

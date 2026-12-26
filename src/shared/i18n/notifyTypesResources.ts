@@ -295,6 +295,12 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
     bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
   },
+  purchase_unmatched_refund: {
+    title: 'Pagamento devolvido',
+    body: 'Recebemos um valor que não era da sua compra de {{offer}} e devolvemos {{amount}}, pelo mesmo meio de pagamento.',
+    bodyGeneric:
+      'Recebemos um valor que não era desta compra e devolvemos {{amount}}, pelo mesmo meio de pagamento.',
+  },
   refund_refused: {
     title: 'O banco não aceitou o reembolso',
     body: 'Os {{amount}} de {{offer}} voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',

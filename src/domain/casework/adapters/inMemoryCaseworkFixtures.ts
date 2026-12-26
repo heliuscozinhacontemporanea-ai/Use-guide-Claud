@@ -322,6 +322,16 @@ export function unmatchedPaymentCase(overrides: Partial<CaseDetail> = {}): CaseD
   );
 }
 
+/** A tarifa do Stripe não bate com a configuração (D57). */
+export function stripeFeeCase(): CaseDetail {
+  const facts = { amountMinor: 230, chargedMinor: 2_140, expectedMinor: 1_910, payments: 2 };
+  return stripeAlertCase({
+    topic: 'stripe_fees',
+    queue: 'finance',
+    cause: { code: 'stripe_fee_card', facts },
+  });
+}
+
 /** Alerta da vigia dos avisos: o assunto é o próprio app (D56). */
 export function stripeAlertCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
   return outsideRefundCase(

@@ -29,6 +29,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     refund_outside_app: 'Refund made outside the app',
     payment_unmatched: 'Payment without a purchase',
     stripe_events: 'Stripe notifications stopped',
+    stripe_fees: 'Different Stripe fee',
     refund_rejected_bank: 'Refund refused by the bank',
   },
   queues: {
@@ -82,6 +83,8 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     account: 'Payout account',
     closesWithStripe:
       'The case closes on its own once notifications are back. The step-by-step is under System.',
+    closesWithFees:
+      'The case closes on its own when the daily check finds the same fee as the settings.',
     closesAlone: 'The case closes on its own once the bank account is fixed.',
     history: 'What happened',
     actions: 'Other actions',
@@ -250,6 +253,27 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       title: 'The app is failing to receive Stripe notifications',
       text: 'Since {{since}}. The app tries again every 5 minutes.',
     },
+    stripe_fee_pix: {
+      title: 'Stripe charged a different fee on Pix',
+      text_one:
+        'It charged {{charged}} on {{count}} payment; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_PIX_FEE_BPS in Cloud Run.',
+      text_other:
+        'It charged {{charged}} on {{count}} payments; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_PIX_FEE_BPS in Cloud Run.',
+    },
+    stripe_fee_card: {
+      title: 'Stripe charged a different fee on cards',
+      text_one:
+        'It charged {{charged}} on {{count}} payment; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_CARD_FEE_BPS and STRIPE_CARD_FEE_FIXED_MINOR in Cloud Run.',
+      text_other:
+        'It charged {{charged}} on {{count}} payments; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_CARD_FEE_BPS and STRIPE_CARD_FEE_FIXED_MINOR in Cloud Run.',
+    },
+    stripe_fee_foreign_card: {
+      title: 'Stripe charged a different fee on cards from outside Brazil',
+      text_one:
+        'It charged {{charged}} on {{count}} payment; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_FOREIGN_CARD_FEE_BPS in Cloud Run.',
+      text_other:
+        'It charged {{charged}} on {{count}} payments; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_FOREIGN_CARD_FEE_BPS in Cloud Run.',
+    },
     payout_refunded: {
       title: 'Refunded sale: there is no payout',
       text: '',
@@ -293,6 +317,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     outside_refund_found: '{{amount}} refunded outside the app',
     unmatched_payment_found: '{{amount}} paid without a purchase',
     stripe_alert: 'Notification watch alert',
+    stripe_fee_found: '{{amount}} difference in the Stripe fee',
     refund_retried: 'Refund sent to the bank again',
     reopened: 'Case reopened',
     unknown: 'Update',
@@ -313,6 +338,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     purchase_kept: 'Resolved: the purchase is still valid',
     payment_returned: 'Resolved with a full refund',
     stripe_back: 'Resolved: notifications are back',
+    stripe_fees_match: 'Resolved: the fee matches again',
     settled_by_dispute: 'Resolved: the bank returned the money through the dispute',
   },
   depositReasons: {

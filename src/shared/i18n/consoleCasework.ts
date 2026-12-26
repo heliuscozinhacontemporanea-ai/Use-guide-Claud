@@ -31,6 +31,7 @@ export const consoleCaseworkPtBR = {
     refund_outside_app: 'Reembolso feito fora do app',
     payment_unmatched: 'Pagamento sem compra',
     stripe_events: 'Avisos do Stripe parados',
+    stripe_fees: 'Tarifa do Stripe diferente',
     refund_rejected_bank: 'Reembolso recusado pelo banco',
   },
   queues: {
@@ -84,6 +85,8 @@ export const consoleCaseworkPtBR = {
     account: 'Conta de recebimento',
     closesWithStripe:
       'O caso termina sozinho quando os avisos voltarem. O passo a passo está em Sistema.',
+    closesWithFees:
+      'O caso termina sozinho quando a conferência do dia encontrar a mesma tarifa da configuração.',
     closesAlone: 'O caso termina sozinho quando a conta bancária for corrigida.',
     history: 'O que aconteceu',
     actions: 'Outras ações',
@@ -254,6 +257,27 @@ export const consoleCaseworkPtBR = {
       title: 'O app falha ao receber os avisos do Stripe',
       text: 'Desde {{since}}. O app tenta de novo a cada 5 minutos.',
     },
+    stripe_fee_pix: {
+      title: 'O Stripe cobrou uma tarifa diferente no Pix',
+      text_one:
+        'Cobrou {{charged}} em {{count}} pagamento; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_PIX_FEE_BPS no Cloud Run.',
+      text_other:
+        'Cobrou {{charged}} em {{count}} pagamentos; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_PIX_FEE_BPS no Cloud Run.',
+    },
+    stripe_fee_card: {
+      title: 'O Stripe cobrou uma tarifa diferente no cartão',
+      text_one:
+        'Cobrou {{charged}} em {{count}} pagamento; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_CARD_FEE_BPS e STRIPE_CARD_FEE_FIXED_MINOR no Cloud Run.',
+      text_other:
+        'Cobrou {{charged}} em {{count}} pagamentos; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_CARD_FEE_BPS e STRIPE_CARD_FEE_FIXED_MINOR no Cloud Run.',
+    },
+    stripe_fee_foreign_card: {
+      title: 'O Stripe cobrou uma tarifa diferente no cartão de fora do Brasil',
+      text_one:
+        'Cobrou {{charged}} em {{count}} pagamento; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_FOREIGN_CARD_FEE_BPS no Cloud Run.',
+      text_other:
+        'Cobrou {{charged}} em {{count}} pagamentos; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_FOREIGN_CARD_FEE_BPS no Cloud Run.',
+    },
     payout_refunded: {
       title: 'Venda reembolsada: não há repasse',
       text: '',
@@ -297,6 +321,7 @@ export const consoleCaseworkPtBR = {
     outside_refund_found: '{{amount}} devolvidos fora do app',
     unmatched_payment_found: '{{amount}} pagos sem compra',
     stripe_alert: 'Alerta da vigia dos avisos',
+    stripe_fee_found: '{{amount}} de diferença na tarifa do Stripe',
     refund_retried: 'Devolução enviada de novo ao banco',
     reopened: 'Caso reaberto',
     unknown: 'Atualização',
@@ -317,6 +342,7 @@ export const consoleCaseworkPtBR = {
     purchase_kept: 'Resolvido: a compra continua valendo',
     payment_returned: 'Resolvido com o valor devolvido',
     stripe_back: 'Resolvido: os avisos voltaram',
+    stripe_fees_match: 'Resolvido: a tarifa voltou a bater',
     settled_by_dispute: 'Resolvido: o banco devolveu pela contestação',
   },
   depositReasons: {

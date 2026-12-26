@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InMemoryCaseStore } from '../../../domain/casework/adapters/inMemoryCaseStore';
 import type { ProviderPayment, ProviderRefundActivity } from '../../../domain/payment';
 import type { InMemoryPaymentMonitorAdapter } from '../../../domain/payment/adapters/inMemoryPaymentMonitorAdapter';
@@ -75,6 +75,7 @@ vi.mock('../support/supportPurchase', () => ({
 
 import { InMemoryCaseStore as Cases } from '../../../domain/casework/adapters/inMemoryCaseStore';
 import { InMemoryPaymentMonitorAdapter as Monitor } from '../../../domain/payment/adapters/inMemoryPaymentMonitorAdapter';
+import { FEE_ENV } from '../../../test/fees';
 import { runPaymentCheckApplicationUseCase } from './runPaymentCheckApplicationUseCase';
 
 const TODAY = '2026-12-24';
@@ -90,6 +91,7 @@ const paid = (
   paidAt,
   metadata: { referenceType, referenceId },
   returned: false,
+  fee: null,
 });
 
 const refunded = (over: Partial<ProviderRefundActivity> = {}): ProviderRefundActivity => ({
@@ -287,5 +289,71 @@ describe('conferência diária entre o Stripe e o app (D56)', () => {
       corrected: 1,
       failed: 1,
     });
+  });
+});
+
+describe('tarifa do Stripe contra a configuração (D57)', () => {
+  beforeEach(() => {
+    for (const [name, value] of Object.entries(FEE_ENV)) vi.stubEnv(name, value);
+    for (const id of ['bk_1', 'bk_2', 'bk_3']) {
+      sells('booking', id, 'confirmed');
+      world.payouts.set(id, `pi_${id}`);
+    }
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+  const charged = (
+    id: string,
+    variant: 'pix' | 'card' | 'foreign_card',
+    chargedMinor: number,
+    type = 'booking'
+  ): ProviderPayment => ({
+    ...paid(`pi_${id}`, type, id),
+    fee: { variant, amountMinor: 22_955, chargedMinor },
+  });
+
+  it('tarifa igual, com a diferença de centavo do arredondamento: nada a avisar', async () => {
+    world.payments = [charged('bk_1', 'pix', 274), charged('bk_2', 'card', 954)];
+    await expect(runPaymentCheckApplicationUseCase()).resolves.toMatchObject({ casesOpened: 0 });
+    expect(cases()).toEqual([]);
+  });
+
+  it('tarifa diferente vira um caso por forma de pagar, que termina quando ela volta a bater', async () => {
+    world.payments = [
+      charged('bk_1', 'card', 1_070),
+      charged('bk_2', 'card', 1_070),
+      charged('bk_3', 'pix', 273),
+    ];
+    await expect(runPaymentCheckApplicationUseCase()).resolves.toMatchObject({ casesOpened: 1 });
+    expect([...world.cases.cases.values()]).toMatchObject([
+      {
+        topic: 'stripe_fees',
+        queue: 'finance',
+        subject: { type: 'system', id: 'stripe_fee_card' },
+        cause: {
+          code: 'stripe_fee_card',
+          facts: { amountMinor: 230, chargedMinor: 2_140, expectedMinor: 1_910, payments: 2 },
+        },
+      },
+    ]);
+    // Dia sem cartão não diz nada sobre a tarifa do cartão.
+    world.payments = [charged('bk_3', 'pix', 273)];
+    await nextDay();
+    expect(cases()).toMatchObject([{ state: 'queued' }]);
+    world.payments = [charged('bk_1', 'card', 955)];
+    await nextDay();
+    expect(cases()).toMatchObject([{ topic: 'stripe_fees', state: 'resolved' }]);
+    world.payments = [charged('bk_1', 'card', 1_070)];
+    await expect(nextDay()).resolves.toMatchObject({ casesOpened: 1 });
+  });
+
+  it('o plano tem tarifa própria, e sem as taxas configuradas a conferência segue', async () => {
+    world.references.set('pi_plan', 'succeeded');
+    world.payments = [charged('plan', 'card', 2_000, 'plan_payment')];
+    await expect(runPaymentCheckApplicationUseCase()).resolves.toMatchObject({ casesOpened: 0 });
+    vi.stubEnv('STRIPE_CARD_FEE_BPS', '');
+    world.payments = [charged('bk_1', 'card', 2_000)];
+    await expect(nextDay()).resolves.toMatchObject({ casesOpened: 0, failed: 0 });
   });
 });

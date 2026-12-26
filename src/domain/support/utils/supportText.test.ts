@@ -77,7 +77,8 @@ describe('textos do atendimento no app (D54)', () => {
       code === 'refund_rejected' ||
       code === 'refund_outside_app' ||
       code === 'payment_unmatched' ||
-      code === 'stripe_events';
+      code === 'stripe_events' ||
+      code === 'stripe_fees';
     for (const topic of CASE_TOPICS) {
       if (staffOnly(topic)) continue;
       for (const type of ['ticket_order', 'booking'] as const) {

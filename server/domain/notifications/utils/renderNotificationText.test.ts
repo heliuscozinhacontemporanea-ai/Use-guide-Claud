@@ -151,6 +151,17 @@ describe('textos do push', () => {
     expect(body('fr')).toMatch(/106,00\s?R\$/);
   });
 
+  it('valor que não era da compra diz quanto voltou (B149)', () => {
+    const params = { offer: 'Luau', amountMinor: 5300 };
+    expect(renderNotificationText('purchase_unmatched_refund', params, 'pt-BR')).toEqual({
+      title: 'Pagamento devolvido',
+      body: expect.stringMatching(/não era da sua compra de Luau e devolvemos R\$\s?53,00/),
+    });
+    expect(
+      renderNotificationText('purchase_unmatched_refund', { ...params, offer: '' }, 'pt-BR')?.body
+    ).toMatch(/não era desta compra e devolvemos R\$\s?53,00/);
+  });
+
   it('as partes do resumo são as mesmas no app', () => {
     expect(appSummary.DAY_SUMMARY_PARTS).toEqual(DAY_SUMMARY_PARTS);
   });

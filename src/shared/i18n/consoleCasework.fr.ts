@@ -29,6 +29,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     refund_outside_app: 'Remboursement fait hors de l’application',
     payment_unmatched: 'Paiement sans achat',
     stripe_events: 'Stripe ne prévient plus',
+    stripe_fees: 'Frais Stripe différents',
     refund_rejected_bank: 'Remboursement refusé par la banque',
   },
   queues: {
@@ -82,6 +83,8 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     account: 'Compte de versement',
     closesWithStripe:
       'Le dossier se ferme tout seul au retour des notifications. Les étapes sont dans Système.',
+    closesWithFees:
+      'Le dossier se termine tout seul quand le contrôle du jour retrouve les mêmes frais que la configuration.',
     closesAlone: 'Le dossier se ferme tout seul une fois le compte bancaire corrigé.',
     history: 'Ce qui s’est passé',
     actions: 'Autres actions',
@@ -253,6 +256,27 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
       title: 'L’application n’arrive pas à recevoir les notifications de Stripe',
       text: 'Depuis : {{since}}. L’application réessaie toutes les 5 minutes.',
     },
+    stripe_fee_pix: {
+      title: 'Stripe a prélevé des frais différents sur Pix',
+      text_one:
+        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_PIX_FEE_BPS dans Cloud Run.',
+      text_other:
+        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_PIX_FEE_BPS dans Cloud Run.',
+    },
+    stripe_fee_card: {
+      title: 'Stripe a prélevé des frais différents sur les cartes',
+      text_one:
+        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_CARD_FEE_BPS et STRIPE_CARD_FEE_FIXED_MINOR dans Cloud Run.',
+      text_other:
+        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_CARD_FEE_BPS et STRIPE_CARD_FEE_FIXED_MINOR dans Cloud Run.',
+    },
+    stripe_fee_foreign_card: {
+      title: 'Stripe a prélevé des frais différents sur les cartes émises hors du Brésil',
+      text_one:
+        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_FOREIGN_CARD_FEE_BPS dans Cloud Run.',
+      text_other:
+        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_FOREIGN_CARD_FEE_BPS dans Cloud Run.',
+    },
     payout_refunded: {
       title: 'Vente remboursée : pas de versement',
       text: '',
@@ -296,6 +320,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     outside_refund_found: '{{amount}} remboursés hors de l’application',
     unmatched_payment_found: '{{amount}} payés sans achat',
     stripe_alert: 'Alerte de la surveillance des notifications',
+    stripe_fee_found: '{{amount}} d’écart sur les frais Stripe',
     refund_retried: 'Remboursement renvoyé à la banque',
     reopened: 'Dossier rouvert',
     unknown: 'Mise à jour',
@@ -316,6 +341,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     purchase_kept: 'Résolu : l’achat reste valable',
     payment_returned: 'Résolu avec un remboursement total',
     stripe_back: 'Résolu : les notifications sont de retour',
+    stripe_fees_match: 'Résolu : les frais correspondent à nouveau',
     settled_by_dispute: 'Résolu : la banque a rendu l’argent via la contestation',
   },
   depositReasons: {

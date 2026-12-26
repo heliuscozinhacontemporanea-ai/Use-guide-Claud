@@ -5,8 +5,8 @@ import type { CaseCauseCode } from './caseCauses';
  * Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe.
  * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, `dispute`, quando o comprador
  * contesta a compra no banco, e `deposit_refused`, quando o banco do parceiro devolve um depósito. A
- * conferência com o Stripe abre `refund_outside_app` e `payment_unmatched`; o vigia dos avisos abre
- * `stripe_events` (D56).
+ * conferência com o Stripe abre `refund_outside_app`, `payment_unmatched` (D56) e `stripe_fees` (D57); o
+ * vigia dos avisos abre `stripe_events` (D56).
  */
 export const CASE_TOPICS = [
   'ticket_missing',
@@ -22,6 +22,7 @@ export const CASE_TOPICS = [
   'refund_outside_app',
   'payment_unmatched',
   'stripe_events',
+  'stripe_fees',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
 
@@ -98,7 +99,8 @@ export type CaseOutcome =
   | 'purchase_canceled'
   | 'purchase_kept'
   | 'payment_returned'
-  | 'stripe_back';
+  | 'stripe_back'
+  | 'stripe_fees_match';
 
 /** A compra de um atendimento: o que tem número e pode ter a ficha aberta. */
 export type CasePurchaseSubject = CaseSubject & { type: CasePurchaseType };
@@ -111,7 +113,8 @@ export interface CaseLink {
     | 'payment_account'
     | 'outside_refund'
     | 'unmatched_payment'
-    | 'stripe_events';
+    | 'stripe_events'
+    | 'stripe_fees';
   id: string;
 }
 
@@ -212,6 +215,7 @@ export type CaseEventType =
   | 'outside_refund_found'
   | 'unmatched_payment_found'
   | 'stripe_alert'
+  | 'stripe_fee_found'
   | 'resolved'
   | 'reopened';
 

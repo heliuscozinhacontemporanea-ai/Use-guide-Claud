@@ -1,7 +1,7 @@
 import type Stripe from 'stripe';
 import type { VerifiedWebhookEvent } from '../ports/paymentGatewayPort';
 import type { ActivityPeriod, ProviderActivityPort } from '../ports/providerActivityPort';
-import type { ProviderPayment, ProviderRefundActivity } from '../types/paymentMonitor';
+import type { ProviderFee, ProviderPayment, ProviderRefundActivity } from '../types/paymentMonitor';
 import { callStripe, lazyStripe } from './stripeClient';
 
 const PAGE = 100;
@@ -66,6 +66,22 @@ function toRefund(refund: Stripe.Refund): ProviderRefundActivity[] {
   ];
 }
 
+/**
+ * No modo de teste, o Stripe não soma o adicional do cartão de fora do Brasil: essa forma só é comparada em
+ * produção.
+ */
+function toFee(charge: Stripe.Charge): ProviderFee | null {
+  const settled = charge.balance_transaction;
+  const details = charge.payment_method_details;
+  if (!settled || typeof settled === 'string' || !details) return null;
+  const money = { amountMinor: charge.amount, chargedMinor: settled.fee };
+  if (details.type === 'pix') return { variant: 'pix', ...money };
+  if (details.type !== 'card') return null;
+  const country = details.card?.country;
+  if (!country || country === 'BR') return { variant: 'card', ...money };
+  return charge.livemode ? { variant: 'foreign_card', ...money } : null;
+}
+
 export class StripeActivityAdapter implements ProviderActivityPort {
   private readonly client: () => Stripe;
 
@@ -76,7 +92,11 @@ export class StripeActivityAdapter implements ProviderActivityPort {
   async listPayments(period: ActivityPeriod): Promise<ProviderPayment[]> {
     const charges = await callStripe('charges.list', () =>
       this.client()
-        .charges.list({ created: created(period), limit: PAGE })
+        .charges.list({
+          created: created(period),
+          limit: PAGE,
+          expand: ['data.balance_transaction'],
+        })
         .autoPagingToArray({ limit: MOST })
     );
     return charges.flatMap((charge) => {
@@ -88,6 +108,7 @@ export class StripeActivityAdapter implements ProviderActivityPort {
           paidAt: new Date(charge.created * 1000).toISOString(),
           metadata: charge.metadata ?? {},
           returned: charge.refunded,
+          fee: toFee(charge),
         },
       ];
     });

@@ -144,7 +144,9 @@ function FoundCases({
               code,
               formatMoneyMinor(amountMinor, i18n.language),
               t(`paymentMonitor.found.${topic}.text`),
-            ].join(t('common.listSeparator'))}
+            ]
+              .filter(Boolean)
+              .join(t('common.listSeparator'))}
             aside={<StatusText tone="warn">{t('paymentMonitor.checks.becameCase')}</StatusText>}
             onClick={() => onOpenCase(id)}
           />

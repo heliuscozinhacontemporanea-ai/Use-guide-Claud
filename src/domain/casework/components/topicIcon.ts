@@ -9,6 +9,7 @@ import {
   HandCoins,
   Landmark,
   type LucideIcon,
+  Percent,
   RotateCcw,
   Scale,
   Store,
@@ -33,6 +34,7 @@ export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
   refund_outside_app: Undo2,
   payment_unmatched: CircleSlash,
   stripe_events: Activity,
+  stripe_fees: Percent,
 };
 
 /** O mesmo ícone de ingresso e de reserva do perfil no app; a conta de recebimento é de uma empresa. */

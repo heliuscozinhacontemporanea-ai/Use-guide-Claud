@@ -32,6 +32,10 @@ export const consolePaymentMonitorFr: ConsolePaymentMonitorTranslation = {
       title: 'Paiement sans achat',
       text: 'le montant doit revenir à l’acheteur',
     },
+    stripe_fees: {
+      title: 'Frais Stripe différents',
+      text: 'les frais de transaction de l’app ne correspondent pas à ce que Stripe prélève',
+    },
   },
   watch: {
     silentTitle: 'Stripe ne prévient plus l’application depuis {{time}}.',

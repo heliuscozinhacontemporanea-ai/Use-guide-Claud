@@ -15,10 +15,13 @@ import type { SupportPurchaseRef } from '../support/supportPurchase';
 export async function returnUnacceptedPaymentApplicationUseCase(params: {
   paymentIntentId: string;
   purchase: SupportPurchaseRef;
-  /** Sem aviso quando o pagamento não era desta compra: não há prazo perdido a explicar. */
-  notice?: { buyerUid: string; title: string; amountMinor: number };
+  /** `late`: pagou depois do prazo; `mismatch`: o valor não era desta compra (B149). */
+  reason: 'late' | 'mismatch';
+  /** `null`: a compra não existe mais, e não há a quem avisar. */
+  buyer: { uid: string; title: string } | null;
+  amountMinor: number;
 }): Promise<void> {
-  const { paymentIntentId, purchase, notice } = params;
+  const { paymentIntentId, purchase, buyer, amountMinor } = params;
   if (await refundRecoveryStarted({ kind: 'late_payment', id: paymentIntentId })) return;
   await processProviderRefundUseCase({
     paymentIntentId,
@@ -26,12 +29,13 @@ export async function returnUnacceptedPaymentApplicationUseCase(params: {
     metadata: latePaymentMetadata(purchase),
   });
   await updatePaymentTransactionStatusUseCase(paymentIntentId, 'refund_requested');
-  if (!notice) return;
+  if (!buyer) return;
+  const type = params.reason === 'late' ? 'purchase_late_refund' : 'purchase_unmatched_refund';
   await createNotificationUseCase({
-    recipientUid: notice.buyerUid,
-    type: 'purchase_late_refund',
-    params: { offer: notice.title, amountMinor: notice.amountMinor },
+    recipientUid: buyer.uid,
+    type,
+    params: { offer: buyer.title, amountMinor },
     link: { screen: 'purchases' },
-    dedupeKey: `purchase_late_refund_${purchase.id}`,
+    dedupeKey: `${type}_${paymentIntentId}`,
   }).catch(() => undefined);
 }

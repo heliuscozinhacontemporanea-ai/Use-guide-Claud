@@ -135,14 +135,26 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     );
   });
 
-  it('pagamento que não é da reserva é devolvido, sem aviso de prazo', async () => {
+  it('pagamento que não é da reserva é devolvido, com aviso próprio (B149)', async () => {
+    vi.mocked(getBookingUseCase).mockResolvedValueOnce({
+      id: 'bk_1',
+      buyerId: 'b1',
+      totalMinor: 30000,
+      offerSnapshot: { title: 'Passeio' },
+    } as never);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(confirmBookingPaymentUseCase).mockRejectedValue(
       new BookingDomainError('PAYMENT_MISMATCH', 'x')
     );
     await reconcileBookingWebhookApplicationUseCase(SUCCEEDED);
     expect(processProviderRefundUseCase).toHaveBeenCalledTimes(1);
-    expect(createNotificationUseCase).not.toHaveBeenCalled();
+    expect(createNotificationUseCase).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        recipientUid: 'b1',
+        type: 'purchase_unmatched_refund',
+        params: { offer: 'Passeio', amountMinor: 30000 },
+      })
+    );
   });
 
   it('pagamento tardio sem vaga é reembolsado por inteiro, com aviso ao comprador', async () => {

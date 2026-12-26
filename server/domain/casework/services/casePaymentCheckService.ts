@@ -39,6 +39,12 @@ const KINDS = {
     queue: 'ops',
     dueAt: (now: Date) => new Date(now.getTime() + HOUR_MS).toISOString(),
   },
+  stripe_fees: {
+    link: 'stripe_fees',
+    event: 'stripe_fee_found',
+    queue: 'finance',
+    dueAt: refundRecoveryDueAt,
+  },
 } as const satisfies Record<
   string,
   {
@@ -50,6 +56,9 @@ const KINDS = {
 >;
 
 export type PaymentCheckTopic = keyof typeof KINDS;
+
+/** Terminam sozinhos e podem voltar: um caso resolvido não impede o próximo. */
+const RECURRING: ReadonlySet<PaymentCheckTopic> = new Set(['stripe_events', 'stripe_fees']);
 
 export interface PaymentCheckFinding {
   topic: PaymentCheckTopic;
@@ -90,7 +99,7 @@ export class CasePaymentCheckService {
     const found = caseEvent(kind.event, at, null, cause.facts);
     const cases = await this.casesOf(topic, subject, linkId);
     const open = cases.find((item) => item.state !== 'resolved');
-    const known = open ?? (topic === 'stripe_events' ? undefined : cases[0]);
+    const known = open ?? (RECURRING.has(topic) ? undefined : cases[0]);
     if (known && sameFacts(known.cause, cause)) return { supportCase: known, opened: false };
     if (open) {
       const supportCase = await this.store.update(open.id, (current) =>

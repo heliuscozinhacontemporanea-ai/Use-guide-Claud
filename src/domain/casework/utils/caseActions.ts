@@ -33,6 +33,7 @@ const NO_REQUESTER: ReadonlySet<CaseTopic> = new Set([
   'refund_outside_app',
   'payment_unmatched',
   'stripe_events',
+  'stripe_fees',
 ]);
 
 const RETRYABLE: ReadonlySet<string> = new Set(['retry', 'awaiting_key', 'key_received']);

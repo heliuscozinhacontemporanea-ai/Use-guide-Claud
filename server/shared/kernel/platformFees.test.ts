@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  expectedProviderFeeMinor,
   isBelowAbsorbMinimum,
   type PaymentVariant,
   PlatformFeeConfigError,
@@ -114,6 +115,17 @@ describe('taxa de transação', () => {
         expect(fee - charged).toBeLessThanOrEqual(1);
       }
     }
+  });
+
+  it('tarifa esperada de um pagamento feito, como o Stripe a cobra', () => {
+    // Valores cobrados de verdade no modo de teste do Stripe.
+    const expected = (total: number, variant: PaymentVariant) =>
+      expectedProviderFeeMinor(total, variant, TEST_FEES.transaction);
+    expect(expected(22_955, 'pix')).toBe(273);
+    expect(expected(8_300, 'pix')).toBe(99);
+    expect(expected(22_955, 'card')).toBe(955);
+    expect(expected(12_000, 'card')).toBe(518);
+    expect(expected(23_444, 'foreign_card')).toBe(1_443);
   });
 
   it('compra grátis não tem taxa de transação', () => {

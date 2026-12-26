@@ -23,6 +23,7 @@ export async function getPaymentChecksApplicationUseCase(
     listOpenPaymentCheckCasesUseCase(caseAgentOf(actor), [
       'refund_outside_app',
       'payment_unmatched',
+      'stripe_fees',
     ]),
   ]);
   const day = zonedDayKey(now.toISOString(), PLATFORM_TIME_ZONE);

@@ -19,30 +19,24 @@ function readMetadata(obj: Record<string, unknown>): Record<string, string> {
 /** Pagamento que a reserva não pode mais aceitar, ou que não era dela: devolve tudo (D52). */
 async function returnPayment(
   bookingId: string,
-  paymentIntentId: string,
-  late: boolean
+  paymentIntent: Record<string, unknown>,
+  reason: 'late' | 'mismatch'
 ): Promise<void> {
-  const purchase = { type: 'booking', id: bookingId } as const;
-  if (!late) {
+  const paymentIntentId = String(paymentIntent.id || '');
+  if (reason === 'mismatch') {
     console.error({ domain: 'payment', operation: 'reconcileBookingWebhook' }, 'divergente', {
       bookingId,
       paymentIntentId,
     });
-    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, purchase });
   }
-  const booking = await getBookingUseCase(bookingId);
-  return returnUnacceptedPaymentApplicationUseCase({
+  // O dinheiro volta mesmo que a reserva não possa ser lida: só o aviso depende dela.
+  const booking = await getBookingUseCase(bookingId).catch(() => null);
+  await returnUnacceptedPaymentApplicationUseCase({
     paymentIntentId,
-    purchase,
-    ...(booking
-      ? {
-          notice: {
-            buyerUid: booking.buyerId,
-            title: booking.offerSnapshot.title,
-            amountMinor: booking.totalMinor,
-          },
-        }
-      : {}),
+    purchase: { type: 'booking', id: bookingId },
+    reason,
+    buyer: booking && { uid: booking.buyerId, title: booking.offerSnapshot.title },
+    amountMinor: Number(paymentIntent.amount_received ?? 0),
   });
 }
 
@@ -52,7 +46,7 @@ async function handlePaymentSucceeded(
 ): Promise<void> {
   const result = await confirmPaidBookingApplicationUseCase(paymentIntent, bookingId);
   if (result === 'confirmed') return;
-  await returnPayment(bookingId, String(paymentIntent.id || ''), result === 'late');
+  await returnPayment(bookingId, paymentIntent, result === 'late' ? 'late' : 'mismatch');
 }
 
 async function handleRefundUpdate(

@@ -30,6 +30,10 @@ export const consolePaymentMonitorPtBR = {
       title: 'Pagamento sem compra',
       text: 'o valor precisa voltar ao comprador',
     },
+    stripe_fees: {
+      title: 'Tarifa do Stripe diferente',
+      text: 'a taxa de transação do app não bate com o que o Stripe cobra',
+    },
   },
   watch: {
     silentTitle: 'O Stripe não avisa o app há {{time}}.',

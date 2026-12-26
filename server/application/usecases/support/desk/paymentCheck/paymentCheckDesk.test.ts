@@ -345,18 +345,22 @@ describe('pago sem compra que aceite: devolver (D56)', () => {
     expect(world.returnPayment).toHaveBeenCalledWith({
       paymentIntentId: 'pi_1',
       purchase: world.purchase.subject,
-      notice: { buyerUid: 'ana', title: 'Passeio de buggy', amountMinor: 5_300 },
+      reason: 'late',
+      buyer: { uid: 'ana', title: 'Passeio de buggy' },
+      amountMinor: 5_300,
     });
     expect(world.audit).toMatchObject([{ action: 'case.payment.return', reason: 'payment_late' }]);
   });
 
-  it('pagamento que não era daquela compra volta sem o aviso de prazo', async () => {
+  it('pagamento que não era daquela compra volta com o motivo certo (B149)', async () => {
     await found('payment_unmatched', { late: false });
     await returnUnmatchedPaymentApplicationUseCase(analyst, caseId, { note: '' });
-    expect(world.returnPayment).toHaveBeenCalledWith({
-      paymentIntentId: 'pi_1',
-      purchase: world.purchase.subject,
-    });
+    expect(world.returnPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reason: 'mismatch',
+        buyer: { uid: 'ana', title: 'Passeio de buggy' },
+      })
+    );
   });
 
   it('já devolvido: só fecha o caso', async () => {

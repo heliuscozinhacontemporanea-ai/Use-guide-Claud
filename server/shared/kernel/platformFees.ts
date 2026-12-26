@@ -137,6 +137,12 @@ export function isBelowAbsorbMinimum(
   return mode === 'absorb' && priceMinor > 0 && priceMinor < config.absorbMinPriceMinor;
 }
 
+function rateOf(variant: PaymentVariant, rates: TransactionFeeRates) {
+  if (variant === 'pix') return { bps: rates.pixBps, fixedMinor: 0 };
+  const foreignBps = variant === 'foreign_card' ? rates.foreignCardBps : 0;
+  return { bps: rates.cardBps + foreignBps, fixedMinor: rates.cardFixedMinor };
+}
+
 /**
  * Taxa de transação: exatamente o que o Stripe cobra pela forma de pagar. O Stripe cobra sobre o total,
  * inclusive sobre esta taxa, por isso a divisão: total = (base + fixo) ÷ (1 − percentual), para cima.
@@ -147,12 +153,18 @@ export function transactionFeeMinor(
   rates: TransactionFeeRates
 ): number {
   if (baseMinor <= 0) return 0;
-  const bps =
-    variant === 'pix'
-      ? rates.pixBps
-      : rates.cardBps + (variant === 'foreign_card' ? rates.foreignCardBps : 0);
-  const fixedMinor = variant === 'pix' ? 0 : rates.cardFixedMinor;
+  const { bps, fixedMinor } = rateOf(variant, rates);
   return Math.ceil((baseMinor * bps + fixedMinor * MAX_BPS) / (MAX_BPS - bps));
+}
+
+/** Tarifa que o Stripe deve ter cobrado de um pagamento já feito, pela configuração. */
+export function expectedProviderFeeMinor(
+  totalMinor: number,
+  variant: PaymentVariant,
+  rates: TransactionFeeRates
+): number {
+  const { bps, fixedMinor } = rateOf(variant, rates);
+  return Math.round((totalMinor * bps) / MAX_BPS) + fixedMinor;
 }
 
 export interface PaymentQuote {

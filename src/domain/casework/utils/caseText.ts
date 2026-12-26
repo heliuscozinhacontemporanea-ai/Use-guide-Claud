@@ -41,6 +41,7 @@ export const OPENED_BY_SYSTEM: ReadonlySet<CaseTopic> = new Set([
   'refund_outside_app',
   'payment_unmatched',
   'stripe_events',
+  'stripe_fees',
 ]);
 
 /** Data de um registro ou prazo do serviço, na hora do lugar dele (AGENTS.md §1). */
@@ -108,12 +109,18 @@ export function caseCauseText(
   locale: string
 ): CauseText | null {
   if (!cause) return null;
-  const { position, date, since, username, amountMinor } = cause.facts;
+  const { position, date, since, username, amountMinor, chargedMinor, expectedMinor, payments } =
+    cause.facts;
+  const money = (value: unknown) =>
+    typeof value === 'number' ? formatMoneyMinor(value, locale) : '';
   const values = {
     position,
     person: deskPersonName(buyer, t),
     holder: username ? `@${username}` : t('casework.who.deleted'),
-    amount: typeof amountMinor === 'number' ? formatMoneyMinor(amountMinor, locale) : '',
+    amount: money(amountMinor),
+    charged: money(chargedMinor),
+    expected: money(expectedMinor),
+    ...(typeof payments === 'number' ? { count: payments } : {}),
     date: typeof date === 'string' ? serviceDateTime(date, subject, t, locale) : '',
     since: typeof since === 'string' ? formatConsoleWhen(since, t, locale) : '',
   };

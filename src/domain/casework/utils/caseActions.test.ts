@@ -5,6 +5,7 @@ import {
   outsideRefundCase,
   refundRecoveryCase,
   stripeAlertCase,
+  stripeFeeCase,
   unmatchedPaymentCase,
 } from '../adapters/inMemoryCaseworkFixtures';
 import type { CaseDetail, CaseReturnRequest } from '../types/casework';
@@ -186,5 +187,6 @@ describe('caseActionsOf na compra contestada (D56)', () => {
       'returnPayment'
     );
     expect(allowed(stripeAlertCase(), analyst)).toEqual(['release']);
+    expect(allowed(stripeFeeCase(), analyst)).toEqual(['release']);
   });
 });

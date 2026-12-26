@@ -300,6 +300,12 @@ export const notifyTypesFr: NotificationTypeTexts = {
     bodyGeneric:
       'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
   },
+  purchase_unmatched_refund: {
+    title: 'Paiement rendu',
+    body: 'Nous avons reçu un montant qui ne correspondait pas à votre achat de {{offer}} et nous avons rendu {{amount}}, par le même moyen de paiement.',
+    bodyGeneric:
+      'Nous avons reçu un montant qui ne correspondait pas à cet achat et nous avons rendu {{amount}}, par le même moyen de paiement.',
+  },
   refund_refused: {
     title: 'La banque a refusé le remboursement',
     body: 'Les {{amount}} de {{offer}} sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',

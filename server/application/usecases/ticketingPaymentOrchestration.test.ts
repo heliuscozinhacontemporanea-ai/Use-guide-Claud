@@ -462,11 +462,29 @@ describe('ticketingPaymentOrchestrationUseCases — pagamento que falha ou atras
     expect(createNotificationUseCase).not.toHaveBeenCalled();
   });
 
-  it('pagamento que não é do pedido é devolvido, sem aviso de prazo', async () => {
+  it('pagamento que não é do pedido é devolvido, com aviso próprio (B149)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(confirmTicketOrderPaymentUseCase).mockRejectedValueOnce(
       new TicketingDomainError('PAYMENT_MISMATCH', 'x')
     );
+    await reconcileStripeWebhookEventApplicationUseCase(intentEvent('payment_intent.succeeded'));
+    expect(processProviderRefundUseCase).toHaveBeenCalledTimes(1);
+    expect(createNotificationUseCase).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        recipientUid: 'b1',
+        type: 'purchase_unmatched_refund',
+        params: { offer: 'Luau', amountMinor: 11000 },
+        dedupeKey: 'purchase_unmatched_refund_pi_1',
+      })
+    );
+  });
+
+  it('se o pedido não puder ser lido, o dinheiro volta do mesmo jeito', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(confirmTicketOrderPaymentUseCase).mockRejectedValueOnce(
+      new TicketingDomainError('PAYMENT_MISMATCH', 'x')
+    );
+    vi.mocked(getTicketOrderUseCase).mockRejectedValueOnce(new Error('fora do ar'));
     await reconcileStripeWebhookEventApplicationUseCase(intentEvent('payment_intent.succeeded'));
     expect(processProviderRefundUseCase).toHaveBeenCalledTimes(1);
     expect(createNotificationUseCase).not.toHaveBeenCalled();

@@ -79,6 +79,16 @@ describe('Financeiro: conferência com o Stripe (D56, tela 29)', () => {
     expect(onOpenCase).toHaveBeenCalledExactlyOnceWith('case-9');
   });
 
+  it('achado que não é de uma compra aparece sem número (D57)', async () => {
+    fakes.api.checks = {
+      ...fakes.api.checks,
+      cases: [{ id: 'case-3', topic: 'stripe_fees', code: '', amountMinor: 230 }],
+    };
+    await show(tool());
+    expect(screen.getByText('Tarifa do Stripe diferente')).toBeTruthy();
+    expect(screen.getByText(/^R\$\s2,30 · a taxa de transação do app não bate/)).toBeTruthy();
+  });
+
   it('os últimos dias, com singular e plural, sem botão que não leva a nada', async () => {
     await show(tool());
     expect(screen.getByText('198 pagamentos · tudo certo')).toBeTruthy();

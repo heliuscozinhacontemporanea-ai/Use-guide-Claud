@@ -15,7 +15,7 @@ vi.mock('../factory', () => ({ getCaseworkApi: () => fakes.api }));
 vi.mock('sonner', () => ({ toast: { success: (text: string) => fakes.toasts.push(text) } }));
 
 const { InMemoryCaseworkApi: Api } = await import('../adapters/inMemoryCaseworkApi');
-const { outsideRefundCase, stripeAlertCase, unmatchedPaymentCase } = await import(
+const { outsideRefundCase, stripeAlertCase, stripeFeeCase, unmatchedPaymentCase } = await import(
   '../adapters/inMemoryCaseworkFixtures'
 );
 const { caseworkPages, openCasePage } = await import('./caseworkPages');
@@ -169,5 +169,13 @@ describe('o que a conferência com o Stripe achou, no console (D56)', () => {
     expect(screen.getByText(/^Desde hoje, 10:07/)).toBeTruthy();
     expect(screen.getByText(/O caso termina sozinho quando os avisos voltarem/)).toBeTruthy();
     expect(screen.queryByText('Sunset na Duna')).toBeNull();
+  });
+  it('tarifa do Stripe diferente: diz quanto, onde ajustar, e termina sozinho (D57)', async () => {
+    await openCase(stripeFeeCase());
+    expect(screen.getByText('O Stripe cobrou uma tarifa diferente no cartão')).toBeTruthy();
+    expect(
+      screen.getByText(/^Cobrou R\$\s21,40 em 2 pagamentos; pela configuração seriam R\$\s19,10/)
+    ).toBeTruthy();
+    expect(screen.getByText(/termina sozinho quando a conferência do dia/)).toBeTruthy();
   });
 });

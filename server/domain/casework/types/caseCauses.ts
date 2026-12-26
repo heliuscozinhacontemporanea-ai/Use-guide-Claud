@@ -1,10 +1,13 @@
-/** Causas dos casos que o sistema abre para a equipe (D56): ninguém os pediu, e o app nunca as mostra. */
+/** Causas dos casos que o sistema abre para a equipe (D56, D57): ninguém os pediu, e o app nunca as mostra. */
 export const STAFF_CAUSE_CODES = [
   'refund_outside_app',
   'payment_unmatched_late',
   'payment_unmatched_other',
   'stripe_silent',
   'stripe_failing',
+  'stripe_fee_pix',
+  'stripe_fee_card',
+  'stripe_fee_foreign_card',
 ] as const;
 
 /**

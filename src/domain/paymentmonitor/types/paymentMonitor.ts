@@ -14,8 +14,8 @@ export interface PaymentCheckDay {
 /** Achado que virou caso e espera a decisão de uma pessoa. */
 export interface PaymentCheckCase {
   id: string;
-  topic: 'refund_outside_app' | 'payment_unmatched';
-  /** Número da compra. */
+  topic: 'refund_outside_app' | 'payment_unmatched' | 'stripe_fees';
+  /** Número da compra; vazio quando o achado não é de uma compra. */
   code: string;
   amountMinor: number;
 }

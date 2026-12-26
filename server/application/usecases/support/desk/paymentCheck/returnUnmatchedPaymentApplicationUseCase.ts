@@ -20,15 +20,9 @@ export async function returnUnmatchedPaymentApplicationUseCase(
     await returnUnacceptedPaymentApplicationUseCase({
       paymentIntentId,
       purchase: purchase.subject,
-      ...(isLate
-        ? {
-            notice: {
-              buyerUid: purchase.buyerUid,
-              title: purchase.subject.title,
-              amountMinor: Number(supportCase.cause?.facts.amountMinor ?? purchase.totalMinor),
-            },
-          }
-        : {}),
+      reason: isLate ? 'late' : 'mismatch',
+      buyer: { uid: purchase.buyerUid, title: purchase.subject.title },
+      amountMinor: Number(supportCase.cause?.facts.amountMinor ?? purchase.totalMinor),
     });
   }
   // Não há outra saída para este dinheiro: o motivo é o que a conferência encontrou.

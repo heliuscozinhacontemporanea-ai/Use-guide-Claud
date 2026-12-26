@@ -1,3 +1,4 @@
+import type { PaymentVariant } from '../../../shared/kernel/platformFees';
 import type { VerifiedWebhookEvent } from '../ports/paymentGatewayPort';
 
 /** `silent`: o Stripe não chega ao app. `failing`: chega, e o app não consegue tratar. */
@@ -50,6 +51,13 @@ export interface StripeWatchSummary {
   alert: StripeWatchAlert | null;
 }
 
+/** Quanto o Stripe ficou de um pagamento. */
+export interface ProviderFee {
+  variant: PaymentVariant;
+  amountMinor: number;
+  chargedMinor: number;
+}
+
 /** Pagamento aprovado no Stripe, com a venda a que pertence. */
 export interface ProviderPayment {
   paymentIntentId: string;
@@ -57,6 +65,8 @@ export interface ProviderPayment {
   metadata: Record<string, string>;
   /** O valor inteiro já voltou para quem pagou. */
   returned: boolean;
+  /** `null`: o Stripe ainda não fechou a conta deste pagamento, ou a forma de pagar não é do app. */
+  fee: ProviderFee | null;
 }
 
 /** Devolução no Stripe, com a cobrança inteira ao lado. */

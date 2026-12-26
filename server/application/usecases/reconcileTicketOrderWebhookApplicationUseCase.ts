@@ -23,24 +23,29 @@ function readMetadata(obj: Record<string, unknown>): Record<string, string> {
 }
 
 /** Pagamento que o pedido não pode mais aceitar, ou que não era dele: devolve tudo (D52). */
-async function returnPayment(orderId: string, paymentIntentId: string, late: boolean) {
-  const purchase = { type: 'ticket_order', id: orderId } as const;
-  if (!late) {
+async function returnPayment(
+  orderId: string,
+  paymentIntent: Record<string, unknown>,
+  reason: 'late' | 'mismatch'
+): Promise<void> {
+  const paymentIntentId = String(paymentIntent.id || '');
+  if (reason === 'mismatch') {
     console.error({ domain: 'payment', operation: 'reconcileTicketOrderWebhook' }, 'divergente', {
       orderId,
       paymentIntentId,
     });
-    return returnUnacceptedPaymentApplicationUseCase({ paymentIntentId, purchase });
   }
-  const { order } = await getTicketOrderUseCase(WEBHOOK_ACTOR, orderId);
-  return returnUnacceptedPaymentApplicationUseCase({
+  // O dinheiro volta mesmo que o pedido não possa ser lido: só o aviso depende dele.
+  const found = await getTicketOrderUseCase(WEBHOOK_ACTOR, orderId).catch(() => null);
+  await returnUnacceptedPaymentApplicationUseCase({
     paymentIntentId,
-    purchase,
-    notice: {
-      buyerUid: order.buyerId,
-      title: order.eventSnapshot?.title || '',
-      amountMinor: order.totalMinor,
+    purchase: { type: 'ticket_order', id: orderId },
+    reason,
+    buyer: found && {
+      uid: found.order.buyerId,
+      title: found.order.eventSnapshot?.title ?? '',
     },
+    amountMinor: Number(paymentIntent.amount_received ?? 0),
   });
 }
 
@@ -50,7 +55,7 @@ async function handlePaymentSucceeded(
 ): Promise<void> {
   const result = await confirmPaidTicketOrderApplicationUseCase(paymentIntent, orderId);
   if (result === 'confirmed') return;
-  await returnPayment(orderId, String(paymentIntent.id || ''), result === 'late');
+  await returnPayment(orderId, paymentIntent, result === 'late' ? 'late' : 'mismatch');
 }
 
 async function handleRefundUpdate(refund: Record<string, unknown>, refundId: string) {

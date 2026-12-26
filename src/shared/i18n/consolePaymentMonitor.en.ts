@@ -31,6 +31,10 @@ export const consolePaymentMonitorEn: ConsolePaymentMonitorTranslation = {
       title: 'Payment without a purchase',
       text: 'the amount must go back to the buyer',
     },
+    stripe_fees: {
+      title: 'Different Stripe fee',
+      text: 'the app’s transaction fee doesn’t match what Stripe charges',
+    },
   },
   watch: {
     silentTitle: 'Stripe has not notified the app for {{time}}.',

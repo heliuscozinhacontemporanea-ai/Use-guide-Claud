@@ -292,6 +292,12 @@ export const notifyTypesEn: NotificationTypeTexts = {
     bodyGeneric:
       'A refund of {{amount}} has been requested and will go back to the same payment method.',
   },
+  purchase_unmatched_refund: {
+    title: 'Payment returned',
+    body: 'We received an amount that wasn’t for your {{offer}} purchase and returned {{amount}} to the same payment method.',
+    bodyGeneric:
+      'We received an amount that wasn’t for this purchase and returned {{amount}} to the same payment method.',
+  },
   refund_refused: {
     title: 'Your bank declined the refund',
     body: 'The {{amount}} for {{offer}} came back to Use Guide. Tap to tell us where to send it by Pix.',

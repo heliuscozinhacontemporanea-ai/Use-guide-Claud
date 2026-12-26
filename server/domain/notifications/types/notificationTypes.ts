@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPES = {
   purchase_waiting_booking: 'purchases',
   purchase_expired: 'purchases',
   purchase_late_refund: 'purchases',
+  purchase_unmatched_refund: 'purchases',
   refund_refused: 'purchases',
   refund_pix_key_again: 'purchases',
   refund_pix_sent: 'purchases',
