@@ -189,9 +189,14 @@ describe('PayoutService (D14)', () => {
     });
     await service.recordSale(SALE);
     clock.value = new Date('2026-12-23T04:00:00.000Z');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    transfers.createTransfer.mockRejectedValueOnce(new Error('stripe fora do ar'));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const refusal = Object.assign(new Error('acct_1 recusou'), { code: 'account_closed' });
+    transfers.createTransfer.mockRejectedValueOnce(refusal);
     expect((await service.releaseDue()).failed).toBe(1);
+    expect(log).toHaveBeenCalledWith(expect.anything(), 'falhou', {
+      entryId: 'po_ticket_order_ord_1',
+      code: 'account_closed',
+    });
     await service.releaseDue();
     expect(transfers.createTransfer).toHaveBeenLastCalledWith(
       expect.objectContaining({ amountMinor: 6500 })

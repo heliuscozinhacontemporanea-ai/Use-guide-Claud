@@ -86,6 +86,7 @@ export const salesPolicyFr: SalesPolicyTranslation = {
       vehicle: 'Vous recevez par véhicule',
     },
     price: 'Prix',
+    line: '{{label}}\u00a0: {{amount}}',
     feeByBuyer: 'Frais, payés par l’acheteur',
     feeByPartner: 'Frais, payés par vous',
     buyerPays: { pix: 'L’acheteur paie avec Pix', card: 'L’acheteur paie par carte' },
@@ -98,5 +99,7 @@ export const salesPolicyFr: SalesPolicyTranslation = {
     counter: '{{count}} sur {{max}}',
     translation:
       'Vous voyez la traduction. Si vous la modifiez et l’enregistrez, ce texte devient l’original et les autres langues sont traduites à nouveau.',
+    untranslated:
+      'C’est le texte original, pas encore traduit. Si vous le modifiez, écrivez en français\u00a0: ce que vous enregistrez devient l’original.',
   },
 };

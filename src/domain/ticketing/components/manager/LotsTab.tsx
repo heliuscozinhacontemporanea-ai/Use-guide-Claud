@@ -236,10 +236,10 @@ export function LotsTab({
                 <p className="text-meta text-ink-muted">
                   {t('eventSessions.lotDates.summary', {
                     from: lot.salesStartsAt
-                      ? dateTime(lot.salesStartsAt)
+                      ? t('eventSessions.lotDates.startsOn', { when: dateTime(lot.salesStartsAt) })
                       : t('eventSessions.lotDates.fromNow'),
                     to: lot.salesEndsAt
-                      ? dateTime(lot.salesEndsAt)
+                      ? t('eventSessions.lotDates.endsOn', { when: dateTime(lot.salesEndsAt) })
                       : t('eventSessions.lotDates.untilSession'),
                   })}
                 </p>

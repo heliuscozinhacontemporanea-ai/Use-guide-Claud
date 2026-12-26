@@ -29,6 +29,7 @@ export interface SalesPolicyTranslation {
   net: {
     title: { ticket: string; entry: string; person: string; group: string; vehicle: string };
     price: string;
+    line: string;
     feeByBuyer: string;
     feeByPartner: string;
     buyerPays: { pix: string; card: string };
@@ -41,6 +42,7 @@ export interface SalesPolicyTranslation {
     hint: string;
     counter: string;
     translation: string;
+    untranslated: string;
   };
 }
 
@@ -117,6 +119,7 @@ export const salesPolicyPtBR: SalesPolicyTranslation = {
       vehicle: 'Você recebe por veículo',
     },
     price: 'Preço',
+    line: '{{label}}: {{amount}}',
     feeByBuyer: 'Taxa, paga pelo comprador',
     feeByPartner: 'Taxa, paga por você',
     buyerPays: { pix: 'O comprador paga no Pix', card: 'O comprador paga no cartão' },
@@ -129,5 +132,7 @@ export const salesPolicyPtBR: SalesPolicyTranslation = {
     counter: '{{count}} de {{max}}',
     translation:
       'Você está vendo a tradução. Se mudar e salvar, este texto passa a ser o original e os outros idiomas são traduzidos de novo.',
+    untranslated:
+      'Este é o texto original, ainda sem tradução. Se mudar, escreva em português: o que você salvar passa a ser o original.',
   },
 };

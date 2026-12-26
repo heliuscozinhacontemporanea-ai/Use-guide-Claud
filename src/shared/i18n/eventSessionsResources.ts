@@ -26,6 +26,9 @@ export interface EventSessionsTranslation {
     orderError: string;
     saveError: string;
     summary: string;
+    /** A data vem com a palavra que o idioma pede antes dela ("du", "au"). */
+    startsOn: string;
+    endsOn: string;
     fromNow: string;
     untilSession: string;
   };
@@ -61,6 +64,8 @@ export const eventSessionsPtBR: EventSessionsTranslation = {
     orderError: 'O fim das vendas precisa ser depois do início.',
     saveError: 'Não foi possível salvar as datas. Tente de novo.',
     summary: 'Vendas: {{from}} até {{to}}',
+    startsOn: '{{when}}',
+    endsOn: '{{when}}',
     fromNow: 'desde já',
     untilSession: 'o fim das vendas da data',
   },

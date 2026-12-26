@@ -16,14 +16,13 @@ export function SaleDetailsField({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Texto já salvo: se a tela mostra a tradução, avisa o que muda ao salvar (AGENTS.md §12.6). */
+  /** Texto já salvo: diz qual versão está aberta e o que muda ao salvar (AGENTS.md §12.6). */
   saved?: TranslatedTextView;
   error?: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const translated =
-    saved !== undefined && readTranslatedText(saved, i18n.language).state === 'translated';
+  const version = saved ? readTranslatedText(saved, i18n.language).state : 'original';
   return (
     <div>
       <label htmlFor={id} className={FIELD_LABEL}>
@@ -52,7 +51,8 @@ export function SaleDetailsField({
             {t('salesPolicy.details.counter', { count: value.length, max: SALE_DETAILS_MAX })}
           </span>
         </p>
-        {translated && <p>{t('salesPolicy.details.translation')}</p>}
+        {version === 'translated' && <p>{t('salesPolicy.details.translation')}</p>}
+        {version === 'untranslated' && <p>{t('salesPolicy.details.untranslated')}</p>}
       </div>
     </div>
   );

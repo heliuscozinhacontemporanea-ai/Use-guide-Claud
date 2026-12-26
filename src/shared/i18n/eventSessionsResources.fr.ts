@@ -29,9 +29,11 @@ export const eventSessionsFr: EventSessionsTranslation = {
     saved: 'Dates de vente du lot mises à jour.',
     orderError: 'La fin des ventes doit être après le début.',
     saveError: 'Impossible d’enregistrer les dates. Réessayez.',
-    summary: 'Ventes : {{from}} au {{to}}',
+    summary: 'Ventes : {{from}} jusqu’{{to}}',
+    startsOn: 'du {{when}}',
+    endsOn: 'au {{when}}',
     fromNow: 'dès maintenant',
-    untilSession: 'la fin des ventes de la date',
+    untilSession: 'à la fin des ventes de la date',
   },
   validation: {
     none: 'Ajoutez au moins une date à l’événement.',

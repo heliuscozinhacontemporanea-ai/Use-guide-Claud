@@ -413,7 +413,8 @@ export class PayoutService {
         summary.failed += 1;
         console.error({ domain: 'payment', operation: 'payout.release' }, 'falhou', {
           entryId: entry.id,
-          name: error instanceof Error ? error.name : 'UnknownError',
+          // O código diz o motivo da recusa (conta sem permissão, sem saldo); a mensagem pode trazer dados.
+          code: error instanceof Error && 'code' in error ? error.code : 'UNKNOWN',
         });
       }
     }

@@ -29,6 +29,8 @@ export const eventSessionsEn: EventSessionsTranslation = {
     orderError: 'Sales must end after they start.',
     saveError: 'Could not save the dates. Try again.',
     summary: 'Sales: {{from}} to {{to}}',
+    startsOn: '{{when}}',
+    endsOn: '{{when}}',
     fromNow: 'right away',
     untilSession: 'the end of sales for the date',
   },

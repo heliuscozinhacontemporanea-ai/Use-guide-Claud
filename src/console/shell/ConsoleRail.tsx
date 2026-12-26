@@ -42,7 +42,7 @@ export function ConsoleRail({
             aria-current={on ? 'page' : undefined}
             aria-label={count > 0 ? `${name} (${count})` : undefined}
             className={cn(
-              'press relative flex min-h-[54px] w-16 flex-col items-center justify-center gap-0.5 rounded-control px-1 text-caption focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
+              'press relative flex min-h-[54px] w-[70px] flex-col items-center justify-center gap-0.5 rounded-control px-0.5 text-caption focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
               on ? 'bg-ink font-semibold text-app' : 'text-ink-muted hover:text-ink'
             )}
           >

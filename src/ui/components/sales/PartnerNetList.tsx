@@ -49,11 +49,17 @@ export function PartnerNetList({
               <div className="min-w-0 grow basis-40 text-meta text-ink-muted">
                 <p className="break-words text-body font-semibold text-ink">{name}</p>
                 <p className="tabular-nums">
-                  {t('salesPolicy.net.price')}: {money(priceMinor)}
+                  {t('salesPolicy.net.line', {
+                    label: t('salesPolicy.net.price'),
+                    amount: money(priceMinor),
+                  })}
                 </p>
                 {methodPricesOf(base, fees, methods).map(({ method, totalMinor }) => (
                   <p key={method} className="tabular-nums">
-                    {t(`salesPolicy.net.buyerPays.${method}`)}: {money(totalMinor)}
+                    {t('salesPolicy.net.line', {
+                      label: t(`salesPolicy.net.buyerPays.${method}`),
+                      amount: money(totalMinor),
+                    })}
                   </p>
                 ))}
                 {tooLow && (

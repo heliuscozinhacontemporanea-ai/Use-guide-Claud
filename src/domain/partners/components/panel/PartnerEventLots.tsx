@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatBusinessDate } from '../../../../shared/utils/businessDateTime';
 import { cn } from '../../../../shared/utils/cn';
 import { formatMoneyMinor, formatMoneyMinorCompact } from '../../../../shared/utils/money';
+import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import type { PartnerEventLot, PartnerEventSales } from '../../types/partnerHome';
 import { lotsFor } from '../../utils/eventLots';
 import { PartnerEventLotSheet } from './PartnerEventLotSheet';
@@ -12,8 +13,8 @@ const TONE: Record<PartnerEventLot['status'], string> = {
   on_sale: 'text-success',
   not_started: 'text-warn',
   paused: 'text-warn',
-  sold_out: 'text-ink/70',
-  ended: 'text-ink/70',
+  sold_out: 'text-ink-muted',
+  ended: 'text-ink-muted',
 };
 
 /**
@@ -52,7 +53,7 @@ export function PartnerEventLots({
 
   return (
     <section className="space-y-3" aria-labelledby="event-lots-title">
-      <h3 id="event-lots-title" className="px-1 text-[18px] font-display font-bold text-ink">
+      <h3 id="event-lots-title" className="px-1 text-title font-semibold text-ink">
         {t('partnerCatalog.lots.title')}
       </h3>
       {sales.sessions.length > 1 && (
@@ -65,10 +66,10 @@ export function PartnerEventLots({
               aria-pressed={session === filter.id}
               onClick={() => setSession(filter.id)}
               className={cn(
-                'press shrink-0 min-h-11 px-4 rounded-full border text-[13px] font-semibold first-letter:uppercase focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
+                'press shrink-0 min-h-11 px-4 rounded-full border text-meta font-semibold first-letter:uppercase focus-visible:ring-2 focus-visible:ring-teal-400/50 focus-visible:outline-none',
                 session === filter.id
                   ? 'bg-ink text-app border-ink'
-                  : 'bg-surface text-ink/80 border-line'
+                  : 'bg-surface text-ink border-line'
               )}
             >
               {filter.label}
@@ -77,7 +78,7 @@ export function PartnerEventLots({
         </fieldset>
       )}
       {lots.length === 0 ? (
-        <p className="px-1 text-[14px] text-ink/70">{t('partnerCatalog.lots.emptySession')}</p>
+        <p className="px-1 text-control text-ink-muted">{t('partnerCatalog.lots.emptySession')}</p>
       ) : (
         <ul className="rounded-[20px] bg-surface border border-line divide-y divide-line overflow-hidden">
           {lots.map((lot) => (
@@ -89,10 +90,10 @@ export function PartnerEventLots({
               >
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold text-ink break-words">
+                    <span className="block text-body font-semibold text-ink break-words">
                       {lot.name} · {formatMoneyMinorCompact(lot.priceMinor, locale)}
                     </span>
-                    <span className="block text-[13px] text-ink/70">
+                    <span className="block text-meta text-ink-muted">
                       {t('partnerCatalog.event.sessionSold', {
                         sold: lot.sold,
                         capacity: lot.quantity,
@@ -102,12 +103,12 @@ export function PartnerEventLots({
                   </span>
                   <span
                     className={cn(
-                      'shrink-0 inline-flex items-center gap-1 text-[13px] font-semibold',
+                      'shrink-0 inline-flex items-center gap-1 text-meta font-semibold',
                       TONE[lot.status]
                     )}
                   >
                     {statusLabel(lot)}
-                    <ChevronRight size={16} className="text-ink/50" aria-hidden="true" />
+                    <ChevronRight size={16} className="text-ink-subtle" aria-hidden="true" />
                   </span>
                 </span>
                 <span
@@ -127,7 +128,7 @@ export function PartnerEventLots({
         </ul>
       )}
       {!session && discountMinor > 0 && (
-        <p className="px-1 text-[13px] text-ink/70">
+        <p className="px-1 text-meta text-ink-muted">
           {t('partnerCatalog.lots.couponsNote', {
             amount: formatMoneyMinor(discountMinor, locale),
           })}
@@ -144,7 +145,11 @@ export function PartnerEventLots({
         statusTone={openedLot ? TONE[openedLot.status] : ''}
         timeZone={sales.timeZone}
         onClose={() => setOpened(null)}
-        onEdit={onEdit}
+        onEdit={() => {
+          // O editor é uma página: aberto com a folha ainda na tela, ficava por baixo e fechava com ela.
+          setOpened(null);
+          afterSheetsClose(onEdit);
+        }}
       />
     </section>
   );

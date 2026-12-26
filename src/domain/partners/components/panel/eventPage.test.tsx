@@ -200,6 +200,27 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     expect(newer).toHaveProperty('disabled', false);
   });
 
+  it('"Editar ingressos e lotes" fecha a folha do lote antes de abrir o editor', async () => {
+    const onEdit = vi.fn(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    render(
+      <PartnerEventPage
+        eventId="ev1"
+        reloadKey={0}
+        timeZone="America/Fortaleza"
+        onEdit={onEdit}
+        onOpenSession={vi.fn()}
+      />
+    );
+    fireEvent.click((await screen.findAllByRole('button', { name: /À venda/ }))[0] as HTMLElement);
+    const sheet = await screen.findByRole('dialog');
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Editar ingressos e lotes' }));
+    await waitFor(() => expect(onEdit).toHaveBeenCalledWith(true));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onEdit.mock.results[0]?.type).toBe('return');
+  });
+
   it('atalho Cupons leva à área Cupons do evento', async () => {
     const onOpenCoupons = vi.fn();
     render(

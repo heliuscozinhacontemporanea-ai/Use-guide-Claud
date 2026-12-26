@@ -118,5 +118,8 @@ describe('SaleDetailsField', () => {
     await i18n.changeLanguage('en');
     rerender(field);
     expect(screen.getByText(i18n.t('salesPolicy.details.translation'))).toBeTruthy();
+    await i18n.changeLanguage('fr');
+    rerender(field);
+    expect(screen.getByText(/C’est le texte original/)).toBeTruthy();
   });
 });

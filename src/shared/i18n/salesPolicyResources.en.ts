@@ -64,6 +64,7 @@ export const salesPolicyEn: SalesPolicyTranslation = {
       vehicle: 'You receive per vehicle',
     },
     price: 'Price',
+    line: '{{label}}: {{amount}}',
     feeByBuyer: 'Fee, paid by the buyer',
     feeByPartner: 'Fee, paid by you',
     buyerPays: { pix: 'The buyer pays with Pix', card: 'The buyer pays by card' },
@@ -76,5 +77,7 @@ export const salesPolicyEn: SalesPolicyTranslation = {
     counter: '{{count}} of {{max}}',
     translation:
       'You are viewing the translation. If you change and save it, this text becomes the original and the other languages are translated again.',
+    untranslated:
+      'This is the original text, not translated yet. If you change it, write in English: what you save becomes the original.',
   },
 };
