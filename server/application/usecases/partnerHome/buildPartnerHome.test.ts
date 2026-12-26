@@ -334,7 +334,8 @@ describe('buildPartnerHome', () => {
     const home = buildPartnerHome(
       input({
         recentEntries: [
-          entry({ id: 'a', grossMinor: 10000 }),
+          // R$ 100,00 de ingresso + R$ 14,58 de taxas pagas pelo comprador, que não são venda do parceiro.
+          entry({ id: 'a', grossMinor: 11458, buyerFeesMinor: 1458 }),
           entry({ id: 'b', grossMinor: 5000, status: 'canceled' }),
           entry({ id: 'c', grossMinor: 7000, createdAt: '2026-11-08T02:59:00.000Z' }),
         ],
@@ -410,7 +411,13 @@ describe('buildPartnerHome', () => {
           },
         ],
         recentEntries: [
-          entry({ id: 'nov', grossMinor: 1000, createdAt: '2026-11-01T03:00:00.000Z' }),
+          entry({
+            id: 'nov',
+            grossMinor: 1800,
+            buyerFeesMinor: 300,
+            refundedMinor: 500,
+            createdAt: '2026-11-01T03:00:00.000Z',
+          }),
           entry({ id: 'out', grossMinor: 500, createdAt: '2026-11-01T02:59:00.000Z' }),
           entry({ id: 'set', grossMinor: 900, createdAt: '2026-09-30T12:00:00.000Z' }),
         ],

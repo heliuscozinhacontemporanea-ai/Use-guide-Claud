@@ -91,6 +91,7 @@ describe('o que a conferência com o Stripe achou, no console (D56)', () => {
     expect(screen.queryByText(/^Manter:/)).toBeNull();
     expect(screen.queryByRole('button', { name: /(Manter|Pagar)/ })).toBeNull();
     expect(screen.getAllByText(/R\$\s83,00 devolvidos fora do app/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/o repasse está parado até a decisão/)).toBeTruthy();
     expect(screen.queryByText(/conta excluída/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Responder/ })).toBeNull();
   });
@@ -112,6 +113,8 @@ describe('o que a conferência com o Stripe achou, no console (D56)', () => {
       fireEvent.click(button);
     });
     await waitFor(() => expect(fakes.toasts).toEqual(['Compra cancelada.']));
+    // Decidido: a frase que diz o que falta decidir sai.
+    expect(screen.queryByText(/o repasse está parado até a decisão/)).toBeNull();
     expect(fakes.api.callsTo('cancelRefundedPurchase')).toEqual([
       [outsideRefundCase().id, { reason: 'buyer_asked', note: '' }],
     ]);

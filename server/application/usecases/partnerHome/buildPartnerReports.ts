@@ -1,5 +1,6 @@
 import { businessDayStartMs, businessMonthStartMs } from '../../../shared/kernel/businessDay';
 import type { PayoutEntryView } from '../../../domain/payment';
+import { soldValueMinor } from './soldValue';
 
 export type ReportPeriod = '7d' | '30d' | '12m';
 
@@ -43,10 +44,6 @@ export function reportBuckets(period: ReportPeriod, nowIso: string, timeZone: st
   return Array.from({ length: days }, (_, i) => new Date(first + i * DAY_MS).toISOString());
 }
 
-/** Valor do ingresso ou da reserva: sem as taxas do comprador e sem o que voltou ao comprador. */
-const sold = (entry: PayoutEntryView) =>
-  Math.max(0, entry.grossMinor - entry.buyerFeesMinor - entry.refundedMinor);
-
 /** Unidades de cada venda, pelo ID do pedido ou da reserva; sem entrada, só valor e vendas. */
 export interface ReportSaleUnits {
   tickets?: number;
@@ -76,7 +73,7 @@ export function buildPartnerReports(
         (entry) =>
           entry.createdAt >= start && (index === starts.length - 1 || entry.createdAt < end)
       )
-      .reduce((sum, entry) => sum + sold(entry), 0);
+      .reduce((sum, entry) => sum + soldValueMinor(entry), 0);
     return { start, soldMinor };
   });
   const items = new Map<string, PartnerReportsView['items'][number]>();
@@ -94,7 +91,7 @@ export function buildPartnerReports(
       groups: 0,
     };
     const unit = units.get(entry.referenceId);
-    item.soldMinor += sold(entry);
+    item.soldMinor += soldValueMinor(entry);
     item.sales += 1;
     item.tickets += unit?.tickets ?? 0;
     if (unit?.viaPromoter) item.promoterTickets += unit.tickets ?? 0;

@@ -13,6 +13,7 @@ import type {
   PartnerTodayItem,
 } from './partnerHomeTypes';
 import { isSameSale, type PartnerPixShare } from './partnerPixShares';
+import { soldValueMinor } from './soldValue';
 
 const DAY_MS = 24 * 60 * 60_000;
 // Plano vencendo entra em "Resolva agora" na última semana.
@@ -256,7 +257,7 @@ export function buildPartnerHome(input: PartnerHomeInput): PartnerHomeView {
     today,
     agora,
     numbers: {
-      salesTodayMinor: soldToday.reduce((sum, entry) => sum + entry.grossMinor, 0),
+      salesTodayMinor: soldToday.reduce((sum, entry) => sum + soldValueMinor(entry), 0),
       salesTodayCount: soldToday.length,
       nextPayout: first
         ? {

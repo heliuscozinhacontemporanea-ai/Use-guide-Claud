@@ -32,7 +32,8 @@ export function OutsideRefundFindings({
                 ? t('casework.outside.part', { amount, paid: money(refund.paidMinor) })
                 : cause?.title
             }
-            sub={cause?.text}
+            // O texto diz o que falta decidir: no caso encerrado, quem conta o fim é a linha do tempo.
+            sub={supportCase.state === 'resolved' ? undefined : cause?.text}
           />
         </ListCard>
       </ConsoleSection>

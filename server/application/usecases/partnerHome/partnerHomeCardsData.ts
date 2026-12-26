@@ -2,6 +2,7 @@ import type { OwnerSlotSummary } from '../../../domain/bookings';
 import type { PayoutEntryView } from '../../../domain/payment';
 import { businessDayStartMs, businessMonthStartMs } from '../../../shared/kernel/businessDay';
 import type { PartnerWeekDay } from './partnerHomeTypes';
+import { soldValueMinor } from './soldValue';
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -28,8 +29,8 @@ export function sumMonthSales(
   for (const entry of entries) {
     if (entry.status === 'canceled') continue;
     const at = new Date(entry.createdAt).getTime();
-    if (at >= current) currentMinor += entry.grossMinor;
-    else if (at >= previous) previousMinor += entry.grossMinor;
+    if (at >= current) currentMinor += soldValueMinor(entry);
+    else if (at >= previous) previousMinor += soldValueMinor(entry);
   }
   return { currentMinor, previousMinor };
 }
