@@ -272,6 +272,10 @@ export const bookingsEn: BookingsTranslation = {
     TERMS_NOT_ACCEPTED: 'Accept the terms to continue.',
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'This partner cannot receive online payments yet.',
     SELLER_ACCOUNT_BLOCKED: 'This business has paused its sales. You were not charged.',
+    SELLER_ACCOUNT_NOT_ELIGIBLE_partner:
+      'To sell, finish setting up your payout account in Earnings.',
+    SELLER_ACCOUNT_BLOCKED_partner:
+      'Your sales are paused because of an overdue debt. Pay it under Debts, in Earnings, to sell again.',
     CHECK_IN_NOT_APPLICABLE: 'This booking does not use this kind of check-in.',
     CHECK_IN_WINDOW_CLOSED: 'Check-in for this time slot is not open now.',
     INVALID_CHECK_IN_CODE: 'Wrong code. Check it with the buyer.',

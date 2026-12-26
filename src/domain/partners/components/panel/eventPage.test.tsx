@@ -171,7 +171,9 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     expect(screen.getByText(/R\$\s384,00\. Não saem do seu valor/)).toBeTruthy();
     expect(screen.getByText(/CNPJ \*\*\.\*\*\*\.\*\*\*\/0001-12/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ver repasses em Ganhos' }));
-    expect(onOpenEarnings).toHaveBeenCalled();
+    // A folha sai antes: abrir por cima dela faria os dois voltares se cruzarem no histórico.
+    await waitFor(() => expect(onOpenEarnings).toHaveBeenCalled());
+    expect(screen.queryByText('Taxa de serviço, paga por você')).toBeNull();
   });
 
   it('vendas por lote: filtro por sessão e folha do lote com as janelas de 14 dias (A5)', async () => {

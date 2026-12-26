@@ -252,6 +252,8 @@ export interface BookingsTranslation {
     TERMS_NOT_ACCEPTED: string;
     SELLER_ACCOUNT_NOT_ELIGIBLE: string;
     SELLER_ACCOUNT_BLOCKED: string;
+    SELLER_ACCOUNT_NOT_ELIGIBLE_partner: string;
+    SELLER_ACCOUNT_BLOCKED_partner: string;
     CHECK_IN_NOT_APPLICABLE: string;
     CHECK_IN_WINDOW_CLOSED: string;
     INVALID_CHECK_IN_CODE: string;
@@ -547,6 +549,10 @@ export const bookingsPtBR: BookingsTranslation = {
     TERMS_NOT_ACCEPTED: 'Aceite os termos para continuar.',
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'O parceiro ainda não pode receber pagamentos online.',
     SELLER_ACCOUNT_BLOCKED: 'As vendas deste estabelecimento estão pausadas. Nada foi cobrado.',
+    SELLER_ACCOUNT_NOT_ELIGIBLE_partner:
+      'Para vender, termine o cadastro da sua conta de recebimento, em Ganhos.',
+    SELLER_ACCOUNT_BLOCKED_partner:
+      'Suas vendas estão pausadas por uma dívida vencida. Pague em Dívidas, em Ganhos, para voltar a vender.',
     CHECK_IN_NOT_APPLICABLE: 'Esta reserva não usa este tipo de check-in.',
     CHECK_IN_WINDOW_CLOSED: 'O check-in deste horário não está aberto agora.',
     INVALID_CHECK_IN_CODE: 'Código incorreto. Confira com o comprador.',

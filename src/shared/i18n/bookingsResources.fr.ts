@@ -280,6 +280,10 @@ export const bookingsFr: BookingsTranslation = {
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'Ce partenaire ne peut pas encore recevoir de paiements en ligne.',
     SELLER_ACCOUNT_BLOCKED:
       'Les ventes de cet établissement sont suspendues. Vous n’avez pas été débité.',
+    SELLER_ACCOUNT_NOT_ELIGIBLE_partner:
+      'Pour vendre, terminez la création de votre compte de versement, dans Gains.',
+    SELLER_ACCOUNT_BLOCKED_partner:
+      'Vos ventes sont suspendues à cause d’une dette échue. Réglez-la dans Dettes, dans Gains, pour reprendre la vente.',
     CHECK_IN_NOT_APPLICABLE: 'Cette réservation n’utilise pas ce type d’enregistrement.',
     CHECK_IN_WINDOW_CLOSED: 'L’enregistrement de ce créneau n’est pas ouvert maintenant.',
     INVALID_CHECK_IN_CODE: 'Code incorrect. Vérifiez avec l’acheteur.',

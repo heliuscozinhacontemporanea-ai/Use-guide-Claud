@@ -7,6 +7,7 @@ import { ListCard, ListRowButton } from '../../../../ui/components/ListRows';
 import { ListError, ListLoading } from '../../../../ui/components/ListState';
 import { SegmentedControl } from '../../../../ui/components/SegmentedControl';
 import { StatTile } from '../../../../ui/components/StatTile';
+import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { useStackPageAction } from '../../../../ui/layouts/stack/stackPageAction';
 import { usePartnerEventSalesPage } from '../../hooks/usePartnerEventSalesPage';
@@ -182,7 +183,13 @@ export function PartnerEventPage({
           <PartnerEventReceiveSheet
             sales={showReceive ? data : null}
             onClose={() => setShowReceive(false)}
-            onOpenEarnings={onOpenEarnings}
+            onOpenEarnings={
+              onOpenEarnings &&
+              (() => {
+                setShowReceive(false);
+                afterSheetsClose(onOpenEarnings);
+              })
+            }
           />
 
           {data.sessions.length > 0 && (

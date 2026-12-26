@@ -75,7 +75,7 @@ export function PartnerOfferEditor({
       if (error instanceof Error && error.message === 'CONTACT_IN_TEXT') {
         setError('description', { message: 'bookings.errors.CONTACT_IN_TEXT' });
       }
-      setSubmitError(getBookingErrorMessage(error));
+      setSubmitError(getBookingErrorMessage(error, 'partner'));
     } finally {
       saving.current = false;
     }

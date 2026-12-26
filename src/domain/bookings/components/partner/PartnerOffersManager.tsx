@@ -128,7 +128,7 @@ export function PartnerOffersManager({
       await offers.setStatus(offer.id, status);
       setSelected(null);
     } catch (error: unknown) {
-      setActionError(getBookingErrorMessage(error));
+      setActionError(getBookingErrorMessage(error, 'partner'));
     } finally {
       setBusyId(null);
     }
