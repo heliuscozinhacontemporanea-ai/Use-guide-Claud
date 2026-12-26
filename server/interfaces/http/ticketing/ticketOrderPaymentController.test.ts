@@ -1,11 +1,12 @@
 import type { Response } from 'express';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmTicketOrderPaymentClientReturnApplicationUseCase } from '../../../application/usecases/confirmTicketOrderPaymentClientReturnApplicationUseCase';
 import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../application/usecases/createTicketOrderPaymentIntentApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
 import { createTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/createTicketOrderApplicationUseCase';
 import { expireTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/expireTicketOrderApplicationUseCase';
 import { getTicketOrderPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase';
+import { payTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/payTicketOrderApplicationUseCase';
 import { OrderNotFoundError, TicketingDomainError } from '../../../domain/ticketing';
 import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenticatedRequest';
 import { TicketOrderPaymentController } from './ticketOrderPaymentController';
@@ -32,6 +33,10 @@ vi.mock(
   '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase',
   () => ({ getTicketOrderPaymentStatusApplicationUseCase: vi.fn() })
 );
+
+vi.mock('../../../application/usecases/purchases/payTicketOrderApplicationUseCase', () => ({
+  payTicketOrderApplicationUseCase: vi.fn(),
+}));
 
 function response() {
   const res = {
@@ -64,13 +69,18 @@ const buyer = (body: unknown = {}, query: Record<string, string> = {}) =>
 const ACTOR = { uid: 'ana', admin: false, role: 'user', emailVerified: true };
 
 describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('APP_URL', 'https://useguide.com.br');
+  });
+  afterEach(() => vi.unstubAllEnvs());
 
   it('sem login responde 401 em todas as ações', async () => {
     for (const action of [
       TicketOrderPaymentController.createOrderPaymentIntent,
       TicketOrderPaymentController.confirmOrderPaymentReturn,
       TicketOrderPaymentController.getPaymentStatus,
+      TicketOrderPaymentController.pay,
       TicketOrderPaymentController.expireOrder,
       TicketOrderPaymentController.requestRefund,
     ]) {
@@ -120,6 +130,59 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
       paymentIntentId: 'pi_123',
     });
     expect(res.statusCode).toBe(200);
+  });
+
+  it('pagar na página (D57): forma e total conferidos vão ao caso de uso, sem cache na resposta', async () => {
+    const body = {
+      method: { type: 'pix' },
+      acceptedTotalMinor: 16_031,
+      attemptKey: 'tentativa-1',
+    };
+    vi.mocked(payTicketOrderApplicationUseCase).mockResolvedValue({
+      outcome: 'submitted',
+      paymentIntentId: 'pi_1',
+      status: 'requires_action',
+      clientSecret: 'cs',
+      declineCode: null,
+    });
+    let res = response();
+    await TicketOrderPaymentController.pay(buyer(body), res as unknown as Response);
+    expect(payTicketOrderApplicationUseCase).toHaveBeenCalledWith(
+      ACTOR,
+      'order-1',
+      body,
+      'https://useguide.com.br'
+    );
+    expect(res).toMatchObject({
+      statusCode: 200,
+      body: { data: { outcome: 'submitted', paymentIntentId: 'pi_1' } },
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
+
+    res = response();
+    await TicketOrderPaymentController.pay(
+      buyer({ ...body, serviceFeeMinor: 0 }),
+      res as unknown as Response
+    );
+    expect(res).toMatchObject({
+      statusCode: 400,
+      body: { error: { code: 'VALIDATION_ERROR' } },
+    });
+
+    vi.stubEnv('APP_URL', '');
+    res = response();
+    await TicketOrderPaymentController.pay(buyer(body), res as unknown as Response);
+    expect(res).toMatchObject({
+      statusCode: 503,
+      body: { error: { code: 'SERVICE_UNAVAILABLE' } },
+    });
+    expect(payTicketOrderApplicationUseCase).toHaveBeenCalledTimes(1);
+
+    vi.stubEnv('APP_URL', 'https://useguide.com.br');
+    vi.mocked(payTicketOrderApplicationUseCase).mockRejectedValueOnce(new OrderNotFoundError());
+    res = response();
+    await TicketOrderPaymentController.pay(buyer(body), res as unknown as Response);
+    expect(res.statusCode).toBe(404);
   });
 
   it('situação do pagamento sai sem cache; pedido de outra pessoa responde 404', async () => {

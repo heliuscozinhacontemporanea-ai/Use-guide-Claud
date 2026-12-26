@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import type { PlatformFees } from '../../shared/utils/platformFees';
 import { Dialog } from '../components/Dialog';
-import {
-  type LegalSectionKey,
-  LegalTermsDocument,
-  type PlatformFeesView,
-} from './LegalTermsDocument';
+import { type LegalSectionKey, LegalTermsDocument } from './LegalTermsDocument';
 
 interface TermsAcceptanceFieldProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   audience: 'buyer' | 'partner';
-  fees?: PlatformFeesView | null;
+  fees?: PlatformFees | null;
   version?: string;
 }
 

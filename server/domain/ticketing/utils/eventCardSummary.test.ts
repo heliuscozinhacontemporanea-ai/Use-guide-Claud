@@ -42,13 +42,12 @@ function summary(
     ]),
     serviceFeeMode,
     cancellationPolicy: 'flexible',
-    ticketServiceFeeMinor: 300,
     nowMs: NOW,
   });
 }
 
 describe('eventCardSummary (D37 item 10)', () => {
-  it('menor inteira à venda, com a taxa de serviço do comprador somada', () => {
+  it('menor inteira à venda, com quem paga a taxa para a tela somar (D57)', () => {
     expect(
       summary([
         type('inteira', { priceMinor: 6000 }),
@@ -59,24 +58,24 @@ describe('eventCardSummary (D37 item 10)', () => {
         type('antiga', { priceMinor: 500, occurrenceId: 'passada' }),
       ])
     ).toEqual({
-      fromPriceMinor: 4300,
+      fromPriceMinor: 4000,
       priceUnit: 'ticket',
-      serviceFeeIncluded: true,
+      feeFamily: 'tickets',
+      serviceFeeMode: 'pass_to_buyer',
       freeCancellationHours: 24,
     });
   });
 
-  it('organizador que absorve a taxa: o preço do ingresso, sem a linha da taxa', () => {
+  it('organizador que absorve a taxa: vai marcado no resumo', () => {
     expect(summary([type('a', { priceMinor: 4000 })], 'absorb')).toMatchObject({
       fromPriceMinor: 4000,
-      serviceFeeIncluded: false,
+      serviceFeeMode: 'absorb',
     });
   });
 
   it('só gratuito à venda: R$ 0; nada à venda: sem preço', () => {
     expect(summary([type('free', { kind: 'free', priceMinor: 0 })])).toMatchObject({
       fromPriceMinor: 0,
-      serviceFeeIncluded: false,
     });
     expect(summary([type('fim', { salesEndsAt: '2026-11-30T00:00:00.000Z' })])).toBeNull();
   });

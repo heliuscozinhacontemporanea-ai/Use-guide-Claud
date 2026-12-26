@@ -24,6 +24,9 @@ interface PurchaseReceiptSheetProps {
   /** O que impede ou muda esta compra (ex.: reembolso recusado), antes do recibo. */
   alert?: ReactNode;
   lines: ReceiptLine[];
+  /** O que volta em cada prazo (`CancellationCard`), enquanto dá para cancelar. */
+  cancellation?: ReactNode;
+  /** A política da compra, quando já não dá para cancelar. */
   policy?: string;
   primaryAction?: { label: string; onClick: () => void };
   /** O que foi comprado, item por item (ex.: os ingressos). */
@@ -36,7 +39,7 @@ interface PurchaseReceiptSheetProps {
 
 /**
  * Detalhe de uma compra (D17, D54): o nome, o número sozinho na linha e a data da compra embaixo; depois
- * o recibo, os itens e a política. O valor de um eventual reembolso só aparece na confirmação do cancelamento.
+ * o recibo, os itens e o que volta se a pessoa cancelar.
  */
 export function PurchaseReceiptSheet({
   open,
@@ -47,6 +50,7 @@ export function PurchaseReceiptSheet({
   serviceLine,
   alert,
   lines,
+  cancellation,
   policy,
   primaryAction,
   items,
@@ -102,6 +106,7 @@ export function PurchaseReceiptSheet({
           </dl>
         )}
         {items}
+        {cancellation}
         {policy && <p className="text-caption text-ink-muted">{policy}</p>}
         {primaryAction && (
           <button

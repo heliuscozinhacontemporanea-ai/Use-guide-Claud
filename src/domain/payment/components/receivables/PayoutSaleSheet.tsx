@@ -66,7 +66,7 @@ function PayoutSale({ entry, help }: { entry: PayoutEntryView; help?: ReactNode 
         label={text('gross')}
         items={[
           { key: 'gross', label: text('gross'), value: formatMoneyMinor(entry.grossMinor, locale) },
-          ...minus('serviceFee', entry.serviceFeeMinor),
+          ...minus('buyerFees', entry.buyerFeesMinor),
           ...minus('refunded', entry.refundedMinor),
           ...minus('platformFee', entry.platformFeeMinor),
           ...minus('offset', entry.offsetMinor),

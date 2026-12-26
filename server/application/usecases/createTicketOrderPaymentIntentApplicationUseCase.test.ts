@@ -26,7 +26,11 @@ vi.mock('../../domain/ticketing', async () => {
 vi.mock('../../domain/insights', () => ({ recordPurchaseStepUseCase: mocks.step }));
 vi.mock('../../domain/notifications', () => ({ scheduleReminderPushUseCase: mocks.remind }));
 vi.mock('../../domain/events', () => ({ getEventListingByIdUseCase: mocks.getListing }));
-vi.mock('../../domain/payment', () => ({
+vi.mock('../../domain/payment', async () => ({
+  PaymentDomainError: (await import('../../domain/payment/errors/paymentDomainError'))
+    .PaymentDomainError,
+  paymentMethodsForService: (await import('../../domain/payment/utils/payoutRules'))
+    .paymentMethodsForService,
   createPaymentForTicketOrderUseCase: mocks.createPayment,
   getSellerIdentityUseCase: mocks.getSeller,
 }));
@@ -42,6 +46,7 @@ vi.mock('../../domain/partners', async () => {
 });
 vi.mock('./isPartnerSuspended', () => ({ isPartnerSuspended: vi.fn().mockResolvedValue(false) }));
 
+import { FEE_ENV } from '../../test/fees';
 import { ListingVerificationError } from '../../domain/partners/errors/listingVerificationError';
 import { createTicketOrderPaymentIntentApplicationUseCase } from './createTicketOrderPaymentIntentApplicationUseCase';
 
@@ -49,14 +54,15 @@ const ORDER = {
   id: 'ord-1',
   buyerId: 'buyer-1',
   status: 'pending_payment',
-  totalMinor: 5000,
-  platformFeeMinor: 500,
+  totalMinor: 5500,
+  platformFeeMinor: 0,
   eventListingId: 'ev-1',
   occurrenceId: 'oc-1',
   expiresAt: null,
   subtotalMinor: 5000,
   discountMinor: 0,
-  serviceFeeMinor: 0,
+  serviceFeeMinor: 500,
+  paymentFeeMinor: 0,
   createdAt: '2026-12-01T12:00:00.000Z',
   salesPolicySnapshot: { cancellationPolicy: 'none' },
   eventSnapshot: {
@@ -72,6 +78,7 @@ const ITEMS = [{ quantity: 2 }];
 describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    for (const [name, value] of Object.entries(FEE_ENV)) vi.stubEnv(name, value);
     mocks.step.mockResolvedValue(true);
     mocks.remind.mockResolvedValue(true);
     mocks.assertCanSell.mockResolvedValue({ accountKey: 'key-cnpj-1' });
@@ -110,7 +117,7 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
     });
     await expect(
       createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' })
-    ).resolves.toMatchObject({ clientSecret: 'cs' });
+    ).resolves.toMatchObject({ paymentIntentId: 'pi_1' });
     expect(mocks.createPayment).toHaveBeenCalledWith(
       expect.objectContaining({ idempotencyKey: 'pi_order_ord-1', payBy: expiresAt })
     );
@@ -154,11 +161,31 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
       title: 'Luau',
       unit: 'ticket',
       quantity: 2,
-      totalMinor: 5000,
+      serviceFeeMinor: 500,
+      totalMinor: 5500,
       cancellation: { fullUntil: '2026-12-08T12:00:00.000Z', partial: null },
       seller: { name: 'Duna Eventos Ltda.', cnpj: '12345678000190' },
     });
     expect(mocks.getDocument).toHaveBeenCalledWith('p1', 'key-cnpj-1');
+  });
+
+  it('devolve o total em cada forma de pagar, sem o segredo da cobrança (D57)', async () => {
+    // Pix só para serviço em até 80 dias: a data fixa do pedido sai do prazo com o tempo.
+    vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00.000Z'), toFake: ['Date'] });
+    const result = await createTicketOrderPaymentIntentApplicationUseCase(
+      { uid: 'buyer-1' },
+      { orderId: 'ord-1' }
+    );
+    vi.useRealTimers();
+    expect(result.checkout?.quotes).toEqual({
+      pix: { transactionFeeMinor: 67, totalMinor: 5567 },
+      card: { transactionFeeMinor: 270, totalMinor: 5770 },
+    });
+    expect(JSON.stringify(result)).not.toContain('"cs"');
+    // A taxa de serviço fica com a plataforma mesmo quando é o comprador quem paga.
+    expect(mocks.createPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ totalMinor: 5500, platformFeeMinor: 500 })
+    );
   });
 
   it('sem conseguir ler quem vende, o pagamento segue sem essa linha', async () => {
@@ -168,7 +195,7 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
       { uid: 'buyer-1' },
       { orderId: 'ord-1' }
     );
-    expect(result).toMatchObject({ clientSecret: 'cs', checkout: { seller: null } });
+    expect(result).toMatchObject({ paymentIntentId: 'pi_1', checkout: { seller: null } });
     // O documento nunca vai para o registro (AGENTS.md §7.5).
     expect(JSON.stringify(log.mock.calls)).not.toContain('12.345.678');
     log.mockRestore();

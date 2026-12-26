@@ -1,6 +1,6 @@
 import type { PurchaseCheckout } from '../shared/utils/purchaseCheckout';
 
-/** Resumo de compra para testes: 2 ingressos com cupom e taxa de serviço. */
+/** Resumo de compra para testes: 2 ingressos de R$ 80,00 com cupom de 10% e as taxas da D57. */
 export function purchaseCheckout(overrides: Partial<PurchaseCheckout> = {}): PurchaseCheckout {
   return {
     title: 'Luau na Duna',
@@ -13,8 +13,13 @@ export function purchaseCheckout(overrides: Partial<PurchaseCheckout> = {}): Pur
     lines: [],
     subtotalMinor: 16000,
     discountMinor: 1600,
-    serviceFeeMinor: 600,
-    totalMinor: 15000,
+    serviceFeeMinor: 1440,
+    paymentFeeMinor: 0,
+    totalMinor: 15840,
+    quotes: {
+      pix: { transactionFeeMinor: 191, totalMinor: 16031 },
+      card: { transactionFeeMinor: 699, totalMinor: 16539 },
+    },
     cancellation: {
       fullUntil: '2026-12-31T14:00:00.000Z',
       withFeesUntil: '2026-12-31T14:00:00.000Z',

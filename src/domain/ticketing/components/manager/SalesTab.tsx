@@ -22,10 +22,6 @@ export function SalesTab({ analytics }: { analytics: EventSalesAnalytics | null 
           label={t('ticketManager.sales.platformFee')}
           value={money(analytics.platformFeesMinor)}
         />
-        <StatTile
-          label={t('ticketManager.sales.paymentFee')}
-          value={money(analytics.paymentFeesMinor)}
-        />
         <StatTile label={t('ticketManager.sales.refunds')} value={money(analytics.refundsMinor)} />
         <StatTile label={t('ticketManager.sales.net')} value={money(analytics.netSalesMinor)} />
       </div>

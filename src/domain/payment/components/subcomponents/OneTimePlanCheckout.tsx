@@ -75,7 +75,6 @@ export function OneTimePlanCheckout({
         <StripePaymentElement
           returnKind="plan"
           clientSecret={clientSecret}
-          orderId={paymentIntentId}
           submitLabel={t('payment.checkout.payButton', {
             amount: formatPlanAmount(amountMinor, i18n.language),
           })}

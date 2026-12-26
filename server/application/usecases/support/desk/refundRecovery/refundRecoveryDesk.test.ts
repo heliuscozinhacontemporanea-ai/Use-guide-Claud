@@ -142,7 +142,7 @@ function recoveryRow(over: Partial<RefundRecovery> = {}): RefundRecovery {
     buyerUid: 'ana',
     title: 'Passeio ao pôr do sol',
     amountMinor: 15_000,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: 0,
     metadata: { referenceType: 'booking_refund', bookingId: 'bk_1' },
     status: 'awaiting_key',
     cause: 'bank',

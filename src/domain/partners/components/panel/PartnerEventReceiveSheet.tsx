@@ -34,12 +34,6 @@ export function PartnerEventReceiveSheet({
   const money = (minor: number) => formatMoneyMinor(minor, locale);
   const minus = (minor: number) => formatMoneyDeduction(minor, locale);
   const { breakdown } = sales;
-  const percent =
-    breakdown.feeBaseMinor > 0
-      ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(
-          breakdown.platformFeeMinor / breakdown.feeBaseMinor
-        )
-      : null;
 
   return (
     <Dialog
@@ -67,14 +61,12 @@ export function PartnerEventReceiveSheet({
           <div className="border-t border-line pt-2">
             <Row label={t('partnerCatalog.event.sold')} value={money(sales.soldMinor)} />
           </div>
-          <Row
-            label={
-              percent
-                ? t('partnerCatalog.receive.fee', { percent })
-                : t('partnerCatalog.receive.feeNoPercent')
-            }
-            value={minus(breakdown.platformFeeMinor)}
-          />
+          {breakdown.platformFeeMinor > 0 && (
+            <Row
+              label={t('partnerCatalog.receive.fee')}
+              value={minus(breakdown.platformFeeMinor)}
+            />
+          )}
           {breakdown.adjustmentsMinor !== 0 && (
             <Row
               label={t('partnerCatalog.receive.adjustments')}
@@ -94,14 +86,13 @@ export function PartnerEventReceiveSheet({
           </div>
         </dl>
         <ul className={`${BLOCK} px-4 py-3 space-y-2 text-body text-ink-muted`}>
-          {breakdown.buyerServiceFeeMinor > 0 && (
+          {breakdown.buyerFeesMinor > 0 && (
             <li>
-              {t('partnerCatalog.receive.noteServiceFee', {
-                amount: money(breakdown.buyerServiceFeeMinor),
+              {t('partnerCatalog.receive.noteBuyerFees', {
+                amount: money(breakdown.buyerFeesMinor),
               })}
             </li>
           )}
-          <li>{t('partnerCatalog.receive.noteProcessing')}</li>
           <li>
             {sales.payoutDocument
               ? t('partnerCatalog.receive.notePayoutTo', { document: sales.payoutDocument })

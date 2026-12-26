@@ -21,10 +21,16 @@ const BOOKING: Partial<PurchaseCheckout> = {
   serviceFeeMinor: 0,
   totalMinor: 30000,
 };
+const QUOTE = { transactionFeeMinor: 191, totalMinor: 16031 };
 /** Os espaços de `Intl` (moeda e hora) variam; o que importa é o texto. */
 const textOf = (container: HTMLElement) => (container.textContent ?? '').replace(/\s/g, ' ');
-const summary = (over: Partial<PurchaseCheckout> = {}) =>
-  textOf(render(<PurchaseSummaryCard checkout={purchaseCheckout(over)} />).container);
+const summary = (over: Partial<PurchaseCheckout> = {}, method: 'pix' | 'card' = 'pix') => {
+  const checkout = purchaseCheckout(over);
+  const quote = checkout.quotes?.[method] ?? QUOTE;
+  return textOf(
+    render(<PurchaseSummaryCard checkout={checkout} method={method} quote={quote} />).container
+  );
+};
 const terms = (over: Partial<PurchaseCheckout> = {}) =>
   textOf(render(<PurchaseTerms checkout={purchaseCheckout(over)} />).container);
 
@@ -34,13 +40,17 @@ describe('resumo da compra em "Pagar" (D56)', () => {
   });
   afterEach(() => i18n.changeLanguage('pt-BR'));
 
-  it('ingressos: valor com o cupom, taxa de serviço e total', () => {
+  it('ingressos: valor com o cupom, as duas taxas e o total da forma escolhida', () => {
     const text = summary();
     expect(screen.getByRole('heading', { name: 'Luau na Duna' })).toBeTruthy();
     expect(text).toMatch(/Dom\., 3 de jan\. · 19:00.* · 2 ingressos/);
-    expect(text).toContain('IngressosR$ 144,00');
-    expect(text).toContain('Taxa de serviçoR$ 6,00');
-    expect(text).toContain('TotalR$ 150,00');
+    expect(text).toContain('2 ingressosR$ 144,00');
+    expect(text).toContain('Taxa de serviçoR$ 14,40');
+    expect(text).toContain('Taxa de transação no PixR$ 1,91');
+    expect(text).toContain('TotalR$ 160,31');
+    const card = summary({}, 'card');
+    expect(card).toContain('Taxa de transação no cartãoR$ 6,99');
+    expect(card).toContain('TotalR$ 165,39');
   });
 
   it('reserva: cada opção, a hora de voltar e o cupom com o sinal de menos', () => {
@@ -61,23 +71,20 @@ describe('resumo da compra em "Pagar" (D56)', () => {
 
   it.each([
     [
-      'a taxa volta por menos tempo',
-      { fullUntil: '2026-12-31T14:00:00.000Z', withFeeUntil: '2026-12-26T14:00:00.000Z' },
-      [
-        'receba o valor dos ingressos de volta',
-        'A taxa de serviço volta só até 26 de dez., 11:00.',
-      ],
+      'as taxas voltam por menos tempo',
+      { fullUntil: '2026-12-31T14:00:00.000Z', withFeesUntil: '2026-12-26T14:00:00.000Z' },
+      ['receba o valor dos ingressos de volta', 'As taxas voltam só até 26 de dez., 11:00.'],
     ],
     [
-      'o prazo da taxa já passou',
-      { fullUntil: '2026-12-31T14:00:00.000Z', withFeeUntil: null },
-      ['receba o valor dos ingressos de volta', 'A taxa de serviço não volta.'],
+      'o prazo das taxas já passou',
+      { fullUntil: '2026-12-31T14:00:00.000Z', withFeesUntil: null },
+      ['receba o valor dos ingressos de volta', 'As taxas não voltam.'],
     ],
     [
       'depois do prazo volta uma parte',
       {
         fullUntil: '2026-12-31T14:00:00.000Z',
-        withFeeUntil: '2026-12-31T14:00:00.000Z',
+        withFeesUntil: '2026-12-31T14:00:00.000Z',
         partial: { percent: 50, until: '2027-01-02T22:00:00.000Z' },
       },
       ['receba tudo de volta', 'Depois, 50% até 2 de jan., 19:00.'],
@@ -86,14 +93,14 @@ describe('resumo da compra em "Pagar" (D56)', () => {
       'já só volta uma parte',
       {
         fullUntil: null,
-        withFeeUntil: null,
+        withFeesUntil: null,
         partial: { percent: 50, until: '2027-01-02T22:00:00.000Z' },
       },
-      ['Cancele até 2 de jan., 19:00 e receba 50% de volta'],
+      ['Cancele até 2 de jan., 19:00 e receba 50% de volta', 'As taxas não voltam.'],
     ],
     [
       'não volta mais nada',
-      { fullUntil: null, withFeeUntil: null },
+      { fullUntil: null, withFeesUntil: null },
       ['Se você cancelar esta compra, o valor não volta.'],
     ],
   ])('cancelamento: %s', (_name, cancellation, expected) => {

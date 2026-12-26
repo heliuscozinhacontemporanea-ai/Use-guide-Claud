@@ -59,29 +59,33 @@ describe('formulário de oferta', () => {
       durationMins: 45,
       priceOptions: [{ id: 'adult', label: 'Adulto', amount: '150,90' }],
     };
-    const fields = offerFormToFields(values);
+    const fields = offerFormToFields(values, 'pt-BR');
     expect(fields.pricing.priceOptions[0]?.unitAmountMinor).toBe(15090);
     expect(fields.title).toEqual({ 'pt-BR': 'Passeio' });
-    expect(fields).not.toHaveProperty('description');
+    // Vazio apaga a descrição que existia.
+    expect(fields.description).toEqual({ locale: 'pt-BR', text: '' });
     expect(fields.durationMinutes).toBe(225);
     expect(fields.cancellationPolicy).toBe('flexible');
   });
 
   it('a oferta salva volta ao formulário em horas e minutos', () => {
-    const values = offerToFormValues({
-      id: 'o1',
-      guideItemId: 'i1',
-      kind: 'tour',
-      status: 'draft',
-      title: { 'pt-BR': 'Buggy', en: 'Buggy ride' },
-      pricing: { currency: 'BRL', priceOptions: [] },
-      durationMinutes: 95,
-      cancellationPolicy: 'flexible',
-      maxParticipantsPerBooking: 8,
-      requiresParticipantNames: false,
-      createdAt: '',
-      updatedAt: '',
-    } as unknown as Parameters<typeof offerToFormValues>[0]);
+    const values = offerToFormValues(
+      {
+        id: 'o1',
+        guideItemId: 'i1',
+        kind: 'tour',
+        status: 'draft',
+        title: { 'pt-BR': 'Buggy', en: 'Buggy ride' },
+        pricing: { currency: 'BRL', priceOptions: [] },
+        durationMinutes: 95,
+        cancellationPolicy: 'flexible',
+        maxParticipantsPerBooking: 8,
+        requiresParticipantNames: false,
+        createdAt: '',
+        updatedAt: '',
+      } as unknown as Parameters<typeof offerToFormValues>[0],
+      'pt-BR'
+    );
     expect(values).toMatchObject({ title: 'Buggy', durationHours: 1, durationMins: 35 });
   });
 });
@@ -131,22 +135,28 @@ describe('venda por pessoa ou grupo (D20)', () => {
   const tour = { ...emptyOfferFormValues('tour'), title: 'Buggy' };
 
   it('grupo envia o tamanho e desliga os nomes; entrada de atração é sempre por pessoa', () => {
-    const group = offerFormToFields({
-      ...tour,
-      sellingUnit: 'group',
-      groupMaxPeople: 4,
-      requiresParticipantNames: true,
-    });
+    const group = offerFormToFields(
+      {
+        ...tour,
+        sellingUnit: 'group',
+        groupMaxPeople: 4,
+        requiresParticipantNames: true,
+      },
+      'pt-BR'
+    );
     expect(group).toMatchObject({
       sellingUnit: 'group',
       groupMaxPeople: 4,
       requiresParticipantNames: false,
     });
-    const entry = offerFormToFields({
-      ...emptyOfferFormValues('private_entry'),
-      sellingUnit: 'group',
-      requiresParticipantNames: true,
-    });
+    const entry = offerFormToFields(
+      {
+        ...emptyOfferFormValues('private_entry'),
+        sellingUnit: 'group',
+        requiresParticipantNames: true,
+      },
+      'pt-BR'
+    );
     expect(entry).toMatchObject({ sellingUnit: 'person', requiresParticipantNames: true });
     expect(entry).not.toHaveProperty('groupMaxPeople');
   });

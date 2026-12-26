@@ -8,7 +8,7 @@ export const bookingsEn: BookingsTranslation = {
     buyerHint:
       'Ready message with the purchase number, to let them know about a new meeting point, a delay or the weather. It is logged and disappears after the service.',
     situation: 'Status',
-    paid: 'Paid',
+    price: 'Price, excluding fees',
     buyerButton: "Customer's WhatsApp",
     noPhone: 'There is no phone for this booking.',
     toBuyer:

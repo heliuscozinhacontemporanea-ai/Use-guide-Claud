@@ -13,7 +13,7 @@ import {
 } from './PurchaseOutcomeView';
 
 const ID = 'ord_1234567890';
-const PAYMENT = { clientSecret: 'cs_1', checkout: purchaseCheckout() };
+const PAYMENT = { checkout: purchaseCheckout() };
 
 function status(outcome: PaymentOutcome, minutesLeft = 10): PurchasePaymentStatus {
   const now = Date.now();
@@ -44,6 +44,7 @@ function setup(
   const source = {
     load,
     resume: vi.fn<PurchasePaymentSource['resume']>(async () => PAYMENT),
+    pay: vi.fn<PurchasePaymentSource['pay']>(),
     expire: vi.fn(async () => undefined),
     settle: vi.fn(),
   };
@@ -60,11 +61,11 @@ function setup(
       copy="tickets"
       source={source}
       actions={actions}
-      renderForm={(next) => {
+      renderPayment={(next) => {
         form = next;
         return (
           <div>
-            <p>formulário {next.submitLabel}</p>
+            <p>formulário de {next.checkout.title}</p>
             {next.payNote}
           </div>
         );
@@ -143,9 +144,8 @@ describe('PurchaseOutcomeView (D52)', () => {
     ).toBeTruthy();
     await click('Tentar de novo');
     expect(source.resume).toHaveBeenCalledTimes(1);
-    // O total é o do resumo que o servidor montou, igual ao que o Stripe cobra.
-    expect(screen.getByText(/formulário Pagar R\$\s?150,00/)).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Luau na Duna' })).toBeTruthy();
+    expect(screen.getByText('formulário de Luau na Duna')).toBeTruthy();
+    expect(form().pay).toBe(source.pay);
     expect(screen.getByRole('timer')).toHaveTextContent('Ingressos guardados por 10:00');
     expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Pagar' }));
 
@@ -223,7 +223,12 @@ describe('PurchaseOutcomeView (D52)', () => {
       .fn<PurchasePaymentSource['resume']>()
       .mockRejectedValueOnce(new Error('503'))
       .mockResolvedValue(PAYMENT);
-    const source = { load, resume, expire: vi.fn(async () => undefined) };
+    const source = {
+      load,
+      resume,
+      pay: vi.fn<PurchasePaymentSource['pay']>(),
+      expire: vi.fn(async () => undefined),
+    };
     render(
       <PurchaseOutcomeView
         copy="booking"
@@ -235,7 +240,7 @@ describe('PurchaseOutcomeView (D52)', () => {
           openListing: vi.fn(),
           chooseAgain: vi.fn(),
         }}
-        renderForm={({ payNote }) => <div>formulário{payNote}</div>}
+        renderPayment={({ payNote }) => <div>formulário{payNote}</div>}
       />
     );
     await wait();

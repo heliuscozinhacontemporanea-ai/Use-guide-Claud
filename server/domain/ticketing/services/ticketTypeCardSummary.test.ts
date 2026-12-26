@@ -13,15 +13,9 @@ import {
   listEventOccurrencesUseCase,
   updateEventListingPricingSummaryUseCase,
 } from '../../events';
+import { FEE_ENV } from '../../../test/fees';
 import type { TicketingPort } from '../ports/ticketingPort';
 import { TicketTypeService } from './ticketTypeService';
-
-const FEES = {
-  BOOKINGS_PLATFORM_FEE_BPS: '1500',
-  TICKETS_PLATFORM_FEE_BPS: '1000',
-  TICKETS_ABSORBED_FEE_BPS: '1250',
-  TICKET_SERVICE_FEE_MINOR: '300',
-};
 
 function setup() {
   vi.mocked(getEventListingByIdUseCase).mockResolvedValue({
@@ -56,27 +50,26 @@ describe('TicketTypeService: cartão do evento (D37 item 10)', () => {
   });
 
   it('grava o "a partir de" com a taxa de serviço do comprador', async () => {
-    for (const [name, value] of Object.entries(FEES)) vi.stubEnv(name, value);
+    for (const [name, value] of Object.entries(FEE_ENV)) vi.stubEnv(name, value);
     await setup().refreshListingPricingSummary('ev1');
     expect(updateEventListingPricingSummaryUseCase).toHaveBeenCalledWith('ev1', {
       pricingMode: 'paid',
       cardSummary: {
-        fromPriceMinor: 4300,
+        fromPriceMinor: 4000,
         priceUnit: 'ticket',
-        serviceFeeIncluded: true,
+        feeFamily: 'tickets',
+        serviceFeeMode: 'pass_to_buyer',
         freeCancellationHours: 24,
       },
     });
   });
 
-  it('sem as taxas configuradas, o cartão fica sem preço (não mostra valor sem a taxa)', async () => {
-    for (const name of Object.keys(FEES)) vi.stubEnv(name, '');
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('sem as taxas configuradas, o cartão guarda o preço e a tela decide o que mostrar', async () => {
+    for (const name of Object.keys(FEE_ENV)) vi.stubEnv(name, '');
     await setup().refreshListingPricingSummary('ev1');
     expect(updateEventListingPricingSummaryUseCase).toHaveBeenCalledWith('ev1', {
       pricingMode: 'paid',
-      cardSummary: null,
+      cardSummary: expect.objectContaining({ fromPriceMinor: 4000 }),
     });
-    error.mockRestore();
   });
 });

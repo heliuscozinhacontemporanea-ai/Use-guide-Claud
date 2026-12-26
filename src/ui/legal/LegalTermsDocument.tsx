@@ -1,27 +1,21 @@
-import { PLATFORM_TIME_ZONE } from '../../shared/utils/timeZones';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { COMPANY } from '../../shared/constants/company';
 import { BUYER_TERMS_VERSION } from '../../shared/constants/legalTerms';
 import { type CancellationPolicyFamily, policiesOf } from '../../shared/utils/cancellationPolicy';
 import { formatMoneyMinor } from '../../shared/utils/money';
+import type { PlatformFees } from '../../shared/utils/platformFees';
+import { PLATFORM_TIME_ZONE } from '../../shared/utils/timeZones';
 import { CompanyIdentityList } from './CompanyIdentity';
 
 export type LegalSectionKey = 'use' | 'purchases' | 'partner' | 'privacy';
-
-export interface PlatformFeesView {
-  bookingsBps: number;
-  ticketsBps: number;
-  ticketsAbsorbedBps: number;
-  ticketServiceFeeMinor: number;
-}
 
 interface LegalTermsDocumentProps {
   sections?: LegalSectionKey[];
   /** Rola até esta seção ao abrir (ex.: o link do checkout abre direto no cancelamento). */
   focusSection?: LegalSectionKey;
   /** Taxas vigentes vindas do backend; sem elas, o texto aponta para o painel de recebimentos. */
-  fees?: PlatformFeesView | null;
+  fees?: PlatformFees | null;
   version?: string;
   /** false quando a tela já mostra o título (um documento só, em Sobre o app). */
   showSectionTitles?: boolean;
@@ -48,6 +42,7 @@ export function LegalTermsDocument({
     new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 2 }).format(
       bps / 10_000
     );
+  const money = (minor: number) => formatMoneyMinor(minor, i18n.language);
   const paragraphs = (key: LegalSectionKey) =>
     t(`legal.${key}.paragraphs`, { returnObjects: true }) as unknown as string[];
   const date = new Intl.DateTimeFormat(i18n.language, {
@@ -79,10 +74,11 @@ export function LegalTermsDocument({
             <p>
               {fees
                 ? t('legal.partner.feesWithValues', {
-                    bookings: percent(fees.bookingsBps),
+                    unit: money(fees.unitFeeMinor),
+                    unitUpTo: money(fees.percentFromMinor - 1),
+                    percentFrom: money(fees.percentFromMinor),
                     tickets: percent(fees.ticketsBps),
-                    absorbed: percent(fees.ticketsAbsorbedBps),
-                    serviceFee: formatMoneyMinor(fees.ticketServiceFeeMinor, i18n.language),
+                    bookings: percent(fees.servicesBps),
                   })
                 : t('legal.partner.feesGeneric')}
             </p>

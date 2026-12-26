@@ -136,7 +136,7 @@ describe('ticketingPaymentOrchestrationUseCases — refunds', () => {
       id: 'ref_1',
       orderId: 'ord_1',
       amountMinor: 5300,
-      serviceFeeMinor: 300,
+      buyerFeesMinor: 300,
       status: 'approved',
     } as Refund);
     await reconcileStripeWebhookEventApplicationUseCase({
@@ -151,7 +151,7 @@ describe('ticketingPaymentOrchestrationUseCases — refunds', () => {
       referenceId: 'ord_1',
       refundKey: 'ref_1',
       amountMinor: 5300,
-      serviceFeeMinor: 300,
+      buyerFeesMinor: 300,
     });
   });
 
@@ -235,9 +235,10 @@ describe('ticketingPaymentOrchestrationUseCases — repasse (D14)', () => {
     vi.mocked(confirmTicketOrderPaymentUseCase).mockResolvedValue({
       order: {
         id: 'ord_1',
-        totalMinor: 10600,
-        serviceFeeMinor: 600,
-        platformFeeMinor: 1000,
+        totalMinor: 11133,
+        serviceFeeMinor: 1000,
+        paymentFeeMinor: 133,
+        platformFeeMinor: 0,
         ticketCount: 2,
         eventSnapshot: {
           title: 'Show',
@@ -264,9 +265,9 @@ describe('ticketingPaymentOrchestrationUseCases — repasse (D14)', () => {
       accountKey: 'key-1',
       paymentIntentId: 'pi_1',
       chargeId: 'ch_1',
-      grossMinor: 10600,
-      serviceFeeMinor: 600,
-      platformFeeMinor: 1000,
+      grossMinor: 11133,
+      buyerFeesMinor: 1133,
+      platformFeeMinor: 0,
       serviceStartsAt: expect.any(String),
       timeZone: null,
       units: 2,
@@ -281,6 +282,7 @@ describe('ticketingPaymentOrchestrationUseCases — repasse (D14)', () => {
         id: 'ord_1',
         totalMinor: 100,
         serviceFeeMinor: 0,
+        paymentFeeMinor: 0,
         platformFeeMinor: 0,
       } as TicketOrder,
       tickets: [],

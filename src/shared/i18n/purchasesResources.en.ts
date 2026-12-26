@@ -82,6 +82,21 @@ export const purchasesEn: PurchasesTranslation = {
     cancelEndedTickets: 'The refund cancellation period has ended. Your tickets are still valid.',
     cancelEndedBooking: 'The refund cancellation period has ended. Your booking is still valid.',
   },
+  cancellation: {
+    title: 'If you cancel',
+    first: {
+      all: 'Until {{time}}, you get everything back: {{amount}}.',
+      tickets: 'Until {{time}}, you get the ticket price back: {{amount}}.',
+      booking: 'Until {{time}}, you get the booking price back: {{amount}}.',
+      part: 'Until {{time}}, you get {{percent}}% back: {{amount}}.',
+    },
+    next: {
+      all: 'After that, until {{time}}, you get everything back: {{amount}}.',
+      tickets: 'After that, until {{time}}, you get the ticket price back: {{amount}}.',
+      booking: 'After that, until {{time}}, you get the booking price back: {{amount}}.',
+      part: 'After that, until {{time}}, you get {{percent}}% back: {{amount}}.',
+    },
+  },
   confirm: {
     title: 'Cancel purchase?',
     refundLabel: 'Refund',

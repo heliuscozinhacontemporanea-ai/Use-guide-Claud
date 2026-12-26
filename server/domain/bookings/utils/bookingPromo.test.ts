@@ -13,25 +13,29 @@ vi.mock('../../promotions', async () => {
 });
 
 import { releasePromoUseUseCase, reservePromoUseUseCase } from '../../promotions';
-import type { PlatformFeeConfig } from '../../../shared/kernel/platformFees';
-import { applyBookingPromo, withBookingPromoUse } from './bookingPromo';
+import { priceBookingLines } from './bookingPricing';
+import { bookingPromoDiscounts, withBookingPromoUse } from './bookingPromo';
+import { TEST_FEES } from '../../../test/fees';
 
-const FEES: PlatformFeeConfig = {
-  bookingsBps: 1500,
-  ticketsBps: 1000,
-  ticketsAbsorbedBps: 1250,
-  ticketServiceFeeMinor: 300,
+const FEES = TEST_FEES;
+const OFFER = {
+  kind: 'tour' as const,
+  serviceFeeMode: 'pass_to_buyer' as const,
+  maxParticipantsPerBooking: 8,
+  pricing: {
+    currency: 'BRL' as const,
+    priceOptions: [
+      { id: 'adulto', label: { 'pt-BR': 'Adulto' }, unitAmountMinor: 10000 },
+      { id: 'crianca', label: { 'pt-BR': 'Criança' }, unitAmountMinor: 5000 },
+      { id: 'diaria', label: { 'pt-BR': 'Diária' }, unitAmountMinor: 20000 },
+    ],
+  },
 };
-const PRICED = {
-  lines: [
-    { priceOptionId: 'adulto', quantity: 2, unitAmountMinor: 10000 },
-    { priceOptionId: 'crianca', quantity: 1, unitAmountMinor: 5000 },
-  ],
-  participantsCount: 3,
-  subtotalMinor: 25000,
-  platformFeeMinor: 3750,
-  totalMinor: 25000,
-};
+const PEOPLE = [
+  { priceOptionId: 'adulto', quantity: 2 },
+  { priceOptionId: 'crianca', quantity: 1 },
+];
+const VEHICLES = [{ priceOptionId: 'diaria', quantity: 3 }];
 
 function promo(overrides: object) {
   return {
@@ -46,37 +50,34 @@ function promo(overrides: object) {
   } as never;
 }
 
-describe('applyBookingPromo', () => {
-  it('porcentagem por pessoa; a taxa da plataforma sai do valor com desconto', () => {
-    const priced = applyBookingPromo(PRICED, promo({}), FEES);
-    expect(priced).toMatchObject({
+const price = (lines: typeof PEOPLE, applied: Parameters<typeof bookingPromoDiscounts>[0]) =>
+  priceBookingLines(OFFER, lines, FEES, bookingPromoDiscounts(applied));
+
+describe('cupom na reserva', () => {
+  it('sem cupom, o preço fica como está', () => {
+    expect(bookingPromoDiscounts(null)).toBeUndefined();
+  });
+
+  it('porcentagem por pessoa; a taxa de cada uma sai do preço com desconto (D57)', () => {
+    // 2 × 90,00 com 15% e 1 × 45,00, que com o desconto passa para a taxa fixa.
+    expect(price(PEOPLE, promo({}))).toMatchObject({
+      subtotalMinor: 25000,
       discountMinor: 2500,
-      totalMinor: 22500,
-      platformFeeMinor: 3375,
+      serviceFeeMinor: 3200,
+      platformFeeMinor: 0,
+      totalMinor: 25700,
     });
   });
 
   it('aluguel: valor fixo uma vez sobre o total do período, nunca acima de 90%', () => {
-    const rental = {
-      ...PRICED,
-      lines: [{ priceOptionId: 'diaria', quantity: 3, unitAmountMinor: 20000 }],
-      subtotalMinor: 60000,
-      totalMinor: 60000,
-    };
     expect(
-      applyBookingPromo(rental, promo({ type: 'fixed', percentage: null, valueMinor: 5000 }), FEES)
-    ).toMatchObject({ discountMinor: 5000, totalMinor: 55000 });
+      price(VEHICLES, promo({ type: 'fixed', percentage: null, valueMinor: 5000 }))
+    ).toMatchObject({ discountMinor: 5000, subtotalMinor: 60000 });
     expect(
-      applyBookingPromo(
-        rental,
-        promo({ type: 'fixed', percentage: null, valueMinor: 999_999 }),
-        FEES
-      )
-    ).toMatchObject({ discountMinor: 54000, totalMinor: 6000 });
+      price(VEHICLES, promo({ type: 'fixed', percentage: null, valueMinor: 999_999 }))
+    ).toMatchObject({ discountMinor: 54000, subtotalMinor: 60000 });
   });
-});
 
-describe('withBookingPromoUse', () => {
   it('guarda o uso antes de criar e devolve se a reserva falhar', async () => {
     await expect(
       withBookingPromoUse({ promoId: 'pc1', buyerUid: 'b' }, async (use) => use)

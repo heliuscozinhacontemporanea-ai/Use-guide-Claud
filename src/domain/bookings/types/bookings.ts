@@ -414,7 +414,8 @@ export interface PartnerSlotDetail {
     checkedInUnits: number;
     checkedInAt: string | null;
     status: BookingStatus;
-    totalMinor: number;
+    /** Sem as taxas pagas pelo comprador. */
+    priceMinor: number;
     sellingUnit: SellingUnit;
   }>;
 }

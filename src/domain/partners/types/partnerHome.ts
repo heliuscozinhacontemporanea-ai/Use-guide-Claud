@@ -199,7 +199,8 @@ export interface PartnerEventOrder {
   createdAt: string;
   status: PartnerOrderStatus;
   lines: Array<{ name: string; unitPriceMinor: number; quantity: number }>;
-  serviceFeeMinor: number;
+  /** Taxas pagas pelo comprador, além do preço dos ingressos. */
+  buyerFeesMinor: number;
   paymentMethod: 'card' | 'pix' | 'other' | null;
   refund: {
     state: 'in_progress' | 'done' | 'failed' | 'rejected';
@@ -249,9 +250,8 @@ export interface PartnerEventSales {
     discountMinor: number;
     refundedMinor: number;
     platformFeeMinor: number;
-    feeBaseMinor: number;
     adjustmentsMinor: number;
-    buyerServiceFeeMinor: number;
+    buyerFeesMinor: number;
   };
   /** CNPJ mascarado da conta que recebe; `null` enquanto não há venda. */
   payoutDocument: string | null;
@@ -292,7 +292,7 @@ export interface PartnerPayoutLine {
   serviceStartsAt: string;
   timeZone: string | null;
   grossMinor: number;
-  serviceFeeMinor: number;
+  buyerFeesMinor: number;
   refundedMinor: number;
   platformFeeMinor: number;
   offsetMinor: number;

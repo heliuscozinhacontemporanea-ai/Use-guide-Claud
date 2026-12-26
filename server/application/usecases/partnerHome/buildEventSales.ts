@@ -185,8 +185,6 @@ export interface EventSalesBreakdown {
   /** Valor de ingresso que já voltou ao comprador (sem as taxas dele). */
   refundedMinor: number;
   platformFeeMinor: number;
-  /** Valor sobre o qual a taxa da plataforma incidiu, para mostrar o percentual. */
-  feeBaseMinor: number;
   /** Multas descontadas do repasse e vendas que saíram dele (contestação perdida). */
   adjustmentsMinor: number;
   /** Taxas pagas pelos compradores; não saem do valor do proprietário. */
@@ -230,7 +228,6 @@ export function buildEventSales(input: EventSalesInput) {
       discountMinor,
       refundedMinor: ticketsMinor - discountMinor - soldMinor,
       platformFeeMinor,
-      feeBaseMinor: sum((entry) => entry.grossMinor - entry.buyerFeesMinor - entry.refundedMinor),
       adjustmentsMinor: soldMinor - platformFeeMinor - receiveMinor,
       buyerFeesMinor: sum((entry) => entry.buyerFeesMinor),
     } satisfies EventSalesBreakdown,

@@ -29,7 +29,7 @@ export interface OpenSaleClaimInput {
 
 export interface SaleClaimDecision {
   outcome: SaleClaimOutcome;
-  /** Só no reembolso parcial: sai do valor do proprietário, sem a taxa de serviço. */
+  /** Só no reembolso parcial: sai do valor do proprietário, sem as taxas do comprador. */
   amountMinor?: number;
 }
 
@@ -49,7 +49,7 @@ function refundableMinor(entry: PayoutEntry): number {
   return Math.max(0, entry.grossMinor - refundedTotals(entry).amountMinor);
 }
 
-/** Teto do reembolso parcial: a taxa de serviço só volta no reembolso integral. */
+/** Teto do reembolso parcial: as taxas do comprador só voltam no reembolso integral. */
 function maxPartialRefund(entry: PayoutEntry): number {
   const remainingFees = Math.max(0, entry.buyerFeesMinor - refundedTotals(entry).buyerFeesMinor);
   return Math.max(0, refundableMinor(entry) - remainingFees);
@@ -167,7 +167,7 @@ export class SaleClaimService {
 
   /**
    * Decisão do admin. Liberar devolve a venda à fila do repasse. Reembolso integral devolve tudo o que
-   * resta, inclusive a taxa de serviço; o parcial sai só do valor do proprietário. O repasse fica retido
+   * resta, inclusive as taxas do comprador; o parcial sai só do valor do proprietário. O repasse fica retido
    * até o reembolso concluir, para não transferir o que vai voltar ao comprador.
    */
   async decide(claimId: string, adminUid: string, decision: SaleClaimDecision): Promise<SaleClaim> {

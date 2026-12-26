@@ -14,7 +14,7 @@ export interface AdminSaleClaim extends BuyerSaleClaim, SellerSummary {
   serviceEndsAt?: string;
   grossMinor: number;
   refundableMinor: number;
-  /** Teto do reembolso parcial; a taxa de serviço só volta no integral. */
+  /** Teto do reembolso parcial; as taxas do comprador só voltam no integral. */
   maxPartialRefundMinor: number;
   /** Provas do serviço da venda (D20); quem sabe ler é a composição, não o payment. */
   serviceEvidence?: unknown;

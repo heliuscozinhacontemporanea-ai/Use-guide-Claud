@@ -25,7 +25,7 @@ const sale = (overrides: Partial<PayoutEntryView>): PayoutEntryView => ({
   title: 'Luau na Duna',
   accountKey: 'key-1',
   grossMinor: 15_000,
-  serviceFeeMinor: 600,
+  buyerFeesMinor: 600,
   refundedMinor: 0,
   platformFeeMinor: 1_440,
   partnerAmountMinor: 12_960,

@@ -7,6 +7,7 @@ import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
 import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
+import { CancellationCard } from '../../../../ui/components/purchases/CancellationCard';
 import { PurchasedDetails } from '../../../../ui/components/purchases/PurchasedDetails';
 import { PurchaseReceiptSheet } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import {
@@ -24,6 +25,7 @@ import { isOrderPayable } from '../../utils/ticketPurchaseSection';
 import {
   canRequestRefund,
   canTransferTicket,
+  orderCancellationSteps,
   previewOrderRefund,
 } from '../../utils/ticketWalletRules';
 import { TicketPaymentDialog } from '../checkout/TicketPaymentDialog';
@@ -79,7 +81,7 @@ interface TicketPurchaseDetailsProps {
 
 /**
  * Folha de uma compra de ingressos: recibo, cada ingresso com o número dele e, conforme o momento, pagar,
- * cancelar ou relatar. O valor do reembolso só aparece na confirmação, depois de tocar em cancelar.
+ * cancelar ou relatar. Enquanto dá para cancelar, mostra quanto volta em cada prazo.
  */
 export function TicketPurchaseDetails({
   source,
@@ -164,6 +166,7 @@ export function TicketPurchaseDetails({
       order
     );
 
+    const cancellable = PAID.has(order.status) && upcoming && canRequestRefund(order, tickets, now);
     const policy = order.salesPolicySnapshot?.cancellationPolicy;
     const payable = isOrderPayable(order, now);
     let footer: ReactNode = null;
@@ -171,7 +174,7 @@ export function TicketPurchaseDetails({
     if (order.status === 'chargeback') {
       footer = null;
     } else if (PAID.has(order.status) && upcoming) {
-      footer = canRequestRefund(order, tickets, now) ? (
+      footer = cancellable ? (
         <div className="flex justify-center">
           <TextButton tone="danger" disabled={actions.busy} onClick={() => askCancel(order)}>
             {t('purchases.receipt.cancel')}
@@ -217,8 +220,17 @@ export function TicketPurchaseDetails({
         }
         alert={renderMoneyStatus?.({ referenceType: 'ticket_order', referenceId: order.id })}
         lines={lines}
+        cancellation={
+          cancellable && (
+            <CancellationCard
+              steps={orderCancellationSteps(order, now)}
+              unit="tickets"
+              timeZone={event?.timeZone}
+            />
+          )
+        }
         policy={
-          policy
+          policy && !cancellable
             ? t('purchases.receipt.policy', {
                 title: t(`salesPolicy.policies.event.${policy}.title`),
                 description: t(`salesPolicy.policies.event.${policy}.description`),

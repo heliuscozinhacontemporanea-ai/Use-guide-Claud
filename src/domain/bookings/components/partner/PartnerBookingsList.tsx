@@ -43,7 +43,7 @@ export function PartnerBookingsList({ offerId }: { offerId: string }) {
                 <p className="text-meta text-ink-muted">{booking.code}</p>
                 <p className="text-meta text-ink-muted">
                   {t('bookings.bookingsList.participants', { count: booking.participantsCount })} ·{' '}
-                  {formatMinor(booking.totalMinor, i18n.language)} ·{' '}
+                  {formatMinor(booking.subtotalMinor - booking.discountMinor, i18n.language)} ·{' '}
                   {t(`bookings.bookingStatus.${booking.status}`)}
                 </p>
               </div>

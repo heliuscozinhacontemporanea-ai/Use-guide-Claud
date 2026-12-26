@@ -66,8 +66,8 @@ export const helpPtBR: HelpTranslation = {
     {
       id: 'service-fee',
       topic: 'purchases',
-      q: 'O que é a taxa de serviço?',
-      a: 'Alguns ingressos têm uma taxa de serviço por ingresso. Quando há, ela aparece destacada antes do pagamento, junto do preço total.',
+      q: 'Quais taxas eu pago na compra?',
+      a: 'O preço do anúncio já inclui as taxas. A taxa de serviço remunera o Use Guide, e quem vende pode pagá-la no seu lugar. A taxa de transação cobre o custo do Pix ou do cartão, por isso o total muda com a forma de pagar. As duas aparecem separadas antes do pagamento.',
     },
     {
       id: 'find-tickets',

@@ -39,7 +39,13 @@ describe('PromoCodeField (D56)', () => {
     const state = promo({
       text: 'DUNA10',
       applied: { code: 'DUNA10', percentage: 10 },
-      quote: { subtotalMinor: 16000, discountMinor: 1600, totalMinor: 15000, promo: null },
+      quote: {
+        subtotalMinor: 16000,
+        discountMinor: 1600,
+        serviceFeeMinor: 1440,
+        totalMinor: 15840,
+        promo: null,
+      },
     });
     render(<PromoCodeField promo={state} copy="tickets" />);
     expect(screen.getByText('10% nos ingressos')).toBeTruthy();

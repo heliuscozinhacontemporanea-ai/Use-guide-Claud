@@ -14,7 +14,6 @@ export interface TicketManagerTranslation {
     gross: string;
     discounts: string;
     platformFee: string;
-    paymentFee: string;
     refunds: string;
     net: string;
     issued: string;
@@ -61,8 +60,7 @@ export const ticketManagerPtBR: TicketManagerTranslation = {
     empty: 'Ainda não há vendas nesta data.',
     gross: 'Receita bruta',
     discounts: 'Descontos',
-    platformFee: 'Comissão do Use Guide',
-    paymentFee: 'Tarifas do Stripe',
+    platformFee: 'Taxa de serviço, paga por você',
     refunds: 'Reembolsos',
     net: 'Receita líquida',
     issued: 'Ingressos emitidos',

@@ -5,6 +5,14 @@ interface ResumeTexts {
 }
 
 /** Textos de Perfil › Compras e pagamentos: o histórico de tudo que a pessoa comprou. pt-BR é a fonte. */
+/** O que volta em cada prazo: tudo, só o preço, ou uma parte. */
+interface CancellationTexts {
+  all: string;
+  tickets: string;
+  booking: string;
+  part: string;
+}
+
 export interface PurchasesTranslation {
   /** Linha da lista do Perfil (D37). */
   menuItem: string;
@@ -62,6 +70,8 @@ export interface PurchasesTranslation {
     cancelEndedTickets: string;
     cancelEndedBooking: string;
   };
+  /** "Se você cancelar": `first` é o prazo que vale agora, e `next`, cada um dos seguintes. */
+  cancellation: { title: string; first: CancellationTexts; next: CancellationTexts };
   confirm: {
     title: string;
     refundLabel: string;
@@ -161,6 +171,21 @@ export const purchasesPtBR: PurchasesTranslation = {
       'O prazo para cancelar com reembolso terminou. Seus ingressos continuam valendo.',
     cancelEndedBooking:
       'O prazo para cancelar com reembolso terminou. Sua reserva continua valendo.',
+  },
+  cancellation: {
+    title: 'Se você cancelar',
+    first: {
+      all: 'Até {{time}}, volta tudo: {{amount}}.',
+      tickets: 'Até {{time}}, volta o valor dos ingressos: {{amount}}.',
+      booking: 'Até {{time}}, volta o valor da reserva: {{amount}}.',
+      part: 'Até {{time}}, voltam {{percent}}%: {{amount}}.',
+    },
+    next: {
+      all: 'Depois, e até {{time}}, volta tudo: {{amount}}.',
+      tickets: 'Depois, e até {{time}}, volta o valor dos ingressos: {{amount}}.',
+      booking: 'Depois, e até {{time}}, volta o valor da reserva: {{amount}}.',
+      part: 'Depois, e até {{time}}, voltam {{percent}}%: {{amount}}.',
+    },
   },
   confirm: {
     title: 'Cancelar compra?',

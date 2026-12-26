@@ -5,6 +5,7 @@ import type { BookableItem } from '../ports/bookableItemLookupPort';
 import type { BookableOffer } from '../types/bookingTypes';
 import { BookingService, type CreatePendingBookingInput } from './bookingService';
 import { FleetService } from './fleetService';
+import { TEST_FEES } from '../../../test/fees';
 
 vi.mock('../../promotions', () => ({
   computePromoDiscount: vi.fn(),
@@ -15,12 +16,7 @@ vi.mock('../../promotions', () => ({
 
 const BUYER = { uid: 'buyer-1', admin: false };
 const OWNER = { uid: 'partner-1', admin: false };
-const FEES = {
-  bookingsBps: 1500,
-  ticketsBps: 1000,
-  ticketsAbsorbedBps: 1250,
-  ticketServiceFeeMinor: 300,
-};
+const FEES = TEST_FEES;
 // Fortaleza (UTC−3): 08:00 local = 11:00Z.
 const TZ = 'America/Fortaleza';
 const DAY = '2026-11-21';
@@ -33,6 +29,7 @@ function rentalOffer(overrides: Partial<BookableOffer> = {}): BookableOffer {
     partnerId: 'partner-1',
     kind: 'rental',
     title: { 'pt-BR': 'Quadriciclo' },
+    serviceFeeMode: 'absorb',
     status: 'published',
     vehicle: 'Quadriciclo',
     sellingUnit: 'group',
@@ -65,6 +62,7 @@ function transferOffer(): BookableOffer {
     id: 'offer-t',
     kind: 'transfer',
     title: { 'pt-BR': 'Jeri → Aeroporto' },
+    serviceFeeMode: 'absorb',
     vehicle: undefined,
     requiresDriverLicense: undefined,
     route: { from: 'Jericoacoara', to: 'Aeroporto de Jeri' },

@@ -44,7 +44,7 @@ describe('paridade das políticas de cancelamento frontend × backend', () => {
               startsAt: STARTS,
               now: new Date(new Date(STARTS).getTime() - hours * 3600_000),
               paidMinor: 10001,
-              serviceFeeMinor: 300,
+              feesMinor: 1300,
             };
             expect(frontend.calculateBuyerRefund(params)).toEqual(
               backend.calculateBuyerRefund(params)

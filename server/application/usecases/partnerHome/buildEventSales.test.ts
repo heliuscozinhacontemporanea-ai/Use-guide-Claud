@@ -13,7 +13,8 @@ function order(id: string, overrides: Partial<TicketOrder> = {}): TicketOrder {
     status: 'paid',
     subtotalMinor: 20000,
     discountMinor: 0,
-    serviceFeeMinor: 600,
+    serviceFeeMinor: 400,
+    paymentFeeMinor: 200,
     totalMinor: 20600,
     createdAt: `2026-11-0${id.length}T12:00:00.000Z`,
     buyerSnapshot: { name: 'Nome Completo', email: 'segredo@exemplo.com', document: '123' },
@@ -35,7 +36,7 @@ function refund(orderId: string, overrides: Partial<Refund>): Refund {
     id: `r-${orderId}`,
     orderId,
     amountMinor: 20600,
-    serviceFeeMinor: 600,
+    buyerFeesMinor: 600,
     status: 'requested',
     createdAt: '2026-11-05T12:00:00.000Z',
     ...overrides,
@@ -45,7 +46,7 @@ function refund(orderId: string, overrides: Partial<Refund>): Refund {
 function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
   return {
     grossMinor: 20600,
-    serviceFeeMinor: 600,
+    buyerFeesMinor: 600,
     refundedMinor: 0,
     platformFeeMinor: 2000,
     partnerAmountMinor: 18000,
@@ -64,7 +65,7 @@ function both(input: Parameters<typeof buildEventSales>[0]) {
 }
 
 describe('buildEventSales', () => {
-  it('mostra pagos e reembolsos, sem e-mail nem documento, e soma o vendido sem a taxa', () => {
+  it('mostra pagos e reembolsos, sem e-mail nem documento, e soma o vendido sem as taxas do comprador', () => {
     const result = both({
       orders: [
         order('a'),
@@ -95,7 +96,7 @@ describe('buildEventSales', () => {
       buyerName: null,
       tickets: 2,
       lines: [{ name: 'Pista', unitPriceMinor: 10000, quantity: 2 }],
-      serviceFeeMinor: 600,
+      buyerFeesMinor: 600,
       refund: null,
     });
     expect(result.orders[1]?.refund).toMatchObject({ state: 'in_progress', full: true });
@@ -112,7 +113,7 @@ describe('buildEventSales', () => {
     const result = both({
       orders: [order('a', { status: 'partially_refunded' })],
       tickets: [ticket('a'), ticket('a', 'refunded')],
-      refunds: [refund('a', { status: 'approved', amountMinor: 10000, serviceFeeMinor: 0 })],
+      refunds: [refund('a', { status: 'approved', amountMinor: 10000, buyerFeesMinor: 0 })],
       entries: [],
     });
     expect(result.orders[0]).toMatchObject({
@@ -139,11 +140,11 @@ describe('buildEventSales', () => {
         order('bb', { status: 'partially_refunded' }),
       ],
       tickets: [ticket('a'), ticket('a'), ticket('bb'), ticket('bb', 'refunded')],
-      refunds: [refund('bb', { status: 'approved', amountMinor: 10300, serviceFeeMinor: 300 })],
+      refunds: [refund('bb', { status: 'approved', amountMinor: 10300, buyerFeesMinor: 300 })],
       entries: [
         entry({ grossMinor: 18600, platformFeeMinor: 1800, partnerAmountMinor: 16200 }),
         entry({
-          serviceFeeMinor: 300,
+          buyerFeesMinor: 300,
           refundedMinor: 10300,
           platformFeeMinor: 1000,
           partnerAmountMinor: 9000,
@@ -157,9 +158,8 @@ describe('buildEventSales', () => {
       discountMinor: 2000,
       refundedMinor: 10000,
       platformFeeMinor: 2800,
-      feeBaseMinor: 28000,
       adjustmentsMinor: 500,
-      buyerServiceFeeMinor: 900,
+      buyerFeesMinor: 900,
     });
     expect(breakdown.ticketsMinor - breakdown.discountMinor - breakdown.refundedMinor).toBe(
       result.soldMinor

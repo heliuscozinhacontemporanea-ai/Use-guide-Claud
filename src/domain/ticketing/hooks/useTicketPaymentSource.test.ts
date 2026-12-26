@@ -43,20 +43,17 @@ describe('useTicketPaymentSource', () => {
     const source = sourceOf();
     const checkout = purchaseCheckout();
     port.createOrderPaymentIntent.mockResolvedValueOnce({
-      clientSecret: 'cs_1',
       status: 'requires_payment_method',
       orderStatus: 'payment_failed',
       checkout,
     });
-    await expect(source.resume()).resolves.toEqual({ clientSecret: 'cs_1', checkout });
+    await expect(source.resume()).resolves.toEqual({ checkout });
     port.createOrderPaymentIntent.mockResolvedValueOnce({
-      clientSecret: 'cs_1',
       status: 'processing',
       checkout,
     });
     await expect(source.resume()).resolves.toBeNull();
     port.createOrderPaymentIntent.mockResolvedValueOnce({
-      clientSecret: '',
       status: 'x',
       orderStatus: 'paid',
       checkout: null,

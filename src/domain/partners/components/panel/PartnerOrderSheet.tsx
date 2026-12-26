@@ -73,11 +73,11 @@ export function PartnerOrderSheet({
               </dd>
             </div>
           ))}
-          {order.serviceFeeMinor > 0 && (
+          {order.buyerFeesMinor > 0 && (
             <div className="flex flex-wrap justify-between gap-x-3">
-              <dt className="text-ink-muted">{t('partnerCatalog.order.serviceFee')}</dt>
+              <dt className="text-ink-muted">{t('partnerCatalog.order.buyerFees')}</dt>
               <dd className="min-w-0 grow basis-32 text-right font-semibold text-ink">
-                {money(order.serviceFeeMinor)}
+                {money(order.buyerFeesMinor)}
               </dd>
             </div>
           )}

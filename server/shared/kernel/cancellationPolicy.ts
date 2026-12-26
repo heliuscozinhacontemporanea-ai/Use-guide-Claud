@@ -161,7 +161,8 @@ export interface BuyerRefund {
 
 /**
  * Quanto volta ao comprador que cancela. `paidMinor` é o preço pago; `feesMinor`, as taxas de serviço e de
- * transação, que só voltam no arrependimento e no reagendamento, ou no translado, com a mesma parte do preço. Depois do início (ou no-show) não há reembolso.
+ * transação, que só voltam no arrependimento e no reagendamento, ou no translado, com a mesma parte do
+ * preço. Depois do início (ou no-show) não há reembolso.
  * `rescheduledAt` é o aviso da nova data: até 7 dias depois dele, volta tudo, sem multa ao proprietário.
  */
 export function calculateBuyerRefund(params: {

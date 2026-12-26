@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_FEES } from '../../../test/fees';
 import { InMemoryBookingsAdapter } from '../adapters/inMemoryBookingsAdapter';
 import type { ListingCardSummary } from '../../../shared/kernel/listingCardSummary';
 import type { BookableItem, BookableItemLookupPort } from '../ports/bookableItemLookupPort';
@@ -10,6 +11,7 @@ const OWNER = { uid: 'partner-1', admin: false };
 
 const INPUT: OfferInput = {
   title: { 'pt-BR': 'Passeio Lagoa do Paraíso' },
+  serviceFeeMode: 'absorb',
   pricing: {
     currency: 'BRL',
     priceOptions: [{ id: 'adult', label: { 'pt-BR': 'Adulto' }, unitAmountMinor: 15000 }],
@@ -50,7 +52,8 @@ function setup(item: Partial<BookableItem> | null = {}) {
     () => {
       counter += 1;
       return `id${counter}`;
-    }
+    },
+    () => TEST_FEES
   );
   return { port, service, summaries, slotService: new SlotService(port, () => NOW) };
 }
@@ -61,7 +64,7 @@ describe('OfferService', () => {
     await expect(
       service.createOffer(OWNER, {
         ...INPUT,
-        description: { 'pt-BR': 'Reserve pelo zap (88) 99999-0000' },
+        description: { locale: 'pt-BR', text: 'Reserve pelo zap (88) 99999-0000' },
         guideItemId: 'item-1',
         kind: 'tour',
       })
@@ -232,7 +235,8 @@ describe('OfferService', () => {
     expect(summaries.get('item-1')).toEqual({
       fromPriceMinor: 9000,
       priceUnit: 'person',
-      serviceFeeIncluded: false,
+      feeFamily: 'services',
+      serviceFeeMode: 'absorb',
       durationMinutes: 240,
       freeCancellationHours: 120,
     });

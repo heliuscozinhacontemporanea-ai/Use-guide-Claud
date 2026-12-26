@@ -77,7 +77,7 @@ describe('pedido no histórico de Compras', () => {
     expect(previewOrderRefund(order(), daysBefore(10))).toMatchObject({
       reason: 'policy',
       refundMinor: 10000,
-      serviceFeeRefundMinor: 0,
+      feesRefundMinor: 0,
       until: daysBefore(7).toISOString(),
     });
     expect(previewOrderRefund(order({ status: 'pending_payment' }), daysBefore(10))).toBeNull();

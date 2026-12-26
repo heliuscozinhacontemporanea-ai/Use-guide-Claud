@@ -40,8 +40,8 @@ export const helpFr: HelpTranslation = {
     {
       id: 'service-fee',
       topic: 'purchases',
-      q: 'Qu’est-ce que les frais de service ?',
-      a: 'Certains billets ont des frais de service par billet. Le cas échéant, ils sont indiqués avant le paiement, avec le prix total.',
+      q: 'Quels frais sont ajoutés à un achat ?',
+      a: 'Le prix de l’annonce comprend déjà les frais. Les frais de service rémunèrent Use Guide, et le vendeur peut les payer à votre place. Les frais de transaction couvrent le coût du Pix ou de la carte : le total change donc selon le moyen de paiement. Les deux sont indiqués séparément avant le paiement.',
     },
     {
       id: 'find-tickets',

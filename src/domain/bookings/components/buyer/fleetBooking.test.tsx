@@ -13,6 +13,9 @@ import {
 import { fleetQuote, fleetRequest } from '../../utils/fleetSelection';
 import { BookingOfferPanel } from './BookingOfferPanel';
 
+vi.mock('../../../../shared/hooks/usePlatformFees', async () => ({
+  usePlatformFees: (await import('../../../../test/platformFees')).testPlatformFees,
+}));
 vi.mock('../../application/usecases/getPublicFleetDayUseCase', () => ({
   getPublicFleetDayUseCase: vi.fn(),
 }));
@@ -44,6 +47,7 @@ const rental = {
       { id: 'hourly', label: { 'pt-BR': '1 h' }, unitAmountMinor: 8000 },
     ],
   },
+  serviceFeeMode: 'pass_to_buyer',
   cancellationPolicy: 'flexible',
   maxParticipantsPerBooking: 3,
   requiresParticipantNames: false,
@@ -194,7 +198,6 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
     vi.mocked(createBookingUseCase).mockResolvedValue({
       bookingId: 'b1',
       status: 'pending_payment',
-      clientSecret: 'cs_test',
       totalMinor: 24000,
       expiresAt: null,
       checkout: purchaseCheckout({ unit: 'vehicle', quantity: 1, totalMinor: 24000 }),
@@ -213,15 +216,16 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
         onRequireLogin={vi.fn()}
         onViewMyBookings={vi.fn()}
         onViewPurchases={vi.fn()}
-        renderPayment={() => null}
+        renderPayment={({ checkout }) => <p>pagar {checkout.title}</p>}
       />
     );
   }
 
   it('mostra os preços da oferta e o dia de hoje na hora do lugar', async () => {
     renderPanel();
-    expect(await screen.findByText(/08:00 · 4 h · R\$\s300,00 por veículo/)).toBeTruthy();
-    expect(screen.getByText(/Por hora, mínimo 2 h · R\$\s80,00/)).toBeTruthy();
+    // Cada preço já com as taxas; por hora, o do mínimo de horas.
+    expect(await screen.findByText(/^R\$\s349,16/)).toBeTruthy();
+    expect(screen.getByText(/^R\$\s186,22/)).toBeTruthy();
     expect(screen.getByText('até 2 pessoas · retirada na loja · exige CNH')).toBeTruthy();
     await waitFor(() =>
       expect(getPublicFleetDayUseCase).toHaveBeenCalledWith('quad', '2026-11-21')
@@ -235,12 +239,12 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
     fireEvent.click(await screen.findByRole('button', { name: '08:00' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mais uma hora' }));
     expect(screen.getByText('mínimo 2 h · devolução 11:00')).toBeTruthy();
-    expect(screen.getByText(/R\$\s240,00/)).toBeTruthy();
+    expect(screen.getByText(/^R\$\s279,33/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reservar' }));
 
     expect(screen.getByText('até 2 pessoas cada · 1 livre')).toBeTruthy();
     // Total em duas colunas, como no protótipo (tela 5).
-    expect(screen.getByText('Total').parentElement?.textContent).toMatch(/^Total\s*R\$\s240,00$/);
+    expect(screen.getByText('Total').parentElement?.textContent).toMatch(/^Total\s*R\$\s279,33$/);
     expect(
       (screen.getByRole('button', { name: 'Mais um veículo' }) as HTMLButtonElement).disabled
     ).toBe(true);
@@ -269,7 +273,7 @@ describe('reserva de aluguel por horas (F3b, protótipo tela 5)', () => {
 
     // Voltar do pagamento mantém o que foi preenchido, e seguir de novo reabre a mesma reserva (P19).
     const page = await screen.findByRole('dialog', { name: 'Pagar' });
-    expect(within(page).getByRole('heading', { name: 'Luau na Duna' })).toBeTruthy();
+    expect(within(page).getByText('pagar Luau na Duna')).toBeTruthy();
     fireEvent.click(within(page).getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));

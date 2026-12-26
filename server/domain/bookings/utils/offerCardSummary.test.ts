@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_FEES } from '../../../test/fees';
 import type { BookableOffer } from '../types/bookingTypes';
 import { itemCardSummary, offerCardSummary } from './offerCardSummary';
 
@@ -10,6 +11,7 @@ const offer = (patch: Partial<BookableOffer>): BookableOffer =>
     partnerId: 'p1',
     kind: 'tour',
     title: { 'pt-BR': 'Passeio' },
+    serviceFeeMode: 'pass_to_buyer',
     status: 'published',
     pricing: { currency: 'BRL', priceOptions: [] },
     cancellationPolicy: 'flexible',
@@ -39,7 +41,8 @@ describe('offerCardSummary (D37 item 10)', () => {
     ).toEqual({
       fromPriceMinor: 60000,
       priceUnit: 'group',
-      serviceFeeIncluded: false,
+      feeFamily: 'services',
+      serviceFeeMode: 'pass_to_buyer',
       durationMinutes: 300,
       freeCancellationHours: 24,
     });
@@ -76,7 +79,19 @@ describe('offerCardSummary (D37 item 10)', () => {
       pricing: { currency: 'BRL', priceOptions: [price('a', 5000)] },
     });
     const onSale = offer({ pricing: { currency: 'BRL', priceOptions: [price('a', 12000)] } });
-    expect(itemCardSummary([cheap, onSale])).toMatchObject({ fromPriceMinor: 12000 });
-    expect(itemCardSummary([cheap])).toBeNull();
+    expect(itemCardSummary([cheap, onSale], TEST_FEES)).toMatchObject({ fromPriceMinor: 12000 });
+    expect(itemCardSummary([cheap], TEST_FEES)).toBeNull();
+  });
+
+  it('mais barata para quem compra: a taxa absorvida conta (D57)', () => {
+    const passed = offer({ pricing: { currency: 'BRL', priceOptions: [price('a', 10000)] } });
+    const absorbed = offer({
+      id: 'o2',
+      serviceFeeMode: 'absorb',
+      pricing: { currency: 'BRL', priceOptions: [price('a', 11000)] },
+    });
+    expect(itemCardSummary([passed, absorbed], TEST_FEES)).toMatchObject({ fromPriceMinor: 11000 });
+    // Sem a tabela de taxas, compara só os preços.
+    expect(itemCardSummary([passed, absorbed], null)).toMatchObject({ fromPriceMinor: 10000 });
   });
 });

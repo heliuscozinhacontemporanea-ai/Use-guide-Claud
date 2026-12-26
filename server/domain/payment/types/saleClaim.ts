@@ -32,7 +32,7 @@ export interface SaleClaim {
   decidedBy?: string;
   decidedAt?: string;
   refundAmountMinor?: number;
-  /** Parte do reembolso que é taxa de serviço (só no reembolso integral). */
+  /** Parte do reembolso que são as taxas do comprador (só no reembolso integral). */
   refundBuyerFeesMinor?: number;
   providerRefundId?: string;
   /** Cada decisão de reembolso é uma tentativa: depois de uma recusa, a próxima usa outra chave no Stripe. */
@@ -63,6 +63,6 @@ export interface AdminSaleClaimView extends BuyerSaleClaimView {
   serviceEndsAt?: string;
   grossMinor: number;
   refundableMinor: number;
-  /** Teto do reembolso parcial: o que resta sem a taxa de serviço, que só volta no integral. */
+  /** Teto do reembolso parcial: o que resta sem as taxas do comprador, que só voltam no integral. */
   maxPartialRefundMinor: number;
 }

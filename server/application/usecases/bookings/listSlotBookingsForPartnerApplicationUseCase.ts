@@ -14,9 +14,9 @@ export interface PartnerSlotBookingView {
   checkedInUnits: number;
   /** Hora do primeiro check-in da reserva; `null` enquanto ninguém usou o código. */
   checkedInAt: string | null;
-  /** Situação e valor pago, para a ficha da reserva no painel (print de 2026-11-10). */
+  /** Situação e preço, sem as taxas do comprador, para a ficha da reserva no painel. */
   status: string;
-  totalMinor: number;
+  priceMinor: number;
   sellingUnit: 'person' | 'group';
 }
 
@@ -76,7 +76,7 @@ export async function listSlotBookingsForPartnerApplicationUseCase(
       checkedInUnits: booking.checkIns?.length ?? 0,
       checkedInAt: (booking.checkIns ?? []).map((checkIn) => checkIn.at).sort()[0] ?? null,
       status: booking.status,
-      totalMinor: booking.totalMinor,
+      priceMinor: booking.subtotalMinor - booking.discountMinor,
       sellingUnit: booking.offerSnapshot.sellingUnit === 'group' ? 'group' : 'person',
     })),
   };

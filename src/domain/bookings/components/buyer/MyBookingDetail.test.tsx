@@ -18,6 +18,11 @@ function booking(overrides: Partial<BookingSummary> = {}): BookingSummary {
     status: 'confirmed',
     lines: [{ priceOptionId: 'quad', quantity: 1, unitAmountMinor: 45000 }],
     participantsCount: 1,
+    subtotalMinor: 45000,
+    discountMinor: 0,
+    serviceFeeMinor: 0,
+    paymentFeeMinor: 0,
+    paymentMethod: null,
     totalMinor: 45000,
     expiresAt: null,
     offer: {

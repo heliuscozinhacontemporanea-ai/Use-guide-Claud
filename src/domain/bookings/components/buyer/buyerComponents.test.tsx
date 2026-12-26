@@ -10,6 +10,9 @@ import { BookingOfferPanel } from './BookingOfferPanel';
 import { QuantitySelector } from './QuantitySelector';
 import { SlotPicker } from './SlotPicker';
 
+vi.mock('../../../../shared/hooks/usePlatformFees', async () => ({
+  usePlatformFees: (await import('../../../../test/platformFees')).testPlatformFees,
+}));
 vi.mock('../../application/usecases/listAvailableSlotsUseCase', () => ({
   listAvailableSlotsUseCase: vi.fn(),
 }));
@@ -33,6 +36,8 @@ const OPTIONS = [
   { id: 'adult', label: { 'pt-BR': 'Adulto' }, unitAmountMinor: 10000 },
   { id: 'child', label: { 'pt-BR': 'Criança' }, unitAmountMinor: 5000, maxQuantity: 1 },
 ];
+const SALE = { family: 'services', mode: 'pass_to_buyer' } as const;
+const STARTS_AT = '2026-11-10T11:00:00.000Z';
 
 describe('componentes de compra', () => {
   beforeEach(async () => {
@@ -58,6 +63,8 @@ describe('componentes de compra', () => {
     const { rerender } = render(
       <QuantitySelector
         options={OPTIONS}
+        sale={SALE}
+        startsAt={STARTS_AT}
         maxParticipants={2}
         value={{ adult: 2 }}
         onChange={onChange}
@@ -72,6 +79,8 @@ describe('componentes de compra', () => {
     rerender(
       <QuantitySelector
         options={OPTIONS}
+        sale={SALE}
+        startsAt={STARTS_AT}
         maxParticipants={4}
         value={{ child: 1 }}
         onChange={onChange}
@@ -85,7 +94,13 @@ describe('componentes de compra', () => {
   });
 
   it('QuantitySelector usa o singular quando cabe uma pessoa só', () => {
-    const props = { options: OPTIONS, value: {}, onChange: vi.fn() };
+    const props = {
+      options: OPTIONS,
+      sale: SALE,
+      startsAt: STARTS_AT,
+      value: {},
+      onChange: vi.fn(),
+    };
     const { rerender } = render(<QuantitySelector {...props} maxParticipants={1} />);
     expect(screen.getByText('Máximo de 1 participante por reserva.')).toBeTruthy();
     rerender(<QuantitySelector {...props} maxParticipants={2} />);
@@ -118,6 +133,7 @@ describe('componentes de compra', () => {
       status: 'published',
       title: { 'pt-BR': 'Passeio de buggy', en: 'Buggy tour' },
       pricing: { currency: 'BRL', priceOptions: OPTIONS },
+      serviceFeeMode: 'pass_to_buyer',
       cancellationPolicy: 'moderate',
       maxParticipantsPerBooking: 6,
       requiresParticipantNames: false,
@@ -252,6 +268,8 @@ describe('previewRefund', () => {
   ) => ({
     kind: 'tour' as const,
     totalMinor: 20000,
+    serviceFeeMinor: 0,
+    paymentFeeMinor: 0,
     createdAt,
     rescheduledAt,
     offer: {
@@ -265,19 +283,19 @@ describe('previewRefund', () => {
 
   it('segue a política gravada fora do arrependimento: 100%, 50% e 0%', () => {
     expect(previewRefund(booking('moderate'), new Date('2026-11-04T11:00:00.000Z'))).toMatchObject({
-      refundPercent: 100,
-      refundAmountMinor: 20000,
+      percent: 100,
+      refundMinor: 20000,
     });
     // 50% vale até 24 h antes do início.
     expect(previewRefund(booking('moderate'), new Date('2026-11-08T11:00:00.000Z'))).toMatchObject({
-      refundPercent: 50,
-      refundAmountMinor: 10000,
+      percent: 50,
+      refundMinor: 10000,
       reason: 'policy',
       until: '2026-11-09T11:00:00.000Z',
     });
     expect(previewRefund(booking('moderate'), new Date('2026-11-10T00:00:00.000Z'))).toMatchObject({
-      refundPercent: 0,
-      refundAmountMinor: 0,
+      percent: 0,
+      refundMinor: 0,
       reason: 'none',
       until: null,
     });
@@ -289,7 +307,7 @@ describe('previewRefund', () => {
         booking('none', '2026-10-01T12:00:00.000Z', '2026-11-08T00:00:00.000Z'),
         new Date('2026-11-09T00:00:00.000Z')
       )
-    ).toMatchObject({ refundPercent: 100, refundAmountMinor: 20000 });
+    ).toMatchObject({ percent: 100, refundMinor: 20000 });
   });
 
   it('arrependimento devolve tudo mesmo sem reembolso na política', () => {
@@ -298,6 +316,6 @@ describe('previewRefund', () => {
         booking('none', '2026-11-05T11:00:00.000Z'),
         new Date('2026-11-06T11:00:00.000Z')
       )
-    ).toMatchObject({ refundPercent: 100, refundAmountMinor: 20000 });
+    ).toMatchObject({ percent: 100, refundMinor: 20000 });
   });
 });

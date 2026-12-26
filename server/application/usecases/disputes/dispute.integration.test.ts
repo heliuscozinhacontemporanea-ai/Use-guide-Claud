@@ -237,7 +237,7 @@ beforeEach(async () => {
     paymentIntentId: 'pi_1',
     chargeId: 'ch_1',
     grossMinor: 12_000,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: 0,
     platformFeeMinor: 1_200,
     serviceStartsAt: '2026-12-20T23:00:00.000Z',
     timeZone: 'America/Fortaleza',

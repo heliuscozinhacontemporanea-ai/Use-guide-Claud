@@ -14,7 +14,7 @@ function entry(overrides: Partial<PayoutEntryView>): PayoutEntryView {
     title: 'Passeio de buggy',
     accountKey: 'acc1',
     grossMinor: 36000,
-    serviceFeeMinor: 0,
+    buyerFeesMinor: 0,
     refundedMinor: 0,
     platformFeeMinor: 5400,
     partnerAmountMinor: 30600,

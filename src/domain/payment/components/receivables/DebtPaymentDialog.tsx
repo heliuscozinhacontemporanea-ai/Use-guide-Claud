@@ -52,7 +52,6 @@ export function DebtPaymentDialog({
       ) : debt && clientSecret ? (
         <StripePaymentElement
           clientSecret={clientSecret}
-          orderId={debt.id}
           returnKind="debt"
           submitLabel={t('receivables.payDialog.submit', {
             amount: formatMoneyMinor(debt.remainingMinor, i18n.language),

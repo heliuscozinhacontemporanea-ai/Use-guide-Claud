@@ -55,7 +55,7 @@ export const partnerEarningsEn: PartnerEarningsTranslation = {
     accountTo: 'Goes to {{name}} · {{document}}',
     accountPaid: 'Paid to {{name}} · {{document}}',
     sold: 'Sold',
-    fee: 'Use Guide fee ({{percent}})',
+    fee: 'Service fee, paid by you',
     offset: 'Debt deduction',
     receive: 'You receive',
     noteScheduled:

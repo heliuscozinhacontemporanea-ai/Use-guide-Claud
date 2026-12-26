@@ -17,7 +17,7 @@ const line = (id: string, serviceStartsAt: string, netMinor: number): PartnerPay
   serviceStartsAt,
   timeZone: 'America/Fortaleza',
   grossMinor: Math.round(netMinor / 0.85),
-  serviceFeeMinor: 0,
+  buyerFeesMinor: 0,
   refundedMinor: 0,
   platformFeeMinor: Math.round(netMinor / 0.85) - netMinor,
   offsetMinor: 0,
@@ -77,7 +77,7 @@ describe('Ganhos (p20, p21)', () => {
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText('Repasse de 6 de nov.')).toBeTruthy();
     expect(within(sheet).getByText(/Cai na conta de Buggy do Preá · CNPJ/)).toBeTruthy();
-    expect(within(sheet).getByText(/Taxa do Use Guide \(15\s?%\)/)).toBeTruthy();
+    expect(within(sheet).getByText('Taxa de serviço, paga por você')).toBeTruthy();
     expect(within(sheet).getAllByText(/Passeio de buggy · /)).toHaveLength(2);
   });
 

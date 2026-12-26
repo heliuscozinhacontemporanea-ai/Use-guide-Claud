@@ -31,6 +31,7 @@ describe('BookingPaymentOutcome (D52)', () => {
     source.value = {
       load: async () => status,
       resume: async () => null,
+      pay: vi.fn(),
       expire: async () => undefined,
     };
     render(

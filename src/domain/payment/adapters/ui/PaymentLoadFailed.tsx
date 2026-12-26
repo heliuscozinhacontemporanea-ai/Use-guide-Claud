@@ -5,10 +5,11 @@ import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
 
 /** Aviso do print d21: o Stripe.js não carregou; nada foi cobrado e a pessoa pode tentar de novo. */
 export function PaymentLoadFailed({
-  holdKept,
+  holdKept = false,
   onRetry,
 }: {
-  holdKept: boolean;
+  /** Compra com vaga guardada enquanto o tempo corre: o aviso lembra disso. */
+  holdKept?: boolean;
   onRetry: () => void;
 }) {
   const { t } = useTranslation();

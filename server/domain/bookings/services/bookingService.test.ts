@@ -23,14 +23,10 @@ import {
   releasePromoUseUseCase,
   reservePromoUseUseCase,
 } from '../../promotions';
+import { TEST_FEES } from '../../../test/fees';
 
 const BUYER = { uid: 'buyer-1', admin: false };
-const FEES = {
-  bookingsBps: 1000,
-  ticketsBps: 1000,
-  ticketsAbsorbedBps: 1250,
-  ticketServiceFeeMinor: 300,
-};
+const FEES = TEST_FEES;
 
 const STARTS_AT = '2026-11-10T11:00:00.000Z';
 
@@ -42,6 +38,7 @@ function buildOffer(overrides: Partial<BookableOffer> = {}): BookableOffer {
     partnerId: 'partner-1',
     kind: 'tour',
     title: { 'pt-BR': 'Passeio' },
+    serviceFeeMode: 'absorb',
     status: 'published',
     pricing: {
       currency: 'BRL',
@@ -203,7 +200,8 @@ describe('BookingService', () => {
       subtotalMinor: 20000,
       discountMinor: 2000,
       totalMinor: 18000,
-      platformFeeMinor: 1800,
+      // 15% de cada passeio, pelo preço com desconto; quem absorve é o parceiro (D57).
+      platformFeeMinor: 2700,
       promoCodeId: 'pc1',
       promoRedemptionId: 'red_1',
     });
@@ -237,6 +235,7 @@ describe('BookingService', () => {
     ).resolves.toEqual({
       subtotalMinor: 20000,
       discountMinor: 2000,
+      serviceFeeMinor: 0,
       totalMinor: 18000,
       promo: { code: 'VERAO10', percentage: 10 },
     });
@@ -283,7 +282,7 @@ describe('BookingService', () => {
     expect(booking).toMatchObject({
       status: 'pending_payment',
       totalMinor: 20000,
-      platformFeeMinor: 2000,
+      platformFeeMinor: 3000,
       sellerPartnerId: 'partner-1',
       expiresAt: '2026-11-01T12:15:00.000Z',
     });

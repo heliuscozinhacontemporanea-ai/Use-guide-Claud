@@ -11,7 +11,7 @@ type SlotBooking = PartnerSlotDetail['bookings'][number];
 
 /**
  * Ficha da reserva no painel (print aprovado em 2026-11-10): quem, quantas pessoas, número, situação,
- * valor pago e o WhatsApp do cliente com mensagem pronta (C2/B37), sem o número na tela.
+ * preço e o WhatsApp do cliente com mensagem pronta (C2/B37), sem o número na tela.
  */
 export function PartnerBookingSheet({
   booking,
@@ -39,7 +39,7 @@ export function PartnerBookingSheet({
   const code = booking.code;
   const rows: Array<[string, string]> = [
     [t('bookings.contact.situation'), t(`bookings.bookingStatus.${booking.status}`)],
-    [t('bookings.contact.paid'), formatMinor(booking.totalMinor, i18n.language)],
+    [t('bookings.contact.price'), formatMinor(booking.priceMinor, i18n.language)],
   ];
 
   return (

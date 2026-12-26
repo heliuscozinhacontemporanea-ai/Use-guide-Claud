@@ -22,7 +22,6 @@ const ANALYTICS: EventSalesAnalytics = {
   grossSalesMinor: 123456,
   discountsMinor: 0,
   platformFeesMinor: 0,
-  paymentFeesMinor: 0,
   refundsMinor: 0,
   netSalesMinor: 110000,
   ticketsIssued: 1200,

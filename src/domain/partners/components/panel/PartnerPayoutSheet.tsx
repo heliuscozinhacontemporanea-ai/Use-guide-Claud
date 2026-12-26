@@ -29,12 +29,6 @@ export function PartnerPayoutSheet({
   const locale = i18n.language;
   const money = (minor: number) => formatMoneyMinor(minor, locale);
   const totals = payoutTotals(group);
-  const percent =
-    totals.soldMinor > 0
-      ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(
-          totals.feeMinor / totals.soldMinor
-        )
-      : '';
   const account = {
     name: group.account.name ?? '',
     document: group.account.maskedDocument,
@@ -60,10 +54,12 @@ export function PartnerPayoutSheet({
       <div className="space-y-4">
         <dl className={`${BLOCK} px-4 py-3 space-y-2 text-body`}>
           <Row label={t('partnerEarnings.sheet.sold')} value={money(totals.soldMinor)} />
-          <Row
-            label={t('partnerEarnings.sheet.fee', { percent })}
-            value={formatMoneyDeduction(totals.feeMinor, locale)}
-          />
+          {totals.feeMinor > 0 && (
+            <Row
+              label={t('partnerEarnings.sheet.fee')}
+              value={formatMoneyDeduction(totals.feeMinor, locale)}
+            />
+          )}
           {totals.offsetMinor > 0 && (
             <Row
               label={t('partnerEarnings.sheet.offset')}

@@ -25,7 +25,10 @@ vi.mock('../../../domain/ticketing', () => ({
   listOrderRefundsUseCase: m.refunds,
 }));
 vi.mock('../../../domain/bookings', () => ({ getBookingUseCase: m.booking }));
-vi.mock('../../../domain/payment', () => ({
+vi.mock('../../../domain/payment', async () => ({
+  PaymentDomainError: (await import('../../../domain/payment/errors/paymentDomainError'))
+    .PaymentDomainError,
+  paymentMethodsForService: () => ['pix', 'card'],
   getPayoutEntryForReferenceUseCase: m.payout,
   retrievePaymentIntentUseCase: m.intent,
   getRefundRecoveryUseCase: m.recovery,
@@ -45,9 +48,11 @@ const ORDER = {
   locale: 'fr',
   subtotalMinor: 16000,
   discountMinor: 1600,
-  serviceFeeMinor: 600,
-  totalMinor: 15000,
+  serviceFeeMinor: 1440,
+  paymentFeeMinor: 191,
+  totalMinor: 16031,
   paymentMethod: 'pix',
+  paidAt: '2026-12-20T12:03:00.000Z',
   promoCodeId: 'pc1',
   createdAt: '2026-12-20T12:00:00.000Z',
   salesPolicySnapshot: { cancellationPolicy: 'moderate' },
@@ -70,7 +75,10 @@ const BOOKING = {
   paymentIntentId: 'pi_1',
   participantsCount: 2,
   subtotalMinor: 24000,
-  totalMinor: 24000,
+  discountMinor: 0,
+  serviceFeeMinor: 3600,
+  paymentFeeMinor: 333,
+  totalMinor: 27933,
   createdAt: '2026-12-20T12:00:00.000Z',
   lines: [
     {

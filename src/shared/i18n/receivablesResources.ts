@@ -29,7 +29,7 @@ export interface ReceivablesTranslation {
     when: string;
     situation: string;
     gross: string;
-    serviceFee: string;
+    buyerFees: string;
     refunded: string;
     platformFee: string;
     offset: string;
@@ -161,9 +161,9 @@ export const receivablesPtBR: ReceivablesTranslation = {
     when: 'Quando cai',
     situation: 'Situação',
     gross: 'Venda',
-    serviceFee: 'Taxas (pagas pelo comprador)',
+    buyerFees: 'Taxas (pagas pelo comprador)',
     refunded: 'Reembolsado',
-    platformFee: 'Taxa da plataforma',
+    platformFee: 'Taxa de serviço, paga por você',
     offset: 'Descontado de dívidas',
     toReceive: 'A receber',
     received: 'Repassado',

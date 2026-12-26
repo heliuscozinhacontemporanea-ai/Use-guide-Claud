@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../shared/i18n';
 
@@ -10,8 +10,14 @@ vi.mock('../../domain/payment', () => ({
   PaymentAccountNotice: ({ message }: { message: string }) => <p>{message}</p>,
 }));
 vi.mock('../../domain/ticketing', () => ({
-  PartnerEventTicketingManager: ({ accountNotice }: { accountNotice?: React.ReactNode }) => (
-    <div>{accountNotice}</div>
+  PartnerEventTicketingManager: (props: {
+    accountNotice?: React.ReactNode;
+    serviceFeeMode?: string;
+  }) => (
+    <div>
+      {props.accountNotice}
+      <p>taxa: {props.serviceFeeMode}</p>
+    </div>
   ),
 }));
 
@@ -21,7 +27,11 @@ describe('PartnerEventTicketingComposition (B26: conta do estabelecimento do eve
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('pt-BR');
-    m.listing.mockResolvedValue({ id: 'ev-1', establishmentId: 'bar-1' });
+    m.listing.mockResolvedValue({
+      id: 'ev-1',
+      establishmentId: 'bar-1',
+      salesPolicy: { serviceFeeMode: 'absorb' },
+    });
   });
 
   it('outro CNPJ pronto não libera o evento', async () => {
@@ -38,7 +48,7 @@ describe('PartnerEventTicketingComposition (B26: conta do estabelecimento do eve
       { accountKey: 'k2', itemIds: ['bar-1'], account: { readyForSales: true } },
     ]);
     render(<PartnerEventTicketingComposition eventListingId="ev-1" />);
-    await waitFor(() => expect(m.accounts).toHaveBeenCalled());
+    expect(await screen.findByText('taxa: absorb')).toBeTruthy();
     expect(screen.queryByText(/Venda de ingressos pagos indisponível/)).toBeNull();
   });
 });

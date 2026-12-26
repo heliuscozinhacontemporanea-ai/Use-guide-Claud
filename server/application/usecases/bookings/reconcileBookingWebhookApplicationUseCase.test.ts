@@ -38,6 +38,7 @@ vi.mock('../../../domain/payment', async () => ({
   applyPayoutRefundUseCase: vi.fn().mockResolvedValue(null),
   recordSalePayoutUseCase: vi.fn().mockResolvedValue({}),
   getPaymentReferenceUseCase: vi.fn(),
+  retrievePaymentIntentUseCase: vi.fn().mockResolvedValue({ paymentMethodType: 'pix' }),
   processProviderRefundUseCase: vi.fn().mockResolvedValue({}),
   updatePaymentTransactionStatusUseCase: vi.fn().mockResolvedValue(undefined),
 }));
@@ -84,7 +85,9 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       kind: 'tour',
       participantsCount: 2,
       totalMinor: 30000,
-      platformFeeMinor: 4500,
+      serviceFeeMinor: 3800,
+      paymentFeeMinor: 357,
+      platformFeeMinor: 0,
       offerSnapshot: {
         title: 'Passeio',
         startsAt: '2026-11-10T12:00:00.000Z',
@@ -95,6 +98,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     expect(confirmBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', {
       paymentIntentId: 'pi_1',
       amountMinor: 30000,
+      paymentMethod: 'pix',
     });
     expect(recordPurchaseStepUseCase).toHaveBeenCalledWith({
       itemId: 'item-1',
@@ -109,8 +113,8 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       paymentIntentId: 'pi_1',
       chargeId: 'ch_1',
       grossMinor: 30000,
-      serviceFeeMinor: 0,
-      platformFeeMinor: 4500,
+      buyerFeesMinor: 4157,
+      platformFeeMinor: 0,
       serviceStartsAt: expect.any(String),
       timeZone: null,
       units: 2,
@@ -195,7 +199,10 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       status: 'succeeded',
       metadata: { referenceType: 'booking_refund', bookingId: 'bk_1' },
     });
-    vi.mocked(getBookingUseCase).mockResolvedValueOnce({ status: 'canceled' } as never);
+    vi.mocked(getBookingUseCase).mockResolvedValue({
+      status: 'canceled',
+      cancellation: { refundFeesMinor: 2000 },
+    } as never);
     await reconcileBookingWebhookApplicationUseCase(succeeded);
     expect(markBookingRefundedUseCase).toHaveBeenCalledWith('bk_1');
     expect(applyPayoutRefundUseCase).toHaveBeenCalledWith({
@@ -203,9 +210,10 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       referenceId: 'bk_1',
       refundKey: 'booking_bk_1',
       amountMinor: 15000,
-      serviceFeeMinor: 0,
+      // As taxas que voltam saem da plataforma, não do parceiro (D57).
+      buyerFeesMinor: 2000,
     });
-    vi.mocked(getBookingUseCase).mockResolvedValueOnce({ status: 'expired' } as never);
+    vi.mocked(getBookingUseCase).mockResolvedValue({ status: 'expired' } as never);
     await reconcileBookingWebhookApplicationUseCase(succeeded);
     expect(markBookingRefundedUseCase).toHaveBeenCalledTimes(1);
   });

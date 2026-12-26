@@ -71,12 +71,10 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
     tickets: 'Billets',
     discounts: 'Codes de réduction',
     refunds: 'Remboursements',
-    fee: 'Commission Use Guide ({{percent}})',
-    feeNoPercent: 'Commission Use Guide',
+    fee: 'Frais de service, payés par vous',
     adjustments: 'Pénalités et ajustements',
-    noteServiceFee:
+    noteBuyerFees:
       'Frais payés par les acheteurs : {{amount}}. Ils ne sont pas déduits de votre montant.',
-    noteProcessing: 'Frais de carte et de Pix : à la charge de Use Guide.',
     notePayout: 'Chaque date est versée 2 jours après sa fin.',
     notePayoutTo:
       'Chaque date est versée 2 jours après sa fin, sur le compte du CNPJ {{document}}.',
@@ -169,7 +167,7 @@ export const partnerCatalogFr: PartnerCatalogTranslation = {
   order: {
     bought: 'Acheté le {{date}}',
     ticket: 'Billet',
-    serviceFee: 'Frais de service',
+    buyerFees: 'Frais payés par l’acheteur',
     paidWith: 'Payé par',
     method: { card: 'Carte', pix: 'Pix', other: 'Autre moyen' },
     session: 'Date',

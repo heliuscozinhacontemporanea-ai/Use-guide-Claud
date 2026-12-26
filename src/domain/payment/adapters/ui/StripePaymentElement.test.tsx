@@ -22,14 +22,12 @@ vi.mock('@stripe/react-stripe-js', () => ({
     seen.options = options;
     return <div data-testid="payment-element" />;
   },
-  ExpressCheckoutElement: () => null,
   useStripe: () => stripe,
   useElements: () => ({}),
 }));
 
-function renderPayment(holdKept = false) {
-  return render(<StripePaymentElement clientSecret="pi_secret" orderId="o1" holdKept={holdKept} />);
-}
+const renderPayment = () =>
+  render(<StripePaymentElement clientSecret="pi_secret" returnKind="plan" />);
 
 describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => {
   beforeEach(async () => {
@@ -46,16 +44,15 @@ describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => 
     expect(screen.queryByTestId('stripe-elements')).toBeNull();
   });
 
-  it('falhou: aviso, vaga guardada e relato; "Tentar de novo" baixa de novo e abre o formulário', async () => {
+  it('falhou: aviso e relato; "Tentar de novo" baixa de novo e abre o formulário', async () => {
     loader.getStripe
       .mockRejectedValueOnce(new Error('Failed to load Stripe.js'))
       .mockResolvedValueOnce({});
-    renderPayment(true);
+    renderPayment();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar o pagamento'
     );
-    expect(screen.getByText('A sua vaga continua guardada até o tempo acabar.')).toBeTruthy();
     expect(reportHandledError).toHaveBeenCalledTimes(1);
     expect(reportHandledError.mock.calls[0]?.[0]).toMatchObject({
       name: 'StripeLoadError',
@@ -70,7 +67,7 @@ describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => 
 
   it('plano e dívida não têm vaga guardada: o aviso sai sem essa linha', async () => {
     loader.getStripe.mockRejectedValue(new Error('Failed to load Stripe.js'));
-    renderPayment(false);
+    renderPayment();
     await screen.findByRole('alert');
     expect(screen.queryByText('A sua vaga continua guardada até o tempo acabar.')).toBeNull();
   });
@@ -85,7 +82,7 @@ describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => 
   it('em francês, os textos do aviso também mudam', async () => {
     await i18n.changeLanguage('fr');
     loader.getStripe.mockRejectedValue(new Error('Failed to load Stripe.js'));
-    renderPayment(true);
+    renderPayment();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Le paiement n’a pas pu être chargé'
     );
@@ -93,38 +90,20 @@ describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => 
   });
 });
 
-describe('StripePaymentElement: compra de ingresso ou reserva (D56)', () => {
+describe('StripePaymentElement: formas de pagar', () => {
   beforeEach(() => {
     loader.isStripeConfigured = true;
     loader.getStripe.mockReset().mockResolvedValue({});
   });
 
-  async function renderPurchase() {
-    const { unmount } = render(
-      <StripePaymentElement
-        clientSecret="pi_secret"
-        orderId="o1"
-        payNote={<p>Ingressos guardados</p>}
-        payerEmail="compradora@exemplo.com"
-      />
-    );
+  it.each([
+    ['pt-BR', ['pix', 'card']],
+    ['fr', ['card', 'pix']],
+  ])('em %s, a ordem é %j', async (language, paymentMethodOrder) => {
+    await i18n.changeLanguage(language);
+    renderPayment();
     await screen.findByTestId('payment-element');
-    unmount();
-    return seen.options;
-  }
-
-  it('em português o Pix vem primeiro, com o e-mail da conta, e as carteiras ficam só em cima', async () => {
-    await i18n.changeLanguage('pt-BR');
-    expect(await renderPurchase()).toMatchObject({
-      paymentMethodOrder: ['pix', 'card'],
-      defaultValues: { billingDetails: { email: 'compradora@exemplo.com' } },
-      wallets: { applePay: 'never', googlePay: 'never' },
-    });
-  });
-
-  it('em francês o cartão vem primeiro', async () => {
-    await i18n.changeLanguage('fr');
-    expect(await renderPurchase()).toMatchObject({ paymentMethodOrder: ['card', 'pix'] });
+    expect(seen.options).toMatchObject({ paymentMethodOrder });
   });
 });
 
@@ -143,8 +122,7 @@ describe('StripePaymentElement: envio do pagamento (D52)', () => {
     render(
       <StripePaymentElement
         clientSecret="pi_secret"
-        orderId="o1"
-        holdKept
+        returnKind="debt"
         submitLabel="Pagar"
         onSuccess={onSuccess}
         onError={onError}
@@ -166,6 +144,11 @@ describe('StripePaymentElement: envio do pagamento (D52)', () => {
   it('pagamento aprovado ou em análise avisa a tela', async () => {
     const paid = await pay({ paymentIntent: { id: 'pi_1', status: 'processing' } });
     expect(paid.onSuccess).toHaveBeenCalledWith('pi_1');
+    expect(stripe.confirmPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        confirmParams: { return_url: `${window.location.origin}/checkout/result?kind=debt` },
+      })
+    );
   });
 
   it('recusa mostra o motivo do banco', async () => {

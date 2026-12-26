@@ -48,7 +48,7 @@ function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
   const refundedMinor = refunds.reduce((sum, refund) => sum + refund.amountMinor, 0);
   const refundedFees = refunds.reduce((sum, refund) => sum + refund.buyerFeesMinor, 0);
   const buyerFeesMinor = Math.max(0, entry.buyerFeesMinor - refundedFees);
-  // O que sobra depois da taxa de serviço, dos reembolsos e da parte do proprietário é a taxa da plataforma.
+  // O que sobra depois das taxas do comprador, dos reembolsos e da parte do proprietário é a taxa que ele assumiu.
   const platformFeeMinor = Math.max(
     0,
     entry.grossMinor - buyerFeesMinor - refundedMinor - entry.partnerAmountMinor

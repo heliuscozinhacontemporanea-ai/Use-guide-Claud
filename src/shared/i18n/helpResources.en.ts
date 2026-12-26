@@ -40,8 +40,8 @@ export const helpEn: HelpTranslation = {
     {
       id: 'service-fee',
       topic: 'purchases',
-      q: 'What is the service fee?',
-      a: 'Some tickets have a service fee per ticket. When there is one, it is shown before payment, together with the total price.',
+      q: 'Which fees do I pay on a purchase?',
+      a: 'The listing price already includes the fees. The service fee pays Use Guide, and the seller can cover it for you. The transaction fee covers the cost of Pix or card, so the total changes with the way you pay. Both are shown separately before you pay.',
     },
     {
       id: 'find-tickets',

@@ -3,15 +3,13 @@ import { canTransitionBooking } from '../types/bookingTypes';
 import { priceBookingLines } from './bookingPricing';
 import { buildBookingId, buildSlotId } from './buildBookingId';
 import { expandSlotRecurrence, placeLocalToUtcIso } from './slotRecurrence';
+import { TEST_FEES } from '../../../test/fees';
 
-const FEES = {
-  bookingsBps: 1000,
-  ticketsBps: 1000,
-  ticketsAbsorbedBps: 1250,
-  ticketServiceFeeMinor: 300,
-};
+const FEES = TEST_FEES;
 
 const OFFER = {
+  kind: 'tour' as const,
+  serviceFeeMode: 'pass_to_buyer' as const,
   maxParticipantsPerBooking: 6,
   pricing: {
     currency: 'BRL' as const,
@@ -23,7 +21,7 @@ const OFFER = {
 };
 
 describe('priceBookingLines', () => {
-  it('soma em centavos e calcula a taxa pela configuração', () => {
+  it('soma em centavos e cobra a taxa de cada pessoa, por cima do preço (D57)', () => {
     const priced = priceBookingLines(
       OFFER,
       [
@@ -33,10 +31,44 @@ describe('priceBookingLines', () => {
       FEES
     );
     expect(priced.subtotalMinor).toBe(37725);
-    expect(priced.totalMinor).toBe(37725);
-    // Arredonda a favor do proprietário (D14).
-    expect(priced.platformFeeMinor).toBe(3772);
+    // 15% de cada uma: 2 × 22,63 + 11,31, arredondada para baixo em cada unidade.
+    expect(priced.serviceFeeMinor).toBe(5657);
+    expect(priced.platformFeeMinor).toBe(0);
+    expect(priced.totalMinor).toBe(43382);
     expect(priced.participantsCount).toBe(3);
+  });
+
+  it('parceiro que absorve: o comprador paga só o preço, e a taxa sai do parceiro', () => {
+    const absorbed = priceBookingLines(
+      { ...OFFER, serviceFeeMode: 'absorb' },
+      [{ priceOptionId: 'adult', quantity: 1 }],
+      FEES
+    );
+    expect(absorbed).toMatchObject({
+      serviceFeeMinor: 0,
+      platformFeeMinor: 2263,
+      totalMinor: 15090,
+    });
+  });
+
+  it('entrada de atração usa a tabela dos ingressos, e abaixo de R$ 50 a taxa é fixa', () => {
+    const entry = (unitAmountMinor: number) =>
+      priceBookingLines(
+        {
+          ...OFFER,
+          kind: 'private_entry',
+          pricing: {
+            currency: 'BRL',
+            priceOptions: [{ id: 'inteira', label: { 'pt-BR': 'Inteira' }, unitAmountMinor }],
+          },
+        },
+        [{ priceOptionId: 'inteira', quantity: 2 }],
+        FEES
+      );
+    expect(entry(10_000).serviceFeeMinor).toBe(2_000);
+    expect(entry(5_000).serviceFeeMinor).toBe(1_000);
+    expect(entry(4_999).serviceFeeMinor).toBe(1_000);
+    expect(entry(3_000).serviceFeeMinor).toBe(1_000);
   });
 
   it('recusa opção inexistente, repetida, quantidade fora do limite e excesso de participantes', () => {

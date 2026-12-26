@@ -4,6 +4,10 @@ import { i18n } from '../../../shared/i18n';
 import type { GuideItem } from '../types/guide';
 import { ShowcaseCard } from './ShowcaseCard';
 
+vi.mock('../../../shared/hooks/usePlatformFees', async () => ({
+  usePlatformFees: (await import('../../../test/platformFees')).testPlatformFees,
+}));
+
 const TOUR = {
   id: 'lagoa',
   name: 'Lagoa do Paraíso de buggy',
@@ -16,7 +20,8 @@ const TOUR = {
   cardSummary: {
     fromPriceMinor: 18000,
     priceUnit: 'person',
-    serviceFeeIncluded: false,
+    feeFamily: 'services',
+    serviceFeeMode: 'absorb',
     durationMinutes: 300,
     freeCancellationHours: 48,
   },
@@ -27,18 +32,18 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
     await i18n.changeLanguage('pt-BR');
   });
 
-  it('mostra nota, tipo, duração, "a partir de" com a unidade e o cancelamento grátis', () => {
+  it('mostra nota, tipo, duração, o "a partir de" com todas as taxas e o cancelamento grátis', () => {
     const onClick = vi.fn();
     render(<ShowcaseCard item={TOUR} onClick={onClick} />);
     const card = screen.getByRole('button', { name: /Lagoa do Paraíso/ });
     expect(card.textContent).toContain('(212) · Passeio · Jericoacoara · 5 h');
-    expect(card.textContent).toMatch(/a partir de R\$\s180 por pessoa/);
+    expect(card.textContent).toMatch(/a partir de R\$\s182,17 por pessoa no Pix, com as taxas/);
     expect(card.textContent).toContain('Cancelamento grátis até 48 h antes');
     fireEvent.click(card);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('ingresso com taxa: o valor com a taxa e a linha "taxa de serviço inclusa"', () => {
+  it('ingresso com a taxa de serviço por conta do comprador: ela também entra no valor', () => {
     render(
       <ShowcaseCard
         item={{
@@ -46,13 +51,18 @@ describe('ShowcaseCard (DESIGN.md §8, D37)', () => {
           category: 'event',
           rating: undefined,
           reviewCount: undefined,
-          cardSummary: { fromPriceMinor: 4300, priceUnit: 'ticket', serviceFeeIncluded: true },
+          cardSummary: {
+            fromPriceMinor: 4300,
+            priceUnit: 'ticket',
+            feeFamily: 'tickets',
+            serviceFeeMode: 'pass_to_buyer',
+          },
         }}
         onClick={vi.fn()}
       />
     );
     const card = screen.getByRole('button', { name: /Lagoa/ });
-    expect(card.textContent).toMatch(/a partir de R\$\s43 · taxa de serviço inclusa/);
+    expect(card.textContent).toMatch(/a partir de R\$\s48,58 no Pix, com as taxas/);
     expect(card.textContent).not.toContain('Novo no Use Guide');
   });
 

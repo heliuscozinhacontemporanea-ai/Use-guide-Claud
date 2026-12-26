@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
 import { useUIStore } from '../../../shared/stores/useUIStore';
@@ -7,6 +6,7 @@ import { keepChoice } from '../../../shared/utils/keptChoice';
 import { i18n } from '../../../shared/i18n';
 import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResponse';
 import { purchaseCheckout } from '../../../test/purchaseCheckout';
+import type { RenderPurchasePayment } from '../../../ui/components/purchases/PurchaseOutcomeView';
 import type { PublicTicketTypeProjection } from '../types/ticketing';
 import { EventTicketingPurchasePanel } from './EventTicketingPurchasePanel';
 
@@ -27,23 +27,8 @@ vi.mock('../../auth', () => ({
   useAuthContext: () => ({ user: mocks.user.value }),
   openEmailVerificationPromptUseCase: mocks.verifyEmail,
 }));
-vi.mock('../../payment', () => ({
-  StripePaymentElement: ({
-    submitLabel,
-    payNote,
-    onSuccess,
-  }: {
-    submitLabel: string;
-    payNote: ReactNode;
-    onSuccess: (id: string) => void;
-  }) => (
-    <div>
-      {payNote}
-      <button type="button" onClick={() => onSuccess('pi_1')}>
-        {submitLabel}
-      </button>
-    </div>
-  ),
+vi.mock('../../../shared/hooks/usePlatformFees', async () => ({
+  usePlatformFees: (await import('../../../test/platformFees')).testPlatformFees,
 }));
 vi.mock('../hooks/useTicketTypes', () => ({
   usePublicTicketTypes: () => ({
@@ -78,6 +63,16 @@ vi.mock('../application/usecases/confirmTicketOrderPaymentReturnUseCase', () => 
   confirmTicketOrderPaymentReturnUseCase: vi.fn(async () => undefined),
 }));
 
+/** No lugar da tela do domínio de pagamento, que a página do anúncio entrega ao painel. */
+const renderPayment: RenderPurchasePayment = ({ checkout, payNote, onSucceeded }) => (
+  <div>
+    {payNote}
+    <button type="button" onClick={() => onSucceeded('pi_1')}>
+      Pagar {checkout.quotes?.pix?.totalMinor}
+    </button>
+  </div>
+);
+
 const lot = (over: Partial<PublicTicketTypeProjection> = {}) =>
   ({
     id: 'tt1',
@@ -86,7 +81,7 @@ const lot = (over: Partial<PublicTicketTypeProjection> = {}) =>
     name: 'Pista',
     kind: 'paid',
     priceMinor: 8000,
-    serviceFeeMinor: 300,
+    serviceFeeMode: 'pass_to_buyer',
     currency: 'BRL',
     availableQuantity: 88,
     minPerOrder: 1,
@@ -115,6 +110,7 @@ function setup() {
       eventId="ev1"
       eventTitle="Luau na Duna"
       occurrenceId="oc1"
+      renderPayment={renderPayment}
       {...props}
     />
   );
@@ -155,28 +151,25 @@ describe('compra de ingressos (D56)', () => {
       issuedTickets: [],
     });
     mocks.intent.mockResolvedValue({
-      clientSecret: 'cs_1',
-      status: 'requires_payment_method',
-      orderStatus: 'pending_payment',
       checkout: purchaseCheckout(),
     });
     mocks.status.mockResolvedValue(status('confirming'));
   });
 
-  it('o preço já vem com a taxa de serviço, desde a lista', async () => {
+  it('o preço já vem com todas as taxas, desde a lista', async () => {
     mocks.ticketTypes = [
       lot(),
       lot({ id: 'tt2', name: 'Meia', priceMinor: 4000, status: 'sold_out', availableQuantity: 0 }),
     ];
     const { text } = setup();
-    expect(text()).toContain('R$ 83,00');
-    expect(text()).toContain('inclui R$ 3,00 de taxa de serviço');
-    expect(text()).toContain('R$ 43,00');
+    expect(text()).toContain('R$ 89,06 no Pix');
+    expect(text()).toContain('inclui R$ 9,06 de taxas');
+    expect(text()).toContain('R$ 45,55 no Pix');
     expect(screen.getByText('Esgotado')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
     await press('Aumentar quantidade de Pista');
     await press('Aumentar quantidade de Pista');
-    expect(text()).toContain('2 ingressosR$ 166,00');
+    expect(text()).toContain('2 ingressos no PixR$ 178,12');
   });
 
   it('dos nomes ao pagamento: reserva com o nome de cada ingresso e cobra o total do servidor', async () => {
@@ -193,7 +186,7 @@ describe('compra de ingressos (D56)', () => {
         { ticketTypeId: 'tt1', quantity: 2, holders: [{ name: 'Ana Souza' }, { name: 'Bia' }] },
       ],
     });
-    const pay = await screen.findByRole('button', { name: /^Pagar R\$\s150,00$/ });
+    const pay = await screen.findByRole('button', { name: 'Pagar 16031' });
     mocks.status.mockResolvedValue(status('confirmed'));
     await act(async () => void fireEvent.click(pay));
     fireEvent.click(await screen.findByRole('button', { name: 'Ver ingressos' }));
@@ -207,11 +200,11 @@ describe('compra de ingressos (D56)', () => {
   it('voltar de "Pagar" e mudar a escolha solta os ingressos do pedido anterior', async () => {
     setup();
     await next(await fillDetails());
-    await screen.findByRole('button', { name: /^Pagar R\$/ });
+    await screen.findByRole('button', { name: /^Pagar \d/ });
     await press('Voltar');
     await next(await details());
     expect(mocks.expire).not.toHaveBeenCalled();
-    await screen.findByRole('button', { name: /^Pagar R\$/ });
+    await screen.findByRole('button', { name: /^Pagar \d/ });
     await press('Voltar');
     fireEvent.change(screen.getByLabelText('Nome no ingresso 2'), { target: { value: 'Caio' } });
     await next(await details());
@@ -241,8 +234,8 @@ describe('compra de ingressos (D56)', () => {
     mocks.quote.mockResolvedValue({
       subtotalMinor: 16000,
       discountMinor: 1600,
-      serviceFeeMinor: 600,
-      totalMinor: 15000,
+      serviceFeeMinor: 1440,
+      totalMinor: 15840,
       promo: { code: 'DUNA10', percentage: 10 },
     });
     const { text } = setup();
@@ -251,7 +244,7 @@ describe('compra de ingressos (D56)', () => {
     fireEvent.change(within(sheet).getByLabelText('Cupom'), { target: { value: 'DUNA10' } });
     await press('Aplicar');
     expect(text()).toContain('Cupom DUNA10− R$ 16,00');
-    expect(text()).toContain('TotalR$ 150,00');
+    expect(text()).toContain('TotalR$ 160,31');
     await next(sheet);
     expect(mocks.createOrder.mock.calls[0]?.[0]).toMatchObject({ promoCode: 'DUNA10' });
   });
@@ -298,7 +291,7 @@ describe('compra de ingressos (D56)', () => {
   it('compra retomada ou app recarregado: a escolha volta e segue direto para os dados', async () => {
     keepChoice('ticket-ev1', { occurrenceId: 'oc1', quantities: { tt1: 2 } });
     const { text } = setup();
-    expect(text()).toContain('2 ingressosR$ 166,00');
+    expect(text()).toContain('2 ingressos no PixR$ 178,12');
     expect(within(await details()).getByLabelText('Nome no ingresso 2')).toBeTruthy();
   });
 
@@ -333,7 +326,7 @@ describe('compra de ingressos (D56)', () => {
   });
 
   it('inscrição gratuita: sem conta nem cupom, e os ingressos aparecem na página do evento', async () => {
-    mocks.ticketTypes = [lot({ kind: 'free', priceMinor: 0, serviceFeeMinor: 0 })];
+    mocks.ticketTypes = [lot({ kind: 'free', priceMinor: 0 })];
     mocks.createOrder.mockResolvedValue({
       order: { id: 'ord-1', status: 'paid', totalMinor: 0, code: 'UG-7K4M-9XWR' },
       issuedTickets: [],

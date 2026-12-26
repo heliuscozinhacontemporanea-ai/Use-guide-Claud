@@ -39,7 +39,8 @@ describe('linhas do cartão de vitrine', () => {
           cardSummary: {
             fromPriceMinor: 1,
             priceUnit: 'person',
-            serviceFeeIncluded: false,
+            feeFamily: 'services',
+            serviceFeeMode: 'pass_to_buyer',
             freeCancellationHours: 24,
           },
         }),

@@ -132,7 +132,6 @@ describe('BookingsController', () => {
     vi.mocked(createBookingApplicationUseCase).mockResolvedValue({
       bookingId: 'bk_1',
       status: 'pending_payment',
-      clientSecret: 's',
       totalMinor: 20000,
       expiresAt: null,
       checkout: {} as never,
@@ -163,7 +162,13 @@ describe('BookingsController', () => {
     await BookingsController.quote(request({ body: { ...body, totalMinor: 1 } }), tampered.res);
     expect(tampered.status).toHaveBeenCalledWith(400);
     expect(quoteBookingApplicationUseCase).not.toHaveBeenCalled();
-    const quote = { subtotalMinor: 20000, discountMinor: 2000, totalMinor: 18000, promo: null };
+    const quote = {
+      subtotalMinor: 20000,
+      discountMinor: 2000,
+      serviceFeeMinor: 0,
+      totalMinor: 18000,
+      promo: null,
+    };
     vi.mocked(quoteBookingApplicationUseCase).mockResolvedValue(quote);
     const ok = response();
     await BookingsController.quote(request({ body }), ok.res);

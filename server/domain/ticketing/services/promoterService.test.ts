@@ -78,8 +78,8 @@ function setup() {
       { orderId: 'o4', status: 'issued' },
     ]),
     listRefundsByEventListingId: vi.fn(async () => [
-      { orderId: 'o2', status: 'approved', amountMinor: 9300, serviceFeeMinor: 300 },
-      { orderId: 'o1', status: 'pending_provider', amountMinor: 10300, serviceFeeMinor: 300 },
+      { orderId: 'o2', status: 'approved', amountMinor: 9300, buyerFeesMinor: 300 },
+      { orderId: 'o1', status: 'pending_provider', amountMinor: 10300, buyerFeesMinor: 300 },
     ]),
   } as unknown as TicketingPort;
   return { service: new PromoterService(store, port, () => NOW), promoters };

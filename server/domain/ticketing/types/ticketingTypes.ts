@@ -371,8 +371,8 @@ export interface OfflineCheckInSyncResultItem {
 export interface EventSalesAnalytics {
   grossSalesMinor: MoneyMinor;
   discountsMinor: MoneyMinor;
+  /** Taxa de serviço que saiu do valor do parceiro; 0 quando é o comprador quem paga (D57). */
   platformFeesMinor: MoneyMinor;
-  paymentFeesMinor: MoneyMinor;
   refundsMinor: MoneyMinor;
   netSalesMinor: MoneyMinor;
   ticketsIssued: number;

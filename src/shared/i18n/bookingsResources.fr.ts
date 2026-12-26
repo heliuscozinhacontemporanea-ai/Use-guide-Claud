@@ -8,7 +8,7 @@ export const bookingsFr: BookingsTranslation = {
     buyerHint:
       'Message prêt avec le numéro d’achat, pour prévenir d’un changement de lieu, d’un retard ou de la météo. C’est enregistré et disparaît après la prestation.',
     situation: 'Statut',
-    paid: 'Payé',
+    price: 'Prix, hors frais',
     buyerButton: 'WhatsApp du client',
     noPhone: 'Aucun téléphone pour cette réservation.',
     toBuyer:

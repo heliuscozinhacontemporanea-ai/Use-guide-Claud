@@ -84,6 +84,21 @@ export const purchasesFr: PurchasesTranslation = {
     cancelEndedBooking:
       'Le délai d’annulation avec remboursement est terminé. Votre réservation reste valable.',
   },
+  cancellation: {
+    title: 'Si vous annulez',
+    first: {
+      all: 'Jusqu’au {{time}}, tout est remboursé : {{amount}}.',
+      tickets: 'Jusqu’au {{time}}, le prix des billets est remboursé : {{amount}}.',
+      booking: 'Jusqu’au {{time}}, le prix de la réservation est remboursé : {{amount}}.',
+      part: 'Jusqu’au {{time}}, {{percent}} % sont remboursés : {{amount}}.',
+    },
+    next: {
+      all: 'Ensuite, jusqu’au {{time}}, tout est remboursé : {{amount}}.',
+      tickets: 'Ensuite, jusqu’au {{time}}, le prix des billets est remboursé : {{amount}}.',
+      booking: 'Ensuite, jusqu’au {{time}}, le prix de la réservation est remboursé : {{amount}}.',
+      part: 'Ensuite, jusqu’au {{time}}, {{percent}} % sont remboursés : {{amount}}.',
+    },
+  },
   confirm: {
     title: 'Annuler l’achat ?',
     refundLabel: 'Remboursement',

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../shared/i18n';
+import { TEST_FEES } from '../../test/platformFees';
 import { TermsAcceptanceField } from './TermsAcceptanceField';
 
 describe('TermsAcceptanceField (D15)', () => {
@@ -29,17 +30,15 @@ describe('TermsAcceptanceField (D15)', () => {
         audience="partner"
         checked={false}
         onChange={() => {}}
-        fees={{
-          bookingsBps: 1500,
-          ticketsBps: 1000,
-          ticketsAbsorbedBps: 1250,
-          ticketServiceFeeMinor: 300,
-        }}
+        fees={TEST_FEES}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'termos do parceiro' }));
-    expect(screen.getByText(/15% nas reservas/)).toBeTruthy();
-    expect(screen.getByText(/R\$\s3,00 por ingresso pago/)).toBeTruthy();
+    expect(screen.getByText(/R\$\s5,00 para preços até R\$\s49,99/)).toBeTruthy();
+    expect(
+      screen.getByText(/de R\$\s50,00 em diante, 10% em ingressos e entradas e 15% em passeios/)
+    ).toBeTruthy();
+    expect(screen.getByText(/A taxa de transação é sempre do comprador/)).toBeTruthy();
     expect(screen.getByText(/multa de 20%/)).toBeTruthy();
   });
 });

@@ -12,6 +12,7 @@ const OFFER = {
   guideItemId: 'item-1',
   kind: 'tour',
   title: { 'pt-BR': 'Passeio' },
+  serviceFeeMode: 'pass_to_buyer',
   pricing: {
     currency: 'BRL',
     priceOptions: [{ id: 'adult', label: { 'pt-BR': 'Adulto' }, unitAmountMinor: 15090 }],

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUYER_TERMS_VERSION } from '../../../shared/kernel/legalTerms';
+import { FEE_ENV } from '../../../test/fees';
 import type { TicketingPort } from '../ports/ticketingPort';
-import type { TicketOrder, TicketType } from '../types/ticketingTypes';
+import type { Refund, TicketOrder, TicketType } from '../types/ticketingTypes';
 import { CheckInService } from './checkInService';
 import { TicketHolderService } from './ticketHolderService';
 import { TicketingReportService } from './ticketingReportService';
@@ -88,10 +89,7 @@ describe('serviços de ticketing', () => {
     // O evento do teste é em 20/12/2026: sem relógio fixo, os testes passam a falhar nessa data.
     vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00.000Z'), toFake: ['Date'] });
     vi.stubEnv('TICKET_QR_SECRET', 'test-ticket-qr-secret-with-32-chars!');
-    vi.stubEnv('TICKETS_PLATFORM_FEE_BPS', '1000');
-    vi.stubEnv('TICKETS_ABSORBED_FEE_BPS', '1250');
-    vi.stubEnv('BOOKINGS_PLATFORM_FEE_BPS', '1500');
-    vi.stubEnv('TICKET_SERVICE_FEE_MINOR', '300');
+    for (const [name, value] of Object.entries(FEE_ENV)) vi.stubEnv(name, value);
     vi.clearAllMocks();
 
     vi.mocked(getEventOccurrenceByIdUseCase).mockResolvedValue({
@@ -156,7 +154,7 @@ describe('serviços de ticketing', () => {
           subtotalMinor: input.subtotalMinor,
           discountMinor: input.discountMinor,
           platformFeeMinor: input.platformFeeMinor,
-          paymentFeeMinor: input.paymentFeeMinor,
+          paymentFeeMinor: 0,
           serviceFeeMinor: input.serviceFeeMinor,
           totalMinor: input.totalMinor,
           code: 'UG-7K4M-9XWR',
@@ -218,6 +216,8 @@ describe('serviços de ticketing', () => {
       cancelTransferLinksForTicket: vi.fn(),
       countCheckInCodeFailures: vi.fn().mockResolvedValue(0),
       addCheckInCodeFailure: vi.fn().mockResolvedValue(undefined),
+      listTicketTypesToTranslate: vi.fn().mockResolvedValue([]),
+      settleTicketTypeTranslation: vi.fn(),
     };
 
     const mockQrTokenPort = {
@@ -301,7 +301,7 @@ describe('serviços de ticketing', () => {
     ).rejects.toThrow(/Aceite os termos/);
   });
 
-  it('creates an order with minor units and calculates platform fee without floating point errors', async () => {
+  it('soma a taxa de serviço de cada ingresso, em centavos; o parceiro recebe o preço cheio (D57)', async () => {
     const res = await services.orders.createTicketOrder(
       { uid: 'buyer_1' },
       {
@@ -315,12 +315,14 @@ describe('serviços de ticketing', () => {
     );
 
     expect(res.order.subtotalMinor).toBe(10000);
-    expect(res.order.platformFeeMinor).toBe(1000);
-    expect(res.order.serviceFeeMinor).toBe(600);
+    expect(res.order.platformFeeMinor).toBe(0);
+    expect(res.order.serviceFeeMinor).toBe(1000);
+    // A taxa de transação só existe depois de escolher como pagar.
+    expect(res.order.paymentFeeMinor).toBe(0);
     expect(
       vi.mocked(mockPort.reserveInventoryAndCreateOrderAtomic).mock.calls[0]?.[0].termsAcceptance
     ).toMatchObject({ version: BUYER_TERMS_VERSION });
-    expect(res.order.totalMinor).toBe(10600);
+    expect(res.order.totalMinor).toBe(11000);
     expect(res.order.status).toBe('pending_payment');
   });
 
@@ -330,7 +332,7 @@ describe('serviços de ticketing', () => {
       promo: promo as never,
       optionIds: null,
     });
-    vi.mocked(computePromoDiscount).mockReturnValue([2000]);
+    vi.mocked(computePromoDiscount).mockReturnValue([[1000, 1000]]);
     vi.mocked(reservePromoUseUseCase).mockResolvedValue('red_1');
     const input = {
       occurrenceId: 'occ_1',
@@ -349,8 +351,8 @@ describe('serviços de ticketing', () => {
       buyerUid: 'buyer_1',
     });
     expect(res.order.discountMinor).toBe(2000);
-    // Taxa da plataforma sobre o valor com desconto (10% de R$ 80,00).
-    expect(res.order.platformFeeMinor).toBe(800);
+    // Com o desconto, cada ingresso sai por R$ 40,00: taxa fixa de R$ 5,00.
+    expect(res.order.serviceFeeMinor).toBe(1000);
     expect(reservePromoUseUseCase).toHaveBeenCalledWith('pc1', 'buyer_1');
     expect(
       vi.mocked(mockPort.reserveInventoryAndCreateOrderAtomic).mock.calls[0]?.[0]
@@ -373,7 +375,7 @@ describe('serviços de ticketing', () => {
       promo: { id: 'pc1', code: 'VERAO10', type: 'percentage', percentage: 10 } as never,
       optionIds: null,
     });
-    vi.mocked(computePromoDiscount).mockReturnValue([1000]);
+    vi.mocked(computePromoDiscount).mockReturnValue([[500, 500]]);
     vi.mocked(reservePromoUseUseCase).mockClear();
     const input = { occurrenceId: 'occ_1', items: [{ ticketTypeId: 'tt_1', quantity: 2 }] };
 
@@ -382,12 +384,12 @@ describe('serviços de ticketing', () => {
     ).resolves.toEqual({
       subtotalMinor: 10000,
       discountMinor: 1000,
-      serviceFeeMinor: 600,
-      totalMinor: 9600,
+      serviceFeeMinor: 1000,
+      totalMinor: 10000,
       promo: { code: 'VERAO10', percentage: 10 },
     });
     // Cupom que vale para o evento, mas não para os lotes escolhidos.
-    vi.mocked(computePromoDiscount).mockReturnValue([0]);
+    vi.mocked(computePromoDiscount).mockReturnValue([[0, 0]]);
     await expect(
       services.orders.quoteTicketOrder({ uid: 'buyer_1' }, { ...input, promoCode: 'verao10' })
     ).resolves.toMatchObject({ discountMinor: 0, promo: null });
@@ -395,13 +397,13 @@ describe('serviços de ticketing', () => {
     expect(mockPort.reserveInventoryAndCreateOrderAtomic).not.toHaveBeenCalled();
   });
 
-  it('a lista pública traz a taxa de serviço por ingresso, só nos pagos (D56)', async () => {
+  it('a lista pública diz quem paga a taxa de serviço, para o app somar (D57)', async () => {
     vi.mocked(mockPort.listTicketTypesByOccurrenceId).mockResolvedValue([
       createMockTicketType(),
       createMockTicketType({ id: 'tt_free', kind: 'free', priceMinor: 0 }),
     ]);
     const types = await services.types.listPublicTicketTypesByOccurrence('occ_1');
-    expect(types.map((type) => type.serviceFeeMinor)).toEqual([300, 0]);
+    expect(types.map((type) => type.serviceFeeMode)).toEqual(['pass_to_buyer', 'pass_to_buyer']);
   });
 
   it('repetir a mesma tentativa devolve o pedido já criado, mesmo com o lote esgotado', async () => {
@@ -437,7 +439,7 @@ describe('serviços de ticketing', () => {
       promo: { id: 'pc1', type: 'fixed', valueMinor: 2000 } as never,
       optionIds: null,
     });
-    vi.mocked(computePromoDiscount).mockReturnValueOnce([2000]);
+    vi.mocked(computePromoDiscount).mockReturnValueOnce([[1000, 1000]]);
     vi.mocked(reservePromoUseUseCase).mockResolvedValueOnce('red_segundo');
     vi.mocked(releasePromoUseUseCase).mockClear();
     await services.orders.createTicketOrder(
@@ -682,6 +684,43 @@ describe('serviços de ticketing', () => {
       'evt_1'
     );
     expect(analytics.grossSalesMinor).toBe(0);
+  });
+
+  it('valor líquido do parceiro não conta as taxas do comprador, nem na venda nem no reembolso (D57)', async () => {
+    const paid = {
+      id: 'ord_paid',
+      status: 'paid',
+      subtotalMinor: 20_000,
+      discountMinor: 2_000,
+      platformFeeMinor: 0,
+      serviceFeeMinor: 1_800,
+      paymentFeeMinor: 239,
+      totalMinor: 20_039,
+    } as TicketOrder;
+    vi.mocked(mockPort.listOrdersByEventListingId).mockResolvedValueOnce([
+      paid,
+      { ...paid, id: 'ord_refunded', status: 'refunded' },
+    ]);
+    vi.mocked(mockPort.listRefundsByEventListingId).mockResolvedValueOnce([
+      {
+        id: 'ref_1',
+        orderId: 'ord_refunded',
+        status: 'approved',
+        amountMinor: 20_039,
+        buyerFeesMinor: 2_039,
+      } as Refund,
+    ]);
+    const analytics = await services.reports.getEventSalesAnalytics(
+      { uid: 'admin_1', admin: true },
+      'evt_1'
+    );
+    expect(analytics).toMatchObject({
+      grossSalesMinor: 40_000,
+      discountsMinor: 4_000,
+      platformFeesMinor: 0,
+      refundsMinor: 18_000,
+      netSalesMinor: 18_000,
+    });
   });
 
   it('transfers ticket atomically and invalidates previous holder ticket', async () => {

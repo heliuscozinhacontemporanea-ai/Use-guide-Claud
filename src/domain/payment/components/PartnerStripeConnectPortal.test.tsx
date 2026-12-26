@@ -177,7 +177,7 @@ describe('PartnerStripeConnectPortal (D14)', () => {
           title: 'Festival de Verão',
           accountKey: 'key-1',
           grossMinor: 10600,
-          serviceFeeMinor: 600,
+          buyerFeesMinor: 600,
           refundedMinor: 0,
           platformFeeMinor: 1000,
           partnerAmountMinor: 9000,
@@ -207,7 +207,7 @@ describe('PartnerStripeConnectPortal (D14)', () => {
     expect(row.textContent).toContain('90,00');
     fireEvent.click(row);
     expect(screen.getByText('Retido: reclamação em análise')).toBeTruthy();
-    expect(screen.getByText('Taxa da plataforma')).toBeTruthy();
+    expect(screen.getByText('Taxa de serviço, paga por você')).toBeTruthy();
     expect(screen.getByText(/10,00/)).toBeTruthy();
   });
 });

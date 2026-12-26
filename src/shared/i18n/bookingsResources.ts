@@ -5,7 +5,7 @@ export interface BookingsTranslation {
     partnerHint: string;
     buyerHint: string;
     situation: string;
-    paid: string;
+    price: string;
     buyerButton: string;
     noPhone: string;
     toBuyer: string;
@@ -280,7 +280,7 @@ export const bookingsPtBR: BookingsTranslation = {
     buyerHint:
       'Mensagem pronta com o número da compra, para avisar mudança de ponto, atraso ou clima. Fica registrado; some depois do serviço.',
     situation: 'Situação',
-    paid: 'Pago',
+    price: 'Preço, sem as taxas',
     buyerButton: 'WhatsApp do cliente',
     noPhone: 'Não há telefone para esta reserva.',
     toBuyer:

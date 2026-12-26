@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoneyDeduction } from '../../../../shared/utils/money';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
+import { CancellationCard } from '../../../../ui/components/purchases/CancellationCard';
 import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import type { RenderPurchasePayment } from '../../../../ui/components/purchases/PurchaseOutcomeView';
 import { PurchasedDetails } from '../../../../ui/components/purchases/PurchasedDetails';
@@ -18,7 +19,11 @@ import { getBookingErrorMessage } from '../../utils/bookingErrorMessage';
 import { placeTimeSuffix } from '../../../../shared/utils/placeTime';
 import { formatSlotDateTime } from '../../utils/dates';
 import { formatMinor } from '../../utils/money';
-import { bookingFeesMinor, previewRefund } from '../../utils/refundPreview';
+import {
+  bookingCancellationSteps,
+  bookingFeesMinor,
+  previewRefund,
+} from '../../utils/refundPreview';
 import { isBookingAwaitingPayment } from '../../utils/bookingPurchaseSection';
 import { BookingPaymentOutcome } from './BookingPaymentOutcome';
 import { BookingServiceActions, hasServiceActions } from './BookingServiceActions';
@@ -78,7 +83,7 @@ interface BookingPurchaseDetailsProps {
 
 /**
  * Folha de uma reserva em Compras: recibo, Ver reserva e, conforme o momento, cancelar ou relatar.
- * O valor do reembolso só aparece na confirmação, depois de tocar em cancelar.
+ * Enquanto dá para cancelar, mostra quanto volta em cada prazo.
  */
 export function BookingPurchaseDetails({
   source,
@@ -161,20 +166,21 @@ export function BookingPurchaseDetails({
       );
     }
     const policyKey = `salesPolicy.policies.${family(booking.kind)}.${booking.offer.cancellationPolicy}`;
+    const cancellable =
+      booking.status === 'confirmed' && upcoming && previewRefund(booking, now).refundMinor > 0;
     let footer: ReactNode = null;
     if (booking.status === 'confirmed' && upcoming) {
-      footer =
-        previewRefund(booking, now).refundMinor > 0 ? (
-          <div className="flex justify-center">
-            <TextButton tone="danger" onClick={() => askCancel(booking)}>
-              {t('purchases.receipt.cancel')}
-            </TextButton>
-          </div>
-        ) : (
-          <p className="text-meta text-ink-muted text-center">
-            {t('purchases.receipt.cancelEndedBooking')}
-          </p>
-        );
+      footer = cancellable ? (
+        <div className="flex justify-center">
+          <TextButton tone="danger" onClick={() => askCancel(booking)}>
+            {t('purchases.receipt.cancel')}
+          </TextButton>
+        </div>
+      ) : (
+        <p className="text-meta text-ink-muted text-center">
+          {t('purchases.receipt.cancelEndedBooking')}
+        </p>
+      );
     } else if (!upcoming && hasServiceActions(booking, now)) {
       // O relato de ausência e a pergunta já abrem a reclamação: não oferecer as duas coisas (D20).
       footer = (
@@ -208,10 +214,23 @@ export function BookingPurchaseDetails({
             />
           )
         }
-        policy={t('purchases.receipt.policy', {
-          title: t(`${policyKey}.title`),
-          description: t(`${policyKey}.description`),
-        })}
+        cancellation={
+          cancellable && (
+            <CancellationCard
+              steps={bookingCancellationSteps(booking, now)}
+              unit="booking"
+              timeZone={booking.offer.timeZone ?? undefined}
+            />
+          )
+        }
+        policy={
+          cancellable
+            ? undefined
+            : t('purchases.receipt.policy', {
+                title: t(`${policyKey}.title`),
+                description: t(`${policyKey}.description`),
+              })
+        }
         primaryAction={
           PAID.has(booking.status)
             ? { label: t('purchases.receipt.viewBooking'), onClick: onViewBooking }

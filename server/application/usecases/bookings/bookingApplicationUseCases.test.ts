@@ -33,7 +33,10 @@ vi.mock('../../../domain/notifications', () => ({
   enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
   purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
 }));
-vi.mock('../../../domain/payment', () => ({
+vi.mock('../../../domain/payment', async () => ({
+  PaymentDomainError: (await import('../../../domain/payment/errors/paymentDomainError'))
+    .PaymentDomainError,
+  paymentMethodsForService: () => ['pix', 'card'],
   createMarketplacePaymentIntentUseCase: vi.fn(),
   getSellerIdentityUseCase: vi.fn().mockResolvedValue({ ownerUid: 'p1', legalName: null }),
   processProviderRefundUseCase: vi.fn().mockResolvedValue({}),
@@ -71,6 +74,7 @@ import {
   processProviderRefundUseCase,
   reschedulePayoutUseCase,
 } from '../../../domain/payment';
+import { FEE_ENV } from '../../../test/fees';
 import { isPartnerSuspended } from '../isPartnerSuspended';
 import { chargeCancellationPenaltyApplicationUseCase } from '../payouts/chargeCancellationPenaltyApplicationUseCase';
 import { recoverBookingRefundApplicationUseCase } from '../refunds/recoverBookingRefundApplicationUseCase';
@@ -85,8 +89,11 @@ const BOOKING = {
   id: 'bk_1',
   status: 'pending_payment',
   sellerPartnerId: 'p1',
-  totalMinor: 20000,
-  platformFeeMinor: 2000,
+  totalMinor: 23000,
+  platformFeeMinor: 0,
+  serviceFeeMinor: 3000,
+  paymentFeeMinor: 0,
+  discountMinor: 0,
   expiresAt: '2099-11-01T12:15:00.000Z',
   paymentIntentId: 'pi_1',
   kind: 'tour',
@@ -122,10 +129,7 @@ const INPUT = {
 const BUYER = { uid: 'buyer-1', admin: false, emailVerified: true };
 
 beforeEach(() => {
-  vi.stubEnv('BOOKINGS_PLATFORM_FEE_BPS', '1500');
-  vi.stubEnv('TICKETS_PLATFORM_FEE_BPS', '1000');
-  vi.stubEnv('TICKETS_ABSORBED_FEE_BPS', '1250');
-  vi.stubEnv('TICKET_SERVICE_FEE_MINOR', '300');
+  for (const [name, value] of Object.entries(FEE_ENV)) vi.stubEnv(name, value);
 });
 
 describe('createBookingApplicationUseCase', () => {
@@ -153,16 +157,15 @@ describe('createBookingApplicationUseCase', () => {
         referenceId: 'bk_1',
         sellerPartnerId: 'p1',
         sellerAccountKey: 'key-cnpj-1',
-        totalMinor: 20000,
-        platformFeeMinor: 2000,
+        totalMinor: 23000,
+        platformFeeMinor: 3000,
         idempotencyKey: 'pi_booking_bk_1',
       })
     );
     expect(result).toEqual({
       bookingId: 'bk_1',
       status: 'pending_payment',
-      clientSecret: 'secret',
-      totalMinor: 20000,
+      totalMinor: 23000,
       expiresAt: '2099-11-01T12:15:00.000Z',
       // Resumo da tela de pagar (D56); sem razão social no Stripe, aparece o nome do estabelecimento.
       checkout: expect.objectContaining({
@@ -172,7 +175,12 @@ describe('createBookingApplicationUseCase', () => {
         unit: 'person',
         quantity: 2,
         lines: [{ label: { 'pt-BR': 'Adulto' }, quantity: 2, unitAmountMinor: 10000 }],
-        totalMinor: 20000,
+        serviceFeeMinor: 3000,
+        totalMinor: 23000,
+        quotes: {
+          pix: { transactionFeeMinor: 277, totalMinor: 23277 },
+          card: { transactionFeeMinor: 997, totalMinor: 23997 },
+        },
         seller: { name: 'Jeri Tur', cnpj: '12345678000190' },
       }),
     });
@@ -222,7 +230,7 @@ describe('createBookingApplicationUseCase', () => {
     } as never);
     await expect(resumeBookingPaymentApplicationUseCase(BUYER, 'bk_1')).resolves.toMatchObject({
       bookingId: 'bk_1',
-      clientSecret: 'secret',
+      totalMinor: 23000,
     });
     expect(createMarketplacePaymentIntentUseCase).toHaveBeenCalledWith(
       expect.objectContaining({ idempotencyKey: 'pi_booking_bk_1' })

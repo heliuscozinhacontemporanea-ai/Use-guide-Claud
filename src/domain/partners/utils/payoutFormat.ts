@@ -40,10 +40,10 @@ export function payoutRow(group: PartnerPayoutGroup, t: TFunction, locale: strin
   };
 }
 
-/** Totais da folha (p21): vendido sem a taxa de serviço e o que já voltou ao comprador. */
+/** Totais da folha (p21): vendido sem as taxas do comprador e o que já voltou ao comprador. */
 export function payoutTotals(group: PartnerPayoutGroup) {
   const soldMinor = group.lines.reduce(
-    (sum, line) => sum + line.grossMinor - line.serviceFeeMinor - line.refundedMinor,
+    (sum, line) => sum + line.grossMinor - line.buyerFeesMinor - line.refundedMinor,
     0
   );
   const feeMinor = group.lines.reduce((sum, line) => sum + line.platformFeeMinor, 0);

@@ -80,7 +80,6 @@ export function SubscriptionPlanCheckout({
           <StripePaymentElement
             returnKind="plan"
             clientSecret={checkout.clientSecret}
-            orderId={checkout.subscriptionId}
             intentType={checkout.intentType === 'setup' ? 'setup' : 'payment'}
             submitLabel={t('payment.checkout.subscribeButton', {
               amount: formatPlanAmount(amountMinor, i18n.language),

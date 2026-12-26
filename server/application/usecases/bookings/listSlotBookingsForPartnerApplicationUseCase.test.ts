@@ -33,7 +33,12 @@ describe('folha do horário no painel', () => {
           checkIns: [{ at: '2026-11-04T11:52:00.000Z' }],
           pickupAddress: 'Rua X',
           status: 'confirmed',
-          totalMinor: 36000,
+          // Preço, cupom e as taxas do comprador, que não são do parceiro.
+          subtotalMinor: 40000,
+          discountMinor: 4000,
+          serviceFeeMinor: 5400,
+          paymentFeeMinor: 499,
+          totalMinor: 41899,
           offerSnapshot: { sellingUnit: 'person' },
         },
         {
@@ -41,7 +46,9 @@ describe('folha do horário no painel', () => {
           buyerId: 'u2',
           participantsCount: 2,
           status: 'confirmed',
-          totalMinor: 60000,
+          subtotalMinor: 60000,
+          discountMinor: 0,
+          totalMinor: 69832,
           offerSnapshot: { sellingUnit: 'group' },
         },
       ],
@@ -63,7 +70,7 @@ describe('folha do horário no painel', () => {
         checkedInUnits: 1,
         checkedInAt: '2026-11-04T11:52:00.000Z',
         status: 'confirmed',
-        totalMinor: 36000,
+        priceMinor: 36000,
         sellingUnit: 'person',
       },
       {
@@ -74,7 +81,7 @@ describe('folha do horário no painel', () => {
         checkedInUnits: 0,
         checkedInAt: null,
         status: 'confirmed',
-        totalMinor: 60000,
+        priceMinor: 60000,
         sellingUnit: 'group',
       },
     ]);

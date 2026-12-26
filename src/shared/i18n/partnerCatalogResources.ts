@@ -70,10 +70,8 @@ export interface PartnerCatalogTranslation {
     discounts: string;
     refunds: string;
     fee: string;
-    feeNoPercent: string;
     adjustments: string;
-    noteServiceFee: string;
-    noteProcessing: string;
+    noteBuyerFees: string;
     notePayout: string;
     notePayoutTo: string;
     openEarnings: string;
@@ -162,7 +160,7 @@ export interface PartnerCatalogTranslation {
   order: {
     bought: string;
     ticket: string;
-    serviceFee: string;
+    buyerFees: string;
     paidWith: string;
     method: { card: string; pix: string; other: string };
     session: string;
@@ -303,11 +301,9 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
     tickets: 'Ingressos',
     discounts: 'Cupons de desconto',
     refunds: 'Reembolsos',
-    fee: 'Taxa Use Guide ({{percent}})',
-    feeNoPercent: 'Taxa Use Guide',
+    fee: 'Taxa de serviço, paga por você',
     adjustments: 'Multas e ajustes',
-    noteServiceFee: 'Taxas pagas pelos compradores: {{amount}}. Não saem do seu valor.',
-    noteProcessing: 'Tarifas do cartão e do Pix: por conta da Use Guide.',
+    noteBuyerFees: 'Taxas pagas pelos compradores: {{amount}}. Não saem do seu valor.',
     notePayout: 'Cada data é repassada 2 dias depois de acabar.',
     notePayoutTo: 'Cada data é repassada 2 dias depois de acabar, na conta do CNPJ {{document}}.',
     openEarnings: 'Ver repasses em Ganhos',
@@ -398,7 +394,7 @@ export const partnerCatalogPtBR: PartnerCatalogTranslation = {
   order: {
     bought: 'Comprada em {{date}}',
     ticket: 'Ingresso',
-    serviceFee: 'Taxa de serviço',
+    buyerFees: 'Taxas pagas pelo comprador',
     paidWith: 'Pago no',
     method: { card: 'Cartão', pix: 'Pix', other: 'Outro meio' },
     session: 'Data',

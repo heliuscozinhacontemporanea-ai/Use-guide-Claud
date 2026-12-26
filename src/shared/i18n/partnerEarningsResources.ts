@@ -113,7 +113,7 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
     accountTo: 'Cai na conta de {{name}} · {{document}}',
     accountPaid: 'Caiu na conta de {{name}} · {{document}}',
     sold: 'Vendido',
-    fee: 'Taxa do Use Guide ({{percent}})',
+    fee: 'Taxa de serviço, paga por você',
     offset: 'Desconto de dívida',
     receive: 'Você recebe',
     noteScheduled:

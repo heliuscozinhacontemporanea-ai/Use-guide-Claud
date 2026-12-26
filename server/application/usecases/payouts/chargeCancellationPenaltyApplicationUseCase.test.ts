@@ -21,7 +21,7 @@ function entry(id: string, overrides: Record<string, unknown> = {}) {
     accountKey: 'key-1',
     status: 'pending',
     grossMinor: 10600,
-    serviceFeeMinor: 600,
+    buyerFeesMinor: 600,
     refunds: {},
     ...overrides,
   };
@@ -30,12 +30,12 @@ function entry(id: string, overrides: Record<string, unknown> = {}) {
 describe('chargeCancellationPenaltyApplicationUseCase (D14, D16)', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('20% do vendido sem a taxa de serviço, descontando reembolsos e ignorando cancelados', async () => {
+  it('20% do vendido sem as taxas do comprador, descontando reembolsos e ignorando cancelados', async () => {
     vi.mocked(getPayoutEntryForReferenceUseCase).mockImplementation(async (_type, id) => {
       if (id === 'ord-1') return entry('po_1') as never;
       if (id === 'ord-2') {
         return entry('po_2', {
-          refunds: { r1: { amountMinor: 5300, serviceFeeMinor: 300, at: '' } },
+          refunds: { r1: { amountMinor: 5300, buyerFeesMinor: 300, at: '' } },
         }) as never;
       }
       if (id === 'ord-3') return entry('po_3', { status: 'canceled' }) as never;

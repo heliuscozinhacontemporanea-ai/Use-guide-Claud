@@ -26,9 +26,8 @@ const SALES: PartnerEventSales = {
     discountMinor: 30000,
     refundedMinor: 20000,
     platformFeeMinor: 128000,
-    feeBaseMinor: 1280000,
     adjustmentsMinor: 0,
-    buyerServiceFeeMinor: 38400,
+    buyerFeesMinor: 38400,
   },
   payoutDocument: '**.***.***/0001-12',
   timeZone: 'America/Fortaleza',
@@ -77,7 +76,7 @@ const ORDER: PartnerEventOrder = {
   createdAt: '2026-11-03T21:42:00.000Z',
   status: 'refund_requested',
   lines: [{ name: 'Pista', unitPriceMinor: 10000, quantity: 1 }],
-  serviceFeeMinor: 300,
+  buyerFeesMinor: 1331,
   paymentMethod: 'pix',
   refund: {
     state: 'in_progress',
@@ -166,10 +165,10 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Como chegamos a esse valor/ }));
     expect(await screen.findByText('Ingressos')).toBeTruthy();
     expect(screen.getByText(/^R\$\s13\.300,00$/)).toBeTruthy();
-    expect(screen.getByText('Taxa Use Guide (10%)')).toBeTruthy();
+    expect(screen.getByText('Taxa de serviço, paga por você')).toBeTruthy();
     expect(screen.getByText(/^−\sR\$\s1\.280,00$/)).toBeTruthy();
     expect(screen.queryByText('Multas e ajustes')).toBeNull();
-    expect(screen.getByText(/R\$\s384,00\. Não sai do seu valor/)).toBeTruthy();
+    expect(screen.getByText(/R\$\s384,00\. Não saem do seu valor/)).toBeTruthy();
     expect(screen.getByText(/CNPJ \*\*\.\*\*\*\.\*\*\*\/0001-12/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ver repasses em Ganhos' }));
     expect(onOpenEarnings).toHaveBeenCalled();
@@ -230,11 +229,9 @@ describe('Página do evento (p10–p12) e Editar evento (p18)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Carlos Melo · 1 ingresso/ }));
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText(/^Pista · R\$\s100,00$/)).toBeTruthy();
-    expect(within(sheet).getByText(/^R\$\s3,00$/)).toBeTruthy();
+    expect(within(sheet).getByText(/^R\$\s13,31$/)).toBeTruthy();
     expect(within(sheet).getByText('Pix')).toBeTruthy();
-    expect(
-      within(sheet).getByText(/Reembolso integral de R\$\s103,00, com a taxa de serviço/)
-    ).toBeTruthy();
+    expect(within(sheet).getByText(/Reembolso integral de R\$\s103,00, com as taxas/)).toBeTruthy();
   });
 
   it('busca, filtro "Com reembolso" e "Ver mais" pedem a página certa ao servidor', async () => {

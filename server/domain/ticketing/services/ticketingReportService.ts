@@ -51,17 +51,20 @@ export class TicketingReportService {
     const grossSalesMinor = paidOrders.reduce((sum, o) => sum + o.subtotalMinor, 0);
     const discountsMinor = paidOrders.reduce((sum, o) => sum + o.discountMinor, 0);
     const platformFeesMinor = paidOrders.reduce((sum, o) => sum + o.platformFeeMinor, 0);
-    const paymentFeesMinor = paidOrders.reduce((sum, o) => sum + o.paymentFeeMinor, 0);
 
     const orderIdSet = new Set(orders.map((o) => o.id));
     const approvedRefunds = refunds.filter(
       (r) => r.status === 'approved' && orderIdSet.has(r.orderId)
     );
-    const refundsMinor = approvedRefunds.reduce((sum, r) => sum + r.amountMinor, 0);
+    // Só o valor dos ingressos: as taxas são do comprador e nunca entraram na conta do parceiro (D57).
+    const refundsMinor = approvedRefunds.reduce(
+      (sum, r) => sum + r.amountMinor - r.buyerFeesMinor,
+      0
+    );
 
     const netSalesMinor = Math.max(
       0,
-      grossSalesMinor - discountsMinor - platformFeesMinor - paymentFeesMinor - refundsMinor
+      grossSalesMinor - discountsMinor - platformFeesMinor - refundsMinor
     );
 
     const activeTickets = tickets.filter((t) => t.status === 'issued' || t.status === 'checked_in');
@@ -92,7 +95,6 @@ export class TicketingReportService {
       grossSalesMinor,
       discountsMinor,
       platformFeesMinor,
-      paymentFeesMinor,
       refundsMinor,
       netSalesMinor,
       ticketsIssued,

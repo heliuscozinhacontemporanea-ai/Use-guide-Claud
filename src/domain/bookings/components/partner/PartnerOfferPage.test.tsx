@@ -4,6 +4,9 @@ import { i18n } from '../../../../shared/i18n';
 import type { PartnerOffer } from '../../types/bookings';
 import { PartnerOfferPage } from './PartnerOfferPage';
 
+vi.mock('../../../../shared/hooks/usePlatformFees', async () => ({
+  usePlatformFees: (await import('../../../../test/platformFees')).testPlatformFees,
+}));
 vi.mock('../../application/usecases/listPartnerOffersUseCase', () => ({
   listPartnerOffersUseCase: vi.fn(),
 }));
@@ -28,6 +31,7 @@ const offer = {
     priceOptions: [{ id: 'adult', label: { 'pt-BR': 'Adulto' }, unitAmountMinor: 18000 }],
   },
   durationMinutes: 270,
+  serviceFeeMode: 'pass_to_buyer',
   cancellationPolicy: 'flexible',
   maxParticipantsPerBooking: 8,
   requiresParticipantNames: false,
@@ -67,11 +71,13 @@ describe('PartnerOfferPage · editor (F3)', () => {
   });
 
   it('nova oferta: um texto só, sem abas de idioma; salva pela barra em centavos e minutos', async () => {
-    vi.mocked(createOfferUseCase).mockImplementation(async (payload) => ({
-      ...offer,
-      ...payload,
-      id: 'o2',
-    }));
+    vi.mocked(createOfferUseCase).mockImplementation(
+      async ({ description: _description, ...payload }) => ({
+        ...offer,
+        ...payload,
+        id: 'o2',
+      })
+    );
     const { save, onSaved } = renderEditor({ kind: 'editor', itemId: 'item-1', category: 'tour' });
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Salvar' })).toBeNull();
@@ -140,11 +146,13 @@ describe('PartnerOfferPage · aluguel e translado (F3b)', () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('pt-BR');
     vi.mocked(listPartnerOffersUseCase).mockResolvedValue([]);
-    vi.mocked(createOfferUseCase).mockImplementation(async (payload) => ({
-      ...offer,
-      ...payload,
-      id: 'o9',
-    }));
+    vi.mocked(createOfferUseCase).mockImplementation(
+      async ({ description: _description, ...payload }) => ({
+        ...offer,
+        ...payload,
+        id: 'o9',
+      })
+    );
   });
 
   it('aluguel: veículo do anúncio, período em centavos e horário personalizado por hora', async () => {

@@ -38,7 +38,7 @@ describe('folha do horário (p06)', () => {
           units: 2,
           checkedInUnits: 2,
           status: 'confirmed',
-          totalMinor: 36000,
+          priceMinor: 36000,
           sellingUnit: 'person',
         },
         {
@@ -47,7 +47,7 @@ describe('folha do horário (p06)', () => {
           units: 2,
           checkedInUnits: 0,
           status: 'confirmed',
-          totalMinor: 36000,
+          priceMinor: 36000,
           sellingUnit: 'person',
         },
       ],

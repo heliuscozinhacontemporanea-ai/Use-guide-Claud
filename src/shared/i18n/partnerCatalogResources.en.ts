@@ -71,11 +71,9 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
     tickets: 'Tickets',
     discounts: 'Discount codes',
     refunds: 'Refunds',
-    fee: 'Use Guide fee ({{percent}})',
-    feeNoPercent: 'Use Guide fee',
+    fee: 'Service fee, paid by you',
     adjustments: 'Penalties and adjustments',
-    noteServiceFee: 'Fees paid by buyers: {{amount}}. They do not come out of your amount.',
-    noteProcessing: 'Card and Pix processing fees: covered by Use Guide.',
+    noteBuyerFees: 'Fees paid by buyers: {{amount}}. They do not come out of your amount.',
     notePayout: 'Each date is paid out 2 days after it ends.',
     notePayoutTo:
       'Each date is paid out 2 days after it ends, to the account of CNPJ {{document}}.',
@@ -166,7 +164,7 @@ export const partnerCatalogEn: PartnerCatalogTranslation = {
   order: {
     bought: 'Bought on {{date}}',
     ticket: 'Ticket',
-    serviceFee: 'Service fee',
+    buyerFees: 'Fees paid by the buyer',
     paidWith: 'Paid with',
     method: { card: 'Card', pix: 'Pix', other: 'Other method' },
     session: 'Date',

@@ -1,3 +1,5 @@
+import type { PlatformFees } from '../../../shared/utils/platformFees';
+
 export type PaymentStatus =
   'pending' | 'processing' | 'succeeded' | 'failed' | 'canceled' | 'refunded' | 'disputed';
 
@@ -24,12 +26,7 @@ export interface PartnerTermsView {
   currentVersion: string;
   accepted: boolean;
   acceptedAt: string | null;
-  fees: {
-    bookingsBps: number;
-    ticketsBps: number;
-    ticketsAbsorbedBps: number;
-    ticketServiceFeeMinor: number;
-  } | null;
+  fees: PlatformFees | null;
 }
 
 /** Conta Stripe de um CNPJ verificado (D14); `account` é `null` antes de o parceiro iniciar o cadastro. */
