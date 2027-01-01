@@ -4,10 +4,12 @@ import {
   firebaseApiFetch,
 } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import type {
   CreateOrderPaymentIntentResult,
   CreateOrderResult,
   TicketingPort,
+  TicketOrderQuoteInput,
 } from '../ports/ticketingPort';
 import type {
   EventCheckIn,
@@ -21,6 +23,7 @@ import type {
   SessionEntry,
   Ticket,
   TicketOrder,
+  TicketOrderItem,
   TicketQrPass,
   TicketTransferLinkCreated,
   TicketTransferLinkPreview,
@@ -104,6 +107,10 @@ export class HttpTicketingAdapter implements TicketingPort {
     return sendData(`/api/ticketing/ticket-types/${id(ticketTypeId)}`, 'DELETE');
   }
 
+  quoteOrder(input: TicketOrderQuoteInput): Promise<PurchaseQuote> {
+    return sendData('/api/ticketing/order-quotes', 'POST', input);
+  }
+
   async createOrder(
     input: Parameters<TicketingPort['createOrder']>[0]
   ): Promise<CreateOrderResult> {
@@ -131,6 +138,14 @@ export class HttpTicketingAdapter implements TicketingPort {
 
   listUserOrders(): Promise<TicketOrder[]> {
     return sendData('/api/ticketing/orders', 'GET');
+  }
+
+  async getOrderItems(orderId: string): Promise<TicketOrderItem[]> {
+    const { items } = await sendData<{ items: TicketOrderItem[] }>(
+      `/api/ticketing/orders/${id(orderId)}`,
+      'GET'
+    );
+    return items;
   }
 
   listUserTickets(): Promise<Ticket[]> {

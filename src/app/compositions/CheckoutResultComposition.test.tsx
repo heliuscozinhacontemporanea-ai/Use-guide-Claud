@@ -3,6 +3,7 @@ import { MemoryRouter, useLocation, useNavigationType } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../shared/i18n';
 import type { PurchaseOutcomeActions } from '../../ui/components/purchases/PurchaseOutcomeCard';
+import { useUIStore } from '../../shared/stores/useUIStore';
 import { CheckoutResultComposition } from './CheckoutResultComposition';
 
 const auth = vi.hoisted(() => ({ value: { user: null as unknown, loading: true } }));
@@ -10,7 +11,10 @@ const openLoginModal = vi.hoisted(() => vi.fn());
 const outcome = vi.hoisted(() => vi.fn());
 
 vi.mock('../../domain/auth', () => ({ useAuthContext: () => auth.value }));
-vi.mock('../../shared/stores/useUIStore', () => ({ useUI: () => ({ openLoginModal }) }));
+vi.mock('../../shared/stores/useUIStore', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../shared/stores/useUIStore')>()),
+  useUI: () => ({ openLoginModal }),
+}));
 vi.mock('../../domain/payment', () => ({ StripePaymentElement: () => null }));
 vi.mock('../../domain/ticketing', () => ({
   TicketPaymentOutcome: (props: unknown) => {
@@ -86,6 +90,17 @@ describe('volta do banco (D52)', () => {
       (actions()[action] as (itemId?: string) => void)(...(needsItem(action) ? ['x1'] : []))
     );
     expect(container.querySelector('output')?.textContent).toBe(path);
+  });
+
+  it('o @ espera o resultado da compra e só é pedido depois de a pessoa sair dele (D57)', () => {
+    vi.useFakeTimers();
+    auth.value = { user: { uid: 'ana' }, loading: false };
+    const { unmount } = render(page('?orderId=o1'));
+    expect(useUIStore.getState().usernameWaits).toBe(true);
+    unmount();
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(useUIStore.getState().usernameWaits).toBe(false);
+    vi.useRealTimers();
   });
 
   it('compra já reembolsada sai para Compras sem deixar esta página no voltar', () => {

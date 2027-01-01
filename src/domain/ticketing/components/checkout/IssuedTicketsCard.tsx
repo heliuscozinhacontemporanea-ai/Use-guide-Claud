@@ -4,8 +4,8 @@ import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
 import { GlassCard } from '../../../../ui/components/GlassCard';
 import { PurchaseNumber } from '../../../../ui/components/purchases/PurchaseNumber';
 import { BUTTON_SECONDARY } from '../../../../ui/styles/controls';
-import type { IssuedTicketView } from '../../hooks/useTicketCheckout';
 import type { TicketOrder } from '../../types/ticketing';
+import type { IssuedTicketView } from '../../utils/issuedTicketQr';
 
 interface IssuedTicketsCardProps {
   order: TicketOrder;

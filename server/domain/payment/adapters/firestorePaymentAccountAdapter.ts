@@ -31,7 +31,41 @@ export class FirestorePaymentAccountAdapter implements PaymentAccountRepositoryP
     return snapshot.docs.map((doc) => toRecord(doc.data()));
   }
 
+  async listWithDeadline(limit: number): Promise<PaymentAccountRecord[]> {
+    // `>` com texto deixa de fora as contas com o prazo `null`.
+    const snapshot = await adminDb
+      .collection(ACCOUNTS)
+      .where('requirementsDeadline', '>', '')
+      .orderBy('requirementsDeadline', 'asc')
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => toRecord(doc.data()));
+  }
+
+  async listStalest(limit: number): Promise<PaymentAccountRecord[]> {
+    const snapshot = await adminDb
+      .collection(ACCOUNTS)
+      .orderBy('updatedAt', 'asc')
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => toRecord(doc.data()));
+  }
+
   async save(record: PaymentAccountRecord): Promise<void> {
     await adminDb.collection(ACCOUNTS).doc(record.accountKey).set(record);
+  }
+  update(
+    accountKey: string,
+    change: (current: PaymentAccountRecord) => PaymentAccountRecord | null
+  ): Promise<PaymentAccountRecord | null> {
+    const ref = adminDb.collection(ACCOUNTS).doc(accountKey);
+    return adminDb.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists) return null;
+      const current = toRecord(snapshot.data() as DocumentData);
+      const next = change(current);
+      if (next) transaction.set(ref, next);
+      return next ?? current;
+    });
   }
 }

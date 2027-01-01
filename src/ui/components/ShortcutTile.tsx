@@ -18,7 +18,9 @@ export function ShortcutTile({ icon, label, summary, onClick }: ShortcutTileProp
     >
       <span className="text-accent">{icon}</span>
       <span className="min-w-0">
-        <span className="block text-body font-semibold text-ink break-words">{label}</span>
+        <span className="block text-body font-semibold text-ink break-words hyphens-auto">
+          {label}
+        </span>
         <span className="block text-meta text-ink-muted">
           {summary === null ? (
             <span

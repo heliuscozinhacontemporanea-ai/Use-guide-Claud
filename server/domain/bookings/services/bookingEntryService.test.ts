@@ -156,6 +156,20 @@ describe('BookingEntryService (D20)', () => {
     expect(result).toMatchObject({ unit: 0, booking: { id: 'bk_2' } });
   });
 
+  it('entrada contestada no banco não passa, pelo QR nem pelo código', async () => {
+    const { service, port } = setup();
+    port.bookings.set('bk_1', booking('bk_1', { status: 'disputed' }));
+    const qrToken = `UGE1.${JSON.stringify({ v: 1, kid: 'k1', bid: 'bk_1', sid: 'slot-1', oid: 'offer-1', u: 0, exp: 1 })}.ok`;
+    await expect(service.checkIn(OWNER, entry({ qrToken }))).rejects.toMatchObject({
+      code: 'BOOKING_DISPUTED',
+    });
+    const code = deriveCheckInCode('bk_1', ENTRY_CODE_LENGTH, 0);
+    await expect(service.checkIn(OWNER, entry({ code }))).rejects.toMatchObject({
+      code: 'BOOKING_DISPUTED',
+    });
+    expect(port.checkInFailures).toHaveLength(0);
+  });
+
   it('QR de outro horário, adulterado ou de pessoa que não existe é recusado', async () => {
     const { service } = setup();
     const forged = `UGE1.${JSON.stringify({ v: 1, kid: 'k1', bid: 'bk_1', sid: 'slot-9', oid: 'offer-1', u: 0, exp: 1 })}.ok`;

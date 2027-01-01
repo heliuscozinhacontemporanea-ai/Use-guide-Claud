@@ -15,7 +15,10 @@ let pending: Promise<Stripe | null> | null = null;
  */
 export function getStripe(): Promise<Stripe | null> {
   if (!publishableKey) return Promise.resolve(null);
-  pending ??= loadStripe(publishableKey).catch((error: unknown) => {
+  // O selo de testes do Stripe cobria o botão de pagar no celular.
+  pending ??= loadStripe(publishableKey, {
+    developerTools: { assistant: { enabled: false } },
+  }).catch((error: unknown) => {
     pending = null;
     throw error;
   });

@@ -12,6 +12,7 @@ import type {
   CaseMessage,
   CaseSubject,
   CaseThread,
+  CaseTopic,
   NewCaseEvent,
   NewCaseMessage,
   SupportCase,
@@ -71,6 +72,12 @@ export class InMemoryCaseStore implements CaseStorePort {
     return this.all()
       .filter((item) => item.subject.type === type && item.subject.id === id)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, limit);
+  }
+
+  async listOpenByTopics(topics: readonly CaseTopic[], limit: number): Promise<SupportCase[]> {
+    return this.all()
+      .filter((item) => topics.includes(item.topic) && item.state !== 'resolved')
       .slice(0, limit);
   }
 

@@ -7,7 +7,11 @@ export interface PaidSale {
   grossMinor: number;
   serviceFeeMinor: number;
   platformFeeMinor: number;
+  serviceStartsAt: string;
   serviceEndsAt: string;
+  timeZone: string | null;
+  /** Ingressos ou pessoas. */
+  units: number;
   title?: string;
   holdReasons?: PayoutHoldReason[];
 }

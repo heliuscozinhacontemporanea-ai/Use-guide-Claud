@@ -20,6 +20,7 @@ import { BottomNav } from '../ui/components/BottomNav';
 import { SearchPillVisibilityContext } from '../ui/components/searchPillVisibility';
 import { Header } from '../ui/layouts/Header';
 import { ScreenFallback } from '../ui/lazy/DelayedFallback';
+import { SHEET_SWAP_MS } from '../ui/motion/tokens';
 import { BackdropCard } from './BackdropCard';
 import { useClaimListing } from './claim/useClaimListing';
 import { ListingDetailComposition } from './compositions/ListingDetailComposition';
@@ -51,12 +52,10 @@ import { useOpenListing } from './useOpenListing';
 import { usePanelOpening } from './usePanelOpening';
 import { useRouteSEO } from './useRouteSEO';
 import { SCROLLED_PX, useScrollContainer } from './useScrollContainer';
+import { useResumeSignIn } from './useResumeSignIn';
 import { useSearchSheet } from './useSearchSheet';
 import { useTabSwitch } from './tabPage/useTabSwitch';
 import { useTabMemory } from './useTabMemory';
-
-// Tempo para a folha do menu terminar de descer antes de outra subir.
-const SHEET_SWAP_MS = 450;
 
 export function AppRouter() {
   const { user, profile, photoURL, refreshProfile } = useAccount();
@@ -81,6 +80,8 @@ export function AppRouter() {
   const { isLoginModalOpen, closeLoginModal, openLoginModal, showToast } = useUI();
   const loginModalTab = useUIStore((state) => state.loginModalTab);
   const loginNote = useUIStore((state) => state.loginNote);
+  const loginChoice = useUIStore((state) => state.loginChoice);
+  useResumeSignIn();
 
   useEffect(() => prefetchWhenIdle(COMMON_SCREENS), []);
   useEffect(() => {
@@ -352,6 +353,7 @@ export function AppRouter() {
                 onClose={closeLoginModal}
                 initialTab={loginModalTab}
                 note={loginNote}
+                choice={loginChoice}
                 renderTerms={(onBack) => (
                   <Suspense fallback={<ScreenFallback />}>
                     <AboutTermsView document="terms" onBack={onBack} />

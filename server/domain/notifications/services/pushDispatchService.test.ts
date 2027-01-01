@@ -117,6 +117,29 @@ describe('PushDispatchService', () => {
     expect(result.skipped).toBe(1);
   });
 
+  it('aviso que deixou de valer sai da fila sem tocar o celular', async () => {
+    const stillTrue = vi.fn().mockResolvedValue(false);
+    const result = await service.dispatch(AFTERNOON, stillTrue);
+    expect(stillTrue).toHaveBeenCalledWith(entry());
+    expect(sender.send).not.toHaveBeenCalled();
+    expect(outbox.complete).toHaveBeenCalledWith('n1');
+    expect(result).toMatchObject({ sent: 0, skipped: 1 });
+  });
+
+  it('o lembrete da compra respeita a escolha, sem nem conferir a compra (D56)', async () => {
+    vi.mocked(outbox.claimDue).mockResolvedValue([
+      entry({ type: 'purchase_waiting_booking', params: { offer: 'Buggy' } }),
+    ]);
+    const stillTrue = vi.fn().mockResolvedValue(true);
+    vi.mocked(repo.getPreferences).mockResolvedValue({ purchaseReminders: false });
+    await service.dispatch(AFTERNOON, stillTrue);
+    expect(stillTrue).not.toHaveBeenCalled();
+    expect(sender.send).not.toHaveBeenCalled();
+    vi.mocked(repo.getPreferences).mockResolvedValue(null);
+    await service.dispatch(AFTERNOON, stillTrue);
+    expect(sender.send).toHaveBeenCalled();
+  });
+
   it('aviso opcional respeita a escolha e espera as 5h30', async () => {
     const optional = OPTIONAL_TYPES as Record<string, 'news'>;
     optional.ticket_received = 'news';

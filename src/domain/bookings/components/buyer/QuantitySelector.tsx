@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { PriceOption } from '../../types/bookings';
-import { textFor } from '../../utils/localizedText';
+import { textFor } from '../../../../shared/utils/localizedText';
 import { formatMinor } from '../../utils/money';
 import { FleetStepper } from './FleetStepper';
 

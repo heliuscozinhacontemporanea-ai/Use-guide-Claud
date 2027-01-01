@@ -1,11 +1,14 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDateTime } from '../../../../shared/utils/businessDateTime';
+import { formatMoneyDeduction } from '../../../../shared/utils/money';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
+import { PurchasePaymentDialog } from '../../../../ui/components/purchases/PurchasePaymentDialog';
 import {
   PurchaseReceiptSheet,
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
+import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
 import { TextButton } from '../../../../ui/components/TextButton';
 import type { BookingPurchasesSource } from '../../hooks/useBookingPurchases';
 import type { BookingSummary } from '../../types/bookings';
@@ -66,6 +69,8 @@ interface BookingPurchaseDetailsProps {
   onNotice: (message: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: BookingClaimSale) => ReactNode;
+  /** Slot da composição para o reembolso que não chegou e a contestação no banco (D56). */
+  renderMoneyStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
   /** Slot da composição para "Pedir ajuda" (D54). */
   renderHelpAction?: (subject: BookingHelpSubject) => ReactNode;
 }
@@ -83,6 +88,7 @@ export function BookingPurchaseDetails({
   renderPaymentElement,
   onNotice,
   renderClaimAction,
+  renderMoneyStatus,
   renderHelpAction,
 }: BookingPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -95,6 +101,11 @@ export function BookingPurchaseDetails({
   const closePayment = () => {
     source.setPayingBookingId(null);
     void source.reload();
+  };
+
+  const leavePayment = (open: () => void) => {
+    source.setPayingBookingId(null);
+    afterSheetsClose(open);
   };
 
   const askCancel = (target: BookingSummary) => {
@@ -151,7 +162,7 @@ export function BookingPurchaseDetails({
         ? [
             {
               label: t('purchases.receipt.discount'),
-              value: `− ${money(discount)}`,
+              value: formatMoneyDeduction(discount, i18n.language),
               emphasis: 'credit' as const,
             },
           ]
@@ -160,7 +171,11 @@ export function BookingPurchaseDetails({
     ];
     if (refund > 0) {
       lines.push(
-        { label: t('purchases.receipt.refund'), value: `− ${money(refund)}`, emphasis: 'credit' },
+        {
+          label: t('purchases.receipt.refund'),
+          value: formatMoneyDeduction(refund, i18n.language),
+          emphasis: 'credit',
+        },
         {
           label: t('purchases.receipt.finalAmount'),
           value: money(booking.totalMinor - refund),
@@ -206,6 +221,7 @@ export function BookingPurchaseDetails({
         ]
           .filter(Boolean)
           .join(' · ')}
+        alert={renderMoneyStatus?.({ referenceType: 'booking', referenceId: booking.id })}
         lines={lines}
         policy={t('purchases.receipt.policy', {
           title: t(`${policyKey}.title`),
@@ -238,21 +254,31 @@ export function BookingPurchaseDetails({
 
   return (
     <>
-      {source.payingBookingId && (
-        <BookingPaymentOutcome
-          key={source.payingBookingId}
-          bookingId={source.payingBookingId}
-          startPaying
-          renderPaymentElement={renderPaymentElement}
-          actions={{
-            viewPurchase: onViewBooking,
-            viewPurchases: closePayment,
-            openListing: onOpenListing,
-            chooseAgain: onOpenListing,
-            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
-          }}
-        />
-      )}
+      <PurchasePaymentDialog open={source.payingBookingId !== null} onClose={closePayment}>
+        {(onPayingChange) =>
+          source.payingBookingId && (
+            <BookingPaymentOutcome
+              key={source.payingBookingId}
+              bookingId={source.payingBookingId}
+              startPaying
+              onPayingChange={onPayingChange}
+              renderPaymentElement={renderPaymentElement}
+              actions={{
+                viewPurchase: () => leavePayment(onViewBooking),
+                viewPurchases: closePayment,
+                openListing: (itemId) => leavePayment(() => onOpenListing(itemId)),
+                chooseAgain: (itemId) => {
+                  const left = source.data.find(({ id }) => id === source.payingBookingId);
+                  leavePayment(() =>
+                    left ? void source.chooseAgain(left) : onOpenListing(itemId)
+                  );
+                },
+                secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
+              }}
+            />
+          )
+        }
+      </PurchasePaymentDialog>
       {sheet}
       <ConfirmDialog data={confirm} />
     </>

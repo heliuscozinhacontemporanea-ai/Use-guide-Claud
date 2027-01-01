@@ -7,7 +7,11 @@ export async function expireUnpaidTicketOrdersApplicationUseCase(): Promise<{
 }> {
   const { expired } = await expireAllOverdueOrdersUseCase();
   for (const order of expired) {
-    await notifyPurchaseExpired({ ...order, title: order.eventSnapshot?.title || '' });
+    await notifyPurchaseExpired({
+      ...order,
+      type: 'ticket_order',
+      title: order.eventSnapshot?.title || '',
+    });
   }
   return { expiredCount: expired.length };
 }

@@ -100,6 +100,7 @@ export class FirestoreOrderReservationStore {
         eventSnapshot: input.eventSnapshot,
         salesPolicySnapshot: input.salesPolicySnapshot,
         termsAcceptance: input.termsAcceptance,
+        locale: input.locale,
         idempotencyKey: input.idempotencyKey,
         expiresAt: input.expiresAt,
         createdAt: nowIso,

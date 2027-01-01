@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { PAY_PARAM } from '../usePayLink';
 import { type MenuView, menuParamFor, parseMenuParam } from './menuViews';
 
 type ParamsUpdate = (params: URLSearchParams) => void;
@@ -37,12 +38,18 @@ export function useSideMenu() {
 
   /** Abre o menu (ou avança para uma sub-tela, com a página interna `sub`) e, se pedido, fecha o item aberto. */
   const openMenu = useCallback(
-    (target: MenuView = 'main', options: { closeItem?: boolean; sub?: string } = {}) => {
+    (
+      target: MenuView = 'main',
+      options: { closeItem?: boolean; sub?: string; pay?: string } = {}
+    ) => {
       update(
         (params) => {
           params.set('menu', menuParamFor(target));
           if (options.sub) params.set(SUB_PARAM, options.sub);
           else params.delete(SUB_PARAM);
+          // A compra que o aviso manda abrir em Compras; a própria tela tira da URL.
+          if (options.pay) params.set(PAY_PARAM, options.pay);
+          else params.delete(PAY_PARAM);
           if (options.closeItem) {
             params.delete('item');
             params.delete('type');

@@ -1,9 +1,9 @@
 import { debtService } from '../factory';
-import type { AccountDebt } from '../types/accountDebt';
 
+/** Falso quando a dívida já estava quitada. */
 export function markAccountDebtPaidUseCase(
   debtId: string,
   paymentIntentId: string
-): Promise<AccountDebt | null> {
+): Promise<boolean> {
   return debtService.markPaid(debtId, paymentIntentId);
 }

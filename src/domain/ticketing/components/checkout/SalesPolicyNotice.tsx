@@ -4,15 +4,13 @@ import type { TicketOrderSalesPolicySnapshot } from '../../types/ticketing';
 
 interface SalesPolicyNoticeProps {
   policy: Pick<TicketOrderSalesPolicySnapshot, 'cancellationPolicy'>;
-  /** Depois de reservar, a política mostrada é a gravada no pedido. */
-  applied?: boolean;
 }
 
 /**
  * Política deste evento numa linha, antes do pagamento (AGENTS.md §8.7). O texto completo, com o
  * arrependimento e as demais regras, fica nos termos (D15).
  */
-export function SalesPolicyNotice({ policy, applied }: SalesPolicyNoticeProps) {
+export function SalesPolicyNotice({ policy }: SalesPolicyNoticeProps) {
   const { t } = useTranslation();
   const key = `salesPolicy.policies.event.${policy.cancellationPolicy}`;
   return (
@@ -20,10 +18,7 @@ export function SalesPolicyNotice({ policy, applied }: SalesPolicyNoticeProps) {
       <ShieldCheck size={16} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
       <span>
         <span className="font-semibold">
-          {t(applied ? 'ticketCheckout.policy.appliedTitle' : 'ticketCheckout.policy.title', {
-            name: t(`${key}.title`),
-          })}
-          :
+          {t('ticketCheckout.policy.title', { name: t(`${key}.title`) })}:
         </span>{' '}
         {t(`${key}.description`)}
       </span>

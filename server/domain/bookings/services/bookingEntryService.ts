@@ -1,4 +1,4 @@
-import { BookingDomainError } from '../errors/bookingDomainError';
+import { BookingDomainError, bookingDisputedError } from '../errors/bookingDomainError';
 import type { BookingsPort } from '../ports/bookingsPort';
 import type { EntryPassSignerPort } from '../ports/entryPassSignerPort';
 import type {
@@ -231,6 +231,7 @@ export class BookingEntryService {
       throw new BookingDomainError('INVALID_ENTRY_PASS', 'QR Code inválido para este horário.');
     }
     const booking = await this.port.getBooking(payload.bid);
+    if (booking?.status === 'disputed') throw bookingDisputedError();
     if (!booking || !isActiveEntry(booking) || payload.u >= booking.participantsCount) {
       throw new BookingDomainError('INVALID_ENTRY_PASS', 'Esta entrada não vale mais.');
     }
@@ -256,14 +257,19 @@ export class BookingEntryService {
     }
     const code = normalizeCheckInCode(rawCode, ENTRY_CODE_LENGTH);
     if (code) {
-      for (const booking of (await this.port.listBookingsBySlot(slot.id)).filter(isActiveEntry)) {
+      const candidates = (await this.port.listBookingsBySlot(slot.id)).filter(
+        (booking) => isActiveEntry(booking) || booking.status === 'disputed'
+      );
+      for (const booking of candidates) {
         const unit = matchCheckInCodeUnit(
           booking.id,
           booking.participantsCount,
           code,
           ENTRY_CODE_LENGTH
         );
-        if (unit !== null) return { booking, unit };
+        if (unit === null) continue;
+        if (booking.status === 'disputed') throw bookingDisputedError();
+        return { booking, unit };
       }
     }
     await this.port.addCheckInFailure(slot.id, actor.uid, nowDate.toISOString());

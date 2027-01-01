@@ -1,7 +1,8 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../../../../shared/i18n';
-import { createAttemptKey } from '../../../../shared/utils/attemptKey';
+import { ApiRequestError } from '../../../../shared/infrastructure/firebase/apiResponse';
+import { createPurchaseAttempt } from '../../../../shared/utils/purchaseAttempt';
 import { useBookingCheckout } from '../../hooks/useBookingCheckout';
 import type { PublicOffer } from '../../types/bookings';
 import { previewRefund } from '../../utils/refundPreview';
@@ -15,6 +16,9 @@ vi.mock('../../application/usecases/listAvailableSlotsUseCase', () => ({
 vi.mock('../../application/usecases/createBookingUseCase', () => ({
   createBookingUseCase: vi.fn(),
 }));
+vi.mock('../../application/usecases/releaseBookingUseCase', () => ({
+  releaseBookingUseCase: vi.fn(),
+}));
 vi.mock('../../application/usecases/getBookingUseCase', () => ({ getBookingUseCase: vi.fn() }));
 vi.mock('../../application/usecases/listPublishedOffersForItemUseCase', () => ({
   listPublishedOffersForItemUseCase: vi.fn(),
@@ -23,6 +27,7 @@ vi.mock('../../application/usecases/listPublishedOffersForItemUseCase', () => ({
 import { createBookingUseCase } from '../../application/usecases/createBookingUseCase';
 import { listAvailableSlotsUseCase } from '../../application/usecases/listAvailableSlotsUseCase';
 import { listPublishedOffersForItemUseCase } from '../../application/usecases/listPublishedOffersForItemUseCase';
+import { releaseBookingUseCase } from '../../application/usecases/releaseBookingUseCase';
 
 const OPTIONS = [
   { id: 'adult', label: { 'pt-BR': 'Adulto' }, unitAmountMinor: 10000 },
@@ -144,8 +149,8 @@ describe('useBookingCheckout', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('reenviar usa a mesma chave; "tentar novamente" gera outra', async () => {
-    vi.mocked(createBookingUseCase).mockRejectedValue(new Error('INSUFFICIENT_CAPACITY'));
-    const attempt = createAttemptKey();
+    vi.mocked(createBookingUseCase).mockRejectedValue(new ApiRequestError('INSUFFICIENT_CAPACITY'));
+    const attempt = createPurchaseAttempt();
     const { result } = renderHook(() => useBookingCheckout(attempt));
     const request = {
       offerId: 'o',
@@ -169,7 +174,72 @@ describe('useBookingCheckout', () => {
       await result.current.start(request);
     });
     expect(vi.mocked(createBookingUseCase).mock.calls[2]![0].idempotencyKey).not.toBe(first);
-    expect(result.current.error).toBe('Não há vagas suficientes neste horário.');
+    expect(result.current.error).toEqual({
+      code: 'INSUFFICIENT_CAPACITY',
+      text: 'Não há vagas suficientes neste horário.',
+    });
+  });
+
+  describe('voltar do pagamento (B137)', () => {
+    const choice = (quantity: number) => ({
+      offerId: 'o',
+      slotId: 's',
+      lines: [{ priceOptionId: 'adult', quantity }],
+      participants: [],
+      acceptedTermsVersion: '2026-10-25',
+    });
+    /** O passo do pagamento é montado de novo a cada ida; a tentativa fica com quem monta os passos. */
+    const pay = async (attempt: ReturnType<typeof createPurchaseAttempt>, quantity: number) => {
+      const { result } = renderHook(() => useBookingCheckout(attempt));
+      await act(() => result.current.start(choice(quantity)));
+      return result.current;
+    };
+    const calls: string[] = [];
+    beforeEach(() => {
+      calls.length = 0;
+      vi.mocked(releaseBookingUseCase).mockImplementation(
+        async (id) => void calls.push(`solta ${id}`)
+      );
+      vi.mocked(createBookingUseCase).mockImplementation(async ({ lines }) => {
+        calls.push(`reserva ${lines[0]?.quantity}`);
+        return { bookingId: `bk-${lines[0]?.quantity}`, status: 'pending_payment' } as never;
+      });
+    });
+
+    it('mesma escolha: reabre a reserva, sem soltar', async () => {
+      const attempt = createPurchaseAttempt();
+      await pay(attempt, 1);
+      await pay(attempt, 1);
+      expect(calls).toEqual(['reserva 1', 'reserva 1']);
+    });
+
+    it('outra escolha: solta a primeira vaga antes de guardar a nova, uma vez só', async () => {
+      const attempt = createPurchaseAttempt();
+      await pay(attempt, 1);
+      await pay(attempt, 2);
+      await pay(attempt, 3);
+      expect(calls).toEqual(['reserva 1', 'solta bk-1', 'reserva 2', 'solta bk-2', 'reserva 3']);
+    });
+
+    it('a anterior já foi paga: avisa e não guarda outra vaga', async () => {
+      const attempt = createPurchaseAttempt();
+      await pay(attempt, 1);
+      vi.mocked(releaseBookingUseCase).mockRejectedValue(
+        new ApiRequestError('PAYMENT_ALREADY_STARTED')
+      );
+      const { error, status } = await pay(attempt, 2);
+      expect(status).toBe('failed');
+      expect(error?.text).toContain('já foi feito ou está em análise');
+      expect(calls).toEqual(['reserva 1']);
+    });
+
+    it('sem internet para soltar: a compra nova segue, e a antiga vence sozinha', async () => {
+      const attempt = createPurchaseAttempt();
+      await pay(attempt, 1);
+      vi.mocked(releaseBookingUseCase).mockRejectedValue(new ApiRequestError('INTERNAL_ERROR'));
+      expect((await pay(attempt, 2)).status).toBe('ready');
+      expect(calls).toEqual(['reserva 1', 'reserva 2']);
+    });
   });
 });
 

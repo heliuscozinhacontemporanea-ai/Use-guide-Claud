@@ -112,7 +112,14 @@ export function PartnerPanelRoot({
             cards={homeCards}
             leadingCard={visitsCard}
             labelFor={home.labelFor}
-            onOpenAttention={(item) => setPanelTab(ATTENTION_TAB[item.kind])}
+            onOpenAttention={(item) =>
+              item.kind === 'account_due' || item.kind === 'deposit_refused'
+                ? nav.openAccount({
+                    key: item.refId,
+                    title: item.title ?? t('partnerPanel.more.account'),
+                  })
+                : setPanelTab(ATTENTION_TAB[item.kind])
+            }
             onOpenListingStep={nav.openListingStep}
             onOpenStep={(step) =>
               openGuideStep(step, {

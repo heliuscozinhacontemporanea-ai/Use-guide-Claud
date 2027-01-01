@@ -1,4 +1,4 @@
-import { BookingDomainError } from '../errors/bookingDomainError';
+import { BookingDomainError, bookingDisputedError } from '../errors/bookingDomainError';
 import type { BookingsPort } from '../ports/bookingsPort';
 import {
   type Booking,
@@ -19,7 +19,7 @@ import {
   checkInWindow,
   resolveCheckInTime,
 } from '../utils/checkInWindow';
-import { checkInsOf, hasServiceProof } from '../utils/serviceProof';
+import { checkInsOf, serviceProofAt } from '../utils/serviceProof';
 import { slotDurationMinutes } from '../utils/serviceTime';
 
 /** Código de uma unidade: a pessoa (venda por pessoa) ou o grupo. */
@@ -271,10 +271,14 @@ export class BookingCheckInService {
     if (!code) return null;
     for (const slotId of slotIds) {
       for (const booking of await this.port.listBookingsBySlot(slotId)) {
-        const unit = isActive(booking)
-          ? matchCheckInCodeUnit(booking.id, booking.participantsCount, code)
-          : null;
-        if (unit !== null) return { booking, unit };
+        const disputed = booking.status === 'disputed';
+        const unit =
+          isActive(booking) || disputed
+            ? matchCheckInCodeUnit(booking.id, booking.participantsCount, code)
+            : null;
+        if (unit === null) continue;
+        if (disputed) throw bookingDisputedError();
+        return { booking, unit };
       }
     }
     return null;
@@ -308,9 +312,9 @@ export class BookingCheckInService {
     };
   }
 
-  /** Prova do serviço para a contestação no cartão (D16, D20): o "Cliente sem código" não conta. */
-  async hasCheckIn(bookingId: string): Promise<boolean> {
+  /** Prova do serviço para a contestação no banco (D16, D20): o "Cliente sem código" não conta. */
+  async serviceProofAt(bookingId: string): Promise<string | null> {
     const booking = await this.port.getBooking(bookingId);
-    return booking ? hasServiceProof(booking) : false;
+    return booking ? serviceProofAt(booking) : null;
   }
 }

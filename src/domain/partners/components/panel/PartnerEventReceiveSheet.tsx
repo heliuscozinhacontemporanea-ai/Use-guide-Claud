@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { formatMoneyDeduction, formatMoneyMinor } from '../../../../shared/utils/money';
 import { Dialog } from '../../../../ui/components/Dialog';
 import { TextButton } from '../../../../ui/components/TextButton';
 import type { PartnerEventSales } from '../../types/partnerHome';
@@ -32,7 +32,7 @@ export function PartnerEventReceiveSheet({
   if (!sales) return null;
   const locale = i18n.language;
   const money = (minor: number) => formatMoneyMinor(minor, locale);
-  const minus = (minor: number) => `− ${money(minor)}`;
+  const minus = (minor: number) => formatMoneyDeduction(minor, locale);
   const { breakdown } = sales;
   const percent =
     breakdown.feeBaseMinor > 0

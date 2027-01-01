@@ -22,6 +22,13 @@ bookingsRouter.post(
   rateLimitByUser('booking-create', 30, TEN_MINUTES),
   BookingsController.create
 );
+// O limite também impede tentar cupons um a um.
+bookingsRouter.post(
+  '/quotes',
+  verifyAuthToken,
+  rateLimitByUser('booking-quote', 30, TEN_MINUTES),
+  BookingsController.quote
+);
 bookingsRouter.get('/me', verifyAuthToken, BookingsController.listMine);
 bookingsRouter.get('/:bookingId', verifyAuthToken, BookingsController.get);
 bookingsRouter.get(
@@ -41,6 +48,13 @@ bookingsRouter.post(
   verifyAuthToken,
   rateLimitByUser('booking-expire', 30, TEN_MINUTES),
   BookingPaymentController.expire
+);
+// Desiste da cobrança no Stripe (§7.3 item 3).
+bookingsRouter.post(
+  '/:bookingId/release',
+  verifyAuthTokenStrict,
+  rateLimitByUser('booking-release', 30, TEN_MINUTES),
+  BookingPaymentController.release
 );
 bookingsRouter.get('/:bookingId/check-in-code', verifyAuthToken, BookingsController.getCheckInCode);
 bookingsRouter.get('/:bookingId/entry-pass', verifyAuthToken, BookingsController.getEntryPass);

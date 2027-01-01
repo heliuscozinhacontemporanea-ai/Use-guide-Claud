@@ -36,6 +36,8 @@ export const notifyEn: NotifyTranslation = {
   },
   choices: {
     title: 'Your choice',
+    purchaseReminders: 'Unfinished purchases',
+    purchaseRemindersHint: 'One alert 5 minutes before your spot or ticket goes back on sale.',
     reviewRequests: 'Review requests',
     reviewRequestsHint: 'After a tour, event or stay, we ask what you thought.',
     news: 'News and offers',

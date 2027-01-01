@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InMemoryAuditApi } from '../../domain/audit/adapters/inMemoryAuditApi';
 import type { InMemoryCaseworkApi } from '../../domain/casework/adapters/inMemoryCaseworkApi';
+import type { InMemoryPaymentMonitorApi } from '../../domain/paymentmonitor/adapters/inMemoryPaymentMonitorApi';
 import type { InMemoryStaffConsoleApi } from '../../domain/staff/adapters/inMemoryStaffConsoleApi';
 import type { InMemoryStaffSession } from '../../domain/staff/adapters/inMemoryStaffSession';
 import type { ConsoleMe } from '../../domain/staff/types/staffConsole';
@@ -16,6 +17,7 @@ const fakes = vi.hoisted(() => ({
   api: null as unknown as InMemoryStaffConsoleApi,
   audit: null as unknown as InMemoryAuditApi,
   casework: null as unknown as InMemoryCaseworkApi,
+  monitor: null as unknown as InMemoryPaymentMonitorApi,
   toasts: [] as string[],
   reload: vi.fn(),
 }));
@@ -25,6 +27,9 @@ vi.mock('../../domain/staff/factory', () => ({
 }));
 vi.mock('../../domain/audit/factory', () => ({ getAuditApi: () => fakes.audit }));
 vi.mock('../../domain/casework/factory', () => ({ getCaseworkApi: () => fakes.casework }));
+vi.mock('../../domain/paymentmonitor/factory', () => ({
+  getPaymentMonitorApi: () => fakes.monitor,
+}));
 vi.mock('../../ui/lazy/loadChunk', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../ui/lazy/loadChunk')>()),
   reloadWithFreshHtml: () => fakes.reload(),
@@ -49,6 +54,12 @@ const { InMemoryCaseworkApi: Casework } = await import(
   '../../domain/casework/adapters/inMemoryCaseworkApi'
 );
 const { caseSummary } = await import('../../domain/casework/adapters/inMemoryCaseworkFixtures');
+const { InMemoryPaymentMonitorApi: Monitor } = await import(
+  '../../domain/paymentmonitor/adapters/inMemoryPaymentMonitorApi'
+);
+const { paymentMonitorPages } = await import(
+  '../../domain/paymentmonitor/components/paymentMonitorPages'
+);
 const { caseworkPages } = await import('../../domain/casework/components/caseworkPages');
 const { StaffSessionProvider } = await import('../../domain/staff');
 const { staffConsolePages } = await import('../../domain/staff/components/team/staffConsolePages');
@@ -137,6 +148,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     fakes.api = new Api();
     fakes.audit = new Audit();
     fakes.casework = new Casework();
+    fakes.monitor = new Monitor();
     fakes.toasts.length = 0;
     desktop(false);
   });
@@ -146,6 +158,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
       await staffConsolePages.closeAll();
       await auditPages.closeAll();
       await caseworkPages.closeAll();
+      await paymentMonitorPages.closeAll();
     });
     window.history.replaceState(null, '');
     useUIStore.setState({ confirmDialog: null });
@@ -300,6 +313,30 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     expect(within(tools).queryByRole('button', { name: 'Busca' })).not.toBeInTheDocument();
   });
 
+  it('D56: Financeiro só para quem confere os pagamentos, e o achado abre o caso por cima', async () => {
+    fakes.api.me = insideMe(['reconciliation.read', 'case.read']);
+    await renderAt('/');
+    const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    expect(within(tools).queryByRole('button', { name: 'Sistema' })).not.toBeInTheDocument();
+    await click(within(tools).getByRole('button', { name: 'Financeiro' }));
+    await click(await screen.findByRole('button', { name: /Reembolso feito fora do app/ }));
+    await waitFor(() => expect(caseworkPages.getPages()).toEqual([{ view: 'case', id: 'case-9' }]));
+    expect(path()).toBe('/financeiro');
+  });
+
+  it('D56: o passo a passo abre por cima de Sistema, e o < volta', async () => {
+    fakes.api.me = insideMe(['ops.read']);
+    await renderAt('/');
+    const tools = await screen.findByRole('navigation', { name: 'Ferramentas' });
+    await click(within(tools).getByRole('button', { name: 'Sistema' }));
+    await click(await screen.findByRole('button', { name: /Avisos do Stripe parados/ }));
+    expect(await screen.findByRole('heading', { name: 'Corrija a causa' })).toBeInTheDocument();
+    const back = screen.getAllByRole('button', { name: 'Voltar' }).at(-1);
+    await click(back as HTMLElement);
+    await waitFor(() => expect(paymentMonitorPages.getPages()).toEqual([]));
+    expect(path()).toBe('/sistema');
+  });
+
   it('sem trabalho com casos, o console não pergunta por eles', async () => {
     fakes.api.me = insideMe(['staff.read']);
     await renderAt('/');
@@ -317,8 +354,13 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('{"entry":"/assets/console-new.js"}'));
+    const listening = vi.spyOn(document, 'addEventListener');
     try {
       await renderAt('/');
+      // A tela aparece antes de o React registrar quem escuta a volta da aba.
+      await waitFor(() =>
+        expect(listening).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
+      );
       expect(screen.queryByText('Versão nova do console')).not.toBeInTheDocument();
       await act(async () => {
         document.dispatchEvent(new Event('visibilitychange'));
@@ -339,6 +381,7 @@ describe('Casca do console (IN0, EQ1, AU1, EN5, EN6)', () => {
       expect(String(fetchSpy.mock.calls[0]?.[0])).toMatch(/^\/console-version\.json\?t=/);
     } finally {
       entry.remove();
+      listening.mockRestore();
       fetchSpy.mockRestore();
     }
   });

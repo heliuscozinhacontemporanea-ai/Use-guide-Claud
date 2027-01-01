@@ -39,6 +39,25 @@ export interface PartnerHomeInput {
   openEntries: PayoutEntryView[];
 }
 
+/** Depósito recusado, o que enviar com prazo ou o cadastro por terminar (D56). */
+function paymentAccountAttention(
+  account: PartnerPaymentAccount['account']
+): Array<Pick<PartnerAttentionItem, 'kind'> & Partial<PartnerAttentionItem>> {
+  if (!account) return [{ kind: 'payment_account' }];
+  const { refusedDepositMinor, requirementsDueKind: dueKind, requirementsSendBy: sendBy } = account;
+  const refused =
+    refusedDepositMinor === null
+      ? []
+      : [{ kind: 'deposit_refused' as const, amountMinor: refusedDepositMinor }];
+  // Corrigir a conta bancária já é o que falta: a mesma pendência não aparece duas vezes.
+  if (refused.length > 0 && (dueKind === null || dueKind === 'bank_account')) return refused;
+  if (account.readyForSales && dueKind === null) return refused;
+  if (account.readyForSales && dueKind && sendBy) {
+    return [...refused, { kind: 'account_due', dueKind, deadline: sendBy }];
+  }
+  return [...refused, { kind: 'payment_account' }];
+}
+
 /** Monta o Início a partir do que cada domínio devolveu; sem I/O, para testar as regras. */
 export function buildPartnerHome(input: PartnerHomeInput): PartnerHomeView {
   const now = new Date(input.nowIso).getTime();
@@ -84,15 +103,13 @@ export function buildPartnerHome(input: PartnerHomeInput): PartnerHomeView {
     });
   }
   for (const account of input.accounts) {
-    const ready = account.account?.readyForSales && account.account.requirementsDueCount === 0;
-    if (ready) continue;
-    attention.push({
-      kind: 'payment_account',
+    const item = {
       refId: account.accountKey,
       establishmentIds: account.itemIds,
       title: nameOf(account.itemIds),
       deadline: null,
-    });
+    };
+    attention.push(...paymentAccountAttention(account.account).map((own) => ({ ...item, ...own })));
   }
   for (const verification of input.verifications) {
     if (verification.status !== 'rejected') continue;
@@ -150,11 +167,15 @@ export function buildPartnerHome(input: PartnerHomeInput): PartnerHomeView {
   const soldToday = input.recentEntries.filter(
     (entry) => entry.status !== 'canceled' && new Date(entry.createdAt).getTime() >= dayStart
   );
-  const pending = input.openEntries.filter((entry) => entry.status === 'pending');
+  // Já transferida e ainda presa no Stripe também conta: para o parceiro, o dinheiro não chegou (D56).
+  const pending = [
+    ...input.openEntries.filter((entry) => entry.status === 'pending'),
+    ...input.recentEntries.filter((entry) => entry.status === 'released' && !entry.arrived),
+  ].sort((a, b) => a.expectedAt.localeCompare(b.expectedAt));
   const first = pending[0];
   const dayOf = (iso: string) => businessDayStartMs(iso, input.timeZone);
-  const nextDay = first ? dayOf(first.releaseAt) : null;
-  const sameDay = pending.filter((entry) => dayOf(entry.releaseAt) === nextDay);
+  const nextDay = first ? dayOf(first.expectedAt) : null;
+  const sameDay = pending.filter((entry) => dayOf(entry.expectedAt) === nextDay);
 
   const upcomingSessions = input.sessions
     .filter((session) => new Date(session.startsAt).getTime() >= now)
@@ -222,7 +243,7 @@ export function buildPartnerHome(input: PartnerHomeInput): PartnerHomeView {
       salesTodayCount: soldToday.length,
       nextPayout: first
         ? {
-            releaseAt: first.releaseAt,
+            expectedAt: first.expectedAt,
             amountMinor: sameDay.reduce((sum, entry) => sum + entry.partnerAmountMinor, 0),
             count: sameDay.length,
             accounts: new Set(sameDay.map((entry) => entry.accountKey)).size,

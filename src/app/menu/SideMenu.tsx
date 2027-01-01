@@ -1,7 +1,7 @@
 import { Settings } from 'lucide-react';
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hasPasswordSignInUseCase, UserRole } from '../../domain/auth';
+import { getSignInMethodUseCase, UserRole } from '../../domain/auth';
 import { useMyGates, useMyPromotions } from '../../domain/ticketing';
 import { MainMenuView, useAccount, useUserPhoto, useUserProfile } from '../../domain/user';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
@@ -279,7 +279,7 @@ export function SideMenu({
               showView('password');
             }}
             onDeleteAccount={deleteAccount}
-            hasPassword={hasPasswordSignInUseCase()}
+            signInMethod={getSignInMethodUseCase()}
           />
         );
       case 'main':

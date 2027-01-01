@@ -44,6 +44,7 @@ export function priceBookingLines(
     }
     return {
       priceOptionId: option.id,
+      label: option.label,
       quantity: request.quantity,
       unitAmountMinor: option.unitAmountMinor,
     };

@@ -3,7 +3,12 @@ import type { SupportCase } from '../types/supportCase';
 import { firstReplyDueAt } from './caseRules';
 
 type CaseStart = Pick<SupportCase, 'topic' | 'subject' | 'requesterUid' | 'locale' | 'queue'> &
-  Partial<Pick<SupportCase, 'state' | 'assigneeUid' | 'cause' | 'parentId'>> & {
+  Partial<
+    Pick<
+      SupportCase,
+      'state' | 'waitingFor' | 'assigneeUid' | 'cause' | 'parentId' | 'linked' | 'dueAt'
+    >
+  > & {
     relatedUids: readonly string[];
   };
 
@@ -22,10 +27,10 @@ export function newCase(start: CaseStart, now: Date): NewCase {
     queue: start.queue,
     previousQueue: null,
     state: start.state ?? 'queued',
-    waitingFor: null,
+    waitingFor: start.waitingFor ?? null,
     assigneeUid: start.assigneeUid ?? null,
     cause: start.cause ?? null,
-    dueAt: firstReplyDueAt(now, start.subject.startsAt),
+    dueAt: start.dueAt ?? firstReplyDueAt(now, start.subject.startsAt),
     firstReplyAt: null,
     returnRequest: null,
     refundApproval: null,
@@ -34,6 +39,7 @@ export function newCase(start: CaseStart, now: Date): NewCase {
     reopenUntil: null,
     incidentId: null,
     parentId: start.parentId ?? null,
+    linked: start.linked ?? null,
     createdAt: at,
     updatedAt: at,
   };

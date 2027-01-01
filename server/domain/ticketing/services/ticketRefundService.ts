@@ -6,7 +6,7 @@ import {
 } from '../../events';
 import { OrderNotFoundError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
-import { type Refund, type TicketOrder } from '../types/ticketingTypes';
+import type { Refund, RefundStatusOptions, TicketOrder } from '../types/ticketingTypes';
 import { getAuditActorType, isActorAdmin, type TicketingActorContext } from './ticketingAccess';
 
 /**
@@ -165,8 +165,9 @@ export class TicketRefundService {
   async finalizeRefundStatus(
     refundId: string,
     status: Refund['status'],
-    providerRefundId?: string | null
+    providerRefundId?: string | null,
+    options?: RefundStatusOptions
   ): Promise<Refund> {
-    return this.port.updateRefundStatus(refundId, status, providerRefundId);
+    return this.port.updateRefundStatus(refundId, status, providerRefundId, options);
   }
 }

@@ -1,4 +1,4 @@
-import type { Ticket, TicketType } from '../../../domain/ticketing';
+import { compareLots, type Ticket, type TicketType } from '../../../domain/ticketing';
 import { zonedDayKey } from '../../../shared/kernel/timeZones';
 
 export type EventLotStatus = 'on_sale' | 'sold_out' | 'not_started' | 'paused' | 'ended';
@@ -21,7 +21,7 @@ export interface EventLotView {
 }
 
 // Ingresso que conta como vendido; o "transferred" vira outro ingresso e contaria duas vezes.
-const SOLD = new Set<Ticket['status']>(['issued', 'checked_in', 'refund_pending']);
+const SOLD = new Set<Ticket['status']>(['issued', 'checked_in', 'disputed', 'refund_pending']);
 const HIDDEN = new Set<TicketType['status']>(['draft', 'archived']);
 
 function statusOf(type: TicketType, sold: number, nowIso: string): EventLotStatus {
@@ -46,7 +46,7 @@ export function buildEventLots(input: {
   }
   return input.ticketTypes
     .filter((type) => type.kind !== 'courtesy' && !HIDDEN.has(type.status))
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.priceMinor - b.priceMinor)
+    .sort(compareLots)
     .map((type) => {
       const sold = byType.get(type.id) ?? [];
       const days = new Map<string, number>();

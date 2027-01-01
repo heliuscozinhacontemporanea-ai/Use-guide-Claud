@@ -43,10 +43,26 @@ export interface ConsoleAuditInput {
 }
 
 /**
- * Registro da ação na Auditoria, depois da ação, com o de onde da requisição (IP, sessão e aparelho).
- * Se a gravação falhar, a ação continua valendo e o erro vai para o Error Reporting.
+ * Registro da ação na Auditoria, depois da ação. Se a gravação falhar, a ação continua valendo e o erro vai
+ * para o Error Reporting.
  */
 export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void> {
+  try {
+    await requireConsoleAudit(input);
+  } catch (error) {
+    console.error(
+      { domain: 'console', operation: 'audit.record' },
+      `Auditoria não gravada: ${input.action}`,
+      error instanceof Error ? error.name : 'unknown'
+    );
+  }
+}
+
+/**
+ * Registro que vem antes e impede a ação se falhar (§7.6): dado pessoal só abre com a leitura gravada. Leva
+ * o de onde da requisição (IP, sessão e aparelho).
+ */
+export async function requireConsoleAudit(input: ConsoleAuditInput): Promise<void> {
   const actor =
     input.actor === STAFF_SYSTEM_UID
       ? { uid: STAFF_SYSTEM_UID, isOwner: false, roleIds: [], orgId: USE_GUIDE_ORG_ID }
@@ -58,26 +74,18 @@ export async function recordConsoleAudit(input: ConsoleAuditInput): Promise<void
         };
   const requestId = currentLogContext()?.requestId;
   const origin = currentRequestOrigin();
-  try {
-    await recordAuditEntryUseCase({
-      actor,
-      action: input.action,
-      area: input.area ?? 'access',
-      target: input.target,
-      ...(input.reason ? { reason: input.reason } : {}),
-      ...(input.note ? { note: input.note } : {}),
-      ...(input.flags?.length ? { flags: input.flags } : {}),
-      ...(requestId ? { requestId } : {}),
-      ...(origin ? { origin } : {}),
-      retention: input.retention ?? 'decision',
-    });
-  } catch (error) {
-    console.error(
-      { domain: 'console', operation: 'audit.record' },
-      `Auditoria não gravada: ${input.action}`,
-      error instanceof Error ? error.name : 'unknown'
-    );
-  }
+  await recordAuditEntryUseCase({
+    actor,
+    action: input.action,
+    area: input.area ?? 'access',
+    target: input.target,
+    ...(input.reason ? { reason: input.reason } : {}),
+    ...(input.note ? { note: input.note } : {}),
+    ...(input.flags?.length ? { flags: input.flags } : {}),
+    ...(requestId ? { requestId } : {}),
+    ...(origin ? { origin } : {}),
+    retention: input.retention ?? 'decision',
+  });
 }
 
 /**

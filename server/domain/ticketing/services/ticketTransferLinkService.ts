@@ -1,4 +1,4 @@
-import { TicketingDomainError } from '../errors/ticketingDomainError';
+import { TicketDisputedError, TicketingDomainError } from '../errors/ticketingDomainError';
 import type { TicketingPort } from '../ports/ticketingPort';
 import type { TicketTransferLink } from '../types/ticketingTypes';
 import { generateTransferLinkToken, transferLinkTokenMatches } from '../utils/transferLinkToken';
@@ -34,6 +34,7 @@ export class TicketTransferLinkService {
     if (!ticket || ticket.ownerUserId !== actor.uid) {
       throw new TicketingDomainError('NOT_FOUND', 'Ingresso não encontrado.');
     }
+    if (ticket.status === 'disputed') throw new TicketDisputedError();
     if (ticket.status !== 'issued') {
       throw new TicketingDomainError(
         'TRANSFER_TICKET_NOT_VALID',

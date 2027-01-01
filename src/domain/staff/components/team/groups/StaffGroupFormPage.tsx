@@ -32,7 +32,7 @@ import {
 import { staffManagesAllGroups } from '../../../utils/staffCan';
 import { type StaffOwnerOption, staffOwnerOptions } from '../../../utils/staffOwnerOptions';
 import { ChoiceChips } from '../../../../../ui/console/ChoiceChips';
-import { StaffField } from '../../fields/StaffField';
+import { ConsoleField } from '../../../../../ui/console/ConsoleField';
 import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
 import { SelectField } from '../../../../../ui/console/SelectField';
 import { ConsoleScreen } from '../../../../../ui/console/ConsoleScreen';
@@ -194,7 +194,7 @@ function GroupForm({
       }
     >
       <form id={formId} noValidate onSubmit={submit}>
-        <StaffField
+        <ConsoleField
           id={`${formId}-name`}
           label={t('groupForm.name')}
           icon={UsersRound}

@@ -1,20 +1,21 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PromoCodeState } from '../../../../shared/hooks/usePromoCode';
 import { E164PhoneField } from '../../../../ui/components/E164PhoneField';
+import { PromoCodeField } from '../../../../ui/components/purchases/PromoCodeField';
+import { PurchaseTotals } from '../../../../ui/components/purchases/PurchaseTotals';
 import { TermsAcceptanceField } from '../../../../ui/legal/TermsAcceptanceField';
 import { INPUT } from '../../../../ui/styles/controls';
 
 export interface BookingContactState {
   pickupAddress: string;
   contactPhone: string | undefined;
-  promoCode: string;
   termsAccepted: boolean;
 }
 
 export const EMPTY_BOOKING_CONTACT: BookingContactState = {
   pickupAddress: '',
   contactPhone: undefined,
-  promoCode: '',
   termsAccepted: false,
 };
 
@@ -24,21 +25,23 @@ export function BookingContactFields({
   onChange,
   needsPickup,
   needsPhone,
-  isAuthenticated,
   pickupLabel,
+  promo,
+  countLabel,
 }: {
   value: BookingContactState;
   onChange: (next: BookingContactState) => void;
   needsPickup: boolean;
   needsPhone: boolean;
-  isAuthenticated: boolean;
   /** Rótulo do endereço quando não é o do passeio ("Onde você está hospedado?"). */
   pickupLabel?: string;
+  promo: PromoCodeState;
+  /** "3 pessoas": a primeira linha da conta quando há cupom. */
+  countLabel: string;
 }) {
   const { t } = useTranslation();
   const pickupId = useId();
   const phoneId = useId();
-  const promoId = useId();
   const set = (patch: Partial<BookingContactState>) => onChange({ ...value, ...patch });
 
   return (
@@ -76,29 +79,21 @@ export function BookingContactFields({
           <p className="text-meta text-ink-muted">{t('serviceProof.checkout.phoneHint')}</p>
         </div>
       )}
-      <div className="space-y-1.5">
-        <label htmlFor={promoId} className="text-meta font-semibold text-ink">
-          {t('bookings.buyer.promoCode')}
-        </label>
-        <input
-          id={promoId}
-          value={value.promoCode}
-          onChange={(event) =>
-            set({
-              promoCode: event.target.value
-                .toUpperCase()
-                .replace(/[^A-Z0-9]/g, '')
-                .slice(0, 20),
-            })
-          }
-          autoCapitalize="characters"
-          autoCorrect="off"
-          spellCheck={false}
-          className={INPUT}
+      <PromoCodeField promo={promo} copy="booking" />
+      {promo.quote && promo.applied && (
+        <PurchaseTotals
+          className="rounded-card border border-line bg-surface p-4"
+          lines={[
+            { key: 'count', label: countLabel, amountMinor: promo.quote.subtotalMinor },
+            {
+              key: 'promo',
+              label: t('checkout.totals.promo', { code: promo.applied.code }),
+              amountMinor: promo.quote.discountMinor,
+              credit: true,
+            },
+          ]}
+          totalMinor={promo.quote.totalMinor}
         />
-      </div>
-      {!isAuthenticated && (
-        <p className="text-meta text-ink-muted">{t('bookings.buyer.loginRequired')}</p>
       )}
       <TermsAcceptanceField
         audience="buyer"
@@ -109,7 +104,7 @@ export function BookingContactFields({
   );
 }
 
-/** O que a reserva leva de contato, cupom e termos; e se já dá para seguir. */
+/** O que a reserva leva de contato; e se já dá para seguir, com os termos aceitos. */
 export function bookingContactPayload(
   value: BookingContactState,
   needs: { pickup: boolean; phone: boolean }
@@ -121,7 +116,6 @@ export function bookingContactPayload(
     payload: {
       ...(needs.pickup ? { pickupAddress: value.pickupAddress.trim() } : {}),
       ...(needs.phone && value.contactPhone ? { contactPhone: value.contactPhone } : {}),
-      ...(value.promoCode.length >= 3 ? { promoCode: value.promoCode } : {}),
     },
   };
 }

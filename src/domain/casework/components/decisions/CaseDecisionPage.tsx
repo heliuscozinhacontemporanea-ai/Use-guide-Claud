@@ -1,14 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ReactNode, Suspense, useId, useState } from 'react';
+import { type ReactNode, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
-import { stableErrorCode } from '../../../../shared/utils/stableErrorCode';
 import { type Choice, ChoiceChips } from '../../../../ui/console/ChoiceChips';
 import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { ConsoleScreen } from '../../../../ui/console/ConsoleScreen';
 import { NoteField } from '../../../../ui/console/NoteField';
 import { BUTTON_DANGER, BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { useStepUpAction } from '../../hooks/useStepUpAction';
 import { type CaseDecisionForm, caseDecisionSchema } from '../../schemas/caseworkSchemas';
 import type { CaseworkSession } from '../../types/caseworkSession';
 
@@ -52,10 +51,8 @@ export function CaseDecisionPage({
   children?: ReactNode;
   onSubmit: (values: DecisionValues) => Promise<void>;
 }) {
-  const { t } = useTranslation();
   const formId = useId();
-  const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<DecisionValues | null>(null);
+  const { run, error, sheet } = useStepUpAction(stepUp);
   const form = useForm<CaseDecisionForm>({
     resolver: zodResolver(
       caseDecisionSchema(
@@ -70,17 +67,9 @@ export function CaseDecisionPage({
   });
   const { errors, isSubmitting } = form.formState;
 
-  const submit = form.handleSubmit(async ({ choices, note: text }) => {
-    const values = { choices: choices as Record<string, string>, note: text };
-    setError(null);
-    try {
-      await onSubmit(values);
-    } catch (failure) {
-      const code = stableErrorCode(failure);
-      if (stepUp && code === 'STEP_UP_REQUIRED') setConfirming(values);
-      else setError(code);
-    }
-  });
+  const submit = form.handleSubmit(({ choices, note: text }) =>
+    run(() => onSubmit({ choices: choices as Record<string, string>, note: text }))
+  );
 
   return (
     <ConsoleScreen
@@ -129,20 +118,7 @@ export function CaseDecisionPage({
         )}
         <ConsoleFormError code={error} />
       </form>
-      {stepUp && (
-        <Suspense fallback={null}>
-          <stepUp.Sheet
-            open={confirming !== null}
-            title={t('casework.stepUp.heading')}
-            description={stepUp.description}
-            submitLabel={t('casework.stepUp.submit')}
-            onOpenChange={(open) => !open && setConfirming(null)}
-            onConfirmed={async () => {
-              if (confirming) await onSubmit(confirming);
-            }}
-          />
-        </Suspense>
-      )}
+      {sheet}
     </ConsoleScreen>
   );
 }

@@ -1,4 +1,15 @@
-export type InteractionType = 'view' | 'whatsapp_click' | 'share' | 'favorite';
+/** `purchase_chosen`: escolheu data e quantidade e seguiu para comprar (D56). */
+export type InteractionType = 'view' | 'whatsapp_click' | 'share' | 'favorite' | 'purchase_chosen';
+
+/** Etapas da compra contadas pelo servidor, uma vez por compra (D56). */
+export type PurchaseStep = 'purchase_reserved' | 'purchase_payment_opened' | 'purchase_paid';
+
+export interface PurchaseStepInput {
+  itemId: string;
+  itemCollection: 'items' | 'events';
+  purchaseId: string;
+  step: PurchaseStep;
+}
 
 export interface InteractionHistoryItem {
   /** Dia no fuso do negócio, `AAAA-MM-DD`; a tela formata no idioma ativo. */
@@ -21,4 +32,4 @@ export interface ItemStats {
 
 /** Contadores gravados por item e por dia; nenhum identifica quem visitou. */
 export type InteractionCounter =
-  'viewsSignedIn' | 'viewsAnonymous' | 'whatsapp_click' | 'share' | 'favorite';
+  'viewsSignedIn' | 'viewsAnonymous' | Exclude<InteractionType, 'view'> | PurchaseStep;

@@ -22,5 +22,10 @@ export const gateModeFr: GateModeTranslation = {
   failed: 'Impossible de valider. Réessayez.',
   allowed: 'Entrée autorisée',
   denied: 'Entrée refusée',
+  hold: 'Ne pas laisser entrer',
+  disputedTicketHint:
+    'Pour entrer, il est possible d’acheter un autre billet ou de contacter Use Guide dans l’app.',
+  disputedBookingHint:
+    'Pour y aller, il est possible de réserver à nouveau ou de contacter Use Guide dans l’app.',
   attention: 'Attention',
 };

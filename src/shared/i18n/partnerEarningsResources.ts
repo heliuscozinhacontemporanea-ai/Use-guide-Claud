@@ -10,7 +10,7 @@ export interface PartnerEarningsTranslation {
   empty: string;
   loadError: string;
   status: { scheduled: string; held: string; paid: string };
-  hold: { claim: string; dispute: string; service_proof: string };
+  hold: { claim: string; dispute: string; service_proof: string; refund: string };
   single: string;
   many_one: string;
   many_other: string;
@@ -71,8 +71,9 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
   status: { scheduled: 'Programado', held: 'Segurado até a decisão', paid: 'Pago' },
   hold: {
     claim: 'Cliente abriu reclamação',
-    dispute: 'Contestação no cartão',
+    dispute: 'Contestação no banco',
     service_proof: 'Aguardando a confirmação do serviço',
+    refund: 'Reembolso ao cliente em andamento',
   },
   single: '{{title}} ({{dates}})',
   many_one: '{{count}} venda de {{dates}}',
@@ -115,7 +116,8 @@ export const partnerEarningsPtBR: PartnerEarningsTranslation = {
     fee: 'Taxa do Use Guide ({{percent}})',
     offset: 'Desconto de dívida',
     receive: 'Você recebe',
-    noteScheduled: 'O repasse sai 2 dias depois do serviço, se o cliente não abrir reclamação.',
+    noteScheduled:
+      'O repasse sai 48 h depois do serviço, se não houver reclamação. Em venda no cartão, o dinheiro só fica disponível 30 dias depois da compra.',
     noteHeld: 'O valor fica retido até a decisão sobre esta venda.',
   },
 };

@@ -16,7 +16,7 @@ import {
 } from '../../../schemas/staffTeamSchemas';
 import { type ConsoleMe, STAFF_INVITE_PATH } from '../../../types/staffConsole';
 import { StaffAccessFields } from '../../fields/StaffAccessFields';
-import { StaffField } from '../../fields/StaffField';
+import { ConsoleField } from '../../../../../ui/console/ConsoleField';
 import { ConsoleFormError } from '../../../../../ui/console/ConsoleFormError';
 import { NoteField } from '../../../../../ui/console/NoteField';
 import { ConsoleNote } from '../../../../../ui/console/ConsoleNote';
@@ -87,7 +87,7 @@ export function StaffInviteFormPage({ me, groupId }: { me: ConsoleMe; groupId?: 
     }
     return (
       <form id={formId} noValidate onSubmit={submit}>
-        <StaffField
+        <ConsoleField
           id={`${formId}-email`}
           type="email"
           label={t('inviteForm.email')}

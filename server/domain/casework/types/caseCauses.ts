@@ -1,3 +1,12 @@
+/** Causas dos casos que o sistema abre para a equipe (D56): ninguém os pediu, e o app nunca as mostra. */
+export const STAFF_CAUSE_CODES = [
+  'refund_outside_app',
+  'payment_unmatched_late',
+  'payment_unmatched_other',
+  'stripe_silent',
+  'stripe_failing',
+] as const;
+
 /**
  * Causas que o sistema reconhece sozinho (D54: C1, C2, C5 e P1). São fatos, não decisões; cada código tem
  * o texto da tela nos três idiomas.
@@ -25,9 +34,12 @@ export const CASE_CAUSE_CODES = [
   'payout_claim',
   'payout_dispute',
   'payout_proof',
+  'payout_refund',
   'payout_account',
   'payout_ready',
   'payout_sent',
   'payout_refunded',
+  'deposit_refused',
+  ...STAFF_CAUSE_CODES,
 ] as const;
 export type CaseCauseCode = (typeof CASE_CAUSE_CODES)[number];

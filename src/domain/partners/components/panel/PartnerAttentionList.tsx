@@ -1,38 +1,70 @@
+import {
+  BadgeX,
+  CalendarClock,
+  FileCheck,
+  Landmark,
+  type LucideIcon,
+  MessageSquareWarning,
+  ReceiptText,
+  ScrollText,
+  UserRoundX,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
-import { usePanelTimeZone } from '../../hooks/panelTimeZone';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatBusinessDate, formatBusinessDay } from '../../../../shared/utils/businessDateTime';
+import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
+import { ListCard } from '../../../../ui/components/ListRows';
 import { ListEmpty } from '../../../../ui/components/ListState';
 import { StatusText } from '../../../../ui/components/StatusText';
+import { usePanelTimeZone } from '../../hooks/panelTimeZone';
 import type { PartnerAttentionItem, PartnerAttentionKind } from '../../types/partnerHome';
 import type { PartnerPanelTab } from './partnerPanelTabs';
 
-/** Onde cada pendência se resolve. */
+/** Onde cada pendência se resolve. As da conta de recebimento abrem a própria conta. */
 export const ATTENTION_TAB: Record<PartnerAttentionKind, PartnerPanelTab> = {
   provider_absence: 'agenda',
   sale_claim: 'earnings',
   debt: 'earnings',
   payment_account: 'earnings',
+  account_due: 'earnings',
+  deposit_refused: 'earnings',
   verification_rejected: 'catalog',
   plan_expiring: 'catalog',
   partner_terms: 'earnings',
 };
 
-function useDetail() {
+const ICON: Record<PartnerAttentionKind, LucideIcon> = {
+  provider_absence: UserRoundX,
+  sale_claim: MessageSquareWarning,
+  debt: ReceiptText,
+  payment_account: Landmark,
+  account_due: FileCheck,
+  deposit_refused: Landmark,
+  verification_rejected: BadgeX,
+  plan_expiring: CalendarClock,
+  partner_terms: ScrollText,
+};
+
+function useAttentionText() {
   const { t, i18n } = useTranslation();
   const { timeZone } = usePanelTimeZone();
   return (item: PartnerAttentionItem) => {
-    const time = item.deadline
-      ? formatBusinessDate(
-          item.deadline,
-          i18n.language,
-          { hour: '2-digit', minute: '2-digit' },
-          timeZone
-        )
-      : '';
-    const date = item.deadline ? formatBusinessDay(item.deadline, i18n.language, timeZone) : '';
-    return t(`partnerPanel.attention.${item.kind}.detail`, { time, date });
+    const { deadline, dueKind, kind } = item;
+    const hour = { hour: '2-digit', minute: '2-digit' } as const;
+    const values = {
+      time: deadline ? formatBusinessDate(deadline, i18n.language, hour, timeZone) : '',
+      // O prazo da conta de recebimento é da plataforma, como no aviso; os outros são do estabelecimento.
+      date: deadline
+        ? formatBusinessDay(deadline, i18n.language, kind === 'account_due' ? undefined : timeZone)
+        : '',
+      amount: formatMoneyMinor(item.amountMinor ?? 0, i18n.language),
+    };
+    const base = `partnerPanel.attention.${kind}`;
+    return {
+      title: t(dueKind && dueKind !== 'details' ? `${base}.${dueKind}` : `${base}.title`, values),
+      detail: t(`${base}.detail`, values),
+    };
   };
 }
 
@@ -48,42 +80,45 @@ export function PartnerAttentionList({
   firstSteps?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const detail = useDetail();
+  const textOf = useAttentionText();
   return (
     <section aria-labelledby="partner-attention-title" data-tour="attention">
       <h2
         id="partner-attention-title"
-        className="px-1 mb-2 text-[18px] font-display font-bold text-ink"
+        className="px-1 mb-2 text-heading font-display font-bold text-ink"
       >
         {t('partnerPanel.home.attentionTitle')}
       </h2>
       {items.length === 0 ? (
         !firstSteps && <ListEmpty message={t('partnerPanel.home.attentionEmpty')} />
       ) : (
-        <ul className="rounded-[20px] bg-surface border border-line divide-y divide-line overflow-hidden">
-          {items.map((item) => (
-            <li key={`${item.kind}-${item.refId}`}>
-              <button
-                type="button"
+        <ListCard label={t('partnerPanel.home.attentionTitle')}>
+          {items.map((item) => {
+            const { title, detail } = textOf(item);
+            // O prazo destas duas já está no título; a linha de baixo diz o que acontece.
+            const explained = item.kind === 'account_due' || item.kind === 'deposit_refused';
+            return (
+              <CardRow
+                key={`${item.kind}-${item.refId}`}
+                leading={<CardRowIcon icon={ICON[item.kind]} />}
+                title={title}
+                sub={
+                  <>
+                    {item.title && <span className="block">{item.title}</span>}
+                    {explained ? (
+                      <span className="block">{detail}</span>
+                    ) : (
+                      <span className="mt-1 block">
+                        <StatusText tone="warn">{detail}</StatusText>
+                      </span>
+                    )}
+                  </>
+                }
                 onClick={() => onOpen(item)}
-                className="press w-full px-4 py-3.5 min-h-16 flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-400/50"
-              >
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[15px] font-semibold text-ink">
-                    {t(`partnerPanel.attention.${item.kind}.title`)}
-                  </span>
-                  {item.title && (
-                    <span className="block text-[13px] text-ink/70 truncate">{item.title}</span>
-                  )}
-                  <StatusText tone="warn" className="mt-1">
-                    {detail(item)}
-                  </StatusText>
-                </span>
-                <ChevronRight size={18} className="text-ink/50 shrink-0" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
+              />
+            );
+          })}
+        </ListCard>
       )}
       {firstSteps && <div className={items.length > 0 ? 'mt-3' : undefined}>{firstSteps}</div>}
     </section>

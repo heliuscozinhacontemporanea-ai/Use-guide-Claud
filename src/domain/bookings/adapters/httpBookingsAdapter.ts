@@ -1,10 +1,13 @@
+import { ApiRequestError } from '../../../shared/infrastructure/firebase/apiResponse';
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
 import { firebaseApiFetch } from '../../../shared/infrastructure/firebase/firebaseApiFetch';
 import type { BookingsApiPort } from '../ports/bookingsApiPort';
 import type {
   ArrivalLocation,
   ArrivalResponse,
   BookingContactView,
+  BookingQuotePayload,
   BookingSummary,
   CancelBookingResponse,
   CheckInCodeView,
@@ -42,7 +45,9 @@ async function call<T>(
   const response = await firebaseApiFetch(path, init, options);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(typeof data?.error?.code === 'string' ? data.error.code : 'INTERNAL_ERROR');
+    throw new ApiRequestError(
+      typeof data?.error?.code === 'string' ? data.error.code : 'INTERNAL_ERROR'
+    );
   }
   return data as T;
 }
@@ -166,6 +171,10 @@ export class HttpBookingsAdapter implements BookingsApiPort {
     ).data;
   }
 
+  async quoteBooking(payload: BookingQuotePayload): Promise<PurchaseQuote> {
+    return call('/api/bookings/quotes', json('POST', payload));
+  }
+
   async createBooking(payload: CreateBookingPayload): Promise<CreateBookingResponse> {
     return call('/api/bookings', json('POST', payload));
   }
@@ -181,6 +190,10 @@ export class HttpBookingsAdapter implements BookingsApiPort {
 
   async expireBooking(bookingId: string): Promise<void> {
     await call(`${bookingPath(bookingId)}/expire`, json('POST', {}));
+  }
+
+  async releaseBooking(bookingId: string): Promise<void> {
+    await call(`${bookingPath(bookingId)}/release`, json('POST', {}));
   }
 
   async listMyBookings(cursor?: string | null): Promise<Page<BookingSummary>> {

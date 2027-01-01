@@ -24,7 +24,7 @@ export const ticketGateFr: TicketGateTranslation = {
     signature: 'QR modifié ou faux.',
     expired: 'Ce QR a expiré.',
     otherSession: 'Ce billet est pour une autre date de l’événement.',
-    notInManifest: 'Billet déjà utilisé ou annulé.',
+    notInManifest: 'Billet déjà utilisé, annulé ou contesté auprès de la banque.',
     revoked: 'Ce QR a été remplacé (billet transféré).',
     used: 'Ce billet est déjà entré avec cet appareil.',
     swappedConflict:

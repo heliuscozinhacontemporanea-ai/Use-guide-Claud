@@ -4,6 +4,8 @@ export type PartnerAttentionKind =
   | 'sale_claim'
   | 'debt'
   | 'payment_account'
+  | 'account_due'
+  | 'deposit_refused'
   | 'verification_rejected'
   | 'plan_expiring'
   | 'partner_terms';
@@ -15,6 +17,8 @@ export interface PartnerAttentionItem {
   title: string | null;
   deadline: string | null;
   amountMinor?: number;
+  /** Só em `account_due`: o que falta enviar. */
+  dueKind?: 'person_document' | 'company_document' | 'bank_account' | 'details';
 }
 
 export interface PartnerTodayItem {
@@ -149,7 +153,7 @@ export interface PartnerHomeView {
   numbers: {
     salesTodayMinor: number;
     salesTodayCount: number;
-    nextPayout: { releaseAt: string; amountMinor: number; count: number; accounts: number } | null;
+    nextPayout: { expectedAt: string; amountMinor: number; count: number; accounts: number } | null;
     month: { currentMinor: number; previousMinor: number };
   };
   upcomingSessions: PartnerUpcomingSession[];
@@ -285,7 +289,8 @@ export interface PartnerPayoutLine {
   id: string;
   title: string | null;
   referenceType: string;
-  serviceEndsAt: string;
+  serviceStartsAt: string;
+  timeZone: string | null;
   grossMinor: number;
   serviceFeeMinor: number;
   refundedMinor: number;

@@ -1,90 +1,76 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../../shared/utils/cn';
 import { FIELD_LABEL, INPUT } from '../../../../ui/styles/controls';
 import type { TicketCheckoutState } from '../../hooks/useTicketCheckout';
 
-interface TicketBuyerFormProps {
-  checkout: TicketCheckoutState;
-}
-
-function Field({
+function NameField({
   label,
   value,
-  onChange,
+  placeholder,
   autoComplete,
-  code = false,
+  onChange,
 }: {
   label: string;
   value: string;
-  onChange: (value: string) => void;
+  placeholder?: string;
   autoComplete?: string;
-  /** Código digitado (cupom): aparece em maiúsculas, como foi divulgado (DESIGN.md P25). */
-  code?: boolean;
+  onChange: (value: string) => void;
 }) {
+  const id = useId();
   return (
-    <label className="block">
-      <span className={FIELD_LABEL}>{label}</span>
+    <div>
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label}
+      </label>
       <input
+        id={id}
         type="text"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        maxLength={120}
         autoComplete={autoComplete}
-        className={cn(INPUT, 'min-h-12', code && 'uppercase')}
+        autoCapitalize="words"
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(INPUT, 'min-h-12')}
       />
-    </label>
+    </div>
   );
 }
 
-/** Comprador, titulares de cada ingresso e cupom. */
-export function TicketBuyerForm({ checkout }: TicketBuyerFormProps) {
+/** Quem compra, que fica com o primeiro ingresso, e o nome em cada um dos outros. */
+export function TicketBuyerForm({ checkout }: { checkout: TicketCheckoutState }) {
   const { t } = useTranslation();
-  const { buyer, selectedItems, totalQuantity, holders, setHolder } = checkout;
+  const { buyer, selectedItems, holders, setHolder } = checkout;
+  const seats = selectedItems.flatMap(({ ticketType, quantity }) =>
+    Array.from({ length: quantity }, (_, index) => ({
+      key: `${ticketType.id}_${index}`,
+      lot: ticketType.name,
+    }))
+  );
   return (
     <div className="space-y-4">
-      <h3 className="text-body font-semibold text-ink">{t('ticketCheckout.buyer.title')}</h3>
-      <Field
+      <NameField
         label={t('ticketCheckout.buyer.name')}
         value={buyer.name}
         onChange={buyer.setName}
         autoComplete="name"
       />
-
-      {totalQuantity > 1 && (
-        <div className="space-y-3 pt-3 border-t border-line">
-          <h3 className="text-body font-semibold text-ink">
-            {t('ticketCheckout.holders.title', { count: totalQuantity })}
-          </h3>
-          {selectedItems.flatMap(({ ticketType, quantity }) =>
-            Array.from({ length: quantity }, (_, index) => {
-              const key = `${ticketType.id}_${index}`;
-              return (
-                <fieldset key={key} className="p-3 rounded-control bg-surface border border-line">
-                  <legend className="px-1 text-meta font-semibold text-ink">
-                    {t('ticketCheckout.holders.label', {
-                      number: index + 1,
-                      ticket: ticketType.name,
-                    })}
-                  </legend>
-                  <Field
-                    label={t('ticketCheckout.holders.name')}
-                    value={holders[key] ?? (index === 0 ? buyer.name : '')}
-                    onChange={(name) => setHolder(key, name)}
-                  />
-                </fieldset>
-              );
-            })
-          )}
-        </div>
-      )}
-
-      {!checkout.isAllFree && (
-        <Field
-          label={t('ticketCheckout.promoCode')}
-          value={checkout.promoCode}
-          onChange={checkout.setPromoCode}
-          code
+      {seats.slice(1).map(({ key, lot }, index) => (
+        <NameField
+          key={key}
+          label={
+            selectedItems.length > 1
+              ? t('ticketCheckout.holderOfLot', { number: index + 2, lot })
+              : t('ticketCheckout.holder', { number: index + 2 })
+          }
+          value={holders[key] ?? ''}
+          // Em branco, o ingresso sai no nome de quem compra.
+          placeholder={buyer.name}
+          autoComplete="off"
+          onChange={(name) => setHolder(key, name)}
         />
-      )}
+      ))}
     </div>
   );
 }

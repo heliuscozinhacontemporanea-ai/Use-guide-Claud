@@ -3,11 +3,19 @@ import { getResourceOwnerIdUseCase } from '../../guide';
 import { InsightsAccessError } from '../errors/insightsErrors';
 import type { InsightsRepositoryPort } from '../ports/insightsRepositoryPort';
 import type { ViewerKeyPort } from '../ports/viewerKeyPort';
-import type { InteractionCounter, InteractionType, ItemStats } from '../types/interaction';
+import type {
+  InteractionCounter,
+  InteractionType,
+  ItemStats,
+  PurchaseStepInput,
+} from '../types/interaction';
 import { businessDayKey } from '../utils/businessDay';
 
 /** O mesmo visitante abrindo o mesmo item de novo em até 30 minutos conta uma vez só. */
 export const INTERACTION_GUARD_WINDOW_MS = 30 * 60 * 1000;
+
+/** O Stripe reenvia o aviso do pagamento por até 3 dias: a mesma compra continua contando uma vez. */
+export const PURCHASE_GUARD_WINDOW_MS = 4 * 24 * 60 * 60 * 1000;
 
 export interface TrackInteractionInput {
   itemId: string;
@@ -45,6 +53,19 @@ export class InsightsService {
       guardId,
       now,
       guardWindowMs: INTERACTION_GUARD_WINDOW_MS,
+    });
+  }
+
+  /** Etapa da compra, uma vez por compra; a chave gravada não revela qual foi. */
+  async recordPurchaseStep(input: PurchaseStepInput, now: Date = new Date()): Promise<boolean> {
+    return this.repoPort.recordInteraction({
+      itemId: input.itemId,
+      itemCollection: input.itemCollection,
+      counter: input.step,
+      day: businessDayKey(now),
+      guardId: this.viewerKeys.keyFor(`purchase:${input.purchaseId}|${input.step}`),
+      now,
+      guardWindowMs: PURCHASE_GUARD_WINDOW_MS,
     });
   }
 

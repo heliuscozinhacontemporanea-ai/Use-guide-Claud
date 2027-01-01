@@ -1,20 +1,59 @@
-import type { AuditFlag } from '../../../../domain/audit';
+import type { AuditArea } from '../../../../domain/audit';
 import type { SupportCase } from '../../../../domain/casework';
 import type { StaffActor } from '../../../../domain/staff';
-import { recordConsoleAudit } from '../../console/consoleAudit';
+import {
+  type ConsoleAuditInput,
+  recordConsoleAudit,
+  requireConsoleAudit,
+} from '../../console/consoleAudit';
+
+/** Casos que o sistema abre por dinheiro são do Financeiro em qualquer fila: a área acompanha as duas pessoas. */
+const MONEY_TOPICS: ReadonlySet<SupportCase['topic']> = new Set([
+  'refund_rejected',
+  'dispute',
+  'deposit_refused',
+  'refund_outside_app',
+  'payment_unmatched',
+]);
+
+function areaOf({ topic, queue }: SupportCase): AuditArea {
+  if (MONEY_TOPICS.has(topic)) return 'finance';
+  return queue === 'ops' ? 'ops' : 'support';
+}
+
+type CaseAuditDetails = Pick<ConsoleAuditInput, 'reason' | 'note' | 'flags' | 'retention'>;
 
 /** O caso na Auditoria: o protocolo é o alvo, e nada do que a pessoa escreveu entra (§7.5). */
-export async function recordCaseAudit(
+function caseEntry(
   actor: StaffActor,
   action: string,
   supportCase: SupportCase,
-  input: { reason?: string; note?: string; flags?: AuditFlag[]; retention?: 'read' } = {}
-): Promise<void> {
-  await recordConsoleAudit({
+  details: CaseAuditDetails
+): ConsoleAuditInput {
+  return {
     actor: actor.member,
     action,
-    area: supportCase.queue === 'ops' ? 'ops' : 'support',
+    area: areaOf(supportCase),
     target: { type: 'case', id: supportCase.code },
-    ...input,
-  });
+    ...details,
+  };
+}
+
+export function recordCaseAudit(
+  actor: StaffActor,
+  action: string,
+  supportCase: SupportCase,
+  details: CaseAuditDetails = {}
+): Promise<void> {
+  return recordConsoleAudit(caseEntry(actor, action, supportCase, details));
+}
+
+/** Antes de abrir dado pessoal: sem o registro, nada aparece (§7.6). */
+export function requireCaseAudit(
+  actor: StaffActor,
+  action: string,
+  supportCase: SupportCase,
+  details: CaseAuditDetails
+): Promise<void> {
+  return requireConsoleAudit(caseEntry(actor, action, supportCase, details));
 }

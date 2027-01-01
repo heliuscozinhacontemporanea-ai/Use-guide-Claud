@@ -1,4 +1,12 @@
-import type { CaseDetail, CaseSummary, PurchaseRecord, PurchaseRow } from '../types/casework';
+import type {
+  CaseDetail,
+  DisputeDesk,
+  OutsideRefundDesk,
+  CaseSummary,
+  PurchaseRecord,
+  PurchaseRow,
+  RefundRecoveryDesk,
+} from '../types/casework';
 
 /** A compra dos testes: três ingressos pagos, um deles com outra conta. */
 export function purchaseRow(overrides: Partial<PurchaseRow> = {}): PurchaseRow {
@@ -32,7 +40,7 @@ export function purchaseRecord(overrides: Partial<PurchaseRecord> = {}): Purchas
     payout: {
       status: 'pending',
       amountMinor: 32_400,
-      releaseAt: '2026-12-23T05:00:00.000Z',
+      expectedAt: '2026-12-23T05:00:00.000Z',
       holdReasons: [],
     },
     tickets: [
@@ -111,10 +119,229 @@ export function caseDetail(overrides: Partial<CaseDetail> = {}): CaseDetail {
       },
     ],
     receiverMessages: [],
+    refundRecovery: null,
+    dispute: null,
+    outsideRefund: null,
     events: [
       { id: 'event-1', type: 'opened', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
       { id: 'event-2', type: 'cause', at: '2026-12-09T21:00:00.000Z', staffUid: null, params: {} },
     ],
     ...overrides,
   };
+}
+
+/** Reembolso recusado pelo banco, com a chave informada e tudo conferido (D56). */
+export function refundRecovery(overrides: Partial<RefundRecoveryDesk> = {}): RefundRecoveryDesk {
+  return {
+    amountMinor: 15_000,
+    status: 'key_received',
+    cause: 'bank',
+    failureReason: 'lost_or_stolen_card',
+    requestedAt: '2026-12-08T12:00:00.000Z',
+    failedAt: '2026-12-09T19:20:00.000Z',
+    pixKey: { kind: 'email', masked: 'a***@exemplo.com', receivedAt: '2026-12-09T21:02:00.000Z' },
+    approval: null,
+    payment: null,
+    checks: {
+      alreadyReturnedMinor: 0,
+      returnedToBalance: true,
+      noOtherRefund: true,
+      notDisputed: true,
+    },
+    ...overrides,
+  };
+}
+
+/** O caso que o sistema abre no Financeiro quando o reembolso não chega. */
+export function refundRecoveryCase(
+  recovery: Partial<RefundRecoveryDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  return caseDetail({
+    topic: 'refund_rejected',
+    queue: 'finance',
+    cause: null,
+    requester: null,
+    messages: [],
+    readyReplies: [],
+    forwardTo: [],
+    refundRecovery: refundRecovery(recovery),
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-09T19:20:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'refund_refused',
+        at: '2026-12-09T19:20:00.000Z',
+        staffUid: null,
+        params: { cause: 'bank' },
+      },
+      {
+        id: 'e3',
+        type: 'pix_key_received',
+        at: '2026-12-09T21:02:00.000Z',
+        staffUid: null,
+        params: {},
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Compra contestada no cartão, com a defesa por enviar. */
+export function disputeDesk(overrides: Partial<DisputeDesk> = {}): DisputeDesk {
+  return {
+    method: 'card',
+    amountMinor: 12_000,
+    reason: 'fraudulent',
+    inquiry: false,
+    status: 'open',
+    openedAt: '2026-12-02T12:00:00.000Z',
+    responseDueAt: '2026-12-13T02:59:00.000Z',
+    partnerReplyDueAt: '2026-12-12T02:59:00.000Z',
+    usedAt: '2026-11-29T01:41:00.000Z',
+    defense: null,
+    accepted: null,
+    bankDecision: null,
+    outcome: null,
+    seller: { amountMinor: 10_800, paidOut: false },
+    terms: { version: '2026-11-07', acceptedAt: '2026-11-20T17:03:00.000Z' },
+    purchaseEmailSentAt: '2026-11-20T17:04:00.000Z',
+    partnerNotifiedAt: '2026-12-02T12:00:00.000Z',
+    partnerRepliedAt: null,
+    coverLimitMinor: 20_000,
+    ...overrides,
+  };
+}
+
+/** O caso que o sistema abre no Financeiro quando o comprador contesta no banco (D56). */
+export function disputeCase(
+  dispute: Partial<DisputeDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  return caseDetail({
+    topic: 'dispute',
+    queue: 'finance',
+    cause: null,
+    messages: [],
+    readyReplies: [],
+    forwardTo: ['financeApprover'],
+    dispute: disputeDesk(dispute),
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-02T12:00:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'dispute_opened',
+        at: '2026-12-02T12:00:00.000Z',
+        staffUid: null,
+        params: { amountMinor: 12_000 },
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Depósito que o banco do parceiro devolveu: sem compra nem número (D56). */
+export function depositCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  return caseDetail({
+    topic: 'deposit_refused',
+    queue: 'finance',
+    subject: {
+      ...caseDetail().subject,
+      type: 'payment_account',
+      id: 'key-1',
+      code: '',
+      title: 'Duna Eventos Ltda.',
+      startsAt: null,
+    },
+    purchase: null,
+    cause: { code: 'deposit_refused', facts: { amountMinor: 124_000 } },
+    messages: [],
+    readyReplies: [],
+    forwardTo: ['financeApprover'],
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-09T12:00:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'deposit_refused',
+        at: '2026-12-09T12:00:00.000Z',
+        staffUid: null,
+        params: { amountMinor: 124_000, reason: 'account_closed' },
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Valor devolvido pelo painel do Stripe, com a compra ainda valendo no app (D56). */
+export function outsideRefundCase(
+  refund: Partial<OutsideRefundDesk> = {},
+  overrides: Partial<CaseDetail> = {}
+): CaseDetail {
+  const outsideRefund: OutsideRefundDesk = {
+    refundedMinor: 8_300,
+    paidMinor: 8_300,
+    cancelBlock: null,
+    canDecide: true,
+    keepBlock: 'transfer',
+    ...refund,
+  };
+  const { refundedMinor: amountMinor, paidMinor } = outsideRefund;
+  return caseDetail({
+    topic: 'refund_outside_app',
+    queue: 'finance',
+    cause: { code: 'refund_outside_app', facts: { amountMinor, paidMinor } },
+    requester: null,
+    messages: [],
+    readyReplies: [],
+    forwardTo: ['financeApprover'],
+    outsideRefund,
+    events: [
+      { id: 'e1', type: 'opened', at: '2026-12-24T09:10:00.000Z', staffUid: null, params: {} },
+      {
+        id: 'e2',
+        type: 'outside_refund_found',
+        at: '2026-12-24T09:10:00.000Z',
+        staffUid: null,
+        params: { amountMinor },
+      },
+    ],
+    ...overrides,
+  });
+}
+
+/** Pago no Stripe sem compra que o aceite (D56). */
+export function unmatchedPaymentCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  return outsideRefundCase(
+    {},
+    {
+      topic: 'payment_unmatched',
+      cause: { code: 'payment_unmatched_late', facts: { amountMinor: 8_300 } },
+      outsideRefund: null,
+      ...overrides,
+    }
+  );
+}
+
+/** Alerta da vigia dos avisos: o assunto é o próprio app (D56). */
+export function stripeAlertCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  return outsideRefundCase(
+    {},
+    {
+      topic: 'stripe_events',
+      queue: 'ops',
+      subject: {
+        ...caseDetail().subject,
+        type: 'system',
+        id: 'stripe_events',
+        code: '',
+        title: 'Stripe',
+        startsAt: null,
+      },
+      purchase: null,
+      cause: { code: 'stripe_silent', facts: { since: '2026-12-24T13:07:00.000Z' } },
+      forwardTo: [],
+      outsideRefund: null,
+      ...overrides,
+    }
+  );
 }

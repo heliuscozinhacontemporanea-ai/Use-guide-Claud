@@ -114,7 +114,7 @@ export function ProfileHighlightsComposition({
           onOpen={next.kind === 'ticket' ? onOpenTickets : onOpenBookings}
         />
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(max(8rem,calc(50%-0.75rem)),100%),1fr))] gap-3">
         <ShortcutTile
           icon={<Ticket size={20} aria-hidden="true" />}
           label={t('profile.tiles.tickets')}

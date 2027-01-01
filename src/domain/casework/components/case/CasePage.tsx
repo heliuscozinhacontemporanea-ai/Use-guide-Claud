@@ -19,14 +19,15 @@ import type { CaseworkSession } from '../../types/caseworkSession';
 import { caseActionsOf } from '../../utils/caseActions';
 import { requesterRole } from '../../utils/caseText';
 import { caseworkPages, openRecordPage } from '../caseworkPages';
-import { purchaseIcon } from '../topicIcon';
+import { subjectIcon } from '../topicIcon';
 import { CaseFindings } from './CaseFindings';
-import { CaseFooter, hasMainAction } from './CaseFooter';
+import { CaseFooter, DecisionFooter, decisionStepsOf, hasMainAction } from './CaseFooter';
 import { CaseHeader } from './CaseHeader';
 import { CaseNotices } from './CaseNotices';
 import { CaseOtherActions } from './CaseOtherActions';
 import { CaseReport } from './CaseReport';
 import { CaseTimeline } from './CaseTimeline';
+import { RecoveryFooter, recoverySteps } from './RecoveryFooter';
 
 /** Atendimento no console (D54, telas 8 e 12): relato, causa, compra, decisões e histórico. */
 export function CasePage({ id, session }: { id: string; session: CaseworkSession }) {
@@ -53,6 +54,7 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
   const [error, setError] = useState<string | null>(null);
   const { id, reopenUntil } = supportCase;
   const actions = caseActionsOf(supportCase, session.permissions);
+  const steps = recoverySteps(actions, supportCase.refundRecovery?.cause);
 
   const run = async (action: () => Promise<CaseDetail | null>, done?: string) => {
     setBusy(true);
@@ -68,16 +70,23 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
     }
   };
 
+  const decisions = decisionStepsOf(actions);
   return (
     <ConsoleScreen
       footer={
-        hasMainAction(actions) && (
+        decisions.length > 0 ? (
+          <DecisionFooter id={id} steps={decisions} />
+        ) : hasMainAction(actions) ? (
           <CaseFooter
             id={id}
             actions={actions}
             busy={busy}
             onClaim={() => void run(() => claimCaseUseCase(id))}
           />
+        ) : (
+          steps.length > 0 && (
+            <RecoveryFooter supportCase={supportCase} steps={steps} session={session} />
+          )
         )
       }
     >
@@ -90,6 +99,7 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
       <CaseOtherActions
         id={id}
         actions={actions}
+        replyIsMain={decisions.length === 0}
         onRelease={() => void run(() => releaseCaseUseCase(id), t('casework.actions.released'))}
       />
       <CaseTimeline supportCase={supportCase} />
@@ -108,22 +118,28 @@ function OpenCase({ supportCase, session }: { supportCase: CaseDetail; session: 
 function CasePurchase({ supportCase, canOpen }: { supportCase: CaseDetail; canOpen: boolean }) {
   const { t, i18n } = useTranslation();
   const { subject, purchase } = supportCase;
-  const title = t('casework.page.purchase');
+  const { id, type } = subject;
+  if (type === 'system') return null;
+  const title = t(type === 'payment_account' ? 'casework.page.account' : 'casework.page.purchase');
   return (
     <ConsoleSection title={title}>
       <ListCard label={title}>
         <CardRow
-          leading={<CardRowIcon icon={purchaseIcon(subject.type)} />}
+          leading={<CardRowIcon icon={subjectIcon(type)} />}
           title={subject.title}
           sub={
-            purchase
+            purchase && subject.code
               ? t('casework.page.amountLine', {
                   code: subject.code,
                   amount: formatMoneyMinor(purchase.totalMinor, i18n.language),
                 })
               : subject.code
           }
-          onClick={canOpen && purchase ? () => openRecordPage(subject) : undefined}
+          onClick={
+            canOpen && purchase && type !== 'payment_account'
+              ? () => openRecordPage({ type, id })
+              : undefined
+          }
         />
       </ListCard>
     </ConsoleSection>

@@ -22,7 +22,10 @@ export function useStepHistory<Step extends string>(scope: string, first: Step) 
     step: steps.at(-1) ?? first,
     go: stack.push,
     back: () => stack.back(),
-    /** Volta ao primeiro passo e tira os outros do histórico (fim da compra, recomeço). */
-    leave: stack.clear,
+    /**
+     * Volta ao primeiro passo e tira os outros do histórico (fim da compra, recomeço). Quem abre outra
+     * página em seguida espera a promessa: o `history.go` é assíncrono e desfaria a navegação.
+     */
+    leave: stack.closeAll,
   };
 }

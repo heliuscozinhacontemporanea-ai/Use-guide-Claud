@@ -21,6 +21,8 @@ interface PurchaseReceiptSheetProps {
   purchasedAt: string;
   /** Local e data do serviço, já traduzidos. */
   serviceLine: string;
+  /** O que impede ou muda esta compra (ex.: reembolso recusado), antes do recibo. */
+  alert?: ReactNode;
   lines: ReceiptLine[];
   policy?: string;
   primaryAction?: { label: string; onClick: () => void };
@@ -43,6 +45,7 @@ export function PurchaseReceiptSheet({
   code,
   purchasedAt,
   serviceLine,
+  alert,
   lines,
   policy,
   primaryAction,
@@ -71,6 +74,7 @@ export function PurchaseReceiptSheet({
           </p>
           {serviceLine && <p className="text-control text-ink-muted">{serviceLine}</p>}
         </header>
+        {alert}
         {lines.length > 0 && (
           <dl className="p-4 rounded-card bg-sheet-card border border-sheet-card-line space-y-2">
             {lines.map((line, index) => (

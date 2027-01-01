@@ -21,7 +21,7 @@ export function CaseTable({ cases }: { cases: CaseSummary[] }) {
       header: t('casework.list.purchase'),
       cell: (item) => (
         <NumberInText>
-          {[item.subject.title, item.subject.code].join(t('common.listSeparator'))}
+          {[item.subject.title, item.subject.code].filter(Boolean).join(t('common.listSeparator'))}
         </NumberInText>
       ),
     },

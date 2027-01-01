@@ -82,7 +82,8 @@ export function NotificationCenterSheet({
       title={t('notify.center.title')}
     >
       <div className="relative flex items-center justify-center mb-4 min-h-11">
-        <div className="flex gap-2">
+        {/* A margem dos lados guarda o lugar do botão "Mais": a 320 px os filtros o cobriam. */}
+        <div className="flex flex-1 flex-wrap justify-center gap-2 px-[48px]">
           {(['unread', 'all'] as const).map((key) => (
             <button
               key={key}
@@ -90,7 +91,7 @@ export function NotificationCenterSheet({
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
               className={cn(
-                'press min-h-11 w-28 px-3 rounded-full text-control font-semibold border focus-visible:ring-2 focus-visible:ring-teal-400/50',
+                'press min-h-11 basis-20 grow max-w-28 px-2 rounded-full text-control font-semibold border focus-visible:ring-2 focus-visible:ring-teal-400/50',
                 filter === key ? 'bg-ink text-app border-ink' : 'text-ink border-line'
               )}
             >

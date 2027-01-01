@@ -40,6 +40,7 @@ export const ticketWalletEn: TicketWalletTranslation = {
     issued: 'Issued',
     checked_in: 'Used',
     transferred: 'Transferred',
+    disputed: 'Disputed',
     refund_pending: 'Refund in progress',
     refunded: 'Refunded',
     canceled: 'Canceled',

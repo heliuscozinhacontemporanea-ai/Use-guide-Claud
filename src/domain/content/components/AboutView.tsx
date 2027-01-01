@@ -1,6 +1,8 @@
 import { ChevronRight, Code, type LucideIcon, ScrollText, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '../../../shared/constants/appVersion';
+import { COMPANY } from '../../../shared/constants/company';
+import { CompanyIdentityList } from '../../../ui/legal/CompanyIdentity';
 
 interface AboutViewProps {
   onOpenTerms: () => void;
@@ -33,8 +35,8 @@ function AboutRow({
 }
 
 /**
- * Configurações › Sobre o app: versão, o que o app faz, termos e licenças (uma tela, sem abas). O `<`
- * e o título ficam na barra fixa da folha do perfil (D33).
+ * Configurações › Sobre o app: versão, o que o app faz, quem responde por ele, termos e licenças (uma
+ * tela, sem abas). O `<` e o título ficam na barra fixa da folha do perfil (D33).
  */
 export function AboutView({ onOpenTerms, onOpenPartnerTerms, onOpenLicenses }: AboutViewProps) {
   const { t } = useTranslation();
@@ -57,6 +59,13 @@ export function AboutView({ onOpenTerms, onOpenPartnerTerms, onOpenLicenses }: A
       <p className="shrink-0 mb-4 px-4 py-3 rounded-card bg-surface border border-line text-body text-ink">
         {t('appAbout.description')}
       </p>
+
+      <section className="shrink-0 mb-4">
+        <h3 className="mb-2 px-1 text-meta font-semibold text-ink-muted">
+          {t('legal.company.title')}
+        </h3>
+        <CompanyIdentityList company={COMPANY} />
+      </section>
 
       <ul className="shrink-0 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
         <AboutRow icon={ScrollText} label={t('appAbout.terms')} onClick={onOpenTerms} />

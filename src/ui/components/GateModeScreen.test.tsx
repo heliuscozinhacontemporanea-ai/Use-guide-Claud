@@ -13,6 +13,7 @@ describe('modo portaria (D21)', () => {
       tone: 'danger',
       headline: 'Entrada recusada',
       detail: 'Este ingresso já entrou às 21:14.',
+      hint: 'O que fazer agora.',
     });
     render(
       <GateModeScreen
@@ -36,6 +37,7 @@ describe('modo portaria (D21)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Liberar entrada' }));
     await waitFor(() => expect(onCode).toHaveBeenCalledWith('K7M4QXAB'));
     expect(await screen.findByText('Entrada recusada')).toBeTruthy();
+    expect(screen.getByText('O que fazer agora.')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Inserir código' })).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
     expect(screen.queryByText('Entrada recusada')).toBeNull();

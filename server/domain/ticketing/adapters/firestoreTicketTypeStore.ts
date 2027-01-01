@@ -1,6 +1,7 @@
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import { TicketTypePersistenceMapper } from '../dtos/ticketingPersistenceMappers';
 import type { TicketType } from '../types/ticketingTypes';
+import { compareLots } from '../utils/compareLots';
 
 /** Lotes de ingresso. Coleções só de backend; o cliente lê pela API (§6.2). */
 export class FirestoreTicketTypeStore {
@@ -38,7 +39,7 @@ export class FirestoreTicketTypeStore {
       .map((doc) =>
         TicketTypePersistenceMapper.toDomain(doc.id, (doc.data() || {}) as Record<string, unknown>)
       )
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      .sort(compareLots);
   }
 
   async updateTicketType(id: string, patch: Partial<TicketType>): Promise<TicketType> {

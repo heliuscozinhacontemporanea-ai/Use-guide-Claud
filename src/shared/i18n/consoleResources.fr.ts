@@ -1,4 +1,5 @@
 import { consoleCaseworkFr } from './consoleCasework.fr';
+import { consolePaymentMonitorFr } from './consolePaymentMonitor.fr';
 import type { ConsoleTranslation } from './consoleResources';
 import { placeTimeFr } from './placeTimeResources.fr';
 
@@ -37,6 +38,10 @@ export const consoleFr: ConsoleTranslation = {
     inHours: 'dans {{count}} h',
     inDays_one: 'dans {{count}} jour',
     inDays_other: 'dans {{count}} jours',
+    minutes: '{{count}} min',
+    hours: '{{count}} h',
+    days_one: '{{count}} jour',
+    days_other: '{{count}} jours',
   },
   brand: {
     name: 'Console',
@@ -75,6 +80,8 @@ export const consoleFr: ConsoleTranslation = {
     inicio: { name: 'Accueil', description: 'Ce qui vous revient maintenant' },
     casos: { name: 'Dossiers', description: 'Demandes d’aide et files' },
     busca: { name: 'Recherche', description: 'Achats et personnes' },
+    financeiro: { name: 'Finances', description: 'Vérification des paiements avec Stripe' },
+    sistema: { name: 'Système', description: 'Notifications de Stripe à l’application' },
     equipe: { name: 'Équipe', description: 'Personnes, groupes, rôles et accès' },
     auditoria: { name: 'Audit', description: 'Tout ce que l’équipe fait et consulte' },
   },
@@ -86,6 +93,7 @@ export const consoleFr: ConsoleTranslation = {
     },
   },
   casework: consoleCaseworkFr,
+  paymentMonitor: consolePaymentMonitorFr,
   placeTime: placeTimeFr,
   signIn: {
     email: 'E-mail professionnel',
@@ -960,6 +968,19 @@ export const consoleFr: ConsoleTranslation = {
     'case.return.manual': 'A rendu un billet pour l’équipe',
     'case.refund.request': 'A demandé l’approbation d’un remboursement',
     'case.refund.appFailure': 'A remboursé pour panne de l’application',
+    'case.pix.request': 'A demandé l’approbation d’un remboursement par Pix',
+    'case.pix.approve': 'A approuvé un remboursement par Pix',
+    'case.pix.decline': 'A refusé un remboursement par Pix',
+    'case.pix.reveal': 'A vu la clé Pix de l’acheteur',
+    'case.pix.paid': 'A payé un remboursement par Pix',
+    'case.pix.askAnother': 'A demandé une autre clé Pix',
+    'case.dispute.defend': 'A envoyé la défense à la banque',
+    'case.dispute.accept': 'A accepté la contestation',
+    'case.dispute.conclude': 'A conclu la contestation',
+    'case.outsideRefund.cancel': 'A annulé un achat déjà remboursé hors de l’application',
+    'case.outsideRefund.keep': 'A maintenu un achat remboursé hors de l’application',
+    'case.payment.return': 'A remboursé un paiement sans achat',
+    'case.refund.retry': 'A réessayé le remboursement',
     'case.contact': 'A enregistré un contact',
     'record.search': 'A cherché une personne',
     'record.open': 'A ouvert la fiche d’un achat',
@@ -1087,7 +1108,19 @@ export const consoleFr: ConsoleTranslation = {
     REFUND_NOT_AVAILABLE:
       'Cet achat ne peut pas être remboursé en totalité : il a déjà été utilisé, remboursé ou versé.',
     REFUND_SAME_PERSON: 'Une autre personne doit approuver ce remboursement.',
-    REFUND_FAILED: 'La banque a refusé le remboursement. Réessayez.',
+    RECOVERY_NOT_FOUND: 'Remboursement introuvable.',
+    RECOVERY_WRONG_STEP: 'Ce remboursement est déjà à une autre étape. Vérifiez le dossier.',
+    RECOVERY_DISPUTED: 'L’achat est contesté auprès de la banque. Attendez la décision.',
+    RECOVERY_ALREADY_RETURNED: 'Cet achat a déjà un remboursement de ce montant.',
+    RECOVERY_NOT_RETURNED: 'Le montant n’est pas encore revenu dans le solde de Use Guide.',
+    RECOVERY_SAME_PERSON: 'Une autre personne doit approuver ce paiement.',
+    RECOVERY_CODE_USED: 'Ce code figure déjà sur un autre remboursement. Vérifiez le reçu.',
+    DISPUTE_NOT_FOUND: 'Contestation introuvable.',
+    DISPUTE_WRONG_STEP: 'Cette contestation est déjà à une autre étape. Vérifiez le dossier.',
+    DISPUTE_DEFENSE_CLOSED: 'La banque n’accepte plus de défense pour cette contestation.',
+    DISPUTE_WAITS_PARTNER: 'Le partenaire a encore le temps de donner sa version.',
+    DISPUTE_ABOVE_LIMIT:
+      'Le montant dépasse votre plafond. Transmettez le dossier à l’approbateur financier.',
     RECORD_NEEDS_CASE: 'Cet achat n’a pas de dossier. Enregistrez le contact pour ouvrir la fiche.',
     REASON_REQUIRED: 'Choisissez le motif pour ouvrir la fiche.',
     SUBJECT_NOT_FOUND: 'Achat introuvable.',

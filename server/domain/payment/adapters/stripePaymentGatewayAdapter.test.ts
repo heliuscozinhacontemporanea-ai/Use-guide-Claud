@@ -1,11 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { paymentIntents } = vi.hoisted(() => ({
-  paymentIntents: { create: vi.fn(), retrieve: vi.fn() },
+const { charges, constructEvent, paymentIntents } = vi.hoisted(() => ({
+  charges: { retrieve: vi.fn() },
+  constructEvent: vi.fn(),
+  paymentIntents: { create: vi.fn(), retrieve: vi.fn(), cancel: vi.fn() },
 }));
 vi.mock('stripe', () => ({
   default: class {
     paymentIntents = paymentIntents;
+    charges = charges;
+    webhooks = { constructEvent };
   },
 }));
 
@@ -77,5 +81,96 @@ describe('StripePaymentGatewayAdapter (D52)', () => {
   ])('quando %s, declined = %s', async (_name, intent, declined) => {
     const { adapter } = setup(intent);
     await expect(adapter.retrievePaymentIntent('pi_1')).resolves.toMatchObject({ declined });
+  });
+
+  describe('avisos dos dois destinos do Stripe (D56)', () => {
+    const EVENT = { id: 'evt_1', type: 'payout.failed', account: 'acct_1', created: 1 };
+    // Assina com o segundo segredo, como o destino de "Contas conectadas".
+    const signedWith = (secret: string) =>
+      constructEvent.mockReset().mockImplementation((_body, _signature, tried: string) => {
+        if (tried !== secret) throw new Error(`recusado:${tried}`);
+        return EVENT;
+      });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('aceita o segredo da plataforma e o das contas conectadas', () => {
+      vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'plataforma');
+      vi.stubEnv('STRIPE_CONNECT_WEBHOOK_SECRET', 'conectadas');
+      const { adapter } = setup();
+      for (const secret of ['plataforma', 'conectadas']) {
+        signedWith(secret);
+        expect(adapter.constructWebhookEvent('{}', 'sig')).toMatchObject({
+          id: 'evt_1',
+          account: 'acct_1',
+        });
+      }
+    });
+
+    it('assinatura errada é recusada, com ou sem o segundo segredo', () => {
+      vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'plataforma');
+      vi.stubEnv('STRIPE_CONNECT_WEBHOOK_SECRET', '');
+      const { adapter } = setup();
+      signedWith('outro');
+      expect(() => adapter.constructWebhookEvent('{}', 'sig')).toThrow('recusado:plataforma');
+      expect(constructEvent).toHaveBeenCalledTimes(1);
+      vi.stubEnv('STRIPE_CONNECT_WEBHOOK_SECRET', 'conectadas');
+      expect(() => adapter.constructWebhookEvent('{}', 'sig')).toThrow('recusado:plataforma');
+    });
+  });
+
+  describe('quando o dinheiro fica disponível (D56)', () => {
+    const settle = async (charge: object) => {
+      charges.retrieve.mockReset().mockResolvedValue(charge);
+      return setup().adapter.getChargeSettlement('ch_1');
+    };
+
+    it('devolve a forma e o dia; no cartão recém-pago, o dia ainda não existe', async () => {
+      await expect(
+        settle({
+          payment_method_details: { type: 'pix' },
+          balance_transaction: { available_on: Date.parse('2026-12-28T00:00:00.000Z') / 1000 },
+        })
+      ).resolves.toEqual({ method: 'pix', availableOn: expect.stringMatching(/^2026-12-28T/) });
+      await expect(
+        settle({ payment_method_details: { type: 'card' }, balance_transaction: null })
+      ).resolves.toEqual({ method: 'card', availableOn: null });
+      await expect(
+        settle({ payment_method_details: { type: 'boleto' }, balance_transaction: 'txn_1' })
+      ).resolves.toEqual({ method: null, availableOn: null });
+    });
+  });
+
+  describe('desistir da cobrança (B137)', () => {
+    const refused = Object.assign(new Error('x'), {
+      type: 'StripeInvalidRequestError',
+      code: 'payment_intent_unexpected_state',
+    });
+
+    it('cancela uma vez só, com a chave da cobrança', async () => {
+      const { adapter } = setup();
+      paymentIntents.cancel.mockReset().mockResolvedValue({ id: 'pi_1', status: 'canceled' });
+      await expect(adapter.cancelPaymentIntent('pi_1')).resolves.toBe(true);
+      expect(paymentIntents.cancel).toHaveBeenCalledWith(
+        'pi_1',
+        { cancellation_reason: 'requested_by_customer' },
+        { idempotencyKey: 'cancel_pi_1' }
+      );
+    });
+
+    it.each([
+      ['succeeded', false],
+      ['processing', false],
+      ['canceled', true],
+    ])('o Stripe recusa e a situação é %s: devolve %s', async (status, expected) => {
+      const { adapter } = setup({ status });
+      paymentIntents.cancel.mockReset().mockRejectedValue(refused);
+      await expect(adapter.cancelPaymentIntent('pi_1')).resolves.toBe(expected);
+    });
+
+    it('outra falha não passa por cobrança cancelada', async () => {
+      const { adapter } = setup();
+      paymentIntents.cancel.mockReset().mockRejectedValue(new Error('x'));
+      await expect(adapter.cancelPaymentIntent('pi_1')).rejects.toThrow('x');
+    });
   });
 });

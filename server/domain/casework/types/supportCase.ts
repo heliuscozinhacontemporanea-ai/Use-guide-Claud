@@ -1,7 +1,13 @@
 import type { Locale } from '../../../shared/kernel/locale';
 import type { CaseCauseCode } from './caseCauses';
 
-/** Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe. */
+/**
+ * Assuntos do "Pedir ajuda" (D54). `payout` vem do parceiro e `app_failure`, da própria equipe.
+ * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, `dispute`, quando o comprador
+ * contesta a compra no banco, e `deposit_refused`, quando o banco do parceiro devolve um depósito. A
+ * conferência com o Stripe abre `refund_outside_app` e `payment_unmatched`; o vigia dos avisos abre
+ * `stripe_events` (D56).
+ */
 export const CASE_TOPICS = [
   'ticket_missing',
   'payment',
@@ -10,6 +16,12 @@ export const CASE_TOPICS = [
   'other',
   'payout',
   'app_failure',
+  'refund_rejected',
+  'dispute',
+  'deposit_refused',
+  'refund_outside_app',
+  'payment_unmatched',
+  'stripe_events',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
 
@@ -29,11 +41,16 @@ export type CaseQueue = (typeof CASE_QUEUES)[number];
 
 export type CaseState = 'queued' | 'claimed' | 'waiting' | 'resolved';
 
-/** A compra, a reserva ou o repasse de que o caso trata. O nome é o público, guardado na abertura. */
+export type CasePurchaseType = 'ticket_order' | 'booking';
+
+/**
+ * A compra ou a conta de recebimento de que o caso trata; `system`, quando é do próprio app. O nome é o
+ * público, guardado na abertura.
+ */
 export interface CaseSubject {
-  type: 'ticket_order' | 'booking';
+  type: CasePurchaseType | 'payment_account' | 'system';
   id: string;
-  /** Número da compra (§9.6). */
+  /** Número da compra (§9.6); vazio quando o caso não é de uma compra. */
   code: string;
   title: string;
   startsAt: string | null;
@@ -66,7 +83,37 @@ export interface CaseReturnRequest {
 }
 
 export type CaseOutcome =
-  'guidance' | 'returned' | 'returned_by_team' | 'app_failure_refund' | 'fixed';
+  | 'guidance'
+  | 'returned'
+  | 'returned_by_team'
+  | 'app_failure_refund'
+  | 'fixed'
+  | 'refund_sent'
+  | 'paid_by_pix'
+  | 'settled_by_dispute'
+  | 'dispute_won'
+  | 'dispute_platform_pays'
+  | 'dispute_partner_pays'
+  | 'bank_account_fixed'
+  | 'purchase_canceled'
+  | 'purchase_kept'
+  | 'payment_returned'
+  | 'stripe_back';
+
+/** A compra de um atendimento: o que tem número e pode ter a ficha aberta. */
+export type CasePurchaseSubject = CaseSubject & { type: CasePurchaseType };
+
+/** O que o caso trata em outro domínio, por código: o atendimento não o interpreta. */
+export interface CaseLink {
+  type:
+    | 'refund_recovery'
+    | 'dispute'
+    | 'payment_account'
+    | 'outside_refund'
+    | 'unmatched_payment'
+    | 'stripe_events';
+  id: string;
+}
 
 /** Reembolso à espera da segunda pessoa (a partir de R$ 20.000, D44 §4.6). */
 export interface CaseRefundApproval {
@@ -99,7 +146,8 @@ export interface SupportCase {
   /** Fila de onde o caso veio: quem não responde ao comprador devolve o caso para lá. */
   previousQueue: CaseQueue | null;
   state: CaseState;
-  waitingFor: 'requester' | 'receiver' | 'ops' | null;
+  /** `pix_key`: o comprador ainda não informou a chave; `bank`: a nova tentativa está no banco (D56). */
+  waitingFor: 'requester' | 'receiver' | 'ops' | 'pix_key' | 'bank' | null;
   assigneeUid: string | null;
   cause: CaseCause | null;
   /** Prazo interno da primeira resposta: 24 h, ou o início do serviço se vier antes. Nunca para. */
@@ -114,6 +162,7 @@ export interface SupportCase {
   /** Incidente técnico aberto por este caso, e o caso que abriu o incidente. */
   incidentId: string | null;
   parentId: string | null;
+  linked: CaseLink | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -147,6 +196,22 @@ export type CaseEventType =
   | 'incident_fixed'
   | 'refund_requested'
   | 'refunded'
+  | 'refund_refused'
+  | 'pix_key_received'
+  | 'pix_key_asked_again'
+  | 'pix_requested'
+  | 'pix_approved'
+  | 'pix_declined'
+  | 'pix_paid'
+  | 'refund_retried'
+  | 'dispute_opened'
+  | 'dispute_defended'
+  | 'dispute_accepted'
+  | 'dispute_returned'
+  | 'deposit_refused'
+  | 'outside_refund_found'
+  | 'unmatched_payment_found'
+  | 'stripe_alert'
   | 'resolved'
   | 'reopened';
 

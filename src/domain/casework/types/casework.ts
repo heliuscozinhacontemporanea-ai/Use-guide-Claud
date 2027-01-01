@@ -1,7 +1,19 @@
 /** Respostas de `/api/console` para a Busca e os Casos (D54), espelho das views do servidor (§7.9 regra 4). */
 
 export type CaseTopic =
-  'ticket_missing' | 'payment' | 'refund' | 'partner_problem' | 'other' | 'payout' | 'app_failure';
+  | 'ticket_missing'
+  | 'payment'
+  | 'refund'
+  | 'partner_problem'
+  | 'other'
+  | 'payout'
+  | 'app_failure'
+  | 'refund_rejected'
+  | 'dispute'
+  | 'deposit_refused'
+  | 'refund_outside_app'
+  | 'payment_unmatched'
+  | 'stripe_events';
 
 export type CaseQueue =
   | 'support1'
@@ -18,14 +30,32 @@ export type CaseState = 'queued' | 'claimed' | 'waiting' | 'resolved';
 export type CaseThread = 'requester' | 'receiver';
 export type CaseView = 'mine' | 'queue' | 'waiting' | 'resolved';
 export type CaseOutcome =
-  'guidance' | 'returned' | 'returned_by_team' | 'app_failure_refund' | 'fixed';
+  | 'guidance'
+  | 'returned'
+  | 'returned_by_team'
+  | 'app_failure_refund'
+  | 'fixed'
+  | 'refund_sent'
+  | 'paid_by_pix'
+  | 'settled_by_dispute'
+  | 'dispute_won'
+  | 'dispute_platform_pays'
+  | 'dispute_partner_pays'
+  | 'bank_account_fixed'
+  | 'purchase_canceled'
+  | 'purchase_kept'
+  | 'payment_returned'
+  | 'stripe_back';
 
 export interface PurchaseRef {
   type: 'ticket_order' | 'booking';
   id: string;
 }
 
-export interface CaseSubject extends PurchaseRef {
+export interface CaseSubject {
+  /** `payment_account`: a conta de recebimento de um parceiro; `system`: o próprio app. Os dois sem número. */
+  type: PurchaseRef['type'] | 'payment_account' | 'system';
+  id: string;
   code: string;
   title: string;
   startsAt: string | null;
@@ -63,7 +93,7 @@ export interface CaseSummary {
   queue: CaseQueue;
   previousQueue: CaseQueue | null;
   state: CaseState;
-  waitingFor: 'requester' | 'receiver' | 'ops' | null;
+  waitingFor: 'requester' | 'receiver' | 'ops' | 'pix_key' | 'bank' | null;
   assigneeUid: string | null;
   cause: CaseCause | null;
   dueAt: string;
@@ -107,6 +137,96 @@ export interface ReadyReply {
   text: string;
 }
 
+export type PixKeyKind = 'email' | 'phone' | 'random';
+
+/** Reembolso que não chegou ao comprador, visto por quem está com o caso; a chave vem só coberta. */
+export interface RefundRecoveryDesk {
+  amountMinor: number;
+  status:
+    | 'retry'
+    | 'retrying'
+    | 'awaiting_key'
+    | 'key_received'
+    | 'approval_pending'
+    | 'approved'
+    | 'paid'
+    | 'refunded'
+    | 'settled_by_dispute';
+  cause: 'bank' | 'balance' | 'dispute' | 'provider';
+  /** Motivo do Stripe, como código. */
+  failureReason: string | null;
+  requestedAt: string;
+  failedAt: string;
+  pixKey: { kind: PixKeyKind; masked: string; receivedAt: string } | null;
+  approval: {
+    requestedBy: string;
+    requestedAt: string;
+    decidedBy?: string;
+    decidedAt?: string;
+  } | null;
+  payment: { paidBy: string; paidAt: string; transactionCode: string } | null;
+  /** Conferido no Stripe ao abrir; `null` quando ele não respondeu ou não há o que decidir. */
+  checks: {
+    alreadyReturnedMinor: number;
+    returnedToBalance: boolean;
+    noOtherRefund: boolean;
+    notDisputed: boolean;
+  } | null;
+}
+
+/** A chave inteira, por poucos minutos (AGENTS.md §7.6): nunca vai para a store. */
+export interface RevealedPixKey {
+  kind: PixKeyKind;
+  value: string;
+  buyerName: string;
+  visibleForSeconds: number;
+}
+
+/** Compra contestada no banco (D56), sem nenhum ID do Stripe. */
+export interface DisputeDesk {
+  method: 'card' | 'pix';
+  amountMinor: number;
+  /** Motivo do banco, como o Stripe envia. */
+  reason: string;
+  /** Consulta do banco, ainda sem tirar o dinheiro: não dá para aceitar. */
+  inquiry: boolean;
+  /** `deciding`: o banco deu razão ao comprador e falta decidir quem fica sem o valor. */
+  status: 'open' | 'deciding' | 'closed';
+  openedAt: string;
+  /** Prazo do banco para a defesa; `null` quando ele não aceita (Pix). */
+  responseDueAt: string | null;
+  partnerReplyDueAt: string;
+  /** Primeira entrada registrada: a prova de uso. */
+  usedAt: string | null;
+  defense: { sentBy: string; sentAt: string } | null;
+  accepted: { by: string; at: string } | null;
+  bankDecision: { result: 'won' | 'lost'; at: string } | null;
+  outcome: 'won' | 'lost_platform_absorbs' | 'lost_partner_pays' | null;
+  /** Parte do parceiro nesta venda, e se já foi repassada. */
+  seller: { amountMinor: number; paidOut: boolean } | null;
+  terms: { version: string; acceptedAt: string } | null;
+  /** Quando saiu o e-mail com os dados da compra. */
+  purchaseEmailSentAt: string | null;
+  partnerNotifiedAt: string;
+  partnerRepliedAt: string | null;
+  /** Até quanto esta pessoa decide que o Use Guide cobre; `null` é sem teto, 0 é não decide. */
+  coverLimitMinor: number | null;
+}
+
+/** Valor devolvido pelo painel do Stripe, com a compra ainda valendo no app (D56). */
+export interface OutsideRefundDesk {
+  refundedMinor: number;
+  paidMinor: number;
+  /** Por que a compra não pode ser cancelada; `null`: pode. */
+  cancelBlock: 'partial' | 'used' | 'payout_sent' | null;
+  canDecide: boolean;
+  /**
+   * Por que a compra não pode ser mantida; `null`: pode. `transfer`: o Stripe não repassa mais a parte do
+   * parceiro. `limit`: o valor passa da alçada de quem lê e é com o Aprovador.
+   */
+  keepBlock: 'transfer' | 'limit' | null;
+}
+
 export interface CaseDetail extends CaseSummary {
   /** O valor pago, quem comprou e os ingressos que estão com outra conta; `null` se a compra não existe mais. */
   purchase: {
@@ -124,6 +244,12 @@ export interface CaseDetail extends CaseSummary {
   messages: CaseMessage[];
   receiverMessages: CaseMessage[];
   events: CaseEvent[];
+  /** Só no caso de reembolso recusado (D56). */
+  refundRecovery: RefundRecoveryDesk | null;
+  /** Só no caso de compra contestada no banco (D56). */
+  dispute: DisputeDesk | null;
+  /** Só no caso de reembolso feito fora do app (D56). */
+  outsideRefund: OutsideRefundDesk | null;
 }
 
 export interface CasePageView {
@@ -180,7 +306,7 @@ export interface PurchaseRecord extends PurchaseRow {
   payout: {
     status: string;
     amountMinor: number;
-    releaseAt: string;
+    expectedAt: string;
     holdReasons: string[];
   } | null;
   tickets: RecordTicket[];
@@ -217,6 +343,12 @@ export const APP_FAILURE_REASONS = [
   'other',
 ] as const;
 export type AppFailureReason = (typeof APP_FAILURE_REASONS)[number];
+export const OUTSIDE_REFUND_REASONS = ['buyer_asked', 'agreement', 'by_mistake', 'other'] as const;
+export type OutsideRefundReason = (typeof OUTSIDE_REFUND_REASONS)[number];
+export interface OutsideRefundInput {
+  reason: OutsideRefundReason;
+  note: string;
+}
 export const REOPEN_REASONS = ['new_information', 'wrong_decision', 'requested'] as const;
 export type ReopenReason = (typeof REOPEN_REASONS)[number];
 export const CONTACT_CHANNELS = ['whatsapp', 'email', 'phone'] as const;
@@ -229,6 +361,16 @@ export const CONTACT_TOPICS = [
   'other',
 ] as const;
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
+
+export const PIX_DECLINE_REASONS = ['return_again', 'does_not_match', 'other'] as const;
+export type PixDeclineReason = (typeof PIX_DECLINE_REASONS)[number];
+export const PIX_KEY_PROBLEMS = ['other_name', 'key_not_found'] as const;
+export type PixKeyProblem = (typeof PIX_KEY_PROBLEMS)[number];
+
+export const DISPUTE_ACCEPT_REASONS = ['buyer_right', 'no_evidence', 'other'] as const;
+export type DisputeAcceptReason = (typeof DISPUTE_ACCEPT_REASONS)[number];
+export const DISPUTE_CONCLUSIONS = ['no_proof', 'proof_outside_app'] as const;
+export type DisputeConclusion = (typeof DISPUTE_CONCLUSIONS)[number];
 
 export const CASE_NOTE_MAX = 300;
 export const CASE_NOTE_MIN = 3;
@@ -265,4 +407,18 @@ export interface ContactInput {
 export interface AppFailureRefund {
   case: CaseDetail | null;
   outcome: 'refunded' | 'awaiting_second_person';
+}
+export interface DisputeAcceptInput {
+  reason: DisputeAcceptReason;
+  note: string;
+}
+export interface DisputeConcludeInput {
+  reason: DisputeConclusion;
+  note: string;
+}
+export type PixDecision =
+  { approve: true } | { approve: false; reason: PixDeclineReason; note: string };
+export interface RefundRetry {
+  case: CaseDetail | null;
+  outcome: 'refunded' | 'waiting_bank' | 'refused';
 }

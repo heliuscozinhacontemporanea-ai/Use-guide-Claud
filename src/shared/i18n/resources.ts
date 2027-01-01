@@ -47,11 +47,14 @@ import {
 } from './profileResources';
 import { type PromoCodeTranslation, promoCodePtBR } from './promoCodeResources';
 import { type PromoterTranslation, promoterPtBR } from './promoterResources';
+import { type CheckoutTranslation, checkoutPtBR } from './checkoutResources';
 import { type PurchaseOutcomeTranslation, purchaseOutcomePtBR } from './purchaseOutcomeResources';
 import { type PurchasesTranslation, purchasesPtBR } from './purchasesResources';
 import { type ReceivablesTranslation, receivablesPtBR } from './receivablesResources';
 import { type ReviewReportsTranslation, reviewReportsPtBR } from './reviewReportsResources';
 import { type ReviewsUiTranslation, reviewsUiPtBR } from './reviewsUiResources';
+import { type DisputesTranslation, disputesPtBR } from './disputesResources';
+import { type RefundRecoveryTranslation, refundRecoveryPtBR } from './refundRecoveryResources';
 import { type SaleClaimsTranslation, saleClaimsPtBR } from './saleClaimsResources';
 import { type SupportCasesTranslation, supportCasesPtBR } from './supportCasesResources';
 import { type SalesPolicyTranslation, salesPolicyPtBR } from './salesPolicyResources';
@@ -76,9 +79,12 @@ export interface TranslationResource {
   partners: PartnersTranslation;
   paymentAccounts: PaymentAccountsTranslation;
   receivables: ReceivablesTranslation;
+  refundRecovery: RefundRecoveryTranslation;
+  disputes: DisputesTranslation;
   saleClaims: SaleClaimsTranslation;
   supportCases: SupportCasesTranslation;
   purchases: PurchasesTranslation;
+  checkout: CheckoutTranslation;
   purchaseOutcome: PurchaseOutcomeTranslation;
   profile: ProfileTranslation;
   account: AccountTranslation;
@@ -179,7 +185,7 @@ export interface TranslationResource {
     userFallback: string;
     signInOrRegister: string;
     partnerInvite: string;
-    emailPassword: string;
+    continueEmail: string;
     orUse: string;
     continueGoogle: string;
     managementPanel: string;
@@ -382,9 +388,12 @@ const ptBR: TranslationResource = {
   partners: partnersPtBR,
   paymentAccounts: paymentAccountsPtBR,
   receivables: receivablesPtBR,
+  refundRecovery: refundRecoveryPtBR,
+  disputes: disputesPtBR,
   saleClaims: saleClaimsPtBR,
   supportCases: supportCasesPtBR,
   purchases: purchasesPtBR,
+  checkout: checkoutPtBR,
   purchaseOutcome: purchaseOutcomePtBR,
   profile: profilePtBR,
   account: accountPtBR,
@@ -483,7 +492,7 @@ const ptBR: TranslationResource = {
     userFallback: 'Usuário',
     signInOrRegister: 'Entrar ou criar conta',
     partnerInvite: 'Tem um negócio? <invite>Crie sua conta para anunciar</invite>',
-    emailPassword: 'E-mail e senha',
+    continueEmail: 'Continuar com e-mail',
     orUse: 'ou',
     continueGoogle: 'Continuar com Google',
     managementPanel: 'Painel de gestão',

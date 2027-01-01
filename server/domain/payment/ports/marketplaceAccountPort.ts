@@ -14,6 +14,12 @@ export interface ConnectedAccountStatus {
   detailsSubmitted: boolean;
   requirementsCurrentlyDue: string[];
   requirementsPastDue: string[];
+  /** Até quando enviar o que falta, antes de a conta parar de vender ou receber. */
+  requirementsDeadline: string | null;
+  /** O último depósito falhou, e o Stripe parou de usar a conta bancária até ela ser corrigida. */
+  bankAccountRefused: boolean;
+  /** Razão social conferida pelo Stripe no cadastro; `null` enquanto não foi informada. */
+  legalName: string | null;
   status: 'pending' | 'restricted' | 'enabled' | 'disabled';
 }
 

@@ -3,7 +3,11 @@ import { getResourceOwnerIdUseCase } from '../../guide';
 import { InsightsAccessError } from '../errors/insightsErrors';
 import type { InsightsRepositoryPort } from '../ports/insightsRepositoryPort';
 import type { ViewerKeyPort } from '../ports/viewerKeyPort';
-import { INTERACTION_GUARD_WINDOW_MS, InsightsService } from './insightsService';
+import {
+  INTERACTION_GUARD_WINDOW_MS,
+  InsightsService,
+  PURCHASE_GUARD_WINDOW_MS,
+} from './insightsService';
 
 vi.mock('../../guide', () => ({
   getResourceOwnerIdUseCase: vi.fn(),
@@ -38,6 +42,23 @@ describe('InsightsService', () => {
     };
     viewerKeys = { keyFor: vi.fn((viewer: string) => `key(${viewer})`) };
     service = new InsightsService(repoPort, viewerKeys);
+  });
+
+  it('etapa da compra conta uma vez por compra, sem guardar quem comprou (D56)', async () => {
+    await service.recordPurchaseStep(
+      { itemId: 'ev-1', itemCollection: 'events', purchaseId: 'ord-1', step: 'purchase_paid' },
+      now
+    );
+    expect(viewerKeys.keyFor).toHaveBeenCalledWith('purchase:ord-1|purchase_paid');
+    expect(repoPort.recordInteraction).toHaveBeenCalledWith({
+      itemId: 'ev-1',
+      itemCollection: 'events',
+      counter: 'purchase_paid',
+      day: '2026-10-18',
+      guardId: 'key(purchase:ord-1|purchase_paid)',
+      now,
+      guardWindowMs: PURCHASE_GUARD_WINDOW_MS,
+    });
   });
 
   describe('trackInteraction', () => {

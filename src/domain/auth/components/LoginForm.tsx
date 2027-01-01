@@ -4,17 +4,21 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { TextButton } from '../../../ui/components/TextButton';
 import { TermsNotice } from '../../../ui/legal/TermsNotice';
-import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../../../ui/styles/controls';
+import { BUTTON_PRIMARY } from '../../../ui/styles/controls';
 import { type LoginFormData, loginSchema } from '../schemas/authSchema';
 import { AuthErrorMessage } from './AuthErrorMessage';
 import { AuthField } from './AuthField';
 import { getAuthErrorMessage } from './authErrorMapper';
+import { GoogleButton } from './GoogleButton';
 import { PasswordField } from './PasswordField';
 
 interface LoginFormProps {
   onSuccess: () => void;
   onSwitchToRegister: (email?: string) => void;
   onSwitchToForgotPassword: (email?: string) => void;
+  /** Volta para o código por e-mail (D56). */
+  onSwitchToCode: (email: string) => void;
+  initialEmail?: string;
   login: (email: string, pass: string) => Promise<unknown>;
   loginWithGoogle: () => Promise<unknown>;
   apiError: string | null;
@@ -28,6 +32,8 @@ export function LoginForm({
   onSuccess,
   onSwitchToRegister,
   onSwitchToForgotPassword,
+  onSwitchToCode,
+  initialEmail = '',
   login,
   loginWithGoogle,
   apiError,
@@ -39,7 +45,7 @@ export function LoginForm({
   const { t } = useTranslation();
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: initialEmail, password: '' },
     mode: 'onTouched',
   });
   const { errors } = form.formState;
@@ -86,7 +92,10 @@ export function LoginForm({
         error={errors.password?.message}
         autoComplete="current-password"
       />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-between gap-x-4">
+        <TextButton tone="accent" onClick={() => onSwitchToCode(form.getValues('email'))}>
+          {t('auth.login.withCode')}
+        </TextButton>
         <TextButton tone="accent" onClick={() => onSwitchToForgotPassword(form.getValues('email'))}>
           {t('auth.login.forgot')}
         </TextButton>
@@ -109,20 +118,7 @@ export function LoginForm({
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={() => run(loginWithGoogle)}
-        disabled={isLoading}
-        className={`${BUTTON_SECONDARY} w-full min-h-12 inline-flex items-center justify-center gap-3`}
-      >
-        <img
-          src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-          className="size-5"
-          alt={t('auth.login.googleLogo')}
-          loading="lazy"
-        />
-        {t('auth.login.google')}
-      </button>
+      <GoogleButton onClick={() => void run(loginWithGoogle)} disabled={isLoading} />
       <TermsNotice action="continue" onOpenTerms={onOpenTerms} />
 
       <p className="flex flex-wrap items-center justify-center gap-x-2 text-meta text-ink-muted">

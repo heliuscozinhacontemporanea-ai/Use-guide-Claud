@@ -1,5 +1,6 @@
 import type { Response } from 'express';
 import { expireBookingApplicationUseCase } from '../../../application/usecases/bookings/expireBookingApplicationUseCase';
+import { releaseBookingByBuyerApplicationUseCase } from '../../../application/usecases/bookings/releaseBookingByBuyerApplicationUseCase';
 import { resumeBookingPaymentApplicationUseCase } from '../../../application/usecases/bookings/resumeBookingPaymentApplicationUseCase';
 import { getBookingPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getBookingPaymentStatusApplicationUseCase';
 import type { BookingActor } from '../../../domain/bookings';
@@ -23,7 +24,7 @@ async function respond(
   }
 }
 
-/** Pagamento de uma reserva já criada: em que ponto está, tentar de novo e tempo encerrado. */
+/** Pagamento de uma reserva já criada: em que ponto está, tentar de novo, desistir e tempo encerrado. */
 export class BookingPaymentController {
   static getStatus(req: AuthenticatedRequest, res: Response): Promise<Response> {
     return respond(req, res, 'paymentStatus', async (actor, bookingId) => {
@@ -42,6 +43,13 @@ export class BookingPaymentController {
   static expire(req: AuthenticatedRequest, res: Response): Promise<Response> {
     return respond(req, res, 'expire', async (actor, bookingId) => {
       await expireBookingApplicationUseCase(actor, bookingId);
+      return res.status(204).send();
+    });
+  }
+
+  static release(req: AuthenticatedRequest, res: Response): Promise<Response> {
+    return respond(req, res, 'release', async (actor, bookingId) => {
+      await releaseBookingByBuyerApplicationUseCase(actor, bookingId);
       return res.status(204).send();
     });
   }

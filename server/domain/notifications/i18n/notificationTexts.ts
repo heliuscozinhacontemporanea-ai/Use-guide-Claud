@@ -86,6 +86,17 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     bodyGeneric:
       'Uma venda foi reembolsada por falha nossa. Você não paga multa, e a vaga voltou à venda.',
   },
+  purchase_canceled_by_team: {
+    title: 'Compra cancelada e valor devolvido',
+    body: 'A equipe do Use Guide devolveu {{amount}} e cancelou a compra de {{event}}.',
+    bodyGeneric: 'A equipe do Use Guide devolveu {{amount}} e cancelou uma compra sua.',
+  },
+  sale_canceled_by_team: {
+    title: 'Venda cancelada e valor devolvido',
+    body: 'A equipe do Use Guide cancelou uma compra de {{event}} e devolveu o valor ao comprador. Você não paga multa, e a vaga voltou à venda.',
+    bodyGeneric:
+      'A equipe do Use Guide cancelou uma venda e devolveu o valor ao comprador. Você não paga multa, e a vaga voltou à venda.',
+  },
   ticket_link_accepted: {
     title: 'Ingresso entregue',
     body: '{{username}} recebeu o ingresso que você enviou.',
@@ -105,6 +116,17 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     body: '{{event}} passou para {{date}}. Seu ingresso vale na nova data. Se não puder ir, peça o reembolso em até 7 dias.',
     bodyGeneric:
       'Um evento seu passou para {{date}}. Seu ingresso vale na nova data. Se não puder ir, peça o reembolso em até 7 dias.',
+  },
+  booking_canceled: {
+    title: 'Reserva cancelada',
+    body: 'O parceiro cancelou {{offer}}. {{amount}} voltam para você.',
+    bodyGeneric: 'O parceiro cancelou uma reserva sua. {{amount}} voltam para você.',
+  },
+  booking_rescheduled: {
+    title: 'Reserva com nova data',
+    body: '{{offer}} passou para {{date}}. Sua reserva vale na nova data. Se não puder ir, cancele em até 7 dias e receba tudo de volta.',
+    bodyGeneric:
+      'Uma reserva sua passou para {{date}}. Ela vale na nova data. Se não puder ir, cancele em até 7 dias e receba tudo de volta.',
   },
   booking_provider_arrived: {
     title: '{{business}} chegou',
@@ -254,6 +276,18 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     title: 'Reserva confirmada',
     body: '{{offer}}, {{date}}. O código de segurança aparece no dia.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Seu ingresso espera até {{until}}',
+    title_other: 'Seus ingressos esperam até {{until}}',
+    body_one: '{{event}} · {{count}} ingresso. Toque para terminar o pagamento.',
+    body_other: '{{event}} · {{count}} ingressos. Toque para terminar o pagamento.',
+    bodyGeneric: 'Toque para terminar o pagamento.',
+  },
+  purchase_waiting_booking: {
+    title: 'Sua reserva espera até {{until}}',
+    body: '{{offer}}. Toque para terminar o pagamento.',
+    bodyGeneric: 'Toque para terminar o pagamento.',
+  },
   purchase_expired: {
     title: 'Compra não concluída',
     body: 'O pagamento de {{offer}} não chegou a tempo e a vaga foi liberada. Você pode comprar de novo.',
@@ -263,6 +297,89 @@ export const NOTIFICATION_TEXTS_PT_BR: NotificationTypeTexts = {
     title: 'O pagamento chegou depois do prazo',
     body: 'A devolução de {{amount}} por {{offer}} foi pedida e volta pelo mesmo meio de pagamento.',
     bodyGeneric: 'A devolução de {{amount}} foi pedida e volta pelo mesmo meio de pagamento.',
+  },
+  refund_refused: {
+    title: 'O banco não aceitou o reembolso',
+    body: 'Os {{amount}} de {{offer}} voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
+    bodyGeneric:
+      'Os {{amount}} do seu reembolso voltaram para o Use Guide. Toque para dizer onde quer receber por Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'Precisamos de outra chave Pix',
+    body: 'A chave informada não existe ou não está no seu nome. Toque para informar outra e receber {{amount}} de {{offer}}.',
+    bodyGeneric:
+      'A chave informada não existe ou não está no seu nome. Toque para informar outra e receber {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Reembolso pago por Pix',
+    body: '{{amount}} de {{offer}} foram para a chave que você informou.',
+    bodyGeneric: '{{amount}} foram para a chave que você informou.',
+  },
+  refund_accepted: {
+    title: 'O reembolso saiu',
+    body: 'Enviamos {{amount}} de {{offer}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
+    bodyGeneric: 'Enviamos {{amount}} de novo, e o banco aceitou. Não precisa mais de chave Pix.',
+  },
+  purchase_disputed: {
+    title: 'Compra em disputa',
+    body: '{{offer}}: você ou o titular do cartão contestou a compra no banco. Ela fica suspensa até a decisão.',
+    bodyGeneric:
+      'Você ou o titular do cartão contestou a compra no banco. Ela fica suspensa até a decisão.',
+  },
+  purchase_dispute_kept: {
+    title: 'Sua compra voltou a valer',
+    body: 'O banco encerrou a contestação de {{offer}}. Está tudo como antes.',
+    bodyGeneric: 'O banco encerrou a contestação. Está tudo como antes.',
+  },
+  purchase_dispute_returned: {
+    title: 'O banco devolveu a sua compra',
+    body: '{{amount}} de {{offer}} voltaram pelo banco, e a compra foi encerrada.',
+    bodyGeneric: '{{amount}} voltaram pelo banco, e a compra foi encerrada.',
+  },
+  sale_disputed: {
+    title: 'Venda contestada no banco',
+    body: '{{offer}} · {{amount}}. Veja o que acontece agora.',
+    bodyGeneric: '{{amount}}. Veja o que acontece agora.',
+  },
+  sale_dispute_won: {
+    title: 'O banco decidiu a seu favor',
+    body: 'A venda de {{offer}} volta a valer, e os {{amount}} são seus.',
+    bodyGeneric: 'A venda volta a valer, e os {{amount}} são seus.',
+  },
+  sale_dispute_penalty: {
+    title: 'Multa de uma data cancelada',
+    body: 'O banco manteve a venda de {{offer}}. Como você cancelou a data, a multa de 20%, {{amount}}, foi cobrada.',
+    bodyGeneric:
+      'O banco manteve a venda. Como você cancelou a data, a multa de 20%, {{amount}}, foi cobrada.',
+  },
+  sale_dispute_covered: {
+    title: 'O Use Guide cobriu a venda contestada',
+    body: 'Os {{amount}} de {{offer}} continuam seus: o uso estava provado.',
+    bodyGeneric: 'Os {{amount}} continuam seus: o uso estava provado.',
+  },
+  sale_dispute_lost: {
+    title: 'Contestação perdida',
+    body: 'Os {{amount}} de {{offer}} voltaram ao comprador. Toque para ver a venda.',
+    bodyGeneric: 'Os {{amount}} voltaram ao comprador. Toque para ver a venda.',
+  },
+  account_due_document: {
+    title: 'Falta um documento até {{day}}',
+    body: 'Sem ele, {{business}} para de vender. Toque para enviar.',
+    bodyGeneric: 'Sem ele, as vendas param. Toque para enviar.',
+  },
+  account_due_bank: {
+    title: 'Falta a conta bancária até {{day}}',
+    body: 'Sem ela, {{business}} para de vender. Toque para cadastrar.',
+    bodyGeneric: 'Sem ela, as vendas param. Toque para cadastrar.',
+  },
+  account_due_details: {
+    title: 'Complete o cadastro até {{day}}',
+    body: 'Sem isso, {{business}} para de vender. Toque para completar.',
+    bodyGeneric: 'Sem isso, as vendas param. Toque para completar.',
+  },
+  deposit_refused: {
+    title: 'Depósito recusado pelo banco',
+    body: '{{amount}}. Corrija a conta bancária para receber.',
   },
   ticket_reminder_day: {
     title: 'Seu evento é amanhã',
@@ -386,6 +503,17 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     bodyGeneric:
       'A sale was refunded because of our failure. You pay no penalty, and the spot is back on sale.',
   },
+  purchase_canceled_by_team: {
+    title: 'Purchase canceled and refunded',
+    body: 'The Use Guide team refunded {{amount}} and canceled the purchase for {{event}}.',
+    bodyGeneric: 'The Use Guide team refunded {{amount}} and canceled one of your purchases.',
+  },
+  sale_canceled_by_team: {
+    title: 'Sale canceled and refunded',
+    body: 'The Use Guide team canceled a purchase for {{event}} and refunded the buyer. You pay no penalty, and the spot is back on sale.',
+    bodyGeneric:
+      'The Use Guide team canceled a sale and refunded the buyer. You pay no penalty, and the spot is back on sale.',
+  },
   ticket_link_accepted: {
     title: 'Ticket delivered',
     body: '{{username}} got the ticket you sent.',
@@ -405,6 +533,17 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     body: '{{event}} moved to {{date}}. Your ticket is valid on the new date. If you can’t go, ask for a refund within 7 days.',
     bodyGeneric:
       'One of your events moved to {{date}}. Your ticket is valid on the new date. If you can’t go, ask for a refund within 7 days.',
+  },
+  booking_canceled: {
+    title: 'Booking canceled',
+    body: 'The partner canceled {{offer}}. {{amount}} is going back to you.',
+    bodyGeneric: 'The partner canceled one of your bookings. {{amount}} is going back to you.',
+  },
+  booking_rescheduled: {
+    title: 'Booking has a new date',
+    body: '{{offer}} moved to {{date}}. Your booking is valid on the new date. If you can’t go, cancel within 7 days and get everything back.',
+    bodyGeneric:
+      'One of your bookings moved to {{date}}. It is valid on the new date. If you can’t go, cancel within 7 days and get everything back.',
   },
   booking_provider_arrived: {
     title: '{{business}} has arrived',
@@ -551,6 +690,18 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     title: 'Booking confirmed',
     body: '{{offer}}, {{date}}. The security code appears on the day.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Your ticket is held until {{until}}',
+    title_other: 'Your tickets are held until {{until}}',
+    body_one: '{{event}} · {{count}} ticket. Tap to finish paying.',
+    body_other: '{{event}} · {{count}} tickets. Tap to finish paying.',
+    bodyGeneric: 'Tap to finish paying.',
+  },
+  purchase_waiting_booking: {
+    title: 'Your booking is held until {{until}}',
+    body: '{{offer}}. Tap to finish paying.',
+    bodyGeneric: 'Tap to finish paying.',
+  },
   purchase_expired: {
     title: 'Purchase not completed',
     body: 'Payment for {{offer}} didn’t arrive in time, so the spot was released. You can buy again.',
@@ -561,6 +712,89 @@ export const NOTIFICATION_TEXTS_EN: NotificationTypeTexts = {
     body: 'A refund of {{amount}} for {{offer}} has been requested and will go back to the same payment method.',
     bodyGeneric:
       'A refund of {{amount}} has been requested and will go back to the same payment method.',
+  },
+  refund_refused: {
+    title: 'Your bank declined the refund',
+    body: 'The {{amount}} for {{offer}} came back to Use Guide. Tap to tell us where to send it by Pix.',
+    bodyGeneric:
+      'Your {{amount}} refund came back to Use Guide. Tap to tell us where to send it by Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'We need another Pix key',
+    body: 'The key you gave doesn’t exist or isn’t in your name. Tap to give another one and get {{amount}} for {{offer}}.',
+    bodyGeneric:
+      'The key you gave doesn’t exist or isn’t in your name. Tap to give another one and get {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Refund paid by Pix',
+    body: '{{amount}} for {{offer}} went to the key you gave.',
+    bodyGeneric: '{{amount}} went to the key you gave.',
+  },
+  refund_accepted: {
+    title: 'Your refund went through',
+    body: 'We sent {{amount}} for {{offer}} again and the bank accepted it. No Pix key is needed anymore.',
+    bodyGeneric: 'We sent {{amount}} again and the bank accepted it. No Pix key is needed anymore.',
+  },
+  purchase_disputed: {
+    title: 'Purchase in dispute',
+    body: '{{offer}}: you or the cardholder disputed this purchase with the bank. It is on hold until the decision.',
+    bodyGeneric:
+      'You or the cardholder disputed this purchase with the bank. It is on hold until the decision.',
+  },
+  purchase_dispute_kept: {
+    title: 'Your purchase is valid again',
+    body: 'The bank closed the dispute about {{offer}}. Everything is as it was.',
+    bodyGeneric: 'The bank closed the dispute. Everything is as it was.',
+  },
+  purchase_dispute_returned: {
+    title: 'The bank refunded your purchase',
+    body: '{{amount}} for {{offer}} came back through the bank, and the purchase was closed.',
+    bodyGeneric: '{{amount}} came back through the bank, and the purchase was closed.',
+  },
+  sale_disputed: {
+    title: 'Sale disputed with the bank',
+    body: '{{offer}} · {{amount}}. See what happens now.',
+    bodyGeneric: '{{amount}}. See what happens now.',
+  },
+  sale_dispute_won: {
+    title: 'The bank decided in your favor',
+    body: 'The sale of {{offer}} is valid again, and the {{amount}} are yours.',
+    bodyGeneric: 'The sale is valid again, and the {{amount}} are yours.',
+  },
+  sale_dispute_penalty: {
+    title: 'Penalty for a canceled date',
+    body: 'The bank upheld the sale of {{offer}}. Because you canceled the date, the 20% penalty, {{amount}}, was charged.',
+    bodyGeneric:
+      'The bank upheld the sale. Because you canceled the date, the 20% penalty, {{amount}}, was charged.',
+  },
+  sale_dispute_covered: {
+    title: 'Use Guide covered the disputed sale',
+    body: 'The {{amount}} for {{offer}} are still yours: the visit was on record.',
+    bodyGeneric: 'The {{amount}} are still yours: the visit was on record.',
+  },
+  sale_dispute_lost: {
+    title: 'Dispute lost',
+    body: 'The {{amount}} for {{offer}} went back to the buyer. Tap to see the sale.',
+    bodyGeneric: 'The {{amount}} went back to the buyer. Tap to see the sale.',
+  },
+  account_due_document: {
+    title: 'Send a missing document by {{day}}',
+    body: 'Without it, {{business}} stops selling. Tap to send it.',
+    bodyGeneric: 'Without it, sales stop. Tap to send it.',
+  },
+  account_due_bank: {
+    title: 'Add your bank account by {{day}}',
+    body: 'Without it, {{business}} stops selling. Tap to add it.',
+    bodyGeneric: 'Without it, sales stop. Tap to add it.',
+  },
+  account_due_details: {
+    title: 'Complete your account by {{day}}',
+    body: 'Otherwise, {{business}} stops selling. Tap to complete it.',
+    bodyGeneric: 'Otherwise, sales stop. Tap to complete it.',
+  },
+  deposit_refused: {
+    title: 'Deposit declined by the bank',
+    body: '{{amount}}. Fix your bank account to get paid.',
   },
   ticket_reminder_day: {
     title: 'Your event is tomorrow',
@@ -658,31 +892,42 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
   },
   ticket_return_requested: {
     title: 'On vous demande de rendre un billet',
-    body: "La personne qui a acheté le billet pour {{event}} dit qu'il a été envoyé à la mauvaise personne. Rendez-le ou répondez avant le {{due}}.",
+    body: 'La personne qui a acheté le billet pour {{event}} dit qu’il a été envoyé à la mauvaise personne. Rendez-le ou répondez avant le {{due}}.',
     bodyGeneric:
       'La personne qui a acheté un billet que vous avez reçu demande à le récupérer. Rendez-le ou répondez avant le {{due}}.',
   },
   ticket_returned_by_team: {
     title: 'Le billet a quitté votre compte',
-    body: "Le billet pour {{event}} est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
-    bodyGeneric: "Un billet est revenu à la personne qui l'a acheté. Touchez pour voir la demande.",
+    body: 'Le billet pour {{event}} est revenu à la personne qui l’a acheté. Touchez pour voir la demande.',
+    bodyGeneric: 'Un billet est revenu à la personne qui l’a acheté. Touchez pour voir la demande.',
   },
   case_reply: {
-    title: "L'assistance a répondu",
+    title: 'L’assistance a répondu',
     body: 'Vous avez une réponse au sujet de {{event}}. Touchez pour la lire.',
-    bodyGeneric: "Vous avez une réponse de l'assistance. Touchez pour la lire.",
+    bodyGeneric: 'Vous avez une réponse de l’assistance. Touchez pour la lire.',
   },
   purchase_refunded_app_failure: {
     title: 'Nous avons tout remboursé',
-    body: "Nous avons eu un problème avec {{event}} et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+    body: 'Nous avons eu un problème avec {{event}} et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
     bodyGeneric:
-      "Nous avons eu un problème et avons annulé l'achat. {{amount}} vous reviennent, frais de service compris.",
+      'Nous avons eu un problème et avons annulé l’achat. {{amount}} vous reviennent, frais de service compris.',
   },
   sale_refunded_app_failure: {
-    title: "Vente annulée à cause d'un problème de l'app",
-    body: "Un achat pour {{event}} a été remboursé à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+    title: 'Vente annulée à cause d’un problème de l’app',
+    body: 'Un achat pour {{event}} a été remboursé à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
     bodyGeneric:
-      "Une vente a été remboursée à cause d'un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.",
+      'Une vente a été remboursée à cause d’un problème de notre part. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
+  },
+  purchase_canceled_by_team: {
+    title: 'Achat annulé et remboursé',
+    body: 'L’équipe Use Guide a remboursé {{amount}} et annulé l’achat pour {{event}}.',
+    bodyGeneric: 'L’équipe Use Guide a remboursé {{amount}} et annulé un de vos achats.',
+  },
+  sale_canceled_by_team: {
+    title: 'Vente annulée et remboursée',
+    body: 'L’équipe Use Guide a annulé un achat pour {{event}} et remboursé l’acheteur. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
+    bodyGeneric:
+      'L’équipe Use Guide a annulé une vente et remboursé l’acheteur. Vous ne payez aucune pénalité et la place est de nouveau en vente.',
   },
   ticket_link_accepted: {
     title: 'Billet remis',
@@ -703,6 +948,17 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: '{{event}} est reporté au {{date}}. Votre billet est valable à la nouvelle date. Si vous ne pouvez pas venir, demandez le remboursement sous 7 jours.',
     bodyGeneric:
       'Un de vos événements est reporté au {{date}}. Votre billet est valable à la nouvelle date. Si vous ne pouvez pas venir, demandez le remboursement sous 7 jours.',
+  },
+  booking_canceled: {
+    title: 'Réservation annulée',
+    body: 'Le partenaire a annulé {{offer}}. {{amount}} vous sont remboursés.',
+    bodyGeneric: 'Le partenaire a annulé une de vos réservations. {{amount}} vous sont remboursés.',
+  },
+  booking_rescheduled: {
+    title: 'Nouvelle date pour la réservation',
+    body: '{{offer}} est reporté au {{date}}. Votre réservation est valable à la nouvelle date. Si vous ne pouvez pas venir, annulez sous 7 jours et le montant total vous est remboursé.',
+    bodyGeneric:
+      'Une de vos réservations est reportée au {{date}}. Elle est valable à la nouvelle date. Si vous ne pouvez pas venir, annulez sous 7 jours et le montant total vous est remboursé.',
   },
   booking_provider_arrived: {
     title: '{{business}} est arrivé',
@@ -856,6 +1112,18 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     title: 'Réservation confirmée',
     body: '{{offer}}, {{date}}. Le code de sécurité apparaît le jour même.',
   },
+  purchase_waiting_tickets: {
+    title_one: 'Votre billet vous attend jusqu’à {{until}}',
+    title_other: 'Vos billets vous attendent jusqu’à {{until}}',
+    body_one: '{{event}} · {{count}} billet. Touchez pour terminer le paiement.',
+    body_other: '{{event}} · {{count}} billets. Touchez pour terminer le paiement.',
+    bodyGeneric: 'Touchez pour terminer le paiement.',
+  },
+  purchase_waiting_booking: {
+    title: 'Votre réservation vous attend jusqu’à {{until}}',
+    body: '{{offer}}. Touchez pour terminer le paiement.',
+    bodyGeneric: 'Touchez pour terminer le paiement.',
+  },
   purchase_expired: {
     title: 'Achat non finalisé',
     body: 'Le paiement de {{offer}} n’est pas arrivé à temps et la place a été libérée. Vous pouvez acheter à nouveau.',
@@ -867,6 +1135,90 @@ export const NOTIFICATION_TEXTS_FR: NotificationTypeTexts = {
     body: 'Le remboursement de {{amount}} pour {{offer}} a été demandé et arrivera par le même moyen de paiement.',
     bodyGeneric:
       'Le remboursement de {{amount}} a été demandé et arrivera par le même moyen de paiement.',
+  },
+  refund_refused: {
+    title: 'La banque a refusé le remboursement',
+    body: 'Les {{amount}} de {{offer}} sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',
+    bodyGeneric:
+      'Les {{amount}} de votre remboursement sont revenus chez Use Guide. Touchez pour indiquer où les recevoir par Pix.',
+  },
+  refund_pix_key_again: {
+    title: 'Il nous faut une autre clé Pix',
+    body: 'La clé indiquée n’existe pas ou n’est pas à votre nom. Touchez pour en indiquer une autre et recevoir {{amount}} pour {{offer}}.',
+    bodyGeneric:
+      'La clé indiquée n’existe pas ou n’est pas à votre nom. Touchez pour en indiquer une autre et recevoir {{amount}}.',
+  },
+  refund_pix_sent: {
+    title: 'Remboursement payé par Pix',
+    body: '{{amount}} pour {{offer}} ont été envoyés à la clé que vous avez indiquée.',
+    bodyGeneric: '{{amount}} ont été envoyés à la clé que vous avez indiquée.',
+  },
+  refund_accepted: {
+    title: 'Le remboursement est parti',
+    body: 'Nous avons renvoyé {{amount}} pour {{offer}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
+    bodyGeneric:
+      'Nous avons renvoyé {{amount}} et la banque a accepté. La clé Pix n’est plus nécessaire.',
+  },
+  purchase_disputed: {
+    title: 'Achat contesté',
+    body: '{{offer}} : vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+    bodyGeneric:
+      'Vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+  },
+  purchase_dispute_kept: {
+    title: 'Votre achat est de nouveau valable',
+    body: 'La banque a clos la contestation de {{offer}}. Tout est comme avant.',
+    bodyGeneric: 'La banque a clos la contestation. Tout est comme avant.',
+  },
+  purchase_dispute_returned: {
+    title: 'La banque a remboursé votre achat',
+    body: '{{amount}} pour {{offer}} vous ont été rendus par la banque, et l’achat est clos.',
+    bodyGeneric: '{{amount}} vous ont été rendus par la banque, et l’achat est clos.',
+  },
+  sale_disputed: {
+    title: 'Vente contestée auprès de la banque',
+    body: '{{offer}} · {{amount}}. Voyez ce qui se passe maintenant.',
+    bodyGeneric: '{{amount}}. Voyez ce qui se passe maintenant.',
+  },
+  sale_dispute_won: {
+    title: 'La banque a tranché en votre faveur',
+    body: 'La vente de {{offer}} est de nouveau valable, et les {{amount}} sont à vous.',
+    bodyGeneric: 'La vente est de nouveau valable, et les {{amount}} sont à vous.',
+  },
+  sale_dispute_penalty: {
+    title: 'Pénalité pour une date annulée',
+    body: 'La banque a maintenu la vente de {{offer}}. Comme vous avez annulé la date, la pénalité de 20 %, {{amount}}, a été facturée.',
+    bodyGeneric:
+      'La banque a maintenu la vente. Comme vous avez annulé la date, la pénalité de 20 %, {{amount}}, a été facturée.',
+  },
+  sale_dispute_covered: {
+    title: 'Use Guide a couvert la vente contestée',
+    body: 'Les {{amount}} de {{offer}} restent à vous : l’utilisation était prouvée.',
+    bodyGeneric: 'Les {{amount}} restent à vous : l’utilisation était prouvée.',
+  },
+  sale_dispute_lost: {
+    title: 'Contestation perdue',
+    body: 'Les {{amount}} de {{offer}} sont retournés à l’acheteur. Touchez pour voir la vente.',
+    bodyGeneric: 'Les {{amount}} sont retournés à l’acheteur. Touchez pour voir la vente.',
+  },
+  account_due_document: {
+    title: 'Document à envoyer d’ici le {{day}}',
+    body: 'Sans lui, {{business}} ne pourra plus vendre. Touchez pour l’envoyer.',
+    bodyGeneric: 'Sans lui, les ventes s’arrêtent. Touchez pour l’envoyer.',
+  },
+  account_due_bank: {
+    title: 'Compte bancaire à ajouter d’ici le {{day}}',
+    body: 'Sans lui, {{business}} ne pourra plus vendre. Touchez pour l’ajouter.',
+    bodyGeneric: 'Sans lui, les ventes s’arrêtent. Touchez pour l’ajouter.',
+  },
+  account_due_details: {
+    title: 'Compte à compléter d’ici le {{day}}',
+    body: 'Sinon, {{business}} ne pourra plus vendre. Touchez pour le compléter.',
+    bodyGeneric: 'Sinon, les ventes s’arrêtent. Touchez pour le compléter.',
+  },
+  deposit_refused: {
+    title: 'Dépôt refusé par la banque',
+    body: '{{amount}}. Corrigez le compte bancaire pour être payé.',
   },
   ticket_reminder_day: {
     title: 'Votre événement, c’est demain',

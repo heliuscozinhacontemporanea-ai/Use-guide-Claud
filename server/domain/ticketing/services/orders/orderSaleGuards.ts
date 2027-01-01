@@ -45,7 +45,10 @@ export async function assertBuyerWithinTicketLimit(
   const activeHolderTicketsCount = occurrenceTickets.filter(
     (t) =>
       t.ownerUserId === buyerUid &&
-      (t.status === 'reserved' || t.status === 'issued' || t.status === 'checked_in')
+      (t.status === 'reserved' ||
+        t.status === 'issued' ||
+        t.status === 'disputed' ||
+        t.status === 'checked_in')
   ).length;
   const activePendingOrders = occurrenceOrders.filter(
     (o) =>

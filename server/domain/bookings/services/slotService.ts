@@ -131,7 +131,7 @@ export class SlotService {
       throw new BookingDomainError('NOT_FOUND', 'Horário não encontrado.');
     }
     if (slot.status !== 'canceled') {
-      await this.port.setSlotStatus(slotId, 'canceled');
+      await this.port.cancelSlot(slotId, actor.admin ? 'admin' : 'partner');
     }
     const bookings = await this.port.listBookingsBySlot(slotId);
     // As já canceladas pelo parceiro voltam na lista para que um reembolso que falhou possa ser repetido.

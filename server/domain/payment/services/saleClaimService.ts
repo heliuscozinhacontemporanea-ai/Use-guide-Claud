@@ -230,14 +230,7 @@ export class SaleClaimService {
         await this.failRefund(claim.id);
         throw error;
       });
-    if (result.status === 'failed') {
-      await this.failRefund(claim.id);
-      throw new PaymentDomainError(
-        'CLAIM_REFUND_FAILED',
-        'O reembolso foi recusado pelo meio de pagamento.',
-        503
-      );
-    }
+    // Recusado pelo banco: a decisão continua valendo, e quem devolve é a recuperação do reembolso (D56).
     if (result.providerRefundId) {
       await this.claims.update(claim.id, (current) => ({
         ...current,
@@ -251,7 +244,7 @@ export class SaleClaimService {
     return (await this.claims.get(claim.id)) ?? claim;
   }
 
-  /** Reembolso concluído (resposta do Stripe ou `refund.updated`); repetir não desconta duas vezes. */
+  /** Reembolso concluído (Stripe ou Pix pela equipe); repetir não desconta duas vezes. */
   async completeRefund(claimId: string, providerRefundId: string): Promise<SaleClaim> {
     const claim = await this.claims.get(claimId);
     if (!claim) throw new PaymentDomainError('NOT_FOUND', 'Reclamação não encontrada.', 404);
@@ -260,7 +253,8 @@ export class SaleClaimService {
     await this.payouts.applyRefund({
       referenceType: claim.referenceType,
       referenceId: claim.referenceId,
-      refundKey: providerRefundId,
+      // Uma reclamação tem um reembolso só; a nova tentativa e o Pix levam outro número.
+      refundKey: claim.id,
       amountMinor: claim.refundAmountMinor ?? 0,
       serviceFeeMinor: claim.refundServiceFeeMinor ?? 0,
     });
@@ -269,8 +263,8 @@ export class SaleClaimService {
     return done;
   }
 
-  /** Reembolso recusado: a reclamação volta para o admin decidir de novo, ainda retendo o repasse. */
-  async failRefund(claimId: string): Promise<void> {
+  /** O Stripe não respondeu ao pedido: a reclamação volta para o admin decidir, ainda retendo o repasse. */
+  private async failRefund(claimId: string): Promise<void> {
     await this.claims.update(claimId, (current) =>
       current.status === 'refund_pending'
         ? { ...current, status: 'open', updatedAt: this.now().toISOString() }

@@ -23,7 +23,7 @@ export const ticketGateEn: TicketGateTranslation = {
     signature: 'Tampered or fake QR.',
     expired: 'This QR has expired.',
     otherSession: 'This ticket is for another date of the event.',
-    notInManifest: 'Ticket already used or canceled.',
+    notInManifest: 'Ticket already used, canceled or disputed with the bank.',
     revoked: 'This QR was replaced (ticket transferred).',
     used: 'This ticket already entered on this device.',
     swappedConflict: 'QR replaced by the holder after an entry with the old QR: check the ID.',

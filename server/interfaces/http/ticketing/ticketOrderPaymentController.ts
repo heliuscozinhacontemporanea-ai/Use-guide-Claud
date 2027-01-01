@@ -1,5 +1,6 @@
 import type { Response } from 'express';
 import { confirmTicketOrderPaymentClientReturnApplicationUseCase } from '../../../application/usecases/confirmTicketOrderPaymentClientReturnApplicationUseCase';
+import { createTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/createTicketOrderApplicationUseCase';
 import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../application/usecases/createTicketOrderPaymentIntentApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
 import { expireTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/expireTicketOrderApplicationUseCase';
@@ -10,6 +11,7 @@ import type { AuthenticatedRequest } from '../../../infrastructure/auth/authenti
 import { sendError } from '../../../infrastructure/http/sendError';
 import {
   confirmPaymentReturnSchema,
+  createTicketOrderSchema,
   requestTicketRefundSchema,
 } from './schemas/ticketOrderPaymentSchemas';
 
@@ -34,8 +36,25 @@ function handleTicketingError(res: Response, error: unknown): Response {
   return sendError(res, 500, 'INTERNAL_ERROR', 'Erro interno no serviço de ingressos.');
 }
 
-/** Pagamento do pedido de ingresso, da cobrança ao reembolso: junta ticketing, payment e notifications. */
+/** Compra de ingresso, do pedido ao reembolso: junta ticketing, payment e notifications. */
 export class TicketOrderPaymentController {
+  static async createOrder(req: AuthenticatedRequest, res: Response) {
+    try {
+      if (!req.user) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');
+      const parsed = createTicketOrderSchema.safeParse(req.body);
+      if (!parsed.success) return sendError(res, 400, 'VALIDATION_ERROR', 'Dados inválidos.');
+      const result = await createTicketOrderApplicationUseCase(getActor(req), parsed.data);
+      return res.status(result.isIdempotentReplay ? 200 : 201).json({
+        status: 'success',
+        id: result.order.id,
+        serverNow: result.serverNow,
+        data: result,
+      });
+    } catch (error) {
+      return handleTicketingError(res, error);
+    }
+  }
+
   static async createOrderPaymentIntent(req: AuthenticatedRequest, res: Response) {
     try {
       if (!req.user) return sendError(res, 401, 'UNAUTHENTICATED', 'Não autenticado.');

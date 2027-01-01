@@ -1,6 +1,7 @@
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import { isCancellationPolicyAllowed } from '../../../shared/kernel/cancellationPolicy';
 import type { TermsAcceptance } from '../../../shared/kernel/legalTerms';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../../../shared/kernel/locale';
 import type {
   EventCheckIn,
   EventWaitlistEntry,
@@ -158,10 +159,14 @@ export class TicketOrderPersistenceMapper {
         : undefined,
       salesPolicySnapshot: normalizeSalesPolicySnapshot(rawPolicy),
       ...toTermsAcceptance(raw.termsAcceptance),
+      locale: SUPPORTED_LOCALES.find((locale) => locale === raw.locale) ?? DEFAULT_LOCALE,
       idempotencyKey: String(raw.idempotencyKey || ''),
       expiresAt: typeof raw.expiresAt === 'string' ? raw.expiresAt : undefined,
       createdAt: toIso(raw.createdAt, now),
       paidAt: typeof raw.paidAt === 'string' ? raw.paidAt : undefined,
+      ...(raw.disputedFrom === 'paid' || raw.disputedFrom === 'partially_refunded'
+        ? { disputedFrom: raw.disputedFrom }
+        : {}),
       rescheduledAt: typeof raw.rescheduledAt === 'string' ? raw.rescheduledAt : undefined,
       canceledAt: typeof raw.canceledAt === 'string' ? raw.canceledAt : undefined,
       expiredAt: typeof raw.expiredAt === 'string' ? raw.expiredAt : undefined,
@@ -248,6 +253,7 @@ export class TicketPersistenceMapper {
         raw.status === 'reserved' ||
         raw.status === 'checked_in' ||
         raw.status === 'transferred' ||
+        raw.status === 'disputed' ||
         raw.status === 'refund_pending' ||
         raw.status === 'refunded' ||
         raw.status === 'canceled' ||

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { verifyAdminToken, verifyAuthToken } from '../../../infrastructure/auth/authMiddleware';
+import { rateLimitByUser } from '../../../infrastructure/http/rateLimitByUser';
 import { EventTicketingReportController } from '../controllers/eventTicketingReportController';
 import { TicketCheckInController } from '../controllers/ticketCheckInController';
 import { TicketController } from '../controllers/ticketController';
@@ -7,6 +8,7 @@ import { TicketOrderController } from '../controllers/ticketOrderController';
 import { TicketTypeController } from '../controllers/ticketTypeController';
 
 const router = Router();
+const TEN_MINUTES = 10 * 60_000;
 
 export const adminTicketingEventsRouter = Router();
 adminTicketingEventsRouter.get(
@@ -40,7 +42,13 @@ router.post('/ticket-types', verifyAuthToken, TicketTypeController.createTicketT
 router.patch('/ticket-types/:id', verifyAuthToken, TicketTypeController.updateTicketType);
 router.delete('/ticket-types/:id', verifyAuthToken, TicketTypeController.archiveOrDeleteTicketType);
 
-router.post('/orders', verifyAuthToken, TicketOrderController.createOrder);
+// O limite também impede tentar cupons um a um.
+router.post(
+  '/order-quotes',
+  verifyAuthToken,
+  rateLimitByUser('ticket-quote', 30, TEN_MINUTES),
+  TicketOrderController.quoteOrder
+);
 router.get('/orders', verifyAuthToken, TicketOrderController.listUserOrders);
 router.get('/orders/:id', verifyAuthToken, TicketOrderController.getOrder);
 

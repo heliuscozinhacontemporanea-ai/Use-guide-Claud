@@ -11,12 +11,14 @@ export const ticketErrorsPtBR = {
   SALES_ENDED: 'As vendas desta data já terminaram.',
   LOT_NOT_FOUND: 'Este tipo de ingresso não existe mais. Atualize a página.',
   LOT_NOT_ON_SALE: 'Este ingresso não está à venda agora. Escolha outro.',
+  PAYMENT_ALREADY_STARTED:
+    'O pagamento da compra anterior já foi feito ou está em análise no banco. Confira em Compras antes de comprar de novo.',
   LOT_SOLD_OUT: 'Este ingresso esgotou. Escolha outro.',
   LOT_QUANTITY_OUT_OF_RANGE:
     'A quantidade está fora do limite por pedido deste ingresso. Mude a quantidade.',
   NOT_ENOUGH_TICKETS: 'Não há ingressos suficientes para esta quantidade. Escolha menos ingressos.',
   TICKET_LIMIT_REACHED:
-    'A quantidade passa do limite por pessoa nesta data, contando os ingressos que você já tem.',
+    'A quantidade passa do limite por pessoa nesta data, contando os ingressos que você já tem e os que esperam pagamento em Compras.',
   ORDER_EXPIRED: 'O tempo para pagar acabou. Escolha os ingressos de novo.',
   LATE_PAYMENT_REJECTED: 'O pagamento chegou depois do prazo e será devolvido.',
   PAYMENT_MISMATCH: 'Este pagamento não é deste pedido e será devolvido.',
@@ -33,6 +35,8 @@ export const ticketErrorsPtBR = {
   TICKET_WRONG_DATE: 'Este ingresso é de outra data do evento.',
   TICKET_ALREADY_CHECKED_IN: 'Este ingresso já entrou.',
   TICKET_NOT_VALID: 'Este ingresso não vale mais: foi cancelado, reembolsado ou transferido.',
+  TICKET_DISPUTED:
+    'A compra deste ingresso foi contestada no banco. A entrada fica suspensa até a decisão.',
   QR_INVALID: 'QR Code inválido ou vencido. Peça para a pessoa abrir o ingresso de novo no app.',
   QR_REPLACED: 'Este QR Code foi substituído. Peça o QR Code atual do ingresso.',
   CHECK_IN_CODE_WRONG: 'Código incorreto. Confira e digite de novo.',

@@ -37,7 +37,6 @@ interface PurchaseOutcomeCardProps {
   onRetryPayment: () => void;
   onReload: () => void;
   heading: 'h1' | 'h2';
-  framed?: boolean;
 }
 
 /** As seis situações de um pagamento (D52), mais as duas falhas de rede. */
@@ -49,16 +48,12 @@ export function PurchaseOutcomeCard({
   onRetryPayment,
   onReload,
   heading,
-  framed,
 }: PurchaseOutcomeCardProps) {
   const { t, i18n } = useTranslation();
   const own = `purchaseOutcome.${copy}`;
   const amount = status ? formatMoneyMinor(status.totalMinor, i18n.language) : '';
 
-  const cards: Record<
-    PurchaseOutcomeStep,
-    Omit<MessageCardProps, 'heading' | 'framed' | 'children'>
-  > = {
+  const cards: Record<PurchaseOutcomeStep, Omit<MessageCardProps, 'heading' | 'children'>> = {
     confirming: {
       icon: LoaderCircle,
       spinning: true,
@@ -129,7 +124,6 @@ export function PurchaseOutcomeCard({
     <MessageCard
       {...cards[step]}
       heading={heading}
-      framed={framed}
       secondary={step === 'confirming' ? undefined : actions.secondary}
       live
     >

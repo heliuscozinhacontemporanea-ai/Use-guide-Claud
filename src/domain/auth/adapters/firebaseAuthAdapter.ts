@@ -6,12 +6,15 @@ import {
   createUserWithEmailAndPassword as fbCreateUserWithEmailAndPassword,
   sendEmailVerification as fbSendEmailVerification,
   sendPasswordResetEmail as fbSendPasswordResetEmail,
+  signInWithCustomToken as fbSignInWithCustomToken,
   signInWithEmailAndPassword as fbSignInWithEmailAndPassword,
   signInWithPopup as fbSignInWithPopup,
   signOut as fbSignOut,
+  GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  type User,
   updatePassword,
   verifyPasswordResetCode,
 } from 'firebase/auth';
@@ -20,8 +23,8 @@ import {
   getFirebaseAuth,
   googleProvider,
 } from '../../../shared/infrastructure/firebase/firebaseAuth';
-import { AuthIdentity, UserRole, UserSession } from '../types/auth';
-import { AuthPort } from '../types/authPort';
+import { type AuthIdentity, type SignInMethod, UserRole, type UserSession } from '../types/auth';
+import type { AuthPort } from '../types/authPort';
 
 /**
  * Para onde o botão "continuar" do Firebase leva depois da ação. Fora do teste local é sempre o site
@@ -40,6 +43,25 @@ function continueUrl(): string {
 function authErrorCode(error: unknown): string | undefined {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'string' ? code : undefined;
+}
+
+async function sessionOf(user: User): Promise<UserSession> {
+  let role = UserRole.USER;
+  try {
+    const { claims } = await user.getIdTokenResult();
+    if (claims.admin === true) role = UserRole.ADMIN;
+  } catch (error) {
+    console.warn('[FirebaseAuthAdapter] role unavailable:', authErrorCode(error));
+  }
+  return {
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName,
+    photoURL: user.photoURL,
+    emailVerified: user.emailVerified,
+    role,
+    isAnonymous: user.isAnonymous,
+  };
 }
 
 export class FirebaseAuthAdapter implements AuthPort {
@@ -80,27 +102,7 @@ export class FirebaseAuthAdapter implements AuthPort {
         normalizedEmail,
         password
       );
-      const { user } = userCredential;
-
-      let role = UserRole.USER;
-      try {
-        const idTokenResult = await user.getIdTokenResult();
-        if (idTokenResult.claims.admin === true) {
-          role = UserRole.ADMIN;
-        }
-      } catch (err) {
-        console.warn('[FirebaseAuthAdapter] Failed to fetch role on login:', err);
-      }
-
-      return {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-        photoURL: user.photoURL,
-        emailVerified: user.emailVerified,
-        role,
-        isAnonymous: user.isAnonymous,
-      };
+      return await sessionOf(userCredential.user);
     } catch (error: unknown) {
       const code = authErrorCode(error);
       if (
@@ -119,27 +121,7 @@ export class FirebaseAuthAdapter implements AuthPort {
   async loginWithSocialGoogle(): Promise<UserSession> {
     try {
       const userCredential = await fbSignInWithPopup(this.auth, googleProvider);
-      const { user } = userCredential;
-
-      let role = UserRole.USER;
-      try {
-        const idTokenResult = await user.getIdTokenResult();
-        if (idTokenResult.claims.admin === true) {
-          role = UserRole.ADMIN;
-        }
-      } catch (err) {
-        console.warn('[FirebaseAuthAdapter] Failed to fetch role on social login:', err);
-      }
-
-      return {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-        photoURL: user.photoURL,
-        emailVerified: user.emailVerified,
-        role,
-        isAnonymous: user.isAnonymous,
-      };
+      return await sessionOf(userCredential.user);
     } catch (error: unknown) {
       if (authErrorCode(error) !== 'auth/popup-closed-by-user') {
         console.error('[FirebaseAuthAdapter] loginWithSocialGoogle error:', error);
@@ -147,6 +129,11 @@ export class FirebaseAuthAdapter implements AuthPort {
 
       throw error;
     }
+  }
+
+  async loginWithToken(token: string): Promise<UserSession> {
+    const { user } = await fbSignInWithCustomToken(this.auth, token);
+    return sessionOf(user);
   }
 
   async logout(): Promise<void> {
@@ -215,24 +202,7 @@ export class FirebaseAuthAdapter implements AuthPort {
   subscribeToAuthState(callback: (session: UserSession | null) => void): () => void {
     return onAuthStateChanged(this.auth, async (firebaseUser) => {
       if (firebaseUser) {
-        let role = UserRole.USER;
-        try {
-          const idTokenResult = await firebaseUser.getIdTokenResult();
-          if (idTokenResult.claims.admin === true) {
-            role = UserRole.ADMIN;
-          }
-        } catch (e) {
-          console.warn('[FirebaseAuthAdapter] Error fetching role in auth state changed:', e);
-        }
-        callback({
-          uid: firebaseUser.uid,
-          email: firebaseUser.email,
-          displayName: firebaseUser.displayName,
-          photoURL: firebaseUser.photoURL,
-          emailVerified: firebaseUser.emailVerified,
-          role,
-          isAnonymous: firebaseUser.isAnonymous,
-        });
+        callback(await sessionOf(firebaseUser));
       } else {
         callback(null);
       }
@@ -250,12 +220,10 @@ export class FirebaseAuthAdapter implements AuthPort {
     await reauthenticateWithPopup(this.auth.currentUser, googleProvider);
   }
 
-  hasPasswordSignIn(): boolean {
-    return (
-      this.auth.currentUser?.providerData.some(
-        (provider) => provider.providerId === EmailAuthProvider.PROVIDER_ID
-      ) ?? false
-    );
+  signInMethod(): SignInMethod {
+    const providers = this.auth.currentUser?.providerData.map(({ providerId }) => providerId) ?? [];
+    if (providers.includes(EmailAuthProvider.PROVIDER_ID)) return 'password';
+    return providers.includes(GoogleAuthProvider.PROVIDER_ID) ? 'google' : 'code';
   }
 
   async changePassword(newPassword: string): Promise<void> {

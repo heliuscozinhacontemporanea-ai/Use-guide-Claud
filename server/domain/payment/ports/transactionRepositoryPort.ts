@@ -17,8 +17,6 @@ export interface TransactionRecord {
   paymentDetail?: Record<string, unknown>;
 }
 
-export type WebhookEventClaimResult = 'claimed' | 'already_processed' | 'in_progress';
-
 export interface TransactionRepositoryPort {
   /** `canReplace` recebe a situação gravada, na mesma transação da escrita: dois avisos podem chegar juntos. */
   updateTransactionStatus(
@@ -43,11 +41,4 @@ export interface TransactionRepositoryPort {
     status: PaymentStatus | string;
     paymentResult?: Record<string, unknown>;
   }): Promise<PaymentTransaction>;
-  claimWebhookEvent(params: {
-    eventId: string;
-    eventType: string;
-    leaseMs: number;
-  }): Promise<WebhookEventClaimResult>;
-  completeWebhookEvent(eventId: string): Promise<void>;
-  releaseWebhookEvent(eventId: string, errorMessage: string): Promise<void>;
 }

@@ -38,6 +38,10 @@ export const accountEn: AccountTranslation = {
     title: 'Delete your account?',
     message: 'Deleting is permanent and cannot be undone.',
     partnerNote: 'Your registered businesses and events will also be deleted.',
+    useCode: 'Can’t remember it? Use a code by email',
+    codeIntro: 'To confirm it’s you, we’ll send a code to <strong>{{email}}</strong>.',
+    sendCode: 'Send code',
+    codeConfirmed: 'Code checked. You can delete the account now.',
     passwordLabel: 'To confirm, enter your password',
     confirm: 'Delete account',
     deleting: 'Deleting…',
@@ -59,7 +63,6 @@ export const accountEn: AccountTranslation = {
   feedback: {
     profileSaved: 'Details saved.',
     profileError: "Couldn't save. Please try again.",
-    profileLoadError: "Couldn't load your details.",
     passwordSaved: 'Password updated.',
     passwordError: "Couldn't update the password. Please try again.",
     wrongPassword: 'Wrong password. Check it and try again.',
@@ -74,6 +77,8 @@ export const accountEn: AccountTranslation = {
       'Your account has an unpaid penalty. Pay it in Earnings, in the partner panel, and try again.',
     closurePayouts:
       'Your account has payouts still to receive or held by a claim. Wait for the transfer and try again.',
+    closureRefunds:
+      'You have a refund on the way. Check the purchase in your profile and delete your account once the money arrives.',
     photoSaved: 'Photo updated.',
     photoError: "Couldn't use this photo. Try another one.",
   },

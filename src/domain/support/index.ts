@@ -4,5 +4,6 @@ export { openSupportCaseUseCase } from './application/usecases/openSupportCaseUs
 export { HelpRequestAction } from './components/HelpRequestAction';
 export type { HelpTicketActions } from './components/HelpTopicPage';
 export { MySupportCasesProvider } from './components/MySupportCasesProvider';
+export { SupportCaseAction } from './components/SupportCaseAction';
 export { SupportCasesView } from './components/SupportCasesView';
 export type { SupportCase, SupportSubject } from './types/supportCase';

@@ -9,6 +9,9 @@ const m = vi.hoisted(() => ({
   registerWithEmailUseCase: vi.fn(),
   loginWithGoogleUseCase: vi.fn(),
   resetPasswordUseCase: vi.fn(),
+  requestSignInCodeUseCase: vi.fn(),
+  enterWithSignInCodeUseCase: vi.fn(),
+  showToast: vi.fn(),
   startEmailVerificationUseCase: vi.fn(),
   getCurrentUserUseCase: vi.fn(),
   updateCurrentUserUseCase: vi.fn(),
@@ -20,6 +23,8 @@ vi.mock('../../auth', () => ({
   registerWithEmailUseCase: m.registerWithEmailUseCase,
   loginWithGoogleUseCase: m.loginWithGoogleUseCase,
   resetPasswordUseCase: m.resetPasswordUseCase,
+  requestSignInCodeUseCase: m.requestSignInCodeUseCase,
+  enterWithSignInCodeUseCase: m.enterWithSignInCodeUseCase,
   startEmailVerificationUseCase: m.startEmailVerificationUseCase,
 }));
 vi.mock('../application/usecases/getCurrentUserUseCase', () => ({
@@ -27,6 +32,9 @@ vi.mock('../application/usecases/getCurrentUserUseCase', () => ({
 }));
 vi.mock('../application/usecases/updateCurrentUserUseCase', () => ({
   updateCurrentUserUseCase: m.updateCurrentUserUseCase,
+}));
+vi.mock('../../../shared/stores/useUIStore', () => ({
+  useUI: () => ({ showToast: m.showToast }),
 }));
 vi.mock('../context/AccountContext', () => ({
   useAccount: () => ({ refreshProfile: m.refreshProfile }),
@@ -92,6 +100,34 @@ describe('Entrar e criar conta com o perfil junto (B77)', () => {
     await act(() => result.current.loginWithGoogle());
     expect(m.updateCurrentUserUseCase).not.toHaveBeenCalled();
     expect(m.refreshProfile).toHaveBeenCalled();
+  });
+
+  describe('com código por e-mail (D56)', () => {
+    const request = { email: 'ana@ex.com', deviceToken: 'd', expiresAt: '' };
+
+    it('conta nova ganha o perfil padrão; quem perdeu a senha antiga é avisado', async () => {
+      m.enterWithSignInCodeUseCase.mockResolvedValueOnce({
+        result: { status: 'ok', passwordRemoved: true },
+        session: { displayName: null },
+      });
+      m.getCurrentUserUseCase.mockResolvedValueOnce(null);
+      const { result } = renderHook(() => useAccountEntry());
+      await act(() => result.current.enterWithCode(request, '481902'));
+      expect(m.updateCurrentUserUseCase).toHaveBeenCalledWith(
+        expect.objectContaining({ firstName: 'Novo', acceptedUseTerms: true })
+      );
+      expect(m.refreshProfile).toHaveBeenCalled();
+      expect(m.showToast).toHaveBeenCalledWith(i18n.t('auth.code.passwordRemoved'), 'info');
+    });
+
+    it('código errado não mexe no perfil', async () => {
+      const wrong = { status: 'wrong', attemptsLeft: 2 };
+      m.enterWithSignInCodeUseCase.mockResolvedValueOnce({ result: wrong, session: null });
+      const { result } = renderHook(() => useAccountEntry());
+      expect(await act(() => result.current.enterWithCode(request, '000000'))).toEqual(wrong);
+      expect(m.getCurrentUserUseCase).not.toHaveBeenCalled();
+      expect(m.refreshProfile).not.toHaveBeenCalled();
+    });
   });
 
   it('entrar por e-mail relê o perfil; falha sobe para a tela traduzir', async () => {

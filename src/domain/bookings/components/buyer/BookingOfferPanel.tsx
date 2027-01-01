@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePublishedOffers } from '../../hooks/usePublishedOffers';
 import { formatDuration } from '../../utils/formatDuration';
-import { textFor } from '../../utils/localizedText';
+import { textFor } from '../../../../shared/utils/localizedText';
 import { isFleetOffer } from '../../utils/offerKindByCategory';
 import { BookingFlow, type BookingFlowProps } from './BookingFlow';
 import { FleetBookingFlow } from './FleetBookingFlow';

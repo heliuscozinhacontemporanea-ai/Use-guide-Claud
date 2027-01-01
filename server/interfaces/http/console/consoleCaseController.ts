@@ -2,7 +2,6 @@ import { askTicketReturnApplicationUseCase } from '../../../application/usecases
 import { claimCaseApplicationUseCase } from '../../../application/usecases/support/desk/claimCaseApplicationUseCase';
 import { fixIncidentApplicationUseCase } from '../../../application/usecases/support/desk/fixIncidentApplicationUseCase';
 import { forwardCaseApplicationUseCase } from '../../../application/usecases/support/desk/forwardCaseApplicationUseCase';
-import { getCaseAfterActionApplicationUseCase } from '../../../application/usecases/support/desk/getCaseAfterActionApplicationUseCase';
 import { getDeskCaseApplicationUseCase } from '../../../application/usecases/support/desk/getDeskCaseApplicationUseCase';
 import { listDeskCasesApplicationUseCase } from '../../../application/usecases/support/desk/listDeskCasesApplicationUseCase';
 import { openPurchaseRecordApplicationUseCase } from '../../../application/usecases/support/desk/openPurchaseRecordApplicationUseCase';
@@ -14,10 +13,9 @@ import { replyCaseApplicationUseCase } from '../../../application/usecases/suppo
 import { reportAppFailureApplicationUseCase } from '../../../application/usecases/support/desk/reportAppFailureApplicationUseCase';
 import { returnTicketByTeamApplicationUseCase } from '../../../application/usecases/support/desk/returnTicketByTeamApplicationUseCase';
 import { searchConsoleApplicationUseCase } from '../../../application/usecases/support/desk/searchConsoleApplicationUseCase';
-import type { SupportCase } from '../../../domain/casework';
-import type { StaffActor } from '../../../domain/staff';
+import { caseAction, caseAfterAction } from './caseAction';
 import { caseDetailView, casePageView, caseSummaryView } from './caseViews';
-import { handleStaff, parse, type StaffRequest } from './consoleHttp';
+import { handleStaff, parse } from './consoleHttp';
 import {
   caseAppFailureRefundSchema,
   caseContactSchema,
@@ -32,21 +30,6 @@ import {
   recordOpeningSchema,
 } from './schemas/caseSchemas';
 import { idParamsSchema } from './schemas/consoleSchemas';
-
-async function afterAction(actor: StaffActor, supportCase: SupportCase) {
-  const view = await getCaseAfterActionApplicationUseCase(actor, supportCase);
-  return view && caseDetailView(view);
-}
-
-/** Ação sobre um caso: devolve o caso como ficou, ou `null` se saiu do alcance de quem agiu. */
-function caseAction(
-  operation: string,
-  run: (actor: StaffActor, id: string, req: StaffRequest) => Promise<SupportCase>
-) {
-  return handleStaff(operation, 200, async (actor, req) =>
-    afterAction(actor, await run(actor, parse(idParamsSchema, req.params).id, req))
-  );
-}
 
 /** Busca, ficha da compra e atendimentos do console (D54). */
 export const ConsoleCaseController = {
@@ -104,6 +87,6 @@ export const ConsoleCaseController = {
       id,
       parse(caseAppFailureRefundSchema, req.body)
     );
-    return { case: await afterAction(actor, supportCase), outcome };
+    return { case: await caseAfterAction(actor, supportCase), outcome };
   }),
 };

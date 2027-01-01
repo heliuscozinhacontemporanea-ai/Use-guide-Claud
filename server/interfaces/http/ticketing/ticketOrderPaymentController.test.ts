@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmTicketOrderPaymentClientReturnApplicationUseCase } from '../../../application/usecases/confirmTicketOrderPaymentClientReturnApplicationUseCase';
 import { createTicketOrderPaymentIntentApplicationUseCase } from '../../../application/usecases/createTicketOrderPaymentIntentApplicationUseCase';
 import { processTicketRefundApplicationUseCase } from '../../../application/usecases/processTicketRefundApplicationUseCase';
+import { createTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/createTicketOrderApplicationUseCase';
 import { expireTicketOrderApplicationUseCase } from '../../../application/usecases/purchases/expireTicketOrderApplicationUseCase';
 import { getTicketOrderPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getTicketOrderPaymentStatusApplicationUseCase';
 import { OrderNotFoundError, TicketingDomainError } from '../../../domain/ticketing';
@@ -20,6 +21,9 @@ vi.mock(
 );
 vi.mock('../../../application/usecases/processTicketRefundApplicationUseCase', () => ({
   processTicketRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('../../../application/usecases/purchases/createTicketOrderApplicationUseCase', () => ({
+  createTicketOrderApplicationUseCase: vi.fn(),
 }));
 vi.mock('../../../application/usecases/purchases/expireTicketOrderApplicationUseCase', () => ({
   expireTicketOrderApplicationUseCase: vi.fn(),
@@ -196,5 +200,47 @@ describe('TicketOrderPaymentController (pagar e reembolsar ingresso)', () => {
     );
     expect(res.statusCode).toBe(500);
     expect(JSON.stringify(res.body)).not.toContain('sk_test');
+  });
+});
+
+describe('POST /orders', () => {
+  const ORDER = {
+    occurrenceId: 'occ-1',
+    items: [{ ticketTypeId: 'lote-1', quantity: 1, holders: [{ name: 'Ana Souza' }] }],
+    buyer: { name: 'Ana Souza' },
+    idempotencyKey: 'chave-1',
+    acceptedTermsVersion: '2026-12-24',
+    locale: 'fr',
+  };
+
+  it('cria com o idioma da tela e devolve 201; a repetição devolve 200', async () => {
+    const result = { order: { id: 'o1' }, serverNow: 'agora', isIdempotentReplay: false };
+    vi.mocked(createTicketOrderApplicationUseCase).mockResolvedValueOnce(result as never);
+    const created = response();
+    await TicketOrderPaymentController.createOrder(buyer(ORDER), created as unknown as Response);
+    expect(created.statusCode).toBe(201);
+    expect(created.body).toMatchObject({ id: 'o1', serverNow: 'agora' });
+    expect(createTicketOrderApplicationUseCase).toHaveBeenCalledWith(
+      ACTOR,
+      expect.objectContaining({ locale: 'fr' })
+    );
+
+    vi.mocked(createTicketOrderApplicationUseCase).mockResolvedValueOnce({
+      ...result,
+      isIdempotentReplay: true,
+    } as never);
+    const replay = response();
+    await TicketOrderPaymentController.createOrder(buyer(ORDER), replay as unknown as Response);
+    expect(replay.statusCode).toBe(200);
+  });
+
+  it('preço vindo do cliente é recusado', async () => {
+    const res = response();
+    await TicketOrderPaymentController.createOrder(
+      buyer({ ...ORDER, totalMinor: 1 }),
+      res as unknown as Response
+    );
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
   });
 });

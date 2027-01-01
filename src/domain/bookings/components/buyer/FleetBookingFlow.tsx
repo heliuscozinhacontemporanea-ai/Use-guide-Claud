@@ -1,9 +1,12 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BUYER_TERMS_VERSION } from '../../../../shared/constants/legalTerms';
-import { createAttemptKey } from '../../../../shared/utils/attemptKey';
+import { formatSessionLabel } from '../../../../shared/utils/businessDateTime';
+import { textFor } from '../../../../shared/utils/localizedText';
+import { type LoginReason, useLoginToPay } from '../../../../ui/hooks/useLoginToPay';
 import { useStepHistory } from '../../../../ui/hooks/useStepHistory';
 import { BUTTON_PRIMARY } from '../../../../ui/styles/controls';
+import { useBookingPay } from '../../hooks/useBookingPay';
 import { useFirstOpenFleetDate } from '../../hooks/useFirstOpenFleetDate';
 import { usePublicFleetDay } from '../../hooks/usePublicFleetDay';
 import type { PublicOffer } from '../../types/bookings';
@@ -15,8 +18,9 @@ import {
   fleetQuote,
   fleetRequest,
 } from '../../utils/fleetSelection';
+import { bookingChoiceScope, type KeptFleet } from '../../utils/keptBooking';
 import { formatMinor } from '../../utils/money';
-import { BookingCheckout } from './BookingCheckout';
+import { BookingCheckoutDialog } from './BookingCheckoutDialog';
 import {
   BookingContactFields,
   bookingContactPayload,
@@ -31,7 +35,7 @@ import { FleetStepper } from './FleetStepper';
 /** Duas semanas de dias para escolher; o parceiro abre os dias em Dias e reservas. */
 const DAYS_AHEAD = 14;
 
-type Step = 'select' | 'details' | 'checkout';
+type Step = 'select' | 'details';
 
 /**
  * Reserva de aluguel ou translado privativo (F3b): dia, período ou horário, veículos, CNH, contato e
@@ -43,9 +47,21 @@ export function FleetBookingFlow({
   onRequireLogin,
   onViewMyBookings,
   onViewPurchases,
+  onChosen,
   renderPaymentElement,
 }: Omit<BookingFlowProps, 'offer'> & { offer: PublicOffer & { kind: 'rental' | 'transfer' } }) {
   const { t, i18n } = useTranslation();
+  const scope = bookingChoiceScope(offer.id);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const login = useLoginToPay<KeptFleet>({
+    scope,
+    isAuthenticated,
+    resume: (reason) => {
+      if (reason === 'promo') void pay.promo.apply();
+      else if (reason === 'pay') proceed();
+      else openDetails();
+    },
+  });
   const licenseId = useId();
   const timeZone = offer.timeZone;
   const dates = useMemo(
@@ -54,14 +70,14 @@ export function FleetBookingFlow({
   );
   const firstMode: FleetMode = (offer.fleet?.fixed.length ?? 0) > 0 ? 'fixed' : 'custom';
   const firstOpen = useFirstOpenFleetDate(offer, dates);
-  const [picked, setDate] = useState<string | null>(null);
+  const [picked, setDate] = useState<string | null>(login.kept?.date ?? null);
   const date = picked ?? firstOpen ?? '';
-  const [stored, setSelection] = useState<FleetSelection>({ mode: firstMode });
-  const [modeTouched, setModeTouched] = useState(false);
-  const { step, go, back, leave } = useStepHistory<Step>(`booking-${offer.id}`, 'select');
-  const [attempt] = useState(() => createAttemptKey());
-  const [finished, setFinished] = useState(false);
-  const [vehicles, setVehicles] = useState(1);
+  const [stored, setSelection] = useState<FleetSelection>(
+    login.kept?.selection ?? { mode: firstMode }
+  );
+  const [modeTouched, setModeTouched] = useState(login.kept !== null);
+  const { step, go, back, leave } = useStepHistory<Step>(scope, 'select');
+  const [vehicles, setVehicles] = useState(login.kept?.vehicles ?? 1);
   const [license, setLicense] = useState(false);
   const [contact, setContact] = useState(EMPTY_BOOKING_CONTACT);
   const day = usePublicFleetDay(offer.id, date);
@@ -88,18 +104,44 @@ export function FleetBookingFlow({
   );
   const needsLicense = offer.requiresDriverLicense === true;
 
-  const request = useMemo(() => {
+  const choice = useMemo(() => {
     const fleet = fleetRequest(date, selection, day.data);
     return {
       offerId: offer.id,
       ...(fleet ? { fleet } : {}),
       lines: quote ? [{ priceOptionId: quote.priceOptionId, quantity: vehicles }] : [],
+    };
+  }, [offer.id, date, selection, day.data, quote, vehicles]);
+  const countLabel = t('checkout.units.vehicle', { count: vehicles });
+  const requireLogin = (reason: LoginReason) =>
+    login.ask(reason, { date, selection, vehicles }, () =>
+      onRequireLogin({
+        kind: 'booking',
+        title: textFor(offer.title, i18n.language),
+        details: [quote && formatSessionLabel(quote.startsAt, i18n.language, timeZone), countLabel]
+          .filter(Boolean)
+          .join(' · '),
+      })
+    );
+  const pay = useBookingPay(choice, isAuthenticated ? undefined : requireLogin);
+  const proceed = () => (isAuthenticated ? void pay.settleThen(pay.open) : requireLogin('pay'));
+  /** Escolha que voltou (compra retomada ou app recarregado na entrada): segue direto para os dados. */
+  const openDetails = () => {
+    go('details');
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView?.({ block: 'start' }));
+  };
+  const promoCode = pay.promo.applied?.code;
+  const request = useMemo(
+    () => ({
+      ...choice,
       participants: [],
       ...(needsLicense ? { driverLicenseDeclared: true } : {}),
       ...contactState.payload,
+      ...(promoCode ? { promoCode } : {}),
       acceptedTermsVersion: BUYER_TERMS_VERSION,
-    };
-  }, [offer.id, date, selection, day.data, quote, vehicles, needsLicense, contactState.payload]);
+    }),
+    [choice, needsLicense, contactState.payload, promoCode]
+  );
 
   const header = (
     <BookingStepHeader
@@ -109,32 +151,6 @@ export function FleetBookingFlow({
       onBack={back}
     />
   );
-
-  if (finished || step === 'checkout') {
-    return (
-      <div className="space-y-3">
-        {!finished && header}
-        <BookingCheckout
-          request={request}
-          attempt={attempt}
-          renderPaymentElement={renderPaymentElement}
-          onViewMyBookings={onViewMyBookings}
-          onViewPurchases={onViewPurchases}
-          onRestart={() => {
-            leave();
-            attempt.renew();
-            setFinished(false);
-            setSelection({ mode: firstMode });
-            void day.reload();
-          }}
-          onFinal={() => {
-            setFinished(true);
-            leave();
-          }}
-        />
-      </div>
-    );
-  }
 
   if (step === 'select') {
     return (
@@ -160,10 +176,7 @@ export function FleetBookingFlow({
           type="button"
           disabled={!quote || quote.free < 1}
           onClick={() => {
-            if (!isAuthenticated) {
-              onRequireLogin();
-              return;
-            }
+            onChosen?.();
             setVehicles((current) => Math.min(Math.max(1, current), Math.max(1, maxVehicles)));
             go('details');
           }}
@@ -190,7 +203,7 @@ export function FleetBookingFlow({
     contactState.ready;
 
   return (
-    <div className="space-y-4">
+    <div ref={rootRef} className="scroll-mt-20 space-y-4">
       {header}
       <FleetStepper
         label={t('fleet.booking.vehicles')}
@@ -227,24 +240,47 @@ export function FleetBookingFlow({
             : 'fleet.booking.deliveryAddressLabel'
         )}
         needsPhone
-        isAuthenticated={isAuthenticated}
+        promo={pay.promo}
+        countLabel={countLabel}
       />
-      {quote && (
-        <p className="flex items-baseline justify-between gap-3 px-1">
-          <span className="text-control text-ink-muted">{t('fleet.booking.totalLabel')}</span>
-          <span className="text-body font-semibold text-ink">
-            {formatMinor(quote.unitAmountMinor * vehicles, i18n.language)}
-          </span>
+      {quote && !pay.promo.applied && (
+        <p className="flex flex-wrap justify-between gap-x-3 text-control font-bold text-ink">
+          <span>{t('fleet.booking.totalLabel')}</span>
+          <span>{formatMinor(quote.unitAmountMinor * vehicles, i18n.language)}</span>
         </p>
       )}
       <button
         type="button"
-        disabled={!ready}
-        onClick={() => (isAuthenticated ? go('checkout') : onRequireLogin())}
+        disabled={!ready || pay.checking}
+        onClick={proceed}
         className={`${BUTTON_PRIMARY} w-full`}
       >
-        {isAuthenticated ? t('fleet.booking.goToPayment') : t('bookings.buyer.login')}
+        {t('bookings.buyer.continue')}
       </button>
+      <BookingCheckoutDialog
+        open={pay.paying}
+        request={request}
+        attempt={pay.attempt}
+        renderPaymentElement={renderPaymentElement}
+        onClose={pay.close}
+        onRestart={(leaveTo) =>
+          pay.restart(
+            () => {
+              setSelection({ mode: firstMode });
+              void day.reload();
+              return leave();
+            },
+            () => {
+              leaveTo?.();
+              login.finish();
+            }
+          )
+        }
+        onChooseAgain={pay.again}
+        onPromoRefused={pay.onPromoRefused}
+        onViewMyBookings={onViewMyBookings}
+        onViewPurchases={onViewPurchases}
+      />
     </div>
   );
 }

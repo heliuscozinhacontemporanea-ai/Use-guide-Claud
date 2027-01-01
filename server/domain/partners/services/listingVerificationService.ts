@@ -195,8 +195,8 @@ export class ListingVerificationService {
   }
 
   /**
-   * CNPJ em texto puro, só para pré-preencher a conta Stripe do próprio documento (o Stripe confere o
-   * CNPJ no cadastro). Nunca sai do backend.
+   * CNPJ em texto puro: pré-preenche a conta Stripe do próprio documento (o Stripe confere o CNPJ no
+   * cadastro) e aparece para quem está pagando uma compra deste vendedor (D56).
    */
   async getSalesDocument(ownerId: string, accountKey: string): Promise<string> {
     const records = await this.repository.listByOwner(ownerId);

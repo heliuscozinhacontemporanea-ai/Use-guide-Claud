@@ -72,7 +72,10 @@ import paymentRouter from './server/interfaces/http/payment/paymentRoutes';
 import paymentAccountRouter, {
   adminAccountDebtRouter,
 } from './server/interfaces/http/paymentAccounts/paymentAccountRoutes';
+import { InternalPaymentsController } from './server/interfaces/http/payments/internalPaymentsController';
 import { InternalPayoutsController } from './server/interfaces/http/payouts/internalPayoutsController';
+import { paymentDisputeRouter } from './server/interfaces/http/paymentDisputes/paymentDisputeRoutes';
+import { refundRecoveryRouter } from './server/interfaces/http/refundRecoveries/refundRecoveryRoutes';
 import promoCodesRouter from './server/interfaces/http/promoCodes/promoCodesRoutes';
 import { promoterLinkRouter } from './server/interfaces/http/promoters/promoterLinkRoute';
 import { promoterRouter } from './server/interfaces/http/promoters/promoterRoutes';
@@ -82,6 +85,7 @@ import {
 } from './server/interfaces/http/saleClaims/saleClaimRoutes';
 import { InternalTicketingController } from './server/interfaces/http/ticketing/internalTicketingController';
 import ticketOrderPaymentRouter from './server/interfaces/http/ticketing/ticketOrderPaymentRoutes';
+import { signInCodeRouter } from './server/interfaces/http/signInCodes/signInCodeRoutes';
 import { supportCaseRouter } from './server/interfaces/http/supportCases/supportCaseRoutes';
 import { ticketTransferRouter } from './server/interfaces/http/ticketTransfers/ticketTransferRoutes';
 import accountDeletionRouter from './server/interfaces/http/users/accountDeletionRoutes';
@@ -141,6 +145,12 @@ async function startServer() {
     InternalTermsController.announce
   );
   app.post('/internal/payouts/release', verifyInternalJobKey, InternalPayoutsController.release);
+  app.post('/internal/payments/daily', verifyInternalJobKey, InternalPaymentsController.daily);
+  app.post(
+    '/internal/payments/webhook-watch',
+    verifyInternalJobKey,
+    InternalPaymentsController.webhookWatch
+  );
   app.post(
     '/internal/bookings/complete',
     verifyInternalJobKey,
@@ -221,6 +231,8 @@ async function startServer() {
   app.use('/api/partner-home', partnerHomeRouter);
   app.use('/api/promo-codes', promoCodesRouter);
   app.use('/api/sale-claims', saleClaimRouter);
+  app.use('/api/refund-recoveries', refundRecoveryRouter);
+  app.use('/api/payment-disputes', paymentDisputeRouter);
   app.use('/api/support-cases', supportCaseRouter);
   app.use('/api/ticket-transfers', ticketTransferRouter);
   app.use('/api/courtesies', courtesyRouter);
@@ -235,6 +247,7 @@ async function startServer() {
   app.use('/api/weather', climaWindRouter);
   app.use('/api/admin/notifications', adminMessageRouter);
   app.use('/api/notifications', notificationRouter);
+  app.use('/api/sign-in-codes', signInCodeRouter);
   app.use('/api/users', usernameClaimRouter);
   app.use('/api/users', accountDeletionRouter);
   app.use('/api/users', userRouter);

@@ -6,7 +6,7 @@ import {
   TicketTypePersistenceMapper,
 } from '../dtos/ticketingPersistenceMappers';
 import { OrderNotFoundError, TicketingDomainError } from '../errors/ticketingDomainError';
-import type { Refund, RefundStatus } from '../types/ticketingTypes';
+import type { Refund, RefundStatus, RefundStatusOptions } from '../types/ticketingTypes';
 
 /** Reembolsos. Coleções só de backend; o cliente lê pela API (§6.2). */
 export class FirestoreRefundStore {
@@ -122,7 +122,8 @@ export class FirestoreRefundStore {
   async updateRefundStatus(
     refundId: string,
     status: RefundStatus,
-    providerRefundId?: string | null
+    providerRefundId?: string | null,
+    options: RefundStatusOptions = {}
   ): Promise<Refund> {
     return adminDb.runTransaction(async (tx) => {
       const refundRef = adminDb.collection('ticketRefunds').doc(refundId);
@@ -135,13 +136,15 @@ export class FirestoreRefundStore {
         (refundSnap.data() || {}) as Record<string, unknown>
       );
 
+      // Aviso atrasado de um reembolso que já falhou: só outro reembolso, ou o Pix, conclui este pedido.
+      const sameProvider = providerRefundId && providerRefundId === refund.providerRefundId;
+      if (refund.status === 'failed' && sameProvider) return refund;
       // O banco pode recusar um reembolso que o Stripe já tinha dado como feito. O ingresso continua
-      // devolvido (a vaga pode ter sido vendida); só o reembolso passa a constar como falho, e isso é final.
+      // devolvido (a vaga pode ter sido vendida); só o reembolso passa a constar como falho.
       // Referência: https://docs.stripe.com/refunds#failed-refunds
-      if (refund.completedAt && refund.status === 'failed') return refund;
-      if (refund.status === 'approved' && status === 'failed' && providerRefundId) {
-        tx.update(refundRef, { status, providerRefundId });
-        return { ...refund, status, providerRefundId };
+      if (refund.status === 'approved' && status === 'failed' && sameProvider) {
+        tx.update(refundRef, { status });
+        return { ...refund, status };
       }
 
       // Idempotência: se o reembolso já atingiu estado aprovado ou já está no mesmo status
@@ -224,7 +227,7 @@ export class FirestoreRefundStore {
             updatedAt: nowIso,
           });
         }
-      } else if (status === 'failed') {
+      } else if (status === 'failed' && options.returnTickets) {
         const ticketsSnap = await tx.get(
           adminDb.collection('tickets').where('orderId', '==', refund.orderId)
         );
@@ -239,7 +242,7 @@ export class FirestoreRefundStore {
 
         tx.update(refundRef, patch);
         for (const doc of pendingTicketDocs) {
-          tx.update(doc.ref, { status: 'issued', updatedAt: new Date().toISOString() });
+          tx.update(doc.ref, { status: 'issued', updatedAt: nowIso });
         }
       } else {
         tx.update(refundRef, patch);

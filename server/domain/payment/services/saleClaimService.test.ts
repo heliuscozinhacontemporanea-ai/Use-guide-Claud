@@ -26,6 +26,7 @@ async function setup(now = '2026-12-21T10:00:00.000Z', refundStatus = 'succeeded
     transfers,
     { getPayoutDestination: vi.fn().mockResolvedValue('acct_1') },
     debts,
+    { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) },
     () => clock.value
   );
   await payouts.recordSale({
@@ -38,6 +39,9 @@ async function setup(now = '2026-12-21T10:00:00.000Z', refundStatus = 'succeeded
     grossMinor: 10600,
     serviceFeeMinor: 600,
     platformFeeMinor: 1000,
+    serviceStartsAt: '2026-12-20T23:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    units: 2,
     serviceEndsAt: CLAIM.serviceEndsAt,
   });
   const gateway = {
@@ -119,8 +123,8 @@ describe('SaleClaimService (D16 2A)', () => {
       status: 'canceled',
       canceledReason: 'fully_refunded',
     });
-    await service.completeRefund(claim.id, 're_1');
-    expect(Object.keys(entries.rows.get(ENTRY_ID)?.refunds ?? {})).toEqual(['re_1']);
+    await service.completeRefund(claim.id, 're_2');
+    expect(Object.keys(entries.rows.get(ENTRY_ID)?.refunds ?? {})).toEqual([claim.id]);
   });
 
   it('reembolso parcial sai só do valor do proprietário', async () => {
@@ -136,14 +140,16 @@ describe('SaleClaimService (D16 2A)', () => {
     });
   });
 
-  it('Pix pendente: o repasse espera o webhook; recusado, volta para o admin', async () => {
+  it('Pix pendente: o repasse espera o webhook; sem resposta do Stripe, volta para o admin', async () => {
     const { service, entries, gateway } = await setup(undefined, 'pending');
     const claim = await service.open(CLAIM);
-    await service.decide(claim.id, 'admin-1', { outcome: 'refund_full' });
-    expect(entries.rows.get(ENTRY_ID)?.status).toBe('on_hold');
-    await service.failRefund(claim.id);
+    gateway.refundPayment.mockRejectedValueOnce(new Error('timeout'));
+    await expect(service.decide(claim.id, 'admin-1', { outcome: 'refund_full' })).rejects.toThrow(
+      'timeout'
+    );
     expect((await service.get(claim.id))?.status).toBe('open');
     await service.decide(claim.id, 'admin-1', { outcome: 'refund_full' });
+    expect(entries.rows.get(ENTRY_ID)?.status).toBe('on_hold');
     expect(gateway.refundPayment).toHaveBeenLastCalledWith(
       expect.objectContaining({ idempotencyKey: `refund_claim_${claim.id}_2` })
     );

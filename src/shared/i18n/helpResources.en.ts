@@ -119,7 +119,7 @@ export const helpEn: HelpTranslation = {
       id: 'payout',
       topic: 'partners',
       q: 'When do I get paid for sales?',
-      a: 'The money reaches your account 48 hours after the service ends, as long as the customer hasn’t opened a complaint. Follow it in Payouts, in the partner panel.',
+      a: 'The payout goes out 48 hours after the service, as long as the customer hasn’t opened a complaint. For card sales, the money is only available 30 days after the purchase; for Pix, 2 business days. The later date applies. Follow it in Earnings, in the partner panel.',
     },
     {
       id: 'notifications',

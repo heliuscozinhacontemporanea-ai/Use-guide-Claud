@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { stableErrorCode } from '../../../shared/utils/stableErrorCode';
 import { pendingCheckIns } from '../adapters/localPendingCheckInsAdapter';
 import { saveEntryKeys, verifyEntryPassOffline } from '../adapters/webCryptoEntryPassVerifier';
 import { checkInByCodeUseCase } from '../application/usecases/checkInByCodeUseCase';
@@ -13,6 +14,8 @@ import { unitLabel } from '../utils/unitLabel';
 export interface CheckInResult {
   tone: 'success' | 'warn' | 'danger';
   message: string;
+  /** Compra contestada no banco: a tela diz "Não liberar" e o que a pessoa pode fazer. */
+  hold?: { headline: string; hint: string };
 }
 
 // `fetch` sem rede rejeita com TypeError; erro do servidor chega como Error com o código.
@@ -119,7 +122,13 @@ export function useSlotCheckIn(
         return describe(checkIn);
       } catch (error: unknown) {
         if (!isNetworkFailure(error)) {
-          return { tone: 'danger', message: getBookingErrorMessage(error) };
+          return {
+            tone: 'danger',
+            message: getBookingErrorMessage(error),
+            ...(stableErrorCode(error) === 'BOOKING_DISPUTED'
+              ? { hold: { headline: t('gateMode.hold'), hint: t('gateMode.disputedBookingHint') } }
+              : {}),
+          };
         }
         const offline = input.qrToken
           ? await verifyEntryPassOffline(offerId, slotId, input.qrToken)

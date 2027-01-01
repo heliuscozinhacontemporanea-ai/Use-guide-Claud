@@ -75,6 +75,18 @@ export const partnerPanelFr: PartnerPanelTranslation = {
       title: 'Nouvelles conditions du partenaire',
       detail: 'Lisez et acceptez la nouvelle version',
     },
+    account_due: {
+      title: 'Complétez le compte de versement d’ici le {{date}}',
+      detail: 'Après ce jour, les ventes s’arrêtent. Cela prend environ 3 minutes.',
+      person_document: 'Envoyez la pièce d’identité de l’associé d’ici le {{date}}',
+      company_document: 'Envoyez le document de la société d’ici le {{date}}',
+      bank_account: 'Ajoutez le compte bancaire d’ici le {{date}}',
+    },
+    deposit_refused: {
+      title: 'La banque a refusé votre dépôt',
+      detail:
+        '{{amount}} sont revenus sur votre compte Stripe. Corrigez le compte bancaire pour être payé.',
+    },
     payment_account: {
       title: 'Compte de versement incomplet',
       detail: 'Terminez l’inscription pour vendre',
@@ -227,6 +239,7 @@ export const partnerPanelFr: PartnerPanelTranslation = {
     plansHint: 'Formule de chaque établissement',
     withoutPlan_one: '{{count}} établissement sans formule',
     withoutPlan_other: '{{count}} établissements sans formule',
+    account: 'Compte de versement',
     accounts: 'Comptes de versement',
     accountsHint: 'Aussi dans Gains',
     notifications: 'Notifications',

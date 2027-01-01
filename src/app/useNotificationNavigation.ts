@@ -23,7 +23,7 @@ const MENU_TARGET: Partial<Record<NotificationLink['screen'], MenuView>> = {
  * avisos do dia (D41) abrem o painel no dia da Agenda, no horário, na portaria ou nas reservas.
  */
 export function useNotificationNavigation(
-  openMenu: (view: MenuView, options?: { sub?: string }) => void
+  openMenu: (view: MenuView, options?: { sub?: string; pay?: string }) => void
 ) {
   const [, setSearchParams] = useSearchParams();
 
@@ -31,8 +31,10 @@ export function useNotificationNavigation(
     (link: NotificationLink) => {
       const menuView = MENU_TARGET[link.screen];
       if (menuView) {
-        // Só o atendimento tem página interna: o aviso abre direto a conversa (D54).
-        openMenu(menuView, link.screen === 'support_case' ? { sub: link.id } : undefined);
+        // O aviso abre direto a conversa do atendimento (D54) ou a compra que espera (D56).
+        if (link.screen === 'support_case') openMenu(menuView, { sub: link.id });
+        else if (link.screen === 'purchases') openMenu(menuView, { pay: link.id });
+        else openMenu(menuView);
         return;
       }
       setSearchParams(

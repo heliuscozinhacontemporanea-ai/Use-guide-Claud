@@ -25,6 +25,8 @@ function setup(existingTx: unknown = null) {
       referenceType: 'booking',
       referenceId: 'bk_1',
       status: 'pending',
+      userId: 'u1',
+      amountMinor: 5000,
     }),
     updateTransactionStatus: vi.fn().mockResolvedValue(true),
   } as unknown as TransactionRepositoryPort;
@@ -133,6 +135,8 @@ describe('StripePaymentService — vendas de marketplace', () => {
       referenceType: 'booking',
       referenceId: 'bk_1',
       status: 'pending',
+      payerUid: 'u1',
+      amountMinor: 5000,
     });
   });
 
@@ -171,5 +175,29 @@ describe('StripePaymentService — vendas de marketplace', () => {
     await service.updateTransactionStatus('pi_1', to);
     const canReplace = vi.mocked(repo.updateTransactionStatus).mock.calls[0]?.[2];
     expect(canReplace?.(from)).toBe(changes);
+  });
+
+  it('contestação ganha só reabre pagamento contestado (B136)', async () => {
+    const { service, repo } = setup();
+    await service.reopenWonDispute('pi_1');
+    const [id, status, canReplace] = vi.mocked(repo.updateTransactionStatus).mock.calls[0] ?? [];
+    expect([id, status]).toEqual(['pi_1', 'succeeded']);
+    expect(['disputed', 'refunded', 'pending'].map((current) => canReplace?.(current))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('desistir marca o pagamento como cancelado só quando o Stripe cancelou (B137)', async () => {
+    const { service, gateway, repo } = setup();
+    gateway.cancelPaymentIntent = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await expect(service.cancelPayment('pi_1')).resolves.toBe(false);
+    expect(repo.updateTransactionStatus).not.toHaveBeenCalled();
+    await expect(service.cancelPayment('pi_1')).resolves.toBe(true);
+    expect(vi.mocked(repo.updateTransactionStatus).mock.calls[0]?.slice(0, 2)).toEqual([
+      'pi_1',
+      'canceled',
+    ]);
   });
 });

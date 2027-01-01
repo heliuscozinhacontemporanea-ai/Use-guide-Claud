@@ -1,5 +1,6 @@
 import { anonymizeBuyerBookingsUseCase, archiveOffersByOwnerUseCase } from '../../domain/bookings';
 import { eraseCasePersonUseCase } from '../../domain/casework';
+import { deleteUserFavoritesUseCase } from '../../domain/favorites';
 import { deleteResourcesByOwnerUseCase } from '../../domain/guide';
 import { deleteUserNotificationsUseCase } from '../../domain/notifications';
 import {
@@ -8,7 +9,11 @@ import {
   deleteClaimantListingClaimsUseCase,
   deletePartnerProfileUseCase,
 } from '../../domain/partners';
-import { cancelPartnerPlanSubscriptionsUseCase } from '../../domain/payment';
+import {
+  cancelPartnerPlanSubscriptionsUseCase,
+  eraseDisputePersonUseCase,
+  eraseRefundRecoveryPersonUseCase,
+} from '../../domain/payment';
 import { anonymizeGateStaffUseCase } from '../../domain/gateStaff';
 import { deleteReviewsByUserUseCase } from '../../domain/reviews';
 import {
@@ -17,7 +22,7 @@ import {
   anonymizeTicketingUserUseCase,
 } from '../../domain/ticketing';
 import { deleteUserAccountUseCase, releaseUsernamesUseCase } from '../../domain/users';
-import { assertAccountCanCloseApplicationUseCase } from './accountClosure/closePartnerApplicationUseCase';
+import { assertAccountCanDeleteApplicationUseCase } from './accountClosure/assertAccountCanDeleteApplicationUseCase';
 import { closeOwnerEventsApplicationUseCase } from './accountClosure/closeOwnerEventsApplicationUseCase';
 import { deleteVerificationFiles } from './listingVerification/deleteVerificationFiles';
 
@@ -46,8 +51,14 @@ export interface UserDeletionCoordinatorDependencies {
   anonymizeTicketing?: (uid: string) => Promise<void>;
   /** Conversas com o atendimento: apagadas; o caso fica sem a pessoa (D54, §7.5). */
   eraseSupportCases?: (uid: string) => Promise<void>;
+  /** Reembolsos recusados: sai a pessoa e a chave Pix; fica o registro financeiro (D56, §7.5). */
+  eraseRefundRecoveries?: (uid: string) => Promise<void>;
+  /** Contestações no banco: sai a pessoa, fica o registro financeiro (D56, §7.5). */
+  eraseDisputes?: (uid: string) => Promise<void>;
   /** Avisos e escolhas de notificação (D25, §7.5). */
   deleteNotifications?: (uid: string) => Promise<void>;
+  /** O que a pessoa favoritou (§7.5). */
+  deleteFavorites?: (uid: string) => Promise<void>;
   /** O @ fica reservado por 14 dias e depois é liberado (D21). */
   releaseUsernames?: (uid: string) => Promise<void>;
   deleteUserAccount: (uid: string) => Promise<void>;
@@ -56,7 +67,7 @@ export interface UserDeletionCoordinatorDependencies {
 export async function deleteUserAccountApplicationUseCase(
   uid: string,
   deps: UserDeletionCoordinatorDependencies = {
-    assertCanClose: (id) => assertAccountCanCloseApplicationUseCase(id),
+    assertCanClose: (id) => assertAccountCanDeleteApplicationUseCase(id),
     deleteReviewsByUser: (id) => deleteReviewsByUserUseCase(id),
     deletePartnerProfile: (id) => deletePartnerProfileUseCase(id),
     deleteResourcesByOwner: (id) => deleteResourcesByOwnerUseCase(id),
@@ -84,7 +95,12 @@ export async function deleteUserAccountApplicationUseCase(
     eraseSupportCases: async (id) => {
       await eraseCasePersonUseCase(id);
     },
+    eraseRefundRecoveries: async (id) => {
+      await eraseRefundRecoveryPersonUseCase(id);
+    },
+    eraseDisputes: (id) => eraseDisputePersonUseCase(id),
     deleteNotifications: (id) => deleteUserNotificationsUseCase(id),
+    deleteFavorites: (id) => deleteUserFavoritesUseCase(id),
     releaseUsernames: (id) => releaseUsernamesUseCase(id),
     deleteUserAccount: (id) => deleteUserAccountUseCase(id),
   }
@@ -122,8 +138,17 @@ export async function deleteUserAccountApplicationUseCase(
   if (deps.eraseSupportCases) {
     await deps.eraseSupportCases(uid);
   }
+  if (deps.eraseRefundRecoveries) {
+    await deps.eraseRefundRecoveries(uid);
+  }
+  if (deps.eraseDisputes) {
+    await deps.eraseDisputes(uid);
+  }
   if (deps.deleteNotifications) {
     await deps.deleteNotifications(uid);
+  }
+  if (deps.deleteFavorites) {
+    await deps.deleteFavorites(uid);
   }
   if (deps.releaseUsernames) {
     await deps.releaseUsernames(uid);

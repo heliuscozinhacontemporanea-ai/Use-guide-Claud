@@ -5,6 +5,7 @@ import {
   getBookingForActorUseCase,
 } from '../../../domain/bookings';
 import type { PurchasePaymentStatus } from './purchasePaymentStatus';
+import { skipReminderOnScreen } from './purchaseReminder';
 import { type PurchasePaymentState, resolvePaymentOutcome } from './resolvePaymentOutcome';
 
 const PHASE: Record<BookingStatus, PurchasePaymentState['phase']> = {
@@ -26,6 +27,9 @@ export async function getBookingPaymentStatusApplicationUseCase(
   const { booking } = await getBookingForActorUseCase(actor, bookingId);
   if (booking.buyerId !== actor.uid) {
     throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
+  }
+  if (booking.status === 'pending_payment') {
+    await skipReminderOnScreen({ type: 'booking', id: booking.id }, booking.expiresAt);
   }
   return {
     id: booking.id,

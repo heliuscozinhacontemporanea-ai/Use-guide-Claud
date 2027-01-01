@@ -5,7 +5,7 @@ import { getCurrentAuthUserUseCase } from '../../../auth';
 
 const trackInteractionSchema = z.object({
   itemId: z.string().min(1, 'ID do item é obrigatório'),
-  type: z.enum(['view', 'whatsapp_click', 'share', 'favorite']),
+  type: z.enum(['view', 'whatsapp_click', 'share', 'favorite', 'purchase_chosen']),
   collectionName: z.enum(['items', 'events']),
   partnerId: z.string().optional(),
 });

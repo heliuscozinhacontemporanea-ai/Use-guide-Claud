@@ -3,7 +3,6 @@ import type { PaymentStatus, PaymentTransaction } from '../ports/paymentGatewayP
 import type {
   TransactionRecord,
   TransactionRepositoryPort,
-  WebhookEventClaimResult,
 } from '../ports/transactionRepositoryPort';
 
 function mapDocToTransactionRecord(id: string, data: Record<string, unknown>): TransactionRecord {
@@ -144,67 +143,5 @@ export class FirebaseAdminTransactionAdapter implements TransactionRepositoryPor
       );
 
     return paymentTransaction;
-  }
-
-  async claimWebhookEvent(params: {
-    eventId: string;
-    eventType: string;
-    leaseMs: number;
-  }): Promise<WebhookEventClaimResult> {
-    const docRef = adminDb.collection('stripeWebhookEvents').doc(params.eventId);
-    return adminDb.runTransaction(async (tx) => {
-      const snap = await tx.get(docRef);
-      const now = Date.now();
-      const data = (snap.exists ? snap.data() : undefined) ?? {};
-      if (data.status === 'processed') {
-        return 'already_processed';
-      }
-      if (
-        data.status === 'processing' &&
-        typeof data.leaseExpiresAt === 'number' &&
-        data.leaseExpiresAt > now
-      ) {
-        return 'in_progress';
-      }
-      tx.set(
-        docRef,
-        {
-          eventId: params.eventId,
-          eventType: params.eventType,
-          status: 'processing',
-          leaseExpiresAt: now + params.leaseMs,
-          attempts: (typeof data.attempts === 'number' ? data.attempts : 0) + 1,
-          updatedAt: new Date(now).toISOString(),
-        },
-        { merge: true }
-      );
-      return 'claimed';
-    });
-  }
-
-  async completeWebhookEvent(eventId: string): Promise<void> {
-    const now = new Date().toISOString();
-    await adminDb
-      .collection('stripeWebhookEvents')
-      .doc(eventId)
-      .set(
-        { status: 'processed', processedAt: now, updatedAt: now, leaseExpiresAt: null },
-        { merge: true }
-      );
-  }
-
-  async releaseWebhookEvent(eventId: string, errorMessage: string): Promise<void> {
-    await adminDb
-      .collection('stripeWebhookEvents')
-      .doc(eventId)
-      .set(
-        {
-          status: 'failed',
-          lastError: errorMessage.slice(0, 500),
-          updatedAt: new Date().toISOString(),
-          leaseExpiresAt: null,
-        },
-        { merge: true }
-      );
   }
 }

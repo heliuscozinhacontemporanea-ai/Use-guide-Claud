@@ -1,10 +1,10 @@
 import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
+import { textFor } from '../../../shared/utils/localizedText';
 import { buildSlotsPayload } from '../components/partner/SlotCreationForm';
 import { placeDateKey, placeInputToIso, startOfPlaceWeek } from './dates';
 import { formatMinor, minorToReaisInput, parseReaisToMinor } from './money';
 import { emptyOfferFormValues, offerFormToFields, offerToFormValues } from './offerFormMapping';
-import { textFor } from './localizedText';
 import { canEditUnitName, unitLabel } from './unitLabel';
 
 describe('dinheiro', () => {

@@ -1,4 +1,7 @@
 import type { PurchasePaymentStatus } from '../../../shared/hooks/usePaymentOutcome';
+import type { PurchaseQuote } from '../../../shared/hooks/usePromoCode';
+import type { Locale } from '../../../shared/i18n/locale';
+import type { PurchaseCheckout } from '../../../shared/utils/purchaseCheckout';
 import type {
   EventCheckIn,
   EventSalesAnalytics,
@@ -32,6 +35,14 @@ export interface CreateOrderPaymentIntentResult {
   status: string;
   transactionId: string;
   orderStatus: TicketOrder['status'];
+  /** `null` quando o pedido já não tem o que pagar. */
+  checkout: PurchaseCheckout | null;
+}
+
+export interface TicketOrderQuoteInput {
+  occurrenceId: string;
+  items: Array<{ ticketTypeId: string; quantity: number }>;
+  promoCode?: string;
 }
 
 export interface TicketingPort {
@@ -75,6 +86,8 @@ export interface TicketingPort {
     }
   ): Promise<TicketType>;
   deleteOrArchiveTicketType(ticketTypeId: string): Promise<{ mode: 'deleted' | 'archived' }>;
+  /** Preço da escolha com o cupom conferido, antes de reservar (D56). */
+  quoteOrder(input: TicketOrderQuoteInput): Promise<PurchaseQuote>;
   createOrder(input: {
     occurrenceId: string;
     items: Array<{
@@ -88,6 +101,8 @@ export interface TicketingPort {
     promoterCode?: string;
     idempotencyKey: string;
     acceptedTermsVersion: string;
+    /** Idioma da tela, para os e-mails da compra. */
+    locale: Locale;
   }): Promise<CreateOrderResult>;
   createOrderPaymentIntent(orderId: string): Promise<CreateOrderPaymentIntentResult>;
   getOrderPaymentStatus(orderId: string): Promise<PurchasePaymentStatus>;
@@ -97,6 +112,8 @@ export interface TicketingPort {
   ): Promise<{ orderStatus: TicketOrder['status']; paymentStatus: string }>;
   expireOrder(orderId: string): Promise<{ orderId: string; expired: boolean }>;
   listUserOrders(): Promise<TicketOrder[]>;
+  /** Lotes e quantidades de um pedido próprio. */
+  getOrderItems(orderId: string): Promise<TicketOrderItem[]>;
   listUserTickets(): Promise<Ticket[]>;
   getTicketQrToken(ticketId: string): Promise<TicketQrPass>;
   /** Troca única do QR pelo titular (D21). */

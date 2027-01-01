@@ -32,6 +32,6 @@ export function useClaimListing(): (target: ClaimTarget) => void {
       return;
     }
     wait(target);
-    openLoginWithNote('login', { key: 'claims.loginNote', values: { name: target.name } });
+    openLoginWithNote('entry', { key: 'claims.loginNote', values: { name: target.name } });
   };
 }

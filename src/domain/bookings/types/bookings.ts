@@ -1,3 +1,4 @@
+import type { PurchaseCheckout } from '../../../shared/utils/purchaseCheckout';
 import type { BookingCancellationPolicy } from '../../../shared/utils/cancellationPolicy';
 
 /** Espelho neutro dos DTOs de saída da API de reservas (server/interfaces/http/bookings). */
@@ -272,12 +273,19 @@ export interface CreateBookingPayload {
   acceptedTermsVersion: string;
 }
 
+/** Escolha que vai ser cobrada: horário ou veículos, quantidades e o cupom. */
+export type BookingQuotePayload = Pick<
+  CreateBookingPayload,
+  'offerId' | 'slotId' | 'fleet' | 'lines' | 'promoCode'
+>;
+
 export interface CreateBookingResponse {
   bookingId: string;
   status: BookingStatus;
   clientSecret: string;
   totalMinor: number;
   expiresAt: string | null;
+  checkout: PurchaseCheckout;
 }
 
 export interface CancelBookingResponse {

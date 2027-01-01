@@ -1,8 +1,7 @@
-import { BookingDomainError } from '../errors/bookingDomainError';
+import { BookingDomainError, bookingDisputedError } from '../errors/bookingDomainError';
 import type { BookingsPort, FleetDayChange, PageRequest } from '../ports/bookingsPort';
 import {
   type AvailabilitySlot,
-  type AvailabilitySlotStatus,
   type BookableOffer,
   type Booking,
   type NewBooking,
@@ -11,9 +10,11 @@ import {
   type BookingParticipant,
   type BookingStatus,
   canTransitionBooking,
+  followsSlotDate,
   type Page,
   type PublicBookableOffer,
   wasBookingPaid,
+  withBookingStatus,
 } from '../types/bookingTypes';
 import type { FleetDay } from '../types/fleetTypes';
 import {
@@ -108,9 +109,9 @@ export class InMemoryBookingsAdapter implements BookingsPort {
       )
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   }
-  async setSlotStatus(slotId: string, status: AvailabilitySlotStatus) {
+  async cancelSlot(slotId: string, by: 'partner' | 'admin') {
     const slot = this.slots.get(slotId);
-    if (slot) slot.status = status;
+    if (slot) this.slots.set(slotId, { ...slot, status: 'canceled', canceledBy: by });
   }
 
   async startSlot(slotId: string, startedAt: string, actorUid: string) {
@@ -133,9 +134,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     if (slot.fleetDayId) {
       const offer = this.offers.get(slot.offerId);
       const active = [...this.bookings.values()].filter(
-        (booking) =>
-          booking.slotId === slot.id &&
-          (booking.status === 'confirmed' || booking.status === 'pending_payment')
+        (booking) => booking.slotId === slot.id && followsSlotDate(booking)
       );
       const plan = rescheduleFleetHolds({
         slot,
@@ -161,7 +160,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     const moved: Booking[] = [];
     for (const booking of this.bookings.values()) {
       if (booking.slotId !== slot.id) continue;
-      if (booking.status !== 'confirmed' && booking.status !== 'pending_payment') continue;
+      if (!followsSlotDate(booking)) continue;
       const updated: Booking = {
         ...booking,
         offerSnapshot: { ...booking.offerSnapshot, startsAt: params.startsAt },
@@ -296,7 +295,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     if (!canTransitionBooking(booking.status, params.to)) {
       throw new BookingDomainError('INVALID_TRANSITION', 'Mudança não permitida.');
     }
-    const updated: Booking = { ...booking, status: params.to };
+    const updated = withBookingStatus(booking, params.to);
     this.bookings.set(booking.id, updated);
     this.audit.push({ bookingId: booking.id, reason: params.reason });
     return updated;
@@ -312,6 +311,7 @@ export class InMemoryBookingsAdapter implements BookingsPort {
     if (!booking) throw new BookingDomainError('NOT_FOUND', 'Reserva não encontrada.');
     const added = newCheckIns(booking, checkIns);
     if (added.length === 0) return booking;
+    if (booking.status === 'disputed') throw bookingDisputedError();
     if (booking.status !== 'confirmed' && booking.status !== 'completed') {
       throw new BookingDomainError('INVALID_TRANSITION', 'Esta reserva não aceita check-in.');
     }

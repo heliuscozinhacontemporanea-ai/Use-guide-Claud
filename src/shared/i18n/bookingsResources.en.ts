@@ -51,11 +51,7 @@ export const bookingsEn: BookingsTranslation = {
     participantsLegend: 'Participant names',
     participantName: 'Participant {{index}}',
     continue: 'Continue',
-    promoCode: 'Promo code (optional)',
     back: 'Back',
-    loginRequired: 'Sign in to book.',
-    login: 'Sign in',
-    expiresIn: 'Spots held for {{time}}.',
     myBookingsTitle: 'My bookings',
     detail: {
       bookingTitle: 'My booking',
@@ -268,12 +264,15 @@ export const bookingsEn: BookingsTranslation = {
     INVALID_TRANSITION: 'This change is not allowed right now.',
     LATE_PAYMENT_REJECTED: 'The payment arrived after the deadline and will be refunded.',
     PAYMENT_WINDOW_CLOSED: 'The payment time ran out. Book again.',
+    PAYMENT_ALREADY_STARTED:
+      'The payment for your previous booking was already made or is being reviewed by the bank. Check Purchases before booking another one.',
     LISTING_NOT_PUBLISHED: 'Publish the listing before putting the offer on sale.',
     VEHICLES_BELOW_BOOKED: 'This day already has more vehicles booked than that.',
     DRIVER_LICENSE_REQUIRED: 'Confirm that whoever drives has a valid driver’s license.',
     CANCELLATION_NOT_ALLOWED: 'This booking cannot be canceled.',
     TERMS_NOT_ACCEPTED: 'Accept the terms to continue.',
     SELLER_ACCOUNT_NOT_ELIGIBLE: 'This partner cannot receive online payments yet.',
+    SELLER_ACCOUNT_BLOCKED: 'This business has paused its sales. You were not charged.',
     CHECK_IN_NOT_APPLICABLE: 'This booking does not use this kind of check-in.',
     CHECK_IN_WINDOW_CLOSED: 'Check-in for this time slot is not open now.',
     INVALID_CHECK_IN_CODE: 'Wrong code. Check it with the buyer.',
@@ -283,6 +282,8 @@ export const bookingsEn: BookingsTranslation = {
       'You can report it 30 min after the start time, if no check-in was done.',
     NOTHING_TO_ANSWER: 'There is nothing to answer in this booking.',
     INVALID_ENTRY_PASS: 'This QR code is not valid for this time slot.',
+    BOOKING_DISPUTED:
+      'This booking was disputed with the bank and is suspended until the decision.',
     NAME_CHANGE_NOT_ALLOWED:
       'The name on this entry was already changed or changes are closed (up to 24 h before).',
     CLAIM_ALREADY_EXISTS: 'There is already a claim for this purchase.',
@@ -294,10 +295,5 @@ export const bookingsEn: BookingsTranslation = {
     SERVICE_UNAVAILABLE: 'Payment is unavailable right now. Try again in a few minutes.',
     PAYMENT_DISPUTED:
       'This purchase was disputed with the bank. The refund depends on its decision.',
-    PROMO_INVALID: 'Invalid promo code for this offer.',
-    PROMO_NOT_STARTED: 'This promo code is not valid yet.',
-    PROMO_EXPIRED: 'This promo code has ended.',
-    PROMO_EXHAUSTED: 'This promo code has run out.',
-    PROMO_ALREADY_USED: 'You have already used this promo code.',
   },
 };

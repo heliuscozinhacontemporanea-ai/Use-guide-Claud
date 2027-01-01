@@ -1,4 +1,4 @@
-/** Códigos do Firebase Auth que a tela explica; o resto vira a mensagem genérica. */
+/** Códigos do Firebase Auth e da entrada com código (§10.2) que a tela explica; o resto vira a mensagem genérica. */
 const MESSAGES: Record<string, string> = {
   'auth/wrong-password': 'auth.errors.wrongCredentials',
   'auth/invalid-credential': 'auth.errors.wrongCredentials',
@@ -11,6 +11,13 @@ const MESSAGES: Record<string, string> = {
   'auth/unauthorized-domain': 'auth.errors.unauthorizedDomain',
   'auth/network-request-failed': 'auth.errors.network',
   'auth/requires-recent-login': 'auth.errors.recentLogin',
+  SIGN_IN_CODE_LIMIT: 'auth.errors.codeLimit',
+  SIGN_IN_CODE_UNAVAILABLE: 'auth.errors.codeUnavailable',
+  SIGN_IN_EMAIL_REJECTED: 'auth.errors.emailRejected',
+  SIGN_IN_NOT_ALLOWED: 'auth.errors.codeNotAllowed',
+  ACCOUNT_DISABLED: 'auth.errors.accountDisabled',
+  'auth/user-disabled': 'auth.errors.accountDisabled',
+  RATE_LIMITED: 'auth.errors.tooManyRequests',
 };
 
 /**
@@ -20,6 +27,8 @@ const MESSAGES: Record<string, string> = {
  */
 export function getAuthErrorMessage(err: unknown): string | null {
   if (!err) return null;
+  // `fetch` sem internet lança TypeError, sem código.
+  if (err instanceof TypeError) return 'auth.errors.network';
   const record = typeof err === 'object' ? (err as { code?: unknown; message?: unknown }) : {};
   // Alguns caminhos (cadastro pela API) trazem o código só dentro da mensagem.
   const fromMessage =

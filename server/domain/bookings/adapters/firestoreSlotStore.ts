@@ -2,7 +2,7 @@ import type { QueryDocumentSnapshot, Transaction } from 'firebase-admin/firestor
 import { adminDb } from '../../../infrastructure/firebase/adminClient';
 import { BookingPersistenceMapper, SlotPersistenceMapper } from '../dtos/bookingPersistenceMappers';
 import { BookingDomainError } from '../errors/bookingDomainError';
-import type { AvailabilitySlot, AvailabilitySlotStatus, Booking } from '../types/bookingTypes';
+import { type AvailabilitySlot, type Booking, followsSlotDate } from '../types/bookingTypes';
 import { fleetDayIdAt, rescheduleFleetHolds } from '../utils/fleetReschedule';
 import { BOOKINGS, nowIso, OFFERS, SLOTS, writeAudit } from './firestoreBookingsShared';
 import { readFleetDay, writeFleetDay } from './firestoreFleetStore';
@@ -45,8 +45,11 @@ export class FirestoreSlotStore {
     return snapshot.docs.map((doc) => SlotPersistenceMapper.toDomain(doc.id, doc.data()));
   }
 
-  async setSlotStatus(slotId: string, status: AvailabilitySlotStatus): Promise<void> {
-    await adminDb.collection(SLOTS).doc(slotId).update({ status, updatedAt: nowIso() });
+  async cancelSlot(slotId: string, by: 'partner' | 'admin'): Promise<void> {
+    await adminDb
+      .collection(SLOTS)
+      .doc(slotId)
+      .update({ status: 'canceled', canceledBy: by, updatedAt: nowIso() });
   }
 
   async startSlot(slotId: string, startedAt: string, actorUid: string): Promise<AvailabilitySlot> {
@@ -91,7 +94,7 @@ export class FirestoreSlotStore {
       const moved: Booking[] = [];
       for (const doc of bookingsSnapshot.docs) {
         const booking = BookingPersistenceMapper.toDomain(doc.id, doc.data());
-        if (booking.status !== 'confirmed' && booking.status !== 'pending_payment') continue;
+        if (!followsSlotDate(booking)) continue;
         const updated: Booking = {
           ...booking,
           offerSnapshot: { ...booking.offerSnapshot, startsAt: params.startsAt },
@@ -135,7 +138,7 @@ export class FirestoreSlotStore {
     const to = from && toId === from.id ? from : await readFleetDay(tx, toId);
     const active = docs
       .map((doc) => BookingPersistenceMapper.toDomain(doc.id, doc.data()))
-      .filter((booking) => booking.status === 'confirmed' || booking.status === 'pending_payment');
+      .filter(followsSlotDate);
     const plan = rescheduleFleetHolds({
       slot,
       bookings: active,

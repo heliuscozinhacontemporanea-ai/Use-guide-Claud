@@ -2,7 +2,7 @@ import { Eye, EyeOff, Lock } from 'lucide-react';
 import { useState } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { StaffField } from './StaffField';
+import { ConsoleField } from '../../../../ui/console/ConsoleField';
 
 /** Senha com o botão de mostrar (CV2 mostra a senha que está sendo criada). */
 export function StaffPasswordField({
@@ -23,7 +23,7 @@ export function StaffPasswordField({
   const { t } = useTranslation();
   const [visible, setVisible] = useState(initiallyVisible);
   return (
-    <StaffField
+    <ConsoleField
       id={id}
       type={visible ? 'text' : 'password'}
       label={label}

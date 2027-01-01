@@ -94,7 +94,12 @@ export function ListingDetailPage({
         aria-label={item.name}
         tabIndex={-1}
         style={hero.page}
-        className="absolute inset-0 overflow-y-auto overscroll-contain outline-none"
+        className={cn(
+          'absolute inset-0 overflow-y-auto overscroll-contain outline-none',
+          // O campo que recebe o foco para acima das barras do pé da página, e não atrás delas.
+          !coversTabBar && 'scroll-pb-28',
+          'has-[[data-sticky-bar]]:scroll-pb-52'
+        )}
       >
         <motion.div
           ref={heroRef}
@@ -185,7 +190,13 @@ export function ListingDetailPage({
               ? 'max(2.5rem, env(safe-area-inset-bottom, 0px))'
               : BOTTOM_NAV_CLEARANCE,
           }}
-          className="relative mx-auto w-full max-w-2xl px-5 pt-5 space-y-4"
+          className={cn(
+            'relative mx-auto w-full max-w-2xl px-5 pt-5 space-y-4',
+            // A barra com o total da escolha para em cima da barra de abas, quando ela está à vista.
+            coversTabBar
+              ? '[--page-bar-bottom:calc(env(safe-area-inset-bottom,0px)+1rem)]'
+              : '[--page-bar-bottom:calc(env(safe-area-inset-bottom,0px)+6rem)]'
+          )}
         >
           <header className="space-y-2">
             <div className="flex items-center gap-2">

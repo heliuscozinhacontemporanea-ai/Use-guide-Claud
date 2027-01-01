@@ -1,8 +1,5 @@
 import { isCurrentBuyerTermsVersion } from '../../../shared/kernel/legalTerms';
-import {
-  PlatformFeeConfigError,
-  resolvePlatformFeeConfig,
-} from '../../../shared/kernel/platformFees';
+import type { Locale } from '../../../shared/kernel/locale';
 import { placeTimeOf } from '../../../shared/kernel/timeZones';
 import {
   createEventAuditLogUseCase,
@@ -21,32 +18,21 @@ import {
 } from '../types/ticketingTypes';
 import { generateOpaqueTicketQrToken } from '../utils/qrToken';
 import { assertPaymentBelongsToOrder } from './orders/orderPayment';
-import {
-  loadCheckoutPromo,
-  releaseOrderPromo,
-  restoreOrderPromo,
-  withPromoUse,
-} from './orders/orderPromo';
+import { releaseOrderPromo, restoreOrderPromo, withPromoUse } from './orders/orderPromo';
 import { assertBuyerWithinTicketLimit, loadOccurrenceOnSale } from './orders/orderSaleGuards';
-import { prepareOrderItems } from './orders/prepareOrderItems';
+import { priceTicketOrder } from './orders/priceTicketOrder';
+import type { OrderItemRequest } from './orders/prepareOrderItems';
 import { isActorAdmin, type TicketingActorContext } from './ticketingAccess';
 import { transferDeadline } from './transferEligibility';
 
-function loadFeeConfig() {
-  try {
-    return resolvePlatformFeeConfig();
-  } catch (error) {
-    if (error instanceof PlatformFeeConfigError) {
-      // Sem taxa configurada a venda para (AGENTS.md §2.2.5); o nome da variável fica só no log.
-      console.error(
-        { domain: 'ticketing', operation: 'order.fees' },
-        'taxas da plataforma não configuradas',
-        { reason: error.message }
-      );
-      throw new TicketingDomainError('SERVICE_UNAVAILABLE', 'Vendas indisponíveis no momento.');
-    }
-    throw error;
-  }
+/** Preço de uma escolha de ingressos, antes da compra. */
+export interface TicketOrderQuote {
+  subtotalMinor: number;
+  discountMinor: number;
+  serviceFeeMinor: number;
+  totalMinor: number;
+  /** Cupom que deu desconto nesta escolha; `percentage` nulo é valor fixo. */
+  promo: { code: string; percentage: number | null } | null;
 }
 
 /** Pedidos de ingresso: criação com reserva de estoque, pagamento e expiração. */
@@ -77,6 +63,7 @@ export class TicketOrderService {
       promoterCode?: string;
       idempotencyKey: string;
       acceptedTermsVersion: string;
+      locale: Locale;
     }
   ): Promise<{
     order: TicketOrder;
@@ -119,12 +106,6 @@ export class TicketOrderService {
       nowMs,
     });
 
-    const allTypes = await this.port.listTicketTypesByOccurrenceId(occurrence.id);
-    const typeMap = new Map(allTypes.map((t) => [t.id, t]));
-    const totalCommitted = allTypes.reduce((sum, t) => sum + t.soldCount + t.reservedCount, 0);
-
-    const promo = await loadCheckoutPromo(input.promoCode, listing.id, actor.uid);
-
     const {
       subtotalMinor,
       discountMinor,
@@ -133,16 +114,13 @@ export class TicketOrderService {
       serviceFeeMinor,
       totalMinor,
       preparedItems,
-    } = prepareOrderItems({
-      items: input.items,
-      typeMap,
-      occurrenceCapacity: occurrence.capacity,
-      totalCommitted,
-      nowMs,
       promo,
-      buyer: input.buyer,
-      feeConfig: loadFeeConfig(),
-      serviceFeeMode: listing.salesPolicy.serviceFeeMode,
+    } = await priceTicketOrder(this.port, {
+      onSale: { occurrence, listing },
+      items: input.items,
+      promoCode: input.promoCode,
+      buyer: { uid: actor.uid, name: input.buyer.name },
+      nowMs,
     });
 
     // Código inválido, de divulgador encerrado ou a própria compra do divulgador: sem atribuição.
@@ -151,7 +129,7 @@ export class TicketOrderService {
     );
     const expiresAt = new Date(nowMs + CHECKOUT_RESERVATION_MINUTES * 60 * 1000).toISOString();
     const issueImmediately = totalMinor === 0;
-    const promoId = promo && discountMinor > 0 ? promo.promo.id : null;
+    const promoId = promo && discountMinor > 0 ? promo.id : null;
 
     const result = await withPromoUse({ promoId, buyerUid: actor.uid }, (promoUse) =>
       this.port.reserveInventoryAndCreateOrderAtomic({
@@ -182,6 +160,7 @@ export class TicketOrderService {
           version: input.acceptedTermsVersion,
           acceptedAt: new Date(nowMs).toISOString(),
         },
+        locale: input.locale,
         expiresAt,
         items: preparedItems,
         issueImmediately,
@@ -211,6 +190,31 @@ export class TicketOrderService {
       issuedTickets: result.issuedTickets,
       isIdempotentReplay: result.isIdempotentReplay,
       serverNow: new Date().toISOString(),
+    };
+  }
+
+  /** Preço da escolha, com o cupom conferido, antes de comprar (D56). Não reserva ingresso nem gasta cupom. */
+  async quoteTicketOrder(
+    actor: TicketingActorContext,
+    input: { occurrenceId: string; items: OrderItemRequest[]; promoCode?: string }
+  ): Promise<TicketOrderQuote> {
+    const nowMs = Date.now();
+    const priced = await priceTicketOrder(this.port, {
+      onSale: await loadOccurrenceOnSale(input.occurrenceId, nowMs),
+      items: input.items,
+      promoCode: input.promoCode,
+      buyer: { uid: actor.uid, name: '' },
+      nowMs,
+    });
+    return {
+      subtotalMinor: priced.subtotalMinor,
+      discountMinor: priced.discountMinor,
+      serviceFeeMinor: priced.serviceFeeMinor,
+      totalMinor: priced.totalMinor,
+      promo:
+        priced.promo && priced.discountMinor > 0
+          ? { code: priced.promo.code, percentage: priced.promo.percentage }
+          : null,
     };
   }
 
@@ -289,6 +293,21 @@ export class TicketOrderService {
   /** Mudança que o status atual não permite (ex.: recusa que chega depois do pagamento) não faz nada. */
   updateOrderPaymentState(orderId: string, status: TicketOrder['status']): Promise<TicketOrder> {
     return this.port.transitionOrderStatus(orderId, status);
+  }
+
+  /** Contestação aberta: trava o pedido e os ingressos. Pedido que não está pago fica como está. */
+  markOrderDisputed(orderId: string): Promise<TicketOrder> {
+    return this.port.markOrderDisputed(orderId);
+  }
+
+  /** Contestação ganha: a compra volta a valer (B136). Repetir não muda nada. */
+  restoreDisputedOrder(orderId: string): Promise<TicketOrder> {
+    return this.port.restoreDisputedOrder(orderId);
+  }
+
+  /** Contestação perdida: a compra acabou, com o dinheiro devolvido pelo banco. Repetir não muda nada. */
+  endDisputedOrder(orderId: string): Promise<TicketOrder> {
+    return this.port.endDisputedOrder(orderId);
   }
 
   async expireTicketOrder(

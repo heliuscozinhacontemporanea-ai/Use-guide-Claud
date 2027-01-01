@@ -95,6 +95,8 @@ export interface EventOccurrence {
   salesEndsAt?: string;
   locationOverride?: EventLocation;
   cancellationReason?: string;
+  /** Quem cancelou a data: só o cancelamento pelo proprietário tem multa (D14). Classe interna. */
+  canceledBy?: 'partner' | 'admin';
   postponementReason?: string;
   rescheduledToOccurrenceId?: string;
   rescheduledFromOccurrenceId?: string;
@@ -216,6 +218,7 @@ export interface UpdateEventOccurrenceInput {
   locationOverride?: EventLocation;
   status?: EventOccurrenceStatus;
   cancellationReason?: string;
+  canceledBy?: 'partner' | 'admin';
   postponementReason?: string;
   rescheduledToOccurrenceId?: string;
 }

@@ -5,6 +5,7 @@ import { createNotificationUseCase } from '../../../domain/notifications';
  * criado, a pessoa só olhou.
  */
 export async function notifyPurchaseExpired(purchase: {
+  type: 'ticket_order' | 'booking';
   id: string;
   buyerId: string;
   title: string;
@@ -15,7 +16,7 @@ export async function notifyPurchaseExpired(purchase: {
     recipientUid: purchase.buyerId,
     type: 'purchase_expired',
     params: { offer: purchase.title },
-    link: { screen: 'purchases' },
+    link: { screen: 'purchases', id: `${purchase.type}:${purchase.id}` },
     dedupeKey: `purchase_expired_${purchase.id}`,
   }).catch(() => undefined);
 }

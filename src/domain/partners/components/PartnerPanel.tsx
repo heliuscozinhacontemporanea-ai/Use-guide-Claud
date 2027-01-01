@@ -55,6 +55,7 @@ export function PartnerPanel({
   renderGateStaff,
   openAt,
   onOpenAtDone,
+  onOpenSale,
 }: PartnerPanelProps) {
   const { goTo } = useLocalizedRouting();
   const { t } = useTranslation();
@@ -182,6 +183,14 @@ export function PartnerPanel({
         offerId,
         title: t('bookings.partner.viewBookings'),
       }),
+    openSale: (sale) => {
+      if (segments.tabs.includes('earnings')) nav.openTab('earnings');
+      onOpenSale?.(sale);
+    },
+    openAccount: (key) => {
+      if (segments.tabs.includes('earnings')) nav.openTab('earnings');
+      nav.openAccount({ key, title: t('partnerPanel.more.account') });
+    },
   });
 
   if (userLoading || profileStatus === 'loading') {

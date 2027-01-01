@@ -72,37 +72,21 @@ export const updateTicketTypeSchema = z
   })
   .strict();
 
-export const createTicketOrderSchema = z
+export const quoteTicketOrderSchema = z
   .object({
-    occurrenceId: z.string().trim().min(1),
+    occurrenceId: z.string().trim().min(1).max(128),
     items: z
       .array(
         z
           .object({
-            ticketTypeId: z.string().trim().min(1),
+            ticketTypeId: z.string().trim().min(1).max(128),
             quantity: z.number().int().positive().max(50),
-            holders: z
-              .array(
-                z
-                  .object({
-                    name: z.string().trim().min(1).max(120),
-                  })
-                  .strict()
-              )
-              .optional(),
           })
           .strict()
       )
-      .min(1),
-    buyer: z
-      .object({
-        name: z.string().trim().min(1).max(120),
-      })
-      .strict(),
+      .min(1)
+      .max(50),
     promoCode: z.string().trim().max(80).optional(),
-    promoterCode: z.string().trim().max(80).optional(),
-    idempotencyKey: z.string().trim().min(1).max(150),
-    acceptedTermsVersion: z.string().trim().min(1).max(40),
   })
   .strict();
 

@@ -1,18 +1,14 @@
 import {
-  closePayoutDisputeUseCase,
   markAccountDebtPaidUseCase,
-  settleSaleClaimRefundUseCase,
-  syncPaymentAccountFromWebhookUseCase,
   updatePaymentTransactionStatusUseCase,
   type VerifiedWebhookEvent,
 } from '../../domain/payment';
-import { activatePaidPlanApplicationUseCase } from './activatePaidPlanApplicationUseCase';
+import { activatePlanPaymentApplicationUseCase } from './activatePlanPaymentApplicationUseCase';
 import { reconcileBookingWebhookApplicationUseCase } from './bookings/reconcileBookingWebhookApplicationUseCase';
-import { disputeOutcomeApplicationUseCase } from './payouts/disputeOutcomeApplicationUseCase';
-import {
-  openDisputeApplicationUseCase,
-  reapplyOpenDisputeApplicationUseCase,
-} from './payouts/openDisputeApplicationUseCase';
+import { reapplyOpenDisputeApplicationUseCase } from './disputes/reapplyOpenDisputeApplicationUseCase';
+import { reconcileDisputeApplicationUseCase } from './disputes/reconcileDisputeApplicationUseCase';
+import { reconcilePaymentAccountWebhookApplicationUseCase } from './paymentAccounts/reconcilePaymentAccountWebhookApplicationUseCase';
+import { reconcileClaimRefundApplicationUseCase } from './payouts/reconcileClaimRefundApplicationUseCase';
 import { REFUND_WEBHOOK_EVENTS } from './purchases/paymentIntentFacts';
 import {
   PLAN_SUBSCRIPTION_WEBHOOK_EVENTS,
@@ -20,22 +16,22 @@ import {
 } from './reconcilePlanSubscriptionWebhookApplicationUseCase';
 import { reconcileTicketOrderWebhookApplicationUseCase } from './reconcileTicketOrderWebhookApplicationUseCase';
 
+// `updated`: muda o prazo do banco, ou a consulta vira contestação com a retirada do dinheiro.
+const DISPUTE_WEBHOOK_EVENTS: ReadonlySet<string> = new Set([
+  'charge.dispute.created',
+  'charge.dispute.updated',
+  'charge.dispute.closed',
+]);
+
 /** Porta de entrada dos eventos do Stripe: cada produto trata os seus, e o resto fica aqui. */
 export async function reconcileStripeWebhookEventApplicationUseCase(
   event: VerifiedWebhookEvent
 ): Promise<{ processed: boolean; eventType: string }> {
   const obj = event.dataObject || {};
 
-  if (event.type === 'charge.dispute.created') {
-    if (obj.payment_intent) await openDisputeApplicationUseCase(String(obj.payment_intent));
-    return { processed: true, eventType: event.type };
-  }
-  if (event.type === 'charge.dispute.closed') {
-    if (obj.payment_intent) {
-      await closePayoutDisputeUseCase(
-        String(obj.payment_intent),
-        await disputeOutcomeApplicationUseCase(String(obj.payment_intent), String(obj.status || ''))
-      );
+  if (DISPUTE_WEBHOOK_EVENTS.has(event.type)) {
+    if (obj.id && obj.payment_intent) {
+      await reconcileDisputeApplicationUseCase(String(obj.id), String(obj.payment_intent));
     }
     return { processed: true, eventType: event.type };
   }
@@ -50,11 +46,7 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
     return { processed: true, eventType: event.type };
   }
 
-  if (event.type === 'account.updated') {
-    const stripeAccountId = String(obj.id || event.account || '');
-    if (stripeAccountId) {
-      await syncPaymentAccountFromWebhookUseCase(stripeAccountId);
-    }
+  if (await reconcilePaymentAccountWebhookApplicationUseCase(event)) {
     return { processed: true, eventType: event.type };
   }
 
@@ -65,22 +57,11 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
       await markAccountDebtPaidUseCase(metadata.referenceId, paymentIntentId);
       return { processed: true, eventType: event.type };
     }
-    await updatePaymentTransactionStatusUseCase(paymentIntentId, 'succeeded');
-
-    if (
-      metadata.referenceType === 'plan_payment' &&
-      metadata.partnerId &&
-      metadata.planId &&
-      metadata.itemId
-    ) {
-      await activatePaidPlanApplicationUseCase({
-        itemId: metadata.itemId,
-        partnerId: metadata.partnerId,
-        planId: metadata.planId,
-        paymentReference: paymentIntentId,
-      });
+    if (metadata.referenceType === 'plan_payment') {
+      await activatePlanPaymentApplicationUseCase(paymentIntentId, metadata);
+    } else {
+      await updatePaymentTransactionStatusUseCase(paymentIntentId, 'succeeded');
     }
-
     return { processed: true, eventType: event.type };
   }
 
@@ -92,11 +73,7 @@ export async function reconcileStripeWebhookEventApplicationUseCase(
   if (REFUND_WEBHOOK_EVENTS.has(event.type)) {
     const metadata = (obj.metadata as Record<string, string> | undefined) || {};
     if (metadata.referenceType === 'claim_refund' && metadata.claimId) {
-      await settleSaleClaimRefundUseCase(
-        metadata.claimId,
-        String(obj.id || ''),
-        String(obj.status || '')
-      );
+      await reconcileClaimRefundApplicationUseCase(metadata.claimId, obj);
     }
     return { processed: true, eventType: event.type };
   }

@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './app/App.tsx';
 import { resolveHomeRedirect } from './shared/i18n';
 import { installClientErrorReporting } from './shared/infrastructure/errorReporting/clientErrorReporter';
+import { leaveStaleEntries } from './ui/hooks/leaveStaleEntries';
 import { markAppStarted } from './ui/lazy/loadChunk';
 import './index.css';
 
@@ -40,4 +41,4 @@ function render() {
   markAppStarted();
 }
 // Se o idioma não chegar, o app pinta mesmo assim, em português.
-void i18nReady.then(render, render);
+void Promise.allSettled([i18nReady, leaveStaleEntries()]).then(render);

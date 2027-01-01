@@ -6,6 +6,10 @@ const mocks = vi.hoisted(() => ({
   createPayment: vi.fn(),
   assertCanSell: vi.fn(),
   registerPayment: vi.fn(),
+  getSeller: vi.fn(),
+  getDocument: vi.fn(),
+  step: vi.fn(),
+  remind: vi.fn(),
 }));
 
 vi.mock('../../domain/ticketing', async () => {
@@ -19,15 +23,22 @@ vi.mock('../../domain/ticketing', async () => {
     registerTicketOrderPaymentUseCase: mocks.registerPayment,
   };
 });
+vi.mock('../../domain/insights', () => ({ recordPurchaseStepUseCase: mocks.step }));
+vi.mock('../../domain/notifications', () => ({ scheduleReminderPushUseCase: mocks.remind }));
 vi.mock('../../domain/events', () => ({ getEventListingByIdUseCase: mocks.getListing }));
 vi.mock('../../domain/payment', () => ({
   createPaymentForTicketOrderUseCase: mocks.createPayment,
+  getSellerIdentityUseCase: mocks.getSeller,
 }));
 vi.mock('../../domain/partners', async () => {
   const { ListingVerificationError } = await import(
     '../../domain/partners/errors/listingVerificationError'
   );
-  return { ListingVerificationError, assertListingCanSellUseCase: mocks.assertCanSell };
+  return {
+    ListingVerificationError,
+    assertListingCanSellUseCase: mocks.assertCanSell,
+    getOwnerSalesDocumentUseCase: mocks.getDocument,
+  };
 });
 vi.mock('./isPartnerSuspended', () => ({ isPartnerSuspended: vi.fn().mockResolvedValue(false) }));
 
@@ -43,13 +54,30 @@ const ORDER = {
   eventListingId: 'ev-1',
   occurrenceId: 'oc-1',
   expiresAt: null,
+  subtotalMinor: 5000,
+  discountMinor: 0,
+  serviceFeeMinor: 0,
+  createdAt: '2026-12-01T12:00:00.000Z',
+  salesPolicySnapshot: { cancellationPolicy: 'none' },
+  eventSnapshot: {
+    title: 'Luau',
+    startsAt: '2026-12-20T22:00:00.000Z',
+    endsAt: '2026-12-21T03:00:00.000Z',
+    timeZone: 'America/Fortaleza',
+    city: 'Jijoca de Jericoacoara',
+  },
 };
+const ITEMS = [{ quantity: 2 }];
 
 describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.step.mockResolvedValue(true);
+    mocks.remind.mockResolvedValue(true);
     mocks.assertCanSell.mockResolvedValue({ accountKey: 'key-cnpj-1' });
-    mocks.getOrder.mockResolvedValue({ order: ORDER });
+    mocks.getOrder.mockResolvedValue({ order: ORDER, items: ITEMS });
+    mocks.getSeller.mockResolvedValue({ ownerUid: 'p1', legalName: 'Duna Eventos Ltda.' });
+    mocks.getDocument.mockResolvedValue('12.345.678/0001-90');
     mocks.getListing.mockResolvedValue({
       id: 'ev-1',
       ownerId: 'p1',
@@ -76,7 +104,10 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
 
   it('uma cobrança por pedido, com o prazo dele, guardada antes de o app poder pagar (D52)', async () => {
     const expiresAt = '2099-01-01T00:00:00.000Z';
-    mocks.getOrder.mockResolvedValue({ order: { ...ORDER, status: 'payment_failed', expiresAt } });
+    mocks.getOrder.mockResolvedValue({
+      order: { ...ORDER, status: 'payment_failed', expiresAt },
+      items: ITEMS,
+    });
     await expect(
       createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' })
     ).resolves.toMatchObject({ clientSecret: 'cs' });
@@ -84,6 +115,63 @@ describe('createTicketOrderPaymentIntentApplicationUseCase (D12)', () => {
       expect.objectContaining({ idempotencyKey: 'pi_order_ord-1', payBy: expiresAt })
     );
     expect(mocks.registerPayment).toHaveBeenCalledWith('ord-1', 'pi_1');
+  });
+
+  it('o aviso único e a contagem nascem na primeira vez; retomar não repete (D56)', async () => {
+    const waiting = { ...ORDER, expiresAt: '2099-01-01T00:00:00.000Z' };
+    const open = () =>
+      createTicketOrderPaymentIntentApplicationUseCase({ uid: 'buyer-1' }, { orderId: 'ord-1' });
+    mocks.getOrder.mockResolvedValue({ order: waiting, items: ITEMS });
+    await open();
+    expect(mocks.remind).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: expect.objectContaining({ event: 'Luau', count: 2 }),
+        link: { screen: 'purchases', id: 'ticket_order:ord-1' },
+      }),
+      new Date('2098-12-31T23:55:00.000Z')
+    );
+    expect(mocks.step).toHaveBeenCalledWith({
+      itemId: 'ev-1',
+      itemCollection: 'events',
+      purchaseId: 'ord-1',
+      step: 'purchase_payment_opened',
+    });
+    mocks.getOrder.mockResolvedValue({
+      order: { ...waiting, paymentIntentId: 'pi_1' },
+      items: ITEMS,
+    });
+    await open();
+    expect(mocks.remind).toHaveBeenCalledOnce();
+    expect(mocks.step).toHaveBeenCalledOnce();
+  });
+
+  it('a tela de pagar recebe o resumo, o prazo de cancelamento e quem vende (D56)', async () => {
+    const { checkout } = await createTicketOrderPaymentIntentApplicationUseCase(
+      { uid: 'buyer-1' },
+      { orderId: 'ord-1' }
+    );
+    expect(checkout).toMatchObject({
+      title: 'Luau',
+      unit: 'ticket',
+      quantity: 2,
+      totalMinor: 5000,
+      cancellation: { fullUntil: '2026-12-08T12:00:00.000Z', partial: null },
+      seller: { name: 'Duna Eventos Ltda.', cnpj: '12345678000190' },
+    });
+    expect(mocks.getDocument).toHaveBeenCalledWith('p1', 'key-cnpj-1');
+  });
+
+  it('sem conseguir ler quem vende, o pagamento segue sem essa linha', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mocks.getDocument.mockRejectedValueOnce(new Error('12.345.678/0001-90 ilegível'));
+    const result = await createTicketOrderPaymentIntentApplicationUseCase(
+      { uid: 'buyer-1' },
+      { orderId: 'ord-1' }
+    );
+    expect(result).toMatchObject({ clientSecret: 'cs', checkout: { seller: null } });
+    // O documento nunca vai para o registro (AGENTS.md §7.5).
+    expect(JSON.stringify(log.mock.calls)).not.toContain('12.345.678');
+    log.mockRestore();
   });
 
   it('pedido de outra pessoa não é cobrado', async () => {

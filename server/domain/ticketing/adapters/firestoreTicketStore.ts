@@ -4,7 +4,7 @@ import {
   TicketPersistenceMapper,
   TicketTransferPersistenceMapper,
 } from '../dtos/ticketingPersistenceMappers';
-import { TicketingDomainError } from '../errors/ticketingDomainError';
+import { TicketDisputedError, TicketingDomainError } from '../errors/ticketingDomainError';
 import { courtesyTicketTypeId } from '../types/courtesyTypes';
 import type { Ticket, TicketStatus, TicketTransfer } from '../types/ticketingTypes';
 
@@ -117,6 +117,7 @@ export class FirestoreTicketStore {
         );
       }
 
+      if (oldTicket.status === 'disputed') throw new TicketDisputedError();
       if (oldTicket.status !== 'issued') {
         throw new TicketingDomainError(
           'TRANSFER_TICKET_NOT_VALID',
@@ -226,6 +227,8 @@ export class FirestoreTicketStore {
         if (
           order.status === 'paid' ||
           order.status === 'partially_refunded' ||
+          // Contestada vai junto: se o banco decidir a favor, ela vale na nova data (B136).
+          order.status === 'chargeback' ||
           order.status === 'pending_payment'
         ) {
           tx.update(orderDoc.ref, {
@@ -251,7 +254,11 @@ export class FirestoreTicketStore {
           ticketDoc.id,
           (ticketDoc.data() || {}) as Record<string, unknown>
         );
-        if (ticket.status === 'issued' || ticket.status === 'reserved') {
+        if (
+          ticket.status === 'issued' ||
+          ticket.status === 'disputed' ||
+          ticket.status === 'reserved'
+        ) {
           tx.update(ticketDoc.ref, {
             occurrenceId: params.toOccurrenceId,
             ...(ticket.courtesyId
@@ -350,6 +357,7 @@ export class FirestoreTicketStore {
       if (ticket.ownerUserId !== ownerUid) {
         throw new TicketingDomainError('FORBIDDEN', 'Apenas o titular pode trocar o QR Code.');
       }
+      if (ticket.status === 'disputed') throw new TicketDisputedError();
       if (ticket.status !== 'issued') {
         throw new TicketingDomainError(
           'TICKET_QR_UNAVAILABLE',

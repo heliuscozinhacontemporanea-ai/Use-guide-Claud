@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  Clock,
   type LucideIcon,
   MessageSquareWarning,
   ShieldCheck,
@@ -192,6 +193,13 @@ export function NotificationSettingsView({
         <>
           <h3 className={cn(SECTION_TITLE, 'mt-6')}>{t('notify.choices.title')}</h3>
           <ul className={LIST}>
+            <ToggleRow
+              icon={Clock}
+              label={t('notify.choices.purchaseReminders')}
+              hint={t('notify.choices.purchaseRemindersHint')}
+              checked={preferences.purchaseReminders}
+              onChange={(value) => void update({ purchaseReminders: value })}
+            />
             <ToggleRow
               icon={Star}
               label={t('notify.choices.reviewRequests')}

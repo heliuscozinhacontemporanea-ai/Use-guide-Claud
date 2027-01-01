@@ -95,6 +95,21 @@ service cloud.firestore {
     match /saleClaims/{claimId} {
       allow read, write: if false;
     }
+    // Reembolso que não chegou ao comprador, com a chave Pix cifrada (D56): só backend.
+    match /refundRecoveries/{recoveryId} {
+      allow read, write: if false;
+    }
+    // Compra contestada no banco: prazo, defesa e decisão (D56). Só backend.
+    match /paymentDisputes/{disputeId} {
+      allow read, write: if false;
+    }
+    // Vigia dos avisos do Stripe e conferência do dia (D56): só backend.
+    match /paymentMonitor/{docId} {
+      allow read, write: if false;
+    }
+    match /paymentChecks/{day} {
+      allow read, write: if false;
+    }
     match /planSubscriptions/{itemId} {
       allow read, write: if false;
     }
@@ -220,6 +235,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /notificationOutbox/{entryId} {
+      allow read, write: if false;
+    }
+    // Fila dos e-mails da compra e códigos de entrada (D56): só o backend.
+    match /emailOutbox/{entryId} {
+      allow read, write: if false;
+    }
+    match /signInCodes/{codeId} {
       allow read, write: if false;
     }
     match /transactions/{transactionId} {

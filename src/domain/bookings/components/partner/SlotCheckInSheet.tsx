@@ -43,14 +43,17 @@ export function SlotCheckInSheet({
   const [gateMode, setGateMode] = useState(false);
   const toOutcome = (outcome: Awaited<ReturnType<typeof evaluate>>): GateOutcome => ({
     tone: outcome.tone,
-    headline: t(
-      outcome.tone === 'success'
-        ? 'gateMode.allowed'
-        : outcome.tone === 'warn'
-          ? 'gateMode.attention'
-          : 'gateMode.denied'
-    ),
+    headline:
+      outcome.hold?.headline ??
+      t(
+        outcome.tone === 'success'
+          ? 'gateMode.allowed'
+          : outcome.tone === 'warn'
+            ? 'gateMode.attention'
+            : 'gateMode.denied'
+      ),
     detail: outcome.message,
+    hint: outcome.hold?.hint,
   });
 
   const onQr = useCallback(

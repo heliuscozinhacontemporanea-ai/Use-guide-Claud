@@ -30,7 +30,7 @@ describe('"Sou o dono" sem conta (D35, 4a)', () => {
     act(() => result.current(target));
     expect(useUIStore.getState()).toMatchObject({
       isLoginModalOpen: true,
-      loginModalTab: 'login',
+      loginModalTab: 'entry',
       loginNote: { key: 'claims.loginNote', values: { name: 'Cantinho do Preá' } },
     });
     auth.value = { user: { isAnonymous: false }, profile: { username: 'ana' }, loading: false };

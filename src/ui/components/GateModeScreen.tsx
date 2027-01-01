@@ -17,6 +17,8 @@ export interface GateOutcome {
   tone: 'success' | 'danger' | 'warn';
   headline: string;
   detail?: string;
+  /** O que a pessoa na entrada pode fazer. */
+  hint?: string;
 }
 
 export interface GateModeScreenProps {
@@ -271,6 +273,7 @@ export function GateModeScreen({
             )}
             <p className="text-display font-display font-bold leading-tight">{outcome.headline}</p>
             {outcome.detail && <p className="text-title leading-snug">{outcome.detail}</p>}
+            {outcome.hint && <p className="text-body leading-snug">{outcome.hint}</p>}
           </div>
           <div className="space-y-3">
             <button

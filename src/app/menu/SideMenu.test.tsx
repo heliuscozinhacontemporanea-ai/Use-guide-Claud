@@ -18,7 +18,7 @@ vi.mock('../../domain/auth', async () => ({
       '../../domain/auth/types/auth'
     )
   ).UserRole,
-  hasPasswordSignInUseCase: vi.fn().mockReturnValue(true),
+  getSignInMethodUseCase: vi.fn().mockReturnValue('password'),
   logoutUseCase: vi.fn().mockResolvedValue(undefined),
 }));
 

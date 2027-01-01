@@ -38,6 +38,11 @@ export const accountFr: AccountTranslation = {
     title: 'Supprimer votre compte ?',
     message: 'La suppression est définitive et irréversible.',
     partnerNote: 'Vos établissements et événements enregistrés seront aussi supprimés.',
+    useCode: 'Oublié ? Utilisez un code par e-mail',
+    codeIntro:
+      'Pour confirmer que c’est vous, nous enverrons un code à <strong>{{email}}</strong>.',
+    sendCode: 'Envoyer le code',
+    codeConfirmed: 'Code vérifié. Vous pouvez maintenant supprimer le compte.',
     passwordLabel: 'Pour confirmer, saisissez votre mot de passe',
     confirm: 'Supprimer le compte',
     deleting: 'Suppression…',
@@ -59,7 +64,6 @@ export const accountFr: AccountTranslation = {
   feedback: {
     profileSaved: 'Informations enregistrées.',
     profileError: "Impossible d'enregistrer. Réessayez.",
-    profileLoadError: 'Impossible de charger vos informations.',
     passwordSaved: 'Mot de passe mis à jour.',
     passwordError: 'Impossible de mettre à jour le mot de passe. Réessayez.',
     wrongPassword: 'Mot de passe incorrect. Vérifiez et réessayez.',
@@ -74,6 +78,8 @@ export const accountFr: AccountTranslation = {
       'Votre compte a une pénalité impayée. Réglez-la dans Gains, dans le tableau de bord partenaire, et réessayez.',
     closurePayouts:
       'Votre compte a des virements à recevoir ou retenus par une réclamation. Attendez le virement et réessayez.',
+    closureRefunds:
+      'Un remboursement vous est dû. Consultez l’achat dans votre profil et supprimez votre compte une fois l’argent reçu.',
     photoSaved: 'Photo mise à jour.',
     photoError: "Impossible d'utiliser cette photo. Essayez-en une autre.",
   },

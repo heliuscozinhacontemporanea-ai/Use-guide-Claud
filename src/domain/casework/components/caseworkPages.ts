@@ -3,7 +3,27 @@ import type { PurchaseRef, PurchaseRow, RecordReadReason } from '../types/casewo
 
 /** Páginas de decisão sobre um atendimento já aberto. */
 export type CaseDecisionView =
-  'reply' | 'forward' | 'askReturn' | 'manualReturn' | 'refund' | 'incident' | 'fix' | 'reopen';
+  | 'reply'
+  | 'forward'
+  | 'askReturn'
+  | 'manualReturn'
+  | 'refund'
+  | 'incident'
+  | 'fix'
+  | 'reopen'
+  // Reembolso recusado (D56).
+  | 'decidePix'
+  | 'declinePix'
+  | 'payPix'
+  | 'pixKeyProblem'
+  // Compra contestada no banco (D56).
+  | 'defendDispute'
+  | 'acceptDispute'
+  | 'concludeDispute'
+  // Conferência com o Stripe (D56).
+  | 'cancelPurchase'
+  | 'keepPurchase'
+  | 'returnPayment';
 
 export type CaseworkPage =
   | { view: 'case'; id: string }

@@ -99,7 +99,11 @@ describe('avisos novos (D25)', () => {
     await expireUnpaidBookingsApplicationUseCase();
     expect(createNotificationUseCase).toHaveBeenCalledTimes(2);
     expect(createNotificationUseCase).toHaveBeenCalledWith(
-      expect.objectContaining({ recipientUid: 'ana', type: 'purchase_expired' })
+      expect.objectContaining({
+        recipientUid: 'ana',
+        type: 'purchase_expired',
+        link: { screen: 'purchases', id: 'ticket_order:o1' },
+      })
     );
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveAccountStatus } from './stripeAccountStatus';
+import { deriveAccountStatus, isBankAccountRefused } from './stripeAccountStatus';
 
 const account = (
   over: Partial<Parameters<typeof deriveAccountStatus>[0]> = {},
@@ -48,5 +48,20 @@ describe('situação da conta no Stripe', () => {
     expect(account({ details_submitted: true }, { disabled_reason: 'platform_paused' })).toBe(
       'disabled'
     );
+  });
+});
+
+describe('conta bancária recusada (D56)', () => {
+  const bank = (over: object) =>
+    isBankAccountRefused([
+      { object: 'bank_account', status: 'errored', default_for_currency: true, ...over },
+    ] as Parameters<typeof isBankAccountRefused>[0]);
+
+  it('só a que recebe os depósitos conta', () => {
+    expect(bank({})).toBe(true);
+    expect(bank({ status: 'new' })).toBe(false);
+    expect(bank({ default_for_currency: false })).toBe(false);
+    expect(bank({ object: 'card' })).toBe(false);
+    expect(isBankAccountRefused(undefined)).toBe(false);
   });
 });

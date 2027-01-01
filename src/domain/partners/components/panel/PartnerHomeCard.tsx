@@ -8,8 +8,8 @@ import type { PartnerTodayItem } from '../../types/partnerHome';
 import { serviceInProgress } from '../../utils/agoraCards';
 import type { PartnerCardData } from '../../utils/partnerHomeCardData';
 
-const VALUE = 'text-[22px] font-bold text-ink truncate';
-const SUB = 'text-[13px] text-ink/70';
+const VALUE = 'text-heading font-bold text-ink truncate';
+const SUB = 'text-meta text-ink-muted';
 
 function percent(part: number, whole: number) {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
@@ -37,14 +37,14 @@ function Body({
           {data.items.slice(0, 4).map((item) => {
             const label = labelFor(item);
             return (
-              <li key={`${item.kind}-${item.id}`} className="text-[14px]">
+              <li key={`${item.kind}-${item.id}`} className="text-control">
                 <span className="block text-ink font-semibold truncate">
                   {itemTime(item, item.startsAt)} · {item.title}
                 </span>
                 <span className="flex items-center justify-between gap-3">
                   <TodayStatus item={item} />
                   {label && (
-                    <span className="shrink-0 px-2 py-0.5 rounded-md bg-ink/[0.07] text-[12px] font-semibold text-ink/80">
+                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-ink/[0.07] text-caption font-semibold text-ink-muted">
                       {label}
                     </span>
                   )}
@@ -73,7 +73,7 @@ function Body({
             {data.payout.accounts > 1
               ? t('partnerPanel.cards.next_payout.inAccounts', { count: data.payout.accounts })
               : t('partnerPanel.home.nextPayoutOn', {
-                  date: formatBusinessDay(data.payout.releaseAt, lang, timeZone),
+                  date: formatBusinessDay(data.payout.expectedAt, lang, timeZone),
                 })}
           </p>
         </>
@@ -95,7 +95,7 @@ function Body({
           >
             <div className="h-full bg-teal-400" style={{ width: `${value}%` }} />
           </div>
-          <p className="text-[14px] text-ink">
+          <p className="text-control text-ink">
             {t('partnerPanel.cards.next_event.sold', {
               sold: session.sold,
               capacity: session.capacity,
@@ -113,12 +113,12 @@ function Body({
             {data.promoters.top.map((row, index) => (
               <li
                 key={row.username ?? index}
-                className="flex items-center justify-between gap-3 text-[14px]"
+                className="flex items-center justify-between gap-3 text-control"
               >
                 <span className="min-w-0 truncate text-ink font-semibold">
                   {row.username ? `@${row.username}` : t('promoters.tab')}
                 </span>
-                <span className="shrink-0 text-ink/70">
+                <span className="shrink-0 text-ink-muted">
                   {t('promoters.soldTickets', { count: row.tickets })} ·{' '}
                   {formatMoneyMinorCompact(row.owedMinor, lang)}
                 </span>
@@ -161,7 +161,7 @@ function Body({
           </p>
           {phase === 'open' ? (
             <>
-              <p className="text-[13px] font-semibold text-success">
+              <p className="text-meta font-semibold text-success">
                 {t('partnerPanel.cards.guests.enteredNow')}
               </p>
               <span
@@ -210,7 +210,7 @@ function Body({
     case 'plan_seal':
       return (
         <>
-          <p className="text-[15px] font-semibold text-ink truncate">{data.name}</p>
+          <p className="text-body font-semibold text-ink truncate">{data.name}</p>
           <p className={SUB}>
             {data.until
               ? t('partnerPanel.cards.plan_seal.until', {
@@ -231,7 +231,7 @@ function Body({
                   style={{ height: `${Math.max(4, percent(day.sold, day.capacity))}%` }}
                 />
               </div>
-              <span className="text-[11px] text-ink/70">
+              <span className="text-caption text-ink-muted">
                 {formatBusinessDate(day.date, lang, { weekday: 'narrow' }, timeZone)}
               </span>
             </div>
@@ -274,7 +274,7 @@ function Body({
             </p>
           )}
           {alert && (
-            <p className="mt-1 text-[13px] font-semibold text-warn truncate">
+            <p className="mt-1 text-meta font-semibold text-warn truncate">
               {alert.kind === 'ending'
                 ? t('partnerPanel.cards.promo_codes.ending', {
                     code: alert.code,
@@ -294,14 +294,14 @@ function TodayStatus({ item }: { item: PartnerTodayItem }) {
   const { t } = useTranslation();
   if (item.kind === 'session') {
     return (
-      <span className="min-w-0 text-ink/70">
+      <span className="min-w-0 text-ink-muted">
         {t('partnerPanel.home.sold', { sold: item.sold, capacity: item.capacity })} ·{' '}
         <span className="text-accent font-semibold">{t('partnerPanel.home.gate')}</span>
       </span>
     );
   }
   return (
-    <span className="min-w-0 text-ink/70">
+    <span className="min-w-0 text-ink-muted">
       {item.checkedIn
         ? t('partnerPanel.home.arrived', { checkedIn: item.checkedIn, sold: item.sold })
         : t('partnerPanel.home.people', { count: item.sold })}
@@ -337,15 +337,17 @@ export function PartnerHomeCard({
   const body = (
     <>
       <span className={cn('flex items-center gap-2 mb-2', !onOpen && 'pr-9')}>
-        <span className="flex-1 min-w-0 text-[13px] font-semibold text-ink/70 line-clamp-2">
+        <span className="flex-1 min-w-0 text-meta font-semibold text-ink-muted line-clamp-2">
           {title}
         </span>
-        {onOpen && <ChevronRight size={16} className="text-ink/50 shrink-0" aria-hidden="true" />}
+        {onOpen && (
+          <ChevronRight size={16} className="text-ink-subtle shrink-0" aria-hidden="true" />
+        )}
       </span>
       <Body data={data} labelFor={labelFor} manyEstablishments={manyEstablishments} />
     </>
   );
-  const box = 'w-full h-full min-w-0 rounded-[20px] bg-surface border border-line p-4 text-left';
+  const box = 'w-full h-full min-w-0 rounded-card bg-surface border border-line p-4 text-left';
   // Sem `onOpen` é o cartão no modo Personalizar: não navega.
   if (!onOpen) return <div className={box}>{body}</div>;
   return (

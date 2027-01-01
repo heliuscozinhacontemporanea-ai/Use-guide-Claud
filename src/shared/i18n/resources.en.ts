@@ -33,12 +33,15 @@ import { searchEn } from './searchResources.en';
 import { myReviewsEn, profileEn } from './profileResources.en';
 import { promoCodeEn } from './promoCodeResources.en';
 import { promoterEn } from './promoterResources.en';
+import { checkoutEn } from './checkoutResources.en';
 import { purchaseOutcomeEn } from './purchaseOutcomeResources.en';
 import { purchasesEn } from './purchasesResources.en';
 import { receivablesEn } from './receivablesResources.en';
 import type { TranslationResource } from './resources';
 import { reviewReportsEn } from './reviewReportsResources.en';
 import { reviewsUiEn } from './reviewsUiResources.en';
+import { disputesEn } from './disputesResources.en';
+import { refundRecoveryEn } from './refundRecoveryResources.en';
 import { saleClaimsEn } from './saleClaimsResources.en';
 import { supportCasesEn } from './supportCasesResources.en';
 import { salesPolicyEn } from './salesPolicyResources.en';
@@ -63,9 +66,12 @@ export const en: TranslationResource = {
   partners: partnersEn,
   paymentAccounts: paymentAccountsEn,
   receivables: receivablesEn,
+  refundRecovery: refundRecoveryEn,
+  disputes: disputesEn,
   saleClaims: saleClaimsEn,
   supportCases: supportCasesEn,
   purchases: purchasesEn,
+  checkout: checkoutEn,
   purchaseOutcome: purchaseOutcomeEn,
   profile: profileEn,
   account: accountEn,
@@ -163,7 +169,7 @@ export const en: TranslationResource = {
     userFallback: 'User',
     signInOrRegister: 'Sign in or create an account',
     partnerInvite: 'Have a business? <invite>Create your account to list it</invite>',
-    emailPassword: 'Email and password',
+    continueEmail: 'Continue with email',
     orUse: 'or',
     continueGoogle: 'Continue with Google',
     managementPanel: 'Management panel',

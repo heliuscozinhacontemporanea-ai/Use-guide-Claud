@@ -67,6 +67,15 @@ describe('CodeBoxesInput', () => {
     expect(onComplete).toHaveBeenCalledWith('123456');
   });
 
+  it('o código oferecido pelo teclado do celular chega inteiro numa caixa', () => {
+    const onComplete = vi.fn();
+    render(<Boxes onComplete={onComplete} />);
+    expect(box(1)).toHaveAttribute('autocomplete', 'one-time-code');
+    expect(box(2)).toHaveAttribute('autocomplete', 'off');
+    fireEvent.change(box(1), { target: { value: '481902' } });
+    expect(onComplete).toHaveBeenCalledWith('481902');
+  });
+
   it('apagar numa caixa vazia volta para a anterior', () => {
     render(<Boxes />);
     fireEvent.change(box(1), { target: { value: '1' } });

@@ -1,6 +1,7 @@
 import type { Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { expireBookingApplicationUseCase } from '../../../application/usecases/bookings/expireBookingApplicationUseCase';
+import { releaseBookingByBuyerApplicationUseCase } from '../../../application/usecases/bookings/releaseBookingByBuyerApplicationUseCase';
 import { resumeBookingPaymentApplicationUseCase } from '../../../application/usecases/bookings/resumeBookingPaymentApplicationUseCase';
 import { getBookingPaymentStatusApplicationUseCase } from '../../../application/usecases/purchases/getBookingPaymentStatusApplicationUseCase';
 import { BookingDomainError } from '../../../domain/bookings';
@@ -9,6 +10,9 @@ import { BookingPaymentController } from './bookingPaymentController';
 
 vi.mock('../../../application/usecases/bookings/expireBookingApplicationUseCase', () => ({
   expireBookingApplicationUseCase: vi.fn(),
+}));
+vi.mock('../../../application/usecases/bookings/releaseBookingByBuyerApplicationUseCase', () => ({
+  releaseBookingByBuyerApplicationUseCase: vi.fn(),
 }));
 vi.mock('../../../application/usecases/bookings/resumeBookingPaymentApplicationUseCase', () => ({
   resumeBookingPaymentApplicationUseCase: vi.fn(),
@@ -22,6 +26,7 @@ const ACTIONS = [
   BookingPaymentController.getStatus,
   BookingPaymentController.resume,
   BookingPaymentController.expire,
+  BookingPaymentController.release,
 ];
 
 function response() {
@@ -87,6 +92,7 @@ describe('BookingPaymentController (D52)', () => {
     vi.mocked(getBookingPaymentStatusApplicationUseCase).mockRejectedValue(denied);
     vi.mocked(resumeBookingPaymentApplicationUseCase).mockRejectedValue(denied);
     vi.mocked(expireBookingApplicationUseCase).mockRejectedValue(denied);
+    vi.mocked(releaseBookingByBuyerApplicationUseCase).mockRejectedValue(denied);
     for (const action of ACTIONS) {
       expect((await call(action, { uid: 'bia' })).statusCode).toBe(404);
     }
@@ -124,5 +130,17 @@ describe('BookingPaymentController (D52)', () => {
   it('tempo encerrado responde 204', async () => {
     expect((await call(BookingPaymentController.expire)).statusCode).toBe(204);
     expect(expireBookingApplicationUseCase).toHaveBeenCalledWith(ACTOR, 'bk_1');
+  });
+
+  it('soltar a reserva responde 204; com o pagamento em andamento, 409', async () => {
+    expect((await call(BookingPaymentController.release)).statusCode).toBe(204);
+    expect(releaseBookingByBuyerApplicationUseCase).toHaveBeenCalledWith(ACTOR, 'bk_1');
+    vi.mocked(releaseBookingByBuyerApplicationUseCase).mockRejectedValueOnce(
+      new BookingDomainError('PAYMENT_ALREADY_STARTED', 'Já pago.')
+    );
+    expect(await call(BookingPaymentController.release)).toMatchObject({
+      statusCode: 409,
+      body: { error: { code: 'PAYMENT_ALREADY_STARTED' } },
+    });
   });
 });

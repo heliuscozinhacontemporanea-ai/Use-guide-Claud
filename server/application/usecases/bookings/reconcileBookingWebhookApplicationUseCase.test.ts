@@ -14,10 +14,27 @@ vi.mock('../../../domain/bookings', async () => {
     markBookingRefundedUseCase: vi.fn().mockResolvedValue({}),
   };
 });
+vi.mock('../../../domain/insights', () => ({
+  recordPurchaseStepUseCase: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('../../../domain/notifications', () => ({
   createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
+  enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
+  purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
 }));
-vi.mock('../../../domain/payment', () => ({
+vi.mock('../refunds/closeRefundRecoveryApplicationUseCase', () => ({
+  closeRefundRecoveryApplicationUseCase: vi.fn(),
+}));
+vi.mock('../refunds/refundRecoveryStarted', () => ({
+  refundRecoveryStarted: vi.fn().mockResolvedValue(false),
+}));
+vi.mock('../refunds/recoverBookingRefundApplicationUseCase', async (original) => ({
+  ...(await original<typeof import('../refunds/recoverBookingRefundApplicationUseCase')>()),
+  recoverBookingRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('../../../domain/payment', async () => ({
+  causeOfFailedRefund: (await import('../../../domain/payment/utils/refundRecoveryRules'))
+    .causeOfFailedRefund,
   applyPayoutRefundUseCase: vi.fn().mockResolvedValue(null),
   recordSalePayoutUseCase: vi.fn().mockResolvedValue({}),
   getPaymentReferenceUseCase: vi.fn(),
@@ -31,7 +48,11 @@ import {
   getBookingUseCase,
   markBookingRefundedUseCase,
 } from '../../../domain/bookings';
-import { createNotificationUseCase } from '../../../domain/notifications';
+import { recordPurchaseStepUseCase } from '../../../domain/insights';
+import {
+  createNotificationUseCase,
+  enqueuePurchaseEmailUseCase,
+} from '../../../domain/notifications';
 import {
   applyPayoutRefundUseCase,
   processProviderRefundUseCase,
@@ -57,6 +78,8 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
   it('pagamento aprovado confirma a reserva, registra o repasse e avisa o parceiro', async () => {
     vi.mocked(confirmBookingPaymentUseCase).mockResolvedValue({
       id: 'bk_1',
+      guideItemId: 'item-1',
+      buyerId: 'b1',
       sellerPartnerId: 'p1',
       kind: 'tour',
       participantsCount: 2,
@@ -73,6 +96,12 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       paymentIntentId: 'pi_1',
       amountMinor: 30000,
     });
+    expect(recordPurchaseStepUseCase).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      itemCollection: 'items',
+      purchaseId: 'bk_1',
+      step: 'purchase_paid',
+    });
     expect(recordSalePayoutUseCase).toHaveBeenCalledWith({
       referenceType: 'booking',
       referenceId: 'bk_1',
@@ -82,6 +111,9 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
       grossMinor: 30000,
       serviceFeeMinor: 0,
       platformFeeMinor: 4500,
+      serviceStartsAt: expect.any(String),
+      timeZone: null,
+      units: 2,
       serviceEndsAt: '2026-11-10T16:00:00.000Z',
       title: 'Passeio',
       // D20: o repasse do passeio nasce retido até a prova do serviço.
@@ -89,6 +121,13 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     });
     expect(createNotificationUseCase).toHaveBeenCalledWith(
       expect.objectContaining({ recipientUid: 'p1' })
+    );
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'purchase_confirmed',
+        recipientUid: 'b1',
+        purchase: { type: 'booking', id: 'bk_1' },
+      })
     );
   });
 
@@ -162,7 +201,7 @@ describe('reconcileBookingWebhookApplicationUseCase', () => {
     expect(applyPayoutRefundUseCase).toHaveBeenCalledWith({
       referenceType: 'booking',
       referenceId: 'bk_1',
-      refundKey: 're_1',
+      refundKey: 'booking_bk_1',
       amountMinor: 15000,
       serviceFeeMinor: 0,
     });

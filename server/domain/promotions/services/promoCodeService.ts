@@ -62,6 +62,10 @@ export class PromoCodeService {
     return this.port.listByOwner(ownerId);
   }
 
+  async codeText(id: string): Promise<string | null> {
+    return (await this.port.getById(id))?.code ?? null;
+  }
+
   /** Cupom de outro dono responde igual a inexistente (A01). */
   async getOwned(ownerId: string, id: string): Promise<PromoCode> {
     const promo = await this.port.getById(id);

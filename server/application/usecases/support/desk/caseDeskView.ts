@@ -1,16 +1,25 @@
 import {
   type CaseDetail,
   type CaseQueue,
-  CaseworkError,
   caseForwardQueues,
+  movesByStep,
   type ReadyReply,
   readyRepliesOf,
   type SupportCase,
 } from '../../../../domain/casework';
 import { getStaffMemberNamesUseCase, type StaffActor } from '../../../../domain/staff';
 import { getUserProfilesBatchUseCase, type UserProfileDto } from '../../../../domain/users';
-import { loadSupportPurchase, type SupportPurchase } from '../supportPurchase';
+import { findSupportPurchase, type SupportPurchase } from '../supportPurchase';
 import { caseAgentOf, forwardQueuesOf } from './caseAccess';
+import { type DisputeDeskView, toDisputeDeskView } from './dispute/disputeDeskView';
+import {
+  type OutsideRefundDeskView,
+  toOutsideRefundDeskView,
+} from './paymentCheck/paymentCheckDeskView';
+import {
+  type RefundRecoveryDeskView,
+  toRefundRecoveryDeskView,
+} from './refundRecovery/refundRecoveryDeskView';
 
 /** Conta citada no console: o @ e o nome curto, nunca o e-mail nem o telefone. */
 export interface DeskPerson {
@@ -41,6 +50,12 @@ export interface CaseDeskView extends CaseDetail {
   /** Está na fila de quem abriu e pode ser assumido. */
   canClaim: boolean;
   forwardTo: CaseQueue[];
+  /** Só no caso de reembolso recusado (D56). */
+  refundRecovery: RefundRecoveryDeskView | null;
+  /** Só no caso de compra contestada no banco (D56). */
+  dispute: DisputeDeskView | null;
+  /** Só no caso de reembolso feito fora do app (D56). */
+  outsideRefund: OutsideRefundDeskView | null;
 }
 
 /** "Ana Souza" → "Ana S.": basta para a equipe reconhecer a pessoa (§7.6). */
@@ -71,9 +86,10 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
     ...events.flatMap((event) => event.staffUid ?? []),
     ...(supportCase.assigneeUid ? [supportCase.assigneeUid] : []),
   ];
-  const purchase = await existingPurchase(supportCase);
+  const purchase = await findSupportPurchase(supportCase.subject.type, supportCase.subject.id);
   const transferred = transferredTickets(purchase);
-  const [profiles, names] = await Promise.all([
+  const mine = supportCase.assigneeUid === actor.member.uid;
+  const [profiles, names, refundRecovery, dispute, outsideRefund] = await Promise.all([
     getUserProfilesBatchUseCase(
       [
         supportCase.requesterUid,
@@ -83,6 +99,9 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
       ].filter((uid): uid is string => !!uid)
     ),
     getStaffMemberNamesUseCase(staffUids),
+    toRefundRecoveryDeskView(supportCase, mine),
+    toDisputeDeskView(actor, supportCase, purchase),
+    toOutsideRefundDeskView(actor, supportCase, purchase),
   ]);
   return {
     ...detail,
@@ -100,20 +119,14 @@ export async function toCaseDeskView(actor: StaffActor, detail: CaseDetail): Pro
       [...names].flatMap(([uid, name]) => (name ? [[uid, name]] : []))
     ),
     readyReplies: readyRepliesOf(supportCase),
-    mine: supportCase.assigneeUid === actor.member.uid,
+    mine,
     canClaim:
       supportCase.state === 'queued' && caseAgentOf(actor).queues.includes(supportCase.queue),
     forwardTo: forwardTargets(actor, supportCase),
+    refundRecovery,
+    dispute,
+    outsideRefund,
   };
-}
-
-async function existingPurchase({ subject }: SupportCase): Promise<SupportPurchase | null> {
-  try {
-    return await loadSupportPurchase(subject);
-  } catch (error) {
-    if (error instanceof CaseworkError && error.code === 'SUBJECT_NOT_FOUND') return null;
-    throw error;
-  }
 }
 
 function transferredTickets(purchase: SupportPurchase | null) {
@@ -125,6 +138,7 @@ function transferredTickets(purchase: SupportPurchase | null) {
 
 function forwardTargets(actor: StaffActor, supportCase: SupportCase): CaseQueue[] {
   if (supportCase.assigneeUid !== actor.member.uid || supportCase.state === 'resolved') return [];
+  if (movesByStep(supportCase)) return [];
   const work = caseAgentOf(actor).queues;
   if (!work.includes(supportCase.queue)) return [];
   const targets = new Set([...forwardQueuesOf(actor), ...caseForwardQueues(supportCase)]);

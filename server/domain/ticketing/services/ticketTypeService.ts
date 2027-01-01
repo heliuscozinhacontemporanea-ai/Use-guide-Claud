@@ -25,6 +25,7 @@ import {
 } from './ticketingAccess';
 import { isUseGuideOwner } from '../../../shared/kernel/useGuideOwner';
 import { eventCardSummary } from '../utils/eventCardSummary';
+import { loadTicketFeeConfig } from './orders/ticketFeeConfig';
 
 /** Lotes de ingresso, cupons e o resumo de preço do evento. */
 export class TicketTypeService {
@@ -294,34 +295,40 @@ export class TicketTypeService {
 
     const types = await this.port.listTicketTypesByOccurrenceId(occurrenceId);
     const totalCommitted = types.reduce((sum, t) => sum + t.soldCount + t.reservedCount, 0);
+    const publicTypes = types.filter(
+      (t) => t.visibility === 'public' && t.status !== 'archived' && t.status !== 'draft'
+    );
+    const buyerPaysFee =
+      listing.salesPolicy.serviceFeeMode === 'pass_to_buyer' &&
+      publicTypes.some((t) => t.priceMinor > 0);
+    const ticketServiceFeeMinor = buyerPaysFee ? loadTicketFeeConfig().ticketServiceFeeMinor : 0;
 
-    return types
-      .filter((t) => t.visibility === 'public' && t.status !== 'archived' && t.status !== 'draft')
-      .map((t) => {
-        const { saleStatus, status, availableQuantity } = deriveTicketTypeSaleStatus({
-          ticketType: t,
-          occurrenceCapacity: occurrence.capacity,
-          occurrenceCommittedCount: totalCommitted,
-        });
-        return {
-          id: t.id,
-          occurrenceId: t.occurrenceId,
-          name: t.name,
-          description: t.description,
-          kind: t.priceMinor === 0 ? ('free' as const) : ('paid' as const),
-          priceMinor: t.priceMinor,
-          currency: 'BRL' as const,
-          availableQuantity,
-          minPerOrder: t.minPerOrder,
-          maxPerOrder: t.maxPerOrder,
-          salesStartsAt: t.salesStartsAt,
-          salesEndsAt: t.salesEndsAt,
-          requiresEligibilityProof: t.requiresEligibilityProof,
-          sortOrder: t.sortOrder,
-          status,
-          saleStatus,
-        };
+    return publicTypes.map((t) => {
+      const { saleStatus, status, availableQuantity } = deriveTicketTypeSaleStatus({
+        ticketType: t,
+        occurrenceCapacity: occurrence.capacity,
+        occurrenceCommittedCount: totalCommitted,
       });
+      return {
+        id: t.id,
+        occurrenceId: t.occurrenceId,
+        name: t.name,
+        description: t.description,
+        kind: t.priceMinor === 0 ? ('free' as const) : ('paid' as const),
+        priceMinor: t.priceMinor,
+        serviceFeeMinor: t.priceMinor > 0 ? ticketServiceFeeMinor : 0,
+        currency: 'BRL' as const,
+        availableQuantity,
+        minPerOrder: t.minPerOrder,
+        maxPerOrder: t.maxPerOrder,
+        salesStartsAt: t.salesStartsAt,
+        salesEndsAt: t.salesEndsAt,
+        requiresEligibilityProof: t.requiresEligibilityProof,
+        sortOrder: t.sortOrder,
+        status,
+        saleStatus,
+      };
+    });
   }
 
   async listTicketTypesForManagement(

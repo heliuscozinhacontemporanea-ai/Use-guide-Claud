@@ -119,7 +119,7 @@ export const helpFr: HelpTranslation = {
       id: 'payout',
       topic: 'partners',
       q: 'Quand suis-je payé pour mes ventes ?',
-      a: 'L’argent arrive sur votre compte 48 heures après la fin de la prestation, si le client n’a pas ouvert de réclamation. Suivez-le dans Versements, dans l’espace partenaire.',
+      a: 'Le versement part 48 heures après la prestation, si le client n’a pas ouvert de réclamation. Pour une vente par carte, l’argent n’est disponible que 30 jours après l’achat ; par Pix, 2 jours ouvrés. La date la plus tardive s’applique. Suivez-le dans Gains, dans l’espace partenaire.',
     },
     {
       id: 'notifications',

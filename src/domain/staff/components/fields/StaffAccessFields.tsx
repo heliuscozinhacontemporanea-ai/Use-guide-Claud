@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SegmentedControl } from '../../../../ui/components/SegmentedControl';
 import type { StaffAccessKind } from '../../schemas/staffTeamSchemas';
 import { temporaryEndRange } from '../../utils/staffReviewCycle';
-import { StaffField } from './StaffField';
+import { ConsoleField } from '../../../../ui/console/ConsoleField';
 
 /**
  * "Acesso" do convite e da proposta (EQ10, EQ8; D45): sem data de fim, revisado a cada 3 meses, ou
@@ -48,7 +48,7 @@ export function StaffAccessFields({
         )}
       </div>
       {access === 'temporary' && (
-        <StaffField
+        <ConsoleField
           id={`${id}-until`}
           type="date"
           label={t('access.until')}

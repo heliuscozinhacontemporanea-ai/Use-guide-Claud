@@ -3,6 +3,9 @@ import { rateLimitByIp } from '../../../infrastructure/http/rateLimitByIp';
 import { captureRequestOrigin } from '../../../infrastructure/http/requestOrigin';
 import { ConsoleAccessController } from './consoleAccessController';
 import { ConsoleCaseController } from './consoleCaseController';
+import { ConsolePaymentCheckController } from './consolePaymentCheckController';
+import { ConsoleRefundRecoveryController } from './consoleRefundRecoveryController';
+import { ConsoleDisputeController } from './consoleDisputeController';
 import { rateLimitByStaff } from './consoleHttp';
 import { ConsoleSelfController } from './consoleSelfController';
 import { ConsoleTeamController } from './consoleTeamController';
@@ -151,6 +154,86 @@ consoleRouter.post(
   requireStaff('refund.decide'),
   rateLimitByStaff('console-refund', 60, HOUR),
   ConsoleCaseController.refundAppFailure
+);
+
+// Reembolso recusado (D56): o Analista pede e paga, o Aprovador decide.
+consoleRouter.post(
+  '/cases/:id/refund-retries',
+  requireStaff('refund.retry'),
+  rateLimitByStaff('console-refund', 60, HOUR),
+  ConsoleRefundRecoveryController.retry
+);
+consoleRouter.post(
+  '/cases/:id/pix-requests',
+  requireStaff('refund.retry'),
+  ConsoleRefundRecoveryController.requestPix
+);
+consoleRouter.post(
+  '/cases/:id/pix-decisions',
+  requireStaff('money.approve'),
+  ConsoleRefundRecoveryController.decidePix
+);
+consoleRouter.post(
+  '/cases/:id/pix-key-readings',
+  requireStaff('refund.retry'),
+  rateLimitByStaff('console-pix-key', 30, HOUR),
+  ConsoleRefundRecoveryController.revealKey
+);
+consoleRouter.post(
+  '/cases/:id/pix-key-problems',
+  requireStaff('refund.retry'),
+  ConsoleRefundRecoveryController.askAnotherKey
+);
+consoleRouter.post(
+  '/cases/:id/pix-payments',
+  requireStaff('refund.retry'),
+  ConsoleRefundRecoveryController.markPaid
+);
+
+// Contestação no banco (D56). Concluir depende da alçada: quem confere é o caso de uso, porque o Aprovador
+// financeiro não tem `dispute.evidence`.
+consoleRouter.post(
+  '/cases/:id/dispute-defenses',
+  requireStaff('dispute.evidence'),
+  ConsoleDisputeController.defend
+);
+consoleRouter.post(
+  '/cases/:id/dispute-acceptances',
+  requireStaff('dispute.evidence'),
+  ConsoleDisputeController.accept
+);
+consoleRouter.post(
+  '/cases/:id/dispute-conclusions',
+  requireStaff('ready'),
+  ConsoleDisputeController.conclude
+);
+
+// Conferência com o Stripe (D56). Decidir depende da alçada do Financeiro: quem confere é o caso de uso.
+consoleRouter.get(
+  '/payment-checks',
+  requireStaff('reconciliation.read'),
+  ConsolePaymentCheckController.checks
+);
+consoleRouter.get(
+  '/stripe-watch',
+  requireStaff('ops.read'),
+  ConsolePaymentCheckController.stripeWatch
+);
+consoleRouter.post(
+  '/cases/:id/outside-refund-cancellations',
+  requireStaff('ready'),
+  ConsolePaymentCheckController.cancelPurchase
+);
+consoleRouter.post(
+  '/cases/:id/outside-refund-coverages',
+  requireStaff('ready'),
+  ConsolePaymentCheckController.keepPurchase
+);
+consoleRouter.post(
+  '/cases/:id/payment-returns',
+  requireStaff('refund.retry'),
+  rateLimitByStaff('console-refund', 60, HOUR),
+  ConsolePaymentCheckController.returnPayment
 );
 
 consoleRouter.get('/audit', requireStaff('audit.read.own'), ConsoleTeamController.audit);

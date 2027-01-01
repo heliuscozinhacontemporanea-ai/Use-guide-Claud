@@ -17,6 +17,7 @@ export { createPromoCodeUseCase } from './usecases/createPromoCodeUseCase';
 export { deletePromoCodeUseCase } from './usecases/deletePromoCodeUseCase';
 export { getOwnedPromoCodeUseCase } from './usecases/getOwnedPromoCodeUseCase';
 export { getPromoCodeForCheckoutUseCase } from './usecases/getPromoCodeForCheckoutUseCase';
+export { getPromoCodeTextUseCase } from './usecases/getPromoCodeTextUseCase';
 export { listOwnerPromoCodesUseCase } from './usecases/listOwnerPromoCodesUseCase';
 export { releasePromoUseUseCase } from './usecases/releasePromoUseUseCase';
 export { replacePromoCodeUseCase } from './usecases/replacePromoCodeUseCase';

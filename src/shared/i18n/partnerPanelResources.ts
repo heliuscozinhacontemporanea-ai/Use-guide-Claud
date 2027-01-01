@@ -60,6 +60,12 @@ export interface PartnerPanelTranslation {
     sale_claim: AttentionTexts;
     debt: AttentionTexts;
     payment_account: AttentionTexts;
+    account_due: AttentionTexts & {
+      person_document: string;
+      company_document: string;
+      bank_account: string;
+    };
+    deposit_refused: AttentionTexts;
     verification_rejected: AttentionTexts;
     plan_expiring: AttentionTexts;
     partner_terms: AttentionTexts;
@@ -166,6 +172,7 @@ export interface PartnerPanelTranslation {
     plansHint: string;
     withoutPlan_one: string;
     withoutPlan_other: string;
+    account: string;
     accounts: string;
     accountsHint: string;
     notifications: string;
@@ -243,6 +250,18 @@ export const partnerPanelPtBR: PartnerPanelTranslation = {
     partner_terms: {
       title: 'Novos termos do parceiro',
       detail: 'Leia e aceite a versão nova',
+    },
+    account_due: {
+      title: 'Complete a conta de recebimento até {{date}}',
+      detail: 'Depois desse dia, as vendas param. Leva uns 3 minutos.',
+      person_document: 'Envie o documento do sócio até {{date}}',
+      company_document: 'Envie o documento da empresa até {{date}}',
+      bank_account: 'Cadastre a conta bancária até {{date}}',
+    },
+    deposit_refused: {
+      title: 'O banco recusou o seu depósito',
+      detail:
+        '{{amount}} voltaram para a sua conta no Stripe. Corrija a conta bancária para receber.',
     },
     payment_account: {
       title: 'Conta de recebimento pendente',
@@ -396,6 +415,7 @@ export const partnerPanelPtBR: PartnerPanelTranslation = {
     plansHint: 'Plano de cada estabelecimento',
     withoutPlan_one: '{{count}} estabelecimento sem plano',
     withoutPlan_other: '{{count}} estabelecimentos sem plano',
+    account: 'Conta de recebimento',
     accounts: 'Contas de recebimento',
     accountsHint: 'Também em Ganhos',
     notifications: 'Notificações',

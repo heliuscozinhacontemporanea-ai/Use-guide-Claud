@@ -1,5 +1,5 @@
 import { Clock, LogIn, SearchX } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useAuthContext } from '../../domain/auth';
@@ -7,12 +7,13 @@ import { BookingPaymentOutcome } from '../../domain/bookings';
 import { TicketPaymentOutcome } from '../../domain/ticketing';
 import { BOTTOM_NAV_CLEARANCE } from '../../shared/constants/bottomNav';
 import { useLocalizedRouting } from '../../shared/hooks/useLocalizedRouting';
-import { useUI } from '../../shared/stores/useUIStore';
+import { useUI, useUIStore } from '../../shared/stores/useUIStore';
 import { MessagePage } from '../../ui/components/MessagePage';
 import {
   type PurchaseOutcomeActions,
   PurchaseOutcomeCard,
 } from '../../ui/components/purchases/PurchaseOutcomeCard';
+import { finishPurchase } from '../../ui/hooks/useLoginToPay';
 import { type MenuView, menuParamFor } from '../menu/menuViews';
 import { renderBookingPayment } from './renderBookingPayment';
 
@@ -120,6 +121,12 @@ function SignedInResult({
   const { user, loading } = useAuthContext();
   const { openLoginModal } = useUI();
 
+  // O banco recarrega o app: o @ continua esperando até a pessoa sair do resultado (D57).
+  useEffect(() => {
+    useUIStore.getState().setUsernameWaits(true);
+    return finishPurchase;
+  }, []);
+
   if (!loading && !user) {
     return (
       <MessagePage
@@ -134,7 +141,11 @@ function SignedInResult({
   }
 
   return (
-    <div className="px-4 pt-16 max-w-lg mx-auto" style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}>
+    // A barra de abas fica por cima desta página: o botão de pagar segue o conteúdo, sem fixar no pé.
+    <div
+      className="px-4 pt-16 max-w-lg mx-auto [--bar-position:relative]"
+      style={{ paddingBottom: BOTTOM_NAV_CLEARANCE }}
+    >
       {user ? (
         children
       ) : (

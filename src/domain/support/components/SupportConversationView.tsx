@@ -6,6 +6,7 @@ import { NumberInText } from '../../../ui/components/purchases/NumberInText';
 import { PurchaseNumber } from '../../../ui/components/purchases/PurchaseNumber';
 import { useSupportConversation } from '../hooks/useSupportConversation';
 import type { SupportCase, SupportConversation } from '../types/supportCase';
+import { aboutKey } from '../utils/topicLabel';
 import { GiveBackCard } from './GiveBackCard';
 import { SupportComposer } from './SupportComposer';
 import { SupportMessages } from './SupportMessages';
@@ -37,7 +38,7 @@ export function SupportConversationView({
     );
   }
 
-  const { subject, returnRequest, role } = conversation;
+  const { subject, returnRequest } = conversation;
   return (
     <div className="flex flex-1 flex-col gap-4">
       <header className="space-y-1">
@@ -46,14 +47,7 @@ export function SupportConversationView({
         </h3>
         <PurchaseNumber number={conversation.code} />
         <p className="text-control text-ink-muted">
-          <NumberInText>
-            {t(
-              role === 'receiver'
-                ? 'supportCases.conversation.aboutTicket'
-                : 'supportCases.conversation.aboutPurchase',
-              { code: subject.code }
-            )}
-          </NumberInText>
+          <NumberInText>{t(aboutKey(conversation), { code: subject.code })}</NumberInText>
         </p>
       </header>
       {returnRequest?.open && (

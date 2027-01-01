@@ -5,6 +5,10 @@
  */
 
 import { type ConsoleCaseworkTranslation, consoleCaseworkPtBR } from './consoleCasework';
+import {
+  type ConsolePaymentMonitorTranslation,
+  consolePaymentMonitorPtBR,
+} from './consolePaymentMonitor';
 import { type PlaceTimeTranslation, placeTimePtBR } from './placeTimeResources';
 
 export const CONSOLE_ROLE_IDS = [
@@ -174,6 +178,10 @@ export interface ConsoleTranslation {
     inHours: string;
     inDays_one: string;
     inDays_other: string;
+    minutes: string;
+    hours: string;
+    days_one: string;
+    days_other: string;
   };
   brand: { name: string; product: string; team: string; myAccount: string; tools: string };
   unavailable: { title: string; body: string };
@@ -190,12 +198,13 @@ export interface ConsoleTranslation {
   };
   leave: { title: string; body: string; bodyNoPassword: string; confirm: string };
   tools: Record<
-    'inicio' | 'casos' | 'busca' | 'equipe' | 'auditoria',
+    'inicio' | 'casos' | 'busca' | 'financeiro' | 'sistema' | 'equipe' | 'auditoria',
     { name: string; description: string }
   >;
   /** Peça compartilhada com o app (`PurchaseNumber`): as mesmas chaves. */
   purchases: { number: { copy: string; copied: string; copyFailed: string } };
   casework: ConsoleCaseworkTranslation;
+  paymentMonitor: ConsolePaymentMonitorTranslation;
   placeTime: PlaceTimeTranslation;
   signIn: { email: string; password: string; submit: string; forgot: string; note: string };
   forgot: {
@@ -850,6 +859,10 @@ export const consolePtBR: ConsoleTranslation = {
     inHours: 'em {{count}} h',
     inDays_one: 'em {{count}} dia',
     inDays_other: 'em {{count}} dias',
+    minutes: '{{count}} min',
+    hours: '{{count}} h',
+    days_one: '{{count}} dia',
+    days_other: '{{count}} dias',
   },
   brand: {
     name: 'Console',
@@ -871,6 +884,8 @@ export const consolePtBR: ConsoleTranslation = {
     inicio: { name: 'Início', description: 'O que é seu agora' },
     casos: { name: 'Casos', description: 'Pedidos de ajuda e filas' },
     busca: { name: 'Busca', description: 'Compras e pessoas' },
+    financeiro: { name: 'Financeiro', description: 'Conferência dos pagamentos com o Stripe' },
+    sistema: { name: 'Sistema', description: 'Avisos do Stripe ao app' },
     equipe: { name: 'Equipe', description: 'Pessoas, grupos, papéis e acesso' },
     auditoria: { name: 'Auditoria', description: 'Tudo que a equipe faz e lê' },
   },
@@ -882,6 +897,7 @@ export const consolePtBR: ConsoleTranslation = {
     },
   },
   casework: consoleCaseworkPtBR,
+  paymentMonitor: consolePaymentMonitorPtBR,
   placeTime: placeTimePtBR,
   signIn: {
     email: 'E-mail de trabalho',
@@ -1747,6 +1763,19 @@ export const consolePtBR: ConsoleTranslation = {
     'case.return.manual': 'Devolveu ingresso pela equipe',
     'case.refund.request': 'Pediu aprovação de reembolso',
     'case.refund.appFailure': 'Devolveu o valor por falha do app',
+    'case.pix.request': 'Pediu aprovação de reembolso por Pix',
+    'case.pix.approve': 'Aprovou reembolso por Pix',
+    'case.pix.decline': 'Recusou reembolso por Pix',
+    'case.pix.reveal': 'Viu a chave Pix do comprador',
+    'case.pix.paid': 'Pagou reembolso por Pix',
+    'case.pix.askAnother': 'Pediu outra chave Pix',
+    'case.dispute.defend': 'Enviou defesa ao banco',
+    'case.dispute.accept': 'Aceitou contestação',
+    'case.dispute.conclude': 'Concluiu contestação',
+    'case.outsideRefund.cancel': 'Cancelou compra já reembolsada fora do app',
+    'case.outsideRefund.keep': 'Manteve compra reembolsada fora do app',
+    'case.payment.return': 'Devolveu pagamento sem compra',
+    'case.refund.retry': 'Tentou a devolução de novo',
     'case.contact': 'Registrou contato',
     'record.search': 'Buscou pessoa',
     'record.open': 'Abriu ficha da compra',
@@ -1872,7 +1901,18 @@ export const consolePtBR: ConsoleTranslation = {
     REFUND_NOT_AVAILABLE:
       'Esta compra não pode ser devolvida por inteiro: já foi usada, reembolsada ou repassada.',
     REFUND_SAME_PERSON: 'Outra pessoa precisa aprovar este reembolso.',
-    REFUND_FAILED: 'O banco recusou a devolução. Tente de novo.',
+    RECOVERY_NOT_FOUND: 'Reembolso não encontrado.',
+    RECOVERY_WRONG_STEP: 'Este reembolso já está em outra etapa. Confira o caso.',
+    RECOVERY_DISPUTED: 'A compra está em contestação no banco. Espere a decisão.',
+    RECOVERY_ALREADY_RETURNED: 'Já existe um reembolso desta compra com este valor.',
+    RECOVERY_NOT_RETURNED: 'O valor ainda não voltou ao saldo do Use Guide.',
+    RECOVERY_SAME_PERSON: 'Outra pessoa precisa aprovar este pagamento.',
+    RECOVERY_CODE_USED: 'Este código já está em outro reembolso. Confira o comprovante.',
+    DISPUTE_NOT_FOUND: 'Contestação não encontrada.',
+    DISPUTE_WRONG_STEP: 'Esta contestação já está em outra etapa. Confira o caso.',
+    DISPUTE_DEFENSE_CLOSED: 'O banco não aceita mais defesa nesta contestação.',
+    DISPUTE_WAITS_PARTNER: 'O parceiro ainda está no prazo para contar o que aconteceu.',
+    DISPUTE_ABOVE_LIMIT: 'O valor passa da sua alçada. Passe o caso ao Aprovador financeiro.',
     RECORD_NEEDS_CASE: 'Esta compra não tem atendimento. Registre o contato para abrir a ficha.',
     REASON_REQUIRED: 'Escolha o motivo para abrir a ficha.',
     SUBJECT_NOT_FOUND: 'Compra não encontrada.',

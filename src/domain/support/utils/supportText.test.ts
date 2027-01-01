@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CASE_CAUSE_CODES } from '../../../../server/domain/casework/types/caseCauses';
+import {
+  CASE_CAUSE_CODES,
+  STAFF_CAUSE_CODES,
+} from '../../../../server/domain/casework/types/caseCauses';
 import { CASE_TOPICS } from '../../../../server/domain/casework/types/supportCase';
 import { i18n } from '../../../shared/i18n';
 import type { SupportCause } from '../types/supportCase';
@@ -24,7 +27,9 @@ describe('textos do atendimento no app (D54)', () => {
     causeText(i18n.t, 'pt-BR', cause, { ticket, timeZone });
 
   it('toda causa que o servidor encontra tem título e texto, sem campo por preencher', () => {
+    const staffOnly = new Set<string>(STAFF_CAUSE_CODES);
     for (const code of CASE_CAUSE_CODES) {
+      if (staffOnly.has(code)) continue;
       const found = text({ code, facts: FACTS });
       expect(found?.title, code).toBeTruthy();
       expect(found?.text, code).toBeTruthy();
@@ -67,7 +72,14 @@ describe('textos do atendimento no app (D54)', () => {
     expect(topicLabelKey('partner_problem', 'ticket_order')).toBe(
       'supportCases.topics.partner_problem_event'
     );
+    // Internos da equipe: ninguém os pediu, e o app nunca mostra estes assuntos (D56).
+    const staffOnly = (code: (typeof CASE_TOPICS)[number]) =>
+      code === 'refund_rejected' ||
+      code === 'refund_outside_app' ||
+      code === 'payment_unmatched' ||
+      code === 'stripe_events';
     for (const topic of CASE_TOPICS) {
+      if (staffOnly(topic)) continue;
       for (const type of ['ticket_order', 'booking'] as const) {
         expect(i18n.exists(topicLabelKey(topic, type)), topic).toBe(true);
       }

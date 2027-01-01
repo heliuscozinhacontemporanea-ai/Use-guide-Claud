@@ -6,7 +6,7 @@ import {
   formatBusinessDate,
   formatBusinessDateTime,
 } from '../../../../shared/utils/businessDateTime';
-import { formatMoneyMinor } from '../../../../shared/utils/money';
+import { formatMoneyDeduction, formatMoneyMinor } from '../../../../shared/utils/money';
 import { publicCodeWithPosition } from '../../../../shared/utils/publicCode';
 import { CardRow, CardRowIcon } from '../../../../ui/components/CardRow';
 import { ConfirmDialog, type ConfirmDialogData } from '../../../../ui/components/ConfirmDialog';
@@ -15,6 +15,8 @@ import {
   type ReceiptLine,
 } from '../../../../ui/components/purchases/PurchaseReceiptSheet';
 import { ListCard } from '../../../../ui/components/ListRows';
+import { afterSheetsClose } from '../../../../ui/components/sheet/useSheetHistory';
+import { StatusText } from '../../../../ui/components/StatusText';
 import { TextButton } from '../../../../ui/components/TextButton';
 import { useOpenTicket } from '../../hooks/useOpenTicket';
 import type { TicketPurchasesSource } from '../../hooks/useTicketPurchases';
@@ -25,7 +27,7 @@ import {
   canTransferTicket,
   previewOrderRefund,
 } from '../../utils/ticketWalletRules';
-import { TicketPaymentOutcome } from '../checkout/TicketPaymentOutcome';
+import { TicketPaymentDialog } from '../checkout/TicketPaymentDialog';
 import { TicketPassSheet } from '../wallet/TicketPassSheet';
 import { TransferTicketSheet } from '../wallet/TransferTicketSheet';
 
@@ -68,6 +70,8 @@ interface TicketPurchaseDetailsProps {
   onOpenEvent: (eventId: string) => void;
   /** Slot da composição para "Relatar problema" (D16, 2A). */
   renderClaimAction?: (sale: TicketOrderClaimSale) => ReactNode;
+  /** Slot da composição para o reembolso que não chegou e a contestação no banco (D56). */
+  renderMoneyStatus?: (sale: { referenceType: string; referenceId: string }) => ReactNode;
   /** Slot da composição para "Pedir ajuda" (D54). */
   renderHelpAction?: (help: TicketOrderHelp) => ReactNode;
 }
@@ -83,6 +87,7 @@ export function TicketPurchaseDetails({
   onViewTickets,
   onOpenEvent,
   renderClaimAction,
+  renderMoneyStatus,
   renderHelpAction,
 }: TicketPurchaseDetailsProps) {
   const { t, i18n } = useTranslation();
@@ -107,6 +112,11 @@ export function TicketPurchaseDetails({
   const closePayment = () => {
     source.setPayingOrderId(null);
     void source.reload();
+  };
+
+  const leavePayment = (open: () => void) => {
+    source.setPayingOrderId(null);
+    afterSheetsClose(open);
   };
 
   const askCancel = (target: TicketOrder) => {
@@ -165,7 +175,7 @@ export function TicketPurchaseDetails({
     if (order.discountMinor > 0) {
       lines.push({
         label: t('purchases.receipt.discount'),
-        value: `− ${money(order.discountMinor)}`,
+        value: formatMoneyDeduction(order.discountMinor, i18n.language),
       });
     }
     if ((order.serviceFeeMinor ?? 0) > 0) {
@@ -180,7 +190,10 @@ export function TicketPurchaseDetails({
     const policy = order.salesPolicySnapshot?.cancellationPolicy;
     const payable = isOrderPayable(order, now);
     let footer: ReactNode = null;
-    if (PAID.has(order.status) && upcoming) {
+    // Em disputa, o cartão do alto já diz o que acontece: cancelar ou relatar não vale aqui.
+    if (order.status === 'chargeback') {
+      footer = null;
+    } else if (PAID.has(order.status) && upcoming) {
       footer = canRequestRefund(order, tickets, now) ? (
         <div className="flex justify-center">
           <TextButton tone="danger" disabled={actions.busy} onClick={() => askCancel(order)}>
@@ -225,6 +238,7 @@ export function TicketPurchaseDetails({
                 .join(' · ')
             : ''
         }
+        alert={renderMoneyStatus?.({ referenceType: 'ticket_order', referenceId: order.id })}
         lines={lines}
         policy={
           policy
@@ -262,6 +276,13 @@ export function TicketPurchaseDetails({
                       name: ticket.holderName,
                     })}
                     sub={publicCodeWithPosition(ticket.purchaseCode, ticket.position)}
+                    aside={
+                      ticket.status === 'disputed' && (
+                        <StatusText tone="warn">
+                          {t('ticketWallet.ticketStatus.disputed')}
+                        </StatusText>
+                      )
+                    }
                     onClick={() => openTicket.open(ticket)}
                   />
                 ))}
@@ -298,20 +319,20 @@ export function TicketPurchaseDetails({
 
   return (
     <>
-      {source.payingOrderId && (
-        <TicketPaymentOutcome
-          key={source.payingOrderId}
-          orderId={source.payingOrderId}
-          startPaying
-          actions={{
-            viewPurchase: onViewTickets,
-            viewPurchases: closePayment,
-            openListing: onOpenEvent,
-            chooseAgain: onOpenEvent,
-            secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
-          }}
-        />
-      )}
+      <TicketPaymentDialog
+        orderId={source.payingOrderId}
+        onClose={closePayment}
+        actions={{
+          viewPurchase: () => leavePayment(onViewTickets),
+          viewPurchases: closePayment,
+          openListing: (eventId) => leavePayment(() => onOpenEvent(eventId)),
+          chooseAgain: (eventId) => {
+            const left = orders.find(({ id }) => id === source.payingOrderId);
+            leavePayment(() => (left ? void source.chooseAgain(left) : onOpenEvent(eventId)));
+          },
+          secondary: { label: t('purchaseOutcome.close'), onAction: closePayment },
+        }}
+      />
       {sheet}
       <TicketPassSheet
         ticket={openTicket.ticket}

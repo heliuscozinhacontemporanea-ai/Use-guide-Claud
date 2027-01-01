@@ -20,6 +20,13 @@ export const paymentAccountsEn: PaymentAccountsTranslation = {
   listings_other: '{{count}} listings sell under this CNPJ',
   requirements_one: '{{count}} pending item on Stripe',
   requirements_other: '{{count}} pending items on Stripe',
+  depositRefused: 'Deposit declined by the bank',
+  missing: {
+    document_one: '{{count}} document missing',
+    document_other: '{{count}} documents missing',
+    bank_account: 'Bank account missing',
+    details: 'Account details missing',
+  },
   status: {
     ready: 'Ready to receive',
     pending: 'Setup incomplete',

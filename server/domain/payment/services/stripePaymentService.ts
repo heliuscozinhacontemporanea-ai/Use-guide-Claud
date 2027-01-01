@@ -17,6 +17,15 @@ const SETTLED_RANK: Record<string, number> = {
   disputed: 3,
 };
 
+/** O que a plataforma registrou de um pagamento: a compra dele, quem pagou e quanto. */
+export interface PaymentReference {
+  referenceType: string;
+  referenceId: string;
+  status: string | null;
+  payerUid: string | null;
+  amountMinor: number | null;
+}
+
 export class StripePaymentService {
   constructor(
     private readonly paymentGateway: PaymentGatewayPort,
@@ -85,15 +94,15 @@ export class StripePaymentService {
   }
 
   /** Referência gravada na criação do pagamento (o objeto Dispute do Stripe não traz a metadata). */
-  async getPaymentReference(
-    paymentIntentId: string
-  ): Promise<{ referenceType: string; referenceId: string; status: string | null } | null> {
+  async getPaymentReference(paymentIntentId: string): Promise<PaymentReference | null> {
     const record = await this.transactionRepo.getTransaction(paymentIntentId);
     if (!record?.referenceType || !record.referenceId) return null;
     return {
       referenceType: record.referenceType,
       referenceId: record.referenceId,
       status: record.status,
+      payerUid: record.userId,
+      amountMinor: record.amountMinor ?? null,
     };
   }
 
@@ -269,20 +278,15 @@ export class StripePaymentService {
     return this.paymentGateway.retrievePaymentIntent(paymentIntentId);
   }
 
+  /** Cobrança abandonada por quem comprava; `false` quando o dinheiro já saiu ou está em análise. */
+  async cancelPayment(paymentIntentId: string): Promise<boolean> {
+    const canceled = await this.paymentGateway.cancelPaymentIntent(paymentIntentId);
+    if (canceled) await this.updateTransactionStatus(paymentIntentId, 'canceled');
+    return canceled;
+  }
+
   constructWebhookEvent(payload: string | Buffer, signature: string): VerifiedWebhookEvent {
     return this.paymentGateway.constructWebhookEvent(payload, signature);
-  }
-
-  async claimWebhookEvent(params: { eventId: string; eventType: string }) {
-    return this.transactionRepo.claimWebhookEvent({ ...params, leaseMs: 5 * 60 * 1000 });
-  }
-
-  async completeWebhookEvent(eventId: string): Promise<void> {
-    return this.transactionRepo.completeWebhookEvent(eventId);
-  }
-
-  async releaseWebhookEvent(eventId: string, errorMessage: string): Promise<void> {
-    return this.transactionRepo.releaseWebhookEvent(eventId, errorMessage);
   }
 
   async updateTransactionStatus(
@@ -298,6 +302,15 @@ export class StripePaymentService {
       status,
       (current) => rank >= (SETTLED_RANK[current] ?? 0),
       statusDetail
+    );
+  }
+
+  /** Única volta permitida: contestação ganha devolve o pagamento a "recebido" (B136). */
+  async reopenWonDispute(paymentIntentId: string): Promise<boolean> {
+    return this.transactionRepo.updateTransactionStatus(
+      paymentIntentId,
+      'succeeded',
+      (current) => current === 'disputed'
     );
   }
 }

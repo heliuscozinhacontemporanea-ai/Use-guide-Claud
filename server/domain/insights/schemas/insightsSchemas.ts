@@ -4,6 +4,6 @@ export const trackInteractionSchema = z
   .object({
     itemId: z.string().trim().min(1, 'ID do item é obrigatório').max(200),
     itemCollection: z.enum(['items', 'events']),
-    type: z.enum(['view', 'whatsapp_click', 'share', 'favorite']),
+    type: z.enum(['view', 'whatsapp_click', 'share', 'favorite', 'purchase_chosen']),
   })
   .strict();

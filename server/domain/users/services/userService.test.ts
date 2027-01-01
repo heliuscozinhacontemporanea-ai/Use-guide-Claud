@@ -17,6 +17,7 @@ describe('UserService', () => {
       getUserProfile: vi.fn(),
       getUserProfilesBatch: vi.fn(),
       findUidsByExact: vi.fn(),
+      getVerifiedEmail: vi.fn(),
       updateUserProfile: vi.fn(),
       updateUserPreferences: vi.fn(),
       uploadUserPhoto: vi.fn(),

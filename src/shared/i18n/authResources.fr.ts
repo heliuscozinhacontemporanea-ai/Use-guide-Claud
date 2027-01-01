@@ -37,9 +37,34 @@ export const authFr: AuthTranslation = {
     submit: 'Se connecter',
     orUse: 'ou utilisez',
     google: 'Continuer avec Google',
-    googleLogo: 'Google',
+    withCode: 'Se connecter avec un code',
     noAccount: 'Pas encore de compte ?',
     signUp: 'Créer un compte',
+  },
+  entry: {
+    choiceKept: 'Votre choix est gardé pendant la connexion.',
+    or: 'ou',
+    submit: 'Recevoir un code',
+    withPassword: 'Se connecter avec un mot de passe',
+  },
+  code: {
+    title: 'Saisissez le code',
+    sent: 'Nous avons envoyé 6 chiffres à <strong>{{email}}</strong>. Le code est valable 10 minutes.',
+    label: 'Code à 6 chiffres',
+    box: 'Chiffre {{index}} sur 6',
+    checking: 'Vérification du code…',
+    wait: 'Rien reçu ? Regardez dans les spams ou demandez-en un autre dans {{time}}.',
+    resend: 'Rien reçu ? Regardez dans les spams ou <again>demandez-en un autre</again>.',
+    resent: 'Nous avons envoyé un autre code. Le précédent n’est plus valable.',
+    another: 'Envoyer un autre code',
+    changeEmail: 'Changer l’e-mail',
+    safety: 'Nous ne demandons jamais ce code par téléphone ni par message.',
+    wrong_one: 'Code incorrect. Il vous reste {{count}} essai.',
+    wrong_other: 'Code incorrect. Il vous reste {{count}} essais.',
+    exhausted: 'C’était le 5e essai. Il faut maintenant un nouveau code.',
+    expired: 'Ce code n’est plus valable. Demandez-en un autre.',
+    passwordRemoved:
+      'Votre ancien mot de passe a été supprimé, car l’e-mail n’avait jamais été confirmé. Pour en créer un, utilisez « Mot de passe oublié ? ».',
   },
   register: {
     submit: 'Créer un compte',
@@ -113,6 +138,14 @@ export const authFr: AuthTranslation = {
     invalidLink: 'Ce lien ne fonctionne pas. Demandez-en un nouveau.',
     expiredLink: 'Ce lien a expiré ou a déjà été utilisé.',
     missingCode: 'Ce lien est incomplet. Rouvrez-le depuis l’e-mail ou demandez-en un nouveau.',
+    codeLimit:
+      'Vous avez demandé trop de codes. Réessayez plus tard ou connectez-vous avec Google ou un mot de passe.',
+    codeUnavailable:
+      'Impossible d’envoyer le code pour le moment. Connectez-vous avec Google ou un mot de passe.',
+    emailRejected: 'Nous n’avons pas pu envoyer à cet e-mail. Vérifiez l’adresse.',
+    codeNotAllowed:
+      'Ce compte ne peut pas se connecter avec un code. Utilisez Google ou un mot de passe.',
+    accountDisabled: 'Ce compte est désactivé. Écrivez à l’assistance.',
     saveFailed: 'Impossible d’enregistrer le nouveau mot de passe. Réessayez.',
   },
 };

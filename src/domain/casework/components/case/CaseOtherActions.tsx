@@ -1,6 +1,7 @@
 import {
   type LucideIcon,
   MailQuestion,
+  MessageCircle,
   Reply,
   RotateCcw,
   Undo2,
@@ -15,9 +16,13 @@ import type { CaseActions } from '../../utils/caseActions';
 import { type CaseDecisionView, caseworkPages } from '../caseworkPages';
 
 const PAGES: ReadonlyArray<{
-  view: Extract<CaseDecisionView, 'askReturn' | 'manualReturn' | 'incident' | 'refund' | 'forward'>;
+  view: Extract<
+    CaseDecisionView,
+    'reply' | 'askReturn' | 'manualReturn' | 'incident' | 'refund' | 'forward'
+  >;
   icon: LucideIcon;
 }> = [
+  { view: 'reply', icon: MessageCircle },
   { view: 'askReturn', icon: MailQuestion },
   { view: 'manualReturn', icon: Undo2 },
   { view: 'incident', icon: Wrench },
@@ -29,14 +34,17 @@ const PAGES: ReadonlyArray<{
 export function CaseOtherActions({
   id,
   actions,
+  replyIsMain,
   onRelease,
 }: {
   id: string;
   actions: CaseActions;
+  /** Responder já é o botão do rodapé: não repete aqui. */
+  replyIsMain: boolean;
   onRelease: () => void;
 }) {
   const { t } = useTranslation();
-  const pages = PAGES.filter(({ view }) => actions[view]);
+  const pages = PAGES.filter(({ view }) => actions[view] && !(view === 'reply' && replyIsMain));
   if (pages.length === 0 && !actions.release) return null;
   const title = t('casework.page.actions');
   return (

@@ -37,6 +37,52 @@ describe('textos do push', () => {
     );
   });
 
+  it('compra por terminar (D56): hora do lugar, com a cidade para quem lê em outro idioma', () => {
+    const waiting = {
+      event: 'Luau na Duna',
+      count: 2,
+      payBy: '2026-12-24T14:02:00.000Z',
+      timeZone: 'America/Fortaleza',
+      city: 'Fortaleza',
+    };
+    expect(renderNotificationText('purchase_waiting_tickets', waiting, 'pt-BR')).toEqual({
+      title: 'Seus ingressos esperam até 11:02',
+      body: 'Luau na Duna · 2 ingressos. Toque para terminar o pagamento.',
+    });
+    expect(
+      renderNotificationText('purchase_waiting_tickets', { ...waiting, count: 1 }, 'fr')?.title
+    ).toBe('Votre billet vous attend jusqu’à 11:02 (heure de Fortaleza)');
+    expect(
+      renderNotificationText(
+        'purchase_waiting_booking',
+        { ...waiting, offer: 'Buggy', timeZone: 'America/Manaus', city: 'Manaus' },
+        'pt-BR'
+      )
+    ).toEqual({
+      title: 'Sua reserva espera até 10:02 (hora de Manaus)',
+      body: 'Buggy. Toque para terminar o pagamento.',
+    });
+  });
+
+  it('conta de recebimento (D56): o dia do prazo, com e sem a razão social', () => {
+    const due = { sendBy: '2027-01-15T09:00:00.000Z', business: 'Duna Eventos' };
+    expect(renderNotificationText('account_due_document', due, 'pt-BR')).toEqual({
+      title: 'Falta um documento até 15 de jan.',
+      body: 'Sem ele, Duna Eventos para de vender. Toque para enviar.',
+    });
+    expect(renderNotificationText('account_due_bank', { ...due, business: '' }, 'en')).toEqual({
+      title: 'Add your bank account by Jan 15',
+      body: 'Without it, sales stop. Tap to add it.',
+    });
+    expect(renderNotificationText('account_due_details', due, 'fr')?.title).toBe(
+      'Compte à compléter d’ici le 15 janv.'
+    );
+    expect(renderNotificationText('deposit_refused', { amountMinor: 124000 }, 'pt-BR')).toEqual({
+      title: 'Depósito recusado pelo banco',
+      body: 'R$\u00a01.240,00. Corrija a conta bancária para receber.',
+    });
+  });
+
   it('avisos do dia do parceiro (D41): hora do lugar, sem encontro e resumo com o "e" do idioma', () => {
     const slot = {
       offer: 'Buggy do Preá',

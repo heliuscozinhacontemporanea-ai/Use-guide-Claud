@@ -4,6 +4,7 @@ import express from 'express';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuditEntry } from '../../../domain/audit/types/auditEntry';
 import type { InMemoryCaseStore } from '../../../domain/casework/adapters/inMemoryCaseStore';
+import type { PaymentCheckDay } from '../../../domain/payment';
 import type { StaffStorePort } from '../../../domain/staff/ports/staffStorePort';
 import type { StaffSessionClaims } from '../../../domain/staff/types/staffSession';
 import type { Ticket, TicketOrder } from '../../../domain/ticketing';
@@ -17,6 +18,7 @@ const world = vi.hoisted(() => ({
   claims: new Map<string, StaffSessionClaims>(),
   order: null as unknown as TicketOrder,
   tickets: [] as Ticket[],
+  checks: [] as PaymentCheckDay[],
 }));
 
 vi.mock('../../../domain/staff/factory', async () => {
@@ -43,11 +45,23 @@ vi.mock('../../../domain/casework/factory', async () => {
   const { CaseDeskService } = await import('../../../domain/casework/services/caseDeskService');
   const { CaseReturnService } = await import('../../../domain/casework/services/caseReturnService');
   const { CaseRefundService } = await import('../../../domain/casework/services/caseRefundService');
+  const { CaseRecoveryService } = await import(
+    '../../../domain/casework/services/caseRecoveryService'
+  );
+  const { CaseDisputeService } = await import(
+    '../../../domain/casework/services/caseDisputeService'
+  );
+  const { CasePaymentCheckService } = await import(
+    '../../../domain/casework/services/casePaymentCheckService'
+  );
   return {
+    getCasePaymentCheckService: () => new CasePaymentCheckService(world.cases),
     getCaseService: () => new CaseService(world.cases),
     getCaseDeskService: () => new CaseDeskService(world.cases),
     getCaseReturnService: () => new CaseReturnService(world.cases),
     getCaseRefundService: () => new CaseRefundService(world.cases),
+    getCaseRecoveryService: () => new CaseRecoveryService(world.cases),
+    getCaseDisputeService: () => new CaseDisputeService(world.cases),
   };
 });
 vi.mock('../../../infrastructure/firebase/firestoreRateLimiter', () => ({
@@ -97,9 +111,17 @@ vi.mock('../../../domain/payment', async (original) => ({
   ...(await original<typeof import('../../../domain/payment')>()),
   getPayoutEntryForReferenceUseCase: async () => null,
   listOwnerPaymentAccountsUseCase: async () => [],
+  getRefundedTotalUseCase: async () => ({
+    paidMinor: 36_900,
+    refundedMinor: 36_900,
+    outsideRefundIds: ['re_fora'],
+  }),
+  listPaymentChecksUseCase: async () => world.checks,
+  getStripeWatchSummaryUseCase: async () => ({ checkedAt: null, alert: null }),
 }));
 vi.mock('../../../domain/notifications', () => ({ createNotificationUseCase: async () => {} }));
 
+import { openPaymentCheckCaseUseCase } from '../../../domain/casework';
 import { InMemoryCaseStore as CaseStore } from '../../../domain/casework/adapters/inMemoryCaseStore';
 import {
   InMemoryStaffStore,
@@ -142,6 +164,8 @@ beforeEach(() => {
   for (const [uid, roleId, groupId] of [
     ['support', 'support1', 'g-s1'],
     ['ops', 'opsEngineer', 'g-ops'],
+    ['analyst', 'financeAnalyst', 'g-fin'],
+    ['approver', 'financeApprover', 'g-fin'],
   ] satisfies [string, StaffRoleId, string][]) {
     store.members.set(uid, readyStaffMember(uid, at, { roles: [{ roleId, groupId }] }));
   }
@@ -278,6 +302,24 @@ describe('Casos e Busca pela API do console (D54)', () => {
     expect(claimed.body.data).toMatchObject({ mine: true, canClaim: false });
   });
 
+  it('o Analista financeiro responde na conversa do caso que assumiu (D57)', async () => {
+    const id = await openCase();
+    const moved = await call('support', 'POST', `/cases/${id}/forward`, {
+      to: 'finance',
+      reason: 'money',
+    });
+    expect(moved.status).toBe(200);
+    const reply = { text: 'O reembolso cai em até 5 dias úteis.', after: 'wait' };
+    expect((await call('analyst', 'POST', `/cases/${id}/replies`, reply)).status).toBe(409);
+    expect((await call('analyst', 'POST', `/cases/${id}/claim`)).status).toBe(200);
+    expect(await call('analyst', 'POST', `/cases/${id}/replies`, reply)).toMatchObject({
+      status: 200,
+      body: {
+        data: { messages: expect.arrayContaining([expect.objectContaining({ text: reply.text })]) },
+      },
+    });
+  });
+
   it('a ficha pede atendimento ou motivo, e a leitura fica na Auditoria sem PII', async () => {
     expect(await call('support', 'POST', '/record-openings', PURCHASE)).toMatchObject({
       status: 403,
@@ -291,5 +333,179 @@ describe('Casos e Busca pela API do console (D54)', () => {
       target: { type: 'purchase', id: 'UG-7K4M-9XWR' },
     });
     expect(JSON.stringify(world.audit)).not.toMatch(/segredo|\+5588|Souza/);
+  });
+
+  it('reembolso recusado: quem pede não aprova pela rota, quem aprova não paga nem vê a chave', async () => {
+    const id = await openCase();
+    const paid = { transactionCode: 'E12345678202601051031abcdefghijk' };
+    for (const [uid, path, body] of [
+      ['support', 'pix-requests', {}],
+      ['support', 'refund-retries', {}],
+      ['analyst', 'pix-decisions', { approve: true }],
+      ['approver', 'pix-key-readings', {}],
+      ['approver', 'pix-payments', paid],
+      ['approver', 'pix-key-problems', { reason: 'other_name' }],
+    ] as const) {
+      const denied = await call(uid, 'POST', `/cases/${id}/${path}`, body);
+      expect(denied, path).toMatchObject({ status: 403, body: { error: { code: 'FORBIDDEN' } } });
+    }
+    // Com a permissão, o caso ainda precisa ser da pessoa (IDOR).
+    expect(await call('analyst', 'POST', `/cases/${id}/pix-key-readings`, {})).toMatchObject({
+      status: 403,
+      body: { error: { code: 'CASE_FORBIDDEN' } },
+    });
+  });
+
+  it('reembolso recusado: código do Pix, motivo e campos conferidos no servidor', async () => {
+    for (const [uid, path, body] of [
+      ['analyst', 'pix-payments', { transactionCode: '12345' }],
+      [
+        'analyst',
+        'pix-payments',
+        { transactionCode: 'E12345678202601051031abcdefghijk', paidBy: 'x' },
+      ],
+      ['analyst', 'pix-key-problems', { reason: 'porque sim' }],
+      ['approver', 'pix-decisions', { approve: false }],
+      ['approver', 'pix-decisions', { approve: true, amountMinor: 1 }],
+      ['approver', 'pix-decisions', { approve: 'true' }],
+    ] as const) {
+      const refused = await call(uid, 'POST', `/cases/case-1/${path}`, body);
+      expect(refused, JSON.stringify(body)).toMatchObject({
+        status: 400,
+        body: { error: { code: 'VALIDATION_ERROR' } },
+      });
+    }
+  });
+
+  it('contestação: só quem cuida do caso no Financeiro defende, aceita ou conclui', async () => {
+    const id = await openCase();
+    const routes = [
+      ['dispute-defenses', { addition: '' }],
+      ['dispute-acceptances', { reason: 'no_evidence', note: '' }],
+      ['dispute-conclusions', { reason: 'no_proof', note: '' }],
+    ] as const;
+    for (const [path, body] of routes) {
+      const denied = await call('support', 'POST', `/cases/${id}/${path}`, body);
+      expect(denied, path).toMatchObject({ status: 403, body: { error: { code: 'FORBIDDEN' } } });
+      // Com a permissão, o caso ainda precisa ser da pessoa (IDOR).
+      const other = await call('analyst', 'POST', `/cases/${id}/${path}`, body);
+      expect(other, path).toMatchObject({
+        status: 403,
+        body: { error: { code: 'CASE_FORBIDDEN' } },
+      });
+    }
+  });
+
+  it('contestação: motivo fora da lista e campo a mais param no servidor', async () => {
+    for (const [path, body] of [
+      ['dispute-defenses', { addition: '', amountMinor: 1 }],
+      ['dispute-acceptances', { reason: 'porque sim', note: '' }],
+      ['dispute-conclusions', { reason: 'no_proof', note: '', outcome: 'won' }],
+      ['dispute-conclusions', { reason: 'porque sim', note: '' }],
+    ] as const) {
+      const refused = await call('analyst', 'POST', `/cases/case-1/${path}`, body);
+      expect(refused, JSON.stringify(body)).toMatchObject({
+        status: 400,
+        body: { error: { code: 'VALIDATION_ERROR' } },
+      });
+    }
+  });
+
+  async function outsideRefund(): Promise<string> {
+    const { supportCase } = await openPaymentCheckCaseUseCase({
+      topic: 'refund_outside_app',
+      subject: {
+        type: 'ticket_order',
+        id: 'order1',
+        code: 'UG-7K4M-9XWR',
+        title: 'Forró na Duna',
+        startsAt: STARTS,
+        timeZone: null,
+        city: null,
+      },
+      linkId: 'pi_1',
+      cause: { code: 'refund_outside_app', facts: { amountMinor: 36_900, paidMinor: 36_900 } },
+      relatedUids: ['buyer', 'seller'],
+      locale: 'pt-BR',
+    });
+    return supportCase.id;
+  }
+
+  it('conferência com o Stripe: só o Financeiro lê, e a resposta leva só o que a tela mostra', async () => {
+    const id = await outsideRefund();
+    world.checks = [
+      {
+        day: '2026-12-23',
+        finishedAt: '2026-12-23T09:12:00.000Z',
+        coveredUntil: '2026-12-23T08:55:00.000Z',
+        payments: 198,
+        corrected: 0,
+        casesOpened: 0,
+      },
+    ];
+    await expect(call('support', 'GET', '/payment-checks')).resolves.toMatchObject({ status: 403 });
+    const { status, body } = await call('analyst', 'GET', '/payment-checks');
+    expect(status).toBe(200);
+    expect(body.data).toEqual({
+      today: null,
+      days: [
+        {
+          day: '2026-12-23',
+          finishedAt: '2026-12-23T09:12:00.000Z',
+          payments: 198,
+          corrected: 0,
+          casesOpened: 0,
+        },
+      ],
+      cases: [{ id, topic: 'refund_outside_app', code: 'UG-7K4M-9XWR', amountMinor: 36_900 }],
+    });
+  });
+
+  it('vigia dos avisos: da Operação técnica, não do Atendimento nem do Financeiro', async () => {
+    await expect(call('ops', 'GET', '/stripe-watch')).resolves.toMatchObject({ status: 200 });
+    for (const uid of ['support', 'analyst']) {
+      await expect(call(uid, 'GET', '/stripe-watch'), uid).resolves.toMatchObject({ status: 403 });
+    }
+  });
+
+  it('reembolso fora do app: a ficha traz a decisão, e só quem assumiu decide', async () => {
+    const id = await outsideRefund();
+    const { body } = await call('analyst', 'GET', `/cases/${id}`);
+    expect(body.data.outsideRefund).toEqual({
+      refundedMinor: 36_900,
+      paidMinor: 36_900,
+      cancelBlock: null,
+      canDecide: true,
+      keepBlock: 'limit',
+    });
+    const decision = { reason: 'buyer_asked', note: '' };
+    for (const [path, sent] of [
+      ['outside-refund-cancellations', decision],
+      ['outside-refund-coverages', decision],
+      ['payment-returns', { note: '' }],
+    ] as const) {
+      const denied = await call('support', 'POST', `/cases/${id}/${path}`, sent);
+      expect(denied, path).toMatchObject({ status: 403, body: { error: { code: 'FORBIDDEN' } } });
+      const other = await call('analyst', 'POST', `/cases/${id}/${path}`, sent);
+      expect(other, path).toMatchObject({
+        status: 409,
+        body: { error: { code: 'CASE_NOT_YOURS' } },
+      });
+    }
+  });
+
+  it('conferência: motivo fora da lista, valor e campo a mais param no servidor', async () => {
+    for (const [path, sent] of [
+      ['outside-refund-cancellations', { reason: 'porque sim', note: '' }],
+      ['outside-refund-cancellations', { reason: 'buyer_asked', note: '', amountMinor: 1 }],
+      ['outside-refund-coverages', { note: '' }],
+      ['payment-returns', { note: '', amountMinor: 1 }],
+    ] as const) {
+      const refused = await call('analyst', 'POST', `/cases/case-1/${path}`, sent);
+      expect(refused, JSON.stringify(sent)).toMatchObject({
+        status: 400,
+        body: { error: { code: 'VALIDATION_ERROR' } },
+      });
+    }
   });
 });

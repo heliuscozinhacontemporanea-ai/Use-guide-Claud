@@ -27,7 +27,11 @@ export class OrderReportService {
     );
     const valid = new Map<string, number>();
     for (const ticket of tickets) {
-      if (ticket.status === 'issued' || ticket.status === 'checked_in') {
+      if (
+        ticket.status === 'issued' ||
+        ticket.status === 'disputed' ||
+        ticket.status === 'checked_in'
+      ) {
         valid.set(ticket.orderId, (valid.get(ticket.orderId) ?? 0) + 1);
       }
     }

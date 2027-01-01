@@ -10,11 +10,12 @@ vi.mock('../../application/usecases/getPartnerEarningsUseCase', () => ({
 
 import { PartnerEarningsTab } from './PartnerEarningsTab';
 
-const line = (id: string, serviceEndsAt: string, netMinor: number): PartnerPayoutLine => ({
+const line = (id: string, serviceStartsAt: string, netMinor: number): PartnerPayoutLine => ({
   id,
   title: 'Passeio de buggy',
   referenceType: 'booking',
-  serviceEndsAt,
+  serviceStartsAt,
+  timeZone: 'America/Fortaleza',
   grossMinor: Math.round(netMinor / 0.85),
   serviceFeeMinor: 0,
   refundedMinor: 0,

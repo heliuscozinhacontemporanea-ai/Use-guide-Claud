@@ -22,6 +22,17 @@ export function computeReleaseAt(serviceEndsAt: string): string {
   ).toISOString();
 }
 
+/**
+ * Quando o dinheiro da venda chega ao parceiro: a transferência sai depois do serviço, mas só vale quando o
+ * Stripe libera a cobrança de origem (`source_transaction`). Vale a data que vier depois.
+ */
+export function payoutExpectedAt(
+  entry: Pick<PayoutEntry, 'releaseAt' | 'releasedAt' | 'availableOn'>
+): string {
+  const leaves = entry.releasedAt ?? entry.releaseAt;
+  return entry.availableOn && entry.availableOn > leaves ? entry.availableOn : leaves;
+}
+
 /** O Stripe só aceita um Pix que vence daqui a pelo menos 60 s. */
 const PIX_MIN_WINDOW_MS = 60 * 1000;
 

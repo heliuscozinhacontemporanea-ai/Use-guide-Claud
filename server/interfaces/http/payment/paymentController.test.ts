@@ -165,7 +165,12 @@ describe('PaymentController', () => {
       await PaymentController.stripeWebhook(webhookReq, res);
 
       expect(reconcileStripeWebhookEventApplicationUseCase).toHaveBeenCalledWith(sampleEvent);
-      expect(completeStripeWebhookEventUseCase).toHaveBeenCalledWith('evt_123');
+      expect(claimStripeWebhookEventUseCase).toHaveBeenCalledWith(
+        expect.objectContaining({ eventId: 'evt_123', source: 'delivery' })
+      );
+      expect(completeStripeWebhookEventUseCase).toHaveBeenCalledWith('evt_123', {
+        recoveredPurchase: false,
+      });
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({ received: true });
     });

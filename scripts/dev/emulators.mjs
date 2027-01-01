@@ -32,6 +32,7 @@ function devKeys() {
     BOOKING_ENTRY_QR_PRIVATE_KEY_PEM: ed25519(),
     BOOKING_ENTRY_QR_KEY_ID: 'dev-entry-1',
     STAFF_INVITE_TOKEN_KEY: secret(),
+    SIGN_IN_CODE_SECRET: secret(),
   };
   const missing = Object.keys(keys).filter((name) => !(name in saved));
   if (missing.length === 0) return saved;
@@ -66,6 +67,8 @@ const env = {
   FIREBASE_STORAGE_BUCKET: BUCKET,
   APP_CHECK_REQUIRED: 'false',
   APP_URL: 'http://localhost:3000',
+  // Os e-mails do app (compra, código de entrada) viram arquivos aqui, em vez de serem enviados.
+  EMAIL_DEV_DIR: path.join(dataDir, 'emails'),
   STAFF_AUTH_TENANT_ID: STAFF_TENANT,
   VITE_STAFF_AUTH_TENANT_ID: STAFF_TENANT,
   // O que já estiver no ambiente (ex.: chaves de teste do Stripe) vale mais que o padrão acima.

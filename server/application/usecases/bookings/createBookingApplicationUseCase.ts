@@ -4,10 +4,9 @@ import {
   cancelPendingBookingUseCase,
   createPendingBookingUseCase,
 } from '../../../domain/bookings';
-import {
-  PlatformFeeConfigError,
-  resolvePlatformFeeConfig,
-} from '../../../shared/kernel/platformFees';
+import { countPurchaseStep } from '../purchases/countPurchaseStep';
+import type { PurchaseCheckout } from '../purchases/purchaseCheckout';
+import { loadBookingFeeConfig } from './loadBookingFeeConfig';
 import { startBookingPayment } from './startBookingPayment';
 
 export interface BookingBuyer {
@@ -22,19 +21,8 @@ export interface CreateBookingResult {
   clientSecret: string;
   totalMinor: number;
   expiresAt: string | null;
-}
-
-function loadFeeConfig() {
-  try {
-    return resolvePlatformFeeConfig();
-  } catch (error) {
-    if (error instanceof PlatformFeeConfigError) {
-      // Sem taxa configurada a venda para (AGENTS.md §2.2.5); o nome da variável fica só no log.
-      console.error('[bookings] taxas da plataforma não configuradas', { message: error.message });
-      throw new BookingDomainError('SERVICE_UNAVAILABLE', 'Reservas indisponíveis no momento.');
-    }
-    throw error;
-  }
+  /** Resumo da tela de pagar (D56). */
+  checkout: PurchaseCheckout;
 }
 
 /** Reserva as vagas e cria o pagamento na plataforma (D14). Quem confirma é o webhook. */
@@ -49,17 +37,22 @@ export async function createBookingApplicationUseCase(
   const booking = await createPendingBookingUseCase(
     { uid: buyer.uid, admin: buyer.admin },
     input,
-    loadFeeConfig()
+    loadBookingFeeConfig()
+  );
+  await countPurchaseStep(
+    { type: 'booking', id: booking.id, listingId: booking.guideItemId },
+    'purchase_reserved'
   );
 
   try {
-    const { clientSecret } = await startBookingPayment(booking);
+    const { clientSecret, checkout } = await startBookingPayment(booking);
     return {
       bookingId: booking.id,
       status: booking.status,
       clientSecret,
       totalMinor: booking.totalMinor,
       expiresAt: booking.expiresAt,
+      checkout,
     };
   } catch (error) {
     // Sem pagamento criado, a vaga não pode ficar presa por 15 minutos.

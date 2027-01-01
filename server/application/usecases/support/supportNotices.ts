@@ -93,3 +93,29 @@ export async function notifyAppFailureRefund(
       : undefined,
   ]);
 }
+
+/** O valor já tinha voltado fora do app, e a equipe encerrou a compra (D56). */
+export async function notifyOutsideRefundCancellation(
+  supportCase: SupportCase,
+  input: { buyerUid: string; sellerUid: string | null; amountMinor: number }
+): Promise<void> {
+  const params = { event: supportCase.subject.title, amountMinor: input.amountMinor };
+  await Promise.all([
+    notify({
+      recipientUid: input.buyerUid,
+      type: 'purchase_canceled_by_team',
+      params,
+      link: { screen: 'purchases' },
+      dedupeKey: `outside_refund_buyer_${supportCase.subject.id}`,
+    }),
+    input.sellerUid
+      ? notify({
+          recipientUid: input.sellerUid,
+          type: 'sale_canceled_by_team',
+          params,
+          link: { screen: 'partner' },
+          dedupeKey: `outside_refund_seller_${supportCase.subject.id}`,
+        })
+      : undefined,
+  ]);
+}

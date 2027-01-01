@@ -105,6 +105,8 @@ export interface AvailabilitySlot {
   capacityReserved: number;
   capacitySold: number;
   status: AvailabilitySlotStatus;
+  /** Quem cancelou o horário: só o cancelamento pelo proprietário tem multa (D14). Classe interna. */
+  canceledBy?: 'partner' | 'admin';
   /** "Iniciar serviço" do prestador (C4): o primeiro toque vale, em qualquer aparelho. */
   startedAt?: string;
   startedByUid?: string;
@@ -133,6 +135,8 @@ export type BookingStatus =
 
 export interface BookingLine {
   priceOptionId: string;
+  /** Nome da opção na hora da compra ("Adulto"): o resumo não muda se o parceiro editar a oferta. */
+  label?: LocalizedText;
   quantity: number;
   unitAmountMinor: number;
 }
@@ -270,6 +274,8 @@ export interface Booking {
   providerAbsence?: BookingProviderAbsence;
   serviceConfirmation?: BookingServiceConfirmation;
   deadline?: BookingDeadline;
+  /** Situação antes da contestação, para voltar a ela se o banco decidir a favor (B136; Interna). */
+  disputedFrom?: DisputableBookingStatus;
   locale: Locale;
   idempotencyKey: string;
   createdAt: string;
@@ -309,8 +315,29 @@ export const BOOKING_TRANSITIONS: Record<BookingStatus, readonly BookingStatus[]
   refunded: [],
   expired: [],
   no_show: ['disputed'],
-  disputed: ['confirmed', 'refunded'],
+  disputed: ['confirmed', 'completed', 'no_show', 'refunded'],
 };
+
+/** Situações que uma contestação no banco pode travar. */
+export type DisputableBookingStatus = Extract<BookingStatus, 'confirmed' | 'completed' | 'no_show'>;
+
+/** Muda a situação guardando a de antes da contestação, para voltar a ela se for ganha (B136). */
+export function withBookingStatus(booking: Booking, to: BookingStatus): Booking {
+  const { disputedFrom: _before, ...rest } = booking;
+  if (to !== 'disputed') return { ...rest, status: to };
+  const from = booking.status;
+  const disputable = from === 'confirmed' || from === 'completed' || from === 'no_show';
+  return { ...rest, status: to, ...(disputable ? { disputedFrom: from } : {}) };
+}
+
+/** Ainda ocupa vaga no horário: muda de data com ele. A contestada vai junto, porque pode voltar a valer. */
+export function followsSlotDate(booking: Booking): boolean {
+  return (
+    booking.status === 'confirmed' ||
+    booking.status === 'pending_payment' ||
+    (booking.status === 'disputed' && booking.disputedFrom === 'confirmed')
+  );
+}
 
 /** Já virou venda um dia, mesmo que depois tenha sido cancelada com reembolso. */
 export function wasBookingPaid(booking: Booking): boolean {

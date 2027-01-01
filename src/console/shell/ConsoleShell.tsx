@@ -2,7 +2,13 @@ import { type CSSProperties, type ReactNode, Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuditConsoleStack } from '../../domain/audit';
-import { MyCasesHomeRow, useCaseworkConsoleStack, useMyOpenCases } from '../../domain/casework';
+import {
+  MyCasesHomeRow,
+  openCasePage,
+  useCaseworkConsoleStack,
+  useMyOpenCases,
+} from '../../domain/casework';
+import { usePaymentMonitorConsoleStack } from '../../domain/paymentmonitor';
 import {
   type ConsoleMe,
   openStaffConsolePage,
@@ -19,9 +25,11 @@ import { CONSOLE_PATHS } from '../consolePaths';
 import {
   AuditToolContent,
   CasesToolContent,
+  PaymentChecksContent,
   SearchToolContent,
   StaffStepUpSheet,
   StaffTeamRoot,
+  StripeWatchContent,
 } from '../lazy/consoleScreens';
 import { useNewConsoleVersion } from '../version/useNewConsoleVersion';
 import { ConsoleHomeHeader, ConsoleToolHeader, ConsoleTopBar } from './ConsoleHeaders';
@@ -60,6 +68,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     openBefore: () => void closePages().then(() => navigate(CONSOLE_PATHS.before)),
   });
   const auditStack = useAuditConsoleStack();
+  const monitorStack = usePaymentMonitorConsoleStack();
   const caseworkSession = useMemo(
     () => ({ permissions, StepUpSheet: StaffStepUpSheet }),
     [permissions]
@@ -77,6 +86,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     await staffStack.closeAll();
     await caseworkStack.closeAll();
     await auditStack.closeAll();
+    await monitorStack.closeAll();
   }
 
   if (!tool) return <Navigate to={CONSOLE_PATHS.home} replace />;
@@ -95,6 +105,7 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     if (staffStack.entries.length > 0) staffStack.back();
     else if (caseworkStack.entries.length > 0) caseworkStack.back();
     else if (auditStack.entries.length > 0) auditStack.back();
+    else if (monitorStack.entries.length > 0) monitorStack.back();
     // Aberto direto por um link, não há para onde voltar no histórico do console.
     else if (location.key === 'default') navigate(CONSOLE_PATHS.home, { replace: true });
     else navigate(-1);
@@ -130,6 +141,18 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
             <SearchToolContent permissions={permissions} />
           </Suspense>
         );
+      case 'financeiro':
+        return (
+          <Suspense fallback={<ScreenFallback className="pt-2" />}>
+            <PaymentChecksContent wide={isWide} onOpenCase={openCasePage} />
+          </Suspense>
+        );
+      case 'sistema':
+        return (
+          <Suspense fallback={<ScreenFallback className="pt-2" />}>
+            <StripeWatchContent wide={isWide} onOpenCase={openCasePage} />
+          </Suspense>
+        );
       case 'equipe':
         return (
           <Suspense fallback={<ScreenFallback className="pt-2" />}>
@@ -145,7 +168,12 @@ export function ConsoleShell({ me }: { me: ConsoleMe }) {
     }
   };
 
-  const pages = [...auditStack.entries, ...caseworkStack.entries, ...staffStack.entries];
+  const pages = [
+    ...monitorStack.entries,
+    ...auditStack.entries,
+    ...caseworkStack.entries,
+    ...staffStack.entries,
+  ];
   const entries: StackEntry[] = wide
     ? [
         {

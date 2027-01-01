@@ -17,8 +17,25 @@ vi.mock('../../../domain/bookings', async () => {
     rescheduleSlotByPartnerUseCase: vi.fn(),
   };
 });
+vi.mock('../refunds/recoverBookingRefundApplicationUseCase', async (original) => ({
+  ...(await original<typeof import('../refunds/recoverBookingRefundApplicationUseCase')>()),
+  recoverBookingRefundApplicationUseCase: vi.fn(),
+}));
+vi.mock('../refunds/refundRecoveryStarted', () => ({
+  refundRecoveryStarted: vi.fn().mockResolvedValue(false),
+}));
+vi.mock('../../../domain/insights', () => ({
+  recordPurchaseStepUseCase: vi.fn().mockResolvedValue(true),
+}));
+vi.mock('../../../domain/notifications', () => ({
+  scheduleReminderPushUseCase: vi.fn().mockResolvedValue(true),
+  createNotificationUseCase: vi.fn().mockResolvedValue(undefined),
+  enqueuePurchaseEmailUseCase: vi.fn().mockResolvedValue(true),
+  purchaseEmailId: (...parts: unknown[]) => JSON.stringify(parts),
+}));
 vi.mock('../../../domain/payment', () => ({
   createMarketplacePaymentIntentUseCase: vi.fn(),
+  getSellerIdentityUseCase: vi.fn().mockResolvedValue({ ownerUid: 'p1', legalName: null }),
   processProviderRefundUseCase: vi.fn().mockResolvedValue({}),
   releasePayoutHoldUseCase: vi.fn().mockResolvedValue(null),
   reschedulePayoutUseCase: vi.fn().mockResolvedValue(null),
@@ -27,7 +44,10 @@ vi.mock('../payouts/chargeCancellationPenaltyApplicationUseCase', () => ({
   chargeCancellationPenaltyApplicationUseCase: vi.fn().mockResolvedValue(0),
 }));
 vi.mock('../isPartnerSuspended', () => ({ isPartnerSuspended: vi.fn().mockResolvedValue(false) }));
-vi.mock('../../../domain/partners', () => ({ assertListingCanSellUseCase: vi.fn() }));
+vi.mock('../../../domain/partners', () => ({
+  assertListingCanSellUseCase: vi.fn(),
+  getOwnerSalesDocumentUseCase: vi.fn().mockResolvedValue('12345678000190'),
+}));
 
 import {
   cancelBookingForCanceledSlotUseCase,
@@ -39,6 +59,12 @@ import {
   requestCancellationByBuyerUseCase,
   rescheduleSlotByPartnerUseCase,
 } from '../../../domain/bookings';
+import { recordPurchaseStepUseCase } from '../../../domain/insights';
+import {
+  createNotificationUseCase,
+  enqueuePurchaseEmailUseCase,
+  scheduleReminderPushUseCase,
+} from '../../../domain/notifications';
 import { assertListingCanSellUseCase } from '../../../domain/partners';
 import {
   createMarketplacePaymentIntentUseCase,
@@ -47,6 +73,8 @@ import {
 } from '../../../domain/payment';
 import { isPartnerSuspended } from '../isPartnerSuspended';
 import { chargeCancellationPenaltyApplicationUseCase } from '../payouts/chargeCancellationPenaltyApplicationUseCase';
+import { recoverBookingRefundApplicationUseCase } from '../refunds/recoverBookingRefundApplicationUseCase';
+import { refundRecoveryStarted } from '../refunds/refundRecoveryStarted';
 import { cancelBookingByBuyerApplicationUseCase } from './cancelBookingByBuyerApplicationUseCase';
 import { cancelSlotByPartnerApplicationUseCase } from './cancelSlotByPartnerApplicationUseCase';
 import { createBookingApplicationUseCase } from './createBookingApplicationUseCase';
@@ -61,7 +89,26 @@ const BOOKING = {
   platformFeeMinor: 2000,
   expiresAt: '2099-11-01T12:15:00.000Z',
   paymentIntentId: 'pi_1',
-  offerSnapshot: { title: 'Passeio' },
+  kind: 'tour',
+  participantsCount: 2,
+  subtotalMinor: 20000,
+  createdAt: '2026-10-28T12:00:00.000Z',
+  lines: [
+    {
+      priceOptionId: 'adult',
+      label: { 'pt-BR': 'Adulto' },
+      quantity: 2,
+      unitAmountMinor: 10000,
+    },
+  ],
+  offerSnapshot: {
+    title: 'Passeio',
+    businessName: 'Jeri Tur',
+    startsAt: '2026-11-20T11:00:00.000Z',
+    durationMinutes: 240,
+    cancellationPolicy: 'moderate',
+    sellingUnit: 'person',
+  },
 };
 const INPUT = {
   offerId: 'offer-1',
@@ -117,6 +164,17 @@ describe('createBookingApplicationUseCase', () => {
       clientSecret: 'secret',
       totalMinor: 20000,
       expiresAt: '2099-11-01T12:15:00.000Z',
+      // Resumo da tela de pagar (D56); sem razão social no Stripe, aparece o nome do estabelecimento.
+      checkout: expect.objectContaining({
+        title: 'Passeio',
+        startsAt: '2026-11-20T11:00:00.000Z',
+        endsAt: '2026-11-20T15:00:00.000Z',
+        unit: 'person',
+        quantity: 2,
+        lines: [{ label: { 'pt-BR': 'Adulto' }, quantity: 2, unitAmountMinor: 10000 }],
+        totalMinor: 20000,
+        seller: { name: 'Jeri Tur', cnpj: '12345678000190' },
+      }),
     });
   });
 
@@ -131,6 +189,27 @@ describe('createBookingApplicationUseCase', () => {
       expect.objectContaining({ payBy: BOOKING.expiresAt })
     );
     expect(registerBookingPaymentUseCase).toHaveBeenCalledWith('bk_1', 'pi_9');
+  });
+
+  it('conta reservou e abriu o pagamento, e marca o aviso único (D56)', async () => {
+    vi.mocked(createPendingBookingUseCase).mockResolvedValue({
+      ...BOOKING,
+      guideItemId: 'item-1',
+      paymentIntentId: undefined,
+    } as never);
+    vi.mocked(createMarketplacePaymentIntentUseCase).mockResolvedValue({
+      clientSecret: 'secret',
+      paymentIntentId: 'pi_9',
+    } as never);
+    await createBookingApplicationUseCase(BUYER, INPUT);
+    expect(vi.mocked(recordPurchaseStepUseCase).mock.calls.map(([input]) => input)).toEqual([
+      expect.objectContaining({ itemId: 'item-1', step: 'purchase_reserved' }),
+      expect.objectContaining({ itemId: 'item-1', step: 'purchase_payment_opened' }),
+    ]);
+    expect(scheduleReminderPushUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({ link: { screen: 'purchases', id: 'booking:bk_1' } }),
+      new Date('2099-11-01T12:10:00.000Z')
+    );
   });
 
   it('tentar de novo: a mesma reserva e a mesma cobrança, só para quem comprou', async () => {
@@ -228,20 +307,52 @@ describe('cancelBookingByBuyerApplicationUseCase', () => {
       expect.objectContaining({ amountMinor: 10000 })
     );
   });
+
+  const canceledByBuyer = () => {
+    vi.mocked(requestCancellationByBuyerUseCase).mockResolvedValue({
+      booking: { ...BOOKING, status: 'canceled' },
+      refundPercent: 100,
+      refundAmountMinor: 20000,
+    } as never);
+    return cancelBookingByBuyerApplicationUseCase({ uid: 'buyer-1', admin: false }, 'bk_1', '');
+  };
+
+  it('sem resposta do Stripe a reserva segue cancelada e a equipe termina (D56)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(processProviderRefundUseCase).mockRejectedValueOnce(new Error('stripe down'));
+    await canceledByBuyer();
+    expect(recoverBookingRefundApplicationUseCase).toHaveBeenCalledWith(
+      'bk_1',
+      expect.objectContaining({ cause: 'provider', providerRefundId: null })
+    );
+  });
+
+  it('já com o Financeiro, repetir não pede outro reembolso', async () => {
+    vi.mocked(refundRecoveryStarted).mockResolvedValueOnce(true);
+    await canceledByBuyer();
+    expect(processProviderRefundUseCase).not.toHaveBeenCalled();
+  });
 });
 
 describe('cancelSlotByPartnerApplicationUseCase', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('reembolsa por inteiro as reservas pagas e conta as falhas', async () => {
+  it('reembolsa por inteiro as reservas pagas; a que o Stripe não aceitou vai para a equipe', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(cancelSlotByPartnerUseCase).mockResolvedValue([
-      { id: 'bk_1', status: 'confirmed' },
-      { id: 'bk_2', status: 'pending_payment' },
-      { id: 'bk_3', status: 'confirmed' },
+      { id: 'bk_1', buyerId: 'ana', status: 'confirmed', offerSnapshot: { title: 'Passeio' } },
+      {
+        id: 'bk_2',
+        buyerId: 'bia',
+        status: 'pending_payment',
+        offerSnapshot: { title: 'Passeio' },
+      },
+      { id: 'bk_3', buyerId: 'caio', status: 'confirmed', offerSnapshot: { title: 'Passeio' } },
     ] as never);
     vi.mocked(cancelBookingForCanceledSlotUseCase)
       .mockResolvedValueOnce({
         id: 'bk_1',
+        buyerId: 'ana',
         paymentIntentId: 'pi_1',
         cancellation: { refundAmountMinor: 20000 },
       } as never)
@@ -259,7 +370,11 @@ describe('cancelSlotByPartnerApplicationUseCase', () => {
       'offer-1',
       'slot-1'
     );
-    expect(result).toEqual({ canceledBookings: 3, refundsRequested: 1, failedRefunds: 1 });
+    expect(result).toEqual({ canceledBookings: 3, refundsRequested: 2, failedRefunds: 0 });
+    expect(recoverBookingRefundApplicationUseCase).toHaveBeenCalledWith(
+      'bk_3',
+      expect.objectContaining({ cause: 'provider' })
+    );
     expect(processProviderRefundUseCase).toHaveBeenCalledWith(
       expect.objectContaining({
         paymentIntentId: 'pi_1',
@@ -274,6 +389,20 @@ describe('cancelSlotByPartnerApplicationUseCase', () => {
         { referenceType: 'booking', referenceId: 'bk_3' },
       ],
     });
+    // B13: só quem tinha pagado é avisado, com o valor que volta.
+    const notices = vi.mocked(createNotificationUseCase).mock.calls.map(([notice]) => notice);
+    expect(notices).toMatchObject([
+      { recipientUid: 'ana', type: 'booking_canceled', params: { amountMinor: 20000 } },
+      { recipientUid: 'caio', type: 'booking_canceled', params: { amountMinor: 5000 } },
+    ]);
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledTimes(2);
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'purchase_canceled',
+        recipientUid: 'ana',
+        dateCanceled: true,
+      })
+    );
   });
 
   it('admin cancelando não gera multa automática', async () => {
@@ -296,8 +425,13 @@ describe('rescheduleSlotByPartnerApplicationUseCase (D16 4A)', () => {
     vi.mocked(rescheduleSlotByPartnerUseCase).mockResolvedValue([
       {
         id: 'bk_1',
+        buyerId: 'ana',
         status: 'confirmed',
-        offerSnapshot: { startsAt: '2026-11-12T11:00:00.000Z', durationMinutes: 120 },
+        offerSnapshot: {
+          title: 'Passeio',
+          startsAt: '2026-11-12T11:00:00.000Z',
+          durationMinutes: 120,
+        },
       },
       { id: 'bk_2', status: 'pending_payment', offerSnapshot: { startsAt: 'x' } },
     ] as never);
@@ -309,11 +443,22 @@ describe('rescheduleSlotByPartnerApplicationUseCase (D16 4A)', () => {
     );
     expect(result).toEqual({ rescheduledBookings: 2 });
     expect(reschedulePayoutUseCase).toHaveBeenCalledTimes(1);
-    expect(reschedulePayoutUseCase).toHaveBeenCalledWith(
-      'booking',
-      'bk_1',
-      '2026-11-12T13:00:00.000Z'
-    );
+    expect(reschedulePayoutUseCase).toHaveBeenCalledWith('booking', 'bk_1', {
+      startsAt: '2026-11-12T11:00:00.000Z',
+      endsAt: '2026-11-12T13:00:00.000Z',
+    });
     expect(chargeCancellationPenaltyApplicationUseCase).not.toHaveBeenCalled();
+    // B13: quem pagou recebe a nova data no app e por e-mail.
+    expect(createNotificationUseCase).toHaveBeenCalledTimes(1);
+    expect(createNotificationUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientUid: 'ana',
+        type: 'booking_rescheduled',
+        params: expect.objectContaining({ startsAt: '2026-11-12T11:00:00.000Z' }),
+      })
+    );
+    expect(enqueuePurchaseEmailUseCase).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'purchase_rescheduled', recipientUid: 'ana' })
+    );
   });
 });

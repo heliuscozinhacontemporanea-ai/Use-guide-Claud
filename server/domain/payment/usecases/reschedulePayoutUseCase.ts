@@ -5,7 +5,7 @@ import type { PayoutEntry } from '../types/payoutEntry';
 export function reschedulePayoutUseCase(
   referenceType: string,
   referenceId: string,
-  serviceEndsAt: string
+  service: { startsAt: string; endsAt: string }
 ): Promise<PayoutEntry | null> {
-  return payoutService.reschedule(referenceType, referenceId, serviceEndsAt);
+  return payoutService.reschedule(referenceType, referenceId, service);
 }

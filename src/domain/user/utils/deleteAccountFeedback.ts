@@ -1,9 +1,10 @@
-// Vendas em andamento que impedem excluir a conta (travas aprovadas em 2026-11-16).
+// Vendas em andamento e reembolso a receber que impedem excluir a conta (travas aprovadas em 2026-11-16).
 const CLOSURE_MESSAGES: Record<string, string> = {
   bookings: 'account.feedback.closureBookings',
   sessions: 'account.feedback.closureSessions',
   debts: 'account.feedback.closureDebts',
   payouts: 'account.feedback.closurePayouts',
+  refunds: 'account.feedback.closureRefunds',
 };
 
 /** Chave da mensagem para a falha ao excluir a conta (login, Google ou vendas em andamento). */

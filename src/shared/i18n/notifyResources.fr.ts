@@ -45,6 +45,9 @@ export const notifyFr: NotifyTranslation = {
   },
   choices: {
     title: 'À vous de choisir',
+    purchaseReminders: 'Achats à terminer',
+    purchaseRemindersHint:
+      'Une alerte 5 minutes avant la remise en vente de votre place ou de votre billet.',
     reviewRequests: 'Demandes d’avis',
     reviewRequestsHint:
       'Après une excursion, un événement ou un séjour, nous demandons votre avis.',

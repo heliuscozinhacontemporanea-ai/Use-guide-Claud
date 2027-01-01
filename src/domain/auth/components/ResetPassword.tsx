@@ -69,7 +69,7 @@ export function ResetPassword() {
   }, [oobCode]);
 
   const goToLogin = useCallback(() => {
-    useUIStore.getState().openLoginModal();
+    useUIStore.getState().openPasswordLogin();
     goTo('explore', '', { replace: true });
   }, [goTo]);
 

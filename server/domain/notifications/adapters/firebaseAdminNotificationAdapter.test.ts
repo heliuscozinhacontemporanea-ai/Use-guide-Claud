@@ -67,4 +67,14 @@ describe('FirebaseAdminNotificationAdapter', () => {
       )
     ).toBe(false);
   });
+
+  it('compra não concluída fica só na central: o celular já tocou antes do fim do prazo (D56)', async () => {
+    mocks.batch.commit.mockResolvedValueOnce(undefined);
+    await adapter.create({ recipientUid: 'u1', type: 'purchase_expired' }, expiresAt);
+    expect(mocks.batch.create).toHaveBeenCalledOnce();
+    expect(mocks.batch.create).toHaveBeenCalledWith(
+      mocks.doc,
+      expect.objectContaining({ type: 'purchase_expired', read: false })
+    );
+  });
 });

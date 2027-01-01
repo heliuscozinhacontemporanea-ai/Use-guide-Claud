@@ -42,6 +42,14 @@ export const caseReplySchema = z.object({
 });
 export type CaseReplyForm = z.infer<typeof caseReplySchema>;
 
+/** Código da transação do comprovante (EndToEndId), como o servidor confere: E e mais 31 (D56). */
+const PIX_TRANSACTION_CODE = /^E[A-Z0-9]{8}\d{12}[A-Za-z0-9]{11}$/;
+
+export const pixPaymentSchema = z.object({
+  transactionCode: z.string().trim().regex(PIX_TRANSACTION_CODE, 'casework.pixPay.codeError'),
+});
+export type PixPaymentForm = z.infer<typeof pixPaymentSchema>;
+
 /** A busca aceita de 2 a 120 caracteres, como o servidor. */
 export const consoleSearchSchema = z.object({
   text: z.string().trim().min(2, 'validation.required').max(120, 'validation.required'),

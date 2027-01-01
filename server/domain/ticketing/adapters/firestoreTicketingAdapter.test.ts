@@ -157,7 +157,7 @@ describe('FirestoreTicketingAdapter.updateRefundStatus', () => {
     expect(txUpdate).toHaveBeenCalledWith(typeRef, expect.objectContaining({ soldCount: 9 }));
   });
 
-  it('reverte ingressos de refund_pending para issued quando o reembolso falha', async () => {
+  it('ingressos voltam a valer só quando quem pediu foi o comprador e nada mudou', async () => {
     const refundRef = { id: 'ref_1' };
     const ticketRef = { id: 'ticket_1' };
     const ticketsQuery = { query: 'tickets_by_order' };
@@ -216,10 +216,17 @@ describe('FirestoreTicketingAdapter.updateRefundStatus', () => {
       cb({ get: txGet, update: txUpdate })
     );
 
-    const result = await adapter.updateRefundStatus('ref_1', 'failed', 're_stripe_1');
+    const result = await adapter.updateRefundStatus('ref_1', 'failed', undefined, {
+      returnTickets: true,
+    });
 
     expect(result.status).toBe('failed');
     expect(txUpdate).toHaveBeenCalledWith(ticketRef, expect.objectContaining({ status: 'issued' }));
+
+    // Recusado pelo banco: a decisão de devolver continua valendo, e o ingresso não volta (D56).
+    txUpdate.mockClear();
+    await adapter.updateRefundStatus('ref_1', 'failed', 're_stripe_1');
+    expect(txUpdate).not.toHaveBeenCalledWith(ticketRef, expect.anything());
   });
 
   const approvedRefund = (over: Record<string, unknown> = {}) => {
@@ -249,9 +256,7 @@ describe('FirestoreTicketingAdapter.updateRefundStatus', () => {
     const { refundRef, txUpdate } = approvedRefund();
     const result = await adapter.updateRefundStatus('ref_1', 'failed', 're_1');
     expect(result.status).toBe('failed');
-    expect(txUpdate.mock.calls).toEqual([
-      [refundRef, { status: 'failed', providerRefundId: 're_1' }],
-    ]);
+    expect(txUpdate.mock.calls).toEqual([[refundRef, { status: 'failed' }]]);
   });
 
   it('falha nossa depois de aprovado (sem o reembolso do Stripe) não desfaz a aprovação', async () => {

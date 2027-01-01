@@ -15,9 +15,28 @@ export interface AuthTranslation {
     submit: string;
     orUse: string;
     google: string;
-    googleLogo: string;
+    withCode: string;
     noAccount: string;
     signUp: string;
+  };
+  entry: { choiceKept: string; or: string; submit: string; withPassword: string };
+  code: {
+    title: string;
+    sent: string;
+    label: string;
+    box: string;
+    checking: string;
+    wait: string;
+    resend: string;
+    resent: string;
+    another: string;
+    changeEmail: string;
+    safety: string;
+    wrong_one: string;
+    wrong_other: string;
+    exhausted: string;
+    expired: string;
+    passwordRemoved: string;
   };
   register: { submit: string; hasAccount: string; login: string };
   forgot: {
@@ -77,6 +96,11 @@ export interface AuthTranslation {
     expiredLink: string;
     missingCode: string;
     saveFailed: string;
+    codeLimit: string;
+    codeUnavailable: string;
+    emailRejected: string;
+    codeNotAllowed: string;
+    accountDisabled: string;
   };
 }
 
@@ -113,9 +137,34 @@ export const authPtBR: AuthTranslation = {
     submit: 'Entrar',
     orUse: 'ou use',
     google: 'Continuar com Google',
-    googleLogo: 'Google',
+    withCode: 'Entrar com código',
     noAccount: 'Ainda não tem conta?',
     signUp: 'Criar conta',
+  },
+  entry: {
+    choiceKept: 'Sua escolha fica guardada enquanto você entra.',
+    or: 'ou',
+    submit: 'Receber código',
+    withPassword: 'Entrar com senha',
+  },
+  code: {
+    title: 'Digite o código',
+    sent: 'Enviamos 6 números para <strong>{{email}}</strong>. O código vale por 10 minutos.',
+    label: 'Código de 6 números',
+    box: 'Número {{index}} de 6',
+    checking: 'Conferindo o código…',
+    wait: 'Não chegou? Veja no spam ou peça outro em {{time}}.',
+    resend: 'Não chegou? Veja no spam ou <again>peça outro</again>.',
+    resent: 'Enviamos outro código. O anterior não vale mais.',
+    another: 'Enviar outro código',
+    changeEmail: 'Trocar o e-mail',
+    safety: 'Nunca pedimos este código por telefone ou mensagem.',
+    wrong_one: 'Código errado. Você ainda tem {{count}} tentativa.',
+    wrong_other: 'Código errado. Você ainda tem {{count}} tentativas.',
+    exhausted: 'Foram 5 tentativas. Agora, só com um código novo.',
+    expired: 'Este código não vale mais. Peça outro.',
+    passwordRemoved:
+      'Sua senha antiga foi apagada, porque o e-mail nunca tinha sido confirmado. Para criar outra, use “Esqueceu a senha?”.',
   },
   register: { submit: 'Criar conta', hasAccount: 'Já tem conta?', login: 'Entrar' },
   forgot: {
@@ -183,6 +232,11 @@ export const authPtBR: AuthTranslation = {
     invalidLink: 'Este link não funciona. Peça um novo.',
     expiredLink: 'Este link expirou ou já foi usado.',
     missingCode: 'Este link está incompleto. Abra de novo pelo e-mail ou peça um novo.',
+    codeLimit: 'Você pediu muitos códigos. Tente de novo mais tarde ou entre com Google ou senha.',
+    codeUnavailable: 'Não foi possível enviar o código agora. Entre com Google ou com senha.',
+    emailRejected: 'Não conseguimos enviar para este e-mail. Confira o endereço.',
+    codeNotAllowed: 'Esta conta não entra com código. Use Google ou senha.',
+    accountDisabled: 'Esta conta está desativada. Escreva para a ajuda.',
     saveFailed: 'Não foi possível salvar a nova senha. Tente de novo.',
   },
 };

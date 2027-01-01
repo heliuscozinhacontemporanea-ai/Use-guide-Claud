@@ -1,3 +1,4 @@
+import { elapsedText } from '../../../shared/utils/consoleTime';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { consoleI18n, consoleI18nReady } from '../../../shared/i18n/consoleI18n';
 import { caseDetail, caseSummary } from '../adapters/inMemoryCaseworkFixtures';
@@ -5,7 +6,6 @@ import type { CaseEvent } from '../types/casework';
 import { caseHistory } from './caseHistory';
 import {
   caseCauseText,
-  caseDuration,
   caseHolderText,
   caseStatus,
   caseTopicText,
@@ -64,11 +64,11 @@ describe('textos do atendimento', () => {
 
   it('duração: minutos, horas e dias, com plural', () => {
     const from = '2026-12-10T12:00:00.000Z';
-    expect(caseDuration(from, '2026-12-10T12:18:00.000Z', t)).toBe('18 min');
-    expect(caseDuration(from, '2026-12-10T12:00:05.000Z', t)).toBe('1 min');
-    expect(caseDuration(from, '2026-12-10T15:00:00.000Z', t)).toBe('3 h');
-    expect(caseDuration(from, '2026-12-11T12:00:00.000Z', t)).toBe('1 dia');
-    expect(caseDuration(from, '2026-12-12T12:00:00.000Z', t)).toBe('2 dias');
+    expect(elapsedText(from, '2026-12-10T12:18:00.000Z', t)).toBe('18 min');
+    expect(elapsedText(from, '2026-12-10T12:00:05.000Z', t)).toBe('1 min');
+    expect(elapsedText(from, '2026-12-10T15:00:00.000Z', t)).toBe('3 h');
+    expect(elapsedText(from, '2026-12-11T12:00:00.000Z', t)).toBe('1 dia');
+    expect(elapsedText(from, '2026-12-12T12:00:00.000Z', t)).toBe('2 dias');
   });
 
   it('causa: o ingresso ainda com quem comprou, com o prazo na hora do lugar', () => {

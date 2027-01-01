@@ -9,6 +9,7 @@ import { SegmentedControl } from '../SegmentedControl';
 import { StatusText } from '../StatusText';
 import { TextButton } from '../TextButton';
 import type { PurchaseEntry, PurchaseSection } from './purchaseEntry';
+import { ResumePurchaseCard } from './ResumePurchaseCard';
 
 interface PurchaseHistoryViewProps {
   entries: PurchaseEntry[];
@@ -17,6 +18,8 @@ interface PurchaseHistoryViewProps {
   notice?: string | null;
   onRetry: () => void;
   onOpen: (entry: PurchaseEntry) => void;
+  /** Aba em que a lista abre, para quem chega por um aviso. */
+  start?: PurchaseSection | null;
   /** Pagamento em andamento e folhas de detalhe, montados pela composição; ficam no topo. */
   children?: ReactNode;
   /** Fim da lista, como "carregar mais". */
@@ -39,15 +42,23 @@ export function PurchaseHistoryView({
   notice,
   onRetry,
   onOpen,
+  start,
   children,
   footer,
 }: PurchaseHistoryViewProps) {
   const { t, i18n } = useTranslation();
-  const [section, setSection] = useState<PurchaseSection>('done');
+  const [chosen, setChosen] = useState<PurchaseSection | null>(null);
+  // Quem chega pelo aviso encontra a compra que espera por ele, até escolher outra aba.
+  const section =
+    chosen ?? start ?? (entries.some((entry) => entry.needsAction) ? 'pending' : 'done');
   const pendingCount = entries.filter((entry) => entry.section === 'pending').length;
-  const shown = entries
+  const inSection = entries
     .filter((entry) => entry.section === section)
     .sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt));
+  const resumable = section === 'pending' ? inSection.filter((entry) => entry.resume) : [];
+  // O dinheiro que espera uma resposta da pessoa vem antes das compras que ela pode terminar.
+  const waiting = inSection.filter((entry) => entry.needsAction);
+  const shown = inSection.filter((entry) => !resumable.includes(entry) && !waiting.includes(entry));
   const months = [...new Set(shown.map((entry) => monthOf(entry.purchasedAt, i18n.language)))];
 
   return (
@@ -55,7 +66,7 @@ export function PurchaseHistoryView({
       <SegmentedControl
         label={t('purchases.tabsLabel')}
         value={section}
-        onChange={setSection}
+        onChange={setChosen}
         options={[
           { value: 'done', label: t('purchases.tabs.done') },
           {
@@ -76,23 +87,46 @@ export function PurchaseHistoryView({
       {children}
       {error && <ListError message={error} onRetry={onRetry} />}
       {loading && entries.length === 0 && <ListLoading label={t('purchases.loading')} />}
-      {!error && !loading && shown.length === 0 && (
+      {!error && !loading && inSection.length === 0 && (
         <ListEmpty message={t(`purchases.empty.${section}`)} />
+      )}
+      {waiting.length > 0 && <PurchaseRows entries={waiting} onOpen={onOpen} />}
+      {resumable.length > 0 && (
+        <ul className="space-y-2.5">
+          {resumable.map(
+            (entry) =>
+              entry.resume && (
+                <ResumePurchaseCard
+                  key={entry.key}
+                  entry={entry}
+                  resume={entry.resume}
+                  onOpen={() => onOpen(entry)}
+                />
+              )
+          )}
+        </ul>
       )}
       {months.map((month) => (
         <section key={month} className="space-y-2">
           <h3 className="text-meta font-semibold text-ink-muted px-1">{month}</h3>
-          <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
-            {shown
-              .filter((entry) => monthOf(entry.purchasedAt, i18n.language) === month)
-              .map((entry) => (
-                <PurchaseRow key={entry.key} entry={entry} onOpen={() => onOpen(entry)} />
-              ))}
-          </ul>
+          <PurchaseRows
+            entries={shown.filter((entry) => monthOf(entry.purchasedAt, i18n.language) === month)}
+            onOpen={onOpen}
+          />
         </section>
       ))}
       {footer}
     </section>
+  );
+}
+
+function PurchaseRows({ entries, onOpen }: Pick<PurchaseHistoryViewProps, 'entries' | 'onOpen'>) {
+  return (
+    <ul className="rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+      {entries.map((entry) => (
+        <PurchaseRow key={entry.key} entry={entry} onOpen={() => onOpen(entry)} />
+      ))}
+    </ul>
   );
 }
 

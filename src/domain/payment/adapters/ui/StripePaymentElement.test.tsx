@@ -12,12 +12,17 @@ vi.mock('../../../../shared/infrastructure/errorReporting/clientErrorReporter', 
   reportHandledError,
 }));
 
+const seen = vi.hoisted(() => ({ options: null as unknown }));
 const stripe = vi.hoisted(() => ({ confirmPayment: vi.fn() }));
 vi.mock('@stripe/react-stripe-js', () => ({
   Elements: ({ children }: { children: ReactNode }) => (
     <div data-testid="stripe-elements">{children}</div>
   ),
-  PaymentElement: () => <div data-testid="payment-element" />,
+  PaymentElement: ({ options }: { options: unknown }) => {
+    seen.options = options;
+    return <div data-testid="payment-element" />;
+  },
+  ExpressCheckoutElement: () => null,
   useStripe: () => stripe,
   useElements: () => ({}),
 }));
@@ -88,6 +93,41 @@ describe('StripePaymentElement: Stripe.js que não carregou (print d21)', () => 
   });
 });
 
+describe('StripePaymentElement: compra de ingresso ou reserva (D56)', () => {
+  beforeEach(() => {
+    loader.isStripeConfigured = true;
+    loader.getStripe.mockReset().mockResolvedValue({});
+  });
+
+  async function renderPurchase() {
+    const { unmount } = render(
+      <StripePaymentElement
+        clientSecret="pi_secret"
+        orderId="o1"
+        payNote={<p>Ingressos guardados</p>}
+        payerEmail="compradora@exemplo.com"
+      />
+    );
+    await screen.findByTestId('payment-element');
+    unmount();
+    return seen.options;
+  }
+
+  it('em português o Pix vem primeiro, com o e-mail da conta, e as carteiras ficam só em cima', async () => {
+    await i18n.changeLanguage('pt-BR');
+    expect(await renderPurchase()).toMatchObject({
+      paymentMethodOrder: ['pix', 'card'],
+      defaultValues: { billingDetails: { email: 'compradora@exemplo.com' } },
+      wallets: { applePay: 'never', googlePay: 'never' },
+    });
+  });
+
+  it('em francês o cartão vem primeiro', async () => {
+    await i18n.changeLanguage('fr');
+    expect(await renderPurchase()).toMatchObject({ paymentMethodOrder: ['card', 'pix'] });
+  });
+});
+
 describe('StripePaymentElement: envio do pagamento (D52)', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('pt-BR');
@@ -129,7 +169,14 @@ describe('StripePaymentElement: envio do pagamento (D52)', () => {
   });
 
   it('recusa mostra o motivo do banco', async () => {
-    const { onError } = await pay({ error: { message: 'Cartão recusado' } });
+    const { onError } = await pay({ error: { type: 'card_error', message: 'Cartão recusado' } });
     expect(onError).toHaveBeenCalledWith('Cartão recusado');
+  });
+
+  it('erro técnico do Stripe não aparece: a tela mostra o texto do app', async () => {
+    const { onError } = await pay({
+      error: { type: 'invalid_request_error', message: 'Received unknown parameter: x' },
+    });
+    expect(onError).toHaveBeenCalledWith('Não foi possível processar o pagamento.');
   });
 });

@@ -3,6 +3,8 @@ import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { BOTTOM_NAV_CLEARANCE } from '../../../shared/constants/bottomNav';
+import { COMPANY } from '../../../shared/constants/company';
+import { CompanyFooter } from '../../../ui/legal/CompanyIdentity';
 import { useLocalizedRouting } from '../../../shared/hooks/useLocalizedRouting';
 import { OfflineNotice } from '../../../ui/components/OfflineState';
 import { SearchPill } from '../../../ui/components/SearchPill';
@@ -123,6 +125,7 @@ export function ExploreView({
         )}
 
         {conditions}
+        <CompanyFooter company={COMPANY} />
       </motion.div>
       <SponsoredInfoSheet open={sponsoredInfo} onOpenChange={setSponsoredInfo} />
     </>

@@ -25,7 +25,7 @@ describe('NotificationSettingsView', () => {
     render(<NotificationSettingsView isPartner={false} onBack={() => undefined} />);
     expect(screen.getByText('Compras e pagamentos')).toBeTruthy();
     await screen.findByRole('switch', { name: 'Pedidos de avaliação' });
-    expect(screen.getAllByRole('switch')).toHaveLength(2);
+    expect(screen.getAllByRole('switch')).toHaveLength(3);
     expect(
       screen.getByRole('switch', { name: 'Novidades e ofertas' }).getAttribute('aria-checked')
     ).toBe('false');
@@ -38,6 +38,14 @@ describe('NotificationSettingsView', () => {
     expect(screen.getByRole('radio', { name: /A cada venda/ })).toHaveProperty('checked', true);
     fireEvent.click(daily);
     expect(updateNotificationPreferencesUseCase).toHaveBeenCalledWith({ salesAlerts: 'daily' });
+  });
+
+  it('o aviso de compra por terminar vem ligado e dá para desligar (D56)', async () => {
+    render(<NotificationSettingsView isPartner={false} onBack={() => undefined} />);
+    const reminder = await screen.findByRole('switch', { name: 'Compras por terminar' });
+    expect(reminder).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(reminder);
+    expect(updateNotificationPreferencesUseCase).toHaveBeenCalledWith({ purchaseReminders: false });
   });
 
   it('salva só o que mudou e desfaz se o servidor recusar', async () => {

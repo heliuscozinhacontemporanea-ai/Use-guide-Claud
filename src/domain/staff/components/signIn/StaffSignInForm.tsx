@@ -11,7 +11,7 @@ import { signInStaffUseCase } from '../../application/usecases/signInStaffUseCas
 import { useStaffSession } from '../../context/StaffSessionContext';
 import { type StaffSignInForm as Form, staffSignInSchema } from '../../schemas/staffAccessSchemas';
 import type { SecondFactorMethod } from '../../types/staffSession';
-import { StaffField } from '../fields/StaffField';
+import { ConsoleField } from '../../../../ui/console/ConsoleField';
 import { ConsoleFormError } from '../../../../ui/console/ConsoleFormError';
 import { StaffPasswordField } from '../fields/StaffPasswordField';
 import { StaffBrandHeader } from '../layout/StaffBrandHeader';
@@ -70,7 +70,7 @@ export function StaffSignInForm({
             </ConsoleNote>
           </div>
         )}
-        <StaffField
+        <ConsoleField
           id="staff-email"
           type="email"
           label={t('signIn.email')}
