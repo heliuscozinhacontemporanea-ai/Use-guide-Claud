@@ -5,7 +5,7 @@
 
 | # | Item | Quando | Situação |
 |---|---|---|---|
-| 1 | Resend: conta, domínio e chave | antes de publicar o PR #58 | aberto |
+| 1 | Resend: registros no Registro.br, verificar e criar a chave | antes de publicar o PR #58 | aberto: domínio já adicionado |
 | 2 | Stripe: aviso (webhook) da sua conta, no modo de teste | antes de publicar o PR #58 | aberto |
 | 3 | Stripe: aviso das contas conectadas, no modo de teste | antes de publicar o PR #58 | aberto |
 | 4 | Google Cloud: guardar os segredos e ligá-los ao servidor | antes de publicar o PR #58 | aberto |
@@ -22,13 +22,21 @@
 
 ## 1. Resend (e-mails da compra e código de entrada)
 
-1. Abra `resend.com` e crie a conta com o e-mail do Use Guide.
-2. Em **Domains**, toque em **Add Domain**, escreva `useguide.com.br` e escolha a região **São Paulo (sa-east-1)**.
-3. O Resend mostra alguns registros de DNS (um MX e um TXT em `send`, e um TXT em `resend._domainkey`). Copie cada um, sem mudar nada, para a zona de DNS do domínio no **Registro.br**. Não apague os registros que já existem.
-4. Volte ao Resend e toque em **Verify**. Espere aparecer **Verified**. Costuma ser rápido, mas pode levar até 72 h.
-5. Em **API Keys**, toque em **Create API Key**: nome `use-guide`, permissão **Sending access**, domínio `useguide.com.br`. Copie a chave e deixe a página aberta para o item 4.
+A conta existe e o domínio `useguide.com.br` já foi adicionado, em São Paulo (feito pelo agente em 2027-01-01). Faltam três passos:
 
-Conferido em 2026-12-26: a conta do Resend já existe, mas o domínio ainda não foi adicionado nem os registros criados no DNS.
+1. No **Registro.br**, abra o domínio `useguide.com.br`, entre em **DNS** e em **Editar zona**. Crie estes quatro registros, copiando sem mudar nada. **Não apague nenhum dos que já existem**: eles são do site e dos e-mails de senha.
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | TXT | `resend._domainkey` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC0FypGBYuR7KuhG63BiX6og+CUEQgWC3ULCk4ge7nZmhAqhnnUrr5VgaKImhjcnZ5mhBNK33oHxXV6P/7jFQMOdY23Wkd3JWgLTVIWiUytgaRYw7NWsVjM13X6wN5xu9XH0kzPpaWqAVoZ29+k305wjd2B1SjNCLhOVvdQ4LSPOQIDAQAB` |
+   | MX, prioridade 10 | `send` | `feedback-smtp.sa-east-1.amazonses.com` |
+   | TXT | `send` | `v=spf1 include:amazonses.com ~all` |
+   | CNAME | `rsend` | `send.forge.rmta.net` |
+
+2. Avise o agente. Ele pede a verificação ao Resend e acompanha até aparecer **Verified**. Costuma ser rápido, mas pode levar até 72 h.
+3. No Resend, em **API Keys**, toque em **Create API Key**: nome `use-guide`, permissão **Sending access**, domínio `useguide.com.br`. Copie a chave e deixe a página aberta para o item 4.
+
+Conferido em 2027-01-01: domínio adicionado, esperando os registros no DNS.
 
 ## 2. Stripe: aviso da sua conta
 

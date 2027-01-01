@@ -9,7 +9,7 @@
 | [Dia do evento, na portaria](03-dia-do-evento.md) | como é hoje; contestação no PR #58 |
 | [Dia do passeio, aluguel ou translado](04-dia-da-reserva.md) | como é hoje; contestação no PR #58 |
 | [Cancelamento e reembolso](05-cancelamento-e-reembolso.md) | como é hoje; devolução recusada no PR #58; taxas no seguinte (D57) |
-| [Reclamação e repasse ao parceiro](06-reclamacao-e-repasse.md) | como é hoje; datas e depósito no PR #58 |
+| [Reclamação e repasse ao parceiro](06-reclamacao-e-repasse.md) | como é hoje; datas e depósito no PR #58; repasse recusado no seguinte (D57) |
 | [Atendimento, do pedido à solução](07-atendimento-no-console.md) | como é hoje |
 | [Caso: o ingresso não aparece](08-ingresso-nao-aparece.md) | como é hoje |
 | [Número da compra, do sorteio à busca](09-numero-da-compra.md) | como é hoje |
@@ -19,7 +19,7 @@
 | [Parceiro, do cadastro ao dinheiro na conta](13-parceiro-do-cadastro-ao-recebimento.md) | no PR #58 e no seguinte (D57); uma parte é proposta |
 | [Plano do parceiro](14-plano-do-parceiro.md) | como é hoje |
 | [Multa e dívida do parceiro](15-multa-e-divida.md) | como é hoje; venda contestada no PR #58; desconto no repasse no seguinte (B150) |
-| [Console: problema de pagamento, do sinal à solução](16-console-problemas-de-pagamento.md) | no PR #58; tarifa e Pix ao parceiro no seguinte (D57) |
+| [Console: problema de pagamento, do sinal à solução](16-console-problemas-de-pagamento.md) | no PR #58; tarifa, Pix ao parceiro e repasse recusado no seguinte (D57) |
 | [Entrar com código por e-mail](17-entrar-com-codigo.md) | no PR #58 |
 | [Exclusão de conta](18-exclusao-de-conta.md) | no PR #58 |
 | [E-mails da compra](19-emails-da-compra.md) | no PR #58 |

@@ -1,12 +1,13 @@
 # Console: problema de pagamento, do sinal à solução
 
-Como fica com o PR #58 (D56) e com o seguinte (D57: tarifa do Stripe e parceiro que recebe por Pix).
+Como fica com o PR #58 (D56) e com o seguinte (D57: tarifa do Stripe, parceiro que recebe por Pix e repasse recusado).
 
 ```mermaid
 flowchart TD
   A1[Banco recusou um reembolso]:::sistema --> B
   A2[Contestação aberta no banco]:::sistema --> B
   A3[Banco do parceiro<br/>recusou o depósito]:::sistema --> B
+  A9[Stripe recusou o repasse<br/>por mais de 24 h]:::sistema --> B
   A6[Alguém pediu ajuda]:::comprador --> B
   V[De 5 em 5 min: há aviso no Stripe<br/>que não chegou ao app?]:::sistema -- sim --> V1[O app trata o aviso que faltou:<br/>confirma a compra ou devolve<br/>o que chegou fora do prazo]:::sistema
   V1 --> V2{10 min sem receber avisos<br/>ou sem conseguir tratar?}:::sistema
@@ -22,6 +23,9 @@ flowchart TD
   B[Caso com protocolo AT, causa,<br/>valor e prazo, na fila certa]:::sistema --> C{Qual é o problema?}:::equipe
   C -- reembolso ou contestação --> D([Fluxo 10]):::fim
   C -- depósito recusado --> H[Parceiro corrige a conta bancária<br/>e o caso termina sozinho]:::parceiro
+  C -- repasse recusado --> N{De quem é<br/>a correção?}:::sistema
+  N -- do parceiro --> N1[Parceiro completa o cadastro<br/>e o caso termina sozinho]:::parceiro
+  N -- nossa ou do Stripe --> N2[Financeiro põe saldo<br/>ou vê a conta no Stripe.<br/>O caso termina sozinho]:::equipe
   C -- pagamento sem compra --> I[Analista confere e devolve inteiro<br/>ao comprador]:::equipe
   C -- devolvido fora do app --> G{O que ainda dá para fazer?}:::sistema
   G -- voltou tudo e ninguém usou --> G1[Cancela a compra:<br/>a vaga volta e o parceiro não paga multa]:::equipe
@@ -32,7 +36,7 @@ flowchart TD
   G3 -- sim --> G5[Use Guide paga a parte do parceiro por Pix:<br/>ele informa a chave, o Analista pede,<br/>outra pessoa aprova e o Analista paga]:::equipe
   C -- tarifa diferente --> T[Confere a tarifa no Stripe<br/>e corrige a configuração.<br/>O caso termina sozinho quando bate]:::equipe
   C -- avisos parados --> S[Operação técnica segue o passo a passo.<br/>O caso termina sozinho quando<br/>o Stripe volta a avisar]:::equipe
-  H & I & G1 & G2 & G5 & T & S --> K([Resolvido, com a causa registrada<br/>e tudo na Auditoria]):::fim
+  H & N1 & N2 & I & G1 & G2 & G5 & T & S --> K([Resolvido, com a causa registrada<br/>e tudo na Auditoria]):::fim
   K --> L[Causa repetida vira tarefa<br/>da Operação técnica]:::equipe
   classDef comprador fill:#dcfce7,stroke:#15803d,color:#14532d
   classDef parceiro fill:#e0e7ff,stroke:#4338ca,color:#312e81
