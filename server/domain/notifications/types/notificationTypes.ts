@@ -78,6 +78,7 @@ export const NOTIFICATION_TYPES = {
   account_due_bank: 'finance',
   account_due_details: 'finance',
   deposit_refused: 'finance',
+  payout_refused: 'finance',
   payout_pix_key: 'finance',
   payout_pix_key_again: 'finance',
   payout_pix_sent: 'finance',

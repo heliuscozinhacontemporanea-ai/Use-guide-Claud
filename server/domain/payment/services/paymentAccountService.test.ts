@@ -181,6 +181,33 @@ describe('PaymentAccountService (D14)', () => {
   });
 });
 
+describe('de quem é a correção quando o repasse para (D57)', () => {
+  const check = async (over: Partial<Omit<ConnectedAccountStatus, 'accountId'>>) => {
+    const { service, marketplace } = setup();
+    await service.createSession(INPUT);
+    marketplace.getAccountStatus.mockImplementation(async (accountId: string) => ({
+      accountId,
+      ...ENABLED,
+      payoutsEnabled: false,
+      ...over,
+    }));
+    return service.checkPayouts('key-cnpj-1');
+  };
+
+  it('falta algo no cadastro: do parceiro; em análise ou desativada: do Stripe', async () => {
+    await expect(check({ status: 'pending' })).resolves.toMatchObject({
+      ownerUid: 'owner-1',
+      partnerFixes: true,
+    });
+    await expect(check({ status: 'restricted' })).resolves.toMatchObject({ partnerFixes: false });
+    await expect(check({ status: 'disabled' })).resolves.toMatchObject({ partnerFixes: false });
+  });
+
+  it('conta que não existe não tem a quem avisar', async () => {
+    await expect(setup().service.checkPayouts('outra')).resolves.toBeNull();
+  });
+});
+
 describe('muitas leituras ao mesmo tempo da mesma conta', () => {
   async function ready() {
     const context = setup(ENABLED);

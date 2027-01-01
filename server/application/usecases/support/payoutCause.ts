@@ -46,7 +46,13 @@ export async function causeOfPayout(
   if (hold) return cause(HOLD_CAUSE[hold], { amountMinor, date: expectedAt });
   if (waiting) return cause('payout_waiting', { amountMinor, date: expectedAt });
   const account = await sellerAccount(purchase, entry.accountKey);
-  return account && !account.payoutsEnabled
-    ? cause('payout_account', { amountMinor })
-    : cause('payout_ready', { amountMinor });
+  if (account && !account.payoutsEnabled) {
+    // Em análise ou desativada pelo Stripe, não há o que o parceiro completar (D57).
+    return cause(account.status === 'pending' ? 'payout_account' : 'payout_blocked', {
+      amountMinor,
+    });
+  }
+  // Conta já corrigida: sai na próxima rodada. Por outro motivo, a correção é nossa, e dizer isso seria falso.
+  const refusal = entry.transferRefusal?.reason ?? 'account';
+  return cause(refusal === 'account' ? 'payout_ready' : 'payout_delayed', { amountMinor });
 }

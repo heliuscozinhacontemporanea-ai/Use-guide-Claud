@@ -31,6 +31,7 @@ const FROM_PARTNER: ReadonlySet<CaseTopic> = new Set([
   'partner_pix',
   'dispute',
   'deposit_refused',
+  'payout_refused',
 ]);
 
 /** Com quem a equipe conversa: o parceiro fala do dinheiro dele e da venda contestada; o resto é de quem comprou. */
@@ -48,7 +49,11 @@ export const OPENED_BY_SYSTEM: ReadonlySet<CaseTopic> = new Set([
   'payment_unmatched',
   'stripe_events',
   'stripe_fees',
+  'payout_refused',
 ]);
+
+/** O sistema encerra quando a causa acaba: o prazo da equipe é o de olhar, e não o de decidir. */
+const CLOSED_BY_SYSTEM: ReadonlySet<CaseTopic> = new Set(['deposit_refused', 'payout_refused']);
 
 /** Data de um registro ou prazo do serviço, na hora do lugar dele (AGENTS.md §1). */
 export function serviceDateTime(
@@ -99,8 +104,7 @@ export function caseStatus(
   const left = Date.parse(supportCase.dueAt) - now.getTime();
   if (left < 0) return { tone: 'danger', text: t('casework.status.late', { when }) };
   const deadline = supportCase.firstReplyAt ? 'due' : 'replyBy';
-  // Num caso que o sistema abriu ninguém espera resposta: o prazo é o da decisão ou, no depósito, o de olhar.
-  const opened = supportCase.topic === 'deposit_refused' ? 'due' : 'decideBy';
+  const opened = CLOSED_BY_SYSTEM.has(supportCase.topic) ? 'due' : 'decideBy';
   const label = OPENED_BY_SYSTEM.has(supportCase.topic) ? opened : deadline;
   return {
     tone: left <= 24 * HOUR_MS ? 'warn' : 'muted',
@@ -121,8 +125,9 @@ export function caseCauseText(
   locale: string
 ): CauseText | null {
   if (!cause) return null;
-  const { position, date, since, username, amountMinor, chargedMinor, expectedMinor, payments } =
-    cause.facts;
+  const { position, date, since, username, amountMinor, chargedMinor, expectedMinor } = cause.facts;
+  const { payments, sales, sale, reason } = cause.facts;
+  const count = payments ?? sales;
   const money = (value: unknown) =>
     typeof value === 'number' ? formatMoneyMinor(value, locale) : '';
   const values = {
@@ -132,7 +137,9 @@ export function caseCauseText(
     amount: money(amountMinor),
     charged: money(chargedMinor),
     expected: money(expectedMinor),
-    ...(typeof payments === 'number' ? { count: payments } : {}),
+    sale,
+    reason,
+    ...(typeof count === 'number' ? { count } : {}),
     date: typeof date === 'string' ? serviceDateTime(date, subject, t, locale) : '',
     since: typeof since === 'string' ? formatConsoleWhen(since, t, locale) : '',
   };

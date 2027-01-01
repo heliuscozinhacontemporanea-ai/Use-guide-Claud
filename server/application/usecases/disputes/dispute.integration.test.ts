@@ -62,9 +62,7 @@ vi.mock('../../../domain/payment/factory', async () => {
     get payoutService() {
       return new PayoutService(
         world.entries,
-        { createTransfer: vi.fn() },
-        { getPayoutDestination: vi.fn() },
-        { offsetFromPayout: vi.fn(), createDebt: world.debts },
+        { createDebt: world.debts },
         { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
       );
     },
@@ -236,9 +234,7 @@ beforeEach(async () => {
   };
   await new PayoutService(
     world.entries,
-    { createTransfer: vi.fn() },
-    { getPayoutDestination: vi.fn() },
-    { offsetFromPayout: vi.fn(), createDebt: world.debts },
+    { createDebt: world.debts },
     { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
   ).recordSale({
     referenceType: 'ticket_order',

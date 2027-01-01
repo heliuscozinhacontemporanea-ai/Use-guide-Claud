@@ -30,9 +30,7 @@ vi.mock('../../../domain/payment/factory', async () => {
   const payouts = () =>
     new PayoutService(
       world.entries,
-      { createTransfer: vi.fn() },
-      { getPayoutDestination: vi.fn() },
-      { offsetFromPayout: vi.fn(), createDebt: vi.fn() },
+      { createDebt: vi.fn() },
       { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
     );
   const inspector = () =>
@@ -123,9 +121,7 @@ describe('reembolso de reserva recusado, do aviso do Stripe ao fim (D56)', () =>
     } as unknown as Booking;
     await new PayoutService(
       world.entries,
-      { createTransfer: vi.fn() },
-      { getPayoutDestination: vi.fn() },
-      { offsetFromPayout: vi.fn(), createDebt: vi.fn() },
+      { createDebt: vi.fn() },
       { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) }
     ).recordSale({
       referenceType: 'booking',

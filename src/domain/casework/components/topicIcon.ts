@@ -4,6 +4,7 @@ import {
   Banknote,
   Building2,
   CircleHelp,
+  CirclePause,
   CircleSlash,
   Compass,
   CreditCard,
@@ -37,6 +38,7 @@ export const TOPIC_ICON: Record<CaseTopic, LucideIcon> = {
   payment_unmatched: CircleSlash,
   stripe_events: Activity,
   stripe_fees: Percent,
+  payout_refused: CirclePause,
 };
 
 /** O mesmo ícone de ingresso e de reserva do perfil no app; a conta de recebimento é de uma empresa. */

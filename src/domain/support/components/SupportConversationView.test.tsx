@@ -104,6 +104,18 @@ describe('SupportConversationView (D54)', () => {
     expect(await screen.findByText(/Recebemos seu pedido/)).toBeTruthy();
   });
 
+  it('repasse parado (D57): diz o que falta e onde completar', async () => {
+    api.conversation.mockResolvedValue({
+      ...BASE,
+      topic: 'payout_refused',
+      progress: 'received',
+      subject: { ...BASE.subject, type: 'payment_account', id: 'k1', code: '', title: 'Duna' },
+      messages: [],
+    });
+    setup();
+    expect(await screen.findByText(/Veja o que falta completar em Ganhos/)).toBeTruthy();
+  });
+
   it('quem recebeu o ingresso confirma antes de devolver', async () => {
     api.conversation.mockResolvedValue({
       ...BASE,

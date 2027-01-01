@@ -176,8 +176,6 @@ beforeEach(async () => {
   const debts = { offsetFromPayout: async () => 0, createDebt: vi.fn() };
   world.payouts = new Payouts(
     world.entries,
-    { createTransfer: vi.fn() },
-    { getPayoutDestination: vi.fn() },
     debts,
     { getChargeSettlement: async () => ({ method: 'pix' as const, availableOn: null }) },
     now

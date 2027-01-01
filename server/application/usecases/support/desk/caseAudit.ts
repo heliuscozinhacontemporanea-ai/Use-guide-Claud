@@ -15,6 +15,7 @@ const MONEY_TOPICS: ReadonlySet<SupportCase['topic']> = new Set([
   'refund_outside_app',
   'payment_unmatched',
   'stripe_fees',
+  'payout_refused',
   'partner_pix',
 ]);
 

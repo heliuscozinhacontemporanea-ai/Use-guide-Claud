@@ -103,14 +103,18 @@ export class FirestorePayoutEntryAdapter implements PayoutEntryRepositoryPort {
     return (snapshot.docs[0]?.data() as PayoutEntry | undefined) ?? null;
   }
 
-  async listDue(nowIso: string, limit: number): Promise<PayoutEntry[]> {
-    const snapshot = await adminDb
+  async listDue(nowIso: string, limit: number, cursor?: string): Promise<PayoutEntry[]> {
+    let query = adminDb
       .collection(ENTRIES)
       .where('status', '==', 'pending')
       .where('releaseAt', '<=', nowIso)
       .orderBy('releaseAt', 'asc')
-      .limit(limit)
-      .get();
+      .limit(limit);
+    if (cursor) {
+      const last = await adminDb.collection(ENTRIES).doc(cursor).get();
+      if (last.exists) query = query.startAfter(last);
+    }
+    const snapshot = await query.get();
     return snapshot.docs.map((doc) => doc.data() as PayoutEntry);
   }
 

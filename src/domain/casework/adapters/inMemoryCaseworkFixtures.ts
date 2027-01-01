@@ -312,6 +312,40 @@ export function depositCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
   });
 }
 
+const STUCK = { amountMinor: 45_000, sales: 2, since: '2026-12-08T12:00:00.000Z' };
+const STUCK_EVENT = {
+  id: 'e2',
+  type: 'payout_refused',
+  at: '2026-12-09T12:00:00.000Z',
+  staffUid: null,
+  params: { amountMinor: 45_000, cause: 'payout_refused_account' },
+};
+
+/** Repasse que o Stripe recusa há mais de 24 h porque a conta do parceiro não recebe (D57). */
+export function stuckPayoutCase(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  const [opened] = depositCase().events;
+  return depositCase({
+    topic: 'payout_refused',
+    cause: { code: 'payout_refused_account', facts: { ...STUCK, sale: 'UG-7K4M-9XWR' } },
+    events: [...(opened ? [opened] : []), STUCK_EVENT],
+    ...overrides,
+  });
+}
+
+/** O mesmo assunto quando a correção é nossa: o caso é do próprio app, sem parceiro. */
+export function platformPayoutCase(reason: 'balance' | 'other'): CaseDetail {
+  const code = `payout_refused_${reason}`;
+  return stripeAlertCase({
+    topic: 'payout_refused',
+    queue: 'finance',
+    cause: {
+      code,
+      facts: { ...STUCK, sales: 1, sale: 'UG-7K4M-9XWR', reason: 'transfers_not_allowed' },
+    },
+    requester: null,
+  });
+}
+
 /** Valor devolvido pelo painel do Stripe, com a compra ainda valendo no app (D56). */
 export function outsideRefundCase(
   refund: Partial<OutsideRefundDesk> = {},

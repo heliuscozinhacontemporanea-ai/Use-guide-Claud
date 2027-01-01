@@ -6,7 +6,8 @@ import type { CaseCauseCode } from './caseCauses';
  * O sistema abre `refund_rejected`, quando um reembolso não chega ao comprador, `dispute`, quando o comprador
  * contesta a compra no banco, e `deposit_refused`, quando o banco do parceiro devolve um depósito. A
  * conferência com o Stripe abre `refund_outside_app`, `payment_unmatched` (D56) e `stripe_fees` (D57); o
- * vigia dos avisos abre `stripe_events` (D56). `partner_pix` nasce da decisão de pagar o parceiro por fora do
+ * vigia dos avisos abre `stripe_events` (D56). O job dos repasses abre `payout_refused`, quando um envio é
+ * recusado por mais de 24 h (D57). `partner_pix` nasce da decisão de pagar o parceiro por fora do
  * Stripe (D57).
  */
 export const CASE_TOPICS = [
@@ -24,6 +25,7 @@ export const CASE_TOPICS = [
   'payment_unmatched',
   'stripe_events',
   'stripe_fees',
+  'payout_refused',
   'partner_pix',
 ] as const;
 export type CaseTopic = (typeof CASE_TOPICS)[number];
@@ -103,7 +105,8 @@ export type CaseOutcome =
   | 'purchase_kept_pix'
   | 'payment_returned'
   | 'stripe_back'
-  | 'stripe_fees_match';
+  | 'stripe_fees_match'
+  | 'payout_unblocked';
 
 /** A compra de um atendimento: o que tem número e pode ter a ficha aberta. */
 export type CasePurchaseSubject = CaseSubject & { type: CasePurchaseType };
@@ -117,7 +120,8 @@ export interface CaseLink {
     | 'outside_refund'
     | 'unmatched_payment'
     | 'stripe_events'
-    | 'stripe_fees';
+    | 'stripe_fees'
+    | 'payout_refused';
   id: string;
 }
 
@@ -220,6 +224,7 @@ export type CaseEventType =
   | 'unmatched_payment_found'
   | 'stripe_alert'
   | 'stripe_fee_found'
+  | 'payout_refused'
   | 'resolved'
   | 'reopened';
 

@@ -93,7 +93,9 @@ export function withHold(entry: PayoutEntry, reason: PayoutHoldReason): PayoutEn
   if (!isPayoutOpen(entry)) return null;
   const holds = entry.holdReasons ?? [];
   if (holds.includes(reason)) return null;
-  return { ...entry, status: 'on_hold', holdReasons: [...holds, reason] };
+  // Retida, a venda não está mais parada por recusa: quando for solta, as 24 h começam de novo.
+  const { transferRefusal: _paused, ...base } = entry;
+  return { ...base, status: 'on_hold', holdReasons: [...holds, reason] };
 }
 
 /** Tira uma retenção; sem nenhuma, a entrada volta à fila do job. */

@@ -1,6 +1,5 @@
 import type { ChargeSettlement, PaymentGatewayPort } from '../ports/paymentGatewayPort';
 import type { PayoutEntryRepositoryPort } from '../ports/payoutEntryRepositoryPort';
-import type { PayoutTransferPort } from '../ports/payoutTransferPort';
 import type { DisputeOutcome } from '../types/paymentDispute';
 import type { PayoutEntry, PayoutEntryView, PayoutHoldReason } from '../types/payoutEntry';
 import {
@@ -29,18 +28,6 @@ export interface RecordSaleInput {
   title?: string;
   /** Retenções desde a criação (ex.: `service_proof`), para não haver momento em que o repasse saia. */
   holdReasons?: PayoutHoldReason[];
-}
-
-export interface ReleaseSummary {
-  released: number;
-  /** Conta do CNPJ ainda sem repasses habilitados: a entrada espera a próxima rodada. */
-  waitingAccount: number;
-  failed: number;
-}
-
-/** Consulta só o que o repasse precisa da conta do CNPJ (evita depender do serviço inteiro). */
-export interface PayoutDestinationLookup {
-  getPayoutDestination(accountKey: string): Promise<string | null>;
 }
 
 function toEntryView(entry: PayoutEntry, now: Date): PayoutEntryView {
@@ -88,13 +75,11 @@ export function entryIdFor(referenceType: string, referenceId: string): string {
   return `po_${referenceType}_${referenceId}`;
 }
 
-/** Repasses por venda (D14): retidos até o fim do serviço + 48 h e transferidos pelo job. */
+/** Repasses por venda (D14): retidos até o fim do serviço + 48 h, com os descontos e as retenções. */
 export class PayoutService {
   constructor(
     private readonly entries: PayoutEntryRepositoryPort,
-    private readonly transfers: PayoutTransferPort,
-    private readonly accounts: PayoutDestinationLookup,
-    private readonly debts: Pick<DebtService, 'offsetFromPayout' | 'createDebt'>,
+    private readonly debts: Pick<DebtService, 'createDebt'>,
     private readonly gateway: Pick<PaymentGatewayPort, 'getChargeSettlement'>,
     private readonly now: () => Date = () => new Date()
   ) {}
@@ -359,65 +344,5 @@ export class PayoutService {
         updatedAt: this.now().toISOString(),
       };
     });
-  }
-
-  /** Job de hora em hora: idempotente, pode rodar de novo sem transferir duas vezes. */
-  async releaseDue(limit = 200): Promise<ReleaseSummary> {
-    const summary: ReleaseSummary = { released: 0, waitingAccount: 0, failed: 0 };
-    const due = await this.entries.listDue(this.now().toISOString(), limit);
-    for (const entry of due) {
-      try {
-        const destination = await this.accounts.getPayoutDestination(entry.accountKey);
-        if (!destination) {
-          summary.waitingAccount += 1;
-          continue;
-        }
-        // Dívida vencida do CNPJ sai do repasse antes da transferência (D14).
-        const offsetMinor = await this.debts.offsetFromPayout({
-          accountKey: entry.accountKey,
-          payoutEntryId: entry.id,
-          availableMinor: entry.partnerAmountMinor,
-        });
-        const transferMinor = entry.partnerAmountMinor - offsetMinor;
-        const transfer =
-          transferMinor > 0
-            ? await this.transfers.createTransfer({
-                amountMinor: transferMinor,
-                destinationAccountId: destination,
-                sourceChargeId: entry.chargeId,
-                transferGroup: entry.referenceId,
-                // Mesma chave em toda rodada: o Stripe devolve a transferência já criada.
-                idempotencyKey: `tr_${entry.id}`,
-                metadata: {
-                  referenceType: entry.referenceType,
-                  referenceId: entry.referenceId,
-                  payoutEntryId: entry.id,
-                },
-              })
-            : null;
-        await this.entries.update(entry.id, (current) =>
-          current.status === 'pending'
-            ? {
-                ...current,
-                status: 'released',
-                ...(transfer ? { transferId: transfer.transferId } : {}),
-                ...(offsetMinor > 0 ? { offsetMinor } : {}),
-                releasedAt: this.now().toISOString(),
-                updatedAt: this.now().toISOString(),
-              }
-            : null
-        );
-        summary.released += 1;
-      } catch (error) {
-        // Uma entrada com problema não pode travar as outras; a próxima rodada tenta de novo.
-        summary.failed += 1;
-        console.error({ domain: 'payment', operation: 'payout.release' }, 'falhou', {
-          entryId: entry.id,
-          // O código diz o motivo da recusa (conta sem permissão, sem saldo); a mensagem pode trazer dados.
-          code: error instanceof Error && 'code' in error ? error.code : 'UNKNOWN',
-        });
-      }
-    }
-    return summary;
   }
 }

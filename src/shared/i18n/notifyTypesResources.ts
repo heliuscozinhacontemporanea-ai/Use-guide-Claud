@@ -384,6 +384,10 @@ export const notifyTypesPtBR: NotificationTypeTexts = {
     title: 'Depósito recusado pelo banco',
     body: '{{amount}}. Corrija a conta bancária para receber.',
   },
+  payout_refused: {
+    title: 'Seu repasse está parado',
+    body: '{{amount}}. Falta completar o cadastro de recebimento. Toque para completar.',
+  },
   payout_pix_key: {
     title: 'Precisamos da sua chave Pix',
     body: 'A venda de {{offer}} vai ser paga por Pix: {{amount}}. Toque para dizer a chave.',

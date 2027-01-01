@@ -18,7 +18,7 @@ import { newCase } from '../utils/newCase';
 
 const HOUR_MS = 3_600_000;
 
-/** O que a conferência com o Stripe e o vigia dos avisos abrem sozinhos (D56). */
+/** O que a conferência com o Stripe, o vigia dos avisos e o job dos repasses abrem sozinhos (D56, D57). */
 const KINDS = {
   refund_outside_app: {
     link: 'outside_refund',
@@ -45,6 +45,12 @@ const KINDS = {
     queue: 'finance',
     dueAt: refundRecoveryDueAt,
   },
+  payout_refused: {
+    link: 'payout_refused',
+    event: 'payout_refused',
+    queue: 'finance',
+    dueAt: refundRecoveryDueAt,
+  },
 } as const satisfies Record<
   string,
   {
@@ -58,13 +64,19 @@ const KINDS = {
 export type PaymentCheckTopic = keyof typeof KINDS;
 
 /** Terminam sozinhos e podem voltar: um caso resolvido não impede o próximo. */
-const RECURRING: ReadonlySet<PaymentCheckTopic> = new Set(['stripe_events', 'stripe_fees']);
+const RECURRING: ReadonlySet<PaymentCheckTopic> = new Set([
+  'stripe_events',
+  'stripe_fees',
+  'payout_refused',
+]);
 
 export interface PaymentCheckFinding {
   topic: PaymentCheckTopic;
   subject: CaseSubject;
-  /** O pagamento no Stripe; no vigia, o próprio assunto. */
+  /** O pagamento no Stripe ou a conta de recebimento; no vigia, o próprio assunto. */
   linkId: string;
+  /** Quem corrige e pode escrever no caso: só o parceiro, na recusa da conta dele. */
+  requesterUid?: string;
   cause: CaseCause;
   /** Comprador e parceiro: conflito de interesse da equipe (AGENTS.md §7.11). */
   relatedUids: string[];
@@ -76,6 +88,12 @@ export interface PaymentCheckDecision {
   /** De lista fechada (AGENTS.md §7.10 A09). */
   reason: string;
   note: string;
+}
+
+/** A equipe encerrou e o problema é o mesmo de antes: abrir de novo avisaria a pessoa a cada rodada. */
+function endedByStaff({ outcome, cause }: SupportCase, now: CaseCause): boolean {
+  const since = now.facts.since;
+  return outcome === 'guidance' && since !== undefined && cause?.facts.since === since;
 }
 
 const sameFacts = (a: CaseCause | null, b: CaseCause): boolean =>
@@ -99,13 +117,24 @@ export class CasePaymentCheckService {
     const found = caseEvent(kind.event, at, null, cause.facts);
     const cases = await this.casesOf(topic, subject, linkId);
     const open = cases.find((item) => item.state !== 'resolved');
+    const ended = open ? undefined : cases.find((item) => endedByStaff(item, cause));
+    if (ended) return { supportCase: ended, opened: false };
     const known = open ?? (RECURRING.has(topic) ? undefined : cases[0]);
     if (known && sameFacts(known.cause, cause)) return { supportCase: known, opened: false };
     if (open) {
       const supportCase = await this.store.update(open.id, (current) =>
         current.state === 'resolved'
           ? null
-          : { next: { ...current, cause, updatedAt: at }, events: [found] }
+          : {
+              // Em análise no começo, a conta pode passar a depender do parceiro: a conversa se abre aqui.
+              next: {
+                ...current,
+                cause,
+                requesterUid: current.requesterUid ?? finding.requesterUid ?? null,
+                updatedAt: at,
+              },
+              events: [found],
+            }
       );
       return { supportCase, opened: false };
     }
@@ -114,7 +143,7 @@ export class CasePaymentCheckService {
         {
           topic,
           subject,
-          requesterUid: null,
+          requesterUid: finding.requesterUid ?? null,
           relatedUids: finding.relatedUids,
           locale: finding.locale,
           queue: kind.queue,
@@ -139,6 +168,17 @@ export class CasePaymentCheckService {
   ): Promise<void> {
     for (const { id, state } of await this.casesOf(topic, subject, linkId)) {
       if (state !== 'resolved') await this.finish(id, outcome);
+    }
+  }
+
+  /** Os abertos deste assunto que já não estão entre os achados terminaram. */
+  async settleOthers(
+    topic: PaymentCheckTopic,
+    stillFound: readonly string[],
+    outcome: CaseOutcome
+  ): Promise<void> {
+    for (const { id, linked } of await this.store.listOpenByTopics([topic], CASE_LIST_MAX)) {
+      if (!linked || !stillFound.includes(linked.id)) await this.finish(id, outcome);
     }
   }
 

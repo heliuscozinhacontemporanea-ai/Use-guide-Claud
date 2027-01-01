@@ -3,10 +3,20 @@ import type { ConnectedAccountStatus } from '../ports/marketplaceAccountPort';
 
 type AccountState = Pick<
   Stripe.Account,
-  'charges_enabled' | 'payouts_enabled' | 'details_submitted'
+  'charges_enabled' | 'payouts_enabled' | 'details_submitted' | 'capabilities'
 > & {
   requirements?: Pick<Stripe.Account.Requirements, 'disabled_reason' | 'currently_due'> | null;
 };
+
+/**
+ * Sem `transfers` ativa, o Stripe recusa o repasse mesmo com `payouts_enabled`, que é só o depósito no banco.
+ * Referência: https://docs.stripe.com/connect/account-capabilities
+ */
+export function canReceivePayouts(
+  account: Pick<AccountState, 'payouts_enabled' | 'capabilities'>
+): boolean {
+  return account.payouts_enabled && account.capabilities?.transfers === 'active';
+}
 
 /**
  * Conta nova já nasce com `disabled_reason` ("requirements.past_due"), porque ainda faltam dados: isso é
@@ -14,7 +24,7 @@ type AccountState = Pick<
  * Referência: https://docs.stripe.com/api/accounts/object#account_object-requirements-disabled_reason
  */
 export function deriveAccountStatus(account: AccountState): ConnectedAccountStatus['status'] {
-  if (account.charges_enabled && account.payouts_enabled) return 'enabled';
+  if (account.charges_enabled && canReceivePayouts(account)) return 'enabled';
   const reason = account.requirements?.disabled_reason ?? '';
   if (reason.startsWith('rejected') || reason === 'platform_paused') return 'disabled';
   if (!account.details_submitted || account.requirements?.currently_due?.length) return 'pending';

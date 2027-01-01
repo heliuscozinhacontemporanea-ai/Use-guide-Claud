@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { deriveAccountStatus, isBankAccountRefused } from './stripeAccountStatus';
+import {
+  canReceivePayouts,
+  deriveAccountStatus,
+  isBankAccountRefused,
+} from './stripeAccountStatus';
 
 const account = (
   over: Partial<Parameters<typeof deriveAccountStatus>[0]> = {},
@@ -9,6 +13,7 @@ const account = (
     charges_enabled: false,
     payouts_enabled: false,
     details_submitted: false,
+    capabilities: { transfers: 'active' },
     ...over,
     requirements: { disabled_reason: null, currently_due: [], ...requirements },
   } as Parameters<typeof deriveAccountStatus>[0]);
@@ -39,6 +44,18 @@ describe('situação da conta no Stripe', () => {
         { currently_due: ['company.address.line1'] }
       )
     ).toBe('enabled');
+  });
+
+  it('sem a permissão de receber transferências não está pronta: o repasse seria recusado (D57)', () => {
+    const noTransfers = {
+      charges_enabled: true,
+      payouts_enabled: true,
+      details_submitted: true,
+      capabilities: { transfers: 'pending' as const },
+    };
+    expect(account(noTransfers)).toBe('restricted');
+    expect(canReceivePayouts(noTransfers)).toBe(false);
+    expect(canReceivePayouts({ payouts_enabled: true })).toBe(false);
   });
 
   it('recusada pelo Stripe ou pausada pela plataforma: desativada', () => {

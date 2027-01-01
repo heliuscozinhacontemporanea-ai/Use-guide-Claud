@@ -1,6 +1,22 @@
 import type Stripe from 'stripe';
+import { PayoutTransferRefusedError } from '../errors/payoutTransferRefusedError';
 import type { CreatePayoutTransferInput, PayoutTransferPort } from '../ports/payoutTransferPort';
 import { callStripe, lazyStripe } from './stripeClient';
+
+const REASON_BY_CODE: Record<string, PayoutTransferRefusedError['reason']> = {
+  insufficient_capabilities_for_transfer: 'account',
+  balance_insufficient: 'balance',
+};
+
+/** Só 400 e 404 garantem que nada foi criado: um 409 diz que outro pedido com a mesma chave está em curso. */
+export function refusedTransferOf(error: unknown): PayoutTransferRefusedError | null {
+  const { type, statusCode, code } = (error ?? {}) as Record<string, unknown>;
+  if (type !== 'StripeInvalidRequestError' || (statusCode !== 400 && statusCode !== 404)) {
+    return null;
+  }
+  const known = typeof code === 'string' ? code : 'invalid_request';
+  return new PayoutTransferRefusedError(REASON_BY_CODE[known] ?? 'other', known);
+}
 
 export class StripePayoutTransferAdapter implements PayoutTransferPort {
   private readonly client = lazyStripe();
@@ -24,7 +40,9 @@ export class StripePayoutTransferAdapter implements PayoutTransferPort {
         },
         { idempotencyKey: input.idempotencyKey }
       )
-    );
+    ).catch((error: unknown) => {
+      throw refusedTransferOf(error) ?? error;
+    });
     return { transferId: transfer.id };
   }
 }

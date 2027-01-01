@@ -65,7 +65,25 @@ describe('causa de "o repasse não chegou" (D54)', () => {
       'payout_dispute'
     );
     expect(await code({ status: 'canceled', canceledReason: 'refunded' })).toBe('payout_refunded');
-    expect(await code({ status: 'pending' }, { payoutsEnabled: false })).toBe('payout_account');
+    const paused = (status: string) =>
+      code({ status: 'pending' }, { payoutsEnabled: false, status });
+    expect(await paused('pending')).toBe('payout_account');
+    // Nada falta ao parceiro: pedir para completar o cadastro o mandaria a uma tela sem nada a fazer.
+    expect(await paused('restricted')).toBe('payout_blocked');
+    expect(await paused('disabled')).toBe('payout_blocked');
     expect(await code({ status: 'pending' })).toBe('payout_ready');
+  });
+
+  it('recusado pelo Stripe: diz de quem é a correção, e não que segue no próximo envio (D57)', async () => {
+    const refused = (reason: string) =>
+      causeWith({ status: 'pending', transferRefusal: { since: '', reason, code: 'x' } });
+    // A conta já recebe de novo: sai na próxima rodada.
+    await expect(refused('account')).resolves.toMatchObject({ code: 'payout_ready' });
+    for (const ours of ['balance', 'other', 'unknown']) {
+      await expect(refused(ours)).resolves.toEqual({
+        code: 'payout_delayed',
+        facts: { amountMinor: 30600 },
+      });
+    }
   });
 });

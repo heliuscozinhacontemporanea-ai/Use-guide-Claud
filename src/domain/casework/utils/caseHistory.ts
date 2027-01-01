@@ -81,6 +81,7 @@ function eventTitle(event: CaseEvent, supportCase: CaseDetail, t: Translate, loc
     case 'outside_refund_found':
     case 'unmatched_payment_found':
     case 'stripe_fee_found':
+    case 'payout_refused':
       return t(`casework.events.${event.type}`, {
         amount: formatMoneyMinor(Number(params.amountMinor), locale),
       });

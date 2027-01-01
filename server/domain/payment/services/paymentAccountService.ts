@@ -8,6 +8,7 @@ import type {
   PaymentAccountFollowUp,
   PaymentAccountRecord,
   PaymentAccountView,
+  PayoutAccountCheck,
 } from '../types/paymentAccount';
 import { dueRequirements, requirementsDueKind, sendByOf } from '../utils/accountRequirements';
 import { isSellerAccountReady } from '../utils/sellerReadiness';
@@ -90,6 +91,14 @@ export class PaymentAccountService {
     // Sem consultar o Stripe a cada entrada: `account.updated` mantém o registro atualizado.
     const record = await this.repository.get(accountKey);
     return record?.payoutsEnabled ? record.stripeAccountId : null;
+  }
+
+  /** Confere no Stripe antes de dizer ao parceiro que falta algo: a conta pode estar só em análise (D57). */
+  async checkPayouts(accountKey: string): Promise<PayoutAccountCheck | null> {
+    const known = await this.repository.get(accountKey);
+    if (!known) return null;
+    const { ownerUid, legalName, status } = await this.syncOrLastKnown(known);
+    return { ownerUid, legalName: legalName ?? null, partnerFixes: status === 'pending' };
   }
 
   /** `null`: conta que não é deste ambiente (o Stripe avisa também das contas de teste). */
@@ -224,13 +233,13 @@ export class PaymentAccountService {
     return hasStatus(record, status) ? record : this.saveStatus(record, status);
   }
 
-  /** Só para mostrar: com o Stripe fora do ar, a última situação gravada, que o webhook mantém em dia. */
+  /** Com o Stripe fora do ar, a última situação gravada, que o webhook mantém em dia. */
   private async syncOrLastKnown(record: PaymentAccountRecord): Promise<PaymentAccountRecord> {
     try {
       return await this.syncIfChanged(record);
     } catch (error: unknown) {
       console.error(
-        { domain: 'payment', operation: 'paymentAccount.listForOwner' },
+        { domain: 'payment', operation: 'paymentAccount.sync' },
         'Conta de recebimento não conferida',
         error instanceof Error ? error.name : 'unknown'
       );

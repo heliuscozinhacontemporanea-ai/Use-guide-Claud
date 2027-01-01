@@ -5,6 +5,7 @@ import { InMemoryPayoutEntryAdapter } from '../adapters/inMemoryPayoutEntryAdapt
 import { InMemoryRefundRecoveryAdapter } from '../adapters/inMemoryRefundRecoveryAdapter';
 import { DebtService } from './debtService';
 import { PartnerShareService } from './partnerShareService';
+import { PayoutReleaseService } from './payoutReleaseService';
 import { PayoutService } from './payoutService';
 import { RefundPixPaymentService } from './refundPixPaymentService';
 import { RefundRecoveryInspector } from './refundRecoveryInspector';
@@ -32,10 +33,15 @@ async function setup() {
   const createTransfer = vi.fn().mockResolvedValue({ transferId: 'tr_1' });
   const payouts = new PayoutService(
     entries,
-    { createTransfer },
-    { getPayoutDestination: vi.fn().mockResolvedValue({ stripeAccountId: 'acct_1' }) },
     debts,
     { getChargeSettlement: async () => ({ method: 'pix' as const, availableOn: null }) },
+    now
+  );
+  const release = new PayoutReleaseService(
+    entries,
+    { createTransfer },
+    { getPayoutDestination: vi.fn().mockResolvedValue('acct_1') },
+    debts,
     now
   );
   await payouts.recordSale({
@@ -69,6 +75,7 @@ async function setup() {
     entries,
     debts,
     payouts,
+    release,
     gateway,
     transaction,
     createTransfer,
@@ -114,7 +121,7 @@ describe('parte do parceiro paga por Pix (D57)', () => {
       amountMinor: 15_000,
     });
     expect(await t.share.open(SHARE)).toEqual(opened);
-    await t.payouts.releaseDue();
+    await t.release.releaseDue();
     expect(t.createTransfer).not.toHaveBeenCalled();
     expect(t.entry()).toMatchObject({ status: 'on_hold', holdReasons: ['refund'] });
   });
@@ -130,7 +137,7 @@ describe('parte do parceiro paga por Pix (D57)', () => {
       pixPayment: { paidAt: DUE, transactionCode: CODE },
     });
     expect(t.entry()).not.toHaveProperty('holdReasons');
-    await t.payouts.releaseDue();
+    await t.release.releaseDue();
     expect(t.createTransfer).not.toHaveBeenCalled();
     const [sale] = await t.payouts.listForReferences('booking', ['bk_1']);
     expect(sale).toMatchObject({ expectedAt: DUE, pixPayment: { transactionCode: CODE } });
@@ -160,7 +167,7 @@ describe('parte do parceiro paga por Pix (D57)', () => {
     });
     due();
     expect(await t.share.open(SHARE)).toBeNull();
-    expect((await t.payouts.releaseDue()).released).toBe(1);
+    expect((await t.release.releaseDue()).released).toBe(1);
     expect(t.createTransfer).not.toHaveBeenCalled();
     expect(t.entry()).toMatchObject({ status: 'released', offsetMinor: 15_000 });
   });

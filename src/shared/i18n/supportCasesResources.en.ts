@@ -21,6 +21,7 @@ export const supportCasesEn: SupportCasesTranslation = {
     app_failure: 'App failure',
     dispute: 'Sale disputed at the bank',
     deposit_refused: 'Deposit declined by the bank',
+    payout_refused: 'Payout on hold',
   },
   choose: { title: 'Which ticket is not showing?', another: 'Choose another ticket' },
   searching: 'Looking for the cause…',
@@ -53,6 +54,8 @@ export const supportCasesEn: SupportCasesTranslation = {
     disputeReceived: 'We got what you told us. The result comes with a notification in the app.',
     depositStart:
       'The bank declined your deposit. Fix your bank account in Earnings, Payout accounts. If you need help, write here.',
+    payoutStart:
+      'Stripe did not accept your payout. See what is missing in Earnings, Payout accounts. If you need help, write here.',
     field: 'Write a message',
     send: 'Send message',
     reopens: 'Resolved. If you write here by {{date}}, the request reopens.',
@@ -170,6 +173,14 @@ export const supportCasesEn: SupportCasesTranslation = {
     payout_account: {
       title: 'Your payout account is incomplete',
       text: 'Complete the account details in Earnings to receive {{amount}}.',
+    },
+    payout_blocked: {
+      title: 'Stripe has not cleared your account yet',
+      text: 'Nothing is missing on your side. The {{amount}} will be sent once Stripe clears the account.',
+    },
+    payout_delayed: {
+      title: 'The payout is late',
+      text: 'Stripe did not accept the transfer of {{amount}}. It is ours to fix, and the app tries again every hour.',
     },
     payout_ready: {
       title: 'The payout is cleared',

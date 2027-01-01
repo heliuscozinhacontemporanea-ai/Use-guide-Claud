@@ -53,7 +53,10 @@ export function caseActionsOf(
   const recovery = supportCase.refundRecovery;
   const { dispute, outsideRefund } = supportCase;
   const decidesOutside = mine && (outsideRefund?.canDecide ?? false);
-  const internal = NO_REQUESTER.has(supportCase.topic);
+  // O repasse recusado só tem com quem falar quando a correção é do parceiro (D57).
+  const internal =
+    NO_REQUESTER.has(supportCase.topic) ||
+    (supportCase.topic === 'payout_refused' && !supportCase.requester);
   /** Só o pedido de ajuda de alguém pode terminar em devolução do ingresso ou do valor. */
   const helpRequest = !internal && !dispute && supportCase.subject.type !== 'payment_account';
   const defensible =

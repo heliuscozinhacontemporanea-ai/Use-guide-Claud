@@ -46,9 +46,7 @@ async function setup() {
   const entries = new InMemoryPayoutEntryAdapter();
   const payouts = new PayoutService(
     entries,
-    { createTransfer: vi.fn() },
-    { getPayoutDestination: vi.fn() },
-    { offsetFromPayout: vi.fn(), createDebt: vi.fn() },
+    { createDebt: vi.fn() },
     { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) },
     now
   );

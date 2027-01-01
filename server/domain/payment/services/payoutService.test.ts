@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { InMemoryAccountDebtAdapter } from '../adapters/inMemoryAccountDebtAdapter';
 import { InMemoryPayoutEntryAdapter } from '../adapters/inMemoryPayoutEntryAdapter';
 import { DebtService } from './debtService';
+import { PayoutReleaseService } from './payoutReleaseService';
 import { PayoutService, type RecordSaleInput } from './payoutService';
 
 const SALE: RecordSaleInput = {
@@ -33,20 +34,22 @@ function setup(now = '2026-12-23T04:00:00.000Z', destination: string | null = 'a
       availableOn: '2026-12-20T03:00:00.000Z',
     }),
   };
-  const service = new PayoutService(repo, transfers, accounts, debts, gateway, () => clock.value);
-  return { gateway, repo, transfers, accounts, service, clock, debts, debtRows };
+  const time = () => clock.value;
+  const service = new PayoutService(repo, debts, gateway, time);
+  const release = new PayoutReleaseService(repo, transfers, accounts, debts, time);
+  return { gateway, repo, transfers, accounts, service, release, clock, debts, debtRows };
 }
 
 describe('PayoutService (D14)', () => {
   it('venda que espera a prova do serviço nasce retida e só sai depois de soltar (D20)', async () => {
-    const { service, repo, transfers } = setup();
+    const { service, release, repo, transfers } = setup();
     const entry = await service.recordSale({ ...SALE, holdReasons: ['service_proof'] });
     expect(entry).toMatchObject({ status: 'on_hold', holdReasons: ['service_proof'] });
-    await service.releaseDue();
+    await release.releaseDue();
     expect(transfers.createTransfer).not.toHaveBeenCalled();
     await service.releaseHold('ticket_order', 'ord_1', 'service_proof');
     expect(repo.rows.get(entry.id)?.status).toBe('pending');
-    await service.releaseDue();
+    await release.releaseDue();
     expect(transfers.createTransfer).toHaveBeenCalledTimes(1);
   });
 
@@ -72,11 +75,17 @@ describe('PayoutService (D14)', () => {
   });
 
   it('não libera antes do prazo; depois transfere com a cobrança de origem e idempotência', async () => {
-    const { service, transfers, clock } = setup('2026-12-23T02:00:00.000Z');
+    const { service, release, transfers, clock } = setup('2026-12-23T02:00:00.000Z');
     await service.recordSale(SALE);
-    expect(await service.releaseDue()).toEqual({ released: 0, waitingAccount: 0, failed: 0 });
+    expect(await release.releaseDue()).toEqual({
+      released: 0,
+      waitingAccount: 0,
+      failed: 0,
+      stuck: [],
+      complete: true,
+    });
     clock.value = new Date('2026-12-23T04:00:00.000Z');
-    expect((await service.releaseDue()).released).toBe(1);
+    expect((await release.releaseDue()).released).toBe(1);
     expect(transfers.createTransfer).toHaveBeenCalledWith(
       expect.objectContaining({
         amountMinor: 9000,
@@ -85,13 +94,19 @@ describe('PayoutService (D14)', () => {
         idempotencyKey: 'tr_po_ticket_order_ord_1',
       })
     );
-    expect((await service.releaseDue()).released).toBe(0);
+    expect((await release.releaseDue()).released).toBe(0);
   });
 
   it('conta sem repasses habilitados: a entrada espera', async () => {
-    const { service, transfers } = setup(undefined, null);
+    const { service, release, transfers } = setup(undefined, null);
     await service.recordSale(SALE);
-    expect(await service.releaseDue()).toEqual({ released: 0, waitingAccount: 1, failed: 0 });
+    expect(await release.releaseDue()).toEqual({
+      released: 0,
+      waitingAccount: 1,
+      failed: 0,
+      stuck: [],
+      complete: true,
+    });
     expect(transfers.createTransfer).not.toHaveBeenCalled();
   });
 
@@ -111,10 +126,10 @@ describe('PayoutService (D14)', () => {
   });
 
   it('contestação segura o repasse; ganha ou a plataforma arca volta à fila, sem prova cancela', async () => {
-    const { service, repo } = setup();
+    const { service, release, repo } = setup();
     await service.recordSale(SALE);
     await service.holdForDispute('pi_1');
-    expect((await service.releaseDue()).released).toBe(0);
+    expect((await release.releaseDue()).released).toBe(0);
     await service.closeDispute('pi_1', 'won');
     expect(repo.rows.get('po_ticket_order_ord_1')?.status).toBe('pending');
     await service.holdForDispute('pi_1');
@@ -130,9 +145,9 @@ describe('PayoutService (D14)', () => {
   });
 
   it('contestação perdida sem prova depois do repasse vira dívida do CNPJ (D16)', async () => {
-    const { service, debtRows } = setup();
+    const { service, release, debtRows } = setup();
     await service.recordSale(SALE);
-    await service.releaseDue();
+    await release.releaseDue();
     await service.closeDispute('pi_1', 'lost_platform_absorbs');
     expect(debtRows.rows.size).toBe(0);
     await service.closeDispute('pi_1', 'lost_partner_pays');
@@ -142,9 +157,9 @@ describe('PayoutService (D14)', () => {
   });
 
   it('reembolso depois do repasse vira dívida pela diferença (B29)', async () => {
-    const { service, repo, debtRows } = setup();
+    const { service, release, repo, debtRows } = setup();
     await service.recordSale(SALE);
-    await service.releaseDue();
+    await release.releaseDue();
     const refund = { ...SALE, refundKey: 'ref_1', amountMinor: 5300, buyerFeesMinor: 300 };
     await service.applyRefund(refund);
     await service.applyRefund(refund);
@@ -158,7 +173,7 @@ describe('PayoutService (D14)', () => {
   });
 
   it('dívida vencida sai do repasse e a transferência leva o resto', async () => {
-    const { service, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
+    const { service, release, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
     await debts.createDebt({
       accountKey: 'key-1',
       reason: 'cancellation_penalty',
@@ -168,7 +183,7 @@ describe('PayoutService (D14)', () => {
     });
     await service.recordSale(SALE);
     clock.value = new Date('2026-12-23T04:00:00.000Z');
-    await service.releaseDue();
+    await release.releaseDue();
     expect(transfers.createTransfer).toHaveBeenCalledWith(
       expect.objectContaining({ amountMinor: 6500 })
     );
@@ -179,7 +194,7 @@ describe('PayoutService (D14)', () => {
   });
 
   it('transferência que falhou depois do desconto: a nova rodada desconta o mesmo valor', async () => {
-    const { service, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
+    const { service, release, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
     await debts.createDebt({
       accountKey: 'key-1',
       reason: 'cancellation_penalty',
@@ -192,12 +207,12 @@ describe('PayoutService (D14)', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const refusal = Object.assign(new Error('acct_1 recusou'), { code: 'account_closed' });
     transfers.createTransfer.mockRejectedValueOnce(refusal);
-    expect((await service.releaseDue()).failed).toBe(1);
+    expect((await release.releaseDue()).failed).toBe(1);
     expect(log).toHaveBeenCalledWith(expect.anything(), 'falhou', {
       entryId: 'po_ticket_order_ord_1',
       code: 'account_closed',
     });
-    await service.releaseDue();
+    await release.releaseDue();
     expect(transfers.createTransfer).toHaveBeenLastCalledWith(
       expect.objectContaining({ amountMinor: 6500 })
     );
@@ -205,7 +220,7 @@ describe('PayoutService (D14)', () => {
   });
 
   it('dívida que consome todo o repasse: libera sem transferir', async () => {
-    const { service, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
+    const { service, release, transfers, debts, repo, clock } = setup('2026-12-20T00:00:00.000Z');
     await debts.createDebt({
       accountKey: 'key-1',
       reason: 'dispute_lost',
@@ -215,13 +230,13 @@ describe('PayoutService (D14)', () => {
     });
     await service.recordSale(SALE);
     clock.value = new Date('2026-12-23T04:00:00.000Z');
-    expect((await service.releaseDue()).released).toBe(1);
+    expect((await release.releaseDue()).released).toBe(1);
     expect(transfers.createTransfer).not.toHaveBeenCalled();
     expect(repo.rows.get('po_ticket_order_ord_1')?.offsetMinor).toBe(9000);
   });
 
   it('reagendamento move o prazo do repasse para 48 h depois da nova data (D16)', async () => {
-    const { service, repo } = setup();
+    const { service, release, repo } = setup();
     await service.recordSale(SALE);
     await service.reschedule('ticket_order', 'ord_1', {
       startsAt: '2026-12-27T23:00:00.000Z',
@@ -232,11 +247,11 @@ describe('PayoutService (D14)', () => {
       serviceEndsAt: '2026-12-28T03:00:00.000Z',
       releaseAt: '2026-12-30T03:00:00.000Z',
     });
-    expect((await service.releaseDue()).released).toBe(0);
+    expect((await release.releaseDue()).released).toBe(0);
   });
 
   it('dia do dinheiro: vale o que vier depois entre o repasse e o prazo do Stripe (D56)', async () => {
-    const { service, clock, gateway } = setup();
+    const { service, release, clock, gateway } = setup();
     gateway.getChargeSettlement.mockResolvedValue({
       method: 'card',
       availableOn: '2027-01-10T03:00:00.000Z',
@@ -251,7 +266,7 @@ describe('PayoutService (D14)', () => {
     });
 
     // A transferência já saiu, mas o Stripe ainda segura o dinheiro da compra.
-    await service.releaseDue();
+    await release.releaseDue();
     expect(await view()).toMatchObject({ status: 'released', arrived: false });
     clock.value = new Date('2027-01-10T12:00:00.000Z');
     expect(await view()).toMatchObject({ status: 'released', arrived: true });

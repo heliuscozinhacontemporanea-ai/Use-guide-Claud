@@ -145,7 +145,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
     body: 'Vous récupérez le montant payé, frais compris.',
   },
   booking_confirmation_asked: {
-    title: 'Tout s’est bien passé ?',
+    title: 'Tout s’est bien passé ?',
     body: 'Dites-nous dans Achats si la prestation a eu lieu, sous 72 heures.',
   },
   sale_ticket: {
@@ -205,17 +205,17 @@ export const notifyTypesFr: NotificationTypeTexts = {
   partner_slot_soon: {
     title: '{{offer}} à {{time}}',
     body_one:
-      '{{count}} personne confirmée · rendez-vous : {{meetingPoint}}. Touchez pour le check-in.',
+      '{{count}} personne confirmée · rendez-vous : {{meetingPoint}}. Touchez pour le check-in.',
     body_other:
-      '{{count}} personnes confirmées · rendez-vous : {{meetingPoint}}. Touchez pour le check-in.',
+      '{{count}} personnes confirmées · rendez-vous : {{meetingPoint}}. Touchez pour le check-in.',
     bodyGeneric_one: '{{count}} personne confirmée. Touchez pour le check-in.',
     bodyGeneric_other: '{{count}} personnes confirmées. Touchez pour le check-in.',
   },
   partner_rental_day: {
     title: 'Retraits de location aujourd’hui',
-    body_one: '{{offer}} : {{count}} retrait à {{time}}. Touchez pour voir les réservations.',
+    body_one: '{{offer}} : {{count}} retrait à {{time}}. Touchez pour voir les réservations.',
     body_other:
-      '{{offer}} : {{count}} retraits à partir de {{time}}. Touchez pour voir les réservations.',
+      '{{offer}} : {{count}} retraits à partir de {{time}}. Touchez pour voir les réservations.',
   },
   partner_gate_soon: {
     title: '{{event}} à {{time}}',
@@ -236,8 +236,8 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   review_updated: {
     title: 'Avis modifié',
-    body_one: '{{user}} a changé sa note pour {{item}} : {{count}} étoile.',
-    body_other: '{{user}} a changé sa note pour {{item}} : {{count}} étoiles.',
+    body_one: '{{user}} a changé sa note pour {{item}} : {{count}} étoile.',
+    body_other: '{{user}} a changé sa note pour {{item}} : {{count}} étoiles.',
   },
   plan_expiring: {
     title: 'Votre formule se termine bientôt',
@@ -331,7 +331,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   purchase_disputed: {
     title: 'Achat contesté',
-    body: '{{offer}} : vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
+    body: '{{offer}} : vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
     bodyGeneric:
       'Vous ou le titulaire de la carte avez contesté cet achat auprès de la banque. Il est suspendu jusqu’à la décision.',
   },
@@ -363,8 +363,8 @@ export const notifyTypesFr: NotificationTypeTexts = {
   },
   sale_dispute_covered: {
     title: 'Use Guide a couvert la vente contestée',
-    body: 'Les {{amount}} de {{offer}} restent à vous : l’utilisation était prouvée.',
-    bodyGeneric: 'Les {{amount}} restent à vous : l’utilisation était prouvée.',
+    body: 'Les {{amount}} de {{offer}} restent à vous : l’utilisation était prouvée.',
+    bodyGeneric: 'Les {{amount}} restent à vous : l’utilisation était prouvée.',
   },
   sale_dispute_lost: {
     title: 'Contestation perdue',
@@ -390,10 +390,14 @@ export const notifyTypesFr: NotificationTypeTexts = {
     title: 'Dépôt refusé par la banque',
     body: '{{amount}}. Corrigez le compte bancaire pour être payé.',
   },
+  payout_refused: {
+    title: 'Votre versement est bloqué',
+    body: '{{amount}}. Il manque des informations à votre compte de versement. Touchez pour le compléter.',
+  },
   payout_pix_key: {
     title: 'Nous avons besoin de votre clé Pix',
-    body: 'La vente de {{offer}} sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
-    bodyGeneric: 'Une vente sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
+    body: 'La vente de {{offer}} sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
+    bodyGeneric: 'Une vente sera payée par Pix : {{amount}}. Touchez pour indiquer la clé.',
   },
   payout_pix_key_again: {
     title: 'Nous avons besoin d’une autre clé Pix',
@@ -423,7 +427,7 @@ export const notifyTypesFr: NotificationTypeTexts = {
     body: '{{offer}} commence dans moins de 2 heures. Le code de sécurité est dans Réservations.',
   },
   review_request: {
-    title: 'C’était comment ?',
+    title: 'C’était comment ?',
     body: 'Racontez-nous comment s’est passé {{offer}}. Votre avis aide les autres voyageurs.',
     bodyGeneric: 'Racontez-nous comment ça s’est passé. Votre avis aide les autres voyageurs.',
   },

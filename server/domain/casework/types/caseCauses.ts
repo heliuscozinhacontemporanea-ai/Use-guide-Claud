@@ -8,6 +8,10 @@ export const STAFF_CAUSE_CODES = [
   'stripe_fee_pix',
   'stripe_fee_card',
   'stripe_fee_foreign_card',
+  'payout_refused_account',
+  'payout_refused_blocked',
+  'payout_refused_balance',
+  'payout_refused_other',
 ] as const;
 
 /**
@@ -39,6 +43,8 @@ export const CASE_CAUSE_CODES = [
   'payout_proof',
   'payout_refund',
   'payout_account',
+  'payout_blocked',
+  'payout_delayed',
   'payout_ready',
   'payout_sent',
   'payout_refunded',

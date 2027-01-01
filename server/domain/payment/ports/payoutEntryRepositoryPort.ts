@@ -7,8 +7,8 @@ export interface PayoutEntryRepositoryPort {
   /** Várias entradas pelo ID; as que não existem ficam de fora. */
   getMany(ids: string[]): Promise<PayoutEntry[]>;
   getByPaymentIntentId(paymentIntentId: string): Promise<PayoutEntry | null>;
-  /** Entradas `pending` com `releaseAt` até `nowIso`, mais antigas primeiro. */
-  listDue(nowIso: string, limit: number): Promise<PayoutEntry[]>;
+  /** Entradas `pending` com `releaseAt` até `nowIso`, mais antigas primeiro; `cursor` é o ID da última da página. */
+  listDue(nowIso: string, limit: number, cursor?: string): Promise<PayoutEntry[]>;
   /** Extrato dos CNPJs, mais recentes primeiro; `cursor` é o ID da última entrada da página. */
   listByAccountKeys(accountKeys: string[], limit: number, cursor?: string): Promise<PayoutEntry[]>;
   /** Entradas ainda não pagas (`pending` e `on_hold`) dos CNPJs, pela data de liberação. */

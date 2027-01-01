@@ -25,6 +25,7 @@ export interface SupportCasesTranslation {
     app_failure: string;
     dispute: string;
     deposit_refused: string;
+    payout_refused: string;
   };
   choose: { title: string; another: string };
   searching: string;
@@ -48,6 +49,7 @@ export interface SupportCasesTranslation {
     disputeStart: string;
     disputeReceived: string;
     depositStart: string;
+    payoutStart: string;
     field: string;
     send: string;
     reopens: string;
@@ -88,6 +90,8 @@ export interface SupportCasesTranslation {
     payout_proof: CauseText;
     payout_refund: CauseText;
     payout_account: CauseText;
+    payout_blocked: CauseText;
+    payout_delayed: CauseText;
     payout_ready: CauseText;
     payout_sent: CauseText;
     payout_refunded: CauseText;
@@ -125,6 +129,7 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     app_failure: 'Falha no app',
     dispute: 'Venda contestada no banco',
     deposit_refused: 'Depósito recusado pelo banco',
+    payout_refused: 'Repasse parado',
   },
   choose: { title: 'Qual ingresso não aparece?', another: 'Escolher outro ingresso' },
   searching: 'Procurando a causa…',
@@ -157,6 +162,8 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     disputeReceived: 'Recebemos o que você contou. O resultado chega com um aviso no app.',
     depositStart:
       'O banco recusou o seu depósito. Corrija a conta bancária em Ganhos, Contas de recebimento. Se precisar de ajuda, escreva aqui.',
+    payoutStart:
+      'O Stripe não aceitou enviar o seu repasse. Veja o que falta completar em Ganhos, Contas de recebimento. Se precisar de ajuda, escreva aqui.',
     field: 'Escreva uma mensagem',
     send: 'Enviar mensagem',
     reopens: 'Resolvido. Se você escrever aqui até {{date}}, o atendimento reabre.',
@@ -274,6 +281,14 @@ export const supportCasesPtBR: SupportCasesTranslation = {
     payout_account: {
       title: 'Sua conta de recebimento está incompleta',
       text: 'Complete os dados da conta em Ganhos para receber {{amount}}.',
+    },
+    payout_blocked: {
+      title: 'O Stripe ainda não liberou sua conta',
+      text: 'Não falta nada do seu lado. O envio de {{amount}} sai quando o Stripe liberar a conta.',
+    },
+    payout_delayed: {
+      title: 'O repasse está atrasado',
+      text: 'O Stripe não aceitou o envio de {{amount}}. A correção é nossa, e o app tenta de novo de hora em hora.',
     },
     payout_ready: {
       title: 'O repasse está liberado',

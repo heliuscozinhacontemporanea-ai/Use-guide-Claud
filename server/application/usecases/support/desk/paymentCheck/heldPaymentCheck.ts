@@ -22,7 +22,7 @@ export interface HeldPaymentCheck {
 export async function heldPaymentCheck(
   actor: StaffActor,
   caseId: string,
-  topic: Exclude<PaymentCheckTopic, 'stripe_events' | 'stripe_fees'>
+  topic: Exclude<PaymentCheckTopic, 'stripe_events' | 'stripe_fees' | 'payout_refused'>
 ): Promise<HeldPaymentCheck> {
   const coverLimitMinor = coverLimitOf(actor);
   if (coverLimitMinor === undefined) {

@@ -15,7 +15,8 @@ export type CaseTopic =
   | 'refund_outside_app'
   | 'payment_unmatched'
   | 'stripe_events'
-  | 'stripe_fees';
+  | 'stripe_fees'
+  | 'payout_refused';
 
 export type CaseQueue =
   | 'support1'
@@ -49,7 +50,8 @@ export type CaseOutcome =
   | 'purchase_kept_pix'
   | 'payment_returned'
   | 'stripe_back'
-  | 'stripe_fees_match';
+  | 'stripe_fees_match'
+  | 'payout_unblocked';
 
 export interface PurchaseRef {
   type: 'ticket_order' | 'booking';

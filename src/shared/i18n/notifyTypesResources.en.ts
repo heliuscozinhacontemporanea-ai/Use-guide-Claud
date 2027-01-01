@@ -381,6 +381,10 @@ export const notifyTypesEn: NotificationTypeTexts = {
     title: 'Deposit declined by the bank',
     body: '{{amount}}. Fix your bank account to get paid.',
   },
+  payout_refused: {
+    title: 'Your payout is on hold',
+    body: '{{amount}}. Your payout account details are incomplete. Tap to complete them.',
+  },
   payout_pix_key: {
     title: 'We need your Pix key',
     body: 'Your sale of {{offer}} will be paid by Pix: {{amount}}. Tap to give us the key.',

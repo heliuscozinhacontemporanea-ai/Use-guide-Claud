@@ -106,4 +106,5 @@ export { finishPaymentCheckCaseUseCase } from './usecases/finishPaymentCheckCase
 export { getHeldPaymentCheckCaseUseCase } from './usecases/getHeldPaymentCheckCaseUseCase';
 export { listOpenPaymentCheckCasesUseCase } from './usecases/listOpenPaymentCheckCasesUseCase';
 export { openPaymentCheckCaseUseCase } from './usecases/openPaymentCheckCaseUseCase';
+export { settleOtherPaymentCheckCasesUseCase } from './usecases/settleOtherPaymentCheckCasesUseCase';
 export { settlePaymentCheckCaseUseCase } from './usecases/settlePaymentCheckCaseUseCase';

@@ -31,6 +31,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     payment_unmatched: 'Payment without a purchase',
     stripe_events: 'Stripe notifications stopped',
     stripe_fees: 'Different Stripe fee',
+    payout_refused: 'Payout refused',
     refund_rejected_bank: 'Refund refused by the bank',
   },
   queues: {
@@ -87,6 +88,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       'The case closes on its own once notifications are back. The step-by-step is under System.',
     closesWithFees:
       'The case closes on its own when the daily check finds the same fee as the settings.',
+    closesWithPayout: 'The case closes on its own once the payout goes out.',
     closesAlone: 'The case closes on its own once the bank account is fixed.',
     history: 'What happened',
     actions: 'Other actions',
@@ -224,6 +226,14 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       title: 'The partner’s account cannot receive {{amount}}',
       text: 'The payout setup is incomplete.',
     },
+    payout_blocked: {
+      title: 'Stripe has not cleared the partner’s account',
+      text: 'The payout of {{amount}} is on hold. Nothing is missing from their details: check the account in the Stripe Dashboard.',
+    },
+    payout_delayed: {
+      title: 'Stripe refused the payout of {{amount}}',
+      text: 'It is ours to fix. The app tries again every hour and, after 24 h, opens a case in Finance.',
+    },
     payout_ready: {
       title: 'Payout of {{amount}} ready to go out',
       text: 'It goes out in the next batch.',
@@ -277,6 +287,34 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
       text_other:
         'It charged {{charged}} on {{count}} payments; the settings say {{expected}}. Check the fee in Stripe and adjust STRIPE_FOREIGN_CARD_FEE_BPS in Cloud Run.',
     },
+    payout_refused_account: {
+      title: 'The partner’s account cannot receive {{amount}}',
+      text_one:
+        'The payout for sale {{sale}} has been on hold since {{since}}. The payout account details are incomplete, and only the partner can fix it. They have been notified.',
+      text_other:
+        '{{count}} sales are on hold, the first ({{sale}}) since {{since}}. The payout account details are incomplete, and only the partner can fix it. They have been notified.',
+    },
+    payout_refused_blocked: {
+      title: 'Stripe is holding {{amount}} from the partner',
+      text_one:
+        'The payout for sale {{sale}} has been on hold since {{since}}. Nothing is missing from their details: Stripe is reviewing the account or has disabled it. Check the account in the Stripe Dashboard. The partner has not been notified.',
+      text_other:
+        '{{count}} sales are on hold, the first ({{sale}}) since {{since}}. Nothing is missing from their details: Stripe is reviewing the account or has disabled it. Check the account in the Stripe Dashboard. The partner has not been notified.',
+    },
+    payout_refused_balance: {
+      title: 'Not enough Stripe balance to pay out {{amount}}',
+      text_one:
+        'The payout for sale {{sale}} has been on hold since {{since}}. Add balance to the Use Guide account in Stripe. The partner has not been notified.',
+      text_other:
+        '{{count}} sales are on hold, the first ({{sale}}) since {{since}}. Add balance to the Use Guide account in Stripe. The partners have not been notified.',
+    },
+    payout_refused_other: {
+      title: 'Stripe did not accept the payout of {{amount}}',
+      text_one:
+        'The payout for sale {{sale}} has been on hold since {{since}}. Stripe’s reason: {{reason}}. It is ours to fix, and the partner has not been notified.',
+      text_other:
+        '{{count}} sales are on hold, the first ({{sale}}) since {{since}}. Stripe’s reason: {{reason}}. It is ours to fix, and the partners have not been notified.',
+    },
     payout_refunded: {
       title: 'Refunded sale: there is no payout',
       text: '',
@@ -322,6 +360,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     unmatched_payment_found: '{{amount}} paid without a purchase',
     stripe_alert: 'Notification watch alert',
     stripe_fee_found: '{{amount}} difference in the Stripe fee',
+    payout_refused: 'Payout of {{amount}} on hold',
     refund_retried: 'Refund sent to the bank again',
     reopened: 'Case reopened',
     unknown: 'Update',
@@ -345,6 +384,7 @@ export const consoleCaseworkEn: ConsoleCaseworkTranslation = {
     payment_returned: 'Resolved with a full refund',
     stripe_back: 'Resolved: notifications are back',
     stripe_fees_match: 'Resolved: the fee matches again',
+    payout_unblocked: 'Resolved: no payout on hold',
     settled_by_dispute: 'Resolved: the bank returned the money through the dispute',
   },
   depositReasons: {

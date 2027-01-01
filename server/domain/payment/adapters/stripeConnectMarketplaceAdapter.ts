@@ -5,7 +5,11 @@ import type {
   MarketplaceAccountPort,
 } from '../ports/marketplaceAccountPort';
 import { publicLegalName } from '../utils/publicLegalName';
-import { deriveAccountStatus, isBankAccountRefused } from './stripeAccountStatus';
+import {
+  canReceivePayouts,
+  deriveAccountStatus,
+  isBankAccountRefused,
+} from './stripeAccountStatus';
 import { callStripe, lazyStripe } from './stripeClient';
 
 export class StripeConnectMarketplaceAdapter implements MarketplaceAccountPort {
@@ -111,7 +115,7 @@ export class StripeConnectMarketplaceAdapter implements MarketplaceAccountPort {
     return {
       accountId: account.id,
       chargesEnabled: Boolean(account.charges_enabled),
-      payoutsEnabled: Boolean(account.payouts_enabled),
+      payoutsEnabled: canReceivePayouts(account),
       detailsSubmitted: Boolean(account.details_submitted),
       requirementsCurrentlyDue: account.requirements?.currently_due ?? [],
       requirementsPastDue: account.requirements?.past_due ?? [],

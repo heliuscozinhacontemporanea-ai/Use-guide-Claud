@@ -21,6 +21,29 @@ export interface PayoutRefundApplied {
   at: string;
 }
 
+/**
+ * Por que o envio foi recusado (D57): `account`, a conta do parceiro não pode receber; `balance`, falta saldo
+ * na plataforma; `other`, outra resposta do provedor; `unknown`, sem resposta dele.
+ */
+export type PayoutRefusalReason = 'account' | 'balance' | 'other' | 'unknown';
+
+export interface PayoutRefusal {
+  /** Primeira recusa desde a última vez que o repasse pôde sair. */
+  since: string;
+  reason: PayoutRefusalReason;
+  /** Código do provedor, só para a equipe. */
+  code: string;
+}
+
+/** Repasse recusado há mais de 24 h. Só entre casos de uso do servidor. */
+export interface StuckPayout {
+  accountKey: string;
+  /** Número da venda (AGENTS.md §9.6). */
+  code: string;
+  amountMinor: number;
+  refusal: PayoutRefusal;
+}
+
 export interface PayoutEntry {
   id: string;
   /** Quem vendeu o quê ('ticket_order', 'booking'); o payment não interpreta o valor. */
@@ -55,6 +78,10 @@ export interface PayoutEntry {
   /** Reembolsos já descontados, por chave do reembolso: repetir o mesmo não desconta de novo. */
   refunds: Record<string, PayoutRefundApplied>;
   transferId?: string;
+  /** Enquanto o envio é recusado; sai quando o repasse sai ou a venda é retida. */
+  transferRefusal?: PayoutRefusal;
+  /** Recusas já respondidas pelo provedor: a próxima transferência é um pedido novo. */
+  transfersRefused?: number;
   /** Pago por Pix, fora do Stripe, com o código do comprovante (D57). */
   pixPayment?: { paidAt: string; transactionCode: string };
   /** Parte do repasse usada para quitar dívidas vencidas do CNPJ (D14). */

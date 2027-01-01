@@ -57,6 +57,14 @@ export interface PaymentAccountFollowUp {
   deposit: (FailedDeposit & { corrected: boolean }) | null;
 }
 
+/** De quem é a correção quando a conta não recebe o repasse (D57). */
+export interface PayoutAccountCheck {
+  ownerUid: string;
+  legalName: string | null;
+  /** `false`: nada falta ao parceiro; o Stripe está analisando a conta ou a desativou. */
+  partnerFixes: boolean;
+}
+
 /** O que o parceiro vê de cada conta (sem IDs do Stripe). */
 export interface PaymentAccountView {
   accountKey: string;

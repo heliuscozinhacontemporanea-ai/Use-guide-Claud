@@ -19,7 +19,8 @@ export type {
 } from './services/billingService';
 export type { CreateDebtInput } from './services/debtService';
 export type { EnsurePaymentAccountInput } from './services/paymentAccountService';
-export type { RecordSaleInput, ReleaseSummary } from './services/payoutService';
+export type { ReleaseSummary } from './services/payoutReleaseService';
+export type { RecordSaleInput } from './services/payoutService';
 export type { RefundFailure, RefundRetryResult } from './services/refundRecoveryService';
 export type { OpenSaleClaimInput, SaleClaimDecision } from './services/saleClaimService';
 export { PaymentDomainError } from './errors/paymentDomainError';
@@ -41,6 +42,7 @@ export type {
   PayoutEntryStatus,
   PayoutEntryView,
   PayoutHoldReason,
+  StuckPayout,
 } from './types/payoutEntry';
 export {
   type AdminSaleClaimView,
@@ -77,6 +79,7 @@ export { claimStripeWebhookEventUseCase } from './usecases/claimStripeWebhookEve
 export { closePayoutDisputeUseCase } from './usecases/closePayoutDisputeUseCase';
 export { completeStripeWebhookEventUseCase } from './usecases/completeStripeWebhookEventUseCase';
 export { constructStripeWebhookEventUseCase } from './usecases/constructStripeWebhookEventUseCase';
+export { checkPayoutAccountUseCase } from './usecases/checkPayoutAccountUseCase';
 export { createAccountDebtUseCase } from './usecases/createAccountDebtUseCase';
 export { chargePurchaseUseCase } from './usecases/chargePurchaseUseCase';
 export { createMarketplacePaymentIntentUseCase } from './usecases/createMarketplacePaymentIntentUseCase';
@@ -124,6 +127,7 @@ export { syncPaymentAccountFromWebhookUseCase } from './usecases/syncPaymentAcco
 export { updatePaymentTransactionStatusUseCase } from './usecases/updatePaymentTransactionStatusUseCase';
 export { waiveAccountDebtUseCase } from './usecases/waiveAccountDebtUseCase';
 export { cancellationPenaltyMinor } from './utils/debtRules';
+export { isAccountRefusal } from './utils/payoutRefusal';
 export { isDueOutsideStripe, payoutExpectedAt } from './utils/payoutRules';
 export { askAnotherRefundPixKeyUseCase } from './usecases/askAnotherRefundPixKeyUseCase';
 export { attachRefundRecoveryCaseUseCase } from './usecases/attachRefundRecoveryCaseUseCase';

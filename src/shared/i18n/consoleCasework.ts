@@ -33,6 +33,7 @@ export const consoleCaseworkPtBR = {
     payment_unmatched: 'Pagamento sem compra',
     stripe_events: 'Avisos do Stripe parados',
     stripe_fees: 'Tarifa do Stripe diferente',
+    payout_refused: 'Repasse recusado',
     refund_rejected_bank: 'Reembolso recusado pelo banco',
   },
   queues: {
@@ -89,6 +90,7 @@ export const consoleCaseworkPtBR = {
       'O caso termina sozinho quando os avisos voltarem. O passo a passo está em Sistema.',
     closesWithFees:
       'O caso termina sozinho quando a conferência do dia encontrar a mesma tarifa da configuração.',
+    closesWithPayout: 'O caso termina sozinho quando o repasse sair.',
     closesAlone: 'O caso termina sozinho quando a conta bancária for corrigida.',
     history: 'O que aconteceu',
     actions: 'Outras ações',
@@ -228,6 +230,14 @@ export const consoleCaseworkPtBR = {
       title: 'Conta do parceiro não pode receber {{amount}}',
       text: 'Falta completar o cadastro de recebimento.',
     },
+    payout_blocked: {
+      title: 'O Stripe não liberou a conta do parceiro',
+      text: 'O repasse de {{amount}} está parado. Não falta nada no cadastro: veja a conta no painel do Stripe.',
+    },
+    payout_delayed: {
+      title: 'O Stripe recusou o repasse de {{amount}}',
+      text: 'A correção é nossa. O app tenta de novo de hora em hora e, depois de 24 h, abre um caso no Financeiro.',
+    },
     payout_ready: {
       title: 'Repasse de {{amount}} pronto para sair',
       text: 'Sai no próximo envio.',
@@ -281,6 +291,34 @@ export const consoleCaseworkPtBR = {
       text_other:
         'Cobrou {{charged}} em {{count}} pagamentos; pela configuração seriam {{expected}}. Confira a tarifa no Stripe e ajuste STRIPE_FOREIGN_CARD_FEE_BPS no Cloud Run.',
     },
+    payout_refused_account: {
+      title: 'Conta do parceiro não pode receber {{amount}}',
+      text_one:
+        'O repasse da venda {{sale}} está parado desde {{since}}. Falta completar o cadastro de recebimento, e só o parceiro corrige. Ele foi avisado.',
+      text_other:
+        'São {{count}} vendas paradas, a primeira ({{sale}}) desde {{since}}. Falta completar o cadastro de recebimento, e só o parceiro corrige. Ele foi avisado.',
+    },
+    payout_refused_blocked: {
+      title: 'O Stripe segurou {{amount}} do parceiro',
+      text_one:
+        'O repasse da venda {{sale}} está parado desde {{since}}. Não falta nada no cadastro: o Stripe está analisando a conta ou a desativou. Veja a conta no painel do Stripe. O parceiro não foi avisado.',
+      text_other:
+        'São {{count}} vendas paradas, a primeira ({{sale}}) desde {{since}}. Não falta nada no cadastro: o Stripe está analisando a conta ou a desativou. Veja a conta no painel do Stripe. O parceiro não foi avisado.',
+    },
+    payout_refused_balance: {
+      title: 'Falta saldo no Stripe para repassar {{amount}}',
+      text_one:
+        'O repasse da venda {{sale}} está parado desde {{since}}. Coloque saldo na conta do Use Guide no Stripe. O parceiro não foi avisado.',
+      text_other:
+        'São {{count}} vendas paradas, a primeira ({{sale}}) desde {{since}}. Coloque saldo na conta do Use Guide no Stripe. Os parceiros não foram avisados.',
+    },
+    payout_refused_other: {
+      title: 'O Stripe não aceitou repassar {{amount}}',
+      text_one:
+        'O repasse da venda {{sale}} está parado desde {{since}}. Motivo do Stripe: {{reason}}. A correção é nossa, e o parceiro não foi avisado.',
+      text_other:
+        'São {{count}} vendas paradas, a primeira ({{sale}}) desde {{since}}. Motivo do Stripe: {{reason}}. A correção é nossa, e os parceiros não foram avisados.',
+    },
     payout_refunded: {
       title: 'Venda reembolsada: não há repasse',
       text: '',
@@ -326,6 +364,7 @@ export const consoleCaseworkPtBR = {
     unmatched_payment_found: '{{amount}} pagos sem compra',
     stripe_alert: 'Alerta da vigia dos avisos',
     stripe_fee_found: '{{amount}} de diferença na tarifa do Stripe',
+    payout_refused: 'Repasse de {{amount}} parado',
     refund_retried: 'Devolução enviada de novo ao banco',
     reopened: 'Caso reaberto',
     unknown: 'Atualização',
@@ -349,6 +388,7 @@ export const consoleCaseworkPtBR = {
     payment_returned: 'Resolvido com o valor devolvido',
     stripe_back: 'Resolvido: os avisos voltaram',
     stripe_fees_match: 'Resolvido: a tarifa voltou a bater',
+    payout_unblocked: 'Resolvido: nenhum repasse parado',
     settled_by_dispute: 'Resolvido: o banco devolveu pela contestação',
   },
   depositReasons: {

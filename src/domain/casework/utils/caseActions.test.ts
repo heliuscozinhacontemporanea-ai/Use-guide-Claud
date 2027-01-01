@@ -5,7 +5,9 @@ import {
   outsideRefundCase,
   refundRecoveryCase,
   stripeAlertCase,
+  platformPayoutCase,
   stripeFeeCase,
+  stuckPayoutCase,
   unmatchedPaymentCase,
 } from '../adapters/inMemoryCaseworkFixtures';
 import type { CaseDetail, CaseReturnRequest } from '../types/casework';
@@ -22,6 +24,8 @@ const LEAD = new Set([
   'refund.decide',
   'ticket.returnManually',
 ]);
+
+const analyst = new Set(['case.read', 'case.claim', 'case.reply', 'refund.retry']);
 
 const allowed = (overrides: Partial<CaseDetail>, permissions: ReadonlySet<string> = LEAD) =>
   Object.entries(caseActionsOf(caseDetail(overrides), permissions, NOW))
@@ -181,7 +185,6 @@ describe('caseActionsOf na compra contestada (D56)', () => {
   });
 
   it('casos da conferência: a decisão segue o servidor, e não há com quem falar (D56)', () => {
-    const analyst = new Set(['case.read', 'case.claim', 'case.reply', 'refund.retry']);
     expect(allowed(outsideRefundCase(), analyst)).toEqual(['forward', 'release', 'cancelPurchase']);
     const part = outsideRefundCase({ cancelBlock: 'partial', keepBlock: null });
     expect(allowed(part, analyst)).toEqual(['forward', 'release', 'keepPurchase']);
@@ -209,5 +212,13 @@ describe('caseActionsOf na compra contestada (D56)', () => {
     );
     expect(allowed(stripeAlertCase(), analyst)).toEqual(['release']);
     expect(allowed(stripeFeeCase(), analyst)).toEqual(['release']);
+  });
+
+  it('repasse parado: com o parceiro dá para conversar; quando a correção é nossa, não há com quem (D57)', () => {
+    expect(allowed(stuckPayoutCase(), analyst)).toContain('reply');
+    expect(allowed(stuckPayoutCase(), analyst)).not.toContain('refund');
+    expect(allowed(platformPayoutCase('balance'), analyst)).toEqual(['release']);
+    // Conta em análise no Stripe: é do parceiro, mas não há o que ele corrigir.
+    expect(allowed(stuckPayoutCase({ requester: null }), analyst)).toEqual(['forward', 'release']);
   });
 });

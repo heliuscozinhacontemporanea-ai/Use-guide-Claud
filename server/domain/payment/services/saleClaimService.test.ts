@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { InMemoryPayoutEntryAdapter } from '../adapters/inMemoryPayoutEntryAdapter';
 import { InMemorySaleClaimAdapter } from '../adapters/inMemorySaleClaimAdapter';
+import { PayoutReleaseService } from './payoutReleaseService';
 import { PayoutService } from './payoutService';
 import { type OpenSaleClaimInput, SaleClaimService } from './saleClaimService';
 
@@ -23,10 +24,15 @@ async function setup(now = '2026-12-21T10:00:00.000Z', refundStatus = 'succeeded
   const debts = { offsetFromPayout: vi.fn().mockResolvedValue(0), createDebt: vi.fn() };
   const payouts = new PayoutService(
     entries,
+    debts,
+    { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) },
+    () => clock.value
+  );
+  const release = new PayoutReleaseService(
+    entries,
     transfers,
     { getPayoutDestination: vi.fn().mockResolvedValue('acct_1') },
     debts,
-    { getChargeSettlement: async () => ({ method: 'card' as const, availableOn: null }) },
     () => clock.value
   );
   await payouts.recordSale({
@@ -49,7 +55,7 @@ async function setup(now = '2026-12-21T10:00:00.000Z', refundStatus = 'succeeded
   };
   const claims = new InMemorySaleClaimAdapter();
   const service = new SaleClaimService(claims, payouts, gateway, () => clock.value);
-  return { entries, clock, transfers, gateway, claims, service, payouts };
+  return { entries, clock, transfers, gateway, claims, service, payouts, release };
 }
 
 describe('SaleClaimService (D16 2A)', () => {
@@ -93,13 +99,13 @@ describe('SaleClaimService (D16 2A)', () => {
   });
 
   it('liberar devolve a venda à fila do repasse', async () => {
-    const { service, entries, clock, payouts, transfers } = await setup();
+    const { service, entries, clock, release, transfers } = await setup();
     const claim = await service.open(CLAIM);
     clock.value = new Date('2026-12-23T04:00:00.000Z');
-    expect((await payouts.releaseDue()).released).toBe(0);
+    expect((await release.releaseDue()).released).toBe(0);
     await service.decide(claim.id, 'admin-1', { outcome: 'release' });
     expect(entries.rows.get(ENTRY_ID)?.status).toBe('pending');
-    expect((await payouts.releaseDue()).released).toBe(1);
+    expect((await release.releaseDue()).released).toBe(1);
     expect(transfers.createTransfer).toHaveBeenCalledTimes(1);
     await expect(service.decide(claim.id, 'admin-1', { outcome: 'release' })).rejects.toMatchObject(
       {

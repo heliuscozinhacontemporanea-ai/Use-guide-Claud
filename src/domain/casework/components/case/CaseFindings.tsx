@@ -11,11 +11,12 @@ import { RecoveryFindings } from './RecoveryFindings';
 
 /** O que faz o caso terminar sem ninguém fechar. */
 const CLOSES_ALONE: Partial<
-  Record<CaseTopic, 'closesAlone' | 'closesWithStripe' | 'closesWithFees'>
+  Record<CaseTopic, 'closesAlone' | 'closesWithStripe' | 'closesWithFees' | 'closesWithPayout'>
 > = {
   deposit_refused: 'closesAlone',
   stripe_events: 'closesWithStripe',
   stripe_fees: 'closesWithFees',
+  payout_refused: 'closesWithPayout',
 };
 
 /** "O que o sistema encontrou": a causa automática, que orienta e não decide nada (D54, tela 8). */

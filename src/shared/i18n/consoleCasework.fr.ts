@@ -31,6 +31,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     payment_unmatched: 'Paiement sans achat',
     stripe_events: 'Stripe ne prévient plus',
     stripe_fees: 'Frais Stripe différents',
+    payout_refused: 'Versement refusé',
     refund_rejected_bank: 'Remboursement refusé par la banque',
   },
   queues: {
@@ -63,7 +64,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     receiver: 'en attente : la personne qui a reçu le billet',
     ops: 'en attente : l’exploitation technique',
     pix_key: 'en attente : la clé Pix de l’acheteur',
-    pix_key_partner: 'en attente : la clé Pix du partenaire',
+    pix_key_partner: 'en attente : la clé Pix du partenaire',
     bank: 'en attente : la banque',
     decideBy: 'décider avant {{when}}',
     open: 'ouvert',
@@ -87,6 +88,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
       'Le dossier se ferme tout seul au retour des notifications. Les étapes sont dans Système.',
     closesWithFees:
       'Le dossier se termine tout seul quand le contrôle du jour retrouve les mêmes frais que la configuration.',
+    closesWithPayout: 'Le dossier se ferme tout seul quand le versement part.',
     closesAlone: 'Le dossier se ferme tout seul une fois le compte bancaire corrigé.',
     history: 'Ce qui s’est passé',
     actions: 'Autres actions',
@@ -227,6 +229,14 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
       title: 'Le compte du partenaire ne peut pas recevoir {{amount}}',
       text: 'Il reste à compléter l’inscription pour les versements.',
     },
+    payout_blocked: {
+      title: 'Stripe n’a pas validé le compte du partenaire',
+      text: 'Le versement de {{amount}} est bloqué. Il ne manque rien au dossier : voyez le compte dans le tableau de bord Stripe.',
+    },
+    payout_delayed: {
+      title: 'Stripe a refusé le versement de {{amount}}',
+      text: 'La correction nous revient. L’application réessaie toutes les heures et, après 24 h, ouvre un dossier aux Finances.',
+    },
     payout_ready: {
       title: 'Versement de {{amount}} prêt à partir',
       text: 'Il part au prochain envoi.',
@@ -262,23 +272,51 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     stripe_fee_pix: {
       title: 'Stripe a prélevé des frais différents sur Pix',
       text_one:
-        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_PIX_FEE_BPS dans Cloud Run.',
+        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_PIX_FEE_BPS dans Cloud Run.',
       text_other:
-        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_PIX_FEE_BPS dans Cloud Run.',
+        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_PIX_FEE_BPS dans Cloud Run.',
     },
     stripe_fee_card: {
       title: 'Stripe a prélevé des frais différents sur les cartes',
       text_one:
-        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_CARD_FEE_BPS et STRIPE_CARD_FEE_FIXED_MINOR dans Cloud Run.',
+        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_CARD_FEE_BPS et STRIPE_CARD_FEE_FIXED_MINOR dans Cloud Run.',
       text_other:
-        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_CARD_FEE_BPS et STRIPE_CARD_FEE_FIXED_MINOR dans Cloud Run.',
+        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_CARD_FEE_BPS et STRIPE_CARD_FEE_FIXED_MINOR dans Cloud Run.',
     },
     stripe_fee_foreign_card: {
       title: 'Stripe a prélevé des frais différents sur les cartes émises hors du Brésil',
       text_one:
-        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_FOREIGN_CARD_FEE_BPS dans Cloud Run.',
+        'Stripe a prélevé {{charged}} sur {{count}} paiement ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_FOREIGN_CARD_FEE_BPS dans Cloud Run.',
       text_other:
-        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_FOREIGN_CARD_FEE_BPS dans Cloud Run.',
+        'Stripe a prélevé {{charged}} sur {{count}} paiements ; la configuration prévoit {{expected}}. Vérifiez les frais dans Stripe et ajustez STRIPE_FOREIGN_CARD_FEE_BPS dans Cloud Run.',
+    },
+    payout_refused_account: {
+      title: 'Le compte du partenaire ne peut pas recevoir {{amount}}',
+      text_one:
+        'Le versement de la vente {{sale}} est bloqué depuis {{since}}. Il reste à compléter le compte de versement, et seul le partenaire peut le faire. Il a été prévenu.',
+      text_other:
+        '{{count}} ventes sont bloquées, la première ({{sale}}) depuis {{since}}. Il reste à compléter le compte de versement, et seul le partenaire peut le faire. Il a été prévenu.',
+    },
+    payout_refused_blocked: {
+      title: 'Stripe retient {{amount}} du partenaire',
+      text_one:
+        'Le versement de la vente {{sale}} est bloqué depuis {{since}}. Il ne manque rien au dossier : Stripe examine le compte ou l’a désactivé. Voyez le compte dans le tableau de bord Stripe. Le partenaire n’a pas été prévenu.',
+      text_other:
+        '{{count}} ventes sont bloquées, la première ({{sale}}) depuis {{since}}. Il ne manque rien au dossier : Stripe examine le compte ou l’a désactivé. Voyez le compte dans le tableau de bord Stripe. Le partenaire n’a pas été prévenu.',
+    },
+    payout_refused_balance: {
+      title: 'Solde Stripe insuffisant pour verser {{amount}}',
+      text_one:
+        'Le versement de la vente {{sale}} est bloqué depuis {{since}}. Ajoutez du solde au compte Use Guide dans Stripe. Le partenaire n’a pas été prévenu.',
+      text_other:
+        '{{count}} ventes sont bloquées, la première ({{sale}}) depuis {{since}}. Ajoutez du solde au compte Use Guide dans Stripe. Les partenaires n’ont pas été prévenus.',
+    },
+    payout_refused_other: {
+      title: 'Stripe n’a pas accepté de verser {{amount}}',
+      text_one:
+        'Le versement de la vente {{sale}} est bloqué depuis {{since}}. Motif de Stripe : {{reason}}. La correction nous revient, et le partenaire n’a pas été prévenu.',
+      text_other:
+        '{{count}} ventes sont bloquées, la première ({{sale}}) depuis {{since}}. Motif de Stripe : {{reason}}. La correction nous revient, et les partenaires n’ont pas été prévenus.',
     },
     payout_refunded: {
       title: 'Vente remboursée : pas de versement',
@@ -325,6 +363,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     unmatched_payment_found: '{{amount}} payés sans achat',
     stripe_alert: 'Alerte de la surveillance des notifications',
     stripe_fee_found: '{{amount}} d’écart sur les frais Stripe',
+    payout_refused: 'Versement de {{amount}} bloqué',
     refund_retried: 'Remboursement renvoyé à la banque',
     reopened: 'Dossier rouvert',
     unknown: 'Mise à jour',
@@ -344,10 +383,11 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     bank_account_fixed: 'Résolu : compte bancaire corrigé',
     purchase_canceled: 'Résolu avec l’annulation de l’achat',
     purchase_kept: 'Résolu : l’achat reste valable',
-    purchase_kept_pix: 'Résolu : le partenaire sera payé par Pix',
+    purchase_kept_pix: 'Résolu : le partenaire sera payé par Pix',
     payment_returned: 'Résolu avec un remboursement total',
     stripe_back: 'Résolu : les notifications sont de retour',
-    stripe_fees_match: 'Résolu : les frais correspondent à nouveau',
+    stripe_fees_match: 'Résolu : les frais correspondent à nouveau',
+    payout_unblocked: 'Résolu : aucun versement bloqué',
     settled_by_dispute: 'Résolu : la banque a rendu l’argent via la contestation',
   },
   depositReasons: {
@@ -545,7 +585,7 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
     otherRefund_partner: 'Le versement de cette vente a changé',
     otherRefundHint: 'Payer à nouveau dépasserait ce que l’acheteur a payé.',
     otherRefundHint_partner:
-      'Ne payez pas ce montant. Redemandez l’approbation : elle part avec le montant actuel.',
+      'Ne payez pas ce montant. Redemandez l’approbation : elle part avec le montant actuel.',
     keyWithKind: '{{kind}} {{key}}',
     found: {
       bank: 'La banque a refusé le remboursement',
@@ -739,12 +779,12 @@ export const consoleCaseworkFr: ConsoleCaseworkTranslation = {
       'Maintenir : l’achat reste valable, le partenaire est payé intégralement et Use Guide paie {{amount}}.',
     pix: {
       ready:
-        'Payer le partenaire par Pix : l’achat reste valable. Stripe ne verse plus cette vente, et Use Guide paie {{amount}} au partenaire, avec l’approbation d’une deuxième personne.',
+        'Payer le partenaire par Pix : l’achat reste valable. Stripe ne verse plus cette vente, et Use Guide paie {{amount}} au partenaire, avec l’approbation d’une deuxième personne.',
       early:
         'Stripe ne verse plus cette vente. Si l’achat reste valable, la part du partenaire, {{amount}}, part par Pix à partir du {{date}}, 48 h après le service.',
-      held: 'Stripe ne verse plus cette vente. La part du partenaire, {{amount}}, part par Pix quand prend fin ce qui bloque la vente : réclamation, contestation ou preuve du service.',
+      held: 'Stripe ne verse plus cette vente. La part du partenaire, {{amount}}, part par Pix quand prend fin ce qui bloque la vente : réclamation, contestation ou preuve du service.',
       limit:
-        'Payer le partenaire par Pix, {{amount}}, dépasse votre plafond : transmettez le dossier à l’approbateur financier.',
+        'Payer le partenaire par Pix, {{amount}}, dépasse votre plafond : transmettez le dossier à l’approbateur financier.',
     },
     aboveLimit:
       'Maintenir dépasse votre plafond : transmettez le dossier à l’approbateur financier.',

@@ -31,6 +31,7 @@ export function openingKey({ topic, messages }: SupportConversation): string {
   let opening = 'received';
   if (topic === 'dispute') opening = told ? 'disputeReceived' : 'disputeStart';
   if (topic === 'deposit_refused' && !told) opening = 'depositStart';
+  if (topic === 'payout_refused' && !told) opening = 'payoutStart';
   return `supportCases.conversation.${opening}`;
 }
 

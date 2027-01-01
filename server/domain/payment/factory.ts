@@ -27,6 +27,7 @@ import { DisputeService } from './services/disputeService';
 import { PaymentAccountService } from './services/paymentAccountService';
 import { PartnerShareService } from './services/partnerShareService';
 import { PaymentCheckService } from './services/paymentCheckService';
+import { PayoutReleaseService } from './services/payoutReleaseService';
 import { PayoutService } from './services/payoutService';
 import { PurchaseChargeService } from './services/purchaseChargeService';
 import { RefundPixPaymentService } from './services/refundPixPaymentService';
@@ -70,10 +71,15 @@ const payoutEntryRepository = new FirestorePayoutEntryAdapter();
 
 export const payoutService = new PayoutService(
   payoutEntryRepository,
-  new StripePayoutTransferAdapter(),
-  paymentAccountService,
   debtService,
   paymentGatewayAdapter
+);
+
+export const payoutReleaseService = new PayoutReleaseService(
+  payoutEntryRepository,
+  new StripePayoutTransferAdapter(),
+  paymentAccountService,
+  debtService
 );
 
 export const saleClaimService = new SaleClaimService(

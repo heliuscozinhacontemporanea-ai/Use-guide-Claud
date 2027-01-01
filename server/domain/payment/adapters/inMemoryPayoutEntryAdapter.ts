@@ -45,10 +45,15 @@ export class InMemoryPayoutEntryAdapter implements PayoutEntryRepositoryPort {
     );
   }
 
-  async listDue(nowIso: string, limit: number): Promise<PayoutEntry[]> {
+  async listDue(nowIso: string, limit: number, cursor?: string): Promise<PayoutEntry[]> {
+    // Como no Firestore: a mesma data desempata pelo ID, e a última da página pode já ter saído da consulta.
+    const order = (a: PayoutEntry, b: PayoutEntry) =>
+      a.releaseAt.localeCompare(b.releaseAt) || a.id.localeCompare(b.id);
+    const last = cursor ? this.rows.get(cursor) : undefined;
     return [...this.rows.values()]
       .filter((entry) => entry.status === 'pending' && entry.releaseAt <= nowIso)
-      .sort((a, b) => a.releaseAt.localeCompare(b.releaseAt))
+      .filter((entry) => !last || order(entry, last) > 0)
+      .sort(order)
       .slice(0, limit);
   }
 

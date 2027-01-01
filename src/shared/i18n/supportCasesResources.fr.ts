@@ -5,7 +5,7 @@ export const supportCasesFr: SupportCasesTranslation = {
   menuHint: 'Demandes d’aide et réponses',
   askHelp: 'Demander de l’aide',
   helpTitle: 'Aide',
-  whatHappened: 'Que s’est-il passé ?',
+  whatHappened: 'Que s’est-il passé ?',
   ofPurchase: 'Demandes d’aide pour cet achat',
   loading: 'Chargement des demandes d’aide…',
   loadError: 'Impossible de charger vos demandes d’aide.',
@@ -22,6 +22,7 @@ export const supportCasesFr: SupportCasesTranslation = {
     app_failure: 'Panne de l’app',
     dispute: 'Vente contestée auprès de la banque',
     deposit_refused: 'Dépôt refusé par la banque',
+    payout_refused: 'Versement bloqué',
   },
   choose: { title: 'Quel billet n’apparaît pas ?', another: 'Choisir un autre billet' },
   searching: 'Recherche de la cause…',
@@ -54,7 +55,9 @@ export const supportCasesFr: SupportCasesTranslation = {
     disputeReceived:
       'Nous avons bien reçu votre message. Le résultat arrive avec une notification.',
     depositStart:
-      'La banque a refusé votre dépôt. Corrigez le compte bancaire dans Gains, Comptes de versement. Besoin d’aide ? Écrivez ici.',
+      'La banque a refusé votre dépôt. Corrigez le compte bancaire dans Gains, Comptes de versement. Besoin d’aide ? Écrivez ici.',
+    payoutStart:
+      'Stripe n’a pas accepté votre versement. Voyez ce qu’il manque dans Gains, Comptes de versement. Besoin d’aide ? Écrivez ici.',
     field: 'Écrivez un message',
     send: 'Envoyer le message',
     reopens: 'Résolue. Si vous écrivez ici avant le {{date}}, la demande est rouverte.',
@@ -64,7 +67,7 @@ export const supportCasesFr: SupportCasesTranslation = {
     title: 'On vous demande de rendre ce billet',
     text: 'Rendez-le ou dites-nous comment vous l’avez reçu avant le {{date}}.',
     action: 'Rendre le billet',
-    confirmTitle: 'Rendre le billet ?',
+    confirmTitle: 'Rendre le billet ?',
     confirmText: 'Il quitte votre compte et revient à la personne qui l’a acheté.',
     confirm: 'Rendre',
   },
@@ -172,6 +175,14 @@ export const supportCasesFr: SupportCasesTranslation = {
     payout_account: {
       title: 'Votre compte de versement est incomplet',
       text: 'Complétez le compte dans Gains pour recevoir {{amount}}.',
+    },
+    payout_blocked: {
+      title: 'Stripe n’a pas encore validé votre compte',
+      text: 'Il ne manque rien de votre côté. Les {{amount}} partiront quand Stripe aura validé le compte.',
+    },
+    payout_delayed: {
+      title: 'Le versement est en retard',
+      text: 'Stripe n’a pas accepté l’envoi de {{amount}}. La correction nous revient, et l’application réessaie toutes les heures.',
     },
     payout_ready: {
       title: 'Le versement est libéré',
