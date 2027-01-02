@@ -5,7 +5,7 @@
 
 | # | Item | Quando | Situação |
 |---|---|---|---|
-| 1 | Resend: registros no Registro.br, verificar e criar a chave | antes de publicar o PR #58 | aberto: 4 registros no ar, verificação pedida em 2027-01-02; falta a chave |
+| 1 | Resend: domínio verificado; falta criar a chave | antes de publicar o PR #58 | aberto: domínio verificado em 2027-01-02, falta a chave |
 | 2 | Stripe: aviso (webhook) da sua conta, no modo de teste | antes de publicar o PR #58 | aberto |
 | 3 | Stripe: aviso das contas conectadas, no modo de teste | antes de publicar o PR #58 | aberto |
 | 4 | Google Cloud: guardar os segredos e ligá-los ao servidor | antes de publicar o PR #58 | aberto |
@@ -38,7 +38,7 @@ A conta existe e o domínio `useguide.com.br` já foi adicionado, em São Paulo 
 
 No MX, o campo do servidor aceita só o nome, sem `http://` na frente, sem barra no fim e sem espaço. O celular às vezes acrescenta o `http://` ao copiar. Se houver um campo de prioridade, escreva `10` nele.
 
-Conferido em 2027-01-02: os quatro registros estão no ar e certos. Verificação pedida ao Resend (passos 1 e 2 feitos).
+Conferido em 2027-01-02: os quatro registros estão no ar e certos. O Resend verificou o domínio no mesmo dia. Passos 1 e 2 feitos; falta o 3.
 
 ## 2. Stripe: aviso da sua conta
 
