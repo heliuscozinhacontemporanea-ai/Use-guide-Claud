@@ -5,7 +5,7 @@
 
 | # | Item | Quando | Situação |
 |---|---|---|---|
-| 1 | Resend: registros no Registro.br, verificar e criar a chave | antes de publicar o PR #58 | aberto: domínio já adicionado |
+| 1 | Resend: registros no Registro.br, verificar e criar a chave | antes de publicar o PR #58 | aberto: domínio adicionado, 3 dos 4 registros no ar (falta o MX) |
 | 2 | Stripe: aviso (webhook) da sua conta, no modo de teste | antes de publicar o PR #58 | aberto |
 | 3 | Stripe: aviso das contas conectadas, no modo de teste | antes de publicar o PR #58 | aberto |
 | 4 | Google Cloud: guardar os segredos e ligá-los ao servidor | antes de publicar o PR #58 | aberto |
@@ -36,7 +36,9 @@ A conta existe e o domínio `useguide.com.br` já foi adicionado, em São Paulo 
 2. Avise o agente. Ele pede a verificação ao Resend e acompanha até aparecer **Verified**. Costuma ser rápido, mas pode levar até 72 h.
 3. No Resend, em **API Keys**, toque em **Create API Key**: nome `use-guide`, permissão **Sending access**, domínio `useguide.com.br`. Copie a chave e deixe a página aberta para o item 4.
 
-Conferido em 2027-01-01: domínio adicionado, esperando os registros no DNS.
+No MX, o campo do servidor aceita só o nome, sem `http://` na frente, sem barra no fim e sem espaço. O celular às vezes acrescenta o `http://` ao copiar. Se houver um campo de prioridade, escreva `10` nele.
+
+Conferido em 2027-01-02: os dois TXT e o CNAME estão no ar e certos. Falta o MX.
 
 ## 2. Stripe: aviso da sua conta
 

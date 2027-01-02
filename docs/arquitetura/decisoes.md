@@ -1175,5 +1175,6 @@ Proposta: `propostas/pagamentos-do-inicio-ao-fim.md`. Telas para aprovar: `propo
     5. guardar o código das taxas na branch temporária `trabalho/taxas`, sem publicar. Ela é apagada quando o PR das taxas abrir.
 
     Escolhas reversíveis do B153: conta com repasses desligados também conta como parada, mesmo sem tentar a transferência; um caso por conta de recebimento, com todas as vendas paradas dela, e um só para o que é nosso (saldo ou outro motivo); quando o Stripe está analisando ou desativou a conta, o caso é só da equipe, porque o parceiro não tem o que corrigir; caso encerrado à mão pela equipe não volta a abrir pela mesma parada.
+11. **Telas e textos do repasse recusado:** aprovados em 2027-01-02. Entram no PR das taxas.
 
 **Corrigido junto, no PR #58:** depois de pagar uma reserva, "Ver minhas reservas" voltava para a lista de passeios em vez de abrir as reservas (defeito criado dentro do próprio PR, nunca publicado). E o comprador de um parceiro bloqueado por dívida passa a ver "As vendas deste estabelecimento estão pausadas. Nada foi cobrado.", sem o motivo.
